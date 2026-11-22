@@ -1,0 +1,23 @@
+{
+ "checks": {
+  "schematic": {
+   "title": "Schematic set: coverage, self-check, text geometry",
+   "script": "tools/schematic-check.js",
+   "args": [],
+   "exit": 1,
+   "stderr": "",
+   "headline": {
+    "errors": 0,
+    "warnings": 0,
+    "unplacedEnds": 114,
+    "geometryIssues": 0,
+    "pages": 8,
+    "coverage": {
+     "wires": "0/61",
+     "cores": "0/29",
+     "bundles": "0/24"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,834 @@
+window.Wiring = window.Wiring || {};
+
+// Digitize R MVP (draft, 2 units): the outdoor electrical box and the rotary housing of one unit.
+// Everything is planned: no part is chosen or ordered, and the enclosure is not sized, so no
+// conductor has a length. Device designations follow IEC 81346-2:2019 (FA overvoltage, FB residual
+// current, FC overcurrent protection, QB switching, PG measuring, TA/TB/TF converters, KF
+// signal processing, EB heating, EC cooling, GQ fan, SF manual control, BG position, BT
+// temperature, BL level, BR camera, MA motor, RA diode, XD power and XE earth terminals, WD power
+// and WG signal cables); terminal markings follow EN 60445 (L, N, PE, L+, M). The structure is
+// the one of projects/lh-poc/data.js; x/y are the positions on the overview sheet.
+Wiring.data = {
+  meta: {
+    title: 'Digitize R MVP electrical box (draft)',
+    project: 'Digitize R MVP, 2 units',
+    drawingNo: 'IOB-DR-MVP-E01',
+    revision: 'draft',
+    date: '2026-11-22',
+    company: 'IO Builder Kft.',
+    state: 'DRAFT'
+  },
+
+  devices: [
+    {
+      id: 'XD0', name: 'Site supply', type: '230 V AC 50 Hz single-phase, fixed installation; supplied by the site', group: 'connector', location: 'outside',
+      x: 40, y: 80, w: 190, h: 190,
+      part: 'by the site (not in the scope)', source: 'fixed installation: no plug; the supply cable -WD1 enters through a cable gland', state: 'planned',
+      pins: [
+        { id: 'L', side: 'r', at: 90, label: 'L' },
+        { id: 'N', side: 'r', at: 115, label: 'N' },
+        { id: 'PE', side: 'r', at: 140, label: 'PE' }
+      ]
+    },
+    {
+      id: 'XD1', name: 'Incoming supply terminals', type: 'L, N, PE terminals behind the cable gland of -WD1', group: 'terminal',
+      x: 260, y: 80, w: 190, h: 190,
+      part: 'type open', source: 'incoming terminals on DIN rail; the cable gland keeps IP65', state: 'planned',
+      pins: [
+        { id: 'L', side: 'l', at: 90, label: 'L' },
+        { id: 'N', side: 'l', at: 115, label: 'N' },
+        { id: 'PE', side: 'l', at: 140, label: 'PE' },
+        { id: 'Lo', side: 'r', at: 90, label: 'L (out)' },
+        { id: 'No', side: 'r', at: 115, label: 'N (out)' },
+        { id: 'PEo', side: 'r', at: 140, label: 'PE (out)' }
+      ]
+    },
+    {
+      id: 'QB1', name: 'Main switch', type: '2-pole load-break switch, lockable in the off position (EN 60204-1 5.3)', group: 'protection',
+      x: 470, y: 80, w: 190, h: 165,
+      part: 'type open', source: 'supply disconnecting device; handle lockable with a padlock', state: 'planned',
+      pins: [
+        { id: '1', side: 'l', at: 90, label: '1 (L)' },
+        { id: '3', side: 'l', at: 115, label: '3 (N)' },
+        { id: '2', side: 'r', at: 90, label: '2 (L)' },
+        { id: '4', side: 'r', at: 115, label: '4 (N)' }
+      ]
+    },
+    {
+      id: 'FA1', name: 'Surge protective device', type: 'type 2 SPD, 1+N, for TN systems', group: 'protection',
+      x: 470, y: 300, w: 190, h: 165,
+      part: 'type open', source: 'after the main switch, before the RCCB', state: 'planned',
+      pins: [
+        { id: 'L', side: 'l', at: 90, label: 'L' },
+        { id: 'N', side: 'l', at: 115, label: 'N' },
+        { id: 'PE', side: 'r', at: 90, label: 'PE' }
+      ]
+    },
+    {
+      id: 'PG1', name: 'Energy meter', type: 'single-phase DIN-rail energy meter with Modbus RTU (the power part of the sensor suite)', group: 'protection',
+      x: 680, y: 80, w: 190, h: 215,
+      part: 'type open', source: 'measures the whole unit; read over RS-485 by the motion and cabinet control PC', state: 'planned',
+      pins: [
+        { id: 'Lin', side: 'l', at: 90, label: 'L in' },
+        { id: 'N', side: 'l', at: 115, label: 'N' },
+        { id: 'Lout', side: 'r', at: 90, label: 'L out' },
+        { id: 'A', side: 'r', at: 115, label: 'RS-485 A' },
+        { id: 'B', side: 'r', at: 140, label: 'RS-485 B' },
+        { id: 'GND', side: 'r', at: 165, label: 'RS-485 GND' }
+      ]
+    },
+    {
+      id: 'FB1', name: 'RCCB, type F', type: '2-pole 30 mA type F', group: 'protection',
+      x: 890, y: 80, w: 190, h: 165,
+      part: 'type open', source: 'type F because of the single-phase servo drive, as in lh-poc', state: 'planned',
+      pins: [
+        { id: '1', side: 'l', at: 90, label: '1' },
+        { id: 'N', side: 'l', at: 115, label: 'N' },
+        { id: '2', side: 'r', at: 90, label: '2' },
+        { id: 'N2', side: 'r', at: 115, label: 'N', term: 'N (out)' }
+      ]
+    },
+    {
+      id: 'FC1', name: 'MCB, servo drive', type: '1-pole MCB, rating open', group: 'protection',
+      x: 1100, y: 60, w: 190, h: 140,
+      part: 'type open', source: 'feeds the servo drive -TA1', state: 'planned',
+      pins: [
+        { id: '1', side: 'l', at: 90, label: '1' },
+        { id: '2', side: 'r', at: 90, label: '2' }
+      ]
+    },
+    {
+      id: 'FC2', name: 'MCB, 24 V supply', type: '1-pole MCB, rating open', group: 'protection',
+      x: 1100, y: 210, w: 190, h: 140,
+      part: 'type open', source: 'feeds the 24 V supply -TB1', state: 'planned',
+      pins: [
+        { id: '1', side: 'l', at: 90, label: '1' },
+        { id: '2', side: 'r', at: 90, label: '2' }
+      ]
+    },
+    {
+      id: 'FC3', name: 'MCB, 12 V supply', type: '1-pole MCB, rating open', group: 'protection',
+      x: 1100, y: 360, w: 190, h: 140,
+      part: 'type open', source: 'feeds the 12 V supply -TB2', state: 'planned',
+      pins: [
+        { id: '1', side: 'l', at: 90, label: '1' },
+        { id: '2', side: 'r', at: 90, label: '2' }
+      ]
+    },
+    {
+      id: 'FC4', name: 'MCB, climate unit', type: '1-pole MCB, rating open', group: 'protection',
+      x: 1100, y: 510, w: 190, h: 140,
+      part: 'type open', source: 'feeds the climate unit -EC1', state: 'planned',
+      pins: [
+        { id: '1', side: 'l', at: 90, label: '1' },
+        { id: '2', side: 'r', at: 90, label: '2' }
+      ]
+    },
+    {
+      id: 'FC5', name: 'MCB, heater', type: '1-pole MCB, rating open', group: 'protection',
+      x: 1100, y: 660, w: 190, h: 140,
+      part: 'type open', source: 'feeds the heater -EB1 (option of the climate unit)', state: 'planned',
+      pins: [
+        { id: '1', side: 'l', at: 90, label: '1' },
+        { id: '2', side: 'r', at: 90, label: '2' }
+      ]
+    },
+    {
+      id: 'FC6', name: 'MCB, spare', type: '1-pole MCB, rating open', group: 'protection',
+      x: 1100, y: 810, w: 190, h: 140,
+      part: 'type open', source: 'feeds spare', state: 'planned',
+      pins: [
+        { id: '1', side: 'l', at: 90, label: '1' },
+        { id: '2', side: 'r', at: 90, label: '2' }
+      ]
+    },
+    {
+      id: 'XD9', name: 'N distribution', type: 'N terminals after the RCCB', group: 'terminal',
+      x: 1100, y: 980, w: 190, h: 265,
+      part: 'type open', source: 'N of every MCB branch', state: 'planned',
+      pins: [
+        { id: 'N1', side: 'r', at: 90, label: 'N1' },
+        { id: 'N2', side: 'r', at: 115, label: 'N2' },
+        { id: 'N3', side: 'r', at: 140, label: 'N3' },
+        { id: 'N4', side: 'r', at: 165, label: 'N4' },
+        { id: 'N5', side: 'r', at: 190, label: 'N5' },
+        { id: 'N6', side: 'r', at: 215, label: 'N6' }
+      ]
+    },
+    {
+      id: 'XE1', name: 'PE terminals', type: 'PE terminal blocks on the DIN rail', group: 'terminal',
+      x: 260, y: 400, w: 190, h: 365,
+      part: 'type open', source: 'PE of every device and the single PELV bond', state: 'planned',
+      pins: [
+        { id: 'p1', side: 'r', at: 90, label: 'PE 1' },
+        { id: 'p2', side: 'r', at: 115, label: 'PE 2' },
+        { id: 'p3', side: 'r', at: 140, label: 'PE 3' },
+        { id: 'p4', side: 'r', at: 165, label: 'PE 4' },
+        { id: 'p5', side: 'r', at: 190, label: 'PE 5' },
+        { id: 'p6', side: 'r', at: 215, label: 'PE 6' },
+        { id: 'p7', side: 'r', at: 240, label: 'PE 7' },
+        { id: 'p8', side: 'r', at: 265, label: 'PE 8' },
+        { id: 'p9', side: 'r', at: 290, label: 'PE 9' },
+        { id: 'p10', side: 'r', at: 315, label: 'PE 10' }
+      ]
+    },
+    {
+      id: 'XD2', name: 'Outgoing 230 V terminals', type: 'terminals for the climate unit and the heater', group: 'terminal',
+      x: 1330, y: 520, w: 190, h: 265,
+      part: 'type open', source: 'one L, N, PE group per load', state: 'planned',
+      pins: [
+        { id: 'L1', side: 'l', at: 90, label: 'L climate' },
+        { id: 'N1', side: 'l', at: 115, label: 'N climate' },
+        { id: 'PE1', side: 'l', at: 140, label: 'PE climate' },
+        { id: 'L2', side: 'l', at: 165, label: 'L heater' },
+        { id: 'N2', side: 'l', at: 190, label: 'N heater' },
+        { id: 'PE2', side: 'l', at: 215, label: 'PE heater' },
+        { id: 'L1o', side: 'r', at: 90, label: 'L climate (out)' },
+        { id: 'N1o', side: 'r', at: 115, label: 'N climate (out)' },
+        { id: 'PE1o', side: 'r', at: 140, label: 'PE climate (out)' },
+        { id: 'L2o', side: 'r', at: 165, label: 'L heater (out)' },
+        { id: 'N2o', side: 'r', at: 190, label: 'N heater (out)' },
+        { id: 'PE2o', side: 'r', at: 215, label: 'PE heater (out)' }
+      ]
+    },
+    {
+      id: 'TB1', name: 'Power supply 24 V DC', type: '24 V DIN-rail supply, start-up rated at -25 C', group: 'supply',
+      x: 1330, y: 60, w: 190, h: 190,
+      part: 'type open', source: 'feeds the 24 V side of the control board -KF2', state: 'planned',
+      pins: [
+        { id: 'L', side: 'l', at: 90, label: 'L' },
+        { id: 'N', side: 'l', at: 115, label: 'N' },
+        { id: 'PE', side: 'l', at: 140, label: 'PE' },
+        { id: 'VP', side: 'r', at: 90, label: '+V' },
+        { id: 'VM', side: 'r', at: 115, label: '-V' }
+      ]
+    },
+    {
+      id: 'TB2', name: 'Power supply 12 V DC', type: '12 V DIN-rail supply, start-up rated at -25 C', group: 'supply',
+      x: 1330, y: 290, w: 190, h: 190,
+      part: 'type open', source: 'the 12 V rail for the motion and cabinet control PC and the camera, through the control board -KF2', state: 'planned',
+      pins: [
+        { id: 'L', side: 'l', at: 90, label: 'L' },
+        { id: 'N', side: 'l', at: 115, label: 'N' },
+        { id: 'PE', side: 'l', at: 140, label: 'PE' },
+        { id: 'VP', side: 'r', at: 90, label: '+V' },
+        { id: 'VM', side: 'r', at: 115, label: '-V' }
+      ]
+    },
+    {
+      id: 'TA1', name: 'Servo drive', type: 'StepperOnline A6-EC 400 W with STO, as in lh-poc (placeholder, size open)', group: 'drive',
+      x: 1580, y: 60, w: 190, h: 290,
+      part: 'StepperOnline A6-EC400H2B1-M17-STO (placeholder)', source: 'size open: to be chosen for the MVP axis; EtherCAT, STO', state: 'planned',
+      pins: [
+        { id: 'L1', side: 'l', at: 90, label: 'L1' },
+        { id: 'L2', side: 'l', at: 115, label: 'L2' },
+        { id: 'PE', side: 'l', at: 140, label: 'PE' },
+        { id: 'STO1', side: 'l', at: 165, label: 'STO1' },
+        { id: 'STO2', side: 'l', at: 190, label: 'STO2' },
+        { id: 'COM', side: 'l', at: 215, label: 'COM' },
+        { id: 'U', side: 'r', at: 90, label: 'U' },
+        { id: 'V', side: 'r', at: 115, label: 'V' },
+        { id: 'W', side: 'r', at: 140, label: 'W' },
+        { id: 'PEM', side: 'r', at: 165, label: 'PE motor' },
+        { id: 'CN1', side: 'r', at: 190, label: 'CN1 I/O', kind: 'conn' },
+        { id: 'CN2', side: 'r', at: 215, label: 'CN2 encoder', kind: 'conn' },
+        { id: 'CN3', side: 'r', at: 240, label: 'CN3 EtherCAT', kind: 'conn' }
+      ]
+    },
+    {
+      id: 'EC1', name: 'Climate unit', type: 'Seifert OC 5708-230V roof/side unit on the box; OPEN: F-gas check (datasheet: R134a, GWP 1430)', group: 'cooling', location: 'wall',
+      x: 1580, y: 640, w: 190, h: 190,
+      part: 'Seifert OC 5708-230V (OPEN)', source: 'own MCB -FC4; alarm contact to the control board; condensate drain; hose to the camera tower', state: 'planned',
+      note: 'Flexible watertight hose from the unit to the camera tower ventilates the tower. Condensate drain led out of the box. OPEN pending the F-gas check: see projects/lh-mvp/DECISIONS.md.',
+      pins: [
+        { id: 'L', side: 'l', at: 90, label: 'L' },
+        { id: 'N', side: 'l', at: 115, label: 'N' },
+        { id: 'PE', side: 'l', at: 140, label: 'PE' },
+        { id: 'ALM', side: 'r', at: 90, label: 'alarm contact', kind: 'conn' }
+      ]
+    },
+    {
+      id: 'EB1', name: 'Heater', type: '400 W heater, option of the climate unit (optional)', group: 'cooling', location: 'wall',
+      x: 1580, y: 900, w: 190, h: 190,
+      part: 'option of the climate unit (OPEN)', source: 'own MCB -FC5', state: 'planned',
+      pins: [
+        { id: 'L', side: 'l', at: 90, label: 'L' },
+        { id: 'N', side: 'l', at: 115, label: 'N' },
+        { id: 'PE', side: 'l', at: 140, label: 'PE' }
+      ]
+    },
+    {
+      id: 'KF2', name: 'Industrial control board', type: 'PCB, 24 V and 12 V PELV only: per-branch fusing, switchable outputs, fan tach, inputs, RS-485, M12 field connectors', group: 'controller',
+      x: 1800, y: 1180, w: 190, h: 440,
+      part: 'own design (PCB)', source: 'carrier and companion board of the motion and cabinet control PC -KF1: the PC 40-pin header drives the switchable outputs and reads the inputs through isolation and protection on the board; the safety chain does not pass through it', state: 'planned',
+      note: 'No 230 V and no PE on the board. Switchable outputs allow a remote restart of the camera, the 5G modem, the image processing computer and the fans.',
+      pins: [
+        { id: 'VP24', side: 'l', at: 90, label: '24 V in +' },
+        { id: 'VM24', side: 'l', at: 115, label: '24 V in -' },
+        { id: 'VP12', side: 'l', at: 140, label: '12 V in +' },
+        { id: 'VM12', side: 'l', at: 165, label: '12 V in -' },
+        { id: 'GPIO', side: 'l', at: 190, label: '40-pin header to the PC', kind: 'conn' },
+        { id: 'COM1', side: 'l', at: 215, label: 'RS-485 1 from the PC', kind: 'conn' },
+        { id: 'COM2', side: 'l', at: 240, label: 'RS-485 2 from the PC', kind: 'conn' },
+        { id: 'S+', side: 'l', at: 265, label: '24 V safety and drive I/O (fused)' },
+        { id: 'S-', side: 'l', at: 290, label: '0 V' },
+        { id: 'X10', side: 'r', at: 90, label: 'X10 camera 12 V (switched)', kind: 'conn' },
+        { id: 'X11', side: 'r', at: 115, label: 'X11 5G modem (switched)', kind: 'conn' },
+        { id: 'X12', side: 'r', at: 140, label: 'X12 image processing (switched)', kind: 'conn' },
+        { id: 'X14', side: 'r', at: 165, label: 'X14 PC 12 V (fused)', kind: 'conn' },
+        { id: 'X15', side: 'r', at: 190, label: 'X15 Ethernet switch (fused)', kind: 'conn' },
+        { id: 'X20', side: 'r', at: 215, label: 'X20 fan + tach (spare)', kind: 'conn' },
+        { id: 'X21', side: 'r', at: 240, label: 'X21 tower fan + tach', kind: 'conn' },
+        { id: 'X30', side: 'r', at: 265, label: 'X30 climate alarm in', kind: 'conn' },
+        { id: 'X31', side: 'r', at: 290, label: 'X31 box door in', kind: 'conn' },
+        { id: 'X32', side: 'r', at: 315, label: 'X32 water leak in', kind: 'conn' },
+        { id: 'X40', side: 'r', at: 340, label: 'X40 RS-485 box sensors', kind: 'conn' },
+        { id: 'X41', side: 'r', at: 365, label: 'X41 RS-485 tower sensors', kind: 'conn' },
+        { id: 'X42', side: 'r', at: 390, label: 'X42 RS-485 energy meter', kind: 'conn' }
+      ]
+    },
+    {
+      id: 'XD3', name: '24 V distribution terminals', type: 'L+ and M terminals for the safety chain, the brake and the limit switches', group: 'terminal',
+      x: 2100, y: 60, w: 190, h: 365,
+      part: 'type open', source: 'fed from -KF2 S+/S-; M bonded to PE once (PELV)', state: 'planned',
+      pins: [
+        { id: 'P1', side: 'l', at: 90, label: 'L+ in' },
+        { id: 'M1', side: 'l', at: 115, label: 'M in' },
+        { id: 'P2', side: 'r', at: 90, label: 'L+ STO ch 1' },
+        { id: 'P3', side: 'r', at: 115, label: 'L+ STO ch 2' },
+        { id: 'P4', side: 'r', at: 140, label: 'L+ brake' },
+        { id: 'P5', side: 'r', at: 165, label: 'L+ limit switches' },
+        { id: 'P6', side: 'r', at: 190, label: 'L+ drive DO' },
+        { id: 'M2', side: 'r', at: 215, label: 'M to PE (PELV bond)' },
+        { id: 'M3', side: 'r', at: 240, label: 'M STO COM' },
+        { id: 'M4', side: 'r', at: 265, label: 'M brake' },
+        { id: 'M5', side: 'r', at: 290, label: 'M relay coil' },
+        { id: 'M6', side: 'r', at: 315, label: 'M limit switches' }
+      ]
+    },
+    {
+      id: 'SF1', name: 'Emergency stop', type: 'mushroom head, twist release, 2 NC (one per STO channel)', group: 'operator', location: 'wall',
+      x: 2100, y: 520, w: 190, h: 165,
+      part: 'type open', source: 'on the box', state: 'planned',
+      pins: [
+        { id: '11', side: 'l', at: 90, label: '11' },
+        { id: '21', side: 'l', at: 115, label: '21' },
+        { id: '12', side: 'r', at: 90, label: '12' },
+        { id: '22', side: 'r', at: 115, label: '22' }
+      ]
+    },
+    {
+      id: 'BG3', name: 'Box door switch', type: 'safety switch, 2 NC for the STO channels + 1 NO signal', group: 'operator', location: 'wall',
+      x: 2100, y: 760, w: 190, h: 190,
+      part: 'type open', source: 'door of the electrical box', state: 'planned',
+      pins: [
+        { id: '11', side: 'l', at: 90, label: '11' },
+        { id: '21', side: 'l', at: 115, label: '21' },
+        { id: '12', side: 'r', at: 90, label: '12' },
+        { id: '22', side: 'r', at: 115, label: '22' },
+        { id: 'SIG', side: 'r', at: 140, label: 'door signal (NO)', kind: 'conn' }
+      ]
+    },
+    {
+      id: 'XD6', name: 'Safety chain terminals', type: 'terminals of the service door switch cable -WG5', group: 'terminal',
+      x: 2330, y: 520, w: 190, h: 165,
+      part: 'type open', source: 'two STO channels through the rotary housing service door switch', state: 'planned',
+      pins: [
+        { id: 'C1', side: 'l', at: 90, label: 'ch 1 out' },
+        { id: 'C3', side: 'l', at: 115, label: 'ch 2 out' },
+        { id: 'C2', side: 'r', at: 90, label: 'ch 1 back' },
+        { id: 'C4', side: 'r', at: 115, label: 'ch 2 back' }
+      ]
+    },
+    {
+      id: 'KF3', name: 'Brake relay', type: 'interface relay 24 V DC, 1 CO, as in lh-poc', group: 'relay',
+      x: 2330, y: 760, w: 190, h: 190,
+      part: 'type open', source: 'switched by drive DO3', state: 'planned',
+      pins: [
+        { id: 'A1', side: 'l', at: 90, label: 'A1 +' },
+        { id: 'A2', side: 'l', at: 115, label: 'A2' },
+        { id: '11', side: 'l', at: 140, label: '11' },
+        { id: '14', side: 'r', at: 90, label: '14' },
+        { id: '12', side: 'r', at: 115, label: '12' }
+      ]
+    },
+    {
+      id: 'XD4', name: 'Brake terminals', type: 'terminals of the brake cores with the freewheeling diode', group: 'terminal',
+      x: 2330, y: 1000, w: 190, h: 165,
+      part: 'type open', source: 'brake supply to the motor cable -WD2', state: 'planned',
+      pins: [
+        { id: 'BK', side: 'l', at: 90, label: 'brake +' },
+        { id: 'BKM', side: 'l', at: 115, label: 'brake -' },
+        { id: 'BK2', side: 'r', at: 90, label: 'brake + (out)' },
+        { id: 'BKM2', side: 'r', at: 115, label: 'brake - (out)' }
+      ]
+    },
+    {
+      id: 'RA1', name: 'Freewheeling diode', type: 'diode terminal across the brake coil, as in lh-poc', group: 'relay',
+      x: 2560, y: 1000, w: 190, h: 165,
+      part: 'type open', source: 'cathode on brake +', state: 'planned',
+      pins: [
+        { id: 'K', side: 'l', at: 90, label: 'K' },
+        { id: 'A', side: 'l', at: 115, label: 'A' }
+      ]
+    },
+    {
+      id: 'XD5', name: 'Limit switch terminals', type: 'terminals of the limit switch cables', group: 'terminal',
+      x: 2560, y: 520, w: 190, h: 190,
+      part: 'type open', source: 'supply and DI of -BG1, -BG2', state: 'planned',
+      pins: [
+        { id: 'P1', side: 'l', at: 90, label: 'L+ BG1' },
+        { id: 'M1', side: 'l', at: 115, label: 'M BG1' },
+        { id: 'S1', side: 'l', at: 140, label: 'signal BG1' },
+        { id: 'P2', side: 'r', at: 90, label: 'L+ BG2' },
+        { id: 'M2', side: 'r', at: 115, label: 'M BG2' },
+        { id: 'S2', side: 'r', at: 140, label: 'signal BG2' }
+      ]
+    },
+    {
+      id: 'KF1', name: 'Motion and cabinet control PC', type: 'UP Squared 7100, wide-temperature N97 SKU preferred (-20 to 70 C); IO Builder, EtherCAT master; motor control, climate, sensors, power switching', group: 'controller',
+      x: 1800, y: 60, w: 190, h: 215,
+      part: 'UP Squared 7100 (N97 wide-temperature SKU preferred)', source: '12 V DC input; 2x GbE (controller not stated: OPEN for the EtherCAT master); 2x RS-232/422/485 on a wafer; 40-pin GPIO header (3.3 V assumed); board 85.6 x 90 mm, fanless', state: 'planned',
+      note: 'Standard N100 SKU is only 0 to 60 C. Alternative set aside: INTELLI TWL01 (N150), 0 to 50 C and only a 10-pin GPIO.',
+      pins: [
+        { id: 'PWR', side: 'l', at: 90, label: '12 V in', kind: 'conn' },
+        { id: 'GPIO', side: 'l', at: 115, label: '40-pin header', kind: 'conn' },
+        { id: 'COM1', side: 'l', at: 140, label: 'RS-485 1', kind: 'conn' },
+        { id: 'COM2', side: 'l', at: 165, label: 'RS-485 2', kind: 'conn' },
+        { id: 'LAN1', side: 'r', at: 90, label: 'LAN1 EtherCAT', kind: 'conn' },
+        { id: 'LAN2', side: 'r', at: 115, label: 'LAN2 network', kind: 'conn' }
+      ]
+    },
+    {
+      id: 'KF5', name: 'Image processing computer', type: 'ASRock Industrial iEP-6020E, NVIDIA Jetson Orin NX edge AI controller: camera images, computer vision', group: 'controller',
+      x: 1800, y: 640, w: 190, h: 165,
+      part: 'ASRock Industrial iEP-6020E (SKU open)', source: '12-36 V DC on a Phoenix connector (80 V surge protection), runs from the 24 V rail; power draw not stated; DIN rail bracket, vertical; 5G SKU 72 x 170 x 134 mm, 1.7 kg; -25 to 50 C (Orin NX) only with 0.5-0.8 m/s airflow; 2x GbE (I210AT), RS-232, RS-232/422/485, DB15 4 DI / 4 DO, DB15 I2C/SPI/CAN', state: 'planned',
+      note: 'Supplier open (IO Builder or LH). The 5G SKU (iEP-6020E-003) takes an M.2 B-key 5G module with one nano SIM: an open option to replace -TF1, single SIM only.',
+      pins: [
+        { id: 'PWR', side: 'l', at: 90, label: '24 V in (12-36 V)', kind: 'conn' },
+        { id: 'CAM', side: 'l', at: 115, label: 'camera images (interface open)', kind: 'conn' },
+        { id: 'LAN1', side: 'r', at: 90, label: 'GbE 1', kind: 'conn' },
+        { id: 'LAN2', side: 'r', at: 115, label: 'GbE 2', kind: 'conn' }
+      ]
+    },
+    {
+      id: 'KF4', name: 'Industrial Ethernet switch', type: 'small unmanaged industrial switch, 5 ports', group: 'controller',
+      x: 2100, y: 1180, w: 190, h: 215,
+      part: 'type open', source: 'LAN of the control PC, the image processing computer and the modem', state: 'planned',
+      pins: [
+        { id: 'PWR', side: 'l', at: 90, label: '24 V in', kind: 'conn' },
+        { id: 'P1', side: 'r', at: 90, label: 'port 1', kind: 'conn' },
+        { id: 'P2', side: 'r', at: 115, label: 'port 2', kind: 'conn' },
+        { id: 'P3', side: 'r', at: 140, label: 'port 3', kind: 'conn' },
+        { id: 'P4', side: 'r', at: 165, label: 'port 4 service', kind: 'conn' }
+      ]
+    },
+    {
+      id: 'TF1', name: '5G modem', type: 'dual-SIM 5G router with outdoor antennas; supplier open, may be LH', group: 'controller',
+      x: 2330, y: 1180, w: 190, h: 165,
+      part: 'supplier open, may be LH', source: 'antenna cables to outdoor antennas on the box (count and mounting open)', state: 'planned',
+      pins: [
+        { id: 'PWR', side: 'l', at: 90, label: 'supply in', kind: 'conn' },
+        { id: 'LAN', side: 'r', at: 90, label: 'LAN', kind: 'conn' },
+        { id: 'ANT', side: 'r', at: 115, label: 'antennas', kind: 'conn' }
+      ]
+    },
+    {
+      id: 'BT1', name: 'T/RH sensor, box interior', type: 'temperature and humidity sensor, RS-485 (Modbus RTU)', group: 'field',
+      x: 2560, y: 60, w: 190, h: 140,
+      part: 'type open', source: 'measuring point: box interior', state: 'planned',
+      pins: [
+        { id: 'IN', side: 'l', at: 90, label: 'bus in', kind: 'conn' },
+        { id: 'OUT', side: 'r', at: 90, label: 'bus out', kind: 'conn' }
+      ]
+    },
+    {
+      id: 'BT2', name: 'T/RH sensor, climate unit outlet', type: 'temperature and humidity sensor, RS-485 (Modbus RTU)', group: 'field', location: 'wall',
+      x: 2560, y: 240, w: 190, h: 140,
+      part: 'type open', source: 'measuring point: climate unit outlet', state: 'planned',
+      pins: [
+        { id: 'IN', side: 'l', at: 90, label: 'bus in', kind: 'conn' },
+        { id: 'OUT', side: 'r', at: 90, label: 'bus out', kind: 'conn' }
+      ]
+    },
+    {
+      id: 'BT3', name: 'T/RH sensor, camera tower', type: 'temperature and humidity sensor, RS-485 (Modbus RTU)', group: 'field', location: 'outside',
+      x: 2900, y: 640, w: 190, h: 140,
+      part: 'type open', source: 'measuring point: camera tower', state: 'planned',
+      pins: [
+        { id: 'IN', side: 'l', at: 90, label: 'bus in', kind: 'conn' },
+        { id: 'OUT', side: 'r', at: 90, label: 'bus out', kind: 'conn' }
+      ]
+    },
+    {
+      id: 'BT4', name: 'T/RH sensor, behind the protective window (dew point)', type: 'temperature and humidity sensor, RS-485 (Modbus RTU)', group: 'field', location: 'outside',
+      x: 2900, y: 820, w: 190, h: 140,
+      part: 'type open', source: 'measuring point: behind the protective window (dew point)', state: 'planned',
+      pins: [
+        { id: 'IN', side: 'l', at: 90, label: 'bus in', kind: 'conn' },
+        { id: 'OUT', side: 'r', at: 90, label: 'bus out', kind: 'conn' }
+      ]
+    },
+    {
+      id: 'BT5', name: 'T/RH sensor, outside ambient', type: 'temperature and humidity sensor, RS-485 (Modbus RTU)', group: 'field', location: 'outside',
+      x: 2560, y: 1300, w: 190, h: 140,
+      part: 'type open', source: 'measuring point: outside ambient', state: 'planned',
+      pins: [
+        { id: 'IN', side: 'l', at: 90, label: 'bus in', kind: 'conn' },
+        { id: 'OUT', side: 'r', at: 90, label: 'bus out', kind: 'conn' }
+      ]
+    },
+    {
+      id: 'BL1', name: 'Water leak sensor', type: 'water leak sensor at the bottom of the box', group: 'field',
+      x: 2560, y: 1440, w: 190, h: 140,
+      part: 'type open', source: 'input of the control board', state: 'planned',
+      pins: [
+        { id: 'SIG', side: 'l', at: 90, label: 'signal', kind: 'conn' }
+      ]
+    },
+    {
+      id: 'MA1', name: 'Servo motor', type: 'servo motor with holding brake and encoder (size follows the drive)', group: 'field', location: 'outside',
+      x: 2900, y: 60, w: 190, h: 265,
+      part: 'type open', source: 'in the rotary housing', state: 'planned',
+      pins: [
+        { id: 'U', side: 'l', at: 90, label: 'U' },
+        { id: 'V', side: 'l', at: 115, label: 'V' },
+        { id: 'W', side: 'l', at: 140, label: 'W' },
+        { id: 'PE', side: 'l', at: 165, label: 'PE' },
+        { id: 'BKA', side: 'l', at: 190, label: 'brake +' },
+        { id: 'BKB', side: 'l', at: 215, label: 'brake -' },
+        { id: 'ENC', side: 'r', at: 90, label: 'encoder', kind: 'conn' }
+      ]
+    },
+    {
+      id: 'BG1', name: 'Limit switch 1', type: 'inductive limit switch, PNP NC', group: 'field', location: 'outside',
+      x: 2900, y: 300, w: 190, h: 190,
+      part: 'type open', source: 'in the rotary housing', state: 'planned',
+      pins: [
+        { id: 'BN', side: 'l', at: 90, label: 'BN +' },
+        { id: 'BU', side: 'l', at: 115, label: 'BU M' },
+        { id: 'BK', side: 'l', at: 140, label: 'BK signal' }
+      ]
+    },
+    {
+      id: 'BG2', name: 'Limit switch 2', type: 'inductive limit switch, PNP NC', group: 'field', location: 'outside',
+      x: 2900, y: 440, w: 190, h: 190,
+      part: 'type open', source: 'in the rotary housing', state: 'planned',
+      pins: [
+        { id: 'BN', side: 'l', at: 90, label: 'BN +' },
+        { id: 'BU', side: 'l', at: 115, label: 'BU M' },
+        { id: 'BK', side: 'l', at: 140, label: 'BK signal' }
+      ]
+    },
+    {
+      id: 'BG4', name: 'Service door switch', type: 'safety switch on the rotary housing service door, 2 NC', group: 'operator', location: 'outside',
+      x: 2900, y: 1000, w: 190, h: 215,
+      part: 'type open', source: 'in the rotary housing', state: 'planned',
+      pins: [
+        { id: '11', side: 'l', at: 90, label: '11' },
+        { id: '12', side: 'l', at: 115, label: '12' },
+        { id: '21', side: 'l', at: 140, label: '21' },
+        { id: '22', side: 'l', at: 165, label: '22' }
+      ]
+    },
+    {
+      id: 'TB3', name: 'Camera supply', type: 'converter from the 12 V rail to the camera input (camera model open)', group: 'supply', location: 'outside',
+      x: 2900, y: 1180, w: 190, h: 140,
+      part: 'type open', source: 'in the camera tower', state: 'planned',
+      pins: [
+        { id: 'IN', side: 'l', at: 90, label: '12 V in', kind: 'conn' },
+        { id: 'OUT', side: 'r', at: 90, label: 'camera out', kind: 'conn' }
+      ]
+    },
+    {
+      id: 'BR1', name: 'Camera', type: 'Sony camera, LH supplied; count per unit open', group: 'field', location: 'outside',
+      x: 3120, y: 1180, w: 190, h: 165,
+      part: 'Sony, LH supplied (model and count open)', source: 'in the camera tower behind the protective window', state: 'planned',
+      pins: [
+        { id: 'PWR', side: 'l', at: 90, label: 'power', kind: 'conn' },
+        { id: 'DATA', side: 'l', at: 115, label: 'images', kind: 'conn' }
+      ]
+    },
+    {
+      id: 'GQ1', name: 'Tower fan', type: 'fan of the camera tower, 24 V with tach output', group: 'cooling', location: 'outside',
+      x: 2900, y: 1380, w: 190, h: 140,
+      part: 'type open', source: 'switched by the control board', state: 'planned',
+      pins: [
+        { id: 'PWR', side: 'l', at: 90, label: 'supply + tach', kind: 'conn' }
+      ]
+    }
+  ],
+
+  // Single wires inside the box. No length: the enclosure is not laid out yet.
+  wires: [
+    { id: '1', sheet: '2', kind: 'ac', from: 'XD1.Lo', to: 'QB1.1', fn: 'L to the main switch', mm2: 2.5, color: 'BN', status: 'to verify' },
+    { id: '2', sheet: '2', kind: 'ac', from: 'XD1.No', to: 'QB1.3', fn: 'N to the main switch', mm2: 2.5, color: 'BU', status: 'to verify' },
+    { id: '3', sheet: '2', kind: 'ac', from: 'QB1.2', to: 'FA1.L', fn: 'L to the SPD', mm2: 2.5, color: 'BN', status: 'to verify' },
+    { id: '4', sheet: '2', kind: 'ac', from: 'QB1.4', to: 'FA1.N', fn: 'N to the SPD', mm2: 2.5, color: 'BU', status: 'to verify' },
+    { id: '5', sheet: '2', kind: 'pe', from: 'FA1.PE', to: 'XE1.p1', fn: 'PE of the SPD', mm2: 4, color: 'GNYE', status: 'to verify' },
+    { id: '6', sheet: '2', kind: 'ac', from: 'QB1.2', to: 'PG1.Lin', fn: 'L to the energy meter', mm2: 2.5, color: 'BN', status: 'to verify' },
+    { id: '7', sheet: '2', kind: 'ac', from: 'QB1.4', to: 'PG1.N', fn: 'N to the energy meter', mm2: 2.5, color: 'BU', status: 'to verify' },
+    { id: '8', sheet: '2', kind: 'ac', from: 'PG1.Lout', to: 'FB1.1', fn: 'L to the RCCB', mm2: 2.5, color: 'BN', status: 'to verify' },
+    { id: '9', sheet: '2', kind: 'ac', from: 'QB1.4', to: 'FB1.N', fn: 'N to the RCCB', mm2: 2.5, color: 'BU', status: 'to verify' },
+    { id: '10', sheet: '2', kind: 'ac', from: 'FB1.2', to: 'FC1.1', fn: 'L to the MCBs', mm2: 2.5, color: 'BN', status: 'to verify' },
+    { id: '11', sheet: '2', kind: 'ac', from: 'FC1.1', to: 'FC2.1', fn: 'L bridge FC1 to FC2', mm2: 2.5, color: 'BN', status: 'to verify' },
+    { id: '12', sheet: '2', kind: 'ac', from: 'FC2.1', to: 'FC3.1', fn: 'L bridge FC2 to FC3', mm2: 2.5, color: 'BN', status: 'to verify' },
+    { id: '13', sheet: '2', kind: 'ac', from: 'FC3.1', to: 'FC4.1', fn: 'L bridge FC3 to FC4', mm2: 2.5, color: 'BN', status: 'to verify' },
+    { id: '14', sheet: '2', kind: 'ac', from: 'FC4.1', to: 'FC5.1', fn: 'L bridge FC4 to FC5', mm2: 2.5, color: 'BN', status: 'to verify' },
+    { id: '15', sheet: '2', kind: 'ac', from: 'FC5.1', to: 'FC6.1', fn: 'L bridge FC5 to FC6', mm2: 2.5, color: 'BN', status: 'to verify' },
+    { id: '16', sheet: '2', kind: 'ac', from: 'FB1.N2', to: 'XD9.N1', fn: 'N to the N distribution', mm2: 2.5, color: 'BU', status: 'to verify' },
+    { id: '17', sheet: '2', kind: 'pe', from: 'XD1.PEo', to: 'XE1.p2', fn: 'PE from the supply', mm2: 4, color: 'GNYE', status: 'to verify' },
+    { id: '18', sheet: '2', kind: 'ac', from: 'FC1.2', to: 'TA1.L1', fn: 'L servo drive', mm2: 1.5, color: 'BN', status: 'to verify' },
+    { id: '19', sheet: '2', kind: 'ac', from: 'XD9.N2', to: 'TA1.L2', fn: 'N servo drive', mm2: 1.5, color: 'BU', status: 'to verify' },
+    { id: '20', sheet: '2', kind: 'pe', from: 'XE1.p3', to: 'TA1.PE', fn: 'PE servo drive', mm2: 2.5, color: 'GNYE', status: 'to verify' },
+    { id: '21', sheet: '2', kind: 'ac', from: 'FC2.2', to: 'TB1.L', fn: 'L 24 V supply', mm2: 1.5, color: 'BN', status: 'to verify' },
+    { id: '22', sheet: '2', kind: 'ac', from: 'XD9.N3', to: 'TB1.N', fn: 'N 24 V supply', mm2: 1.5, color: 'BU', status: 'to verify' },
+    { id: '23', sheet: '2', kind: 'pe', from: 'XE1.p4', to: 'TB1.PE', fn: 'PE 24 V supply', mm2: 1.5, color: 'GNYE', status: 'to verify' },
+    { id: '24', sheet: '2', kind: 'ac', from: 'FC3.2', to: 'TB2.L', fn: 'L 12 V supply', mm2: 1.5, color: 'BN', status: 'to verify' },
+    { id: '25', sheet: '2', kind: 'ac', from: 'XD9.N4', to: 'TB2.N', fn: 'N 12 V supply', mm2: 1.5, color: 'BU', status: 'to verify' },
+    { id: '26', sheet: '2', kind: 'pe', from: 'XE1.p5', to: 'TB2.PE', fn: 'PE 12 V supply', mm2: 1.5, color: 'GNYE', status: 'to verify' },
+    { id: '27', sheet: '2', kind: 'ac', from: 'FC4.2', to: 'XD2.L1', fn: 'L climate unit', mm2: 1.5, color: 'BN', status: 'to verify' },
+    { id: '28', sheet: '2', kind: 'ac', from: 'XD9.N5', to: 'XD2.N1', fn: 'N climate unit', mm2: 1.5, color: 'BU', status: 'to verify' },
+    { id: '29', sheet: '2', kind: 'pe', from: 'XE1.p6', to: 'XD2.PE1', fn: 'PE climate unit', mm2: 1.5, color: 'GNYE', status: 'to verify' },
+    { id: '30', sheet: '2', kind: 'ac', from: 'FC5.2', to: 'XD2.L2', fn: 'L heater', mm2: 1.5, color: 'BN', status: 'to verify' },
+    { id: '31', sheet: '2', kind: 'ac', from: 'XD9.N6', to: 'XD2.N2', fn: 'N heater', mm2: 1.5, color: 'BU', status: 'to verify' },
+    { id: '32', sheet: '2', kind: 'pe', from: 'XE1.p7', to: 'XD2.PE2', fn: 'PE heater', mm2: 1.5, color: 'GNYE', status: 'to verify' },
+    { id: '33', sheet: '3', kind: 'dc', from: 'TB1.VP', to: 'KF2.VP24', fn: 'L+ 24 V to the control board', mm2: 1.5, color: 'RD', status: 'to verify' },
+    { id: '34', sheet: '3', kind: 'dc', from: 'TB1.VM', to: 'KF2.VM24', fn: 'M 24 V to the control board', mm2: 1.5, color: 'BU', status: 'to verify' },
+    { id: '35', sheet: '3', kind: 'dc', from: 'TB2.VP', to: 'KF2.VP12', fn: 'L+ 12 V to the control board', mm2: 1.5, color: 'WH', status: 'to verify' },
+    { id: '36', sheet: '3', kind: 'dc', from: 'TB2.VM', to: 'KF2.VM12', fn: 'M 12 V to the control board', mm2: 1.5, color: 'BU', status: 'to verify' },
+    { id: '37', sheet: '3', kind: 'dc', from: 'KF2.S+', to: 'XD3.P1', fn: 'L+ 24 V safety and drive I/O (fused on the board)', mm2: 1.5, color: 'RD', status: 'to verify' },
+    { id: '38', sheet: '3', kind: 'dc', from: 'KF2.S-', to: 'XD3.M1', fn: 'M 24 V safety and drive I/O', mm2: 1.5, color: 'BU', status: 'to verify' },
+    { id: '39', sheet: '3', kind: 'pe', from: 'XD3.M2', to: 'XE1.p8', fn: 'M of the PELV system earthed at one point', mm2: 1.5, color: 'GNYE', status: 'to verify' },
+    { id: '40', sheet: '4', kind: 'ctl', from: 'XD3.P2', to: 'SF1.11', fn: 'STO channel 1 to the emergency stop', mm2: 0.75, color: 'RD', status: 'to verify' },
+    { id: '41', sheet: '4', kind: 'ctl', from: 'SF1.12', to: 'BG3.11', fn: 'STO channel 1 to the box door switch', mm2: 0.75, color: 'RD', status: 'to verify' },
+    { id: '42', sheet: '4', kind: 'ctl', from: 'BG3.12', to: 'XD6.C1', fn: 'STO channel 1 to the service door switch', mm2: 0.75, color: 'RD', status: 'to verify' },
+    { id: '43', sheet: '4', kind: 'ctl', from: 'XD6.C2', to: 'TA1.STO1', fn: 'STO channel 1 to the drive', mm2: 0.75, color: 'RD', status: 'to verify' },
+    { id: '44', sheet: '4', kind: 'ctl', from: 'XD3.P3', to: 'SF1.21', fn: 'STO channel 2 to the emergency stop', mm2: 0.75, color: 'RD', status: 'to verify' },
+    { id: '45', sheet: '4', kind: 'ctl', from: 'SF1.22', to: 'BG3.21', fn: 'STO channel 2 to the box door switch', mm2: 0.75, color: 'RD', status: 'to verify' },
+    { id: '46', sheet: '4', kind: 'ctl', from: 'BG3.22', to: 'XD6.C3', fn: 'STO channel 2 to the service door switch', mm2: 0.75, color: 'RD', status: 'to verify' },
+    { id: '47', sheet: '4', kind: 'ctl', from: 'XD6.C4', to: 'TA1.STO2', fn: 'STO channel 2 to the drive', mm2: 0.75, color: 'RD', status: 'to verify' },
+    { id: '48', sheet: '4', kind: 'ctl', from: 'XD3.M3', to: 'TA1.COM', fn: 'STO COM', mm2: 0.75, color: 'BU', status: 'to verify' },
+    { id: '49', sheet: '4', kind: 'ctl', from: 'XD3.P4', to: 'KF3.11', fn: 'L+ brake through the relay contact', mm2: 0.75, color: 'RD', status: 'to verify' },
+    { id: '50', sheet: '4', kind: 'ctl', from: 'KF3.14', to: 'XD4.BK', fn: 'brake + switched', mm2: 0.75, color: 'RD', status: 'to verify' },
+    { id: '51', sheet: '4', kind: 'ctl', from: 'XD4.BKM', to: 'XD3.M4', fn: 'brake M', mm2: 0.75, color: 'BU', status: 'to verify' },
+    { id: '52', sheet: '4', kind: 'ctl', from: 'RA1.K', to: 'XD4.BK', fn: 'freewheeling diode cathode on brake +', mm2: 0.75, color: 'RD', status: 'to verify' },
+    { id: '53', sheet: '4', kind: 'ctl', from: 'RA1.A', to: 'XD4.BKM', fn: 'freewheeling diode anode on brake M', mm2: 0.75, color: 'BU', status: 'to verify' },
+    { id: '54', sheet: '4', kind: 'ctl', from: 'KF3.A2', to: 'XD3.M5', fn: 'relay coil M', mm2: 0.75, color: 'BU', status: 'to verify' },
+    { id: '55', sheet: '4', kind: 'ctl', from: 'XD3.P5', to: 'XD5.P1', fn: 'L+ limit switch 1', mm2: 0.75, color: 'RD', status: 'to verify' },
+    { id: '56', sheet: '4', kind: 'ctl', from: 'XD5.P1', to: 'XD5.P2', fn: 'L+ bridge to limit switch 2', mm2: 0.75, color: 'RD', status: 'to verify' },
+    { id: '57', sheet: '4', kind: 'ctl', from: 'XD3.M6', to: 'XD5.M1', fn: 'M limit switch 1', mm2: 0.75, color: 'BU', status: 'to verify' },
+    { id: '58', sheet: '4', kind: 'ctl', from: 'XD5.M1', to: 'XD5.M2', fn: 'M bridge to limit switch 2', mm2: 0.75, color: 'BU', status: 'to verify' },
+    { id: '59', sheet: '5', kind: 'ctl', from: 'PG1.A', to: 'KF2.X42', fn: 'RS-485 A energy meter', mm2: 0.5, color: 'WH', status: 'to verify' },
+    { id: '60', sheet: '5', kind: 'ctl', from: 'PG1.B', to: 'KF2.X42', fn: 'RS-485 B energy meter', mm2: 0.5, color: 'BN', status: 'to verify' },
+    { id: '61', sheet: '5', kind: 'ctl', from: 'PG1.GND', to: 'KF2.X42', fn: 'RS-485 GND energy meter', mm2: 0.5, color: 'GY', status: 'to verify' }
+  ],
+
+  // Cables; the ones between the box and the rotary housing run in a cable loop for the 180
+  // degree pan (no slip ring). No length: the enclosure and the housing are not laid out yet.
+  cables: [
+    {
+      id: 'WD1', name: 'Supply cable', spec: 'fixed installation cable 3G2.5 (type and size open)', mode: 'cores', sheet: '2',
+      sold: 'm', status: 'to verify', state: 'planned', shielded: false,
+      note: 'From the site supply through a cable gland; supplied and laid by the site (open).',
+      cores: [
+        { core: 'L', fn: 'L', from: 'XD0.L', to: 'XD1.L', mm2: 2.5, color: 'BN', kind: 'ac', sheet: '2' },
+        { core: 'N', fn: 'N', from: 'XD0.N', to: 'XD1.N', mm2: 2.5, color: 'BU', kind: 'ac', sheet: '2' },
+        { core: 'PE', fn: 'PE', from: 'XD0.PE', to: 'XD1.PE', mm2: 2.5, color: 'GNYE', kind: 'pe', sheet: '2' }
+      ]
+    },
+    {
+      id: 'WD5', name: 'Climate unit supply cable', spec: '3G1.5 (type open)', mode: 'cores', sheet: '2',
+      sold: 'm', status: 'to verify', state: 'planned', shielded: false,
+      note: 'To the climate unit on the box.',
+      cores: [
+        { core: 'L', fn: 'L climate unit', from: 'XD2.L1o', to: 'EC1.L', mm2: 1.5, color: 'BN', kind: 'ac', sheet: '2' },
+        { core: 'N', fn: 'N climate unit', from: 'XD2.N1o', to: 'EC1.N', mm2: 1.5, color: 'BU', kind: 'ac', sheet: '2' },
+        { core: 'PE', fn: 'PE climate unit', from: 'XD2.PE1o', to: 'EC1.PE', mm2: 1.5, color: 'GNYE', kind: 'pe', sheet: '2' }
+      ]
+    },
+    {
+      id: 'WD6', name: 'Heater supply cable', spec: '3G1.5 (type open)', mode: 'cores', sheet: '2',
+      sold: 'm', status: 'to verify', state: 'planned', shielded: false,
+      note: 'Only with the optional heater.',
+      cores: [
+        { core: 'L', fn: 'L heater', from: 'XD2.L2o', to: 'EB1.L', mm2: 1.5, color: 'BN', kind: 'ac', sheet: '2' },
+        { core: 'N', fn: 'N heater', from: 'XD2.N2o', to: 'EB1.N', mm2: 1.5, color: 'BU', kind: 'ac', sheet: '2' },
+        { core: 'PE', fn: 'PE heater', from: 'XD2.PE2o', to: 'EB1.PE', mm2: 1.5, color: 'GNYE', kind: 'pe', sheet: '2' }
+      ]
+    },
+    {
+      id: 'WD2', name: 'Motor power and brake cable', spec: 'servo motor cable with brake cores, shielded (type follows the drive)', mode: 'cores', sheet: '6',
+      sold: 'm', status: 'to verify', state: 'planned', shielded: true,
+      note: 'Interconnect between the box and the rotary housing: the 180 degree pan needs a cable loop, not a slip ring; length open.',
+      cores: [
+        { core: 'U', fn: 'motor U', from: 'TA1.U', to: 'MA1.U', mm2: 0.75, color: 'CORE', kind: 'ac', sheet: '6' },
+        { core: 'V', fn: 'motor V', from: 'TA1.V', to: 'MA1.V', mm2: 0.75, color: 'CORE', kind: 'ac', sheet: '6' },
+        { core: 'W', fn: 'motor W', from: 'TA1.W', to: 'MA1.W', mm2: 0.75, color: 'CORE', kind: 'ac', sheet: '6' },
+        { core: 'PE', fn: 'motor PE', from: 'TA1.PEM', to: 'MA1.PE', mm2: 0.75, color: 'CORE', kind: 'pe', sheet: '6' },
+        { core: 'BK+', fn: 'brake +', from: 'XD4.BK2', to: 'MA1.BKA', mm2: 0.5, color: 'CORE', kind: 'ctl', sheet: '6' },
+        { core: 'BK-', fn: 'brake -', from: 'XD4.BKM2', to: 'MA1.BKB', mm2: 0.5, color: 'CORE', kind: 'ctl', sheet: '6' }
+      ]
+    },
+    {
+      id: 'WG1', name: 'Encoder cable', spec: 'servo encoder cable (type follows the drive)', mode: 'bundle', sheet: '6', from: 'TA1.CN2', to: 'MA1.ENC',
+      sold: 'factory', status: 'to verify', state: 'planned', shielded: true,
+      note: 'Interconnect between the box and the rotary housing: the 180 degree pan needs a cable loop, not a slip ring; length open.'
+    },
+    {
+      id: 'WG2', name: 'Drive I/O cable', spec: 'CN1 I/O cable with flying leads (type follows the drive)', mode: 'cores', sheet: '4',
+      sold: 'm', status: 'to verify', state: 'planned', shielded: true,
+      note: 'Inside the box.',
+      cores: [
+        { core: 'DO3+', fn: 'DO3+ brake output, L+', from: 'TA1.CN1', to: 'XD3.P6', mm2: 0.14, color: 'CORE', kind: 'ctl', sheet: '4' },
+        { core: 'DO3-', fn: 'DO3- to the brake relay coil', from: 'TA1.CN1', to: 'KF3.A1', mm2: 0.14, color: 'CORE', kind: 'ctl', sheet: '4' },
+        { core: 'DI1', fn: 'DI1 limit switch 1', from: 'TA1.CN1', to: 'XD5.S1', mm2: 0.14, color: 'CORE', kind: 'ctl', sheet: '4' },
+        { core: 'DI2', fn: 'DI2 limit switch 2', from: 'TA1.CN1', to: 'XD5.S2', mm2: 0.14, color: 'CORE', kind: 'ctl', sheet: '4' }
+      ]
+    },
+    {
+      id: 'WG7', name: 'Limit switch 1 cable', spec: '3-core sensor cable', mode: 'cores', sheet: '6',
+      sold: 'm', status: 'to verify', state: 'planned', shielded: false,
+      note: 'Interconnect between the box and the rotary housing: the 180 degree pan needs a cable loop, not a slip ring; length open.',
+      cores: [
+        { core: 'BN', fn: 'L+', from: 'XD5.P1', to: 'BG1.BN', mm2: 0.25, color: 'BN', kind: 'ctl', sheet: '6' },
+        { core: 'BU', fn: 'M', from: 'XD5.M1', to: 'BG1.BU', mm2: 0.25, color: 'BU', kind: 'ctl', sheet: '6' },
+        { core: 'BK', fn: 'signal', from: 'XD5.S1', to: 'BG1.BK', mm2: 0.25, color: 'BK', kind: 'ctl', sheet: '6' }
+      ]
+    },
+    {
+      id: 'WG8', name: 'Limit switch 2 cable', spec: '3-core sensor cable', mode: 'cores', sheet: '6',
+      sold: 'm', status: 'to verify', state: 'planned', shielded: false,
+      note: 'Interconnect between the box and the rotary housing: the 180 degree pan needs a cable loop, not a slip ring; length open.',
+      cores: [
+        { core: 'BN', fn: 'L+', from: 'XD5.P2', to: 'BG2.BN', mm2: 0.25, color: 'BN', kind: 'ctl', sheet: '6' },
+        { core: 'BU', fn: 'M', from: 'XD5.M2', to: 'BG2.BU', mm2: 0.25, color: 'BU', kind: 'ctl', sheet: '6' },
+        { core: 'BK', fn: 'signal', from: 'XD5.S2', to: 'BG2.BK', mm2: 0.25, color: 'BK', kind: 'ctl', sheet: '6' }
+      ]
+    },
+    {
+      id: 'WG5', name: 'Service door switch cable', spec: '4-core control cable', mode: 'cores', sheet: '6',
+      sold: 'm', status: 'to verify', state: 'planned', shielded: false,
+      note: 'Interconnect between the box and the rotary housing: the 180 degree pan needs a cable loop, not a slip ring; length open.',
+      cores: [
+        { core: '1', fn: 'STO ch 1 out', from: 'XD6.C1', to: 'BG4.11', mm2: 0.5, color: 'CORE', kind: 'ctl', sheet: '6' },
+        { core: '2', fn: 'STO ch 1 back', from: 'BG4.12', to: 'XD6.C2', mm2: 0.5, color: 'CORE', kind: 'ctl', sheet: '6' },
+        { core: '3', fn: 'STO ch 2 out', from: 'XD6.C3', to: 'BG4.21', mm2: 0.5, color: 'CORE', kind: 'ctl', sheet: '6' },
+        { core: '4', fn: 'STO ch 2 back', from: 'BG4.22', to: 'XD6.C4', mm2: 0.5, color: 'CORE', kind: 'ctl', sheet: '6' }
+      ]
+    },
+    {
+      id: 'WD3', name: 'Camera supply cable', spec: 'M12 power cable, 12 V', mode: 'bundle', sheet: '6', from: 'KF2.X10', to: 'TB3.IN',
+      sold: 'm', status: 'to verify', state: 'planned', shielded: false,
+      note: 'Interconnect between the box and the rotary housing: the 180 degree pan needs a cable loop, not a slip ring; length open.'
+    },
+    {
+      id: 'WD4', name: 'Camera power lead', spec: 'lead of the camera supply (camera model open)', mode: 'bundle', sheet: '6', from: 'TB3.OUT', to: 'BR1.PWR',
+      sold: 'factory', status: 'to verify', state: 'planned', shielded: false,
+      note: 'In the camera tower.'
+    },
+    {
+      id: 'WG9', name: 'Camera image cable', spec: 'camera data cable to the image processing computer (interface and type open)', mode: 'bundle', sheet: '6', from: 'BR1.DATA', to: 'KF5.CAM',
+      sold: 'm', status: 'to verify', state: 'planned', shielded: false,
+      note: 'Interconnect between the box and the rotary housing: the 180 degree pan needs a cable loop, not a slip ring; length open.'
+    },
+    {
+      id: 'WG3', name: 'Tower fan cable', spec: 'M12 cable, supply and tach', mode: 'bundle', sheet: '6', from: 'KF2.X21', to: 'GQ1.PWR',
+      sold: 'm', status: 'to verify', state: 'planned', shielded: false,
+      note: 'Interconnect between the box and the rotary housing: the 180 degree pan needs a cable loop, not a slip ring; length open.'
+    },
+    {
+      id: 'WG4', name: 'Tower sensor bus cable', spec: 'M12 RS-485 bus cable with supply', mode: 'bundle', sheet: '5', from: 'KF2.X41', to: 'BT3.IN',
+      sold: 'm', status: 'to verify', state: 'planned', shielded: false,
+      note: 'Interconnect between the box and the rotary housing: the 180 degree pan needs a cable loop, not a slip ring; length open.'
+    },
+    {
+      id: 'WG10', name: 'Tower sensor bus link', spec: 'M12 RS-485 bus cable with supply', mode: 'bundle', sheet: '5', from: 'BT3.OUT', to: 'BT4.IN',
+      sold: 'm', status: 'to verify', state: 'planned', shielded: false,
+      note: 'In the camera tower.'
+    },
+    {
+      id: 'WG11', name: 'Box sensor bus cable', spec: 'M12 RS-485 bus cable with supply', mode: 'bundle', sheet: '5', from: 'KF2.X40', to: 'BT1.IN',
+      sold: 'm', status: 'to verify', state: 'planned', shielded: false
+    },
+    {
+      id: 'WG12', name: 'Box sensor bus link', spec: 'M12 RS-485 bus cable with supply', mode: 'bundle', sheet: '5', from: 'BT1.OUT', to: 'BT2.IN',
+      sold: 'm', status: 'to verify', state: 'planned', shielded: false
+    },
+    {
+      id: 'WG13', name: 'Outside sensor bus link', spec: 'M12 RS-485 bus cable with supply', mode: 'bundle', sheet: '5', from: 'BT2.OUT', to: 'BT5.IN',
+      sold: 'm', status: 'to verify', state: 'planned', shielded: false,
+      note: 'Through a gland to the shaded outside sensor.'
+    },
+    {
+      id: 'WG14', name: 'Climate alarm cable', spec: 'M12 signal cable', mode: 'bundle', sheet: '5', from: 'EC1.ALM', to: 'KF2.X30',
+      sold: 'm', status: 'to verify', state: 'planned', shielded: false
+    },
+    {
+      id: 'WG15', name: 'Box door signal cable', spec: 'M12 signal cable', mode: 'bundle', sheet: '5', from: 'BG3.SIG', to: 'KF2.X31',
+      sold: 'm', status: 'to verify', state: 'planned', shielded: false
+    },
+    {
+      id: 'WG16', name: 'Water leak sensor cable', spec: 'M12 signal cable', mode: 'bundle', sheet: '5', from: 'BL1.SIG', to: 'KF2.X32',
+      sold: 'm', status: 'to verify', state: 'planned', shielded: false
+    },
+    {
+      id: 'WG17', name: 'PC header cable', spec: 'ribbon cable to the 40-pin header of the PC', mode: 'bundle', sheet: '3', from: 'KF1.GPIO', to: 'KF2.GPIO',
+      sold: 'factory', status: 'to verify', state: 'planned', shielded: false
+    },
+    {
+      id: 'WG18', name: 'PC RS-485 cable 1', spec: 'wafer cable, RS-485 sensor buses', mode: 'bundle', sheet: '3', from: 'KF1.COM1', to: 'KF2.COM1',
+      sold: 'factory', status: 'to verify', state: 'planned', shielded: false
+    },
+    {
+      id: 'WG19', name: 'PC RS-485 cable 2', spec: 'wafer cable, RS-485 energy meter', mode: 'bundle', sheet: '3', from: 'KF1.COM2', to: 'KF2.COM2',
+      sold: 'factory', status: 'to verify', state: 'planned', shielded: false
+    },
+    {
+      id: 'WD7', name: 'PC supply cable', spec: '12 V DC lead', mode: 'bundle', sheet: '3', from: 'KF2.X14', to: 'KF1.PWR',
+      sold: 'm', status: 'to verify', state: 'planned', shielded: false
+    },
+    {
+      id: 'WD8', name: 'Image processing supply cable', spec: '24 V DC lead to the Phoenix connector', mode: 'bundle', sheet: '3', from: 'KF2.X12', to: 'KF5.PWR',
+      sold: 'm', status: 'to verify', state: 'planned', shielded: false
+    },
+    {
+      id: 'WD9', name: 'Modem supply cable', spec: 'DC lead (voltage of the modem open)', mode: 'bundle', sheet: '5', from: 'KF2.X11', to: 'TF1.PWR',
+      sold: 'm', status: 'to verify', state: 'planned', shielded: false
+    },
+    {
+      id: 'WD10', name: 'Switch supply cable', spec: '24 V DC lead', mode: 'bundle', sheet: '5', from: 'KF2.X15', to: 'KF4.PWR',
+      sold: 'm', status: 'to verify', state: 'planned', shielded: false
+    },
+    {
+      id: 'WG20', name: 'EtherCAT cable', spec: 'Cat 6A S/FTP patch cable', mode: 'bundle', sheet: '5', from: 'KF1.LAN1', to: 'TA1.CN3',
+      sold: 'factory', status: 'to verify', state: 'planned', shielded: true
+    },
+    {
+      id: 'WG21', name: 'Network cable, control PC', spec: 'Cat 6A S/FTP patch cable', mode: 'bundle', sheet: '5', from: 'KF1.LAN2', to: 'KF4.P1',
+      sold: 'factory', status: 'to verify', state: 'planned', shielded: true
+    },
+    {
+      id: 'WG22', name: 'Network cable, image processing', spec: 'Cat 6A S/FTP patch cable', mode: 'bundle', sheet: '5', from: 'KF5.LAN1', to: 'KF4.P2',
+      sold: 'factory', status: 'to verify', state: 'planned', shielded: true
+    },
+    {
+      id: 'WG23', name: 'Network cable, modem', spec: 'Cat 6A S/FTP patch cable', mode: 'bundle', sheet: '5', from: 'TF1.LAN', to: 'KF4.P3',
+      sold: 'factory', status: 'to verify', state: 'planned', shielded: true
+    }
+  ],
+
+  // Open questions of the draft; the decisions and contract facts are in projects/lh-mvp/DECISIONS.md.
+  openItems: [
+    { topic: 'Enclosure', text: 'A double-walled outdoor cabinet built by IO Builder (reading being confirmed with the user). Its size is to be derived from the content; until then there is no layout, so no 3D view, routes, lengths or purchasing quantities.' },
+    { topic: 'Climate unit', text: 'OPEN, pending an F-gas check: the Seifert OC 5708-230V datasheet gives R134a (GWP 1430); vendor summaries of EU 2024/573 say new self-contained units up to 12 kW need GWP below 150 from 2027-01-01, or at most 750 on safety grounds.' },
+    { topic: 'Airflow for the image processing computer', text: 'The iEP-6020E (Orin NX) is rated -25 to 50 C only with 0.5-0.8 m/s airflow: the box circulation must blow across it.' },
+    { topic: 'Motion and cabinet control PC', text: 'UP Squared 7100: the GbE controller is not stated; OPEN whether it suits the IO Builder EtherCAT master. GPIO logic level not stated, 3.3 V assumed until confirmed.' },
+    { topic: 'Image processing computer', text: 'ASRock Industrial iEP-6020E: SKU open; supplier open (IO Builder or LH); power draw not stated. The 5G SKU (iEP-6020E-003) could replace the separate 5G modem, but with one nano SIM instead of the dual-SIM failover of the pre-contract proposal.' },
+    { topic: '5G modem', text: 'Supplier open, may be LH; antennas and their mounting open.' },
+    { topic: 'Camera', text: 'Sony, LH supplied; count per unit open; camera supply and image interface follow the camera model.' },
+    { topic: 'Servo drive', text: 'StepperOnline A6-EC 400 W with STO is a placeholder from lh-poc; the size is open.' },
+    { topic: 'Safety chain', text: 'Emergency stop and both door switches remove both STO channels directly, as in lh-poc; to be confirmed by the risk assessment of the MVP.' },
+    { topic: 'Ratings', text: 'MCB, fuse and conductor ratings are open until the loads are known.' }
+  ]
+};

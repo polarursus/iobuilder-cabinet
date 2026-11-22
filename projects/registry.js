@@ -14,6 +14,12 @@ Wiring.projectRegistry = {
       "stateDir": "data",
       "files": ["project.js", "parts.js", "thermal.js", "data.js", "sheets.js", "cabinet.js", "bom-defaults.js", "meter-devices.js", "schematic-pages.js"],
       "checks": ["clamps", "schematic", "map", "routes", "turnbacks", "stub-turns", "lengths", "route-vs-data", "clamp-optimiser"]
+    },
+    {
+      "id": "lh-mvp",
+      "title": "Digitize R MVP electrical box (draft)",
+      "files": ["project.js", "data.js", "sheets.js", "cabinet.js", "schematic-pages.js"],
+      "checks": ["schematic"]
     }
   ]
 };

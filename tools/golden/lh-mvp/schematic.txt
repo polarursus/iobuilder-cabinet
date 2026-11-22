@@ -1,0 +1,129 @@
+pages:
+   1  cover     Cover sheet
+   2  toc       Table of contents
+   3  cables    Cable list (1/3)
+   4  cables    Cable list (2/3)
+   5  cables    Cable list (3/3)
+   6  devices   Device list (1/3)
+   7  devices   Device list (2/3)
+   8  devices   Device list (3/3)
+coverage (placed / in data.js): wires 0/61, cable cores 0/29, bundle cables 0/24
+unplaced conductor ends: 
+    1 (wire) XD1.Lo -> QB1.1: not placed XD1.Lo, QB1.1
+    2 (wire) XD1.No -> QB1.3: not placed XD1.No, QB1.3
+    3 (wire) QB1.2 -> FA1.L: not placed QB1.2, FA1.L
+    4 (wire) QB1.4 -> FA1.N: not placed QB1.4, FA1.N
+    5 (wire) FA1.PE -> XE1.p1: not placed FA1.PE, XE1.p1
+    6 (wire) QB1.2 -> PG1.Lin: not placed QB1.2, PG1.Lin
+    7 (wire) QB1.4 -> PG1.N: not placed QB1.4, PG1.N
+    8 (wire) PG1.Lout -> FB1.1: not placed PG1.Lout, FB1.1
+    9 (wire) QB1.4 -> FB1.N: not placed QB1.4, FB1.N
+    10 (wire) FB1.2 -> FC1.1: not placed FB1.2, FC1.1
+    11 (wire) FC1.1 -> FC2.1: not placed FC1.1, FC2.1
+    12 (wire) FC2.1 -> FC3.1: not placed FC2.1, FC3.1
+    13 (wire) FC3.1 -> FC4.1: not placed FC3.1, FC4.1
+    14 (wire) FC4.1 -> FC5.1: not placed FC4.1, FC5.1
+    15 (wire) FC5.1 -> FC6.1: not placed FC5.1, FC6.1
+    16 (wire) FB1.N2 -> XD9.N1: not placed FB1.N2, XD9.N1
+    17 (wire) XD1.PEo -> XE1.p2: not placed XD1.PEo, XE1.p2
+    18 (wire) FC1.2 -> TA1.L1: not placed FC1.2, TA1.L1
+    19 (wire) XD9.N2 -> TA1.L2: not placed XD9.N2, TA1.L2
+    20 (wire) XE1.p3 -> TA1.PE: not placed XE1.p3, TA1.PE
+    21 (wire) FC2.2 -> TB1.L: not placed FC2.2, TB1.L
+    22 (wire) XD9.N3 -> TB1.N: not placed XD9.N3, TB1.N
+    23 (wire) XE1.p4 -> TB1.PE: not placed XE1.p4, TB1.PE
+    24 (wire) FC3.2 -> TB2.L: not placed FC3.2, TB2.L
+    25 (wire) XD9.N4 -> TB2.N: not placed XD9.N4, TB2.N
+    26 (wire) XE1.p5 -> TB2.PE: not placed XE1.p5, TB2.PE
+    27 (wire) FC4.2 -> XD2.L1: not placed FC4.2, XD2.L1
+    28 (wire) XD9.N5 -> XD2.N1: not placed XD9.N5, XD2.N1
+    29 (wire) XE1.p6 -> XD2.PE1: not placed XE1.p6, XD2.PE1
+    30 (wire) FC5.2 -> XD2.L2: not placed FC5.2, XD2.L2
+    31 (wire) XD9.N6 -> XD2.N2: not placed XD9.N6, XD2.N2
+    32 (wire) XE1.p7 -> XD2.PE2: not placed XE1.p7, XD2.PE2
+    33 (wire) TB1.VP -> KF2.VP24: not placed TB1.VP, KF2.VP24
+    34 (wire) TB1.VM -> KF2.VM24: not placed TB1.VM, KF2.VM24
+    35 (wire) TB2.VP -> KF2.VP12: not placed TB2.VP, KF2.VP12
+    36 (wire) TB2.VM -> KF2.VM12: not placed TB2.VM, KF2.VM12
+    37 (wire) KF2.S+ -> XD3.P1: not placed KF2.S+, XD3.P1
+    38 (wire) KF2.S- -> XD3.M1: not placed KF2.S-, XD3.M1
+    39 (wire) XD3.M2 -> XE1.p8: not placed XD3.M2, XE1.p8
+    40 (wire) XD3.P2 -> SF1.11: not placed XD3.P2, SF1.11
+    41 (wire) SF1.12 -> BG3.11: not placed SF1.12, BG3.11
+    42 (wire) BG3.12 -> XD6.C1: not placed BG3.12, XD6.C1
+    43 (wire) XD6.C2 -> TA1.STO1: not placed XD6.C2, TA1.STO1
+    44 (wire) XD3.P3 -> SF1.21: not placed XD3.P3, SF1.21
+    45 (wire) SF1.22 -> BG3.21: not placed SF1.22, BG3.21
+    46 (wire) BG3.22 -> XD6.C3: not placed BG3.22, XD6.C3
+    47 (wire) XD6.C4 -> TA1.STO2: not placed XD6.C4, TA1.STO2
+    48 (wire) XD3.M3 -> TA1.COM: not placed XD3.M3, TA1.COM
+    49 (wire) XD3.P4 -> KF3.11: not placed XD3.P4, KF3.11
+    50 (wire) KF3.14 -> XD4.BK: not placed KF3.14, XD4.BK
+    51 (wire) XD4.BKM -> XD3.M4: not placed XD4.BKM, XD3.M4
+    52 (wire) RA1.K -> XD4.BK: not placed RA1.K, XD4.BK
+    53 (wire) RA1.A -> XD4.BKM: not placed RA1.A, XD4.BKM
+    54 (wire) KF3.A2 -> XD3.M5: not placed KF3.A2, XD3.M5
+    55 (wire) XD3.P5 -> XD5.P1: not placed XD3.P5, XD5.P1
+    56 (wire) XD5.P1 -> XD5.P2: not placed XD5.P1, XD5.P2
+    57 (wire) XD3.M6 -> XD5.M1: not placed XD3.M6, XD5.M1
+    58 (wire) XD5.M1 -> XD5.M2: not placed XD5.M1, XD5.M2
+    59 (wire) PG1.A -> KF2.X42: not placed PG1.A, KF2.X42
+    60 (wire) PG1.B -> KF2.X42: not placed PG1.B, KF2.X42
+    61 (wire) PG1.GND -> KF2.X42: not placed PG1.GND, KF2.X42
+    WD1/L (core) XD0.L -> XD1.L: not placed XD0.L, XD1.L
+    WD1/N (core) XD0.N -> XD1.N: not placed XD0.N, XD1.N
+    WD1/PE (core) XD0.PE -> XD1.PE: not placed XD0.PE, XD1.PE
+    WD5/L (core) XD2.L1o -> EC1.L: not placed XD2.L1o, EC1.L
+    WD5/N (core) XD2.N1o -> EC1.N: not placed XD2.N1o, EC1.N
+    WD5/PE (core) XD2.PE1o -> EC1.PE: not placed XD2.PE1o, EC1.PE
+    WD6/L (core) XD2.L2o -> EB1.L: not placed XD2.L2o, EB1.L
+    WD6/N (core) XD2.N2o -> EB1.N: not placed XD2.N2o, EB1.N
+    WD6/PE (core) XD2.PE2o -> EB1.PE: not placed XD2.PE2o, EB1.PE
+    WD2/U (core) TA1.U -> MA1.U: not placed TA1.U, MA1.U
+    WD2/V (core) TA1.V -> MA1.V: not placed TA1.V, MA1.V
+    WD2/W (core) TA1.W -> MA1.W: not placed TA1.W, MA1.W
+    WD2/PE (core) TA1.PEM -> MA1.PE: not placed TA1.PEM, MA1.PE
+    WD2/BK+ (core) XD4.BK2 -> MA1.BKA: not placed XD4.BK2, MA1.BKA
+    WD2/BK- (core) XD4.BKM2 -> MA1.BKB: not placed XD4.BKM2, MA1.BKB
+    WG1 (bundle) TA1.CN2 -> MA1.ENC: not placed TA1.CN2, MA1.ENC
+    WG2/DO3+ (core) TA1.CN1 -> XD3.P6: not placed TA1.CN1, XD3.P6
+    WG2/DO3- (core) TA1.CN1 -> KF3.A1: not placed TA1.CN1, KF3.A1
+    WG2/DI1 (core) TA1.CN1 -> XD5.S1: not placed TA1.CN1, XD5.S1
+    WG2/DI2 (core) TA1.CN1 -> XD5.S2: not placed TA1.CN1, XD5.S2
+    WG7/BN (core) XD5.P1 -> BG1.BN: not placed XD5.P1, BG1.BN
+    WG7/BU (core) XD5.M1 -> BG1.BU: not placed XD5.M1, BG1.BU
+    WG7/BK (core) XD5.S1 -> BG1.BK: not placed XD5.S1, BG1.BK
+    WG8/BN (core) XD5.P2 -> BG2.BN: not placed XD5.P2, BG2.BN
+    WG8/BU (core) XD5.M2 -> BG2.BU: not placed XD5.M2, BG2.BU
+    WG8/BK (core) XD5.S2 -> BG2.BK: not placed XD5.S2, BG2.BK
+    WG5/1 (core) XD6.C1 -> BG4.11: not placed XD6.C1, BG4.11
+    WG5/2 (core) BG4.12 -> XD6.C2: not placed BG4.12, XD6.C2
+    WG5/3 (core) XD6.C3 -> BG4.21: not placed XD6.C3, BG4.21
+    WG5/4 (core) BG4.22 -> XD6.C4: not placed BG4.22, XD6.C4
+    WD3 (bundle) KF2.X10 -> TB3.IN: not placed KF2.X10, TB3.IN
+    WD4 (bundle) TB3.OUT -> BR1.PWR: not placed TB3.OUT, BR1.PWR
+    WG9 (bundle) BR1.DATA -> KF5.CAM: not placed BR1.DATA, KF5.CAM
+    WG3 (bundle) KF2.X21 -> GQ1.PWR: not placed KF2.X21, GQ1.PWR
+    WG4 (bundle) KF2.X41 -> BT3.IN: not placed KF2.X41, BT3.IN
+    WG10 (bundle) BT3.OUT -> BT4.IN: not placed BT3.OUT, BT4.IN
+    WG11 (bundle) KF2.X40 -> BT1.IN: not placed KF2.X40, BT1.IN
+    WG12 (bundle) BT1.OUT -> BT2.IN: not placed BT1.OUT, BT2.IN
+    WG13 (bundle) BT2.OUT -> BT5.IN: not placed BT2.OUT, BT5.IN
+    WG14 (bundle) EC1.ALM -> KF2.X30: not placed EC1.ALM, KF2.X30
+    WG15 (bundle) BG3.SIG -> KF2.X31: not placed BG3.SIG, KF2.X31
+    WG16 (bundle) BL1.SIG -> KF2.X32: not placed BL1.SIG, KF2.X32
+    WG17 (bundle) KF1.GPIO -> KF2.GPIO: not placed KF1.GPIO, KF2.GPIO
+    WG18 (bundle) KF1.COM1 -> KF2.COM1: not placed KF1.COM1, KF2.COM1
+    WG19 (bundle) KF1.COM2 -> KF2.COM2: not placed KF1.COM2, KF2.COM2
+    WD7 (bundle) KF2.X14 -> KF1.PWR: not placed KF2.X14, KF1.PWR
+    WD8 (bundle) KF2.X12 -> KF5.PWR: not placed KF2.X12, KF5.PWR
+    WD9 (bundle) KF2.X11 -> TF1.PWR: not placed KF2.X11, TF1.PWR
+    WD10 (bundle) KF2.X15 -> KF4.PWR: not placed KF2.X15, KF4.PWR
+    WG20 (bundle) KF1.LAN1 -> TA1.CN3: not placed KF1.LAN1, TA1.CN3
+    WG21 (bundle) KF1.LAN2 -> KF4.P1: not placed KF1.LAN2, KF4.P1
+    WG22 (bundle) KF5.LAN1 -> KF4.P2: not placed KF5.LAN1, KF4.P2
+    WG23 (bundle) TF1.LAN -> KF4.P3: not placed TF1.LAN, KF4.P3
+devices with conductors but no symbol: -XD0, -XD1, -QB1, -FA1, -PG1, -FB1, -FC1, -FC2, -FC3, -FC4, -FC5, -FC6, -XD9, -XE1, -XD2, -TB1, -TB2, -TA1, -EC1, -EB1, -KF2, -XD3, -SF1, -BG3, -XD6, -KF3, -XD4, -RA1, -XD5, -KF1, -KF5, -KF4, -TF1, -BT1, -BT2, -BT3, -BT4, -BT5, -BL1, -MA1, -BG1, -BG2, -BG4, -TB3, -BR1, -GQ1
+errors: none
+warnings: none
+geometry: no overlaps
