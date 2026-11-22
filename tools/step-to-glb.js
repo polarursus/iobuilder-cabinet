@@ -3,7 +3,8 @@
 
 // Converts every STEP / IGES file under cad/ into a binary glTF (.glb) next to it and writes
 // cad/models.json, the index the 3D view reads. A file is converted again only when its
-// content or the tessellation settings change. Usage: node tools/step-to-glb.js [--force]
+// content or the tessellation settings change; a model whose source is not in cad/ keeps its
+// entry while its .glb is there. Usage: node tools/step-to-glb.js [--force]
 
 const fs = require('fs');
 const path = require('path');
@@ -191,11 +192,25 @@ async function main() {
     converted++;
     console.log(`${triangles} triangles, ${(glb.length / 1048576).toFixed(1)} MB, ${((Date.now() - started) / 1000).toFixed(1)} s`);
   }
-  const doc = { generated: new Date().toISOString(), files };
-  const tmp = `${INDEX}.tmp`;
-  fs.writeFileSync(tmp, `${JSON.stringify(doc, null, 1)}\n`);
-  fs.renameSync(tmp, INDEX);
-  console.log(`${Object.keys(files).length} models ready, ${converted} converted${failed ? `, ${failed} failed` : ''}.`);
+  // A model whose source is not in cad/ (the STEP files are kept outside git) stays listed as
+  // long as its .glb is there, so a checkout without the sources still shows every model.
+  let kept = 0;
+  Object.entries(old.files).forEach(([outRel, entry]) => {
+    if (files[outRel] || !entry || !entry.source) return;
+    if (fs.existsSync(path.join(CAD, entry.source)) || !fs.existsSync(path.join(CAD, outRel))) return;
+    files[outRel] = entry;
+    kept++;
+  });
+  const sorted = Object.fromEntries(Object.keys(files).sort().map((k) => [k, files[k]]));
+  // The index is rewritten only when its list changed, so a run that converts nothing leaves the
+  // file (and its generated time) as it is.
+  if (JSON.stringify(sorted) !== JSON.stringify(old.files)) {
+    const doc = { generated: new Date().toISOString(), files: sorted };
+    const tmp = `${INDEX}.tmp`;
+    fs.writeFileSync(tmp, `${JSON.stringify(doc, null, 1)}\n`);
+    fs.renameSync(tmp, INDEX);
+  }
+  console.log(`${Object.keys(sorted).length} models ready, ${converted} converted${kept ? `, ${kept} kept without their source` : ''}${failed ? `, ${failed} failed` : ''}.`);
   if (failed) process.exitCode = 1;
 }
 
