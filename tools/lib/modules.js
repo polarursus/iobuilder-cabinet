@@ -1,5 +1,6 @@
 // Loads the browser modules of the app in Node.js. A module name resolves to the project folder
-// first (the cabinet's own data), then the parts library, then the engine. The project folder is
+// first (the cabinet's own data), then the parts library, then the engine. Requiring this file
+// loads the prelude (parts lookup, parts library, project settings) first. The project folder is
 // CABINET_PROJECT (relative to the repository) or projects/lh-poc.
 'use strict';
 
@@ -20,11 +21,25 @@ function modulePath(name) {
   return hit;
 }
 
+// Loaded before any other module, in the order of the page: the parts lookup, the parts library,
+// the project's settings and its part map.
+const PRELUDE = [['engine', 'parts-lookup.js'], ['parts', 'terminals.js'], ['parts', 'devices.js'], ['project', 'project.js'], ['project', 'parts.js']];
+
+function prelude() {
+  global.window = global;
+  PRELUDE.forEach(([dir, name]) => {
+    const p = path.join(dir === 'project' ? projectDir() : path.join(ROOT, dir), name);
+    if (fs.existsSync(p)) require(p);
+  });
+}
+
 // Requires the named modules in order, with window bound to the Node.js global object.
 function load(names) {
   global.window = global;
   names.forEach((n) => require(modulePath(n)));
   return global.Wiring;
 }
+
+prelude();
 
 module.exports = { ROOT, projectDir, modulePath, path: modulePath, load };

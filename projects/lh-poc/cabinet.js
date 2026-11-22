@@ -18,14 +18,7 @@ Wiring.cabinet = {
   reserveTarget: 0.2,
   stockLengths: { rail: 500, duct: 2000 },
 
-  // Rail terminal blocks; heights and depths are approximate.
-  // railAt: distance from the top of the part to the rail centre line, measured on the WAGO
-  // models (the clips are off-centre); the 3D view uses the same orientation. WSI 4: width,
-  // length and the 32.5 mm TS 35 offset from the Weidmueller datasheet, depth = 54 mm with the
-  // rail minus the 7.5 mm rail; the offset is taken from the input (top) end. Viking 3: Legrand
-  // gives 46.5 mm height and 71.5 mm depth, taken as depth above the rail and length across
-  // it, clip centred. WAGO 2004-1407: 6.2 × 78.7 × 39.5 mm from the WAGO page, railAt scaled
-  // from the 2002-1407 model (31 of 70 mm). None of these has a measured model.
+  // Terminal types of this cabinet, from the parts library (parts/terminals.js).
   // clamps (TB-* rail items): pin ids of the ref from the top down; 2-conductor, fuse and
   // diode [top, bottom], fuse input on top; 4-conductor [top outer, top inner, bottom inner,
   // bottom outer]; '' = empty; 'extra:<id>' = bomDefaults extra wire, listed at both ends.
@@ -33,23 +26,23 @@ Wiring.cabinet = {
   // jumper (TB-* rail items): keys of the push-in jumpers in the item's jumper slots; each key
   // is on every adjacent item it bridges (2-way: two items), so an item between two jumpers
   // carries both.
-  parts: {
-    'TB-2.5': { name: 'Through terminal block 2.5 mm², 2 conductors, grey', example: 'WAGO 2002-1201', w: 5.2, h: 49, d: 33, railAt: 20 },
-    'TB-2.5-N': { name: 'Through terminal block 2.5 mm², 2 conductors, blue (N)', example: 'WAGO 2002-1204', w: 5.2, h: 49, d: 33, railAt: 20 },
-    'TB-2.5-Q': { name: 'Through terminal block 2.5 mm², 4 conductors, grey', example: 'WAGO 2002-1401', w: 5.2, h: 70, d: 33, railAt: 31 },
-    'TB-2.5-Q-N': { name: 'Through terminal block 2.5 mm², 4 conductors, blue (N)', example: 'WAGO 2002-1404', w: 5.2, h: 70, d: 33, railAt: 31 },
-    'TB-PE': { name: 'Ground terminal block 2.5 mm², 2 conductors', example: 'WAGO 2002-1207', w: 5.2, h: 49, d: 33, railAt: 20 },
-    'TB-PE-Q': { name: 'Ground terminal block 2.5 mm², 4 conductors', example: 'WAGO 2002-1407', w: 5.2, h: 70, d: 33, railAt: 31 },
-    'TB-FUSE-WSI': { name: 'Fuse terminal block 5 × 20 mm, pivoting holder, screw clamp, max. 6.3 A', example: 'Weidmüller WSI 4 1886580000', w: 8, h: 50.7, d: 46.5, railAt: 32.5 },
-    'TB-DIODE-V3': { name: 'Function terminal block with diode 1N4007, screw clamp', example: 'Legrand Viking 3 037154', w: 5, h: 71.5, d: 46.5, railAt: 35.75 },
-    'END-PLATE': { name: 'End and intermediate plate 0.8 mm, 2-conductor', example: 'WAGO 2002-1291', w: 0.8, h: 49, d: 33, railAt: 20 },
-    'END-PLATE-Q': { name: 'End and intermediate plate 0.8 mm, 4-conductor', example: 'WAGO 2002-1491', w: 0.8, h: 70, d: 33, railAt: 31 },
-    'END-PLATE-V3': { name: 'End plate for Viking 3 function blocks, 2 mm', example: 'Legrand 037555', w: 2, h: 71.5, d: 46.5, railAt: 35.75 },
-    'END-STOP': { name: 'End stop for TS 35 rail, screwless', example: 'WAGO 249-116', w: 6, h: 44, d: 35, railAt: 21 },
-    'TB-PE-4': { name: 'Ground terminal block 4 mm², 4 conductors, contact foot on the rail', example: 'WAGO 2004-1407', w: 6.2, h: 78.7, d: 39.5, railAt: 35 },
-    'END-PLATE-PE-4': { name: 'End and intermediate plate 1 mm, 4-conductor 2004', example: 'WAGO 2004-1491', w: 1, h: 78.7, d: 39.5, railAt: 35 },
-    'STANDOFF': { name: 'Standoff column M4, hex', example: 'DREMEC 127X50 (8 mm AF, F-F 50 mm) + DZ-M4-KB-1506 (7 mm AF, M-F 15 mm), the brass one screwed straight into the steel one' }
-  },
+  parts: Wiring.parts.catalogue([
+    'TB-2.5',
+    'TB-2.5-N',
+    'TB-2.5-Q',
+    'TB-2.5-Q-N',
+    'TB-PE',
+    'TB-PE-Q',
+    'TB-FUSE-WSI',
+    'TB-DIODE-V3',
+    'END-PLATE',
+    'END-PLATE-Q',
+    'END-PLATE-V3',
+    'END-STOP',
+    'TB-PE-4',
+    'END-PLATE-PE-4',
+    'STANDOFF'
+  ]),
 
   // D1 runs under the raised PC and R1, over the drive column, and stops 10 mm short of the
   // right plate edge, clear of the fan frame; D2 between R2 and R3; D4 is the only vertical duct,
@@ -81,7 +74,7 @@ Wiring.cabinet = {
         { gap: 43, free: true },
         { gap: 124 },
         { gap: 11, free: true },
-        { ref: 'BT1', label: 'BT1', w: 33, h: 60, d: 43, railAt: 30 },
+        Object.assign({ ref: 'BT1', label: 'BT1' }, Wiring.parts.sizeOf('BT1')),
         { gap: 12, free: true }
       ]
     },
@@ -114,7 +107,7 @@ Wiring.cabinet = {
         { ref: 'XD10', part: 'TB-2.5-Q', term: '18 M', clamps: ['ML', '', 'M', ''] },
         { ref: 'XD10', part: 'END-PLATE-Q' },
         { gap: 2 },
-        { ref: 'KF3', label: 'KF3', w: 6.2, h: 87.8, d: 75.6, railAt: 46.6 },
+        Object.assign({ ref: 'KF3', label: 'KF3' }, Wiring.parts.sizeOf('KF3')),
         { gap: 4 },
         { ref: 'XD8', part: 'TB-2.5-Q', term: '19 + in, BG1, BG2', clamps: ['P1', '', 'P2', 'P3'] },
         { ref: 'XD8', part: 'TB-2.5-Q', term: '20 0 V in, BG1, BG2, COM+', clamps: ['Z1', 'Z4', 'Z2', 'Z3'] },
@@ -149,17 +142,17 @@ Wiring.cabinet = {
         { ref: 'XE1', part: 'TB-PE-Q', term: '32 PE: XE2, spares', clamps: ['p8', 'p9', 'p10', 'p11'], jumper: ['XE1-23'] },
         { ref: 'XE1', part: 'END-PLATE-Q' },
         { part: 'END-STOP' },
-        { ref: 'FB1', label: 'FB1 RCCB type F', w: 36, h: 90, d: 70 },
-        { ref: 'FC1', label: 'FC1 C6', w: 18, h: 91, d: 78.5 },
-        { ref: 'FC2', label: 'FC2 C6', w: 18, h: 91, d: 78.5 },
-        { ref: 'FC3', label: 'FC3 C6', w: 18, h: 91, d: 78.5 },
+        Object.assign({ ref: 'FB1', label: 'FB1 RCCB type F' }, Wiring.parts.sizeOf('FB1')),
+        Object.assign({ ref: 'FC1', label: 'FC1 C6' }, Wiring.parts.sizeOf('FC1')),
+        Object.assign({ ref: 'FC2', label: 'FC2 C6' }, Wiring.parts.sizeOf('FC2')),
+        Object.assign({ ref: 'FC3', label: 'FC3 C6' }, Wiring.parts.sizeOf('FC3')),
         { gap: 3 },
         { ref: 'XD9', part: 'TB-2.5-Q-N', term: '33 N', clamps: ['in', 'n1', 'n2', 'n3'] },
         { ref: 'XD9', part: 'END-PLATE-Q' },
         { gap: 5 },
-        { ref: 'TB1', label: 'TB1 24 V', w: 30, h: 125.2, d: 116, railAt: 60 },
+        Object.assign({ ref: 'TB1', label: 'TB1 24 V' }, Wiring.parts.sizeOf('TB1')),
         { gap: 5 },
-        { ref: 'TB2', label: 'TB2 12 V', w: 30, h: 125.2, d: 116, railAt: 60 }
+        Object.assign({ ref: 'TB2', label: 'TB2 12 V' }, Wiring.parts.sizeOf('TB2'))
       ]
     }
   ],

@@ -10,14 +10,17 @@ global.window = global;
 ['data.js', 'cabinet.js', 'cabinet-calc.js', 'bom-defaults.js'].forEach((f) => require(modules.path(f)));
 const W = global.Wiring;
 
-const CLAMP_COUNT = { 'TB-2.5': 2, 'TB-2.5-N': 2, 'TB-PE': 2, 'TB-FUSE-WSI': 2, 'TB-DIODE-V3': 2, 'TB-2.5-Q': 4, 'TB-2.5-Q-N': 4, 'TB-PE-Q': 4 };
-// Through blocks carry one potential on all clamps; fuse and diode blocks have two.
-const THROUGH = new Set(['TB-2.5', 'TB-2.5-N', 'TB-PE', 'TB-2.5-Q', 'TB-2.5-Q-N', 'TB-PE-Q']);
-const FUSES = new Set(['TB-FUSE-WSI']);
-const DIODES = new Set(['TB-DIODE-V3']);
+// Clamp count and kind of every terminal type from the parts library (parts/terminals.js):
+// through blocks carry one potential on all clamps; fuse and diode blocks have two.
+const LIB = W.partsLibrary.terminals;
+const typesOf = (test) => Object.keys(LIB).filter((t) => LIB[t].clamps && test(LIB[t]));
+const CLAMP_COUNT = Object.fromEntries(typesOf(() => true).map((t) => [t, LIB[t].clamps]));
+const THROUGH = new Set(typesOf((t) => t.kind === 'through'));
+const FUSES = new Set(typesOf((t) => t.kind === 'fuse'));
+const DIODES = new Set(typesOf((t) => t.kind === 'diode'));
 const POSITIONS = { 2: ['top', 'bottom'], 4: ['top outer', 'top inner', 'bottom inner', 'bottom outer'] };
-const JUMPER_SERIES = { '5.2': '2002-4', '6.2': '2004-4' };
-const POTENTIALS = { 'TB1.VP': 'L+ 24 V', 'TB2.VP': 'L+ 12 V', 'TB1.VM': 'M/PE', 'TB2.VM': 'M/PE', 'XE2.stud': 'M/PE' };
+// Supply outputs and earth points of the project with the potential they carry.
+const POTENTIALS = (W.project && W.project.potentials) || {};
 
 function collectTerminals(calc) {
   const items = [];
@@ -155,7 +158,7 @@ function jumperGroups(calc, items, bomExtras, errors) {
       }
     }
     const pitch = [...pitches][0];
-    const series = JUMPER_SERIES[pitch];
+    const series = LIB[sorted[0].p.part] ? LIB[sorted[0].p.part].jumper : null;
     if (!series) errors.push(`jumper ${key}: no push-in jumper known for pitch ${pitch} mm`);
     const part = series ? `${series}${String(members.length).padStart(2, '0')}` : '?';
     result.push({ key, part, pitch: Number(pitch), ref: sorted[0].p.ref, rail: sorted[0].rail, items: sorted.map((m) => ({ index: m.index, term: m.p.term, part: m.p.part, x: m.p.x, bridges: THROUGH.has(m.p.part) ? 'all clamps' : `clamp 0 (${POSITIONS[CLAMP_COUNT[m.p.part]][0]})` })) });

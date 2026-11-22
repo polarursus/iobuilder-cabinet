@@ -1,0 +1,128 @@
+window.Wiring = window.Wiring || {};
+Wiring.partsLibrary = Wiring.partsLibrary || {};
+
+// Devices by part, for every project that uses them (the project maps its device refs to these
+// ids in its parts.js).
+//   size     box in mm on a rail: w along the rail, h, d, railAt (top of the part to the rail
+//            centre line)
+//   entries  conductor entries measured on the manufacturer's model, so that a wire stub starts
+//            in the terminal opening instead of on a face of the bounding box. Coordinates are
+//            millimetres from the minimum corner of the device's box (x right, y up, z towards
+//            the door); at lists one entry per conductor on the pin, further conductors share
+//            the last one. dir: up, down, front, in (from a wall item into the enclosure), out.
+//            Pins not listed leave their box faces (engine/cabinet3d-wires.js deviceFaces).
+//   models   converted manufacturer models under cad/ that replace the boxes of the device
+//            (engine/cabinet3d-models.js describes axes, plane, anchor and fit); approximate:
+//            the model only stands in for the real part.
+Wiring.partsLibrary.devices = {
+  // Acti9 iC60N 1P: cage openings in the top and bottom faces, the front one for the cable, the
+  // rear one for a comb busbar or a second conductor.
+  'schneider-acti9-ic60n-1p': {
+    size: { w: 18, h: 91, d: 78.5 },
+    entries: {
+      1: { dir: 'up', at: [[9, 85.3, 28.5], [9, 85.3, 20]] },
+      2: { dir: 'down', at: [[9, 5.7, 28.5], [9, 5.7, 20]] }
+    },
+    models: [{ file: 'FC1-FC3_A9F04106/A9F04106_MCADFD0000984_3D-simplified.glb' }]
+  },
+  'siemens-5sv3314-3': {
+    size: { w: 36, h: 90, d: 70 }
+  },
+  // Mean Well XDR-120E: three screw terminals in the top face (+Vo, -Vo, -Vo) and three in the
+  // bottom face (L, N, FG), near the front; pitch from the datasheet drawing.
+  'meanwell-xdr-120e': {
+    size: { w: 30, h: 125.2, d: 116, railAt: 60 },
+    entries: {
+      VP: { dir: 'up', at: [[7.5, 125.2, 106]] },
+      VM: { dir: 'up', at: [[13.5, 125.2, 106], [19.5, 125.2, 106]] },
+      L: { dir: 'down', at: [[7.5, 0, 106]] },
+      N: { dir: 'down', at: [[13.5, 0, 106]] },
+      PE: { dir: 'down', at: [[19.5, 0, 106]] }
+    }
+  },
+  // Finder 38.51: three box clamps at the top end on tiers that step down towards the front (12
+  // on the highest, then 11, then 14), two at the bottom end (A2 on the lowest tier, A1 in front
+  // of it); order from the Finder wiring diagram, openings from the model. Model x along the
+  // module, y away from the rail, z across it; the end with three screws (contacts 11, 12, 14)
+  // is up, the coil end (A1, A2) down.
+  'finder-38-51-7-024-0050': {
+    size: { w: 6.2, h: 87.8, d: 75.6, railAt: 46.6 },
+    entries: {
+      12: { dir: 'up', at: [[3.1, 85.5, 5.5]] },
+      11: { dir: 'up', at: [[3.1, 75.5, 24.5]] },
+      14: { dir: 'up', at: [[3.1, 66.5, 44]] },
+      A1: { dir: 'down', at: [[3.1, 12, 44]] },
+      A2: { dir: 'down', at: [[3.1, 2, 24.5]] }
+    },
+    models: [{ file: 'KF4-KF5_38.51.7.024.0050/38.51_finder-3851.glb', axes: ['-z', '-x', 'y'] }]
+  },
+  'stego-kts-011': {
+    size: { w: 33, h: 60, d: 43, railAt: 30 }
+  },
+  // A6 400 W drive: power plug with front wire entries (L1, L2, spare, U, V, W, PE from the top
+  // down), CN5 STO plug on the top with entries from above, CN1 I/O, CN2 encoder and CN3
+  // EtherCAT on the front panel, PE stud under the housing. Model y 79.7..-90.3 = the 170 mm
+  // housing; the CN5 plug stands 14.8 mm above it.
+  'stepperonline-a6-ec400h2b1-m17-sto': {
+    entries: {
+      L1: { dir: 'front', at: [[14, 58.5, 140]] },
+      L2: { dir: 'front', at: [[14, 52, 140]] },
+      U: { dir: 'front', at: [[14, 39, 140]] },
+      V: { dir: 'front', at: [[14, 32.5, 140]] },
+      W: { dir: 'front', at: [[14, 26, 140]] },
+      PEM: { dir: 'front', at: [[14, 19.5, 140]] },
+      PE: { dir: 'down', at: [[5, 13.5, 142]] },
+      STO1: { dir: 'up', at: [[12, 178.5, 112]] },
+      STO2: { dir: 'up', at: [[20, 178.5, 112]] },
+      COM: { dir: 'up', at: [[12, 178.5, 108]] },
+      CN3: { dir: 'front', at: [[13, 126.5, 138]] },
+      CN2: { dir: 'front', at: [[15, 72.5, 147]] },
+      CN1: {
+        dir: 'front',
+        at: [[13, 108.5, 133], [17, 108.5, 133], [13, 103.5, 133], [17, 103.5, 133], [13, 98.5, 133],
+          [17, 98.5, 133], [13, 93.5, 133], [17, 93.5, 133], [13, 88.5, 133], [17, 88.5, 133]]
+      }
+    },
+    models: [{ file: 'TA1_A6-EC400H2B1-M17-STO/A6-400EC-STO.glb', anchor: { y: -5.3 } }]
+  },
+  // XB5AS8444 with two contact blocks under the roof, terminals at both ends of each block.
+  // Model z 31..35 = the 4 mm panel gap between the collar and the head bezel.
+  'schneider-xb5as8444': {
+    entries: {
+      11: { dir: 'down', at: [[18, 3, 23]] },
+      12: { dir: 'down', at: [[18, 3, 41]] },
+      21: { dir: 'down', at: [[40, 3, 23]] },
+      22: { dir: 'down', at: [[40, 3, 41]] }
+    },
+    models: [{ file: 'SF1_XB5AS8444/XB5AS8444.glb', axes: ['x', 'z', '-y'], plane: 35 }]
+  },
+  'schneider-zby9220': {
+    models: [{ file: 'SF1_ZBY9220/ZBY9220_MCADID0002851_3D-simplified.glb', plane: 0 }]
+  },
+  'sunon-mf92252v3-1000u-a99': {
+    models: [{ file: 'GQ1_MF92252V3-1000U-A99/MF92252V3-10000-A99_Doc-0176216-5-0.glb', axes: ['z', 'y', '-x'], plane: 4 }]
+  },
+  // D-size feed-through sockets in a side wall, where the box minimum x is its inner end: the
+  // inside cable plugs into the inner end of the insert, measured on the Neutrik models that
+  // stand in for them (RJ45 29 mm, HDMI 35 mm in from the outer face; the USB insert reaches past
+  // its box). The USB-C part has no model, its insert ends at the inner end of its box. Model z
+  // 0 = rear face of the flange, +z = mating face; on the right wall +z points out (+x).
+  'dsize-rj45-feedthrough': {
+    entries: { i: { dir: 'in', at: [[5, 15.5, 13]] } },
+    models: [{ file: 'XF1_NE8FDX-P6-B/3-d-ne8fdx-p6.glb', axes: ['z', 'y', '-x'], plane: 0, approximate: true }]
+  },
+  'dsize-usb3-feedthrough': {
+    entries: { i: { dir: 'in', at: [[0, 16.5, 13]] } },
+    models: [{ file: 'XF2-XF3_NAUSB3-B/3-d-nausb3.glb', axes: ['z', 'y', '-x'], plane: 0, approximate: true }]
+  },
+  'dsize-hdmi-feedthrough': {
+    entries: { i: { dir: 'in', at: [[5, 15, 13]] } },
+    models: [{ file: 'XF4_NAHDMI-W-B/nahdmi.glb', axes: ['z', 'y', '-x'], plane: 0, approximate: true }]
+  },
+  'dsize-usbc-feedthrough': {
+    entries: { i: { dir: 'in', at: [[0, 15.5, 13]] } }
+  },
+  'schneider-nsyamrd40357sb': {
+    models: [{ file: 'RAIL_NSYAMRD40357SB/NSYAMRD40357SB_TS35x7.5_L385_MCADUE0000079_3D-simplified.glb', axes: ['x', '-z', 'y'], fit: 'stretch' }]
+  }
+};
