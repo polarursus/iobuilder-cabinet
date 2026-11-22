@@ -138,6 +138,11 @@ R2 #43 -XD5 TB-2.5-Q '28 M: in, camera, PC, to the common GND' x 289  [M/PE]
     top inner    M2                 WD3/2 [core] 0.75 mm² CORE -> KF1.M0 (M 12 V industrial PC)
     bottom inner IN0                wire 25 [wire] 1.5 mm² BU -> TB2.VM (M 12 V main)
     bottom outer M1                 WD4/− [bundle core] 0.75 mm² CORE -> XD6.F (M camera)
+R3 #1 -XE2 TB-PE-4 '29 PE (PE in, to XE1, bonding)' x 91  [M/PE]
+    top outer    c1                 wire 38 [wire] 2.5 mm² GNYE -> XD1.PE (PE from the mains inlet module)
+    top inner    c2                 wire 76 [wire] 1.5 mm² GNYE -> XE1.p9 (PE from -XE2 to the PE terminals -XE1)
+    bottom inner c3                 wire 78 [wire] 4 mm² GNYE -> XE5.stud (Bonding: top plate)
+    bottom outer c4                 wire 77 [wire] 4 mm² GNYE -> XE4.stud (Bonding: baseplate with the motor)
 R3 #3 -XE1 TB-PE-Q '30 PE: spare, TA1, TB1, TB2' x 98.2  jumper XE1-12  [M/PE]
     top outer    in                 no conductor
     top inner    p2                 wire 18 [wire] 1.5 mm² GNYE -> TB1.PE (PE 24 V supply)
@@ -159,7 +164,7 @@ R3 #12 -XD9 TB-2.5-Q-N '33 N' x 213.6  [unlabelled]
     bottom inner n2                 wire 14 [wire] 1.5 mm² BU -> TB1.N (N 24 V supply)
     bottom outer n3                 wire 16 [wire] 1.5 mm² BU -> TB2.N (N 12 V supply)
 
-ends on terminal refs: 99 (67 wire, 30 core, 2 bundle core); clamps 120
+ends on terminal refs: 103 (71 wire, 30 core, 2 bundle core); clamps 124
 unmapped ends: none
 clamps over capacity: none
 twin ferrules: -XD2 'FC4 (L+ in)' 0, -XD2 'FC5' 0, -XD5 'FC6 (L+ in)' 1, -XD5 'FC7' 1

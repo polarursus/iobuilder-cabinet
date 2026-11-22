@@ -76,9 +76,8 @@ Wiring.partsLibrary.terminals = (function () {
     'END-PLATE-V3': { name: 'End plate for Viking 3 function blocks, 2 mm', example: 'Legrand 037555', w: 2, h: 71.5, d: 46.5, railAt: 35.75 },
     'END-STOP': { name: 'End stop for TS 35 rail, screwless', example: 'WAGO 249-116', w: 6, h: 44, d: 35, railAt: 21,
       model: wago('WAGO_249-116/249-116_HI.glb') },
-    // The clamp mapping of this block is not described for the clamp validator yet.
     'TB-PE-4': { name: 'Ground terminal block 4 mm\u00b2, 4 conductors, contact foot on the rail', example: 'WAGO 2004-1407', w: 6.2, h: 78.7, d: 39.5, railAt: 35,
-      numbered: true, jumper: '2004-4', outline: { inset: [6, 18], height: 0.8 } },
+      numbered: true, clamps: 4, kind: 'through', jumper: '2004-4', outline: { inset: [6, 18], height: 0.8 } },
     'END-PLATE-PE-4': { name: 'End and intermediate plate 1 mm, 4-conductor 2004', example: 'WAGO 2004-1491', w: 1, h: 78.7, d: 39.5, railAt: 35 },
     'STANDOFF': { name: 'Standoff column M4, hex', example: 'DREMEC 127X50 (8 mm AF, F-F 50 mm) + DZ-M4-KB-1506 (7 mm AF, M-F 15 mm), the brass one screwed straight into the steel one' }
   };
