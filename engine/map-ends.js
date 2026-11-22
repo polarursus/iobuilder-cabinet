@@ -208,11 +208,21 @@ Wiring.mapEnds = (function () {
     const far = edge + sign * 0.6;
     const levelOf = (rank) => near + ((far - near) * rank) / levels;
     const point = (pu, pv) => (vertical ? { x: pu, y: pv } : { x: pv, y: pu });
+    // A core whose clamp faces away from the comb crosses its own block to reach it: it runs on
+    // the centre line of the block, between the clamp columns, so it does not lie on the line of
+    // the conductor that enters the clamp facing the comb in the same column.
+    const centreOf = (c) => {
+      const b = ctx.layout.blocks.find((x) => x.id === c.blockId);
+      return b ? (vertical ? b.x + b.w / 2 : b.y + b.h / 2) : u(c);
+    };
+    const against = (c) => (vertical ? c.dir[1] : c.dir[0]) === -sign;
     const pieces = sorted.map((c, i) => {
       const side = left.includes(c) ? left : right;
       const lev = levelOf(side.indexOf(c));
       const ju = su + offset(i);
-      const pts = Math.abs(u(c) - ju) < 1e-6 ? [point(u(c), v(c)), point(ju, sv)] : [point(u(c), v(c)), point(u(c), lev), point(ju, lev), point(ju, sv)];
+      const lu = against(c) ? centreOf(c) : u(c);
+      const head = Math.abs(lu - u(c)) < 1e-6 ? [point(u(c), v(c))] : [point(u(c), v(c)), point(lu, v(c))];
+      const pts = Math.abs(lu - ju) < 1e-6 ? head.concat([point(ju, sv)]) : head.concat([point(lu, lev), point(ju, lev), point(ju, sv)]);
       return { endId: c.id, conductor: c.conductor, src: c.src, points: pts };
     });
     const us = sorted.map(u).concat([su - 1, su + 1]);

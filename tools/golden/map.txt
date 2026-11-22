@@ -1,7 +1,5 @@
 overview map: 3943 x 3005 px, built in N ms
-routes 108 (segments 512), crossings 687
-overlaps 1, touches 1, through blocks or walls 0, closer than the line width 0
+routes 108 (segments 513), crossings 687
+overlaps 0, touches 0, through blocks or walls 0, closer than the line width 0
 busiest tracks: D:D4 38, D:D2 33, H:388 20, H:472 18, D:D1 11, V:184 10
-errors (2):
-  overlap: 26 and WD4/− share 50.7 px of line
-  touch: 26 ends on WD4/−
+errors: none

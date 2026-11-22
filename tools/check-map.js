@@ -113,12 +113,21 @@ function check(scene, model) {
     }
   }
 
-  // Blocks a line may enter: the blocks of its own two ends, and only on the stub segment.
+  // Blocks a line may enter: the blocks of its own two ends, and only on its stub, the moves
+  // from its end until it first leaves that block (a comb leg may step across inside its block).
+  const insideOf = (b, p) => p[0] > b.x + TOL && p[0] < b.x + b.w - TOL && p[1] > b.y + TOL && p[1] < b.y + b.h - TOL;
+  const stubMoves = (pts, b) => {
+    let k = 1;
+    while (k < pts.length - 1 && insideOf(b, pts[k])) k++;
+    return k;
+  };
   let through = 0;
   scene.blocks.filter((b) => b.obstacle).forEach((b) => {
     segs.forEach((s) => {
       const r = s.route;
-      const own = (s.i === 1 && r.source.blockId === b.id) || (s.i === s.last && r.target.blockId === b.id);
+      const fromOwn = r.source.blockId === b.id && s.i <= stubMoves(r.points, b);
+      const toOwn = r.target.blockId === b.id && s.i > s.last - stubMoves(r.points.slice().reverse(), b);
+      const own = fromOwn || toOwn;
       if (own) return;
       const ax = Math.min(s.x1, s.x2);
       const bx = Math.max(s.x1, s.x2);

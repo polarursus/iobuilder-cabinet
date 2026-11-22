@@ -36,14 +36,14 @@
    "title": "Overview connection map geometry",
    "script": "tools/check-map.js",
    "args": [],
-   "exit": 1,
+   "exit": 0,
    "stderr": "",
    "headline": {
-    "errors": 2,
+    "errors": 0,
     "routes": 108,
     "crossings": 687,
-    "overlaps": 1,
-    "touches": 1,
+    "overlaps": 0,
+    "touches": 0,
     "through": 0
    }
   },
