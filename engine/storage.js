@@ -289,7 +289,14 @@ Wiring.storage = (function () {
       throw err;
     }
     const doc = await res.json();
-    if (PROJECT && doc && doc.project && doc.project !== PROJECT) throw new Error(`the server sent the state of project ${doc.project}`);
+    // A project other than the registry default saves only to a server that confirms the project:
+    // an older serve.py ignores the parameter and would answer with the default project's file.
+    const confirm = PROJECT && (doc && doc.project ? doc.project !== PROJECT : PROJECT !== (Wiring.projectRegistry || {}).default);
+    if (confirm) {
+      const err = new Error(`the server did not answer for project ${PROJECT}`);
+      err.wrongProject = true;
+      throw err;
+    }
     return doc;
   }
 
@@ -322,10 +329,12 @@ Wiring.storage = (function () {
     mode = 'server';
     let doc = null;
     let status = 0;
+    let wrongProject = false;
     try {
       doc = await getDoc();
     } catch (e) {
       status = e.status || 0;
+      wrongProject = !!e.wrongProject;
     }
 
     if (doc) {
@@ -357,7 +366,7 @@ Wiring.storage = (function () {
     // Unreadable file (500) or server not reachable: continue from the most advanced
     // browser copy with its real base (or from nothing, with an empty base), take that
     // record over, and keep retrying.
-    blocked = status === 500;
+    blocked = status === 500 || status === 400 || wrongProject;
     const start = records.slice().sort(newestFirst)[0] || null;
     current = start ? start.state : emptyState();
     base = start && start.base ? start.base : emptyState();
@@ -368,7 +377,9 @@ Wiring.storage = (function () {
       persistOwn();
       removeIfUnchanged([start]);
     }
-    if (blocked) {
+    if (wrongProject || status === 400) {
+      onStatus({ kind: 'error', text: `The server does not keep a separate state for project ${PROJECT} (restart ./wiring.sh to load the current serve.py); edits stay in this browser and nothing is saved to the server until then.` });
+    } else if (blocked) {
       onStatus({ kind: 'error', text: `${FILE} exists but cannot be read. Fix the file and reload; nothing is saved to it until then.` });
     } else {
       onStatus({ kind: 'error', text: 'Server not reachable; edits stay in this browser and are saved when it is back.' });
