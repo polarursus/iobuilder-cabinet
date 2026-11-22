@@ -1,0 +1,25 @@
+/* Narrow screens and print for the rules of the wiring*.css files; loaded after them so
+   these overrides win. */
+
+@media (max-width: 640px) {
+  h1 { font-size: 26px; }
+  .viewport { height: 60vh; }
+  .sheet-tabs [role="tab"] { padding-inline: 10px; }
+  .sheet-tabs [role="tab"]:not([aria-selected="true"]) .tab-name { display: none; }
+}
+
+/* Lists and the other sections print on A4 landscape; the drawing sheets keep the A3
+   landscape page they are drawn for, and css/schematic.css gives the schematic its own A4
+   page. Only the visible section prints (the others are hidden). */
+@page { size: A4 landscape; margin: 10mm; }
+@page sheet { size: A3 landscape; margin: 10mm; }
+
+@media print {
+  :root[data-shown-kind="drawing"] body { page: sheet; }
+  body { background: #ffffff; color: #000000; padding: 0; }
+  .toolbar, .hint, .sheet-tabs, .legend, .block-action, .bom-filters, .bom-bulk, .bom-dialog { display: none; }
+  .tick .box { border-color: #000000; }
+  .viewport { height: auto; overflow: visible; border: 0; background: #ffffff; }
+  .paper-host { box-shadow: none; }
+  .sheet-card { display: none; }
+}

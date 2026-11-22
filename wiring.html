@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rotary Platform Wiring</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;600&display=swap">
+  <link rel="stylesheet" href="vendor/tabulator-6.4.0/tabulator.min.css">
+  <link rel="stylesheet" href="css/wiring.css">
+  <link rel="stylesheet" href="css/wiring-tables.css">
+  <link rel="stylesheet" href="css/grid.css">
+  <link rel="stylesheet" href="css/wiring-bom.css">
+  <link rel="stylesheet" href="css/wiring-media.css">
+  <link rel="stylesheet" href="css/shell.css">
+  <link rel="stylesheet" href="css/schematic.css">
+  <link rel="stylesheet" href="css/cabinet3d.css">
+  <link rel="stylesheet" href="css/thermal.css">
+  <link rel="stylesheet" href="css/cfd.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-skip>Skip to the section</a>
+  <header class="masthead">
+    <button type="button" class="drawer-toggle" id="drawer-toggle" aria-controls="drawer" aria-expanded="true" aria-label="Collapse the section list"><span class="drawer-toggle-bars" aria-hidden="true"></span></button>
+    <div class="masthead-id">
+      <p class="eyebrow">IO Builder · Digitize R · PoC skeleton</p>
+      <h1>Rotary platform wiring</h1>
+    </div>
+    <dl class="drawing-meta">
+      <div><dt>Drawing no.</dt><dd id="meta-no"></dd></div>
+      <div><dt>Rev.</dt><dd id="meta-rev"></dd></div>
+      <div><dt>Date</dt><dd id="meta-date"></dd></div>
+      <div><dt>Status</dt><dd id="meta-state"></dd></div>
+    </dl>
+  </header>
+
+  <div class="shell">
+    <nav class="drawer" id="drawer" aria-label="Sections of the drawing set">
+      <div class="drawer-head">
+        <span class="drawer-title">Drawing set</span>
+        <button type="button" class="drawer-close" id="drawer-close" aria-label="Close the section list">&times;</button>
+      </div>
+      <div class="drawer-body" id="drawer-body"></div>
+      <div class="drawer-foot" id="drawer-foot" hidden></div>
+    </nav>
+    <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+    <main class="shell-main" id="main" tabindex="-1">
+      <section class="summary-bar" aria-label="Status and summary">
+        <div class="summary-row">
+          <p class="save-status" id="save-status" role="status" aria-live="polite"></p>
+          <div class="summary" id="summary"></div>
+          <div class="tool-group file-tools" role="group" aria-label="Drawing data file">
+            <button type="button" id="export-json">Save JSON</button>
+            <button type="button" id="import-json">Load JSON</button>
+          </div>
+          <input type="file" id="import-file" accept="application/json,.json" hidden>
+          <span class="status" id="status" role="status" aria-live="polite"></span>
+        </div>
+        <div class="recovery-bar" id="recovery-bar" hidden>
+          <span id="recovery-text"></span>
+          <button type="button" class="block-action" id="recovery-apply" data-action="offer-apply">Apply</button>
+          <button type="button" class="block-action" data-action="offer-download">Download</button>
+          <button type="button" class="block-action" id="recovery-discard" data-action="offer-discard">Discard</button>
+        </div>
+        <div class="import-confirm" id="import-confirm" hidden>
+          <span id="import-confirm-text"></span>
+          <button type="button" class="block-action" data-action="import-apply">Replace</button>
+          <button type="button" class="block-action" data-action="import-cancel">Cancel</button>
+        </div>
+        <div class="warnings" id="warnings" hidden></div>
+      </section>
+
+      <section class="section drawing" id="section-drawing" data-section="drawing" aria-label="Drawing sheets" tabindex="-1" hidden>
+        <div class="sheet-tabs" id="sheet-tabs" role="tablist" aria-label="Sheets"></div>
+
+        <div class="toolbar" role="toolbar" aria-label="Drawing tools">
+          <div class="tool-group">
+            <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+            <span class="zoom-value" id="zoom-value">100%</span>
+            <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+            <button type="button" id="zoom-fit">Fit</button>
+            <button type="button" id="zoom-100">100%</button>
+          </div>
+          <div class="tool-group">
+            <button type="button" id="label-mode">Labels: full</button>
+            <button type="button" id="reset-layout" data-action="reset-layout">Reset sheet layout</button>
+          </div>
+          <div class="tool-group">
+            <button type="button" id="print">Print sheet</button>
+          </div>
+        </div>
+
+        <ul class="legend legend-groups" id="legend-groups" aria-label="Element types"></ul>
+        <ul class="legend" id="legend" aria-label="Wire colours">
+          <li><span class="swatch sw-BK"></span>BK black · L</li>
+          <li><span class="swatch sw-BU"></span>BU light blue · N and M 0 V</li>
+          <li><span class="swatch sw-RD"></span>RD red · L+ 24 V</li>
+          <li><span class="swatch sw-WH"></span>WH white · L+ 12 V</li>
+          <li><span class="swatch sw-YE"></span>YE yellow · emergency stop / STO</li>
+          <li><span class="swatch sw-GY"></span>GY grey · drive DO signals, relay coils</li>
+          <li><span class="swatch sw-GNYE"></span>GNYE green-yellow · PE</li>
+          <li><span class="swatch sw-BN"></span>BN brown · L (mains cable)</li>
+          <li><span class="swatch sw-CORE"></span>cable core</li>
+          <li><span class="swatch sw-CABLE"></span>factory or bundled cable</li>
+          <li><span class="pin-sample"></span>terminal</li>
+          <li><span class="pin-sample pin-sample-conn"></span>factory connector</li>
+          <li><span class="pin-sample pin-sample-idle"></span>used on another sheet</li>
+        </ul>
+
+        <div id="drawing-area" role="tabpanel">
+          <div class="viewport" id="viewport" tabindex="0" aria-label="Drawing sheet: drag to pan, pinch or wheel to zoom, + and - keys zoom, 0 fits">
+            <div class="paper-host" id="paper"></div>
+          </div>
+          <div class="viewport cabinet-viewport" id="cabinet-viewport" tabindex="0" aria-label="Cabinet layout sheet: drag to pan, pinch or Ctrl + wheel to zoom, + and - keys zoom, 0 fits" hidden>
+            <div class="paper-host" id="cabinet-host"></div>
+          </div>
+        </div>
+        <p class="hint" id="map-hint" hidden>Sheet 1 is a connection map built from the cabinet layout: every device sits where it is mounted, with the side walls and the top folded out flat around the mounting plate, and every conductor runs along the wire ducts in its own lane, with its number at the ends where there is room. The layout is computed and cannot be dragged. Point at a device, terminal block or wire for its details (tap on touch screens), click a wire to open its checklist row (tap it again on touch screens), click a device to highlight its wires. Drag to pan, scroll or pinch to zoom, double-click or double-tap empty paper to zoom in. Print sheet gives this sheet on one A3 landscape page; in every other section printing gives only that section.</p>
+        <p class="hint" id="drawing-hint">Devices can be dragged; <span id="hint-layout">each sheet keeps its own layout in this browser</span>. Point at a device or wire for its details (tap on touch screens). Click a device to highlight its wires, click a wire to open its checklist row (tap it again on touch screens), double-click a wire to add a bend point. Drag empty paper to pan, Ctrl + scroll or pinch to zoom, double-click or double-tap empty paper to zoom in; on touch screens one finger pans and a finger resting on a device lifts it to be moved. The /n numbers in a device header show the other sheets it appears on. Print sheet gives this sheet on one A3 landscape page; in every other section printing gives only that section.</p>
+        <p class="hint" id="drill-hint" hidden>Sheet 8 is the drilling plan, derived from the cabinet data: every hole in the mounting plate with its fixing, and every cut-out in the side walls, the top and the back wall, with the measuring edges named in each table. Drag to pan, Ctrl + scroll or pinch to zoom. Print sheet gives this sheet on one A3 landscape page.</p>
+        <p class="hint" id="cabinet-hint" hidden>Sheet 7 is drawn to scale from the cabinet data: the mounting plate with rails, ducts and devices, the back-wall entries, both side walls, the side view, the devices outside and the dimensioning notes. Point at a device for its details (tap on touch screens). Drag to pan, Ctrl + scroll or pinch to zoom. Print sheet gives this sheet on one A3 landscape page; in every other section printing gives only that section.</p>
+      </section>
+
+      <section class="section sch" id="section-schematic" data-section="schematic" aria-labelledby="sch-title" tabindex="-1" hidden>
+        <div class="block-head sch-head">
+          <h2 id="sch-title">Electrical schematic</h2>
+          <p class="sch-meta" id="sch-meta"></p>
+          <div class="sch-tools" role="toolbar" aria-label="Schematic tools">
+            <label class="sch-jump" for="sch-jump"><span>Page</span><select id="sch-jump"></select></label>
+            <label class="sch-edition" for="sch-customer"><input type="checkbox" id="sch-customer"><span>Customer edition</span></label>
+            <button type="button" class="block-action" id="sch-print">Print or save as PDF</button>
+          </div>
+        </div>
+        <details class="sch-check-panel" id="sch-check-details">
+          <summary><span class="sch-badge" id="sch-check-state">not built</span><span id="sch-check-summary">Self-check of the page definitions against data.js</span></summary>
+          <div id="sch-check"></div>
+        </details>
+        <p class="hint">The A4 pages are built from data.js together with the edits made on this page (cross-sections and colours in the wire list, cable lengths, stock and the bill of materials) and are built again when those change. Printing here, with the button or Ctrl+P, gives only the A4 landscape pages, one sheet each: in the print dialog choose A4, landscape, margins none and scale 100&nbsp;%, and switch headers and footers off.</p>
+        <div class="sch-pages" id="sch-pages" aria-label="Schematic pages"></div>
+      </section>
+
+      <section class="section c3d" id="section-3d" data-section="3d" aria-labelledby="c3d-title" tabindex="-1" hidden>
+        <div class="block-head">
+          <h2 id="c3d-title">Cabinet 3D</h2>
+          <p class="c3d-enclosure"></p>
+        </div>
+        <div class="toolbar c3d-toolbar" role="toolbar" aria-label="3D view">
+          <div class="tool-group" role="group" aria-label="View presets">
+            <button type="button" data-view="front">Front</button>
+            <button type="button" data-view="side">Side</button>
+            <button type="button" data-view="iso">Iso</button>
+          </div>
+          <div class="tool-group" role="group" aria-label="Display">
+            <button type="button" data-display="box" aria-pressed="true">Boxes</button>
+            <button type="button" data-display="step" aria-pressed="false">STEP</button>
+          </div>
+          <div class="tool-group" role="group" aria-label="Show or hide">
+            <button type="button" data-toggle="labels">Labels</button>
+            <button type="button" data-toggle="door">Door</button>
+            <button type="button" data-toggle="shell">Enclosure</button>
+            <button type="button" data-toggle="wires">Wires</button>
+            <button type="button" data-toggle="marks" title="Terminal numbers, labels and wire markers">Markings</button>
+          </div>
+          <div class="tool-group" role="group" aria-label="Wire selection">
+            <button type="button" data-toggle="ontop" title="Draw the wires and their markings over everything, to follow whole runs">On top</button>
+            <button type="button" data-action="clear-wires" title="Clear the clicked wires (Esc)" disabled>Clear</button>
+          </div>
+          <div class="tool-group" role="group" aria-label="Multimeter check">
+            <button type="button" data-measure aria-pressed="false" title="Multimeter check: every wire end to end in both directions, then the shorts">Measure</button>
+          </div>
+          <div class="tool-group" role="group" aria-label="Cabling">
+            <button type="button" data-scope="all" aria-pressed="true" title="Every wire and cable">All wires</button>
+            <button type="button" data-scope="internal" aria-pressed="false" title="Only the wires with both ends on the mounting plate">Internal</button>
+            <button type="button" data-scope="external" aria-pressed="false" title="Only the wires and cables that leave the mounting plate: to the walls, the top, the door and outside">External</button>
+          </div>
+          <div class="tool-group c3d-cfd" role="group" aria-label="Flow simulation result">
+            <button type="button" data-cfd3d="toggle" aria-pressed="false" disabled title="Run the flow simulation on the Thermal simulation page first">Flow</button>
+            <button type="button" data-cfd3d-axis="2" aria-pressed="true" disabled title="Plane parallel to the door, at a depth">Front</button>
+            <button type="button" data-cfd3d-axis="0" aria-pressed="false" disabled title="Plane parallel to the side walls, across the width">Side</button>
+            <button type="button" data-cfd3d-axis="1" aria-pressed="false" disabled title="Horizontal plane, at a height">Plan</button>
+            <input type="range" data-cfd3d="pos" min="0" max="1000" value="500" disabled aria-label="Position of the plane">
+          </div>
+          <ul class="legend c3d-legend" aria-label="Element types"></ul>
+          <div class="c3d-cfd-legend" aria-live="polite" hidden></div>
+          <p class="c3d-display-status" aria-live="polite"></p>
+        </div>
+        <div class="c3d-workspace">
+          <div class="c3d-view"></div>
+          <aside class="c3d-parts" aria-label="Components">
+            <div class="c3d-find" role="search" aria-label="Find a wire">
+              <label class="c3d-parts-search" for="c3d-wire-find"><span class="c3d-parts-label">Find a wire</span>
+                <input id="c3d-wire-find" type="search" placeholder="Wire or cable: 84, WG2/3, WG2" autocomplete="off" spellcheck="false"></label>
+              <p class="c3d-find-status" aria-live="polite" hidden></p>
+            </div>
+            <section class="c3d-kept" aria-label="Selected wires" hidden>
+              <p class="c3d-parts-label">Selected wires</p>
+              <ol></ol>
+            </section>
+            <label class="c3d-parts-search" for="c3d-parts-search"><span class="c3d-parts-label">Find a component</span>
+              <input id="c3d-parts-search" type="search" placeholder="Reference, name, part no." autocomplete="off" spellcheck="false"></label>
+            <p class="c3d-parts-count" aria-live="polite"></p>
+            <div class="c3d-parts-list"></div>
+            <p class="c3d-parts-empty" hidden>No component matches.</p>
+            <section class="c3d-measure" aria-label="Multimeter check" hidden></section>
+          </aside>
+        </div>
+        <p class="hint">Point at a component in the view or in the list for its details (tap on touch screens); click it in the view or in the list to keep it highlighted, Esc to release it. Pointing at a wire stub draws its conductor along the wire ducts to the other end; clicking it keeps it drawn, over everything, and lists it with its ends and length above the components (component labels hide while any wire is kept). A device or terminal block shows all the conductors that start in it. Measure turns the list beside the view into a multimeter check: the wire check measures every conductor end to end, in pass 1 from the end met first walking the panel and in pass 2 from its other end; the short check lists one measurement per pair of nets that must not conduct (neighbouring terminals and pins, every net against PE, the nets the emergency stop and the door switch split). The step in hand shows the meter with its probes on the two points and the conductors drawn; OK or Fault ticks it (saved with the drawing, shared by every window), a good result moves on to the next open step. Find a wire takes the number from the wire list (84, a core as WG2/3, a whole cable as WG2, several separated by spaces): only those conductors stay in the view, drawn and listed; Esc or Clear ends the search. Internal shows only the wires with both ends on the mounting plate, External only those that leave it (walls, top, door, outside). Drag to orbit, right-drag or Shift-drag to pan, scroll to zoom. Boxes draws every component as its bounding box in millimetres; STEP swaps in the manufacturers' models where cad/ has one. Dashed = reserved space, orange outline = drive clearance and cable bend. Wires shows a short stub in the wire colour at every wire and cable-core end, coming out of its terminal clamp or device, and a thicker grey stub at each end of a ready-made cable; zoom in for the labels (wire, then its far end). The view is built from data.js and the cabinet data; edits made in the wire list do not show here.</p>
+      </section>
+
+      <section class="section block" id="section-checklist" data-section="checklist" aria-labelledby="checklist-title" tabindex="-1" hidden>
+        <div class="block-head">
+          <h2 id="checklist-title">Assembly checklist</h2>
+          <p id="checklist-note">One row per connection, grouped by sheet. Ticks are kept in this browser and in the JSON export.</p>
+          <button type="button" class="block-action" id="clear-ticks" data-action="clear-ticks">Clear all ticks</button>
+        </div>
+        <div class="progress" id="checklist-progress" role="progressbar" aria-valuemin="0" aria-label="Assembly progress"></div>
+        <div class="grid-host" id="checklist-table"></div>
+        <p class="hint">Point at a row to light its wire on the sheets; a wire clicked on a sheet opens its row here. Click a column title to sort (again: reverse, a third time: back to the sheet order), drag a title edge to change the width. Search, filters, widths and folded sheets are kept in this browser.</p>
+      </section>
+
+      <section class="section block" id="section-wires" data-section="wires" aria-labelledby="wires-title" tabindex="-1" hidden>
+        <div class="block-head">
+          <h2 id="wires-title">Wire list</h2>
+          <p>Cross-section, colour, length and note of single wires can be edited: click the cell (or Enter on it), Enter or leaving the cell applies, Esc cancels. The drawing and the material schedule update immediately.</p>
+          <button type="button" class="block-action" id="export-csv">Wire list CSV</button>
+        </div>
+        <div class="grid-host" id="wire-table"></div>
+        <p class="hint">Cabling keeps the wires that stay on the mounting plate (Internal) or those that leave it (External). Spool keeps the single wires cut from one spool (type, cross-section and colour); Group by Spool lists every spool with its wires and the length cut from it. 3D opens the cabinet 3D view with the run of that wire drawn and listed (Back returns here). Print gives the rows shown on A4 landscape, with a tick box in front of each row and the filters above the table; folded groups stay folded.</p>
+      </section>
+
+      <section class="section block" id="section-cables" data-section="cables" aria-labelledby="cables-title" tabindex="-1" hidden>
+        <div class="block-head">
+          <h2 id="cables-title">Cable list</h2>
+          <p>Length, length source and note can be edited in the table; the drawing and the material schedule update immediately.</p>
+        </div>
+        <div class="grid-host" id="cable-table"></div>
+      </section>
+
+      <section class="section block" id="section-devices" data-section="devices" aria-labelledby="devices-title" tabindex="-1" hidden>
+        <div class="block-head">
+          <h2 id="devices-title">Device list</h2>
+          <p>The sheet numbers open the sheet.</p>
+        </div>
+        <div class="grid-host" id="device-table"></div>
+      </section>
+
+      <section class="section block" id="section-material" data-section="material" aria-labelledby="material-title" tabindex="-1" hidden>
+        <div class="block-head">
+          <h2 id="material-title">Material schedule</h2>
+          <p>Wire quantities follow the wire list. Enter the stock on hand (click the cell) to get the quantity to order.</p>
+          <button type="button" class="block-action" data-action="print-section">Print</button>
+        </div>
+        <div class="materials" id="materials"></div>
+      </section>
+
+      <section class="section block" id="section-bom" data-section="bom" aria-labelledby="bom-title" tabindex="-1" hidden>
+        <div class="block-head">
+          <h2 id="bom-title">Bill of materials</h2>
+          <p>Purchasing list: quantities come from the drawing; part numbers, suppliers, links, prices and status can be edited and are saved.</p>
+        </div>
+        <div class="bom-bar">
+          <label class="rate" for="bom-rate-input">EUR rate
+            <input id="bom-rate-input" data-target="bom-rate" data-id="rate" data-field="rate" type="text" inputmode="decimal" autocomplete="off" aria-label="EUR to HUF rate"> Ft</label>
+          <label class="rate" for="bom-usd-rate-input">USD rate
+            <input id="bom-usd-rate-input" data-target="bom-usd-rate" data-id="usdRate" data-field="rate" type="text" inputmode="decimal" autocomplete="off" aria-label="USD to HUF rate"> Ft</label>
+          <span class="bom-totals" id="bom-totals"></span>
+          <span class="bom-actions">
+            <button type="button" class="block-action" data-action="bom-add">Add own item</button>
+            <button type="button" class="block-action" id="bom-reset-all" data-action="bom-reset-all" title="Drops every saved part number, supplier, link, price, currency, pack and note that differs from the defaults, and both saved exchange rates; status, quantities and own items stay">Reset all overrides</button>
+            <button type="button" class="block-action" id="bom-csv" data-action="bom-csv">BOM CSV</button>
+            <button type="button" class="block-action" data-action="print-section">Print</button>
+          </span>
+        </div>
+        <div class="bom-filters" id="bom-filters" role="search" aria-label="Filter the bill of materials">
+          <label class="bf-search" for="bom-search"><span class="bf-label">Search</span>
+            <input id="bom-search" data-bom-view="search" type="search" placeholder="Item, part no., supplier, note" autocomplete="off" spellcheck="false"></label>
+          <label class="bf-field" for="bom-f-group"><span class="bf-label">Category</span><select id="bom-f-group" data-bom-view="group"></select></label>
+          <label class="bf-field" for="bom-f-supplier"><span class="bf-label">Supplier</span><select id="bom-f-supplier" data-bom-view="supplier"></select></label>
+          <label class="bf-field" for="bom-f-status"><span class="bf-label">Status</span><select id="bom-f-status" data-bom-view="status"></select></label>
+          <label class="bf-field" for="bom-f-price"><span class="bf-label">Price</span><select id="bom-f-price" data-bom-view="price"></select></label>
+          <label class="bf-field bf-groupby" for="bom-f-groupby"><span class="bf-label">Group by</span><select id="bom-f-groupby" data-bom-view="groupBy"></select></label>
+          <div class="bf-actions">
+            <button type="button" class="block-action" id="bom-clear" data-bom-cmd="clear">Clear filters</button>
+            <button type="button" class="block-action" id="bom-fold" data-bom-cmd="fold">Collapse all</button>
+          </div>
+          <p class="bf-summary" aria-live="polite"><span data-cell="shown"></span>
+            <button type="button" class="block-action bf-stale" id="bom-reapply" data-bom-cmd="reapply" hidden>Edited rows moved: re-apply</button></p>
+        </div>
+        <div class="bom-bulk" id="bom-bulk" role="group" aria-label="Status of the selected rows" hidden>
+          <span class="bom-bulk-count" data-cell="selected"></span>
+          <span class="bom-bulk-label">Mark as</span>
+          <button type="button" class="block-action" data-action="bom-mark" data-status="ordered">ordered</button>
+          <button type="button" class="block-action" data-action="bom-mark" data-status="received">received</button>
+          <button type="button" class="block-action" data-action="bom-mark" data-status="in stock">in stock</button>
+          <button type="button" class="block-action" data-action="bom-mark" data-status="to order">to order</button>
+          <button type="button" class="block-action" data-action="bom-unselect">Clear selection</button>
+        </div>
+        <div class="grid-host" id="bom-table"></div>
+        <p class="hint">Prices are net. With a pack size above 1 the price is per pack and the line total uses whole packs. An empty quantity uses the value from the drawing (shown greyed); an emptied price stays empty, and rows without a price are marked. Click a cell to edit it (Enter on a focused cell does the same), Enter or leaving the cell applies, Esc cancels; an orange cell (or exchange rate) overrides the default value, Defaults in its row brings the defaults back, Reset all overrides does it for every row and both rates. Tick rows (the box in the title ticks every row shown) to set their status together. Click a column title to sort, drag its edge to change the width, the arrow of a group to fold it; the CSV holds the rows shown. Filters, sorting and widths are kept in this browser.</p>
+        <dialog class="bom-dialog" id="bom-item-dialog" aria-labelledby="bom-item-title">
+          <form class="bom-form" novalidate>
+            <h3 id="bom-item-title" data-cell="title">Add an own item</h3>
+            <p class="bom-form-note">Own items are not on the drawing; they are saved with the bill of materials and can be edited or deleted from their row.</p>
+            <div class="bom-form-grid">
+              <label class="bff-wide"><span>Item</span><input name="item" type="text" autocomplete="off" required></label>
+              <label class="bff-wide"><span>Specification</span><input name="spec" type="text" autocomplete="off"></label>
+              <label><span>Category</span><select name="group"></select></label>
+              <label><span>Quantity</span><input name="qty" type="text" inputmode="decimal" autocomplete="off" placeholder="1"></label>
+              <label><span>Unit</span><input name="unit" type="text" autocomplete="off" placeholder="pcs"></label>
+              <label><span>Status</span><select name="status"></select></label>
+              <label><span>Manufacturer part no.</span><input name="mfrPart" type="text" autocomplete="off"></label>
+              <label><span>Supplier</span><input name="supplier" type="text" autocomplete="off" list="bom-suppliers"></label>
+              <label class="bff-wide"><span>Link</span><input name="url" type="url" autocomplete="off" placeholder="https://"></label>
+              <label><span>Net unit price</span><input name="price" type="text" inputmode="decimal" autocomplete="off"></label>
+              <label><span>Currency</span><select name="currency"></select></label>
+              <label><span>Pack</span><input name="pack" type="text" inputmode="decimal" autocomplete="off" placeholder="1"></label>
+              <label class="bff-wide"><span>Note</span><input name="note" type="text" autocomplete="off"></label>
+            </div>
+            <p class="bom-form-error" role="alert" hidden></p>
+            <div class="bom-form-actions">
+              <button type="submit" class="block-action is-primary">Add item</button>
+              <button type="button" class="block-action" data-bom-form="cancel">Cancel</button>
+            </div>
+          </form>
+          <datalist id="bom-suppliers"></datalist>
+        </dialog>
+      </section>
+
+      <section class="section block" id="section-cabinet" data-section="cabinet" aria-labelledby="cabinet-title" tabindex="-1" hidden>
+        <div class="block-head">
+          <h2 id="cabinet-title">Cabinet dimensioning</h2>
+          <p>Based on the layout on sheet <a class="sheet-ref" href="#sheet-7">/7</a>: rail lengths, plate and depth stack-up, drive clearances and temperature rise. Sun, wind, airflow and the daily cycle: <a class="sheet-ref" href="#thermal">thermal simulation</a>.</p>
+          <button type="button" class="block-action" data-action="print-section">Print</button>
+        </div>
+        <div id="cabinet-calc"></div>
+      </section>
+
+      <section class="section block th" id="section-thermal" data-section="thermal" aria-labelledby="thermal-title" tabindex="-1" hidden></section>
+
+      <section class="section block" id="section-open" data-section="open" aria-labelledby="open-title" tabindex="-1" hidden>
+        <div class="block-head">
+          <h2 id="open-title">Open items</h2>
+        </div>
+        <div class="grid-host" id="open-items"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="vendor/joint-4.0.4.min.js"></script>
+  <script src="vendor/tabulator-6.4.0/tabulator.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/sheets.js"></script>
+  <script src="js/shell-sections.js"></script>
+  <script src="js/cabinet.js"></script>
+  <script src="js/sheet-frame.js"></script>
+  <script src="js/model.js"></script>
+  <script src="js/cabinet-calc.js"></script>
+  <script src="js/thermal-sun.js"></script>
+  <script src="js/thermal-scene.js"></script>
+  <script src="js/thermal-params.js"></script>
+  <script src="js/thermal-model.js"></script>
+  <script src="js/cfd-params.js"></script>
+  <script src="js/cfd-scene.js"></script>
+  <script src="js/cfd-link.js"></script>
+  <script src="js/cfd-run.js"></script>
+  <script src="js/cabinet3d-terminals.js"></script>
+  <script src="js/cabinet-ends.js"></script>
+  <script src="js/cabinet-scope.js"></script>
+  <script src="js/map-blocks.js"></script>
+  <script src="js/map-outside.js"></script>
+  <script src="js/map-ends.js"></script>
+  <script src="js/map-graph.js"></script>
+  <script src="js/map-stretch.js"></script>
+  <script src="js/map-lanes.js"></script>
+  <script src="js/map-scene.js"></script>
+  <script src="js/materials.js"></script>
+  <script src="js/bom-defaults.js"></script>
+  <script src="js/bom.js"></script>
+  <script src="js/bom-view.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/grid-cells.js"></script>
+  <script src="js/grid-view.js"></script>
+  <script src="js/grid-bar.js"></script>
+  <script src="js/grid.js"></script>
+  <script src="js/map-parts.js"></script>
+  <script src="js/map-view.js"></script>
+  <script src="js/sheet-panzoom.js"></script>
+  <script src="js/sheet-info.js"></script>
+  <script src="js/sheet-popup.js"></script>
+  <script src="js/diagram-interact.js"></script>
+  <script src="js/diagram.js"></script>
+  <script src="js/cabinet-view.js"></script>
+  <script src="js/drill-plan.js"></script>
+  <script src="js/drill-view.js"></script>
+  <script src="js/cabinet-interact.js"></script>
+  <script src="js/tables-wires.js"></script>
+  <script src="js/tables-checklist.js"></script>
+  <script src="js/tables-misc.js"></script>
+  <script src="js/tables-materials.js"></script>
+  <script src="js/tables-cabinet.js"></script>
+  <script src="js/thermal-chart.js"></script>
+  <script src="js/thermal-map.js"></script>
+  <script src="js/thermal-form.js"></script>
+  <script src="js/thermal-view.js"></script>
+  <script src="js/cfd-chart.js"></script>
+  <script src="js/cfd-panel.js"></script>
+  <script src="js/tables-bom.js"></script>
+  <script src="js/bom-filters.js"></script>
+  <script src="js/bom-form.js"></script>
+  <script src="js/schematic-text.js"></script>
+  <script src="js/schematic-svg.js"></script>
+  <script src="js/schematic-symbols.js"></script>
+  <script src="js/schematic-symbols-devices.js"></script>
+  <script src="js/schematic-frame.js"></script>
+  <script src="js/schematic-netlist.js"></script>
+  <script src="js/meter-devices.js"></script>
+  <script src="js/meter-plan.js"></script>
+  <script src="js/schematic-router.js"></script>
+  <script src="js/schematic-circuit.js"></script>
+  <script src="js/schematic-annot.js"></script>
+  <script src="js/schematic-table.js"></script>
+  <script src="js/schematic-terminals.js"></script>
+  <script src="js/schematic-lists.js"></script>
+  <script src="js/schematic-pages.js"></script>
+  <script src="js/schematic.js"></script>
+  <script src="js/schematic-view.js"></script>
+  <script src="js/cabinet3d-models.js"></script>
+  <script src="js/cabinet3d.js"></script>
+  <script src="js/cabinet3d-zoom.js"></script>
+  <script src="js/cabinet3d-stage.js"></script>
+  <script src="js/cabinet3d-hover.js"></script>
+  <script src="js/cabinet3d-list.js"></script>
+  <script src="js/cabinet3d-step.js"></script>
+  <script src="js/cabinet3d-entries.js"></script>
+  <script src="js/cabinet3d-wires.js"></script>
+  <script src="js/cabinet3d-marks.js"></script>
+  <script src="js/cabinet3d-route.js"></script>
+  <script src="js/cabinet-lengths.js"></script>
+  <script src="js/cabinet3d-paths.js"></script>
+  <script src="js/cabinet3d-find.js"></script>
+  <script src="js/cabinet3d-meter.js"></script>
+  <script src="js/cabinet3d-measure.js"></script>
+  <script src="js/cfd-overlay.js"></script>
+  <script src="js/cabinet3d-view.js"></script>
+  <script src="js/shell-drawer.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/section-drawing.js"></script>
+  <script src="js/section-schematic.js"></script>
+  <script src="js/section-3d.js"></script>
+  <script src="js/section-tables.js"></script>
+  <script src="js/app-files.js"></script>
+  <script src="js/app-bom.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,280 @@
+/* Save status, bill of materials and its filter bar. Loaded after wiring-tables.css. */
+
+/* Save status and bill of materials */
+
+.save-status {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.save-status::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+  vertical-align: 1px;
+}
+
+.save-ok::before { background: var(--ok); }
+.save-info::before { background: var(--info); }
+.save-local::before { background: var(--warn); }
+.save-error { color: var(--error); font-weight: 600; }
+.save-error::before { background: var(--error); }
+
+.bom-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-bottom: 10px;
+}
+
+.bom-bar .block-action { margin-left: 0; }
+.bom-bar .bom-totals { display: inline-flex; flex-wrap: wrap; gap: 8px; margin-right: auto; }
+.bom-bar .bom-actions { display: inline-flex; flex-wrap: wrap; gap: 8px 10px; }
+
+.recovery-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--error);
+  background: var(--warn-soft);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.recovery-bar .block-action { margin-left: 0; }
+
+.import-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--warn);
+  background: var(--warn-soft);
+  font-size: 14px;
+}
+
+.import-confirm .block-action { margin-left: 0; }
+
+input[aria-invalid="true"] { border-color: var(--error) !important; box-shadow: 0 0 0 1px var(--error); }
+
+.rate { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink-2); }
+.rate input { width: 80px; height: 28px; padding: 2px 6px; border: 1px solid var(--line); background: var(--surface); font-family: var(--font-mono); font-size: 13px; text-align: right; }
+.rate input.is-changed { background: var(--warn-soft); box-shadow: inset 0 -2px 0 var(--warn); }
+
+.bom-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 12px;
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.bf-search, .bf-field { display: flex; flex-direction: column; gap: 3px; }
+.bf-search { flex: 1 1 220px; min-width: 0; }
+.bf-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.bf-search input, .bf-field select {
+  height: 30px;
+  padding: 2px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+}
+
+.bf-search input { width: 100%; }
+.bf-field select { max-width: 220px; }
+.bf-groupby { padding-left: 12px; border-left: 1px solid var(--line); }
+.bf-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.bf-actions .block-action { margin-left: 0; height: 30px; }
+.bf-actions .block-action:disabled { opacity: 0.45; cursor: default; }
+
+.bf-summary {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.bf-summary b { color: var(--ink); font-weight: 600; }
+.bf-stale { margin-left: 0; background: var(--warn-soft); border-color: transparent; color: var(--warn); }
+
+/* Bill of materials table: price state, overrides, status and the row actions. */
+
+.grid-bom .c-item { line-height: 1.3; }
+.bom-cat {
+  display: block;
+  margin-bottom: 1px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.bom-own {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 1px solid var(--info);
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--info);
+  vertical-align: 1px;
+}
+
+.grid-bom .is-auto { color: var(--muted); }
+.grid-bom .unit { font-family: var(--font-sans); font-size: 12.5px; color: var(--muted); }
+.open-link { font-weight: 600; color: var(--info); text-decoration: none; }
+.open-link:hover { text-decoration: underline; }
+.url-bad { color: var(--error); }
+
+.price-missing {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 2px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.tabulator-row.is-unpriced .tabulator-cell.c-item { box-shadow: inset 3px 0 0 var(--warn); }
+
+/* A saved edit that overrides the default value of the field. */
+.grid-bom .tabulator-cell.is-changed { background: var(--warn-soft); box-shadow: inset 0 -2px 0 var(--warn); }
+
+.bom-status {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--surface-2);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.bom-status.st-to_order { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.bom-status.st-ordered { background: var(--info-soft); color: var(--info); border-color: transparent; }
+.bom-status.st-received, .bom-status.st-in_stock { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+
+.tabulator-row.status-ordered .tabulator-cell.c-select { box-shadow: inset 3px 0 0 var(--info); }
+.tabulator-row.status-received .tabulator-cell.c-select,
+.tabulator-row.status-in_stock .tabulator-cell.c-select { box-shadow: inset 3px 0 0 var(--ok); }
+
+.row-actions { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+
+.row-action {
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  background: transparent;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.row-action:hover { color: var(--ink); border-color: var(--line-strong); }
+.row-action.row-danger:hover { color: var(--error); border-color: var(--error); }
+.row-action.armed { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+
+.chip-sub { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.chip-ok { background: var(--ok-soft); border-color: transparent; color: var(--ok); }
+.block-action:disabled { opacity: 0.45; cursor: default; }
+.block-action.is-primary { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+
+/* Common status for the selected rows */
+
+.bom-bulk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-bottom: 8px;
+  padding: 7px 10px;
+  border-left: 3px solid var(--info);
+  background: var(--info-soft);
+  font-size: 14px;
+}
+
+.bom-bulk .block-action { margin-left: 0; height: 28px; padding-block: 2px; }
+.bom-bulk-count { font-weight: 600; }
+.bom-bulk-label { color: var(--ink-2); }
+
+/* Own item dialog */
+
+.bom-dialog {
+  width: min(680px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 18px 20px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 12px 40px rgba(15, 25, 35, 0.35);
+}
+
+.bom-dialog::backdrop { background: rgba(15, 25, 35, 0.45); }
+.bom-form h3 { font-size: 18px; font-weight: 700; }
+.bom-form-note { margin: 4px 0 12px; font-size: 13.5px; color: var(--muted); }
+
+.bom-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+  gap: 10px 12px;
+}
+
+.bom-form-grid label { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.bom-form-grid label > span {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.bom-form-grid .bff-wide { grid-column: 1 / -1; }
+.bom-form-grid input, .bom-form-grid select {
+  height: 32px;
+  padding: 3px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.bom-form-error { margin: 10px 0 0; color: var(--error); font-weight: 600; }
+.bom-form-actions { display: flex; gap: 8px; margin-top: 14px; }
+.bom-form-actions .block-action { margin-left: 0; height: 32px; }

@@ -1,0 +1,324 @@
+/* Data tables (Tabulator) in the drawing-set style: the colour tokens of wiring.css in both
+   themes, Barlow Semi Condensed for text and IBM Plex Mono for codes and numbers. Loaded after
+   vendor/tabulator-6.4.0/tabulator.min.css and wiring-tables.css. */
+
+.grid-host { min-width: 0; }
+
+/* Toolbar above a table */
+
+.grid-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 12px;
+  margin-bottom: 8px;
+}
+
+.grid-search, .grid-field { display: flex; flex-direction: column; gap: 3px; }
+.grid-search { flex: 1 1 240px; min-width: 0; max-width: 420px; }
+
+.grid-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.grid-search input, .grid-field select {
+  height: 30px;
+  padding: 2px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+}
+
+.grid-search input { width: 100%; }
+
+.grid-count {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.grid-count b { color: var(--ink); font-weight: 600; }
+
+.grid-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.grid-actions .block-action { margin-left: 0; height: 30px; }
+.grid-reapply { background: var(--warn-soft) !important; border-color: transparent !important; color: var(--warn); }
+
+/* Table */
+
+.tabulator {
+  border: 1px solid var(--line-strong);
+  background-color: var(--surface);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.tabulator .tabulator-header {
+  border-bottom: 1px solid var(--line-strong);
+  background-color: var(--surface-2);
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.tabulator .tabulator-header .tabulator-col {
+  border-right: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.tabulator .tabulator-header .tabulator-col .tabulator-col-content { padding: 7px 8px 6px; }
+
+.tabulator .tabulator-header .tabulator-col .tabulator-col-title {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tabulator .tabulator-header .tabulator-col.tabulator-col-sorter-element:focus-visible { outline: 2px solid var(--info); outline-offset: -2px; }
+.tabulator .tabulator-header .tabulator-col[aria-sort="ascending"],
+.tabulator .tabulator-header .tabulator-col[aria-sort="descending"] { color: var(--ink); }
+
+@media (hover: hover) and (pointer: fine) {
+  .tabulator .tabulator-header .tabulator-col.tabulator-sortable.tabulator-col-sorter-element:hover { background-color: var(--bg); color: var(--ink); }
+}
+
+/* Two stacked triangles; the active direction in the accent colour. */
+.tabulator .tabulator-header .tabulator-col.tabulator-sortable .tabulator-col-title { padding-right: 13px; }
+.tabulator .tabulator-header .tabulator-col .tabulator-col-content .tabulator-col-sorter { right: 5px; }
+.tabulator .tabulator-header .tabulator-col.tabulator-sortable[aria-sort] .tabulator-col-content .tabulator-col-sorter { color: var(--muted); }
+.grid-sort { display: inline-flex; flex-direction: column; gap: 2px; }
+.grid-sort::before, .grid-sort::after { content: ''; border: 3.5px solid transparent; opacity: 0.4; }
+.grid-sort::before { border-bottom: 4px solid currentColor; border-top-width: 0; }
+.grid-sort::after { border-top: 4px solid currentColor; border-bottom-width: 0; }
+.tabulator-col[aria-sort="ascending"] .grid-sort::before,
+.tabulator-col[aria-sort="descending"] .grid-sort::after { opacity: 1; border-bottom-color: var(--accent); border-top-color: var(--accent); }
+.tabulator-col[aria-sort="ascending"] .grid-sort::after,
+.tabulator-col[aria-sort="descending"] .grid-sort::before { opacity: 0.15; }
+
+.tabulator .tabulator-header .tabulator-frozen.tabulator-frozen-left,
+.tabulator-row .tabulator-cell.tabulator-frozen.tabulator-frozen-left { border-right: 2px solid var(--line-strong); }
+
+.tabulator .tabulator-col-resize-guide { background-color: var(--accent); }
+
+.tabulator .tabulator-tableholder .tabulator-table {
+  background-color: var(--surface);
+  color: var(--ink);
+}
+
+.tabulator .tabulator-tableholder .tabulator-placeholder .tabulator-placeholder-contents {
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.tabulator-row {
+  min-height: 30px;
+  border-bottom: 1px solid var(--line);
+  background-color: var(--surface);
+}
+
+.tabulator-row.tabulator-row-even { background-color: var(--surface); }
+
+.tabulator-row .tabulator-cell {
+  padding: 5px 8px;
+  border-right: 1px solid transparent;
+  line-height: 1.3;
+}
+
+.tabulator-row .tabulator-cell.tabulator-frozen { background-color: inherit; }
+
+/* Editable cells show it on hover and take the keyboard focus. */
+@media (hover: hover) and (pointer: fine) {
+  .tabulator-row .tabulator-cell.tabulator-editable:hover { box-shadow: inset 0 0 0 1px var(--line-strong); cursor: text; }
+}
+
+.tabulator-row .tabulator-cell:focus-visible { outline: 2px solid var(--info); outline-offset: -2px; }
+
+.tabulator-row .tabulator-cell.tabulator-editing {
+  padding: 0;
+  border: 1px solid var(--info);
+  background: var(--surface);
+}
+
+.grid-input {
+  width: 100%;
+  height: 100%;
+  min-height: 29px;
+  padding: 3px 7px;
+  border: 0;
+  outline: none;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.grid-input-num { font-family: var(--font-mono); font-size: 13px; text-align: right; }
+.grid-input::placeholder { color: var(--muted); }
+
+.tabulator-row .tabulator-cell.tabulator-editing input,
+.tabulator-row .tabulator-cell.tabulator-editing select {
+  background: var(--surface);
+  color: var(--ink);
+  padding: 3px 7px;
+  font: inherit;
+}
+
+/* Rows: hover and the wire lit from a sheet, flash after a jump, done and selected rows. */
+@media (hover: hover) and (pointer: fine) {
+  .tabulator-row[data-link]:hover { background-color: var(--accent-soft); }
+}
+
+.tabulator-row.is-hot { background-color: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.tabulator-row.flash { animation: flash 1.6s ease-out; }
+.tabulator-row.tabulator-selected { background-color: var(--info-soft); }
+
+@media (hover: hover) and (pointer: fine) {
+  .tabulator-row.tabulator-selectable:hover { background-color: var(--surface-2); cursor: default; }
+  .tabulator-row.tabulator-selected:hover { background-color: var(--info-soft); cursor: default; }
+}
+
+/* Group rows */
+
+.tabulator-row.tabulator-group {
+  min-height: 0;
+  padding: 9px 10px 6px;
+  border-top: 0;
+  border-right: 0;
+  border-bottom: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tabulator-row.tabulator-group:hover { background-color: var(--surface-2); cursor: default; }
+}
+
+.tabulator-row.tabulator-group span { margin-left: 0; color: inherit; }
+.tabulator-row.tabulator-group .tabulator-arrow { margin-right: 10px; border-left-color: var(--ink-2); cursor: pointer; }
+.tabulator-row.tabulator-group.tabulator-group-visible .tabulator-arrow { margin-right: 10px; border-top-color: var(--ink-2); border-left-color: transparent; }
+.tabulator-row.tabulator-group .grp-head { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.tabulator-row.tabulator-group .count { font-family: var(--font-mono); font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--muted); }
+.tabulator-row.tabulator-group .grp-unpriced { font-family: var(--font-mono); font-size: 11.5px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--warn); }
+.tabulator-row.tabulator-group .group-sum { font-family: var(--font-mono); font-size: 12.5px; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.tabulator-row.tabulator-group .sheet-ref { text-transform: none; }
+/* Spool titles carry units (mm²) and colour codes, kept as written. */
+.tabulator-row.tabulator-group .grp-spool { text-transform: none; letter-spacing: 0; }
+
+/* Bottom totals */
+
+.tabulator .tabulator-footer { border-top: 1px solid var(--line-strong); background-color: var(--surface-2); color: var(--ink); font-weight: 600; }
+.tabulator .tabulator-footer .tabulator-calcs-holder { border: 0; background: var(--surface-2) !important; }
+.tabulator .tabulator-footer .tabulator-calcs-holder .tabulator-row { border-bottom: 0; background: var(--surface-2) !important; }
+
+/* Cells */
+
+.tabulator-cell.c-tag { font-family: var(--font-mono); font-weight: 600; }
+.tabulator-cell.c-tag .group-chip { margin-right: 6px; }
+.tabulator-cell.c-term, .tabulator-cell.c-mono { font-family: var(--font-mono); font-size: 12.5px; }
+.tabulator-cell.c-num { font-family: var(--font-mono); font-size: 13px; }
+.tabulator-cell.c-strong { font-weight: 600; }
+.tabulator-cell.c-ferrule { font-family: var(--font-mono); font-size: 12px; color: var(--ink-2); }
+.tabulator-cell.c-color .swatch { margin-right: 6px; }
+.tabulator-cell.c-wrap { white-space: normal; }
+.tabulator-cell.c-text { line-height: 1.4; }
+.tabulator-cell.c-tick { padding-block: 3px; }
+.link-3d { display: inline-block; padding: 1px 6px; border: 1px solid var(--line-strong); border-radius: 2px; font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; color: var(--info); text-decoration: none; }
+.link-3d:hover { border-color: var(--info); background: var(--surface-2); }
+.link-3d:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tabulator-cell .cell-line { display: block; }
+.tabulator-cell .clamp { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; }
+.tabulator-cell .muted { color: var(--muted); }
+.tabulator-cell .mono { font-family: var(--font-mono); font-size: 12.5px; }
+.tabulator-cell .term { font-family: var(--font-mono); font-size: 12.5px; }
+.tabulator-cell .ferrule-conflict { color: var(--error); font-weight: 600; }
+.tabulator-cell ul.cores { margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.tabulator-row.is-core .c-tag { color: var(--ink-2); }
+.tabulator-row.done .tabulator-cell { color: var(--muted); }
+.tabulator-row.done .c-tag { color: var(--ok); }
+
+.grid-compact .tabulator-row { min-height: 26px; }
+.grid-compact .tabulator-row .tabulator-cell { padding-block: 3px; }
+
+/* List editor popup */
+
+.tabulator-popup-container,
+.tabulator-edit-list {
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  box-shadow: 0 6px 20px rgba(15, 25, 35, 0.2);
+}
+
+.tabulator-edit-list .tabulator-edit-list-item { padding: 5px 9px; color: var(--ink); }
+.tabulator-edit-list .tabulator-edit-list-item .swatch { margin-right: 6px; }
+.tabulator-edit-list .tabulator-edit-list-item.active { background: var(--info-soft); color: var(--ink); }
+.tabulator-edit-list .tabulator-edit-list-item.focused { outline: 2px solid var(--info); outline-offset: -2px; }
+.tabulator-edit-list .tabulator-edit-list-placeholder { color: var(--muted); }
+
+@media (hover: hover) and (pointer: fine) {
+  .tabulator-edit-list .tabulator-edit-list-item:hover { background: var(--accent-soft); color: var(--ink); }
+}
+
+.tabulator-row .tabulator-cell input[type="checkbox"] { accent-color: var(--info); width: 16px; height: 16px; margin: 0; cursor: pointer; }
+
+/* Material schedule: one table per block */
+
+.materials { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 18px; align-items: start; }
+.mat-block { min-width: 0; }
+.mat-block.is-wide { grid-column: 1 / -1; }
+.mat-title { margin-bottom: 6px; font-size: 14.5px; font-weight: 600; color: var(--ink-2); }
+
+/* Print: the plain HTML copy of the table (Wiring.grid) replaces the live table. */
+
+.grid-print { display: none; }
+
+@media print {
+  .grid-bar, .grid-host .tabulator { display: none !important; }
+  .grid-print { display: block; }
+  .grid-print-filter { margin: 0 0 4px; font-family: var(--font-sans); font-size: 9pt; color: #000000; }
+  .grid-print .c-done { width: 9mm; text-align: center; vertical-align: middle; }
+  .grid-print .c-type { white-space: nowrap; }
+  .grid-print .tabulator-print-table-group { break-after: avoid; page-break-after: avoid; }
+  .grid-print .grp-spool { text-transform: none; letter-spacing: 0; }
+  .grid-print table { width: 100%; border-collapse: collapse; font-family: var(--font-sans); font-size: 9pt; color: #000000; }
+  .grid-print th, .grid-print td { padding: 2px 5px; border: 0.5pt solid #9aa5b1; text-align: left; vertical-align: top; }
+  .grid-print thead { display: table-header-group; }
+  .grid-print th { background: #eef1f4; font-family: var(--font-mono); font-size: 7.5pt; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
+  .grid-print tr { break-inside: avoid; }
+  .grid-print .tabulator-print-table-group td { padding-top: 6px; background: #ffffff; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; border-left: 0; border-right: 0; }
+  .grid-print .tabulator-print-table-group span { margin-left: 8px; color: #000000; }
+  .grid-print .tabulator-print-table-group .count, .grid-print .grp-unpriced { font-family: var(--font-mono); font-weight: 400; text-transform: none; }
+  .grid-print .tabulator-print-table-calcs td { font-weight: 600; background: #eef1f4; }
+  .grid-print .c-num, .grid-print .c-tag, .grid-print .c-mono, .grid-print .c-term, .grid-print .c-ferrule { font-family: var(--font-mono); font-size: 8pt; }
+  .grid-print .c-num { text-align: right; white-space: nowrap; }
+  .grid-print .cell-line { display: block; }
+  .grid-print .clamp { display: inline; -webkit-line-clamp: none !important; }
+  .grid-print .swatch { width: 14px; height: 4px; margin-right: 4px; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .grid-print .group-chip { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .grid-print a { color: #000000; text-decoration: none; }
+  .grid-print .pill, .grid-print .bom-status { padding: 0; background: none; border: 0; color: #000000; font-weight: 600; }
+  .grid-print .is-changed { background: none; }
+  .tick-print { display: inline-block; width: 11px; height: 11px; border: 1pt solid #000000; vertical-align: middle; }
+  .tick-print.is-on { background: #000000; box-shadow: inset 0 0 0 2px #ffffff; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .mat-block { break-inside: avoid; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabulator-row.flash { animation: none; }
+}

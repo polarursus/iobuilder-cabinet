@@ -1,0 +1,162 @@
+window.Wiring = window.Wiring || {};
+
+// Renderer, camera and controls of the 3D cabinet view. Frames are drawn on demand (one per
+// change); a paused stage (its section hidden) draws nothing and catches up when resumed.
+Wiring.cabinet3dStage = (function () {
+  'use strict';
+
+  // Direction from the target to the camera. Side looks from the left, so the door is on the
+  // right as on the 2D side view.
+  const VIEWS = { front: [0, 0, 1], side: [-1, 0, 0], iso: [1, 0.75, 1.35] };
+
+  function render(stage) {
+    stage.beforeRender.forEach((fn) => fn());
+    stage.renderer.render(stage.scene, stage.camera);
+    stage.labelRenderer.render(stage.scene, stage.camera);
+  }
+
+  function requestRender(stage) {
+    if (stage.paused) {
+      stage.dirty = true;
+      return;
+    }
+    if (stage.queued) return;
+    stage.queued = true;
+    requestAnimationFrame(() => {
+      stage.queued = false;
+      if (stage.paused) {
+        stage.dirty = true;
+        return;
+      }
+      render(stage);
+    });
+  }
+
+  // A hidden host has no size; the renderer keeps its last size until it is shown again.
+  function resize(stage) {
+    const w = stage.host.clientWidth;
+    const h = stage.host.clientHeight;
+    if (!w || !h) return false;
+    stage.renderer.setSize(w, h);
+    stage.labelRenderer.setSize(w, h);
+    stage.camera.aspect = w / h;
+    stage.camera.updateProjectionMatrix();
+    requestRender(stage);
+    return true;
+  }
+
+  function create(host) {
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    host.appendChild(renderer.domElement);
+    const labelRenderer = new THREE.CSS2DRenderer();
+    labelRenderer.domElement.className = 'label-layer';
+    host.appendChild(labelRenderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.add(new THREE.AmbientLight(0xffffff, 0.62));
+    const key = new THREE.DirectionalLight(0xffffff, 0.45);
+    key.position.set(0.6, 1, 1.3);
+    scene.add(key);
+    const fill = new THREE.DirectionalLight(0xffffff, 0.15);
+    fill.position.set(-1, 0.3, 0.4);
+    scene.add(fill);
+
+    const camera = new THREE.PerspectiveCamera(35, 1, 1, 50000);
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    const stage = {
+      host, renderer, labelRenderer, scene, camera, controls,
+      sections: {}, labels: [], beforeRender: [], bounds: new THREE.Box3(),
+      queued: false, paused: false, dirty: false
+    };
+    stage.requestRender = () => requestRender(stage);
+    controls.addEventListener('change', () => requestRender(stage));
+    if (Wiring.cabinet3dZoom) Wiring.cabinet3dZoom.attach(stage);
+    return stage;
+  }
+
+  function setPaused(stage, paused) {
+    stage.paused = paused;
+    if (paused) return;
+    const sized = resize(stage);
+    if (stage.dirty || !sized) requestRender(stage);
+    stage.dirty = false;
+  }
+
+  function setView(stage, name) {
+    const { camera, controls, bounds } = stage;
+    const dir = new THREE.Vector3().fromArray(VIEWS[name]).normalize();
+    const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), dir).normalize();
+    const up = new THREE.Vector3().crossVectors(dir, right);
+    const c = bounds.getCenter(new THREE.Vector3());
+    const ext = { r: 0, u: 0, f: 0 };
+    [bounds.min, bounds.max].forEach((a) => [bounds.min, bounds.max].forEach((b) => [bounds.min, bounds.max].forEach((z) => {
+      const v = new THREE.Vector3(a.x, b.y, z.z).sub(c);
+      ext.r = Math.max(ext.r, Math.abs(v.dot(right)));
+      ext.u = Math.max(ext.u, Math.abs(v.dot(up)));
+      ext.f = Math.max(ext.f, Math.abs(v.dot(dir)));
+    })));
+    // Fit the projected extents at the nearest face of the bounds, with a small margin.
+    const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const dist = Math.max(ext.u / tanV, ext.r / (tanV * camera.aspect)) * 1.1 + ext.f;
+    camera.up.set(0, 1, 0);
+    camera.position.copy(c).addScaledVector(dir, dist);
+    controls.target.copy(c);
+    controls.update();
+    requestRender(stage);
+  }
+
+  // Turns the view to box: the orbit target moves to its centre and the camera along its
+  // present direction to the distance that fits the box, eased over FRAME_MS (at once with
+  // reduced motion). A drag that starts meanwhile stops the move where it is.
+  const FRAME_MS = 420;
+
+  function frameBox(stage, box) {
+    const { camera, controls } = stage;
+    if (stage.paused || box.isEmpty()) return;
+    cancelAnimationFrame(stage.frameMove || 0);
+    const centre = box.getCenter(new THREE.Vector3());
+    const dir = camera.position.clone().sub(controls.target).normalize();
+    const right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+    const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
+    // Extents of the box across, up and along the view, from its centre; at least 40 mm.
+    const ext = { r: 40, u: 40, f: 0 };
+    [box.min, box.max].forEach((a) => [box.min, box.max].forEach((b) => [box.min, box.max].forEach((z) => {
+      const v = new THREE.Vector3(a.x, b.y, z.z).sub(centre);
+      ext.r = Math.max(ext.r, Math.abs(v.dot(right)));
+      ext.u = Math.max(ext.u, Math.abs(v.dot(up)));
+      ext.f = Math.max(ext.f, Math.abs(v.dot(dir)));
+    })));
+    const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const distance = Math.max(ext.u / tanV, ext.r / (tanV * camera.aspect)) * 1.12 + ext.f;
+    const toPos = centre.clone().addScaledVector(dir, distance);
+    const fromPos = camera.position.clone();
+    const fromTarget = controls.target.clone();
+    const apply = (e) => {
+      camera.position.lerpVectors(fromPos, toPos, e);
+      controls.target.lerpVectors(fromTarget, centre, e);
+      controls.update();
+      requestRender(stage);
+    };
+    const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      apply(1);
+      return;
+    }
+    const start = performance.now();
+    const stop = () => {
+      cancelAnimationFrame(stage.frameMove || 0);
+      controls.removeEventListener('start', stop);
+    };
+    controls.addEventListener('start', stop);
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / FRAME_MS);
+      apply(t < 0.5 ? 2 * t * t : 1 - ((-2 * t + 2) ** 2) / 2);
+      if (t < 1) stage.frameMove = requestAnimationFrame(tick);
+      else controls.removeEventListener('start', stop);
+    };
+    stage.frameMove = requestAnimationFrame(tick);
+  }
+
+  return { create, render, requestRender, resize, setPaused, setView, frameBox };
+})();

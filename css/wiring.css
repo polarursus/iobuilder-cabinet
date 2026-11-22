@@ -1,0 +1,588 @@
+:root {
+  --bg: #e8edf2;
+  --surface: #ffffff;
+  --surface-2: #f3f6f9;
+  --ink: #17202a;
+  --ink-2: #445263;
+  --muted: #6b7a8b;
+  --line: #d1d9e2;
+  --line-strong: #b4c0cd;
+  --accent: #c95817;
+  --accent-soft: #fbe5d6;
+  --info: #1f5bb5;
+  --info-soft: #dfe9f8;
+  --ok: #2c7a47;
+  --ok-soft: #dcefe2;
+  --warn: #9a6100;
+  --warn-soft: #fbefd2;
+  --error: #b42318;
+  --error-soft: #fbe1de;
+  --sheet-shadow: 0 1px 2px rgba(23, 32, 42, 0.08), 0 4px 16px rgba(23, 32, 42, 0.06);
+  --scene-bg: #f4f6f8;
+  --label-bg: rgba(255, 255, 255, 0.86);
+
+  --font-sans: 'Barlow Semi Condensed', 'Arial Narrow', Arial, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'DejaVu Sans Mono', monospace;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1319;
+    --surface: #151c24;
+    --surface-2: #1b242e;
+    --ink: #e4e9ef;
+    --ink-2: #b3bfcb;
+    --muted: #8796a6;
+    --line: #29333f;
+    --line-strong: #3a4654;
+    --accent: #f08c4e;
+    --accent-soft: #3a2415;
+    --info: #79a6ff;
+    --info-soft: #1b2a44;
+    --ok: #6cc28c;
+    --ok-soft: #16301f;
+    --warn: #e6ae4a;
+    --warn-soft: #362810;
+    --error: #ff7b6e;
+    --error-soft: #3a1714;
+    --sheet-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 20px rgba(0, 0, 0, 0.35);
+    --scene-bg: #1a2129;
+    --label-bg: rgba(21, 28, 36, 0.86);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0e1319;
+  --surface: #151c24;
+  --surface-2: #1b242e;
+  --ink: #e4e9ef;
+  --ink-2: #b3bfcb;
+  --muted: #8796a6;
+  --line: #29333f;
+  --line-strong: #3a4654;
+  --accent: #f08c4e;
+  --accent-soft: #3a2415;
+  --info: #79a6ff;
+  --info-soft: #1b2a44;
+  --ok: #6cc28c;
+  --ok-soft: #16301f;
+  --warn: #e6ae4a;
+  --warn-soft: #362810;
+  --error: #ff7b6e;
+  --error-soft: #3a1714;
+  --sheet-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 20px rgba(0, 0, 0, 0.35);
+  --scene-bg: #1a2129;
+  --label-bg: rgba(21, 28, 36, 0.86);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  padding: 0 20px 48px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+
+button, input, select { font: inherit; color: inherit; }
+
+:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
+
+/* Masthead */
+
+.eyebrow {
+  margin: 0 0 4px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+h1 {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+
+.drawing-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  margin: 0;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+
+.drawing-meta div {
+  padding: 6px 14px 7px;
+  border-left: 1px solid var(--line);
+}
+
+.drawing-meta div:first-child { border-left: 0; }
+
+.drawing-meta dt {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.drawing-meta dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+/* Summary */
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 14px;
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.chip b { color: var(--ink); font-weight: 600; }
+.chip-est { border-color: var(--line-strong); }
+.chip-warn { background: var(--warn-soft); border-color: transparent; color: var(--warn); }
+.chip-warn b { color: var(--warn); }
+
+.warnings {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--warn);
+  background: var(--warn-soft);
+}
+
+.warnings h3 { font-size: 14px; font-weight: 600; color: var(--warn); }
+.warnings ul { margin: 4px 0 0; padding-left: 18px; }
+.warnings li { font-size: 14px; }
+.warnings li.w-error { color: var(--error); }
+
+/* Drawing */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-bottom: 8px;
+}
+
+.tool-group {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+
+.tool-group > button {
+  padding: 5px 11px;
+  border: 0;
+  border-left: 1px solid var(--line);
+  background: transparent;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.tool-group > button:first-child { border-left: 0; }
+.tool-group > button:hover { background: var(--surface-2); }
+.tool-group > button.armed { background: var(--warn-soft); color: var(--warn); }
+
+.zoom-value {
+  display: inline-flex;
+  align-items: center;
+  min-width: 52px;
+  justify-content: center;
+  border-left: 1px solid var(--line);
+  border-right: 0;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+
+.zoom-value + button { border-left: 1px solid var(--line); }
+
+.status { font-size: 14px; color: var(--ok); }
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.legend li { display: inline-flex; align-items: center; gap: 6px; }
+.legend-groups { margin-bottom: 4px; }
+
+.group-chip {
+  display: inline-block;
+  flex: none;
+  width: 18px;
+  height: 12px;
+  margin-right: 6px;
+  vertical-align: -1px;
+  background: var(--g-fill, #ffffff);
+  border: 1.5px solid #374250;
+  border-radius: 2px;
+}
+.group-chip.loc-door { border-style: dotted; }
+.group-chip.loc-wall { border-style: double; border-width: 3px; }
+.group-chip.loc-outside { border-style: dashed; }
+.grid .tag .group-chip { margin-right: 6px; }
+
+.swatch {
+  display: inline-block;
+  flex: none;
+  width: 22px;
+  height: 4px;
+  border-radius: 1px;
+  vertical-align: middle;
+}
+
+.sw-BK { background: #1f1f1f; }
+.sw-BN { background: #7b4a1f; }
+.sw-BU { background: #3c8ad6; }
+.sw-DBU { background: #1c3d97; }
+.sw-DBUWH { background: repeating-linear-gradient(90deg, #1c3d97 0 7px, #ffffff 7px 10px); outline: 1px solid #1c3d97; }
+.sw-GNYE { background: repeating-linear-gradient(90deg, #e0bd12 0 7px, #1f8f39 7px 14px); }
+.sw-GN { background: #1f8f39; }
+.sw-GY { background: #7d8692; }
+.sw-WH { background: #ffffff; outline: 1px solid #5b6571; }
+.sw-OG { background: #e07a1f; }
+.sw-OGBK { background: repeating-linear-gradient(90deg, #e07a1f 0 7px, #1f1f1f 7px 10px); }
+.sw-RD { background: #c62828; }
+.sw-VT { background: #7a3fa5; }
+.sw-YE { background: #f2cc0c; outline: 1px solid #8a6d00; }
+.sw-CORE { background: repeating-linear-gradient(90deg, #56606b 0 5px, #c9cfd6 5px 7px); }
+.sw-CABLE { height: 7px; background: linear-gradient(#5b6571 0 35%, #e3e7ec 35% 65%, #5b6571 65%); }
+
+:root:not([data-theme="light"]) .sw-BK { box-shadow: 0 0 0 1px var(--line-strong); }
+
+.pin-sample {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border: 1.4px solid var(--ink-2);
+  background: var(--surface);
+}
+
+.pin-sample-conn { background: var(--ink-2); }
+
+.viewport {
+  display: flex;
+  align-items: flex-start;
+  overflow: auto;
+  height: min(74vh, 980px);
+  min-height: 360px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  cursor: grab;
+  /* Pointer gestures pan and zoom the sheet (sheet-panzoom.js), not the page. */
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.viewport.is-panning, .viewport.is-panning * { cursor: grabbing; }
+/* Auto margins centre a sheet narrower than the viewport and fall to 0 when it is wider, so
+   no part of a wide sheet is scrolled out of reach. */
+.viewport > .paper-host { flex: none; margin: 0 auto; }
+.viewport.is-zooming > .paper-host { will-change: transform; }
+.cab-svg text { pointer-events: none; }
+
+.paper-host {
+  box-shadow: var(--sheet-shadow);
+  background: #ffffff;
+}
+
+.paper-error {
+  margin: 0;
+  padding: 24px;
+  color: #3a4553;
+  font-size: 15px;
+}
+
+/* Detail card: the 3D view (cabinet3d-hover.js) and the drawing sheets (sheet-popup.js) share
+   it. It sits in a corner of the sheet viewport or of the 3D view, away from the pointer. */
+
+.hover-card {
+  position: absolute;
+  z-index: 2;
+  width: max-content;
+  max-width: min(340px, calc(100% - 16px));
+  padding: 10px 12px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  background: var(--surface);
+  box-shadow: 0 6px 22px rgba(15, 25, 35, 0.18);
+  color: var(--ink);
+  pointer-events: none;
+}
+.hc-kicker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 3px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.hc-chip { width: 14px; height: 10px; border: 1.5px solid #374250; border-radius: 2px; }
+.hc-title { margin: 0 0 7px; font-size: 16px; font-weight: 700; line-height: 1.2; text-wrap: balance; }
+.hc-rows {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 3px 12px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.hc-rows dt { color: var(--muted); white-space: nowrap; }
+.hc-rows dd { margin: 0; color: var(--ink); }
+
+.hover-card .swatch { margin-right: 4px; }
+.hc-chip.g-protection, .hc-chip.g-supply, .hc-chip.g-drive, .hc-chip.g-controller, .hc-chip.g-relay,
+.hc-chip.g-operator, .hc-chip.g-terminal, .hc-chip.g-connector, .hc-chip.g-cooling, .hc-chip.g-field { background: var(--g-fill); }
+
+#drawing-area { position: relative; }
+.sheet-card { overflow: hidden; font-family: var(--font-sans); }
+.sheet-card .hc-pins {
+  width: 100%;
+  margin: 8px 0 0;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+.sheet-card .hc-pins th, .sheet-card .hc-pins td { padding: 1px 8px 1px 0; text-align: left; vertical-align: baseline; white-space: nowrap; }
+.sheet-card .hc-pins thead th { font-size: 10px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); }
+.sheet-card .hc-pins tbody th { font-weight: 600; color: var(--ink); }
+.sheet-card .hc-pins td:last-child { white-space: normal; color: var(--ink-2); }
+.sheet-card .hc-pins tr.is-hot th, .sheet-card .hc-pins tr.is-hot td { background: var(--accent-soft); }
+.sheet-card .hc-more, .sheet-card .hc-hint { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); }
+
+.hint {
+  margin: 8px 0 0;
+  max-width: 110ch;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+/* Drawing sheet: always a light paper sheet so the physical wire colours stay true. */
+
+.paper-host .joint-type-wiring-sheet,
+.paper-host .joint-type-wiring-sheet * { pointer-events: none; }
+
+.s-outer { fill: none; stroke: #8a96a3; stroke-width: 0.8; }
+.s-frame { fill: none; stroke: #2f3a47; stroke-width: 1.6; }
+.s-tick { stroke: #8a96a3; stroke-width: 0.8; }
+.s-zone { font-family: var(--font-mono); font-size: 9.5px; fill: #6b7684; }
+.s-cell { fill: #ffffff; stroke: #2f3a47; stroke-width: 1; }
+.s-label { font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.08em; fill: #6b7684; }
+.s-value { font-family: var(--font-sans); font-size: 13.5px; font-weight: 500; fill: #17202a; }
+.s-mono { font-family: var(--font-mono); font-size: 12.5px; font-weight: 500; fill: #17202a; }
+.s-title { font-family: var(--font-sans); font-size: 15px; font-weight: 600; fill: #17202a; }
+.s-company { font-family: var(--font-sans); font-size: 17px; font-weight: 700; fill: #17202a; }
+
+.d-body { fill: #ffffff; stroke: #374250; stroke-width: 1.3; }
+.d-head { stroke: #374250; stroke-width: 1.3; }
+/* Element types (model.DEVICE_GROUPS); the sheet stays a white drawing in both themes. */
+.g-protection { --g-fill: #f1c4ad; }
+.g-supply { --g-fill: #b9d4f1; }
+.g-drive { --g-fill: #d2c6ee; }
+.g-controller { --g-fill: #a9ddd3; }
+.g-relay { --g-fill: #c7e5b8; }
+.g-operator { --g-fill: #f5dc7a; }
+.g-terminal { --g-fill: #dcdcd8; }
+.g-connector { --g-fill: #ecc9e4; }
+.g-cooling { --g-fill: #c6e3ee; }
+.g-field { --g-fill: #e6dfd1; }
+.d-head { fill: var(--g-fill, #ebebeb); }
+.d-body.g-terminal { fill: #f5f5f2; }
+.d-body.loc-door { stroke-dasharray: 2 3; }
+.d-body.loc-wall { stroke-dasharray: 9 3 2 3; }
+.d-body.loc-outside { stroke-dasharray: 6 4; fill: #fcfcfb; }
+
+.d-tag { font-family: var(--font-mono); font-size: 12px; font-weight: 600; fill: #121a23; }
+.d-name { fill: #121a23; }
+.d-type { fill: #47525f; }
+.d-memo { font-family: var(--font-mono); font-size: 10.5px; fill: #5f6b78; }
+.d-xref { font-family: var(--font-mono); font-size: 10px; fill: #4c5866; }
+
+.pin { fill: #ffffff; stroke: #374250; stroke-width: 1.2; }
+.pin.pin-conn { fill: #374250; }
+.pin-label { font-family: var(--font-mono); font-size: 10px; font-weight: 500; fill: #26303b; }
+.pin.pin-idle { fill: #ffffff; stroke: #b8c1cb; }
+.pin-label.pin-idle { fill: #a3adb8; }
+
+.paper-host .joint-element { cursor: move; }
+.paper-host .joint-element.is-lifted .d-body { stroke: #c95817; stroke-width: 2.6; filter: drop-shadow(0 6px 8px rgba(23, 32, 42, 0.28)); }
+.paper-host .joint-element.is-focus .d-body { stroke: #c95817; stroke-width: 2.6; }
+
+.w-line {
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.w-stripe { fill: none; stroke: none; stroke-width: 2.2; }
+.w-line.k-ctl, .w-stripe.k-ctl { stroke-width: 1.7; }
+.w-line.k-motor, .w-stripe.k-motor { stroke-width: 2; }
+
+.w-line.c-BK { stroke: #1f1f1f; }
+.w-line.c-BN { stroke: #7b4a1f; }
+.w-line.c-BU { stroke: #3c8ad6; }
+.w-line.c-DBU { stroke: #1c3d97; }
+.w-line.c-DBUWH { stroke: #1c3d97; }
+.w-stripe.s-DBUWH { stroke: #ffffff; stroke-dasharray: 3 7; }
+.w-line.c-GNYE { stroke: #e0bd12; }
+.w-stripe.s-GNYE { stroke: #1f8f39; stroke-dasharray: 7 7; }
+.w-line.c-GN { stroke: #1f8f39; }
+.w-line.c-GY { stroke: #7d8692; }
+.w-line.c-RD { stroke: #c62828; }
+.w-line.c-VT { stroke: #7a3fa5; }
+.w-line.c-OG { stroke: #e07a1f; }
+.w-line.c-OGBK { stroke: #e07a1f; }
+.w-stripe.s-OGBK { stroke: #1f1f1f; stroke-dasharray: 3 7; }
+/* White wire on a white sheet: dark outline with a white core. */
+.w-line.c-WH { stroke: #5b6571; stroke-width: 3.4; }
+.w-stripe.s-WH { stroke: #ffffff; stroke-width: 1.6; }
+.w-line.k-ctl.c-WH { stroke-width: 2.9; }
+.w-stripe.k-ctl.s-WH { stroke-width: 1.3; }
+/* Yellow wire: dark gold outline with a yellow core, distinct from the green-yellow PE dashes. */
+.w-line.c-YE { stroke: #8a6d00; stroke-width: 3.4; }
+.w-stripe.s-YE { stroke: #f2cc0c; stroke-width: 1.6; }
+.w-line.k-ctl.c-YE { stroke-width: 2.9; }
+.w-stripe.k-ctl.s-YE { stroke-width: 1.3; }
+.w-line.c-CORE { stroke: #56606b; }
+.w-stripe.s-CORE { stroke: #c9cfd6; stroke-width: 1; stroke-dasharray: 2 5; }
+.w-line.c-CABLE { stroke: #5b6571; stroke-width: 6.5; stroke-linecap: butt; }
+.w-stripe.s-CABLE { stroke: #e3e7ec; stroke-width: 2.2; }
+
+.w-halo {
+  fill: none;
+  stroke: #f07a2a;
+  stroke-width: 11;
+  stroke-opacity: 0;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.w-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 12;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.paper-host .joint-link.is-hot .w-halo { stroke-opacity: 0.45; }
+
+.w-label {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  fill: #1b2530;
+  stroke: #ffffff;
+  stroke-width: 3.2px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  cursor: move;
+}
+
+.labels-off .w-label { display: none; }
+
+.focus-mode .joint-link { opacity: 0.12; }
+.focus-mode .joint-link.is-focus,
+.focus-mode .joint-link.is-hot { opacity: 1; }
+
+/* Connection map (sheet 1): blocks in their mounting places, conductors in duct lanes. */
+
+.m-band { fill: #fafbfc; stroke: #9aa5b1; stroke-width: 1; stroke-dasharray: 6 4; }
+.m-band-title { font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; fill: #6b7684; }
+.m-enc { fill: #ffffff; stroke: #2f3a47; stroke-width: 2; }
+.m-plate { fill: #f4f6f8; stroke: #8a96a3; stroke-width: 1; }
+.m-rail { fill: #dfe3e8; }
+.m-duct { fill: #eaedf1; stroke: #b4bec9; stroke-width: 1; }
+.m-duct-label { font-family: var(--font-mono); font-size: 10px; font-weight: 600; fill: #6b7684; }
+.m-entry { fill: none; stroke: #6b7684; stroke-width: 1; stroke-dasharray: 4 3; }
+.m-entry-label { font-family: var(--font-mono); font-size: 9px; fill: #6b7684; }
+
+.m-block { fill: var(--g-fill, #ebebeb); stroke: #374250; stroke-width: 1; }
+.m-block.m-term { fill: #eceef1; stroke: #6b7684; stroke-width: 0.6; }
+.m-block.m-term-pe { fill: #ecd35a; }
+.m-block.m-term-fuse { fill: #c3ccd8; }
+.m-block.m-term-diode { fill: #d4c4e3; }
+.m-block.m-term-n { fill: #8fbde8; }
+.m-block.m-endplate { fill: #5f6b78; stroke: none; }
+.m-block.m-stop { fill: #8a96a3; stroke: #5f6b78; stroke-width: 0.5; }
+.m-block.m-reserve { fill: #ffffff; stroke: #8a96a3; stroke-dasharray: 5 3; }
+.m-block.loc-outside { stroke-dasharray: 6 4; }
+.m-tag-block { font-family: var(--font-mono); font-size: 11px; font-weight: 600; fill: #121a23; }
+.m-reserve-label { font-family: var(--font-mono); font-size: 10px; fill: #6b7684; }
+.m-pin { fill: #ffffff; stroke: #374250; stroke-width: 1; }
+.m-pin.m-pin-conn { fill: #374250; }
+.m-pin.m-pin-idle { fill: #ffffff; stroke: #b8c1cb; }
+.m-pin-label { font-family: var(--font-mono); font-size: 7.5px; font-weight: 500; fill: #26303b; }
+.m-pin-label.m-pin-idle { fill: #a3adb8; }
+.m-group-box { fill: #ffffff; fill-opacity: 0.85; }
+.m-group { font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; fill: #121a23; }
+.m-jumper { stroke: #7d8794; stroke-width: 3; stroke-linecap: round; }
+
+.paper-host .joint-type-wiring-mapblock { cursor: pointer; }
+.paper-host .joint-type-wiring-mapblock.is-focus .m-block { stroke: #c95817; stroke-width: 2.4; }
+
+/* Thinner lines than on the detail sheets, so neighbouring lanes stay apart. */
+.joint-type-wiring-mapwire .w-line,
+.joint-type-wiring-mapwire .w-stripe { stroke-width: 1.6; }
+.joint-type-wiring-mapwire .w-line.c-CABLE { stroke-width: 4.6; }
+.joint-type-wiring-mapwire .w-stripe.s-CABLE { stroke-width: 1.4; }
+.joint-type-wiring-mapwire .w-line.c-WH { stroke-width: 2.6; }
+.joint-type-wiring-mapwire .w-stripe.s-WH { stroke-width: 1; }
+.joint-type-wiring-mapwire .w-line.c-YE { stroke-width: 2.6; }
+.joint-type-wiring-mapwire .w-stripe.s-YE { stroke-width: 1; }
+.joint-type-wiring-mapwire .w-halo { stroke-width: 8; }
+.joint-type-wiring-mapwire .w-hit { stroke-width: 6; }
+.w-label.m-tag { font-size: 7px; stroke-width: 2px; cursor: pointer; }

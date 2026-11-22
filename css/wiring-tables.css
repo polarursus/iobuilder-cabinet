@@ -1,0 +1,265 @@
+/* Section heads, the static calculation tables of the cabinet dimensioning, pills, tick
+   boxes, sheet tabs, the checklist progress bar and the cabinet layout sheet. The data tables
+   are styled in grid.css. Loaded after wiring.css. */
+
+/* Tables */
+
+.block { padding-top: 16px; }
+
+.block-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 18px;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--ink);
+}
+
+h2 { font-size: 22px; font-weight: 700; }
+
+.block-head p { margin: 0; font-size: 14px; color: var(--muted); max-width: 80ch; }
+.block-head .block-action { align-self: center; }
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.grid caption {
+  padding: 8px 10px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--ink-2);
+  caption-side: top;
+}
+
+.grid th,
+.grid td {
+  padding: 5px 9px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.grid thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+/* Flash of an element revealed by a link (table rows, warnings, the recovery bar). */
+@keyframes flash {
+  0% { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+  100% { background: transparent; box-shadow: none; }
+}
+
+.grid .tag { font-family: var(--font-mono); font-weight: 600; white-space: nowrap; }
+.grid .num { font-family: var(--font-mono); font-size: 13px; text-align: right; white-space: nowrap; }
+.grid .mono { font-family: var(--font-mono); font-size: 12.5px; }
+
+.len-route { color: var(--ok); }
+.len-est { color: var(--warn); }
+.len-ok { color: var(--ok); }
+.len-fixed { color: var(--ink-2); }
+.len-check { color: var(--error); }
+
+.pill {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pill-ok { background: var(--ok-soft); color: var(--ok); }
+.pill-info { background: var(--info-soft); color: var(--info); }
+.pill-warn { background: var(--warn-soft); color: var(--warn); }
+.pill-muted { background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+
+.grid.compact th, .grid.compact td { padding: 4px 9px; }
+
+.calc-sheets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+
+/* Sheet tabs */
+
+.sheet-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  margin-bottom: 10px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.sheet-tabs [role="tab"] {
+  margin-bottom: -2px;
+  padding: 7px 14px 6px;
+  border: 1px solid transparent;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink-2);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.sheet-tabs [role="tab"]:hover { color: var(--ink); background: var(--surface-2); }
+
+.sheet-tabs [role="tab"][aria-selected="true"] {
+  border-color: var(--ink) var(--ink) var(--surface);
+  border-bottom: 2px solid var(--bg);
+  background: var(--bg);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.tab-no { font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); }
+
+.tool-group > button:disabled { opacity: 0.4; cursor: default; }
+
+.pin-sample-idle { border-color: var(--line-strong); }
+
+.block-action {
+  margin-left: auto;
+  padding: 4px 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.block-action.armed { background: var(--warn-soft); color: var(--warn); }
+
+/* Checklist progress and tick boxes */
+
+.progress {
+  position: relative;
+  height: 26px;
+  margin-bottom: 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+
+.progress-bar { position: absolute; inset: 0 auto 0 0; background: var(--ok-soft); border-right: 2px solid var(--ok); }
+.progress-text { position: relative; display: block; padding: 3px 10px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.tick { position: relative; display: inline-flex; cursor: pointer; }
+.tick input { position: absolute; opacity: 0; width: 22px; height: 22px; margin: 0; cursor: pointer; }
+.tick .box {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--surface);
+}
+.tick input:checked + .box { background: var(--ok); border-color: var(--ok); box-shadow: inset 0 0 0 3px var(--surface); }
+.tick input:focus-visible + .box { outline: 2px solid var(--info); outline-offset: 2px; }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.grid tr.reserve td { color: var(--muted); font-style: italic; }
+
+.grid tr.total td { font-weight: 600; border-top: 1.5px solid var(--line-strong); background: var(--surface-2); }
+
+.calc-card {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.calc-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+.calc-card .formula { margin: 6px 0; font-family: var(--font-mono); font-size: 13px; }
+.calc-card .note { margin: 6px 0; font-size: 13.5px; color: var(--muted); }
+.calc-card table { margin: 8px 0; }
+
+/* Cabinet layout sheet (always a light paper sheet) */
+
+.cabinet-viewport .paper-host { display: inline-block; }
+.cab-svg { display: block; }
+.cab-paper { fill: #ffffff; }
+.cab-view-title { font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; fill: #17202a; }
+.cab-enc { fill: none; stroke: #2f3a47; stroke-width: 2; }
+.cab-plate { fill: #f4f6f8; stroke: #6b7684; stroke-width: 1; }
+.cab-plate-edge { stroke: #6b7684; stroke-width: 3; }
+.cab-duct { fill: url(#hatch-duct); stroke: #8a96a3; stroke-width: 1; }
+.hatch-duct { stroke: #c4ccd5; stroke-width: 1.2; }
+.cab-duct-label { font-family: var(--font-mono); font-size: 9px; fill: #5f6b78; }
+.cab-rail { fill: #d9dee4; stroke: #9aa5b1; stroke-width: 0.8; }
+.cab-dev { stroke: #374250; stroke-width: 1.1; }
+.cab-dev { fill: var(--g-fill, #ebebeb); }
+.cab-dev.cab-outside { stroke-dasharray: 6 4; }
+.cab-dev.cab-inside { stroke-dasharray: 4 3; fill-opacity: 0.55; }
+.cab-entry { fill: var(--g-fill, #dcdcd8); stroke: #374250; stroke-width: 1; stroke-dasharray: 3 2; }
+.cab-slice { stroke: #374250; stroke-width: 0.6; }
+.cab-term { fill: #e7e9ec; stroke: #5f6b78; stroke-width: 0.5; }
+.cab-term-pe { fill: #e0bd12; }
+.cab-term-fuse { fill: #b9c4d2; }
+.cab-term-diode { fill: #c9b6db; }
+.cab-term-n { fill: #3c8ad6; }
+.cab-reserve { fill: #ffffff; stroke: #6b7684; stroke-width: 1; stroke-dasharray: 5 3; }
+.cab-endplate { fill: #5f6b78; stroke: none; }
+.cab-stop { fill: #8a96a3; stroke: #5f6b78; stroke-width: 0.5; }
+.cab-clear { fill: url(#hatch-clear); stroke: #c95817; stroke-width: 0.8; stroke-dasharray: 4 3; }
+.hatch-clear { stroke: #f2c7aa; stroke-width: 1.4; }
+.cab-clear-label { font-family: var(--font-mono); font-size: 9.5px; fill: #a94a12; }
+.cab-fixing { fill: #ffffff; stroke: #374250; stroke-width: 1; }
+.cab-hidden { fill: none; stroke: #5f6b78; stroke-width: 0.9; stroke-dasharray: 3 2; pointer-events: none; }
+.cab-bracket { fill: #e7e9ec; stroke: #5f6b78; stroke-width: 0.8; stroke-dasharray: 3 2; }
+.cab-label { font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; fill: #17202a; }
+.cab-label-small { font-size: 9px; font-weight: 500; }
+.cab-group { font-family: var(--font-mono); font-size: 10px; font-weight: 600; fill: #17202a; }
+.cab-rail-label { font-family: var(--font-mono); font-size: 11px; font-weight: 600; fill: #17202a; }
+.cab-rail-sub { font-family: var(--font-mono); font-size: 9.5px; fill: #5f6b78; }
+.cab-warn { fill: #b42318; }
+.cab-top-dev, .cab-top-red, .cab-top-orange, .cab-top-green { stroke: #374250; stroke-width: 1; }
+.cab-top-dev { fill: #f5dc7a; }
+.cab-top-red { fill: #e57368; }
+.cab-top-orange { fill: #f0a83c; }
+.cab-top-green { fill: #79c27a; }
+.cab-door-side { fill: #f4df8c; stroke: #374250; stroke-width: 0.8; }
+.cab-door-clear { stroke: #c95817; stroke-width: 1; stroke-dasharray: 4 3; }
+.cab-note { font-family: var(--font-sans); font-size: 13px; fill: #26303b; }
+.cab-note-key { font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; letter-spacing: 0.04em; fill: #5f6b78; }
+.dim-line, .dim-ext { stroke: #3a4553; stroke-width: 0.8; fill: none; }
+.dim-head { fill: #3a4553; }
+.dim-text { font-family: var(--font-mono); font-size: 10.5px; fill: #17202a; }
+
+/* Drilling plan sheet */
+.drill-ghost { fill: none; stroke: #b4bcc6; stroke-width: 0.8; stroke-dasharray: 4 3; }
+.drill-ghost-label { font-family: var(--font-mono); font-size: 9px; fill: #9aa5b1; }
+.drill-hole { fill: #ffffff; stroke: #17202a; stroke-width: 1.2; }
+.drill-transfer { stroke-dasharray: 3 2; }
+.drill-cross { stroke: #c95817; stroke-width: 0.7; }
+.drill-band { stroke: #c95817; stroke-width: 0.8; stroke-dasharray: 6 3; }
+.drill-id { font-family: var(--font-mono); font-size: 8.5px; font-weight: 600; fill: #17202a; }
+.drill-th { font-family: var(--font-mono); font-size: 9px; font-weight: 600; letter-spacing: 0.04em; fill: #5f6b78; }
+.drill-td { font-family: var(--font-mono); font-size: 9px; fill: #17202a; font-variant-numeric: tabular-nums; }

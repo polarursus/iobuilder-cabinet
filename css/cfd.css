@@ -1,0 +1,65 @@
+/* Flow simulation (CFD): block in the thermal section and the overlay controls of the 3D view. */
+
+.th-cfd { margin: 6px 0 22px; }
+
+.cfd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin: 0 0 12px;
+}
+
+.cfd-actions .block-action { margin-left: 0; }
+.cfd-actions .cfd-run { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.cfd-status { font-size: 13.5px; color: var(--muted); }
+
+.cfd-live {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--info);
+  background: var(--surface);
+}
+
+.cfd-live-text { margin: 0 0 6px; font-family: var(--font-mono); font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+.cfd-stale {
+  margin: 0 0 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--warn);
+  background: var(--warn-soft);
+  font-size: 14px;
+}
+
+.cfd-figures { margin-bottom: 14px; padding: 10px 12px; border: 1px solid var(--line); background: var(--surface); }
+.cfd-devices td:nth-child(2) { min-width: 0; }
+.cfd-conv { margin: 14px 0 8px; }
+.cfd-chart { max-height: 220px; }
+.cfd-run-info, .cfd-empty { margin: 6px 0; font-size: 13.5px; color: var(--muted); max-width: 110ch; }
+
+/* 3D view */
+.c3d .tool-group > button[data-cfd3d-axis][aria-pressed="false"] { text-decoration: none; }
+.c3d .tool-group > button[data-cfd3d-axis][aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
+.c3d .tool-group > button:disabled { opacity: 0.45; cursor: default; }
+.c3d .c3d-cfd input[type="range"] { width: 130px; margin: 0 6px; vertical-align: middle; }
+
+.c3d .c3d-cfd-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  flex-basis: 100%;
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+.c3d .c3d-cfd-legend[hidden] { display: none; }
+.c3d .c3d-cfd-scale { display: inline-block; width: 180px; height: 10px; border: 1px solid var(--line-strong); }
+.c3d .c3d-cfd-ticks { display: inline-flex; justify-content: space-between; width: 200px; font-family: var(--font-mono); font-size: 11px; font-variant-numeric: tabular-nums; }
+.c3d .c3d-cfd-info { color: var(--muted); }
+
+@media print {
+  .cfd-actions, .cfd-settings, .cfd-live { display: none; }
+}

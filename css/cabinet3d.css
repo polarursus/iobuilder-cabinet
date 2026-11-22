@@ -1,0 +1,308 @@
+/* Cabinet 3D section. Every rule is scoped to .c3d; the toolbar, tool groups, legend and hint
+   use the styles of css/wiring.css, the colours its tokens (--scene-bg, --label-bg). */
+
+.c3d .c3d-enclosure { margin: 0; font-family: var(--font-mono); font-size: 12px; color: var(--ink-2); }
+
+.c3d .c3d-toolbar { margin-bottom: 10px; }
+.c3d .c3d-legend { margin: 0; }
+.c3d .tool-group > button[aria-pressed="false"] { color: var(--muted); text-decoration: line-through; }
+.c3d .tool-group > button[data-display][aria-pressed="false"],
+.c3d .tool-group > button[data-scope][aria-pressed="false"] { color: var(--muted); text-decoration: none; }
+.c3d .tool-group > button[data-display][aria-pressed="true"],
+.c3d .tool-group > button[data-scope][aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
+
+.c3d .c3d-display-status { flex-basis: 100%; margin: 0; font-size: 13px; color: var(--muted); }
+.c3d .c3d-display-status:empty { display: none; }
+
+.c3d-chip { display: inline-block; width: 18px; height: 12px; border: 1.5px solid #374250; border-radius: 2px; }
+
+.c3d .c3d-workspace {
+  display: flex;
+  gap: 12px;
+  height: min(76vh, 980px);
+  min-height: 360px;
+}
+
+.c3d .c3d-view {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  background: var(--scene-bg);
+}
+
+.c3d .c3d-view canvas { display: block; }
+/* Own stacking context: CSS2DRenderer gives every label a z-index, the card must stay above. */
+.c3d .label-layer { position: absolute; top: 0; left: 0; z-index: 1; pointer-events: none; }
+.c3d .c3d-error { margin: 24px; color: var(--accent); font-family: var(--font-mono); font-size: 13px; }
+.c3d .c3d-print-shot { display: none; }
+
+.c3d .lbl {
+  padding: 1px 5px;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--label-bg);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.3;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.c3d .lbl span { display: block; }
+.c3d .lbl span:first-child { font-weight: 600; }
+.c3d .lbl span + span { font-size: 9.5px; color: var(--ink-2); }
+.c3d .lbl-reserve { border-style: dashed; }
+.c3d .lbl-reserve span:first-child { max-width: 20ch; margin-inline: auto; white-space: normal; }
+
+/* Group and rail labels are zero-size anchors: the text grows away from the anchor point,
+   upwards from the top of a terminal group and leftwards from the start of a rail. */
+.c3d .lbl-group, .c3d .lbl-rail { width: 0; height: 0; padding: 0; border: 0; background: none; }
+.c3d .lbl-group > span, .c3d .lbl-rail > span { position: absolute; }
+.c3d .lbl-group > span {
+  bottom: 4px;
+  left: 0;
+  padding: 4px 1px;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--label-bg);
+  font-size: 9.5px;
+  writing-mode: vertical-rl;
+  transform: translateX(-50%) rotate(180deg);
+}
+.c3d .lbl-rail > span { top: 0; right: 10px; color: var(--accent); font-size: 11px; transform: translateY(-50%); }
+
+/* Wire labels are zero-size anchors at the stub tip; the text runs vertically, away from the
+   stub (lbl-wire-up grows upwards, lbl-wire-down downwards). Labels of the inner and outer
+   clamps of a 4-conductor block sit left and right of the anchor so they do not overlap. */
+.c3d .lbl-wire { width: 0; height: 0; padding: 0; border: 0; background: none; }
+.c3d .lbl-wire > span {
+  position: absolute;
+  left: 0;
+  padding: 3px 0;
+  border-radius: 2px;
+  background: var(--label-bg);
+  font-size: 8.5px;
+  line-height: 1.2;
+  writing-mode: vertical-rl;
+  transform: translateX(-50%) rotate(180deg);
+}
+.c3d .lbl.lbl-wire span:first-child { font-weight: 500; }
+.c3d .lbl-wire-up > span { bottom: 0; }
+.c3d .lbl-wire-down > span { top: 0; }
+.c3d .lbl-wire-left > span { transform: translateX(-100%) rotate(180deg); }
+.c3d .lbl-wire-right > span { transform: rotate(180deg); }
+
+/* Far-end labels of the connections of a pointed device (cabinet3d-paths.js). */
+.c3d .lbl-path { border-color: var(--accent); font-size: 10px; }
+.c3d .lbl-path-end span:first-child { font-weight: 500; }
+
+.c3d .c3d-parts {
+  display: flex;
+  flex: 0 0 300px;
+  flex-direction: column;
+  min-height: 0;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+
+/* Wire finder, at the top of the aside (cabinet3d-find.js). */
+.c3d .c3d-find { flex: none; border-bottom: 1px solid var(--line); }
+.c3d .c3d-find .c3d-parts-search { padding-bottom: 8px; }
+.c3d .c3d-find-status { margin: -2px 0 0; padding: 0 12px 8px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* Kept wires, above the component search: ends and length of each, and a button to drop it. */
+.c3d .c3d-kept { flex: none; display: flex; flex-direction: column; gap: 4px; max-height: 40%; min-height: 0; padding: 10px 12px 8px; border-bottom: 1px solid var(--line); }
+.c3d .c3d-kept ol { display: flex; flex-direction: column; gap: 2px; min-height: 0; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.c3d .c3d-kept li { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 8px; font-size: 13px; line-height: 1.3; }
+.c3d .c3d-kept .c3d-chip { width: 14px; height: 10px; }
+.c3d .c3d-kept-text { min-width: 0; overflow-wrap: anywhere; font-family: var(--font-mono); font-size: 12px; }
+.c3d .c3d-kept-len { color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.c3d .c3d-kept button { width: 22px; height: 22px; padding: 0; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--surface); color: var(--ink-2); font-size: 14px; line-height: 1; cursor: pointer; }
+.c3d .c3d-kept button:hover { color: var(--accent); border-color: var(--accent); }
+.c3d .c3d-kept button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.c3d .c3d-parts-search { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px 6px; }
+.c3d .c3d-parts-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.c3d .c3d-parts-search input {
+  width: 100%;
+  height: 32px;
+  padding: 3px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14.5px;
+}
+
+.c3d .c3d-parts-count { margin: 0; padding: 0 12px 8px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.c3d .c3d-parts-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-bottom: 6px; }
+.c3d .c3d-parts-empty { margin: 0; padding: 14px 12px; font-size: 14px; color: var(--muted); }
+
+.c3d .pl-group ul { margin: 0; padding: 0; list-style: none; }
+.c3d .pl-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 8px 12px 4px;
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.c3d .pl-count { font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.c3d .pl-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  width: 100%;
+  padding: 5px 12px;
+  border: 0;
+  border-left: 3px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
+.c3d .pl-item:hover, .c3d .pl-item:focus-visible, .c3d .pl-item.is-hot { background: var(--surface-2); }
+.c3d .pl-item.is-hot { border-left-color: var(--accent); }
+.c3d .pl-item[aria-pressed="true"] { border-left-color: var(--accent); background: var(--accent-soft); }
+.c3d .pl-item:focus-visible { outline-offset: -2px; }
+
+.c3d .pl-chip { flex: none; width: 12px; height: 12px; margin-top: 3px; border: 1.5px solid #374250; border-radius: 2px; }
+.c3d .pl-text { display: flex; flex-direction: column; min-width: 0; }
+.c3d .pl-title { font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--ink); }
+.c3d .pl-sub, .c3d .pl-where { font-size: 12.5px; line-height: 1.3; color: var(--ink-2); overflow-wrap: anywhere; }
+.c3d .pl-where { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+
+@media (max-width: 900px) {
+  .c3d .c3d-workspace { flex-direction: column; height: auto; }
+  .c3d .c3d-view { flex: none; height: 60vh; min-height: 300px; }
+  .c3d .c3d-parts { flex: none; max-height: 45vh; }
+}
+
+@media print {
+  .c3d .c3d-workspace { display: block; height: auto; }
+  .c3d .c3d-view { height: auto; border: 0; }
+  .c3d .c3d-view canvas, .c3d .label-layer, .c3d .hover-card, .c3d .c3d-parts { display: none !important; }
+  .c3d .c3d-print-shot { display: block; width: 100%; height: auto; }
+}
+
+/* Multimeter check (cabinet3d-measure.js): while it runs the aside holds only its list. */
+.c3d .c3d-parts.is-measuring > :not(.c3d-measure) { display: none !important; }
+.c3d .tool-group > button[data-measure][aria-pressed="false"] { color: var(--ink); text-decoration: none; }
+.c3d .tool-group > button[data-measure][aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
+.c3d .c3d-measure { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; font-size: 14px; }
+.c3d .c3d-measure[hidden] { display: none; }
+.c3d .c3d-measure button { cursor: pointer; }
+.c3d .c3d-measure button:focus-visible, .c3d .c3d-measure input:focus-visible { outline: 2px solid var(--info); outline-offset: 1px; }
+
+.c3d .mz-head { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 8px; border-bottom: 1px solid var(--line); }
+.c3d .mz-tabs, .c3d .mz-passes { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line-strong); border-radius: 2px; }
+.c3d .mz-tabs button, .c3d .mz-passes button { min-height: 32px; padding: 4px 8px; border: 0; background: var(--surface); color: var(--ink-2); font-weight: 600; text-align: center; }
+.c3d .mz-tabs button + button, .c3d .mz-passes button + button { border-left: 1px solid var(--line-strong); }
+.c3d .mz-tabs button[aria-selected="true"], .c3d .mz-passes button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
+.c3d .mz-passes button { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: 5px; font-weight: 400; line-height: 1.2; }
+.c3d .mz-passes button span { font-size: 12px; color: var(--muted); }
+.c3d .mz-passes .mz-pass-count { font-family: var(--font-mono); font-size: 11px; font-variant-numeric: tabular-nums; }
+
+.c3d .mz-cond { font-size: 13px; color: var(--ink-2); }
+.c3d .mz-cond summary { cursor: pointer; font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.c3d .mz-cond ol { display: flex; flex-direction: column; gap: 3px; margin: 6px 0 0; padding-left: 18px; line-height: 1.35; }
+
+.c3d .mz-progress p { margin: 4px 0 0; font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.c3d .mz-bar { display: flex; height: 6px; overflow: hidden; border-radius: 3px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
+.c3d .mz-bar-ok { background: var(--ok); }
+.c3d .mz-bar-bad { background: var(--error); }
+.c3d .mz-bad-count { color: var(--error); }
+
+.c3d .mz-card { flex: none; display: flex; flex-direction: column; gap: 7px; max-height: 68%; overflow-y: auto; padding: 10px 12px 12px; border-bottom: 1px solid var(--line); background: var(--surface-2); }
+.c3d .mz-card p { margin: 0; }
+.c3d .mz-kicker { font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.c3d .mz-what { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 15.5px; }
+.c3d .mz-what .c3d-chip { width: 16px; height: 11px; }
+.c3d .mz-fn { font-size: 13px; line-height: 1.35; color: var(--ink-2); }
+.c3d .mz-condition { padding: 6px 8px; border-left: 3px solid var(--warn); background: var(--warn-soft); font-size: 13px; line-height: 1.35; }
+
+.c3d .mz-probes { display: flex; flex-direction: column; gap: 5px; }
+.c3d .mz-probe { display: grid; grid-template-columns: 14px 1fr; column-gap: 7px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 2px; background: var(--surface); }
+.c3d .mz-probe > span:not(.mz-probe-dot) { grid-column: 2; }
+.c3d .mz-probe-dot { grid-row: 1 / span 4; width: 12px; height: 12px; margin-top: 3px; border-radius: 50%; }
+.c3d .mz-red .mz-probe-dot { background: #c62828; }
+.c3d .mz-black .mz-probe-dot { background: #202327; box-shadow: 0 0 0 1.5px var(--line-strong); }
+.c3d .mz-probe-role { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.c3d .mz-probe-name { font-family: var(--font-mono); font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.c3d .mz-probe-where, .c3d .mz-probe-net { font-size: 12.5px; line-height: 1.3; color: var(--ink-2); overflow-wrap: anywhere; }
+.c3d .mz-probe-net { color: var(--muted); }
+.c3d .mz-count { font-size: 13px; color: var(--ink-2); }
+.c3d .mz-expect { font-size: 14px; }
+.c3d .mz-expect b { color: var(--ok); }
+
+.c3d .mz-notes { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.c3d .mz-note { padding: 5px 8px; border-left: 3px solid var(--info); background: var(--info-soft); font-size: 12.5px; line-height: 1.35; }
+.c3d .mz-note-parallel { border-left-color: var(--warn); background: var(--warn-soft); }
+.c3d .mz-note-pe { border-left-color: var(--ok); background: var(--ok-soft); }
+
+.c3d .mz-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 2px; }
+.c3d .mz-actions button { min-height: 42px; border: 1.5px solid; border-radius: 2px; background: var(--surface); font-size: 16px; font-weight: 600; }
+.c3d .mz-ok { border-color: var(--ok); color: var(--ok); }
+.c3d .mz-bad { border-color: var(--error); color: var(--error); }
+.c3d .mz-ok:hover { background: var(--ok-soft); }
+.c3d .mz-bad:hover { background: var(--error-soft); }
+.c3d .mz-ok[aria-pressed="true"] { background: var(--ok); color: var(--surface); }
+.c3d .mz-bad[aria-pressed="true"] { background: var(--error); color: var(--surface); }
+
+.c3d .mz-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.c3d .mz-nav button { min-height: 30px; padding: 3px 10px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--surface); color: var(--ink); }
+.c3d .mz-nav button:hover { background: var(--surface-2); }
+.c3d .mz-follow { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; font-size: 13px; color: var(--ink-2); cursor: pointer; }
+
+.c3d .mz-list-wrap { flex: 1 1 0; min-height: 120px; overflow-y: auto; }
+.c3d .mz-list, .c3d .mz-list ul { margin: 0; padding: 0; list-style: none; }
+.c3d .mz-group-head { position: sticky; top: 0; z-index: 1; display: flex; flex-direction: column; margin: 0; padding: 7px 12px 3px; background: var(--surface); font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--ink); }
+.c3d .mz-group-head small { font-size: 10.5px; font-weight: 400; color: var(--muted); overflow-wrap: anywhere; }
+.c3d .mz-row { display: flex; align-items: baseline; gap: 8px; width: 100%; padding: 4px 12px 4px 9px; border: 0; border-left: 3px solid transparent; background: transparent; color: var(--ink); text-align: left; }
+.c3d .mz-row:hover { background: var(--surface-2); }
+.c3d .mz-row.is-current { border-left-color: var(--accent); background: var(--accent-soft); }
+.c3d .mz-row-main { font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.c3d .mz-row-sub { min-width: 0; font-family: var(--font-mono); font-size: 12px; color: var(--ink-2); overflow-wrap: anywhere; }
+.c3d .mz-mark { flex: none; position: relative; top: 2px; width: 14px; height: 14px; border: 1.5px solid var(--line-strong); border-radius: 2px; color: var(--surface); font-size: 13px; font-weight: 700; line-height: 10px; text-align: center; }
+.c3d .mz-mark-ok { border-color: var(--ok); background: var(--ok); }
+.c3d .mz-mark-ok::after { content: ''; position: absolute; left: 3.5px; top: 0.5px; width: 3.5px; height: 7px; border: solid var(--surface); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.c3d .mz-mark-bad { border-color: var(--error); background: var(--error); }
+
+.c3d .mz-foot { padding: 10px 12px 6px; }
+.c3d .mz-foot button { min-height: 30px; padding: 3px 10px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--surface); color: var(--ink-2); font-size: 13px; }
+.c3d .mz-foot button.armed { border-color: var(--warn); background: var(--warn-soft); color: var(--warn); }
+.c3d .mz-skipped { margin: 0; padding: 0 12px 12px; font-size: 12px; line-height: 1.35; color: var(--muted); }
+.c3d .mz-empty { color: var(--muted); }
+
+/* Probe labels at the back of the meter probes (cabinet3d-meter.js). */
+.c3d .lbl-probe { border-left-width: 3px; font-size: 10.5px; }
+.c3d .lbl-probe-red { margin-top: -11px; border-color: #c62828; }
+.c3d .lbl-probe-black { margin-top: 11px; border-color: #202327; }
+
+@media (max-width: 900px) {
+  .c3d .c3d-parts.is-measuring { max-height: none; }
+  .c3d .mz-card { max-height: none; }
+  .c3d .mz-list-wrap { flex: none; }
+  .c3d .mz-list-wrap { max-height: 50vh; }
+}

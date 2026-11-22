@@ -1,0 +1,15 @@
+# Saved page state (order and wiring status) and its backups: user data, never versioned.
+data/state.json
+data/backups/
+data/.state-*.tmp
+
+.venv/
+.run/
+node_modules/
+__pycache__/
+
+# Manufacturer CAD sources stay outside the repo; the converted .glb files are committed.
+*.[sS][tT][eE][pP]
+*.[sS][tT][pP]
+*.[iI][gG][sS]
+*.[iI][gG][eE][sS]

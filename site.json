@@ -1,0 +1,6 @@
+{
+  "title": "Wiring",
+  "entry": "wiring.html",
+  "command": ["python3", "serve.py"],
+  "portEnv": "WIRING_PORT"
+}
