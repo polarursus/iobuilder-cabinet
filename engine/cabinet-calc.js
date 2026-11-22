@@ -3,8 +3,9 @@ window.Wiring = window.Wiring || {};
 Wiring.cabinetCalc = (function () {
   'use strict';
 
-  // Load limits as a share of the rating: fuse branch current and supply output.
-  const LIMITS = Wiring.settings.merged('limits', { branchLoad: 0.8, supplyLoad: 0.8 });
+  // Load limits as a share of the rating: fuse branch current and supply output; 75 % continuous
+  // is the design rule, a project may set its own.
+  const LIMITS = Wiring.settings.merged('limits', { branchLoad: 0.75, supplyLoad: 0.75 });
 
   function resolveItem(cab, item) {
     if (item.reserve) {

@@ -96,7 +96,7 @@ Wiring.project = {
   // Values the engine has defaults for, as this cabinet was designed with them.
   settings: {
     // Load limits of the dimensioning sheet: fuse branch current and supply output, share of the
-    // rating.
+    // rating. 80 %, as the PoC was dimensioned and delivered; the engine default is the 75 % rule.
     limits: { branchLoad: 0.8, supplyLoad: 0.8 },
     // Order reserve on single wire and cut-to-length cable, on ferrules, spare ring lugs per size.
     purchasing: { wireReserve: 1.2, cableReserve: 1.2, ferruleReserve: 1.2, lugSpare: 3 },
