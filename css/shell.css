@@ -34,6 +34,23 @@
   border-bottom: 1px solid var(--line);
 }
 .masthead-id { flex: 1 1 auto; min-width: 0; }
+.project-pick { display: flex; flex-direction: column; gap: 2px; }
+.project-pick-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.project-pick select {
+  max-width: 100%;
+  padding: 5px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
 .masthead h1 { font-size: 28px; }
 
 .drawer-toggle {
@@ -309,6 +326,7 @@
 }
 
 @media print {
+  .project-pick { display: none; }
   .skip-link, .drawer, .drawer-backdrop, .drawer-toggle, .summary-bar { display: none !important; }
   .shell { display: block; padding: 0; }
   .masthead { position: static; margin: 0; }
