@@ -1,8 +1,9 @@
 // Ends whose stub leaves up (down) while the route heads down (up) from the tip: the conductor
 // must turn back past its own terminal. Usage: node uturn.js <root>
 const root = require('path').resolve(process.argv[2]);
+const modules = require(root + '/tools/lib/modules.js');
 global.window = global;
-['data.js', 'cabinet.js', 'cabinet-calc.js', 'model.js', 'bom-defaults.js', 'cabinet3d.js', 'cabinet3d-terminals.js', 'cabinet-ends.js', 'cabinet3d-entries.js', 'cabinet3d-wires.js', 'cabinet3d-route.js'].forEach((f) => require(root + '/js/' + f));
+['data.js', 'cabinet.js', 'cabinet-calc.js', 'model.js', 'bom-defaults.js', 'cabinet3d.js', 'cabinet3d-terminals.js', 'cabinet-ends.js', 'cabinet3d-entries.js', 'cabinet3d-wires.js', 'cabinet3d-route.js'].forEach((f) => require(modules.path(f)));
 const W = global.Wiring, cab = W.cabinet;
 const model = W.cabinet3d.layout(cab, W.cabinetCalc.compute(cab), W.data.devices);
 const stubs = W.cabinet3dWires.layout(model, W.data, W.bomDefaults.extras || []).stubs;

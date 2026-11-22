@@ -4,8 +4,9 @@
 // far ends move too. Usage: node clampopt.js <root> [skipRef,...]  -> JSON proposals
 const root = require('path').resolve(process.argv[2]);
 const skip = new Set((process.argv[3] || '').split(',').filter(Boolean));
+const modules = require(root + '/tools/lib/modules.js');
 global.window = global;
-['data.js', 'cabinet.js', 'cabinet-calc.js', 'model.js', 'bom-defaults.js', 'cabinet3d.js', 'cabinet3d-terminals.js', 'cabinet-ends.js', 'cabinet3d-entries.js', 'cabinet3d-wires.js', 'cabinet3d-route.js'].forEach((f) => require(root + '/js/' + f));
+['data.js', 'cabinet.js', 'cabinet-calc.js', 'model.js', 'bom-defaults.js', 'cabinet3d.js', 'cabinet3d-terminals.js', 'cabinet-ends.js', 'cabinet3d-entries.js', 'cabinet3d-wires.js', 'cabinet3d-route.js'].forEach((f) => require(modules.path(f)));
 const W = global.Wiring, cab = W.cabinet;
 const devOf = (r) => String(r || '').split('.')[0];
 const endOf = (s) => ({ at: s.meta.at, tip: s.meta.tip, ref: devOf(s.meta.end), dir: s.meta.dir, exit: s.meta.exit, freeAir: s.meta.freeAir, type: s.meta.type, mm2: s.meta.mm2 });

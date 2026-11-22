@@ -9,13 +9,14 @@
 const fs = require('fs');
 const path = require('path');
 
+const modules = require('./lib/modules.js');
 global.window = global;
 [
   'data.js', 'sheets.js', 'cabinet.js', 'sheet-frame.js', 'model.js', 'cabinet-calc.js', 'materials.js', 'bom-defaults.js', 'bom.js',
   'cabinet-ends.js', 'schematic-text.js', 'schematic-svg.js', 'schematic-symbols.js', 'schematic-symbols-devices.js',
   'schematic-frame.js', 'schematic-netlist.js', 'schematic-router.js', 'schematic-circuit.js', 'schematic-annot.js',
   'schematic-table.js', 'schematic-terminals.js', 'schematic-lists.js', 'schematic-pages.js', 'schematic.js'
-].forEach((f) => require(path.join(__dirname, '..', 'js', f)));
+].forEach((f) => require(modules.path(f)));
 const W = global.Wiring;
 
 const overlaps = (a, b, pad) => a.x1 < b.x2 - pad && b.x1 < a.x2 - pad && a.y1 < b.y2 - pad && b.y1 < a.y2 - pad;

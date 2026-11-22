@@ -12,7 +12,8 @@ Cabinet design tool grown from the LH PoC wiring app. The first commit, tagged
 2. **The archive is read only.** `/home/bear/Documents/Projects/digitizer/sites/wiring/` is the
    handed-over PoC: never change, add or delete anything inside it.
 3. **Checks before any order list.** Conductor lengths come only from the 3D route
-   (`js/cabinet-lengths.js`), never from the estimated `length` values in `js/data.js`. Run
+   (`engine/cabinet-lengths.js`), never from the estimated `length` values in the project's
+   `data.js`. Run
    `node tools/run-checks.js` first, then give order quantities only after a per-spool audit
    (needed length x 1.2 against ordered and on hand), shown spool by spool. That audit is not a
    command yet: do it explicitly and show it.

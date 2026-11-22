@@ -5,8 +5,9 @@
 
 const path = require('path');
 
+const modules = require('./lib/modules.js');
 global.window = global;
-['data.js', 'cabinet.js', 'cabinet-calc.js', 'bom-defaults.js'].forEach((f) => require(path.join(__dirname, '..', 'js', f)));
+['data.js', 'cabinet.js', 'cabinet-calc.js', 'bom-defaults.js'].forEach((f) => require(modules.path(f)));
 const W = global.Wiring;
 
 const CLAMP_COUNT = { 'TB-2.5': 2, 'TB-2.5-N': 2, 'TB-PE': 2, 'TB-FUSE-WSI': 2, 'TB-DIODE-V3': 2, 'TB-2.5-Q': 4, 'TB-2.5-Q-N': 4, 'TB-PE-Q': 4 };

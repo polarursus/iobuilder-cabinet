@@ -2,8 +2,8 @@
 const root = require('path').resolve(process.argv[2]);
 const ids = process.argv.slice(3);
 global.window = global;
-const base = root + '/js/';
-['data.js', 'cabinet.js', 'cabinet-calc.js', 'model.js', 'bom-defaults.js', 'cabinet3d.js', 'cabinet3d-terminals.js', 'cabinet-ends.js', 'cabinet3d-entries.js', 'cabinet3d-wires.js', 'cabinet3d-route.js'].forEach((f) => require(base + f));
+const modules = require(root + '/tools/lib/modules.js');
+['data.js', 'cabinet.js', 'cabinet-calc.js', 'model.js', 'bom-defaults.js', 'cabinet3d.js', 'cabinet3d-terminals.js', 'cabinet-ends.js', 'cabinet3d-entries.js', 'cabinet3d-wires.js', 'cabinet3d-route.js'].forEach((f) => require(modules.path(f)));
 const W = global.Wiring;
 const cab = W.cabinet;
 const model = W.cabinet3d.layout(cab, W.cabinetCalc.compute(cab), W.data.devices);

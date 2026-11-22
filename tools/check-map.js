@@ -7,10 +7,11 @@
 const fs = require('fs');
 const path = require('path');
 
+const modules = require('./lib/modules.js');
 global.window = global;
 ['data.js', 'sheets.js', 'cabinet.js', 'sheet-frame.js', 'model.js', 'cabinet-calc.js', 'bom-defaults.js', 'cabinet3d-terminals.js', 'cabinet-ends.js',
   'map-blocks.js', 'map-outside.js', 'map-ends.js', 'map-graph.js', 'map-stretch.js', 'map-lanes.js', 'map-scene.js', 'map-parts.js', 'map-view.js']
-  .forEach((f) => require(path.join(__dirname, '..', 'js', f)));
+  .forEach((f) => require(modules.path(f)));
 const W = global.Wiring;
 
 const TOL = 0.5;

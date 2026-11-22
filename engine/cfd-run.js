@@ -1,12 +1,12 @@
 window.Wiring = window.Wiring || {};
 
-// Runs the flow simulation in a Web Worker (js/cfd-worker.js) and keeps the last result in
+// Runs the flow simulation in a Web Worker (engine/cfd-worker.js) and keeps the last result in
 // memory for the thermal page and the 3D view; nothing of it is saved. Listeners get
 // (event, state): 'start', 'progress', 'done', 'cancelled', 'error'.
 Wiring.cfdRun = (function () {
   'use strict';
 
-  const WORKER_URL = 'js/cfd-worker.js';
+  const WORKER_URL = 'engine/cfd-worker.js';
 
   let worker = null;
   let running = null;

@@ -1,5 +1,5 @@
 // The headless checks run by tools/run-checks.js: script, arguments, output format and the
-// headline figures read from the output. Every script loads the js/ modules in Node.js, reads
+// headline figures read from the output. Every script loads the app modules in Node.js, reads
 // no saved state and writes no files.
 'use strict';
 

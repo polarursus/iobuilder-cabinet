@@ -1,0 +1,30 @@
+// Loads the browser modules of the app in Node.js. A module name resolves to the project folder
+// first (the cabinet's own data), then the parts library, then the engine. The project folder is
+// CABINET_PROJECT (relative to the repository) or projects/lh-poc.
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..', '..');
+const DEFAULT_PROJECT = 'projects/lh-poc';
+
+function projectDir() {
+  return path.resolve(ROOT, process.env.CABINET_PROJECT || DEFAULT_PROJECT);
+}
+
+function modulePath(name) {
+  const dirs = [projectDir(), path.join(ROOT, 'parts'), path.join(ROOT, 'engine')];
+  const hit = dirs.map((d) => path.join(d, name)).find((p) => fs.existsSync(p));
+  if (!hit) throw new Error(`module ${name} is in none of ${dirs.map((d) => path.relative(ROOT, d)).join(', ')}`);
+  return hit;
+}
+
+// Requires the named modules in order, with window bound to the Node.js global object.
+function load(names) {
+  global.window = global;
+  names.forEach((n) => require(modulePath(n)));
+  return global.Wiring;
+}
+
+module.exports = { ROOT, projectDir, modulePath, path: modulePath, load };

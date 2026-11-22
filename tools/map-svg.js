@@ -1,5 +1,5 @@
 // Standalone SVG of the overview connection map: the drawing frame plus the parts of
-// js/map-parts.js, with the page stylesheet embedded, laid out as on the JointJS paper.
+// engine/map-parts.js, with the page stylesheet embedded, laid out as on the JointJS paper.
 // Used by tools/check-map.js --svg.
 'use strict';
 
