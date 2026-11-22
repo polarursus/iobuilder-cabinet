@@ -1,0 +1,34 @@
+pages:
+   1  cover     Cover sheet
+   2  toc       Table of contents
+   3  circuit   Mains supply and protection
+   4  circuit   Protective earth and bonding
+   5  circuit   24 V DC power supply and fuses
+   6  circuit   12 V DC power supply and fuses
+   7  circuit   24 V control distribution
+   8  circuit   Servo drive power and motor
+   9  circuit   STO, emergency stop and door switch
+  10  circuit   Drive outputs DO1–DO3, brake relay and signal lamps
+  11  circuit   Holding brake
+  12  circuit   Limit switches on DI1 and DI2
+  13  circuit   Industrial PC, network and camera
+  14  terminals Terminal diagram -XD11, -XD7, -XD4, -RA1
+  15  terminals Terminal diagram -XD3, -XD10, -XD8, -XD2
+  16  terminals Terminal diagram -XD2, -XD5, -XE2, -XE1
+  17  terminals Terminal diagram -XE1, -XD9
+  18  cables    Cable list (1/2)
+  19  cables    Cable list (2/2)
+  20  devices   Device list (1/3)
+  21  devices   Device list (2/3)
+  22  devices   Device list (3/3)
+  23  bom       Bill of materials summary (1/5)
+  24  bom       Bill of materials summary (2/5)
+  25  bom       Bill of materials summary (3/5)
+  26  bom       Bill of materials summary (4/5)
+  27  bom       Bill of materials summary (5/5)
+coverage (placed / in data.js): wires 58/58, cable cores 42/42, bundle cables 7/7
+unplaced conductor ends: none
+devices with conductors but no symbol: none
+errors: none
+warnings: none
+geometry: no overlaps

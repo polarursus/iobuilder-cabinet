@@ -1,0 +1,9 @@
+ends 162, leaving up or down 145, turning back 8
+WD3:1@KF1.P12 (-KF1 DC jack +, bottom) stub down, route up
+WD3:2@KF1.M0 (-KF1 DC jack −, bottom) stub down, route up
+38@XD1.PE (-XD1 PE, bottom) stub down, route up
+18@TB1.PE (-TB1 PE, bottom) stub down, route up
+89@TB2.PE (-TB2 PE, bottom) stub down, route up
+1@XD1.L (-XD1 L, bottom) stub down, route up
+2@XD1.N (-XD1 N, bottom) stub down, route up
+WG10@KF1.USB1 (-KF1 USB 1, bottom) stub down, route up

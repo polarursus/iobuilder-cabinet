@@ -1,0 +1,183 @@
+R1 #1 -XD11 TB-FUSE-WSI 'FC8 +12 V take-off' x 11  [unlabelled | L+ 12 V + XD11 FC8 out + XD5 FC6 out + XD5 FC7 out]
+    top          FC8                no conductor
+    bottom       IN8                wire 51 [wire] 1.5 mm² WH -> XD5.IN7 (L+ 12 V to FC8, custom part)
+R1 #2 -XD11 TB-FUSE-WSI 'FC9 +24 V take-off' x 19  [unlabelled | L+ 24 V + XD11 FC9 out]
+    top          FC9                no conductor
+    bottom       IN9                wire 49 [wire] 1.5 mm² RD -> XD2.IN5 (L+ 24 V to FC9, custom part)
+R1 #3 -XD11 TB-2.5-Q '34 GND (0 V of both supplies)' x 27  [M/PE]
+    top outer    GND1               no conductor
+    top inner    GND2               no conductor
+    bottom inner G24                wire 98 [wire] 1.5 mm² BU -> XD2.M5 (M 24 V to the common GND)
+    bottom outer G12                wire 26 [wire] 1.5 mm² BU -> XD5.OPE (M 12 V to the common GND)
+R2 #1 -XD7 TB-2.5 '1 STO feed to BG3' x 91  [XD2 FC4 out]
+    top          1a                 wire 84 [wire] 1 mm² YE -> XD2.C4 (L+ STO feed to the door switch)
+    bottom       1b                 WG15/1 [core] 0.75 mm² CORE -> BG3.3 (STO feed to the door switch)
+R2 #2 -XD7 TB-2.5 '2 STO1 from SF1' x 96.2  [unlabelled]
+    top          2a                 wire 99 [wire] 0.5 mm² YE -> TA1.STO1 (STO channel 1 to the drive)
+    bottom       2b                 wire 87 [wire] 1 mm² YE -> SF1.12 (STO channel 1 from the emergency stop)
+R2 #3 -XD7 TB-2.5 '3 STO feed from BG3 to SF1' x 101.4  [unlabelled]
+    top          3a                 wire 85 [wire] 1 mm² YE -> SF1.11 (STO feed, door closed, to the emergency stop)
+    bottom       3b                 WG15/2 [core] 0.75 mm² CORE -> BG3.4 (STO feed back, door closed)
+R2 #4 -XD7 TB-2.5 '4 STO2 from SF1' x 106.6  [unlabelled]
+    top          4a                 wire 100 [wire] 0.5 mm² YE -> TA1.STO2 (STO channel 2 to the drive)
+    bottom       4b                 wire 88 [wire] 1 mm² YE -> SF1.22 (STO channel 2 from the emergency stop)
+R2 #5 -XD7 TB-2.5 '5 COM' x 111.8  [M/PE]
+    top          5b                 wire 101 [wire] 0.5 mm² BU -> TA1.COM (STO reference ground (COM) to the drive)
+    bottom       5a                 wire 35 [wire] 1.5 mm² BU -> XD2.M4 (STO reference ground (M))
+R2 #6 -XD7 TB-2.5 '6 +24 V to BG3 1' x 117  [XD2 FC4 out]
+    top          6b                 WG15/6 [core] 0.75 mm² CORE -> BG3.2 (+24 V to the door-open contact)
+    bottom       6a                 wire 64 [wire] 1.5 mm² RD -> XD2.C5 (+24 V to the door-open contact -BG3 1-2)
+R2 #7 -XD7 TB-2.5 '7 DI4 door open' x 122.2  [unlabelled]
+    top          7a                 WG2/7 [core] 0.14 mm² BU -> TA1.CN1 (DI4 door open)
+    bottom       7b                 WG15/5 [core] 0.75 mm² CORE -> BG3.1 (Door open to DI4)
+R2 #9 -XD4 TB-2.5-Q '8 L+ (FC5) to DO1+ and DO2+' x 128.2  [XD2 FC5 out]
+    top outer    1a                 WG2/1 [core] 0.14 mm² BK -> TA1.CN1 (DO1+ (servo ready), L+ from FC5)
+    top inner    1b                 WG2/3 [core] 0.14 mm² RD -> TA1.CN1 (DO2+ (fault), on L+ from FC5)
+    bottom inner (empty)            
+    bottom outer 1                  wire 68 [wire] 1.5 mm² RD -> XD2.FC5 (L+ signal lamps (FC5) to DO1+ and DO2+)
+R2 #11 -XD4 TB-2.5 '9 DO1− to the green lamp' x 134.2  [unlabelled]
+    top          2a                 WG2/6 [core] 0.14 mm² GN -> TA1.CN1 (DO1− (servo ready) to the green lamp)
+    bottom       2                  wire 91 [wire] 1.5 mm² GY -> XD10.GN1 (DO1− (servo ready) to the green lamp)
+R2 #12 -XD4 TB-2.5 '10 DO2− to the red lamp' x 139.4  [unlabelled]
+    top          3a                 WG2/2 [core] 0.14 mm² BN -> TA1.CN1 (DO2− (fault) to the red lamp)
+    bottom       3                  wire 92 [wire] 1.5 mm² GY -> XD10.RD1 (DO2− (fault) to the red lamp)
+R2 #13 -XD4 TB-2.5 '11 L+ (FC4) to DO3+' x 144.6  [XD2 FC4 out]
+    top          4a                 WG2/5 [core] 0.14 mm² YE -> TA1.CN1 (DO3+ (brake output), L+ from FC4)
+    bottom       4                  wire 65 [wire] 1.5 mm² RD -> XD2.C1 (L+ (FC4) to DO3+, brake output)
+R2 #14 -XD4 TB-2.5 '12 DO3− to KF3 A1' x 149.8  [unlabelled]
+    top          5a                 WG2/4 [core] 0.14 mm² OG -> TA1.CN1 (DO3− to the KF3 coil)
+    bottom       5                  wire 66 [wire] 1.5 mm² GY -> KF3.A1 (DO3− (switched L+) to the KF3 coil)
+R2 #16 -RA1 TB-DIODE-V3 'RA1' x 155.8  [unlabelled | M/PE]
+    top          K                  wire 33 [wire] 1.5 mm² RD -> XD3.1c (Diode cathode to BK+)
+    bottom       A                  wire 34 [wire] 1.5 mm² BU -> XD3.2c (Diode anode to BK−)
+R2 #18 -XD3 TB-2.5-Q '13 BK+' x 162.8  [unlabelled]
+    top outer    1c                 wire 33 [wire] 1.5 mm² RD -> RA1.K (Diode cathode to BK+)
+    top inner    1a                 wire 31 [wire] 1.5 mm² RD -> KF3.14 (Brake L+ (switched))
+    bottom inner (empty)            
+    bottom outer 1b                 WD2/BK+ [core] 0.25 mm² CORE -> MA1.BKA (Brake)
+R2 #19 -XD3 TB-2.5-Q '14 BK−' x 168  [M/PE]
+    top outer    2a                 wire 32 [wire] 1.5 mm² BU -> XD2.M3 (Brake M)
+    top inner    (empty)            
+    bottom inner 2c                 wire 34 [wire] 1.5 mm² BU -> RA1.A (Diode anode to BK−)
+    bottom outer 2b                 WD2/BK- [core] 0.25 mm² CORE -> MA1.BKB (Brake)
+R2 #20 -XD10 TB-2.5-Q '15 RD' x 173.2  [unlabelled]
+    top outer    RDc                WG5/1 [core] 0.75 mm² CORE -> PF2.X1 (Red: drive fault (DO2))
+    top inner    (empty)            
+    bottom inner RD1                wire 92 [wire] 1.5 mm² GY -> XD4.3 (DO2− (fault) to the red lamp)
+    bottom outer (empty)            
+R2 #21 -XD10 TB-2.5-Q '16 YE' x 178.4  [unlabelled]
+    top outer    YEc                WG5/2 [core] 0.75 mm² CORE -> PF3.X1 (Yellow: axis enabled, brake released (DO3))
+    top inner    (empty)            
+    bottom inner YE1                wire 93 [wire] 1.5 mm² GY -> KF3.A1 (DO3− (brake released) to the yellow lamp)
+    bottom outer (empty)            
+R2 #22 -XD10 TB-2.5-Q '17 GN' x 183.6  [unlabelled]
+    top outer    GNc                WG5/3 [core] 0.75 mm² CORE -> PF4.X1 (Green: drive ready (DO1))
+    top inner    (empty)            
+    bottom inner GN1                wire 91 [wire] 1.5 mm² GY -> XD4.2 (DO1− (servo ready) to the green lamp)
+    bottom outer (empty)            
+R2 #23 -XD10 TB-2.5-Q '18 M' x 188.8  [M/PE]
+    top outer    ML                 WG5/4 [core] 0.75 mm² CORE -> PF2.X2 (Lamp common (M), to the red lamp)
+    top inner    (empty)            
+    bottom inner M                  wire 94 [wire] 1.5 mm² BU -> XD2.M1 (M for the signal lamp returns)
+    bottom outer (empty)            
+R2 #26 -XD8 TB-2.5-Q '19 + in, BG1, BG2' x 207  [XD2 FC4 out]
+    top outer    P1                 wire 43 [wire] 1.5 mm² RD -> XD2.C3 (L+ limit switches)
+    top inner    (empty)            
+    bottom inner P2                 WG7/BN [core] 0.25 mm² CORE -> BG1.BN (+24 V)
+    bottom outer P3                 WG8/BN [core] 0.25 mm² CORE -> BG2.BN (+24 V)
+R2 #27 -XD8 TB-2.5-Q '20 0 V in, BG1, BG2, COM+' x 212.2  [M/PE]
+    top outer    Z1                 wire 44 [wire] 1.5 mm² BU -> XD2.M8 (M limit switches)
+    top inner    Z4                 WG2/13 [core] 0.14 mm² OGBK -> TA1.CN1 (COM+ of the DI inputs)
+    bottom inner Z2                 WG7/BU [core] 0.25 mm² CORE -> BG1.BU (0 V)
+    bottom outer Z3                 WG8/BU [core] 0.25 mm² CORE -> BG2.BU (0 V)
+R2 #29 -XD8 TB-2.5 '21 DI1' x 218.2  [unlabelled]
+    top          D1b                WG2/10 [core] 0.14 mm² WH -> TA1.CN1 (DI1 positive limit)
+    bottom       D1a                WG7/BK [core] 0.25 mm² CORE -> BG1.BK (switching output)
+R2 #30 -XD8 TB-2.5 '22 DI2' x 223.4  [unlabelled]
+    top          D2b                WG2/9 [core] 0.14 mm² GY -> TA1.CN1 (DI2 negative limit)
+    bottom       D2a                WG8/BK [core] 0.25 mm² CORE -> BG2.BK (switching output)
+R2 #32 -XD2 TB-FUSE-WSI 'FC4 (L+ in)' x 229.4  [L+ 24 V + XD11 FC9 out | XD2 FC4 out]
+    top          IN                 wire 21 [wire] 1.5 mm² RD -> TB1.VP (L+ 24 V main) ; wire 48 [wire] 1.5 mm² RD -> XD2.IN5 (L+ bridge FC4 input to FC5 input)
+    bottom       FC4                wire 52 [wire] 1.5 mm² RD -> XD2.CIN (FC4 output to the C terminals)
+R2 #33 -XD2 TB-FUSE-WSI 'FC5' x 237.4  [L+ 24 V + XD11 FC9 out | XD2 FC5 out]
+    top          IN5                wire 48 [wire] 1.5 mm² RD -> XD2.IN (L+ bridge FC4 input to FC5 input) ; wire 49 [wire] 1.5 mm² RD -> XD11.IN9 (L+ 24 V to FC9, custom part)
+    bottom       FC5                wire 68 [wire] 1.5 mm² RD -> XD4.1 (L+ signal lamps (FC5) to DO1+ and DO2+)
+R2 #34 -XD2 TB-2.5-Q '23 C: in (FC4), DO3+, fan, limit switches' x 245.4  jumper XD2-C12  [XD2 FC4 out]
+    top outer    C2                 wire 36 [wire] 1.5 mm² RD -> BT1.1 (L+ fan thermostat)
+    top inner    C3                 wire 43 [wire] 1.5 mm² RD -> XD8.P1 (L+ limit switches)
+    bottom inner C1                 wire 65 [wire] 1.5 mm² RD -> XD4.4 (L+ (FC4) to DO3+, brake output)
+    bottom outer CIN                wire 52 [wire] 1.5 mm² RD -> XD2.FC4 (FC4 output to the C terminals)
+R2 #35 -XD2 TB-2.5-Q '24 C: STO, door switch, KF3, spare' x 250.6  jumper XD2-C12  [XD2 FC4 out]
+    top outer    C6                 wire 28 [wire] 1.5 mm² RD -> KF3.11 (L+ brake contact (KF3 contact 1))
+    top inner    C7                 no conductor
+    bottom inner C4                 wire 84 [wire] 1 mm² YE -> XD7.1a (L+ STO feed to the door switch)
+    bottom outer C5                 wire 64 [wire] 1.5 mm² RD -> XD7.6a (+24 V to the door-open contact -BG3 1-2)
+R2 #37 -XD2 TB-2.5-Q '25 M: in, lamps, KF3, brake' x 256.6  jumper XD2-M12  [M/PE]
+    top outer    M1                 wire 94 [wire] 1.5 mm² BU -> XD10.M (M for the signal lamp returns)
+    top inner    M3                 wire 32 [wire] 1.5 mm² BU -> XD3.2a (Brake M)
+    bottom inner IN0                wire 22 [wire] 1.5 mm² BU -> TB1.VM (M 24 V main)
+    bottom outer M2                 wire 67 [wire] 1.5 mm² BU -> KF3.A2 (M to the KF3 coil)
+R2 #38 -XD2 TB-2.5-Q '26 M: STO COM, common GND, WG2 shield, to PE' x 261.8  jumper XD2-M12 + XD2-M23  [M/PE]
+    top outer    M5                 wire 98 [wire] 1.5 mm² BU -> XD11.G24 (M 24 V to the common GND)
+    top inner    M6                 WG2/PE [core] 1.5 mm² CORE -> TA1.CN1 (Shield to -XD2:26 (M, bonded to PE))
+    bottom inner M4                 wire 35 [wire] 1.5 mm² BU -> XD7.5a (STO reference ground (M))
+    bottom outer OPE                wire 23 [wire] 1.5 mm² GNYE -> XE1.p5 (M of both supplies earthed at one point (PELV))
+R2 #39 -XD2 TB-2.5-Q '27 M: fan, limit switches, 2 spare' x 267  jumper XD2-M23  [M/PE]
+    top outer    M8                 wire 44 [wire] 1.5 mm² BU -> XD8.Z1 (M limit switches)
+    top inner    M7                 WD6/BK [core] 0.14 mm² CORE -> GQ1.M (M fan)
+    bottom inner M9                 no conductor
+    bottom outer M10                no conductor
+R2 #41 -XD5 TB-FUSE-WSI 'FC6 (L+ in)' x 273  [unlabelled | L+ 12 V + XD11 FC8 out + XD5 FC6 out + XD5 FC7 out]
+    top          FC6                WD3/1 [core] 0.75 mm² CORE -> KF1.P12 (L+ 12 V industrial PC)
+    bottom       IN                 wire 24 [wire] 1.5 mm² WH -> TB2.VP (L+ 12 V main) ; wire 50 [wire] 1.5 mm² WH -> XD5.IN7 (L+ 12 V bridge FC6 input to FC7 input)
+R2 #42 -XD5 TB-FUSE-WSI 'FC7' x 281  [unlabelled | L+ 12 V + XD11 FC8 out + XD5 FC6 out + XD5 FC7 out]
+    top          FC7                WD4/+ [bundle core] 0.75 mm² CORE -> XD6.F (L+ 12 V camera)
+    bottom       IN7                wire 50 [wire] 1.5 mm² WH -> XD5.IN (L+ 12 V bridge FC6 input to FC7 input) ; wire 51 [wire] 1.5 mm² WH -> XD11.IN8 (L+ 12 V to FC8, custom part)
+R2 #43 -XD5 TB-2.5-Q '28 M: in, camera, PC, to the common GND' x 289  [M/PE]
+    top outer    OPE                wire 26 [wire] 1.5 mm² BU -> XD11.G12 (M 12 V to the common GND)
+    top inner    M2                 WD3/2 [core] 0.75 mm² CORE -> KF1.M0 (M 12 V industrial PC)
+    bottom inner IN0                wire 25 [wire] 1.5 mm² BU -> TB2.VM (M 12 V main)
+    bottom outer M1                 WD4/− [bundle core] 0.75 mm² CORE -> XD6.F (M camera)
+R3 #3 -XE1 TB-PE-Q '30 PE: spare, TA1, TB1, TB2' x 98.2  jumper XE1-12  [M/PE]
+    top outer    in                 no conductor
+    top inner    p2                 wire 18 [wire] 1.5 mm² GNYE -> TB1.PE (PE 24 V supply)
+    bottom inner p1                 wire 17 [wire] 2.5 mm² GNYE -> TA1.PE (PE servo drive)
+    bottom outer p3                 wire 89 [wire] 1.5 mm² GNYE -> TB2.PE (PE 12 V supply)
+R3 #4 -XE1 TB-PE-Q '31 PE: spare, 0 V, spare, XE3' x 103.4  jumper XE1-12 + XE1-23  [M/PE]
+    top outer    p6                 no conductor
+    top inner    p5                 wire 23 [wire] 1.5 mm² GNYE -> XD2.OPE (M of both supplies earthed at one point (PELV))
+    bottom inner p7                 wire 90 [wire] 2.5 mm² GNYE -> XE3.stud (Mounting plate earth point)
+    bottom outer p4                 no conductor
+R3 #5 -XE1 TB-PE-Q '32 PE: XE2, spares' x 108.6  jumper XE1-23  [M/PE]
+    top outer    p8                 no conductor
+    top inner    p9                 wire 76 [wire] 1.5 mm² GNYE -> XE2.c2 (PE from -XE2 to the PE terminals -XE1)
+    bottom inner p10                no conductor
+    bottom outer p11                no conductor
+R3 #12 -XD9 TB-2.5-Q-N '33 N' x 213.6  [unlabelled]
+    top outer    in                 wire 6 [wire] 2.5 mm² BU -> FB1.N2 (N after RCCB to the N terminal)
+    top inner    n1                 wire 12 [wire] 1.5 mm² BU -> TA1.L2 (N servo drive)
+    bottom inner n2                 wire 14 [wire] 1.5 mm² BU -> TB1.N (N 24 V supply)
+    bottom outer n3                 wire 16 [wire] 1.5 mm² BU -> TB2.N (N 12 V supply)
+
+ends on terminal refs: 99 (67 wire, 30 core, 2 bundle core); clamps 120
+unmapped ends: none
+clamps over capacity: none
+twin ferrules: -XD2 'FC4 (L+ in)' 0, -XD2 'FC5' 0, -XD5 'FC6 (L+ in)' 1, -XD5 'FC7' 1
+pins on several clamps that carry conductors: none
+pins in clamps without a conductor: XD11.FC8, XD11.FC9, XD11.GND1, XD11.GND2, XD2.C7, XD2.M9, XD2.M10, XE1.in, XE1.p6, XE1.p4, XE1.p8, XE1.p10, XE1.p11
+pins of the terminal refs in no clamp: XD5.W (conn, anchor of bundle WD4)
+jumpers:
+    XD2-C12   2002-402  pitch 5.2  R2 -XD2: #34 '23 C: in (FC4), DO3+, fan, limit switches' (all clamps) + #35 '24 C: STO, door switch, KF3, spare' (all clamps)
+    XD2-M12   2002-402  pitch 5.2  R2 -XD2: #37 '25 M: in, lamps, KF3, brake' (all clamps) + #38 '26 M: STO COM, common GND, WG2 shield, to PE' (all clamps)
+    XD2-M23   2002-402  pitch 5.2  R2 -XD2: #38 '26 M: STO COM, common GND, WG2 shield, to PE' (all clamps) + #39 '27 M: fan, limit switches, 2 spare' (all clamps)
+    XE1-12    2002-402  pitch 5.2  R3 -XE1: #3 '30 PE: spare, TA1, TB1, TB2' (all clamps) + #4 '31 PE: spare, 0 V, spare, XE3' (all clamps)
+    XE1-23    2002-402  pitch 5.2  R3 -XE1: #4 '31 PE: spare, 0 V, spare, XE3' (all clamps) + #5 '32 PE: XE2, spares' (all clamps)
+    items in two jumpers (one jumper per slot): R2 #38 -XD2 '26 M: STO COM, common GND, WG2 shield, to PE': XD2-M12 + XD2-M23; R3 #4 -XE1 '31 PE: spare, 0 V, spare, XE3': XE1-12 + XE1-23
+    BOM: 2002-402 5 on the rails / BOM qty 5
+errors: 
+    short: one potential carries L+ 24 V + XD11 FC9 out
+    short: one potential carries L+ 12 V + XD11 FC8 out + XD5 FC6 out + XD5 FC7 out
+    -XD11 'FC8 +12 V take-off': fuse input is not fed from an L+ supply
+    -XD11 'FC9 +24 V take-off': fuse input is not fed from an L+ supply
+    -XD5 'FC6 (L+ in)': fuse input is not fed from an L+ supply
+    -XD5 'FC7': fuse input is not fed from an L+ supply

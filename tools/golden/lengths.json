@@ -1,0 +1,459 @@
+{
+ "conductors": {
+  "1": {
+   "route": 0.518,
+   "cut": 0.7,
+   "bridge": false
+  },
+  "2": {
+   "route": 0.517,
+   "cut": 0.7,
+   "bridge": false
+  },
+  "5": {
+   "route": 0.39,
+   "cut": 0.55,
+   "bridge": false
+  },
+  "6": {
+   "route": 0.532,
+   "cut": 0.7,
+   "bridge": false
+  },
+  "7": {
+   "route": 0.048,
+   "cut": 0.07,
+   "bridge": true
+  },
+  "9": {
+   "route": 0.048,
+   "cut": 0.07,
+   "bridge": true
+  },
+  "11": {
+   "route": 0.504,
+   "cut": 0.7,
+   "bridge": false
+  },
+  "12": {
+   "route": 0.52,
+   "cut": 0.7,
+   "bridge": false
+  },
+  "13": {
+   "route": 0.199,
+   "cut": 0.35,
+   "bridge": false
+  },
+  "14": {
+   "route": 0.188,
+   "cut": 0.35,
+   "bridge": false
+  },
+  "15": {
+   "route": 0.216,
+   "cut": 0.35,
+   "bridge": false
+  },
+  "16": {
+   "route": 0.212,
+   "cut": 0.35,
+   "bridge": false
+  },
+  "17": {
+   "route": 0.28,
+   "cut": 0.45,
+   "bridge": false
+  },
+  "18": {
+   "route": 0.615,
+   "cut": 0.8,
+   "bridge": false
+  },
+  "21": {
+   "route": 0.691,
+   "cut": 0.9,
+   "bridge": false
+  },
+  "22": {
+   "route": 0.182,
+   "cut": 0.35,
+   "bridge": false
+  },
+  "23": {
+   "route": 0.433,
+   "cut": 0.6,
+   "bridge": false
+  },
+  "24": {
+   "route": 0.204,
+   "cut": 0.35,
+   "bridge": false
+  },
+  "25": {
+   "route": 0.18,
+   "cut": 0.3,
+   "bridge": false
+  },
+  "26": {
+   "route": 0.484,
+   "cut": 0.65,
+   "bridge": false
+  },
+  "28": {
+   "route": 0.237,
+   "cut": 0.4,
+   "bridge": false
+  },
+  "31": {
+   "route": 0.225,
+   "cut": 0.35,
+   "bridge": false
+  },
+  "32": {
+   "route": 0.36,
+   "cut": 0.5,
+   "bridge": false
+  },
+  "33": {
+   "route": 0.059,
+   "cut": 0.08,
+   "bridge": true
+  },
+  "34": {
+   "route": 0.065,
+   "cut": 0.09,
+   "bridge": true
+  },
+  "35": {
+   "route": 0.355,
+   "cut": 0.5,
+   "bridge": false
+  },
+  "36": {
+   "route": 0.323,
+   "cut": 0.5,
+   "bridge": false
+  },
+  "38": {
+   "route": 0.679,
+   "cut": 0.85,
+   "bridge": false
+  },
+  "43": {
+   "route": 0.265,
+   "cut": 0.4,
+   "bridge": false
+  },
+  "44": {
+   "route": 0.271,
+   "cut": 0.4,
+   "bridge": false
+  },
+  "48": {
+   "route": 0.047,
+   "cut": 0.07,
+   "bridge": true
+  },
+  "49": {
+   "route": 0.47,
+   "cut": 0.65,
+   "bridge": false
+  },
+  "50": {
+   "route": 0.047,
+   "cut": 0.07,
+   "bridge": true
+  },
+  "51": {
+   "route": 0.689,
+   "cut": 0.9,
+   "bridge": false
+  },
+  "52": {
+   "route": 0.195,
+   "cut": 0.35,
+   "bridge": false
+  },
+  "64": {
+   "route": 0.327,
+   "cut": 0.5,
+   "bridge": false
+  },
+  "65": {
+   "route": 0.305,
+   "cut": 0.45,
+   "bridge": false
+  },
+  "66": {
+   "route": 0.165,
+   "cut": 0.3,
+   "bridge": false
+  },
+  "67": {
+   "route": 0.17,
+   "cut": 0.3,
+   "bridge": false
+  },
+  "68": {
+   "route": 0.336,
+   "cut": 0.5,
+   "bridge": false
+  },
+  "76": {
+   "route": 0.053,
+   "cut": 0.08,
+   "bridge": true
+  },
+  "84": {
+   "route": 0.453,
+   "cut": 0.6,
+   "bridge": false
+  },
+  "85": {
+   "route": 0.48,
+   "cut": 0.65,
+   "bridge": false
+  },
+  "86": {
+   "route": 0.038,
+   "cut": 0.06,
+   "bridge": true
+  },
+  "87": {
+   "route": 0.54,
+   "cut": 0.7,
+   "bridge": false
+  },
+  "88": {
+   "route": 0.638,
+   "cut": 0.85,
+   "bridge": false
+  },
+  "89": {
+   "route": 0.713,
+   "cut": 0.9,
+   "bridge": false
+  },
+  "90": {
+   "route": 0.533,
+   "cut": 0.7,
+   "bridge": false
+  },
+  "91": {
+   "route": 0.209,
+   "cut": 0.35,
+   "bridge": false
+  },
+  "92": {
+   "route": 0.194,
+   "cut": 0.35,
+   "bridge": false
+  },
+  "93": {
+   "route": 0.14,
+   "cut": 0.3,
+   "bridge": false
+  },
+  "94": {
+   "route": 0.691,
+   "cut": 0.9,
+   "bridge": false
+  },
+  "98": {
+   "route": 0.467,
+   "cut": 0.65,
+   "bridge": false
+  },
+  "99": {
+   "route": 0.358,
+   "cut": 0.5,
+   "bridge": false
+  },
+  "100": {
+   "route": 0.36,
+   "cut": 0.5,
+   "bridge": false
+  },
+  "101": {
+   "route": 0.37,
+   "cut": 0.55,
+   "bridge": false
+  },
+  "WG2:7": {
+   "route": 0.424,
+   "cut": 0.6,
+   "bridge": false
+  },
+  "WG2:1": {
+   "route": 0.431,
+   "cut": 0.6,
+   "bridge": false
+  },
+  "WG2:3": {
+   "route": 0.425,
+   "cut": 0.6,
+   "bridge": false
+  },
+  "WG2:6": {
+   "route": 0.374,
+   "cut": 0.55,
+   "bridge": false
+  },
+  "WG2:2": {
+   "route": 0.432,
+   "cut": 0.6,
+   "bridge": false
+  },
+  "WG2:5": {
+   "route": 0.576,
+   "cut": 0.75,
+   "bridge": false
+  },
+  "WG2:4": {
+   "route": 0.577,
+   "cut": 0.75,
+   "bridge": false
+  },
+  "WG5:1": {
+   "route": 0.262,
+   "cut": 0.4,
+   "bridge": false
+  },
+  "WG5:2": {
+   "route": 0.243,
+   "cut": 0.4,
+   "bridge": false
+  },
+  "WG5:3": {
+   "route": 0.263,
+   "cut": 0.4,
+   "bridge": false
+  },
+  "WG5:4": {
+   "route": 0.268,
+   "cut": 0.4,
+   "bridge": false
+  },
+  "WG2:13": {
+   "route": 0.66,
+   "cut": 0.85,
+   "bridge": false
+  },
+  "WG2:10": {
+   "route": 0.661,
+   "cut": 0.85,
+   "bridge": false
+  },
+  "WG2:9": {
+   "route": 0.675,
+   "cut": 0.85,
+   "bridge": false
+  },
+  "WG2:PE": {
+   "route": 0.725,
+   "cut": 0.9,
+   "bridge": false
+  },
+  "WD6:BK": {
+   "route": 0.289,
+   "cut": 0.45,
+   "bridge": false
+  },
+  "WD3:1": {
+   "route": 0.371,
+   "cut": 0.55,
+   "bridge": false
+  },
+  "WD3:2": {
+   "route": 0.384,
+   "cut": 0.55,
+   "bridge": false
+  },
+  "WG3": {
+   "route": 0.379,
+   "cut": 0.55,
+   "bridge": false
+  },
+  "WD6:RD": {
+   "route": 0.191,
+   "cut": 0.35,
+   "bridge": false
+  },
+  "WG9": {
+   "route": 0.207,
+   "cut": 0.35,
+   "bridge": false
+  },
+  "WG10": {
+   "route": 0.419,
+   "cut": 0.6,
+   "bridge": false
+  },
+  "WG12": {
+   "route": 0.203,
+   "cut": 0.35,
+   "bridge": false
+  },
+  "WG5:5": {
+   "route": 0.09,
+   "cut": 0.2,
+   "bridge": false
+  },
+  "WG5:6": {
+   "route": 0.097,
+   "cut": 0.25,
+   "bridge": false
+  }
+ },
+ "cables": {
+  "WD3": {
+   "route": 0.384,
+   "cut": 0.55,
+   "need": 0.43,
+   "complete": true
+  },
+  "WD6": {
+   "route": 0.289,
+   "cut": 0.45,
+   "need": 0.32,
+   "complete": true
+  },
+  "WG2": {
+   "route": 0.725,
+   "cut": 0.9,
+   "need": 0.8,
+   "complete": true
+  },
+  "WG3": {
+   "route": 0.379,
+   "cut": 0.55,
+   "need": 0.42,
+   "complete": true
+  },
+  "WG9": {
+   "route": 0.207,
+   "cut": 0.35,
+   "need": 0.23,
+   "complete": true
+  },
+  "WG10": {
+   "route": 0.419,
+   "cut": 0.6,
+   "need": 0.47,
+   "complete": true
+  },
+  "WG12": {
+   "route": 0.203,
+   "cut": 0.35,
+   "need": 0.23,
+   "complete": true
+  },
+  "WG5": {
+   "route": 0.268,
+   "cut": 0.4,
+   "need": 0.3,
+   "complete": true
+  }
+ }
+}

@@ -1,0 +1,15 @@
+ends 162: reversal 4, sideways 136, onward 22
+REV
+49@XD2.IN5 stub 0.00,0.26,0.97 first 0.00,0.00,-1.00 len 43
+21@XD2.IN stub 0.00,0.26,0.97 first 0.00,0.00,-1.00 len 43
+WD6:BK@GQ1.M stub 0.00,1.00,0.00 first 0.00,-1.00,0.00 len 157
+WD3:1@XD5.FC6 stub 0.00,0.26,0.97 first 0.00,0.00,-1.00 len 43
+SIDE sample
+51@XD11.IN8 stub 0.00,-0.26,0.97 first 0.00,-1.00,0.00 len 45
+51@XD5.IN7 stub 0.00,-0.26,0.97 first 0.00,-1.00,0.00 len 46
+49@XD11.IN9 stub 0.00,-0.26,0.97 first 0.00,-1.00,0.00 len 45
+98@XD11.G24 stub 0.00,-0.26,0.97 first 0.00,-1.00,0.00 len 35
+98@XD2.M5 stub 0.00,0.26,0.97 first 0.00,1.00,0.00 len 63
+26@XD11.G12 stub 0.00,-0.26,0.97 first 0.00,-1.00,0.00 len 24
+26@XD5.OPE stub 0.00,0.26,0.97 first 0.00,1.00,0.00 len 63
+84@XD7.1a stub 0.00,0.26,0.97 first -1.00,0.00,0.00 len 21

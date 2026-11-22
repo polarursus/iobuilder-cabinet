@@ -1,0 +1,2046 @@
+{
+ "1": {
+  "id": "1",
+  "tag": "1",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD1.L",
+  "b": "FB1.1",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 477,
+  "stubA": 20,
+  "stubB": 20,
+  "total": 517,
+  "ducts": [
+   "D2"
+  ],
+  "stated": 0.7
+ },
+ "2": {
+  "id": "2",
+  "tag": "2",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD1.N",
+  "b": "FB1.N",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 475,
+  "stubA": 20,
+  "stubB": 20,
+  "total": 515,
+  "ducts": [
+   "D2"
+  ],
+  "stated": 0.7
+ },
+ "5": {
+  "id": "5",
+  "tag": "5",
+  "type": "wire",
+  "cableId": null,
+  "a": "FB1.2",
+  "b": "FC1.1",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 350,
+  "stubA": 20,
+  "stubB": 26,
+  "total": 396,
+  "ducts": [
+   "D2",
+   "D4"
+  ],
+  "stated": 0.55
+ },
+ "6": {
+  "id": "6",
+  "tag": "6",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD9.in",
+  "b": "FB1.N2",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 476,
+  "stubA": 26,
+  "stubB": 20,
+  "total": 522,
+  "ducts": [
+   "D2",
+   "D4"
+  ],
+  "stated": 0.7
+ },
+ "7": {
+  "id": "7",
+  "tag": "7",
+  "type": "wire",
+  "cableId": null,
+  "a": "FC1.1",
+  "b": "FC2.1",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 109,
+  "stubA": 14,
+  "stubB": 14,
+  "total": 136,
+  "ducts": [
+   "D2"
+  ],
+  "stated": 0.07
+ },
+ "9": {
+  "id": "9",
+  "tag": "9",
+  "type": "wire",
+  "cableId": null,
+  "a": "FC2.1",
+  "b": "FC3.1",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 109,
+  "stubA": 14,
+  "stubB": 14,
+  "total": 136,
+  "ducts": [
+   "D2"
+  ],
+  "stated": 0.07
+ },
+ "11": {
+  "id": "11",
+  "tag": "11",
+  "type": "wire",
+  "cableId": null,
+  "a": "FC1.2",
+  "b": "TA1.L1",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 426,
+  "stubA": 26,
+  "stubB": 30,
+  "total": 481,
+  "ducts": [
+   "D4"
+  ],
+  "stated": 0.7
+ },
+ "12": {
+  "id": "12",
+  "tag": "12",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD9.n1",
+  "b": "TA1.L2",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 446,
+  "stubA": 26,
+  "stubB": 30,
+  "total": 502,
+  "ducts": [
+   "D2",
+   "D4"
+  ],
+  "stated": 0.7
+ },
+ "13": {
+  "id": "13",
+  "tag": "13",
+  "type": "wire",
+  "cableId": null,
+  "a": "FC2.2",
+  "b": "TB1.L",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 368,
+  "stubA": 26,
+  "stubB": 20,
+  "total": 414,
+  "ducts": [
+   "D4"
+  ],
+  "stated": 0.35
+ },
+ "14": {
+  "id": "14",
+  "tag": "14",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD9.n2",
+  "b": "TB1.N",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 351,
+  "stubA": 26,
+  "stubB": 20,
+  "total": 397,
+  "ducts": [
+   "D2"
+  ],
+  "stated": 0.35
+ },
+ "15": {
+  "id": "15",
+  "tag": "15",
+  "type": "wire",
+  "cableId": null,
+  "a": "FC3.2",
+  "b": "TB2.L",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 715,
+  "stubA": 26,
+  "stubB": 20,
+  "total": 761,
+  "ducts": [
+   "D2",
+   "D4"
+  ],
+  "stated": 0.4
+ },
+ "16": {
+  "id": "16",
+  "tag": "16",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD9.n3",
+  "b": "TB2.N",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 397,
+  "stubA": 26,
+  "stubB": 20,
+  "total": 443,
+  "ducts": [
+   "D2"
+  ],
+  "stated": 0.4
+ },
+ "17": {
+  "id": "17",
+  "tag": "17",
+  "type": "wire",
+  "cableId": null,
+  "a": "XE1.p1",
+  "b": "TA1.PE",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 202,
+  "stubA": 26,
+  "stubB": 34,
+  "total": 261,
+  "ducts": [
+   "D4"
+  ],
+  "stated": 0.45
+ },
+ "18": {
+  "id": "18",
+  "tag": "18",
+  "type": "wire",
+  "cableId": null,
+  "a": "XE1.p2",
+  "b": "TB1.PE",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 553,
+  "stubA": 26,
+  "stubB": 20,
+  "total": 599,
+  "ducts": [
+   "D2",
+   "D4"
+  ],
+  "stated": 0.8
+ },
+ "21": {
+  "id": "21",
+  "tag": "21",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD2.IN",
+  "b": "TB1.VP",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 669,
+  "stubA": 33,
+  "stubB": 16,
+  "total": 718,
+  "ducts": [
+   "D1",
+   "D2",
+   "D4"
+  ],
+  "stated": 0.9
+ },
+ "22": {
+  "id": "22",
+  "tag": "22",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD2.IN0",
+  "b": "TB1.VM",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 120,
+  "stubA": 26,
+  "stubB": 16,
+  "total": 162,
+  "ducts": [
+   "D2"
+  ],
+  "stated": 0.3
+ },
+ "23": {
+  "id": "23",
+  "tag": "23",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD2.OPE",
+  "b": "XE1.p5",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 364,
+  "stubA": 26,
+  "stubB": 26,
+  "total": 417,
+  "ducts": [
+   "D2",
+   "D4"
+  ],
+  "stated": 0.6
+ },
+ "24": {
+  "id": "24",
+  "tag": "24",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD5.IN",
+  "b": "TB2.VP",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 131,
+  "stubA": 33,
+  "stubB": 16,
+  "total": 180,
+  "ducts": [
+   "D2"
+  ],
+  "stated": 0.35
+ },
+ "25": {
+  "id": "25",
+  "tag": "25",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD5.IN0",
+  "b": "TB2.VM",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 118,
+  "stubA": 26,
+  "stubB": 16,
+  "total": 160,
+  "ducts": [
+   "D2"
+  ],
+  "stated": 0.3
+ },
+ "26": {
+  "id": "26",
+  "tag": "26",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD11.G12",
+  "b": "XD5.OPE",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 409,
+  "stubA": 26,
+  "stubB": 26,
+  "total": 462,
+  "ducts": [
+   "D1"
+  ],
+  "stated": 0.65
+ },
+ "28": {
+  "id": "28",
+  "tag": "28",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD2.C6",
+  "b": "KF3.11",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 173,
+  "stubA": 26,
+  "stubB": 32,
+  "total": 232,
+  "ducts": [
+   "D1"
+  ],
+  "stated": 0.4
+ },
+ "31": {
+  "id": "31",
+  "tag": "31",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD3.1a",
+  "b": "KF3.14",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 145,
+  "stubA": 26,
+  "stubB": 41,
+  "total": 213,
+  "ducts": [
+   "D1"
+  ],
+  "stated": 0.35
+ },
+ "32": {
+  "id": "32",
+  "tag": "32",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD3.2a",
+  "b": "XD2.M3",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 285,
+  "stubA": 26,
+  "stubB": 26,
+  "total": 338,
+  "ducts": [
+   "D1"
+  ],
+  "stated": 0.5
+ },
+ "33": {
+  "id": "33",
+  "tag": "33",
+  "type": "wire",
+  "cableId": null,
+  "a": "RA1.K",
+  "b": "XD3.1c",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 149,
+  "stubA": 22,
+  "stubB": 14,
+  "total": 186,
+  "ducts": [
+   "D1"
+  ],
+  "stated": 0.08
+ },
+ "34": {
+  "id": "34",
+  "tag": "34",
+  "type": "wire",
+  "cableId": null,
+  "a": "RA1.A",
+  "b": "XD3.2c",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 97,
+  "stubA": 22,
+  "stubB": 14,
+  "total": 134,
+  "ducts": [
+   "D2"
+  ],
+  "stated": 0.09
+ },
+ "35": {
+  "id": "35",
+  "tag": "35",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD7.5a",
+  "b": "XD2.M4",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 280,
+  "stubA": 26,
+  "stubB": 26,
+  "total": 333,
+  "ducts": [
+   "D2"
+  ],
+  "stated": 0.5
+ },
+ "36": {
+  "id": "36",
+  "tag": "36",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD2.C2",
+  "b": "BT1.1",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 249,
+  "stubA": 26,
+  "stubB": 20,
+  "total": 296,
+  "ducts": [
+   "D1"
+  ],
+  "stated": 0.5
+ },
+ "38": {
+  "id": "38",
+  "tag": "38",
+  "type": "wire",
+  "cableId": null,
+  "a": "XE2.c1",
+  "b": "XD1.PE",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 610,
+  "stubA": 28,
+  "stubB": 20,
+  "total": 658,
+  "ducts": [
+   "D2",
+   "D4"
+  ],
+  "stated": 0.85
+ },
+ "43": {
+  "id": "43",
+  "tag": "43",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD8.P1",
+  "b": "XD2.C3",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 185,
+  "stubA": 26,
+  "stubB": 26,
+  "total": 238,
+  "ducts": [
+   "D1"
+  ],
+  "stated": 0.4
+ },
+ "44": {
+  "id": "44",
+  "tag": "44",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD8.Z1",
+  "b": "XD2.M8",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 191,
+  "stubA": 26,
+  "stubB": 26,
+  "total": 244,
+  "ducts": [
+   "D1"
+  ],
+  "stated": 0.4
+ },
+ "48": {
+  "id": "48",
+  "tag": "48",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD2.IN",
+  "b": "XD2.IN5",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 148,
+  "stubA": 21,
+  "stubB": 21,
+  "total": 191,
+  "ducts": [
+   "D1"
+  ],
+  "stated": 0.07
+ },
+ "49": {
+  "id": "49",
+  "tag": "49",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD11.IN9",
+  "b": "XD2.IN5",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 412,
+  "stubA": 33,
+  "stubB": 33,
+  "total": 479,
+  "ducts": [
+   "D1"
+  ],
+  "stated": 0.65
+ },
+ "50": {
+  "id": "50",
+  "tag": "50",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD5.IN",
+  "b": "XD5.IN7",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 117,
+  "stubA": 21,
+  "stubB": 21,
+  "total": 160,
+  "ducts": [
+   "D2"
+  ],
+  "stated": 0.07
+ },
+ "51": {
+  "id": "51",
+  "tag": "51",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD11.IN8",
+  "b": "XD5.IN7",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 609,
+  "stubA": 33,
+  "stubB": 33,
+  "total": 676,
+  "ducts": [
+   "D1",
+   "D2",
+   "D4"
+  ],
+  "stated": 0.9
+ },
+ "52": {
+  "id": "52",
+  "tag": "52",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD2.FC4",
+  "b": "XD2.CIN",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 109,
+  "stubA": 33,
+  "stubB": 26,
+  "total": 169,
+  "ducts": [
+   "D2"
+  ],
+  "stated": 0.35
+ },
+ "64": {
+  "id": "64",
+  "tag": "64",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD7.6a",
+  "b": "XD2.C5",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 253,
+  "stubA": 26,
+  "stubB": 26,
+  "total": 305,
+  "ducts": [
+   "D2"
+  ],
+  "stated": 0.5
+ },
+ "65": {
+  "id": "65",
+  "tag": "65",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD4.4",
+  "b": "XD2.C1",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 231,
+  "stubA": 26,
+  "stubB": 26,
+  "total": 283,
+  "ducts": [
+   "D2"
+  ],
+  "stated": 0.45
+ },
+ "66": {
+  "id": "66",
+  "tag": "66",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD4.5",
+  "b": "KF3.A1",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 95,
+  "stubA": 26,
+  "stubB": 32,
+  "total": 153,
+  "ducts": [
+   "D2"
+  ],
+  "stated": 0.3
+ },
+ "67": {
+  "id": "67",
+  "tag": "67",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD2.M2",
+  "b": "KF3.A2",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 117,
+  "stubA": 26,
+  "stubB": 22,
+  "total": 165,
+  "ducts": [
+   "D2"
+  ],
+  "stated": 0.3
+ },
+ "68": {
+  "id": "68",
+  "tag": "68",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD4.1",
+  "b": "XD2.FC5",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 254,
+  "stubA": 26,
+  "stubB": 33,
+  "total": 314,
+  "ducts": [
+   "D2"
+  ],
+  "stated": 0.5
+ },
+ "76": {
+  "id": "76",
+  "tag": "76",
+  "type": "wire",
+  "cableId": null,
+  "a": "XE2.c2",
+  "b": "XE1.p9",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 70,
+  "stubA": 16,
+  "stubB": 14,
+  "total": 101,
+  "ducts": [
+   "D4"
+  ],
+  "stated": 0.12
+ },
+ "77": {
+  "id": "77",
+  "tag": "77",
+  "type": "wire",
+  "cableId": null,
+  "a": "XE2.c4",
+  "b": "XE4.stud",
+  "outside": true,
+  "unplacedFar": false,
+  "stubs": 1,
+  "route": 225,
+  "stubA": 28,
+  "stubB": 0,
+  "total": 253,
+  "ducts": [
+   "D4"
+  ],
+  "stated": 0.85
+ },
+ "78": {
+  "id": "78",
+  "tag": "78",
+  "type": "wire",
+  "cableId": null,
+  "a": "XE2.c3",
+  "b": "XE5.stud",
+  "outside": true,
+  "unplacedFar": false,
+  "stubs": 1,
+  "route": 237,
+  "stubA": 28,
+  "stubB": 0,
+  "total": 265,
+  "ducts": [
+   "D4"
+  ],
+  "stated": 1
+ },
+ "84": {
+  "id": "84",
+  "tag": "84",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD7.1a",
+  "b": "XD2.C4",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 385,
+  "stubA": 26,
+  "stubB": 26,
+  "total": 437,
+  "ducts": [
+   "D2",
+   "D4"
+  ],
+  "stated": 0.6
+ },
+ "85": {
+  "id": "85",
+  "tag": "85",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD7.3a",
+  "b": "SF1.11",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 431,
+  "stubA": 26,
+  "stubB": 23,
+  "total": 480,
+  "ducts": [
+   "D1",
+   "D4"
+  ],
+  "stated": 0.65
+ },
+ "86": {
+  "id": "86",
+  "tag": "86",
+  "type": "wire",
+  "cableId": null,
+  "a": "SF1.11",
+  "b": "SF1.21",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 294,
+  "stubA": 11,
+  "stubB": 11,
+  "total": 316,
+  "ducts": [
+   "D1"
+  ],
+  "stated": 0.06
+ },
+ "87": {
+  "id": "87",
+  "tag": "87",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD7.2b",
+  "b": "SF1.12",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 492,
+  "stubA": 26,
+  "stubB": 23,
+  "total": 541,
+  "ducts": [
+   "D1",
+   "D4"
+  ],
+  "stated": 0.7
+ },
+ "88": {
+  "id": "88",
+  "tag": "88",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD7.4b",
+  "b": "SF1.22",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 594,
+  "stubA": 26,
+  "stubB": 23,
+  "total": 643,
+  "ducts": [
+   "D1",
+   "D2",
+   "D4"
+  ],
+  "stated": 0.85
+ },
+ "89": {
+  "id": "89",
+  "tag": "89",
+  "type": "wire",
+  "cableId": null,
+  "a": "XE1.p3",
+  "b": "TB2.PE",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 650,
+  "stubA": 26,
+  "stubB": 20,
+  "total": 696,
+  "ducts": [
+   "D2",
+   "D4"
+  ],
+  "stated": 0.95
+ },
+ "90": {
+  "id": "90",
+  "tag": "90",
+  "type": "wire",
+  "cableId": null,
+  "a": "XE1.p7",
+  "b": "XE3.stud",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 480,
+  "stubA": 26,
+  "stubB": 20,
+  "total": 526,
+  "ducts": [
+   "D2",
+   "D4"
+  ],
+  "stated": 0.7
+ },
+ "91": {
+  "id": "91",
+  "tag": "91",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD4.2",
+  "b": "XD10.GN1",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 130,
+  "stubA": 26,
+  "stubB": 26,
+  "total": 182,
+  "ducts": [
+   "D2"
+  ],
+  "stated": 0.35
+ },
+ "92": {
+  "id": "92",
+  "tag": "92",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD4.3",
+  "b": "XD10.RD1",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 114,
+  "stubA": 26,
+  "stubB": 26,
+  "total": 166,
+  "ducts": [
+   "D2"
+  ],
+  "stated": 0.35
+ },
+ "93": {
+  "id": "93",
+  "tag": "93",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD10.YE1",
+  "b": "KF3.A1",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 69,
+  "stubA": 26,
+  "stubB": 32,
+  "total": 128,
+  "ducts": [
+   "D2"
+  ],
+  "stated": 0.3
+ },
+ "94": {
+  "id": "94",
+  "tag": "94",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD10.M",
+  "b": "XD2.M1",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 626,
+  "stubA": 26,
+  "stubB": 26,
+  "total": 678,
+  "ducts": [
+   "D1",
+   "D2",
+   "D4"
+  ],
+  "stated": 0.9
+ },
+ "98": {
+  "id": "98",
+  "tag": "98",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD11.G24",
+  "b": "XD2.M5",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 392,
+  "stubA": 26,
+  "stubB": 26,
+  "total": 445,
+  "ducts": [
+   "D1"
+  ],
+  "stated": 0.65
+ },
+ "99": {
+  "id": "99",
+  "tag": "99",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD7.2a",
+  "b": "TA1.STO1",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 315,
+  "stubA": 26,
+  "stubB": 20,
+  "total": 361,
+  "ducts": [
+   "D1",
+   "D4"
+  ],
+  "stated": 0.5
+ },
+ "100": {
+  "id": "100",
+  "tag": "100",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD7.4a",
+  "b": "TA1.STO2",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 317,
+  "stubA": 26,
+  "stubB": 20,
+  "total": 363,
+  "ducts": [
+   "D1",
+   "D4"
+  ],
+  "stated": 0.5
+ },
+ "101": {
+  "id": "101",
+  "tag": "101",
+  "type": "wire",
+  "cableId": null,
+  "a": "XD7.5b",
+  "b": "TA1.COM",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 327,
+  "stubA": 26,
+  "stubB": 20,
+  "total": 373,
+  "ducts": [
+   "D1",
+   "D4"
+  ],
+  "stated": 0.55
+ },
+ "WG15:1": {
+  "id": "WG15:1",
+  "tag": "WG15/1",
+  "type": "core",
+  "cableId": "WG15",
+  "a": "XD7.1b",
+  "b": "BG3.3",
+  "outside": true,
+  "unplacedFar": false,
+  "stubs": 1,
+  "route": 373,
+  "stubA": 26,
+  "stubB": 0,
+  "total": 399,
+  "ducts": [
+   "D4"
+  ],
+  "stated": 2
+ },
+ "WG15:2": {
+  "id": "WG15:2",
+  "tag": "WG15/2",
+  "type": "core",
+  "cableId": "WG15",
+  "a": "XD7.3b",
+  "b": "BG3.4",
+  "outside": true,
+  "unplacedFar": false,
+  "stubs": 1,
+  "route": 384,
+  "stubA": 26,
+  "stubB": 0,
+  "total": 410,
+  "ducts": [
+   "D4"
+  ],
+  "stated": 2
+ },
+ "WG15:6": {
+  "id": "WG15:6",
+  "tag": "WG15/6",
+  "type": "core",
+  "cableId": "WG15",
+  "a": "XD7.6b",
+  "b": "BG3.2",
+  "outside": true,
+  "unplacedFar": false,
+  "stubs": 1,
+  "route": 452,
+  "stubA": 26,
+  "stubB": 0,
+  "total": 478,
+  "ducts": [
+   "D4"
+  ],
+  "stated": 2
+ },
+ "WG2:7": {
+  "id": "WG2:7",
+  "tag": "WG2/7",
+  "type": "core",
+  "cableId": "WG2",
+  "a": "XD7.7a",
+  "b": "TA1.CN1",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 347,
+  "stubA": 26,
+  "stubB": 37,
+  "total": 410,
+  "ducts": [
+   "D4"
+  ],
+  "stated": 1
+ },
+ "WG15:5": {
+  "id": "WG15:5",
+  "tag": "WG15/5",
+  "type": "core",
+  "cableId": "WG15",
+  "a": "XD7.7b",
+  "b": "BG3.1",
+  "outside": true,
+  "unplacedFar": false,
+  "stubs": 1,
+  "route": 405,
+  "stubA": 26,
+  "stubB": 0,
+  "total": 431,
+  "ducts": [
+   "D2"
+  ],
+  "stated": 2
+ },
+ "WG2:1": {
+  "id": "WG2:1",
+  "tag": "WG2/1",
+  "type": "core",
+  "cableId": "WG2",
+  "a": "XD4.1a",
+  "b": "TA1.CN1",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 354,
+  "stubA": 26,
+  "stubB": 37,
+  "total": 417,
+  "ducts": [
+   "D4"
+  ],
+  "stated": 1
+ },
+ "WG2:3": {
+  "id": "WG2:3",
+  "tag": "WG2/3",
+  "type": "core",
+  "cableId": "WG2",
+  "a": "XD4.1b",
+  "b": "TA1.CN1",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 348,
+  "stubA": 26,
+  "stubB": 37,
+  "total": 411,
+  "ducts": [
+   "D4"
+  ],
+  "stated": 1
+ },
+ "WG2:6": {
+  "id": "WG2:6",
+  "tag": "WG2/6",
+  "type": "core",
+  "cableId": "WG2",
+  "a": "XD4.2a",
+  "b": "TA1.CN1",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 295,
+  "stubA": 26,
+  "stubB": 37,
+  "total": 358,
+  "ducts": [
+   "D4"
+  ],
+  "stated": 1
+ },
+ "WG2:2": {
+  "id": "WG2:2",
+  "tag": "WG2/2",
+  "type": "core",
+  "cableId": "WG2",
+  "a": "XD4.3a",
+  "b": "TA1.CN1",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 355,
+  "stubA": 26,
+  "stubB": 37,
+  "total": 418,
+  "ducts": [
+   "D4"
+  ],
+  "stated": 1
+ },
+ "WG2:5": {
+  "id": "WG2:5",
+  "tag": "WG2/5",
+  "type": "core",
+  "cableId": "WG2",
+  "a": "XD4.4a",
+  "b": "TA1.CN1",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 502,
+  "stubA": 26,
+  "stubB": 37,
+  "total": 565,
+  "ducts": [
+   "D1",
+   "D4"
+  ],
+  "stated": 1
+ },
+ "WG2:4": {
+  "id": "WG2:4",
+  "tag": "WG2/4",
+  "type": "core",
+  "cableId": "WG2",
+  "a": "XD4.5a",
+  "b": "TA1.CN1",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 503,
+  "stubA": 26,
+  "stubB": 37,
+  "total": 566,
+  "ducts": [
+   "D1",
+   "D4"
+  ],
+  "stated": 1
+ },
+ "WD2:BK+": {
+  "id": "WD2:BK+",
+  "tag": "WD2/BK+",
+  "type": "core",
+  "cableId": "WD2",
+  "a": "XD3.1b",
+  "b": "MA1.BKA",
+  "outside": true,
+  "unplacedFar": false,
+  "stubs": 1,
+  "route": 436,
+  "stubA": 26,
+  "stubB": 0,
+  "total": 462,
+  "ducts": [
+   "D2"
+  ],
+  "stated": 3
+ },
+ "WD2:BK-": {
+  "id": "WD2:BK-",
+  "tag": "WD2/BK-",
+  "type": "core",
+  "cableId": "WD2",
+  "a": "XD3.2b",
+  "b": "MA1.BKB",
+  "outside": true,
+  "unplacedFar": false,
+  "stubs": 1,
+  "route": 441,
+  "stubA": 26,
+  "stubB": 0,
+  "total": 467,
+  "ducts": [
+   "D2"
+  ],
+  "stated": 3
+ },
+ "WG5:1": {
+  "id": "WG5:1",
+  "tag": "WG5/1",
+  "type": "core",
+  "cableId": "WG5",
+  "a": "XD10.RDc",
+  "b": "PF2.X1",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 209,
+  "stubA": 26,
+  "stubB": 20,
+  "total": 256,
+  "ducts": [
+   "D1"
+  ],
+  "stated": 0.85
+ },
+ "WG5:2": {
+  "id": "WG5:2",
+  "tag": "WG5/2",
+  "type": "core",
+  "cableId": "WG5",
+  "a": "XD10.YEc",
+  "b": "PF3.X1",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 194,
+  "stubA": 26,
+  "stubB": 16,
+  "total": 236,
+  "ducts": [
+   "D1"
+  ],
+  "stated": 0.85
+ },
+ "WG5:3": {
+  "id": "WG5:3",
+  "tag": "WG5/3",
+  "type": "core",
+  "cableId": "WG5",
+  "a": "XD10.GNc",
+  "b": "PF4.X1",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 210,
+  "stubA": 26,
+  "stubB": 20,
+  "total": 256,
+  "ducts": [
+   "D1"
+  ],
+  "stated": 0.85
+ },
+ "WG5:4": {
+  "id": "WG5:4",
+  "tag": "WG5/4",
+  "type": "core",
+  "cableId": "WG5",
+  "a": "XD10.ML",
+  "b": "PF2.X2",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 215,
+  "stubA": 26,
+  "stubB": 20,
+  "total": 262,
+  "ducts": [
+   "D1"
+  ],
+  "stated": 0.85
+ },
+ "WG7:BN": {
+  "id": "WG7:BN",
+  "tag": "WG7/BN",
+  "type": "core",
+  "cableId": "WG7",
+  "a": "XD8.P2",
+  "b": "BG1.BN",
+  "outside": true,
+  "unplacedFar": false,
+  "stubs": 1,
+  "route": 490,
+  "stubA": 26,
+  "stubB": 0,
+  "total": 517,
+  "ducts": [
+   "D2"
+  ],
+  "stated": 1
+ },
+ "WG8:BN": {
+  "id": "WG8:BN",
+  "tag": "WG8/BN",
+  "type": "core",
+  "cableId": "WG8",
+  "a": "XD8.P3",
+  "b": "BG2.BN",
+  "outside": true,
+  "unplacedFar": false,
+  "stubs": 1,
+  "route": 480,
+  "stubA": 26,
+  "stubB": 0,
+  "total": 506,
+  "ducts": [
+   "D2"
+  ],
+  "stated": 1
+ },
+ "WG2:13": {
+  "id": "WG2:13",
+  "tag": "WG2/13",
+  "type": "core",
+  "cableId": "WG2",
+  "a": "XD8.Z4",
+  "b": "TA1.CN1",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 586,
+  "stubA": 26,
+  "stubB": 37,
+  "total": 649,
+  "ducts": [
+   "D1",
+   "D4"
+  ],
+  "stated": 1
+ },
+ "WG7:BU": {
+  "id": "WG7:BU",
+  "tag": "WG7/BU",
+  "type": "core",
+  "cableId": "WG7",
+  "a": "XD8.Z2",
+  "b": "BG1.BU",
+  "outside": true,
+  "unplacedFar": false,
+  "stubs": 1,
+  "route": 496,
+  "stubA": 26,
+  "stubB": 0,
+  "total": 522,
+  "ducts": [
+   "D2"
+  ],
+  "stated": 1
+ },
+ "WG8:BU": {
+  "id": "WG8:BU",
+  "tag": "WG8/BU",
+  "type": "core",
+  "cableId": "WG8",
+  "a": "XD8.Z3",
+  "b": "BG2.BU",
+  "outside": true,
+  "unplacedFar": false,
+  "stubs": 1,
+  "route": 485,
+  "stubA": 26,
+  "stubB": 0,
+  "total": 511,
+  "ducts": [
+   "D2"
+  ],
+  "stated": 1
+ },
+ "WG2:10": {
+  "id": "WG2:10",
+  "tag": "WG2/10",
+  "type": "core",
+  "cableId": "WG2",
+  "a": "XD8.D1b",
+  "b": "TA1.CN1",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 587,
+  "stubA": 26,
+  "stubB": 37,
+  "total": 650,
+  "ducts": [
+   "D1",
+   "D4"
+  ],
+  "stated": 1
+ },
+ "WG7:BK": {
+  "id": "WG7:BK",
+  "tag": "WG7/BK",
+  "type": "core",
+  "cableId": "WG7",
+  "a": "XD8.D1a",
+  "b": "BG1.BK",
+  "outside": true,
+  "unplacedFar": false,
+  "stubs": 1,
+  "route": 501,
+  "stubA": 26,
+  "stubB": 0,
+  "total": 527,
+  "ducts": [
+   "D2"
+  ],
+  "stated": 1
+ },
+ "WG2:9": {
+  "id": "WG2:9",
+  "tag": "WG2/9",
+  "type": "core",
+  "cableId": "WG2",
+  "a": "XD8.D2b",
+  "b": "TA1.CN1",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 601,
+  "stubA": 26,
+  "stubB": 37,
+  "total": 664,
+  "ducts": [
+   "D1",
+   "D4"
+  ],
+  "stated": 1
+ },
+ "WG8:BK": {
+  "id": "WG8:BK",
+  "tag": "WG8/BK",
+  "type": "core",
+  "cableId": "WG8",
+  "a": "XD8.D2a",
+  "b": "BG2.BK",
+  "outside": true,
+  "unplacedFar": false,
+  "stubs": 1,
+  "route": 506,
+  "stubA": 26,
+  "stubB": 0,
+  "total": 532,
+  "ducts": [
+   "D2"
+  ],
+  "stated": 1
+ },
+ "WG2:PE": {
+  "id": "WG2:PE",
+  "tag": "WG2/PE",
+  "type": "core",
+  "cableId": "WG2",
+  "a": "XD2.M6",
+  "b": "TA1.CN1",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 645,
+  "stubA": 26,
+  "stubB": 37,
+  "total": 708,
+  "ducts": [
+   "D1",
+   "D4"
+  ],
+  "stated": 1
+ },
+ "WD6:BK": {
+  "id": "WD6:BK",
+  "tag": "WD6/BK",
+  "type": "core",
+  "cableId": "WD6",
+  "a": "XD2.M7",
+  "b": "GQ1.M",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 349,
+  "stubA": 26,
+  "stubB": 20,
+  "total": 395,
+  "ducts": [
+   "D1"
+  ],
+  "stated": 0.31
+ },
+ "WD3:1": {
+  "id": "WD3:1",
+  "tag": "WD3/1",
+  "type": "core",
+  "cableId": "WD3",
+  "a": "XD5.FC6",
+  "b": "KF1.P12",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 327,
+  "stubA": 33,
+  "stubB": 20,
+  "total": 380,
+  "ducts": [
+   "D1"
+  ],
+  "stated": 0.55
+ },
+ "WD4/+": {
+  "id": "WD4/+",
+  "tag": "WD4/+",
+  "type": "bundle core",
+  "cableId": "WD4",
+  "a": "XD5.FC7",
+  "b": "XD6.F",
+  "outside": true,
+  "unplacedFar": false,
+  "stubs": 1,
+  "route": 766,
+  "stubA": 33,
+  "stubB": 0,
+  "total": 799,
+  "ducts": [
+   "D1"
+  ],
+  "stated": 3
+ },
+ "WD3:2": {
+  "id": "WD3:2",
+  "tag": "WD3/2",
+  "type": "core",
+  "cableId": "WD3",
+  "a": "XD5.M2",
+  "b": "KF1.M0",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 320,
+  "stubA": 26,
+  "stubB": 20,
+  "total": 366,
+  "ducts": [
+   "D1"
+  ],
+  "stated": 0.55
+ },
+ "WD4/−": {
+  "id": "WD4/−",
+  "tag": "WD4/−",
+  "type": "bundle core",
+  "cableId": "WD4",
+  "a": "XD5.M1",
+  "b": "XD6.F",
+  "outside": true,
+  "unplacedFar": false,
+  "stubs": 1,
+  "route": 562,
+  "stubA": 26,
+  "stubB": 0,
+  "total": 588,
+  "ducts": [
+   "D2"
+  ],
+  "stated": 3
+ },
+ "WD1:L": {
+  "id": "WD1:L",
+  "tag": "WD1/L",
+  "type": "core",
+  "cableId": "WD1",
+  "a": "XD1.L.1",
+  "b": "XD0.L",
+  "outside": true,
+  "unplacedFar": false,
+  "stubs": 1,
+  "route": 799,
+  "stubA": 20,
+  "stubB": 0,
+  "total": 819,
+  "ducts": [
+   "D2"
+  ],
+  "stated": 3
+ },
+ "WD1:N": {
+  "id": "WD1:N",
+  "tag": "WD1/N",
+  "type": "core",
+  "cableId": "WD1",
+  "a": "XD1.N.1",
+  "b": "XD0.N",
+  "outside": true,
+  "unplacedFar": false,
+  "stubs": 1,
+  "route": 815,
+  "stubA": 20,
+  "stubB": 0,
+  "total": 835,
+  "ducts": [
+   "D2"
+  ],
+  "stated": 3
+ },
+ "WD1:PE": {
+  "id": "WD1:PE",
+  "tag": "WD1/PE",
+  "type": "core",
+  "cableId": "WD1",
+  "a": "XD1.PE.1",
+  "b": "XD0.PE",
+  "outside": true,
+  "unplacedFar": false,
+  "stubs": 1,
+  "route": 832,
+  "stubA": 20,
+  "stubB": 0,
+  "total": 852,
+  "ducts": [
+   "D2"
+  ],
+  "stated": 3
+ },
+ "WD2:U": {
+  "id": "WD2:U",
+  "tag": "WD2/U",
+  "type": "core",
+  "cableId": "WD2",
+  "a": "TA1.U",
+  "b": "MA1.U",
+  "outside": true,
+  "unplacedFar": false,
+  "stubs": 1,
+  "route": 454,
+  "stubA": 30,
+  "stubB": 0,
+  "total": 484,
+  "ducts": [
+   "D4"
+  ],
+  "stated": 3
+ },
+ "WD2:V": {
+  "id": "WD2:V",
+  "tag": "WD2/V",
+  "type": "core",
+  "cableId": "WD2",
+  "a": "TA1.V",
+  "b": "MA1.V",
+  "outside": true,
+  "unplacedFar": false,
+  "stubs": 1,
+  "route": 447,
+  "stubA": 30,
+  "stubB": 0,
+  "total": 477,
+  "ducts": [
+   "D4"
+  ],
+  "stated": 3
+ },
+ "WD2:W": {
+  "id": "WD2:W",
+  "tag": "WD2/W",
+  "type": "core",
+  "cableId": "WD2",
+  "a": "TA1.W",
+  "b": "MA1.W",
+  "outside": true,
+  "unplacedFar": false,
+  "stubs": 1,
+  "route": 441,
+  "stubA": 30,
+  "stubB": 0,
+  "total": 471,
+  "ducts": [
+   "D4"
+  ],
+  "stated": 3
+ },
+ "WD2:PE": {
+  "id": "WD2:PE",
+  "tag": "WD2/PE",
+  "type": "core",
+  "cableId": "WD2",
+  "a": "TA1.PEM",
+  "b": "MA1.PE",
+  "outside": true,
+  "unplacedFar": false,
+  "stubs": 1,
+  "route": 434,
+  "stubA": 30,
+  "stubB": 0,
+  "total": 464,
+  "ducts": [
+   "D4"
+  ],
+  "stated": 3
+ },
+ "WG1": {
+  "id": "WG1",
+  "tag": "WG1",
+  "type": "cable",
+  "cableId": "WG1",
+  "a": "TA1.CN2",
+  "b": "MA1.ENC",
+  "outside": true,
+  "unplacedFar": false,
+  "stubs": 1,
+  "route": 486,
+  "stubA": 23,
+  "stubB": 0,
+  "total": 509,
+  "ducts": [
+   "D4"
+  ],
+  "stated": 3
+ },
+ "WG3": {
+  "id": "WG3",
+  "tag": "WG3",
+  "type": "cable",
+  "cableId": "WG3",
+  "a": "TA1.CN3",
+  "b": "KF1.LAN",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 550,
+  "stubA": 32,
+  "stubB": 20,
+  "total": 602,
+  "ducts": [
+   "D1",
+   "D4"
+  ],
+  "stated": 0.5
+ },
+ "WD6:RD": {
+  "id": "WD6:RD",
+  "tag": "WD6/RD",
+  "type": "core",
+  "cableId": "WD6",
+  "a": "BT1.2",
+  "b": "GQ1.P",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 161,
+  "stubA": 20,
+  "stubB": 20,
+  "total": 201,
+  "ducts": [
+   "D1"
+  ],
+  "stated": 0.31
+ },
+ "WG9": {
+  "id": "WG9",
+  "tag": "WG9",
+  "type": "cable",
+  "cableId": "WG9",
+  "a": "KF1.LAN2",
+  "b": "XF1.i",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 333,
+  "stubA": 20,
+  "stubB": 25,
+  "total": 378,
+  "ducts": [
+   "D1"
+  ],
+  "stated": 0.5
+ },
+ "WG10": {
+  "id": "WG10",
+  "tag": "WG10",
+  "type": "cable",
+  "cableId": "WG10",
+  "a": "KF1.USB1",
+  "b": "XF2.i",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 358,
+  "stubA": 20,
+  "stubB": 20,
+  "total": 398,
+  "ducts": [
+   "D1"
+  ],
+  "stated": 0.5
+ },
+ "WG12": {
+  "id": "WG12",
+  "tag": "WG12",
+  "type": "cable",
+  "cableId": "WG12",
+  "a": "KF1.HDMI",
+  "b": "XF4.i",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 327,
+  "stubA": 20,
+  "stubB": 25,
+  "total": 372,
+  "ducts": [
+   "D1"
+  ],
+  "stated": 0.5
+ },
+ "WG14": {
+  "id": "WG14",
+  "tag": "WG14",
+  "type": "cable",
+  "cableId": "WG14",
+  "a": "XF5.i",
+  "b": "BR1.USB",
+  "outside": true,
+  "unplacedFar": false,
+  "stubs": 1,
+  "route": 692,
+  "stubA": 20,
+  "stubB": 0,
+  "total": 712,
+  "ducts": [
+   "D2"
+  ],
+  "stated": 1.5
+ },
+ "WG5:5": {
+  "id": "WG5:5",
+  "tag": "WG5/5",
+  "type": "core",
+  "cableId": "WG5",
+  "a": "PF2.X2",
+  "b": "PF3.X2",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 247,
+  "stubA": 20,
+  "stubB": 20,
+  "total": 287,
+  "ducts": [
+   "D1"
+  ],
+  "stated": 0.85
+ },
+ "WG5:6": {
+  "id": "WG5:6",
+  "tag": "WG5/6",
+  "type": "core",
+  "cableId": "WG5",
+  "a": "PF3.X2",
+  "b": "PF4.X2",
+  "outside": false,
+  "unplacedFar": false,
+  "stubs": 2,
+  "route": 254,
+  "stubA": 20,
+  "stubB": 20,
+  "total": 294,
+  "ducts": [
+   "D1"
+  ],
+  "stated": 0.85
+ }
+}

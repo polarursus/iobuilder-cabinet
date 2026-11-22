@@ -1,0 +1,149 @@
+{
+ "checks": {
+  "clamps": {
+   "title": "Clamp mapping of the terminal blocks",
+   "script": "tools/validate-clamps.js",
+   "args": [],
+   "exit": 1,
+   "stderr": "",
+   "headline": {
+    "errors": 6,
+    "ends": 99,
+    "clamps": 120,
+    "unmapped": 0
+   }
+  },
+  "schematic": {
+   "title": "Schematic set: coverage, self-check, text geometry",
+   "script": "tools/schematic-check.js",
+   "args": [],
+   "exit": 0,
+   "stderr": "",
+   "headline": {
+    "errors": 0,
+    "warnings": 0,
+    "unplacedEnds": 0,
+    "geometryIssues": 0,
+    "pages": 27,
+    "coverage": {
+     "wires": "58/58",
+     "cores": "42/42",
+     "bundles": "7/7"
+    }
+   }
+  },
+  "map": {
+   "title": "Overview connection map geometry",
+   "script": "tools/check-map.js",
+   "args": [],
+   "exit": 1,
+   "stderr": "",
+   "headline": {
+    "errors": 2,
+    "routes": 108,
+    "crossings": 687,
+    "overlaps": 1,
+    "touches": 1,
+    "through": 0
+   }
+  },
+  "routes": {
+   "title": "3D routes: orthogonal, tip to tip, in front of the plate, not through components",
+   "script": "tools/audit/routes3d-all.js",
+   "args": [
+    "."
+   ],
+   "exit": 0,
+   "stderr": "",
+   "headline": {
+    "routes": 187,
+    "endpointMismatches": 0,
+    "nonOrthogonal": 0,
+    "behindPlate": 0,
+    "outsideFarEnds": 25,
+    "farEndsWithoutStub": 0,
+    "throughComponents": 2,
+    "selfTest": true
+   }
+  },
+  "turnbacks": {
+   "title": "Conductor ends that turn back past their own terminal",
+   "script": "tools/audit/uturn.js",
+   "args": [
+    "."
+   ],
+   "exit": 0,
+   "stderr": "",
+   "headline": {
+    "ends": 162,
+    "vertical": 145,
+    "turningBack": 8
+   }
+  },
+  "stub-turns": {
+   "title": "Stub direction against the first route move",
+   "script": "tools/audit/turns.js",
+   "args": [
+    "."
+   ],
+   "exit": 0,
+   "stderr": "",
+   "headline": {
+    "ends": 162,
+    "reversal": 4,
+    "sideways": 136,
+    "onward": 22
+   }
+  },
+  "lengths": {
+   "title": "Route and cut length of every routed conductor and cable (cabinet-lengths.js)",
+   "script": "tools/audit/lengths-test.js",
+   "args": [
+    "."
+   ],
+   "exit": 0,
+   "stderr": "",
+   "headline": {
+    "conductors": 81,
+    "bridges": 8,
+    "conductorCutM": 40.49,
+    "cables": 8,
+    "cablesIncomplete": 0,
+    "cableCutM": 4.15
+   }
+  },
+  "route-vs-data": {
+   "title": "3D route of every conductor against its data.js length",
+   "script": "tools/audit/audit.js",
+   "args": [
+    "."
+   ],
+   "exit": 0,
+   "stderr": "",
+   "headline": {
+    "conductors": 106,
+    "outside": 25,
+    "unplacedFar": 0
+   }
+  },
+  "clamp-optimiser": {
+   "title": "Shorter clamp orders the optimiser finds (-XD9 and -XD10 kept as assigned)",
+   "script": "tools/audit/clampopt.js",
+   "args": [
+    ".",
+    "XD9,XD10"
+   ],
+   "exit": 0,
+   "stderr": "",
+   "headline": {
+    "proposals": 3,
+    "savedMm": 177,
+    "blocks": [
+     "XD4 '8 L+ (FC5) to DO1+ and DO2+'",
+     "XE1 '30 PE: spare, TA1, TB1, TB2'",
+     "XE1 '31 PE: spare, 0 V, spare, XE3'"
+    ]
+   }
+  }
+ }
+}

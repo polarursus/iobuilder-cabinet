@@ -1,0 +1,5 @@
+ducts D1 axis 0 30,347,45 - 360,347,45 pts 3 | D2 axis 0 115,186,45 - 365,186,45 pts 3 | D4 axis 1 103,25,45 - 103,335,45 pts 4 joins 2
+routes 187, endpoint mismatches 0, non-orthogonal segments 0, behind the plate 0, outside far ends 25, inside far ends without stub 0
+segments through other components: 2
+  STANDOFF: 2 (WG5/5@PF2.X2, WG5/5@PF3.X2)
+self-test through TB1: true

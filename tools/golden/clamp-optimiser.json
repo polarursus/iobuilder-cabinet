@@ -1,0 +1,73 @@
+[
+ {
+  "rail": "R2",
+  "ref": "XD4",
+  "term": "8 L+ (FC5) to DO1+ and DO2+",
+  "part": "TB-2.5-Q",
+  "from": [
+   "1a",
+   "1b",
+   "",
+   "1"
+  ],
+  "to": [
+   "1b",
+   "1a",
+   "",
+   "1"
+  ],
+  "ids": [
+   "68",
+   "WG2:1",
+   "WG2:3"
+  ],
+  "saved": 48
+ },
+ {
+  "rail": "R3",
+  "ref": "XE1",
+  "term": "30 PE: spare, TA1, TB1, TB2",
+  "part": "TB-PE-Q",
+  "from": [
+   "in",
+   "p2",
+   "p1",
+   "p3"
+  ],
+  "to": [
+   "p2",
+   "p3",
+   "in",
+   "p1"
+  ],
+  "ids": [
+   "17",
+   "18",
+   "89"
+  ],
+  "saved": 66
+ },
+ {
+  "rail": "R3",
+  "ref": "XE1",
+  "term": "31 PE: spare, 0 V, spare, XE3",
+  "part": "TB-PE-Q",
+  "from": [
+   "p6",
+   "p5",
+   "p7",
+   "p4"
+  ],
+  "to": [
+   "p5",
+   "p7",
+   "p6",
+   "p4"
+  ],
+  "ids": [
+   "90",
+   "23"
+  ],
+  "saved": 63
+ }
+]
