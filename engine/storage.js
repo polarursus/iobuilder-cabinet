@@ -1,7 +1,8 @@
 window.Wiring = window.Wiring || {};
 
-// Persistence. Served by serve.py the page saves to data/state.json through /api/state;
-// opened as a plain file it saves to one browser-storage record.
+// Persistence. Served by serve.py the page saves its project's state file through
+// /api/state?project=<id> (data/state.json for lh-poc, data/projects/<id>/state.json for the
+// others); opened as a plain file it saves to one browser-storage record of the project.
 //
 // Server mode: the file is the single source of truth. The server gives each state file
 // a random fileId when it creates it; PUTs carry it, so a page that loaded another
@@ -28,7 +29,11 @@ Wiring.storage = (function () {
   const LEGACY_KEYS = [`${NS}-v3`, `${NS}-v2`];
   const DISCARDED_KEY = `${NS}-discarded`;
   const PREFS_KEY = `${NS}-prefs`;
-  const API = 'api/state';
+  // Every state call names the project, in the URL and in the body of a PUT; the server refuses a
+  // project it does not know and a body that names another project than the URL.
+  const PROJECT = (Wiring.projectLoader && Wiring.projectLoader.id) || (Wiring.project || {}).id || '';
+  const API = PROJECT ? `api/state?project=${encodeURIComponent(PROJECT)}` : 'api/state';
+  const FILE = (Wiring.projectLoader && Wiring.projectLoader.stateFile) || 'data/state.json';
   const SAVE_DELAY_MS = 600;
   const RETRY_DELAY_MS = 3000;
 
@@ -283,7 +288,9 @@ Wiring.storage = (function () {
       err.status = res.status;
       throw err;
     }
-    return res.json();
+    const doc = await res.json();
+    if (PROJECT && doc && doc.project && doc.project !== PROJECT) throw new Error(`the server sent the state of project ${doc.project}`);
+    return doc;
   }
 
   function initLocal(records) {
@@ -337,12 +344,12 @@ Wiring.storage = (function () {
         onStatus({
           kind: copies.length ? 'error' : 'info',
           text: copies.length
-            ? 'data/state.json is empty, but this browser holds a copy of earlier data. Restore it below, or keep the empty file.'
-            : 'data/state.json is empty. To bring over work done in the page opened as a file, use Save JSON there and Load JSON here.'
+            ? `${FILE} is empty, but this browser holds a copy of earlier data. Restore it below, or keep the empty file.`
+            : `${FILE} is empty. To bring over work done in the page opened as a file, use Save JSON there and Load JSON here.`
         });
       } else {
         offerRecovery(pending, 'unsynced', doc);
-        onStatus({ kind: 'ok', text: `Saving to data/state.json (rev ${rev}).` });
+        onStatus({ kind: 'ok', text: `Saving to ${FILE} (rev ${rev}).` });
       }
       return clone(current);
     }
@@ -362,7 +369,7 @@ Wiring.storage = (function () {
       removeIfUnchanged([start]);
     }
     if (blocked) {
-      onStatus({ kind: 'error', text: 'data/state.json exists but cannot be read. Fix the file and reload; nothing is saved to it until then.' });
+      onStatus({ kind: 'error', text: `${FILE} exists but cannot be read. Fix the file and reload; nothing is saved to it until then.` });
     } else {
       onStatus({ kind: 'error', text: 'Server not reachable; edits stay in this browser and are saved when it is back.' });
       if (dirty) schedule(RETRY_DELAY_MS);
@@ -371,14 +378,14 @@ Wiring.storage = (function () {
   }
 
   function putBody(reason, state, sentSeq) {
-    return JSON.stringify({ baseRev: rev, fileId, savedAt: new Date().toISOString(), reason, session, seq: sentSeq, state });
+    return JSON.stringify({ baseRev: rev, fileId, savedAt: new Date().toISOString(), reason, session, seq: sentSeq, project: PROJECT || undefined, state });
   }
 
   function pauseForReset() {
     blocked = true;
     persistOwn();
     offerRecovery([{ key: ownKey, rawText: null, session, seq, fileId, state: clone(current), base: null, baseRev: rev, dirty: true, savedAt: Date.now() }], 'reset');
-    onStatus({ kind: 'error', text: 'data/state.json was deleted, replaced or restored from an older copy while this window was open. Saving is paused: write this window\'s data back, or reload from the file.' });
+    onStatus({ kind: 'error', text: `${FILE} was deleted, replaced or restored from an older copy while this window was open. Saving is paused: write this window's data back, or reload from the file.` });
   }
 
   async function flush() {
@@ -408,7 +415,7 @@ Wiring.storage = (function () {
           base = server;
           dirty = seq !== sentSeq;
           persistOwn();
-          onStatus({ kind: 'ok', text: `Saved to data/state.json (rev ${rev}).` });
+          onStatus({ kind: 'ok', text: `Saved to ${FILE} (rev ${rev}).` });
           retry = dirty;
         } else {
           const preMerge = clone(current);
@@ -423,7 +430,7 @@ Wiring.storage = (function () {
       } else if (res.status === 500) {
         nextReason = nextReason || reason;
         blocked = true;
-        onStatus({ kind: 'error', text: 'data/state.json cannot be read by the server. Fix the file and reload; edits stay in this browser.' });
+        onStatus({ kind: 'error', text: `${FILE} cannot be read by the server. Fix the file and reload; edits stay in this browser.` });
       } else if (res.ok) {
         const doc = await res.json();
         rev = Number(doc.rev) || rev;
@@ -431,7 +438,7 @@ Wiring.storage = (function () {
         base = JSON.parse(sentText);
         dirty = seq !== sentSeq || JSON.stringify(current) !== sentText;
         persistOwn();
-        onStatus({ kind: 'ok', text: `Saved to data/state.json (rev ${rev}).` });
+        onStatus({ kind: 'ok', text: `Saved to ${FILE} (rev ${rev}).` });
         retry = dirty;
       } else {
         nextReason = nextReason || reason;
@@ -525,7 +532,7 @@ Wiring.storage = (function () {
     if (offer.kind === 'reset' || offer.kind === 'restore') {
       if (offer.kind === 'restore' && !(Number(doc.rev) === 0 && isEmpty(doc.state))) {
         offerRecovery([], null);
-        onStatus({ kind: 'info', text: 'data/state.json is no longer empty, so the restore was withdrawn.' });
+        onStatus({ kind: 'info', text: `${FILE} is no longer empty, so the restore was withdrawn.` });
         return clone(live);
       }
       const data = offer.kind === 'reset' ? live : clone(offer.records[0].state);
@@ -613,7 +620,7 @@ Wiring.storage = (function () {
   }
 
   return {
-    init, save, flushNow, flushSoon, hasUnsaved, getPref, setPref, download, readFile,
+    FILE, init, save, flushNow, flushSoon, hasUnsaved, getPref, setPref, download, readFile,
     acceptOffer, discardOffer, offerStates, emptyState, normalize, merge3, getMode: () => mode
   };
 })();

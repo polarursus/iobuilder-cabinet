@@ -496,9 +496,9 @@
 
   function setModeTexts() {
     const shared = Wiring.storage.getMode() === 'server';
-    $('hint-layout').textContent = shared ? 'each sheet keeps its own layout in data/state.json, shared by every window' : 'each sheet keeps its own layout in this browser';
+    $('hint-layout').textContent = shared ? `each sheet keeps its own layout in ${Wiring.storage.FILE}, shared by every window` : 'each sheet keeps its own layout in this browser';
     $('checklist-note').textContent = shared
-      ? 'One row per connection, grouped by sheet. Ticks are saved to data/state.json and shown in every window.'
+      ? `One row per connection, grouped by sheet. Ticks are saved to ${Wiring.storage.FILE} and shown in every window.`
       : 'One row per connection, grouped by sheet. Ticks are kept in this browser and in the JSON export.';
   }
 
@@ -590,7 +590,7 @@
     console.error('Start failed', err);
     showSaveStatus({
       kind: 'error',
-      text: `The saved drawing data could not be opened (${err && err.message ? err.message : err}). Clear this page's data in the browser, or restore data/state.json from a copy, then reload.`
+      text: `The saved drawing data could not be opened (${err && err.message ? err.message : err}). Clear this page's data in the browser, or restore ${Wiring.storage.FILE} from a copy, then reload.`
     });
   }
 

@@ -1,7 +1,7 @@
 window.Wiring = window.Wiring || {};
 
 // Drawing data files of the page: wire list CSV and JSON export, JSON import behind a confirm
-// bar, and the recovery bar for edits that never reached data/state.json. app.js passes the
+// bar, and the recovery bar for edits that never reached the state file. app.js passes the
 // page hooks in attach(): state(), model(), commit() (applies the field being typed and any
 // pending render), replace(state, persistOpts) and status(text).
 Wiring.appFiles = (function () {
@@ -101,9 +101,9 @@ Wiring.appFiles = (function () {
     }
     const when = offer.newest ? ` (last change ${new Date(offer.newest).toLocaleString('en-GB')})` : '';
     const text = {
-      unsynced: `${offer.count} earlier session${offer.count > 1 ? 's' : ''} left edits that never reached data/state.json${when}.${offer.usable < offer.count ? ` ${offer.count - offer.usable} of them can only be downloaded or discarded.` : ''}`,
-      restore: `data/state.json is empty, but this browser holds a copy of earlier data${when}.`,
-      reset: 'data/state.json was replaced by an older or empty file while this window was open. Saving is paused.'
+      unsynced: `${offer.count} earlier session${offer.count > 1 ? 's' : ''} left edits that never reached ${Wiring.storage.FILE}${when}.${offer.usable < offer.count ? ` ${offer.count - offer.usable} of them can only be downloaded or discarded.` : ''}`,
+      restore: `${Wiring.storage.FILE} is empty, but this browser holds a copy of earlier data${when}.`,
+      reset: `${Wiring.storage.FILE} was replaced by an older or empty file while this window was open. Saving is paused.`
     }[offer.kind];
     $('recovery-text').textContent = text;
     $('recovery-apply').textContent = { unsynced: 'Apply these edits', restore: 'Restore this data', reset: 'Write this window\'s data to the file' }[offer.kind];

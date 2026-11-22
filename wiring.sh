@@ -17,8 +17,6 @@ LOG_FILE="$RUN_DIR/server.log"
 PORT_FILE="$RUN_DIR/port"
 HOST_FILE="$RUN_DIR/host"
 LAST_FILE="$RUN_DIR/last-choice"
-STATE_FILE="$ROOT/data/state.json"
-BACKUP_DIR="$ROOT/data/backups"
 DEFAULT_PORT=8765
 LOG_MAX_BYTES=1048576
 
@@ -386,7 +384,7 @@ choose_other_port() {
     [[ "$answer" =~ ^[0-9]+$ && "$answer" -ge 1024 && "$answer" -le 65535 ]] || error "Invalid port: $answer"
     PORT="$answer"
     echo "$PORT" > "$PORT_FILE"
-    info "Using port $PORT from now on. View settings and unsaved browser drafts are kept per address, so they start empty there; the shared data in data/state.json is the same."
+    info "Using port $PORT from now on. View settings and unsaved browser drafts are kept per address, so they start empty there; the shared data in the state files under data/ is the same."
 }
 
 # Returns 0 when the port is free for a new server, 1 when this folder's server answers there.
@@ -517,25 +515,36 @@ show_status() {
     else
         echo "  Python:      .venv not prepared yet (menu 5); system $("$SYS_PY" --version 2>&1)"
     fi
-    "${PY:-$SYS_PY}" -I - "$STATE_FILE" "$BACKUP_DIR" <<'EOF' || warn "Could not read the state file details"
+    "${PY:-$SYS_PY}" -I - "$ROOT" <<'EOF' || warn "Could not read the state file details"
 import json, os, sys
-state_file, backup_dir = sys.argv[1], sys.argv[2]
-if not os.path.exists(state_file):
-    print("  State file:  not created yet (written on the first save)")
-else:
+root = sys.argv[1]
+# The project list as serve.py reads it: the strict JSON object of projects/registry.js.
+with open(os.path.join(root, "projects", "registry.js"), encoding="utf-8") as f:
+    text = f.read()
+start = text.index("{", text.index("Wiring.projectRegistry"))
+registry = json.loads(text[start:text.rindex("}") + 1])
+for entry in registry.get("projects", []):
+    rel = entry.get("stateDir") or os.path.join("data", "projects", entry["id"])
+    state_file = os.path.join(root, rel, "state.json")
+    backup_dir = os.path.join(root, rel, "backups")
+    shown = os.path.join(rel, "state.json")
+    print(f"  Project:     {entry['id']}")
+    if not os.path.exists(state_file):
+        print("  State file:  not created yet (written on the first save)")
+    else:
+        try:
+            with open(state_file, encoding="utf-8") as f:
+                doc = json.load(f)
+            if not isinstance(doc, dict) or not isinstance(doc.get("rev"), int) or not isinstance(doc.get("state"), dict):
+                raise ValueError("expected an object with integer 'rev' and object 'state'")
+            print(f"  State file:  {shown}, revision {doc['rev']}, saved {doc.get('savedAt') or 'unknown'}")
+        except Exception as exc:
+            print(f"  State file:  {shown} is NOT readable ({exc})")
     try:
-        with open(state_file, encoding="utf-8") as f:
-            doc = json.load(f)
-        if not isinstance(doc, dict) or not isinstance(doc.get("rev"), int) or not isinstance(doc.get("state"), dict):
-            raise ValueError("expected an object with integer 'rev' and object 'state'")
-        print(f"  State file:  data/state.json, revision {doc['rev']}, saved {doc.get('savedAt') or 'unknown'}")
-    except Exception as exc:
-        print(f"  State file:  data/state.json is NOT readable ({exc})")
-try:
-    backups = sorted(n for n in os.listdir(backup_dir) if n.endswith(".json")) if os.path.isdir(backup_dir) else []
-except OSError:
-    backups = []
-print(f"  Backups:     {len(backups)} in data/backups" + (f", newest {backups[-1]}" if backups else ""))
+        backups = sorted(n for n in os.listdir(backup_dir) if n.endswith(".json")) if os.path.isdir(backup_dir) else []
+    except OSError:
+        backups = []
+    print(f"  Backups:     {len(backups)} in {os.path.join(rel, 'backups')}" + (f", newest {backups[-1]}" if backups else ""))
 EOF
     [[ -f "$LOG_FILE" ]] && echo "  Log:         .run/server.log"
     echo

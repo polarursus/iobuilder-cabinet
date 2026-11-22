@@ -1,7 +1,8 @@
 window.Wiring = window.Wiring || {};
 
 // Projects of this repository: id (also the folder under projects/ and the key of the saved
-// state), title, the project files the page loads, and the checks of tools/run-checks.js that
+// state), title, the folder of its state file when it is not data/projects/<id>/ (stateDir,
+// below data/), the project files the page loads, and the checks of tools/run-checks.js that
 // apply to the project. The object is strict JSON (double quotes, no comments inside): serve.py
 // reads the same text to check the project of every state call.
 Wiring.projectRegistry = {
@@ -10,6 +11,7 @@ Wiring.projectRegistry = {
     {
       "id": "lh-poc",
       "title": "LH PoC rotary platform (handed over 2026-11-19)",
+      "stateDir": "data",
       "files": ["project.js", "parts.js", "thermal.js", "data.js", "sheets.js", "cabinet.js", "bom-defaults.js", "meter-devices.js", "schematic-pages.js"],
       "checks": ["clamps", "schematic", "map", "routes", "turnbacks", "stub-turns", "lengths", "route-vs-data", "clamp-optimiser"]
     }

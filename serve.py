@@ -2,14 +2,17 @@
 """Local server for the IO Builder Cabinet page.
 
 Serves this folder on http://127.0.0.1:8765/wiring.html and stores the page state
-(layout, edits, checklist ticks, BOM) in data/state.json. Start it with ./wiring.sh,
-or run it directly without arguments.
+(layout, edits, checklist ticks, BOM) of every project of projects/registry.js in its own
+state file: a project with "stateDir" in the registry keeps it there (lh-poc: data/state.json
+and data/backups/), every other one in data/projects/<id>/. Start it with ./wiring.sh, or run
+it directly without arguments.
 """
 
 import datetime
 import http.server
 import json
 import os
+import re
 import secrets
 import signal
 import sys
@@ -19,8 +22,8 @@ import urllib.parse
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(ROOT, "data")
-STATE_FILE = os.path.join(DATA_DIR, "state.json")
-BACKUP_DIR = os.path.join(DATA_DIR, "backups")
+REGISTRY = os.path.join(ROOT, "projects", "registry.js")
+PROJECT_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
 # 127.0.0.1 = this computer only; wiring.sh sets 0.0.0.0 when LAN access is switched on.
 HOST = os.environ.get("WIRING_HOST", "127.0.0.1")
 PORT = int(os.environ.get("WIRING_PORT", "8765"))
@@ -31,13 +34,43 @@ lock = threading.Lock()
 
 
 class StateFileError(Exception):
-    """data/state.json exists but is not a readable state document."""
+    """A project's state file exists but is not a readable state document."""
 
 
-def read_doc():
+class ProjectError(Exception):
+    """The project of a state call is not one of the registry."""
+
+
+def read_registry():
+    """The registry object of projects/registry.js: the strict JSON between its outer braces."""
+    with open(REGISTRY, "r", encoding="utf-8") as f:
+        text = f.read()
+    start = text.index("{", text.index("Wiring.projectRegistry"))
+    return json.loads(text[start:text.rindex("}") + 1])
+
+
+def project_paths(project):
+    """State file and backup folder of a project of the registry; None for the default project
+    when project is None. Raises ProjectError for an id that is malformed or not registered."""
+    registry = read_registry()
+    pid = registry.get("default") if project is None else project
+    if not isinstance(pid, str) or not PROJECT_ID.match(pid):
+        raise ProjectError("malformed project id")
+    entry = next((p for p in registry.get("projects", []) if p.get("id") == pid), None)
+    if entry is None:
+        raise ProjectError("unknown project")
+    rel = entry.get("stateDir") or os.path.join("data", "projects", pid)
+    folder = os.path.realpath(os.path.join(ROOT, rel))
+    data = os.path.realpath(DATA_DIR)
+    if folder != data and not folder.startswith(data + os.sep):
+        raise ProjectError("state folder outside data/")
+    return {"id": pid, "state": os.path.join(folder, "state.json"), "backups": os.path.join(folder, "backups")}
+
+
+def read_doc(paths):
     """Returns the state document; rev 0 only when the file does not exist yet."""
     try:
-        with open(STATE_FILE, "r", encoding="utf-8") as f:
+        with open(paths["state"], "r", encoding="utf-8") as f:
             doc = json.load(f)
     except FileNotFoundError:
         return {"rev": 0, "savedAt": None, "state": {}, "fileId": None}
@@ -63,18 +96,19 @@ def write_atomic(path, payload):
         raise
 
 
-def keep_backups(current, reason):
+def keep_backups(paths, current, reason):
     """Keeps the first saved version of each day and a copy before every JSON import;
     existing backups are never touched."""
     if not current.get("rev"):
         return
+    backup_dir = paths["backups"]
     day = datetime.date.today().isoformat()
-    daily = os.path.join(BACKUP_DIR, f"state-{day}.json")
+    daily = os.path.join(backup_dir, f"state-{day}.json")
     if not os.path.exists(daily):
         write_atomic(daily, current)
     if reason in ("import", "restore", "recover"):
         stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
-        target = os.path.join(BACKUP_DIR, f"state-{stamp}-rev{current['rev']}-before-{reason}.json")
+        target = os.path.join(backup_dir, f"state-{stamp}-rev{current['rev']}-before-{reason}.json")
         if not os.path.exists(target):
             write_atomic(target, current)
 
@@ -98,6 +132,19 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def _route(self):
         return self.path.split("?", 1)[0]
 
+    def _project(self):
+        """Paths of the project named by ?project=<id> (the registry default without it); sends
+        400 and returns None for a project the registry does not list."""
+        query = urllib.parse.parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "", keep_blank_values=True)
+        values = query.get("project")
+        try:
+            return project_paths(values[0] if values else None)
+        except ProjectError as exc:
+            self._send_json(400, {"error": f"project refused: {exc}"})
+        except (OSError, ValueError) as exc:
+            self._send_json(500, {"error": f"project registry unreadable: {exc}"})
+        return None
+
     def _send_json(self, status, payload):
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
@@ -111,13 +158,16 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def do_GET(self):
         if self._route() == "/api/state":
+            paths = self._project()
+            if paths is None:
+                return
             with lock:
                 try:
-                    doc = read_doc()
+                    doc = read_doc(paths)
                 except StateFileError as exc:
                     self._send_json(500, {"error": f"state file unreadable: {exc}"})
                     return
-            self._send_json(200, doc)
+            self._send_json(200, dict(doc, project=paths["id"]))
             return
         super().do_GET()
 
@@ -137,9 +187,17 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if not isinstance(body, dict) or not isinstance(body.get("state"), dict):
             self._send_json(400, {"error": "expected {baseRev, state}"})
             return
+        paths = self._project()
+        if paths is None:
+            return
+        # A page names its project in the URL and in the body; both must agree, so a page of one
+        # project can never write into the state of another.
+        if "project" in body and body.get("project") != paths["id"]:
+            self._send_json(409, {"error": "different project", "reason": "project", "project": paths["id"]})
+            return
         with lock:
             try:
-                current = read_doc()
+                current = read_doc(paths)
             except StateFileError as exc:
                 self._send_json(500, {"error": f"state file unreadable: {exc}"})
                 return
@@ -156,7 +214,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             if body.get("baseRev") != current["rev"]:
                 self._send_json(409, {"error": "revision conflict", "rev": current["rev"], "fileId": file_id})
                 return
-            keep_backups(current, body.get("reason"))
+            keep_backups(paths, current, body.get("reason"))
             clients = update_clients(current.get("clients"), body.get("session"), body.get("seq"), body.get("savedAt"))
             doc = {
                 "rev": current["rev"] + 1,
@@ -165,8 +223,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 "state": body["state"],
                 "clients": clients,
             }
-            write_atomic(STATE_FILE, doc)
-        self._send_json(200, {"rev": doc["rev"], "fileId": doc["fileId"]})
+            write_atomic(paths["state"], doc)
+        self._send_json(200, {"rev": doc["rev"], "fileId": doc["fileId"], "project": paths["id"]})
 
     def end_headers(self):
         if self._route().endswith((".html", ".js", ".css")):
@@ -189,7 +247,12 @@ def main():
         print(f"Wiring drawing: http://127.0.0.1:{PORT}/wiring.html, from the LAN http://<this computer>:{PORT}/wiring.html")
     else:
         print(f"Wiring drawing: http://{HOST}:{PORT}/wiring.html")
-    print(f"State file:     {STATE_FILE}")
+    for entry in read_registry().get("projects", []):
+        try:
+            where = project_paths(entry.get("id"))["state"]
+        except ProjectError as exc:
+            where = f"refused: {exc}"
+        print(f"State file:     {where} ({entry.get('id')})")
     print("Stop with Ctrl+C.")
     try:
         server.serve_forever()

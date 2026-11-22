@@ -41,6 +41,8 @@ Wiring.projectLoader = (function () {
   const asked = fromUrl();
   const id = [asked, readLast(), REG.default].find((x) => x && entryOf(x)) || (REG.projects[0] ? REG.projects[0].id : '');
   const entry = entryOf(id) || { id, title: id, files: [] };
+  // State file of the project as serve.py keeps it (registry stateDir, else data/projects/<id>/).
+  const stateFile = `${entry.stateDir || `data/projects/${entry.id}`}/state.json`;
   if (asked && asked === id) remember(id);
 
   // Inserts the scripts of the page in order: 'project:<file>' entries become the chosen
@@ -66,5 +68,5 @@ Wiring.projectLoader = (function () {
     return `${location.pathname}?project=${encodeURIComponent(other)}${location.hash}`;
   }
 
-  return { id, entry, projects: REG.projects.slice(), loadPage, remember, urlFor };
+  return { id, entry, stateFile, projects: REG.projects.slice(), loadPage, remember, urlFor };
 })();

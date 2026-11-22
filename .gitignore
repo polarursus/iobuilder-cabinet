@@ -13,3 +13,6 @@ __pycache__/
 *.[sS][tT][pP]
 *.[iI][gG][sS]
 *.[iI][gG][eE][sS]
+
+# Saved state of the projects other than lh-poc (serve.py: data/projects/<id>/).
+data/projects/
