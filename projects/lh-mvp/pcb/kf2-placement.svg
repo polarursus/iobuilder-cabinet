@@ -1,0 +1,433 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="360mm" height="356mm" viewBox="0 0 360.0 356.2" font-family="Helvetica, Arial, sans-serif">
+<title>-KF2 control board placement (draft)</title>
+<defs><pattern id="hatch" width="2" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#b0b0b0" stroke-width="0.4"/></pattern></defs>
+<rect x="0" y="0" width="360.0" height="356.2" fill="#ffffff"/>
+<rect x="45.00" y="45.00" width="270.00" height="180.00" rx="3.0" fill="#eef5ea" stroke="#1d5e20" stroke-width="0.6"/>
+<rect x="47.00" y="69.40" width="90.00" height="85.60" fill="url(#hatch)" stroke="none"/>
+<rect x="47.00" y="69.40" width="90.00" height="85.60" fill="none" stroke="#1f4e9c" stroke-width="0.5" stroke-dasharray="3 1.5"/>
+<text x="92.00" y="104.67" font-size="4.20" font-weight="bold" fill="#1f4e9c" text-anchor="middle">-KF1 UP Squared 7100</text>
+<text x="92.00" y="109.61" font-size="2.60" fill="#1f4e9c" text-anchor="middle">stacked on 5 x M2.5 x 25 mm standoffs</text>
+<text x="92.00" y="113.61" font-size="2.60" fill="#1f4e9c" text-anchor="middle">heatsink fins 6.75 mm above this board:</text>
+<text x="92.00" y="117.11" font-size="2.60" fill="#1f4e9c" text-anchor="middle">no parts over 3 mm; air along x</text>
+<text x="43.50" y="113.11" font-size="2.60" fill="#1f4e9c" text-anchor="middle" transform="rotate(-90 43.50 112.20)">UP I/O edge: DC jack, USB, HDMI/DP, 2x GbE; cables leave left</text>
+<circle cx="50.50" cy="73.50" r="1.6" fill="#ffffff" stroke="#1f4e9c" stroke-width="0.4"/>
+<circle cx="50.50" cy="149.50" r="1.6" fill="#ffffff" stroke="#1f4e9c" stroke-width="0.4"/>
+<circle cx="84.50" cy="73.50" r="1.6" fill="#ffffff" stroke="#1f4e9c" stroke-width="0.4"/>
+<circle cx="133.50" cy="73.50" r="1.6" fill="#ffffff" stroke="#1f4e9c" stroke-width="0.4"/>
+<circle cx="133.50" cy="131.50" r="1.6" fill="#ffffff" stroke="#1f4e9c" stroke-width="0.4"/>
+<circle cx="133.50" cy="102.50" r="0.9" fill="#1f4e9c"/>
+<text x="130.50" y="103.27" font-size="2.20" fill="#1f4e9c" text-anchor="middle" transform="rotate(-90 130.50 102.50)">CN8 40-pin</text>
+<circle cx="51.00" cy="77.40" r="0.9" fill="#1f4e9c"/>
+<text x="52.60" y="78.17" font-size="2.20" fill="#1f4e9c" text-anchor="start">CN20</text>
+<circle cx="53.00" cy="99.40" r="0.9" fill="#1f4e9c"/>
+<text x="54.60" y="100.17" font-size="2.20" fill="#1f4e9c" text-anchor="start">CN29</text>
+<circle cx="53.00" cy="117.40" r="0.9" fill="#1f4e9c"/>
+<text x="54.60" y="118.17" font-size="2.20" fill="#1f4e9c" text-anchor="start">CN9</text>
+<circle cx="55.00" cy="140.40" r="0.9" fill="#1f4e9c"/>
+<text x="56.60" y="141.17" font-size="2.20" fill="#1f4e9c" text-anchor="start">CN12</text>
+<circle cx="56.00" cy="154.00" r="0.9" fill="#1f4e9c"/>
+<text x="56.00" y="151.57" font-size="2.20" fill="#1f4e9c" text-anchor="middle">CN17</text>
+<circle cx="70.00" cy="154.00" r="0.9" fill="#1f4e9c"/>
+<text x="70.00" y="151.57" font-size="2.20" fill="#1f4e9c" text-anchor="middle">CN24</text>
+<circle cx="84.00" cy="154.00" r="0.9" fill="#1f4e9c"/>
+<text x="84.00" y="151.57" font-size="2.20" fill="#1f4e9c" text-anchor="middle">CN26</text>
+<circle cx="123.00" cy="70.40" r="0.9" fill="#1f4e9c"/>
+<text x="124.60" y="71.17" font-size="2.20" fill="#1f4e9c" text-anchor="start">CN3</text>
+<circle cx="52.00" cy="218.00" r="5" fill="none" stroke="#999999" stroke-width="0.3" stroke-dasharray="1 1"/>
+<circle cx="52.00" cy="218.00" r="2.15" fill="#ffffff" stroke="#333333" stroke-width="0.5"/>
+<text x="52.00" y="222.10" font-size="2.00" fill="#333333" text-anchor="middle">H1</text>
+<circle cx="308.00" cy="218.00" r="5" fill="none" stroke="#999999" stroke-width="0.3" stroke-dasharray="1 1"/>
+<circle cx="308.00" cy="218.00" r="2.15" fill="#ffffff" stroke="#333333" stroke-width="0.5"/>
+<text x="308.00" y="222.10" font-size="2.00" fill="#333333" text-anchor="middle">H2</text>
+<circle cx="308.00" cy="52.00" r="5" fill="none" stroke="#999999" stroke-width="0.3" stroke-dasharray="1 1"/>
+<circle cx="308.00" cy="52.00" r="2.15" fill="#ffffff" stroke="#333333" stroke-width="0.5"/>
+<text x="308.00" y="56.10" font-size="2.00" fill="#333333" text-anchor="middle">H3</text>
+<circle cx="52.00" cy="62.00" r="5" fill="none" stroke="#999999" stroke-width="0.3" stroke-dasharray="1 1"/>
+<circle cx="52.00" cy="62.00" r="2.15" fill="#ffffff" stroke="#333333" stroke-width="0.5"/>
+<text x="52.00" y="66.10" font-size="2.00" fill="#333333" text-anchor="middle">H4</text>
+<circle cx="164.81" cy="218.00" r="5" fill="none" stroke="#999999" stroke-width="0.3" stroke-dasharray="1 1"/>
+<circle cx="164.81" cy="218.00" r="2.15" fill="#ffffff" stroke="#333333" stroke-width="0.5"/>
+<text x="164.81" y="222.10" font-size="2.00" fill="#333333" text-anchor="middle">H5</text>
+<circle cx="203.04" cy="52.00" r="5" fill="none" stroke="#999999" stroke-width="0.3" stroke-dasharray="1 1"/>
+<circle cx="203.04" cy="52.00" r="2.15" fill="#ffffff" stroke="#333333" stroke-width="0.5"/>
+<text x="203.04" y="56.10" font-size="2.00" fill="#333333" text-anchor="middle">H6</text>
+<circle cx="267.00" cy="125.00" r="5" fill="none" stroke="#999999" stroke-width="0.3" stroke-dasharray="1 1"/>
+<circle cx="267.00" cy="125.00" r="2.15" fill="#ffffff" stroke="#333333" stroke-width="0.5"/>
+<text x="267.00" y="129.10" font-size="2.00" fill="#333333" text-anchor="middle">H7</text>
+<circle cx="52.00" cy="161.00" r="5" fill="none" stroke="#999999" stroke-width="0.3" stroke-dasharray="1 1"/>
+<circle cx="52.00" cy="161.00" r="2.15" fill="#ffffff" stroke="#333333" stroke-width="0.5"/>
+<text x="52.00" y="165.10" font-size="2.00" fill="#333333" text-anchor="middle">H8</text>
+<circle cx="159.00" cy="159.00" r="5" fill="none" stroke="#999999" stroke-width="0.3" stroke-dasharray="1 1"/>
+<circle cx="159.00" cy="159.00" r="2.15" fill="#ffffff" stroke="#333333" stroke-width="0.5"/>
+<text x="159.00" y="163.10" font-size="2.00" fill="#333333" text-anchor="middle">H9</text>
+<circle cx="217.00" cy="119.00" r="5" fill="none" stroke="#999999" stroke-width="0.3" stroke-dasharray="1 1"/>
+<circle cx="217.00" cy="119.00" r="2.15" fill="#ffffff" stroke="#333333" stroke-width="0.5"/>
+<text x="217.00" y="123.10" font-size="2.00" fill="#333333" text-anchor="middle">H10</text>
+<rect x="44.00" y="167.96" width="14.00" height="22.27" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="45.00" y="168.96" width="12.00" height="20.27" fill="#f6d3cf" stroke="#a8322a" stroke-width="0.4"/>
+<rect x="34.00" y="168.96" width="11.00" height="20.27" fill="none" stroke="#a8322a" stroke-width="0.3" stroke-dasharray="1.5 1"/>
+<circle cx="52.80" cy="181.63" r="1.00" fill="#000000"/>
+<circle cx="52.80" cy="176.56" r="0.75" fill="#a8322a"/>
+<text x="48.36" y="179.94" font-size="2.40" font-weight="bold" fill="#a8322a" text-anchor="middle" transform="rotate(-90 48.36 179.09)">X01 24V IN</text>
+<rect x="44.00" y="189.73" width="14.00" height="22.27" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="45.00" y="190.73" width="12.00" height="20.27" fill="#f6d3cf" stroke="#a8322a" stroke-width="0.4"/>
+<rect x="34.00" y="190.73" width="11.00" height="20.27" fill="none" stroke="#a8322a" stroke-width="0.3" stroke-dasharray="1.5 1"/>
+<circle cx="52.80" cy="203.41" r="1.00" fill="#000000"/>
+<circle cx="52.80" cy="198.32" r="0.75" fill="#a8322a"/>
+<text x="48.36" y="201.71" font-size="2.40" font-weight="bold" fill="#a8322a" text-anchor="middle" transform="rotate(-90 48.36 200.87)">X02 12V IN</text>
+<rect x="94.00" y="212.00" width="22.27" height="14.00" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="95.00" y="213.00" width="20.27" height="12.00" fill="#f6d3cf" stroke="#a8322a" stroke-width="0.4"/>
+<rect x="95.00" y="225.00" width="20.27" height="11.00" fill="none" stroke="#a8322a" stroke-width="0.3" stroke-dasharray="1.5 1"/>
+<circle cx="102.59" cy="217.20" r="1.00" fill="#000000"/>
+<circle cx="107.67" cy="217.20" r="0.75" fill="#a8322a"/>
+<text x="105.13" y="222.48" font-size="2.40" font-weight="bold" fill="#a8322a" text-anchor="middle">X14 UP 12V</text>
+<rect x="115.77" y="212.00" width="22.27" height="14.00" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="116.77" y="213.00" width="20.27" height="12.00" fill="#f6d3cf" stroke="#a8322a" stroke-width="0.4"/>
+<rect x="116.77" y="225.00" width="20.27" height="11.00" fill="none" stroke="#a8322a" stroke-width="0.3" stroke-dasharray="1.5 1"/>
+<circle cx="124.36" cy="217.20" r="1.00" fill="#000000"/>
+<circle cx="129.44" cy="217.20" r="0.75" fill="#a8322a"/>
+<text x="126.91" y="222.48" font-size="2.40" font-weight="bold" fill="#a8322a" text-anchor="middle">X10 CAM1 12V</text>
+<rect x="137.54" y="212.00" width="22.27" height="14.00" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="138.54" y="213.00" width="20.27" height="12.00" fill="#f6d3cf" stroke="#a8322a" stroke-width="0.4"/>
+<rect x="138.54" y="225.00" width="20.27" height="11.00" fill="none" stroke="#a8322a" stroke-width="0.3" stroke-dasharray="1.5 1"/>
+<circle cx="146.13" cy="217.20" r="1.00" fill="#000000"/>
+<circle cx="151.21" cy="217.20" r="0.75" fill="#a8322a"/>
+<text x="148.68" y="222.48" font-size="2.40" font-weight="bold" fill="#a8322a" text-anchor="middle">X13 CAM2 12V</text>
+<rect x="169.81" y="212.00" width="32.43" height="14.00" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="170.81" y="213.00" width="30.43" height="12.00" fill="#f6d3cf" stroke="#a8322a" stroke-width="0.4"/>
+<rect x="170.81" y="225.00" width="30.43" height="11.00" fill="none" stroke="#a8322a" stroke-width="0.3" stroke-dasharray="1.5 1"/>
+<circle cx="178.40" cy="217.20" r="1.00" fill="#000000"/>
+<circle cx="183.48" cy="217.20" r="0.75" fill="#a8322a"/>
+<circle cx="188.56" cy="217.20" r="0.75" fill="#a8322a"/>
+<circle cx="193.64" cy="217.20" r="0.75" fill="#a8322a"/>
+<text x="186.02" y="222.48" font-size="2.40" font-weight="bold" fill="#a8322a" text-anchor="middle">X03 S1/S2 24V</text>
+<rect x="201.74" y="212.00" width="22.27" height="14.00" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="202.74" y="213.00" width="20.27" height="12.00" fill="#f6d3cf" stroke="#a8322a" stroke-width="0.4"/>
+<rect x="202.74" y="225.00" width="20.27" height="11.00" fill="none" stroke="#a8322a" stroke-width="0.3" stroke-dasharray="1.5 1"/>
+<circle cx="210.33" cy="217.20" r="1.00" fill="#000000"/>
+<circle cx="215.41" cy="217.20" r="0.75" fill="#a8322a"/>
+<text x="212.87" y="222.48" font-size="2.40" font-weight="bold" fill="#a8322a" text-anchor="middle">X12 iEP 24V</text>
+<rect x="245.28" y="212.00" width="22.27" height="14.00" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="246.28" y="213.00" width="20.27" height="12.00" fill="#f6d3cf" stroke="#a8322a" stroke-width="0.4"/>
+<rect x="246.28" y="225.00" width="20.27" height="11.00" fill="none" stroke="#a8322a" stroke-width="0.3" stroke-dasharray="1.5 1"/>
+<circle cx="253.88" cy="217.20" r="1.00" fill="#000000"/>
+<circle cx="258.96" cy="217.20" r="0.75" fill="#a8322a"/>
+<text x="256.41" y="222.48" font-size="2.40" font-weight="bold" fill="#a8322a" text-anchor="middle">X11 MODEM</text>
+<rect x="267.05" y="212.00" width="22.27" height="14.00" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="268.05" y="213.00" width="20.27" height="12.00" fill="#f6d3cf" stroke="#a8322a" stroke-width="0.4"/>
+<rect x="268.05" y="225.00" width="20.27" height="11.00" fill="none" stroke="#a8322a" stroke-width="0.3" stroke-dasharray="1.5 1"/>
+<circle cx="275.64" cy="217.20" r="1.00" fill="#000000"/>
+<circle cx="280.73" cy="217.20" r="0.75" fill="#a8322a"/>
+<text x="278.19" y="222.48" font-size="2.40" font-weight="bold" fill="#a8322a" text-anchor="middle">X15 ETH SW</text>
+<rect x="223.51" y="212.00" width="22.27" height="14.00" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="224.51" y="213.00" width="20.27" height="12.00" fill="#f6d3cf" stroke="#a8322a" stroke-width="0.4"/>
+<rect x="224.51" y="225.00" width="20.27" height="11.00" fill="none" stroke="#a8322a" stroke-width="0.3" stroke-dasharray="1.5 1"/>
+<circle cx="232.10" cy="217.20" r="1.00" fill="#000000"/>
+<circle cx="237.19" cy="217.20" r="0.75" fill="#a8322a"/>
+<text x="234.64" y="222.48" font-size="2.40" font-weight="bold" fill="#a8322a" text-anchor="middle">X16 SPARE 24V</text>
+<rect x="50.00" y="44.00" width="23.82" height="11.20" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="51.00" y="45.00" width="21.82" height="9.20" fill="#d4e4f7" stroke="#1f4e9c" stroke-width="0.4"/>
+<rect x="51.00" y="35.50" width="21.82" height="9.50" fill="none" stroke="#1f4e9c" stroke-width="0.3" stroke-dasharray="1.5 1"/>
+<circle cx="58.10" cy="50.98" r="1.00" fill="#000000"/>
+<circle cx="61.91" cy="50.98" r="0.75" fill="#1f4e9c"/>
+<circle cx="65.72" cy="50.98" r="0.75" fill="#1f4e9c"/>
+<text x="61.91" y="48.42" font-size="2.40" font-weight="bold" fill="#1f4e9c" text-anchor="middle">X30 DI1 ALM</text>
+<rect x="73.32" y="44.00" width="23.82" height="11.20" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="74.32" y="45.00" width="21.82" height="9.20" fill="#d4e4f7" stroke="#1f4e9c" stroke-width="0.4"/>
+<rect x="74.32" y="35.50" width="21.82" height="9.50" fill="none" stroke="#1f4e9c" stroke-width="0.3" stroke-dasharray="1.5 1"/>
+<circle cx="81.42" cy="50.98" r="1.00" fill="#000000"/>
+<circle cx="85.23" cy="50.98" r="0.75" fill="#1f4e9c"/>
+<circle cx="89.04" cy="50.98" r="0.75" fill="#1f4e9c"/>
+<text x="85.23" y="48.42" font-size="2.40" font-weight="bold" fill="#1f4e9c" text-anchor="middle">X31 DI2 DOOR</text>
+<rect x="96.64" y="44.00" width="23.82" height="11.20" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="97.64" y="45.00" width="21.82" height="9.20" fill="#d4e4f7" stroke="#1f4e9c" stroke-width="0.4"/>
+<rect x="97.64" y="35.50" width="21.82" height="9.50" fill="none" stroke="#1f4e9c" stroke-width="0.3" stroke-dasharray="1.5 1"/>
+<circle cx="104.74" cy="50.98" r="1.00" fill="#000000"/>
+<circle cx="108.55" cy="50.98" r="0.75" fill="#1f4e9c"/>
+<circle cx="112.36" cy="50.98" r="0.75" fill="#1f4e9c"/>
+<text x="108.55" y="48.42" font-size="2.40" font-weight="bold" fill="#1f4e9c" text-anchor="middle">X32 DI3 LEAK</text>
+<rect x="119.96" y="44.00" width="23.82" height="11.20" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="120.96" y="45.00" width="21.82" height="9.20" fill="#d4e4f7" stroke="#1f4e9c" stroke-width="0.4"/>
+<rect x="120.96" y="35.50" width="21.82" height="9.50" fill="none" stroke="#1f4e9c" stroke-width="0.3" stroke-dasharray="1.5 1"/>
+<circle cx="128.06" cy="50.98" r="1.00" fill="#000000"/>
+<circle cx="131.87" cy="50.98" r="0.75" fill="#1f4e9c"/>
+<circle cx="135.68" cy="50.98" r="0.75" fill="#1f4e9c"/>
+<text x="131.87" y="48.42" font-size="2.40" font-weight="bold" fill="#1f4e9c" text-anchor="middle">X33 DI4</text>
+<rect x="143.28" y="44.00" width="23.82" height="11.20" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="144.28" y="45.00" width="21.82" height="9.20" fill="#d4e4f7" stroke="#1f4e9c" stroke-width="0.4"/>
+<rect x="144.28" y="35.50" width="21.82" height="9.50" fill="none" stroke="#1f4e9c" stroke-width="0.3" stroke-dasharray="1.5 1"/>
+<circle cx="151.38" cy="50.98" r="1.00" fill="#000000"/>
+<circle cx="155.19" cy="50.98" r="0.75" fill="#1f4e9c"/>
+<circle cx="159.00" cy="50.98" r="0.75" fill="#1f4e9c"/>
+<text x="155.19" y="48.42" font-size="2.40" font-weight="bold" fill="#1f4e9c" text-anchor="middle">X34 DI5</text>
+<rect x="166.60" y="44.00" width="31.44" height="11.20" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="167.60" y="45.00" width="29.44" height="9.20" fill="#d4e4f7" stroke="#1f4e9c" stroke-width="0.4"/>
+<rect x="167.60" y="35.50" width="29.44" height="9.50" fill="none" stroke="#1f4e9c" stroke-width="0.3" stroke-dasharray="1.5 1"/>
+<circle cx="174.70" cy="50.98" r="1.00" fill="#000000"/>
+<circle cx="178.51" cy="50.98" r="0.75" fill="#1f4e9c"/>
+<circle cx="182.32" cy="50.98" r="0.75" fill="#1f4e9c"/>
+<circle cx="186.13" cy="50.98" r="0.75" fill="#1f4e9c"/>
+<circle cx="189.94" cy="50.98" r="0.75" fill="#1f4e9c"/>
+<text x="182.32" y="48.42" font-size="2.40" font-weight="bold" fill="#1f4e9c" text-anchor="middle">X36 KF5 LINK</text>
+<rect x="208.04" y="44.00" width="27.63" height="11.20" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="209.04" y="45.00" width="25.63" height="9.20" fill="#d4e4f7" stroke="#1f4e9c" stroke-width="0.4"/>
+<rect x="209.04" y="35.50" width="25.63" height="9.50" fill="none" stroke="#1f4e9c" stroke-width="0.3" stroke-dasharray="1.5 1"/>
+<circle cx="216.14" cy="50.98" r="1.00" fill="#000000"/>
+<circle cx="219.95" cy="50.98" r="0.75" fill="#1f4e9c"/>
+<circle cx="223.76" cy="50.98" r="0.75" fill="#1f4e9c"/>
+<circle cx="227.57" cy="50.98" r="0.75" fill="#1f4e9c"/>
+<text x="221.85" y="48.42" font-size="2.40" font-weight="bold" fill="#1f4e9c" text-anchor="middle">X20 FAN1</text>
+<rect x="235.17" y="44.00" width="27.63" height="11.20" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="236.17" y="45.00" width="25.63" height="9.20" fill="#d4e4f7" stroke="#1f4e9c" stroke-width="0.4"/>
+<rect x="236.17" y="35.50" width="25.63" height="9.50" fill="none" stroke="#1f4e9c" stroke-width="0.3" stroke-dasharray="1.5 1"/>
+<circle cx="243.27" cy="50.98" r="1.00" fill="#000000"/>
+<circle cx="247.08" cy="50.98" r="0.75" fill="#1f4e9c"/>
+<circle cx="250.89" cy="50.98" r="0.75" fill="#1f4e9c"/>
+<circle cx="254.70" cy="50.98" r="0.75" fill="#1f4e9c"/>
+<text x="248.98" y="48.42" font-size="2.40" font-weight="bold" fill="#1f4e9c" text-anchor="middle">X22 FAN2</text>
+<rect x="262.30" y="44.00" width="27.63" height="11.20" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="263.30" y="45.00" width="25.63" height="9.20" fill="#d4e4f7" stroke="#1f4e9c" stroke-width="0.4"/>
+<rect x="263.30" y="35.50" width="25.63" height="9.50" fill="none" stroke="#1f4e9c" stroke-width="0.3" stroke-dasharray="1.5 1"/>
+<circle cx="270.40" cy="50.98" r="1.00" fill="#000000"/>
+<circle cx="274.21" cy="50.98" r="0.75" fill="#1f4e9c"/>
+<circle cx="278.02" cy="50.98" r="0.75" fill="#1f4e9c"/>
+<circle cx="281.83" cy="50.98" r="0.75" fill="#1f4e9c"/>
+<text x="276.12" y="48.42" font-size="2.40" font-weight="bold" fill="#1f4e9c" text-anchor="middle">X21 TWR FAN</text>
+<rect x="304.80" y="176.56" width="11.20" height="31.44" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="305.80" y="177.56" width="9.20" height="29.44" fill="#d4e4f7" stroke="#1f4e9c" stroke-width="0.4"/>
+<rect x="315.00" y="177.56" width="9.50" height="29.44" fill="none" stroke="#1f4e9c" stroke-width="0.3" stroke-dasharray="1.5 1"/>
+<circle cx="309.02" cy="199.90" r="1.00" fill="#000000"/>
+<circle cx="309.02" cy="196.09" r="0.75" fill="#1f4e9c"/>
+<circle cx="309.02" cy="192.28" r="0.75" fill="#1f4e9c"/>
+<circle cx="309.02" cy="188.47" r="0.75" fill="#1f4e9c"/>
+<circle cx="309.02" cy="184.66" r="0.75" fill="#1f4e9c"/>
+<text x="312.42" y="193.12" font-size="2.40" font-weight="bold" fill="#1f4e9c" text-anchor="middle" transform="rotate(-90 312.42 192.28)">X42 BUS3 PG1/EC1</text>
+<rect x="304.80" y="145.62" width="11.20" height="31.44" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="305.80" y="146.62" width="9.20" height="29.44" fill="#d4e4f7" stroke="#1f4e9c" stroke-width="0.4"/>
+<rect x="315.00" y="146.62" width="9.50" height="29.44" fill="none" stroke="#1f4e9c" stroke-width="0.3" stroke-dasharray="1.5 1"/>
+<circle cx="309.02" cy="168.96" r="1.00" fill="#000000"/>
+<circle cx="309.02" cy="165.15" r="0.75" fill="#1f4e9c"/>
+<circle cx="309.02" cy="161.34" r="0.75" fill="#1f4e9c"/>
+<circle cx="309.02" cy="157.53" r="0.75" fill="#1f4e9c"/>
+<circle cx="309.02" cy="153.72" r="0.75" fill="#1f4e9c"/>
+<text x="312.42" y="162.18" font-size="2.40" font-weight="bold" fill="#1f4e9c" text-anchor="middle" transform="rotate(-90 312.42 161.34)">X40 BUS1 CAB</text>
+<rect x="304.80" y="114.68" width="11.20" height="31.44" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="305.80" y="115.68" width="9.20" height="29.44" fill="#d4e4f7" stroke="#1f4e9c" stroke-width="0.4"/>
+<rect x="315.00" y="115.68" width="9.50" height="29.44" fill="none" stroke="#1f4e9c" stroke-width="0.3" stroke-dasharray="1.5 1"/>
+<circle cx="309.02" cy="138.02" r="1.00" fill="#000000"/>
+<circle cx="309.02" cy="134.21" r="0.75" fill="#1f4e9c"/>
+<circle cx="309.02" cy="130.40" r="0.75" fill="#1f4e9c"/>
+<circle cx="309.02" cy="126.59" r="0.75" fill="#1f4e9c"/>
+<circle cx="309.02" cy="122.78" r="0.75" fill="#1f4e9c"/>
+<text x="312.42" y="131.24" font-size="2.40" font-weight="bold" fill="#1f4e9c" text-anchor="middle" transform="rotate(-90 312.42 130.40)">X44 BUS1 OUT</text>
+<rect x="304.80" y="83.74" width="11.20" height="31.44" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="305.80" y="84.74" width="9.20" height="29.44" fill="#d4e4f7" stroke="#1f4e9c" stroke-width="0.4"/>
+<rect x="315.00" y="84.74" width="9.50" height="29.44" fill="none" stroke="#1f4e9c" stroke-width="0.3" stroke-dasharray="1.5 1"/>
+<circle cx="309.02" cy="107.08" r="1.00" fill="#000000"/>
+<circle cx="309.02" cy="103.27" r="0.75" fill="#1f4e9c"/>
+<circle cx="309.02" cy="99.46" r="0.75" fill="#1f4e9c"/>
+<circle cx="309.02" cy="95.65" r="0.75" fill="#1f4e9c"/>
+<circle cx="309.02" cy="91.84" r="0.75" fill="#1f4e9c"/>
+<text x="312.42" y="100.30" font-size="2.40" font-weight="bold" fill="#1f4e9c" text-anchor="middle" transform="rotate(-90 312.42 99.46)">X41 BUS2 TWR</text>
+<rect x="304.80" y="56.61" width="11.20" height="27.63" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="305.80" y="57.61" width="9.20" height="25.63" fill="#d4e4f7" stroke="#1f4e9c" stroke-width="0.4"/>
+<rect x="315.00" y="57.61" width="9.50" height="25.63" fill="none" stroke="#1f4e9c" stroke-width="0.3" stroke-dasharray="1.5 1"/>
+<circle cx="309.02" cy="76.14" r="1.00" fill="#000000"/>
+<circle cx="309.02" cy="72.33" r="0.75" fill="#1f4e9c"/>
+<circle cx="309.02" cy="68.52" r="0.75" fill="#1f4e9c"/>
+<circle cx="309.02" cy="64.71" r="0.75" fill="#1f4e9c"/>
+<text x="312.42" y="71.27" font-size="2.40" font-weight="bold" fill="#1f4e9c" text-anchor="middle" transform="rotate(-90 312.42 70.43)">X45 NTC T4/A2</text>
+<rect x="79.09" y="164.50" width="23.82" height="11.20" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="80.09" y="165.50" width="21.82" height="9.20" fill="#e3e3e3" stroke="#555555" stroke-width="0.4"/>
+<rect x="80.09" y="156.00" width="21.82" height="9.50" fill="none" stroke="#555555" stroke-width="0.3" stroke-dasharray="1.5 1"/>
+<circle cx="87.19" cy="171.48" r="1.00" fill="#000000"/>
+<circle cx="91.00" cy="171.48" r="0.75" fill="#555555"/>
+<circle cx="94.81" cy="171.48" r="0.75" fill="#555555"/>
+<text x="91.00" y="168.92" font-size="2.40" font-weight="bold" fill="#555555" text-anchor="middle">J2 COM A</text>
+<rect x="102.09" y="164.50" width="23.82" height="11.20" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="103.09" y="165.50" width="21.82" height="9.20" fill="#e3e3e3" stroke="#555555" stroke-width="0.4"/>
+<rect x="103.09" y="156.00" width="21.82" height="9.50" fill="none" stroke="#555555" stroke-width="0.3" stroke-dasharray="1.5 1"/>
+<circle cx="110.19" cy="171.48" r="1.00" fill="#000000"/>
+<circle cx="114.00" cy="171.48" r="0.75" fill="#555555"/>
+<circle cx="117.81" cy="171.48" r="0.75" fill="#555555"/>
+<text x="114.00" y="168.92" font-size="2.40" font-weight="bold" fill="#555555" text-anchor="middle">J3 COM B</text>
+<rect x="56.09" y="164.50" width="23.82" height="11.20" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="57.09" y="165.50" width="21.82" height="9.20" fill="#e3e3e3" stroke="#555555" stroke-width="0.4"/>
+<rect x="57.09" y="156.00" width="21.82" height="9.50" fill="none" stroke="#555555" stroke-width="0.3" stroke-dasharray="1.5 1"/>
+<circle cx="64.19" cy="171.48" r="1.00" fill="#000000"/>
+<circle cx="68.00" cy="171.48" r="0.75" fill="#555555"/>
+<circle cx="71.81" cy="171.48" r="0.75" fill="#555555"/>
+<text x="68.00" y="168.92" font-size="2.40" font-weight="bold" fill="#555555" text-anchor="middle">J4 UP RST</text>
+<rect x="141.00" y="72.20" width="10.90" height="60.40" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="142.00" y="73.20" width="8.90" height="58.40" fill="#e3e3e3" stroke="#555555" stroke-width="0.4"/>
+<circle cx="145.18" cy="78.27" r="0.45" fill="#000000"/>
+<circle cx="147.72" cy="78.27" r="0.45" fill="#555555"/>
+<circle cx="145.18" cy="80.81" r="0.45" fill="#555555"/>
+<circle cx="147.72" cy="80.81" r="0.45" fill="#555555"/>
+<circle cx="145.18" cy="83.35" r="0.45" fill="#555555"/>
+<circle cx="147.72" cy="83.35" r="0.45" fill="#555555"/>
+<circle cx="145.18" cy="85.89" r="0.45" fill="#555555"/>
+<circle cx="147.72" cy="85.89" r="0.45" fill="#555555"/>
+<circle cx="145.18" cy="88.43" r="0.45" fill="#555555"/>
+<circle cx="147.72" cy="88.43" r="0.45" fill="#555555"/>
+<circle cx="145.18" cy="90.97" r="0.45" fill="#555555"/>
+<circle cx="147.72" cy="90.97" r="0.45" fill="#555555"/>
+<circle cx="145.18" cy="93.51" r="0.45" fill="#555555"/>
+<circle cx="147.72" cy="93.51" r="0.45" fill="#555555"/>
+<circle cx="145.18" cy="96.05" r="0.45" fill="#555555"/>
+<circle cx="147.72" cy="96.05" r="0.45" fill="#555555"/>
+<circle cx="145.18" cy="98.59" r="0.45" fill="#555555"/>
+<circle cx="147.72" cy="98.59" r="0.45" fill="#555555"/>
+<circle cx="145.18" cy="101.13" r="0.45" fill="#555555"/>
+<circle cx="147.72" cy="101.13" r="0.45" fill="#555555"/>
+<circle cx="145.18" cy="103.67" r="0.45" fill="#555555"/>
+<circle cx="147.72" cy="103.67" r="0.45" fill="#555555"/>
+<circle cx="145.18" cy="106.21" r="0.45" fill="#555555"/>
+<circle cx="147.72" cy="106.21" r="0.45" fill="#555555"/>
+<circle cx="145.18" cy="108.75" r="0.45" fill="#555555"/>
+<circle cx="147.72" cy="108.75" r="0.45" fill="#555555"/>
+<circle cx="145.18" cy="111.29" r="0.45" fill="#555555"/>
+<circle cx="147.72" cy="111.29" r="0.45" fill="#555555"/>
+<circle cx="145.18" cy="113.83" r="0.45" fill="#555555"/>
+<circle cx="147.72" cy="113.83" r="0.45" fill="#555555"/>
+<circle cx="145.18" cy="116.37" r="0.45" fill="#555555"/>
+<circle cx="147.72" cy="116.37" r="0.45" fill="#555555"/>
+<circle cx="145.18" cy="118.91" r="0.45" fill="#555555"/>
+<circle cx="147.72" cy="118.91" r="0.45" fill="#555555"/>
+<circle cx="145.18" cy="121.45" r="0.45" fill="#555555"/>
+<circle cx="147.72" cy="121.45" r="0.45" fill="#555555"/>
+<circle cx="145.18" cy="123.99" r="0.45" fill="#555555"/>
+<circle cx="147.72" cy="123.99" r="0.45" fill="#555555"/>
+<circle cx="145.18" cy="126.53" r="0.45" fill="#555555"/>
+<circle cx="147.72" cy="126.53" r="0.45" fill="#555555"/>
+<text x="153.10" y="103.21" font-size="2.30" font-weight="bold" fill="#555555" text-anchor="middle" transform="rotate(-90 153.10 102.40)">J1 40-pin to UP CN8 (ribbon)</text>
+<rect x="98.94" y="185.20" width="12.40" height="26.60" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="99.73" y="186.00" width="10.80" height="25.00" rx="1" fill="#fff4c2" stroke="#8a6d00" stroke-width="0.4"/>
+<text x="105.13" y="199.34" font-size="2.40" fill="#5c4800" text-anchor="middle" transform="rotate(-90 105.13 198.50)">F13 T5A</text>
+<rect x="120.70" y="185.20" width="12.40" height="26.60" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="121.50" y="186.00" width="10.80" height="25.00" rx="1" fill="#fff4c2" stroke="#8a6d00" stroke-width="0.4"/>
+<text x="126.91" y="199.34" font-size="2.40" fill="#5c4800" text-anchor="middle" transform="rotate(-90 126.91 198.50)">F14 T3.15A</text>
+<rect x="142.47" y="185.20" width="12.40" height="26.60" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="143.27" y="186.00" width="10.80" height="25.00" rx="1" fill="#fff4c2" stroke="#8a6d00" stroke-width="0.4"/>
+<text x="148.68" y="199.34" font-size="2.40" fill="#5c4800" text-anchor="middle" transform="rotate(-90 148.68 198.50)">F15 T3.15A</text>
+<rect x="174.12" y="185.20" width="12.40" height="26.60" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="174.92" y="186.00" width="10.80" height="25.00" rx="1" fill="#fff4c2" stroke="#8a6d00" stroke-width="0.4"/>
+<text x="180.32" y="199.34" font-size="2.40" fill="#5c4800" text-anchor="middle" transform="rotate(-90 180.32 198.50)">F01 T2A</text>
+<rect x="185.52" y="185.20" width="12.40" height="26.60" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="186.32" y="186.00" width="10.80" height="25.00" rx="1" fill="#fff4c2" stroke="#8a6d00" stroke-width="0.4"/>
+<text x="191.72" y="199.34" font-size="2.40" fill="#5c4800" text-anchor="middle" transform="rotate(-90 191.72 198.50)">F02 T0.5A</text>
+<rect x="206.67" y="185.20" width="12.40" height="26.60" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="207.47" y="186.00" width="10.80" height="25.00" rx="1" fill="#fff4c2" stroke="#8a6d00" stroke-width="0.4"/>
+<text x="212.87" y="199.34" font-size="2.40" fill="#5c4800" text-anchor="middle" transform="rotate(-90 212.87 198.50)">F03 T5A</text>
+<rect x="228.44" y="185.20" width="12.40" height="26.60" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="229.24" y="186.00" width="10.80" height="25.00" rx="1" fill="#fff4c2" stroke="#8a6d00" stroke-width="0.4"/>
+<text x="234.64" y="199.34" font-size="2.40" fill="#5c4800" text-anchor="middle" transform="rotate(-90 234.64 198.50)">F11 T2A</text>
+<rect x="250.21" y="185.20" width="12.40" height="26.60" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="251.01" y="186.00" width="10.80" height="25.00" rx="1" fill="#fff4c2" stroke="#8a6d00" stroke-width="0.4"/>
+<text x="256.41" y="199.34" font-size="2.40" fill="#5c4800" text-anchor="middle" transform="rotate(-90 256.41 198.50)">F04 T2A</text>
+<rect x="271.99" y="185.20" width="12.40" height="26.60" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="272.78" y="186.00" width="10.80" height="25.00" rx="1" fill="#fff4c2" stroke="#8a6d00" stroke-width="0.4"/>
+<text x="278.19" y="199.34" font-size="2.40" fill="#5c4800" text-anchor="middle" transform="rotate(-90 278.19 198.50)">F05 T1A</text>
+<rect x="215.65" y="55.20" width="12.40" height="26.60" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="216.45" y="56.00" width="10.80" height="25.00" rx="1" fill="#fff4c2" stroke="#8a6d00" stroke-width="0.4"/>
+<text x="221.85" y="69.34" font-size="2.40" fill="#5c4800" text-anchor="middle" transform="rotate(-90 221.85 68.50)">F06 T1A</text>
+<rect x="242.78" y="55.20" width="12.40" height="26.60" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="243.58" y="56.00" width="10.80" height="25.00" rx="1" fill="#fff4c2" stroke="#8a6d00" stroke-width="0.4"/>
+<text x="248.98" y="69.34" font-size="2.40" fill="#5c4800" text-anchor="middle" transform="rotate(-90 248.98 68.50)">F07 T1A</text>
+<rect x="269.91" y="55.20" width="12.40" height="26.60" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="270.71" y="56.00" width="10.80" height="25.00" rx="1" fill="#fff4c2" stroke="#8a6d00" stroke-width="0.4"/>
+<text x="276.12" y="69.34" font-size="2.40" fill="#5c4800" text-anchor="middle" transform="rotate(-90 276.12 68.50)">F08 T1A</text>
+<rect x="168.20" y="68.40" width="26.60" height="12.40" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="169.00" y="69.20" width="25.00" height="10.80" rx="1" fill="#fff4c2" stroke="#8a6d00" stroke-width="0.4"/>
+<text x="181.50" y="75.44" font-size="2.40" fill="#5c4800" text-anchor="middle">F12 T0.5A</text>
+<rect x="278.00" y="163.80" width="26.60" height="12.40" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="278.80" y="164.60" width="25.00" height="10.80" rx="1" fill="#fff4c2" stroke="#8a6d00" stroke-width="0.4"/>
+<text x="291.30" y="170.84" font-size="2.40" fill="#5c4800" text-anchor="middle">F16 T0.5A</text>
+<rect x="278.00" y="131.80" width="26.60" height="12.40" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="278.80" y="132.60" width="25.00" height="10.80" rx="1" fill="#fff4c2" stroke="#8a6d00" stroke-width="0.4"/>
+<text x="291.30" y="138.84" font-size="2.40" fill="#5c4800" text-anchor="middle">F09 T1A</text>
+<rect x="278.00" y="102.80" width="26.60" height="12.40" fill="none" stroke="#e08a00" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<rect x="278.80" y="103.60" width="25.00" height="10.80" rx="1" fill="#fff4c2" stroke="#8a6d00" stroke-width="0.4"/>
+<text x="291.30" y="109.84" font-size="2.40" fill="#5c4800" text-anchor="middle">F10 T1A</text>
+<rect x="59.00" y="177.00" width="32.00" height="34.00" fill="#ffffff" stroke="#444444" stroke-width="0.35"/>
+<text x="75.00" y="194.81" font-size="2.30" font-weight="bold" fill="#222222" text-anchor="middle">U1 Q1 D1 / U2 Q2 D2</text>
+<rect x="132.79" y="177.00" width="10.00" height="7.00" fill="#ffffff" stroke="#444444" stroke-width="0.35"/>
+<text x="137.79" y="181.31" font-size="2.30" font-weight="bold" fill="#222222" text-anchor="middle">U24</text>
+<rect x="218.76" y="177.00" width="10.00" height="7.00" fill="#ffffff" stroke="#444444" stroke-width="0.35"/>
+<text x="223.76" y="181.31" font-size="2.30" font-weight="bold" fill="#222222" text-anchor="middle">U20</text>
+<rect x="262.30" y="177.00" width="10.00" height="7.00" fill="#ffffff" stroke="#444444" stroke-width="0.35"/>
+<text x="267.30" y="181.31" font-size="2.30" font-weight="bold" fill="#222222" text-anchor="middle">U21</text>
+<rect x="195.00" y="151.00" width="30.00" height="14.00" fill="#ffffff" stroke="#444444" stroke-width="0.35"/>
+<text x="210.00" y="158.81" font-size="2.30" font-weight="bold" fill="#222222" text-anchor="middle">U3 L1 U4 D3 D4 F17</text>
+<rect x="155.00" y="91.00" width="8.00" height="6.00" fill="#ffffff" stroke="#444444" stroke-width="0.35"/>
+<text x="159.00" y="94.81" font-size="2.30" font-weight="bold" fill="#222222" text-anchor="middle">U5</text>
+<rect x="169.00" y="120.00" width="10.00" height="9.00" fill="#ffffff" stroke="#444444" stroke-width="0.35"/>
+<text x="174.00" y="125.31" font-size="2.30" font-weight="bold" fill="#222222" text-anchor="middle">U30</text>
+<rect x="169.00" y="104.00" width="10.00" height="9.00" fill="#ffffff" stroke="#444444" stroke-width="0.35"/>
+<text x="174.00" y="109.31" font-size="2.30" font-weight="bold" fill="#222222" text-anchor="middle">U31</text>
+<rect x="185.00" y="122.00" width="7.00" height="7.00" fill="#ffffff" stroke="#444444" stroke-width="0.35"/>
+<text x="188.50" y="126.31" font-size="2.30" font-weight="bold" fill="#222222" text-anchor="middle">U41</text>
+<rect x="154.00" y="113.00" width="10.00" height="8.00" fill="#ffffff" stroke="#444444" stroke-width="0.35"/>
+<text x="159.00" y="117.76" font-size="2.18" font-weight="bold" fill="#222222" text-anchor="middle">Q13 Q14</text>
+<rect x="211.00" y="85.00" width="18.00" height="8.00" fill="#ffffff" stroke="#444444" stroke-width="0.35"/>
+<text x="220.00" y="89.81" font-size="2.30" font-weight="bold" fill="#222222" text-anchor="middle">U40 Q10-12</text>
+<rect x="237.00" y="85.00" width="10.00" height="8.00" fill="#ffffff" stroke="#444444" stroke-width="0.35"/>
+<text x="242.00" y="89.81" font-size="2.30" font-weight="bold" fill="#222222" text-anchor="middle">U22</text>
+<rect x="259.00" y="149.00" width="10.00" height="8.00" fill="#ffffff" stroke="#444444" stroke-width="0.35"/>
+<text x="264.00" y="153.81" font-size="2.30" font-weight="bold" fill="#222222" text-anchor="middle">U23</text>
+<rect x="272.00" y="155.00" width="8.00" height="6.00" fill="#ffffff" stroke="#444444" stroke-width="0.35"/>
+<text x="276.00" y="158.81" font-size="2.30" font-weight="bold" fill="#222222" text-anchor="middle">U55</text>
+<rect x="289.00" y="71.00" width="8.00" height="6.00" fill="#ffffff" stroke="#444444" stroke-width="0.35"/>
+<text x="293.00" y="74.81" font-size="2.30" font-weight="bold" fill="#222222" text-anchor="middle">U42</text>
+<rect x="241.00" y="131.00" width="8.00" height="8.00" fill="#ffffff" stroke="#444444" stroke-width="0.35"/>
+<text x="245.00" y="135.81" font-size="2.30" font-weight="bold" fill="#222222" text-anchor="middle">U43</text>
+<rect x="288.00" y="181.00" width="14.00" height="22.00" fill="#ffffff" stroke="#444444" stroke-width="0.35"/>
+<text x="295.00" y="192.81" font-size="2.30" font-weight="bold" fill="#222222" text-anchor="middle">SW3 D40</text>
+<rect x="288.00" y="146.00" width="14.00" height="16.00" fill="#ffffff" stroke="#444444" stroke-width="0.35"/>
+<text x="295.00" y="154.81" font-size="2.30" font-weight="bold" fill="#222222" text-anchor="middle">SW1 D41</text>
+<rect x="288.00" y="117.00" width="14.00" height="14.00" fill="#ffffff" stroke="#444444" stroke-width="0.35"/>
+<text x="295.00" y="124.81" font-size="2.30" font-weight="bold" fill="#222222" text-anchor="middle">D42</text>
+<rect x="288.00" y="86.00" width="14.00" height="16.00" fill="#ffffff" stroke="#444444" stroke-width="0.35"/>
+<text x="295.00" y="94.81" font-size="2.30" font-weight="bold" fill="#222222" text-anchor="middle">SW2 D43</text>
+<rect x="59.00" y="56.50" width="104.00" height="10.50" fill="#ffffff" stroke="#444444" stroke-width="0.35"/>
+<text x="111.00" y="62.55" font-size="2.30" font-weight="bold" fill="#222222" text-anchor="middle">U50 U51 U52 + TVS</text>
+<rect x="167.00" y="56.50" width="30.00" height="10.50" fill="#ffffff" stroke="#444444" stroke-width="0.35"/>
+<text x="182.00" y="62.55" font-size="2.30" font-weight="bold" fill="#222222" text-anchor="middle">U53 K1 K2</text>
+<text x="95.00" y="253.12" font-size="3.20" font-weight="bold" fill="#a8322a" text-anchor="start">POWER (MSTB 2,5/5,08 + STF): inputs on the left edge, outputs on the bottom edge</text>
+<text x="51.00" y="24.12" font-size="3.20" font-weight="bold" fill="#1f4e9c" text-anchor="start">SIGNALS (MC 1,5/3,81 + STF): field inputs, -KF5 link, fans</text>
+<text x="339.00" y="136.12" font-size="3.20" font-weight="bold" fill="#1f4e9c" text-anchor="middle" transform="rotate(90 339.00 135.00)">SIGNALS: RS-485 buses, NTC inputs</text>
+<line x1="45.00" y1="259.00" x2="315.00" y2="259.00" stroke="#000" stroke-width="0.3"/>
+<text x="180.00" y="264.12" font-size="3.20" fill="#000000" text-anchor="middle">270 mm</text>
+<line x1="11.00" y1="225.00" x2="11.00" y2="45.00" stroke="#000" stroke-width="0.3"/>
+<text x="8.00" y="136.12" font-size="3.20" fill="#000000" text-anchor="middle" transform="rotate(-90 8.00 135.00)">180 mm</text>
+<text x="41.00" y="228.77" font-size="2.20" fill="#000000" text-anchor="middle">0,0</text>
+<rect x="45.00" y="266.00" width="270.00" height="84.20" fill="#ffffff" stroke="#000000" stroke-width="0.4"/>
+<text x="48.00" y="271.50" font-size="3.4" font-weight="bold">-KF2 IO Builder Digitize R MVP control board: placement, top view, 1 unit = 1 mm. DRAFT rev A, 2026-11-22</text>
+<text x="48.00" y="278.30" font-size="2.6">Board 270 x 180 x 1.6 mm, 4 layers, 2 oz outer copper, FR-4 TG155 V-0; 10 x M4 holes (NPTH 4.3) on 10 mm standoffs; UP on 5 x M2.5 x 25 mm standoffs.</text>
+<text x="48.00" y="284.30" font-size="2.4">Red: power headers MSTB 2,5/..-GF-5,08. Blue: signal headers MC 1,5/..-GF-3,81. Grey: internal (J1 box header; J2-J4 MC 1,5/3-GF facing the UP edge). Plugs: ..-STF (screw flange).</text>
+<text x="48.00" y="290.10" font-size="2.4">Dashed outline beyond a header: mated plug. Black dot: pin 1. Orange dashed: coating keep-out. Yellow: 5x20 fuse holder with cover. Hatched: under the stacked UP.</text>
+<text x="48.00" y="295.90" font-size="2.4">Blue dots: UP connectors projected onto the board. Positions of ICs and fuses are a draft for the 3D model, not a routed layout. Pins and nets: kf2-board.json.</text>
+<text x="48.00" y="302.70" font-size="2.3"><tspan font-weight="bold">U1 Q1 D1 / U2 Q2 D2</tspan>: 24/12 V inputs: LM74700-Q1 + NTMFS5C628NL, SMCJ33CA, SMBJ15CA, 47 uF</text>
+<text x="48.00" y="306.90" font-size="2.3"><tspan font-weight="bold">U24</tspan>: BTT6030-2ERA: camera 1, camera 2 (12 V)</text>
+<text x="48.00" y="311.10" font-size="2.3"><tspan font-weight="bold">U20</tspan>: BTT6030-2ERA: iEP, spare 24 V</text>
+<text x="48.00" y="315.30" font-size="2.3"><tspan font-weight="bold">U21</tspan>: BTT6050-2ERA: modem, Ethernet switch</text>
+<text x="48.00" y="319.50" font-size="2.3"><tspan font-weight="bold">U3 L1 U4 D3 D4 F17</tspan>: logic supply: SS210 OR of 24/12 V, 1 A fuse, LM5164 5 V, XC6206 3.3 V</text>
+<text x="48.00" y="323.70" font-size="2.3"><tspan font-weight="bold">U5</tspan>: TCA4307 I2C buffer to UP CN8</text>
+<text x="48.00" y="327.90" font-size="2.3"><tspan font-weight="bold">U30</tspan>: TCA6416A 0x20: switch inputs, DEN, DSEL</text>
+<text x="48.00" y="332.10" font-size="2.3"><tspan font-weight="bold">U31</tspan>: TCA6416A 0x21: field inputs, alerts, fuse senses</text>
+<text x="48.00" y="336.30" font-size="2.3"><tspan font-weight="bold">U41</tspan>: TLA2528: rails, current sense</text>
+<text x="48.00" y="340.50" font-size="2.3"><tspan font-weight="bold">Q13 Q14</tspan>: RUN LED driver, EXP_RST_REQ filter and FET</text>
+<text x="48.00" y="344.70" font-size="2.3"><tspan font-weight="bold">U40 Q10-12</tspan>: EMC2305 fan controller, 2N7002 PWM drivers</text>
+<text x="183.00" y="302.70" font-size="2.3"><tspan font-weight="bold">U22</tspan>: BTT6200-4ESA: fan 1, fan 2, tower fan, bus 1 supply</text>
+<text x="183.00" y="306.90" font-size="2.3"><tspan font-weight="bold">U23</tspan>: BTT6200-4ESA: bus 2, bus 3 and DI supplies</text>
+<text x="183.00" y="311.10" font-size="2.3"><tspan font-weight="bold">U55</tspan>: THVD1450 RS-485 transceiver, bus 3 (UP UART)</text>
+<text x="183.00" y="315.30" font-size="2.3"><tspan font-weight="bold">U42</tspan>: ADS1115 NTC inputs</text>
+<text x="183.00" y="319.50" font-size="2.3"><tspan font-weight="bold">U43</tspan>: SHT40-AD1F board T/RH (C4), with milled slots</text>
+<text x="183.00" y="323.70" font-size="2.3"><tspan font-weight="bold">SW3 D40</tspan>: bus 3 DIP (term, bias, shield) and SM712</text>
+<text x="183.00" y="327.90" font-size="2.3"><tspan font-weight="bold">SW1 D41</tspan>: bus 1 DIP and SM712 (X40)</text>
+<text x="183.00" y="332.10" font-size="2.3"><tspan font-weight="bold">D42</tspan>: SM712 (X44)</text>
+<text x="183.00" y="336.30" font-size="2.3"><tspan font-weight="bold">SW2 D43</tspan>: bus 2 DIP and SM712</text>
+<text x="183.00" y="340.50" font-size="2.3"><tspan font-weight="bold">U50 U51 U52 + TVS</tspan>: field inputs: ISO1212 x2, ISO1211, SMBJ33CA (isolation barrier along the long side)</text>
+<text x="183.00" y="344.70" font-size="2.3"><tspan font-weight="bold">U53 K1 K2</tspan>: cross-link (optional): ISO1211, AQY212GS photoMOS</text>
+</svg>
