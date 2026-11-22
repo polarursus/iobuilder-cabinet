@@ -1,6 +1,7 @@
 # Decision log: LH PoC cabinet (DRAFT)
 
-> **DRAFT: no entry in this log is approved.** The entries were extracted on 2026-10-25 from
+> **DRAFT: no entry in this log is approved.** The decisions of 2026-11-22 come from the
+> user's answers; the other entries were extracted on 2026-10-25 from
 > the PoC wiring conversation (2026-09-16 to 2026-10-25), partly from compacted summaries rather
 > than the user's own words, so a reason may be inaccurate and a kind may be wrong. The user
 > reviews the log area by area when the MVP work reaches that area. Until an entry is approved it
@@ -8,12 +9,24 @@
 
 Facts that are only true for the LH PoC cabinet (drawings release 1.0, handed over on
 2026-11-19). A new cabinet does not inherit them. The rules for every cabinet are in the engine
-log, `DECISIONS.md` at the repository root.
+log, `DECISIONS.md` at the repository root. The decisions of 2026-11-22 are listed first.
 
 The Check column compares an entry with the poc-wiring files of 2026-10-25: matches, not in
 code, not verifiable, or DIFFERS with the difference. The app kept changing until the handover on
 2026-11-19 (for example the -XF6 socket and the -XD6 splice), so a check can be out of date. The
 Where column points at the files of the app as they were then.
+
+## Decisions of 2026-11-22
+
+These change the repository model only: the PoC cabinet built and handed over, and the handover
+archive, stay as they are.
+
+| Id | Decision | Why | Where | Source |
+|---|---|---|---|---|
+| `xd5-xd11-feed-bottom-declared` (2026-11-22) | -XD5 FC6, FC7 and -XD11 FC8, FC9 declare feed: 'bottom' in cabinet.js; the six clamp-validator errors of the handover state were the outdated top-feed rule, not wiring faults. | The bottom feed of -XD5 is deliberate (xd5-xd11-fuse-orientation); -XD11 follows the same pattern. | projects/lh-poc/cabinet.js | user |
+| `wg5-5-chained-as-bridge` (2026-11-22) | In the repository model the lamp common piece WG5/5 (-PF2.X2 to -PF3.X2) is routed as a bridge 8 mm below the lamp terminals, clear of the -KF1 standoff column; its modelled cut length is 0.06 m instead of 0.20 m (route 0.038 m instead of 0.090 m); the WG5 cable length is unchanged. | The route at stub depth passed through the upper -KF1 standoffs. | engine rule chained-core-is-bridge | user asked; the way by Claude |
+| `map-wd4-minus-core` (2026-11-22) | On the overview map the minus core of WD4 runs on the centre line of -XD5 terminal 28 instead of on the line of wire 26. | Overlap and touch with wire 26 on the map. | engine rule map-comb-leg-centre-line | user asked; the way by Claude |
+| `retired-wire-ids-recorded` (2026-11-22) | The retired wire ids 3, 4, 96 and 97 are listed in project.js retiredWireIds; nothing checks them yet. | project-retired-wire-ids was recorded nowhere in the files. | projects/lh-poc/project.js | Claude, from the log |
 
 ## Project facts (79)
 
