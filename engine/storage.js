@@ -19,12 +19,15 @@ window.Wiring = window.Wiring || {};
 Wiring.storage = (function () {
   'use strict';
 
-  const PREFIX = 'iobuilder-dr-poc-wiring-v4:';
-  const LOCAL_KEY = 'iobuilder-dr-poc-wiring-v4-local';
-  const OLD_PREFIX = 'iobuilder-dr-poc-wiring-v3:';
-  const LEGACY_KEYS = ['iobuilder-dr-poc-wiring-v3', 'iobuilder-dr-poc-wiring-v2'];
-  const DISCARDED_KEY = 'iobuilder-dr-poc-wiring-discarded';
-  const PREFS_KEY = 'iobuilder-dr-poc-wiring-prefs';
+  // Keys of this project's page in the browser storage, from its storage prefix; v3 and v2 are
+  // the keys of earlier page versions, read once so their drafts are not lost.
+  const NS = ((Wiring.project || {}).storage || {}).prefix || `iobuilder-cabinet-${(Wiring.project || {}).id || 'project'}`;
+  const PREFIX = `${NS}-v4:`;
+  const LOCAL_KEY = `${NS}-v4-local`;
+  const OLD_PREFIX = `${NS}-v3:`;
+  const LEGACY_KEYS = [`${NS}-v3`, `${NS}-v2`];
+  const DISCARDED_KEY = `${NS}-discarded`;
+  const PREFS_KEY = `${NS}-prefs`;
   const API = 'api/state';
   const SAVE_DELAY_MS = 600;
   const RETRY_DELAY_MS = 3000;

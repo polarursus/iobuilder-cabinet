@@ -53,7 +53,7 @@ Wiring.ui = (function () {
   }
 
   function csvNum(n) {
-    return n === null || n === undefined || n === '' ? '' : String(n).replace('.', ',');
+    return n === null || n === undefined || n === '' ? '' : String(n).replace('.', Wiring.settings.get('csv.decimal', '.'));
   }
 
   function restoreFocus(fn) {

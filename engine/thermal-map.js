@@ -7,6 +7,7 @@ window.Wiring = window.Wiring || {};
 Wiring.thermalMap = (function () {
   'use strict';
 
+  // Openings without a device: the outlet and the cable hole.
   const SKIP = new Set(['hole', 'outlet']);
   const esc = (s) => Wiring.ui.esc(s);
   const fmt = (v) => (Math.round(v * 10) / 10).toFixed(1);
@@ -47,7 +48,7 @@ Wiring.thermalMap = (function () {
       out += `<rect class="th-map-duct" x="${X(cab.plate.x + d.x).toFixed(1)}" y="${Y(cab.plate.y + d.y).toFixed(1)}" width="${(d.w * scale).toFixed(1)}" height="${(d.h * scale).toFixed(1)}"/>`;
     });
     opts.items.forEach(({ ref, box: b }) => {
-      if (SKIP.has(ref) || (inWall.has(ref) && !rated.has(ref))) return;
+      if (SKIP.has(Wiring.settings.wallRole(ref)) || (inWall.has(ref) && !rated.has(ref))) return;
       const z = 1 - (b.y + b.h / 2) / E.h;
       const t = opts.tempAt(z);
       const d = rated.get(ref);
@@ -61,8 +62,8 @@ Wiring.thermalMap = (function () {
       }
     });
     if (opts.airMode !== 'sealed') {
-      const fan = (cab.walls || []).find((x) => /^GQ/.test(x.ref));
-      const outlet = (cab.walls || []).find((x) => x.ref === 'outlet');
+      const fan = (cab.walls || []).find((x) => Wiring.settings.wallRole(x.ref) === 'fan');
+      const outlet = (cab.walls || []).find((x) => Wiring.settings.wallRole(x.ref) === 'outlet');
       const arrow = (x0, x1, y, label, anchor) => `<path class="th-map-arrow" d="M${x0.toFixed(1)} ${y.toFixed(1)}H${x1.toFixed(1)}M${(x1 - Math.sign(x1 - x0) * 6).toFixed(1)} ${(y - 4).toFixed(1)}L${x1.toFixed(1)} ${y.toFixed(1)}L${(x1 - Math.sign(x1 - x0) * 6).toFixed(1)} ${(y + 4).toFixed(1)}"/>`
         + `<text class="th-map-note" x="${(anchor === 'end' ? x0 - 3 : x0 + 3).toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="${anchor}">${esc(label)}</text>`;
       if (fan) out += arrow(X(0) - 28, X(0) + 4, Y(fan.y + fan.h / 2), 'in', 'start');

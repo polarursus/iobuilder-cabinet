@@ -20,19 +20,20 @@ Wiring.model = (function () {
     GNYE: 'green-yellow', GN: 'green', GY: 'grey', RD: 'red', VT: 'violet', WH: 'white', OG: 'orange',
     OGBK: 'orange / black', YE: 'yellow', CORE: 'per cable', CABLE: 'cable'
   };
-  const WIRE_KINDS = [
-    { kind: 'ac', title: '230 V AC' },
+  // Circuit kinds of the single wires: the project's (wireKinds), or these.
+  const WIRE_KINDS = (Wiring.project || {}).wireKinds || [
+    { kind: 'ac', title: 'AC mains' },
     { kind: 'pe', title: 'Protective earth (PE)' },
-    { kind: 'dc', title: 'DC supply (24 V, 12 V)' },
-    { kind: 'ctl', title: '24 V DC control' }
+    { kind: 'dc', title: 'DC supply' },
+    { kind: 'ctl', title: 'DC control' }
   ];
   // Element types: colour of the device header in the sheets and of the device in the
-  // cabinet layout, and the grouping of the device list.
-  const DEVICE_GROUPS = [
+  // cabinet layout, and the grouping of the device list: the project's (deviceGroups), or these.
+  const DEVICE_GROUPS = (Wiring.project || {}).deviceGroups || [
     { key: 'protection', title: 'Protection and switching', classes: 'FB, FC' },
     { key: 'supply', title: 'Power supplies', classes: 'TB' },
-    { key: 'drive', title: 'Servo drive', classes: 'TA' },
-    { key: 'controller', title: 'Industrial PC', classes: 'KF' },
+    { key: 'drive', title: 'Drives', classes: 'TA' },
+    { key: 'controller', title: 'Controllers', classes: 'KF' },
     { key: 'relay', title: 'Relays and diodes', classes: 'KF, RA' },
     { key: 'operator', title: 'Operator controls and indication', classes: 'SF, PF' },
     { key: 'terminal', title: 'Terminals and earthing', classes: 'XD, XE' },
@@ -60,7 +61,7 @@ Wiring.model = (function () {
   ];
   const EDITABLE_WIRE = ['length', 'status', 'note', 'mm2', 'color'];
   const EDITABLE_CABLE = ['length', 'status', 'note'];
-  const ORDER_RESERVE = 1.2;
+  const ORDER_RESERVE = Wiring.settings.get('purchasing.wireReserve', 1.2);
 
   const numberFormat = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 3 });
 
@@ -156,7 +157,7 @@ Wiring.model = (function () {
 
   function collectFerrules(links, pins, warnings, bundleEnds) {
     const usage = new Map();
-    // Cores of factory cables that land on terminals (e.g. -WG2 on -XD4) need ferrules too.
+    // Cores of factory cables that land on terminals need ferrules too.
     // Such a core lands on its own clamp of the terminal, so it is counted separately.
     bundleEnds.forEach((b) => {
       const pin = pins.get(b.ref);

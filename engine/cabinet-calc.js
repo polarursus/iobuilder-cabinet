@@ -3,6 +3,9 @@ window.Wiring = window.Wiring || {};
 Wiring.cabinetCalc = (function () {
   'use strict';
 
+  // Load limits as a share of the rating: fuse branch current and supply output.
+  const LIMITS = Wiring.settings.merged('limits', { branchLoad: 0.8, supplyLoad: 0.8 });
+
   function resolveItem(cab, item) {
     if (item.reserve) {
       return { kind: 'reserve', ref: '', label: item.label, w: item.w, h: item.h, d: item.d };
@@ -176,7 +179,7 @@ Wiring.cabinetCalc = (function () {
     branches.forEach((b) => {
       b.current = b.w / sup.voltage;
       b.ratio = b.current / b.fuseA;
-      b.ok = b.ratio <= 0.8;
+      b.ok = b.ratio <= LIMITS.branchLoad;
     });
     return {
       ref: sup.ref,
@@ -186,7 +189,7 @@ Wiring.cabinetCalc = (function () {
       total,
       reserveW: sup.loads.filter((l) => l.reserve).reduce((a, l) => a + l.w, 0),
       ratio: total / sup.ratedW,
-      ok: total <= sup.ratedW * 0.8,
+      ok: total <= sup.ratedW * LIMITS.supplyLoad,
       current: total / sup.voltage,
       loss: total * (1 / sup.efficiency - 1),
       branches
@@ -295,5 +298,5 @@ Wiring.cabinetCalc = (function () {
     };
   }
 
-  return { compute };
+  return { compute, LIMITS };
 })();

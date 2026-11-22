@@ -4,7 +4,7 @@ window.Wiring = window.Wiring || {};
 // mounting plate (the devices, rails and terminal blocks the 3D layout of cabinet3d.js puts in
 // its 'plate' section); one that reaches a wall, the top, the door, the outside or a device
 // without a place in the cabinet is external. Ends are terminal references as in data.js
-// ('XD7.1') or device ids ('TA1').
+// ('<device>.<pin>') or device ids.
 Wiring.cabinetScope = (function () {
   'use strict';
 

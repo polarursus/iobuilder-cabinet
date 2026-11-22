@@ -97,11 +97,11 @@ Wiring.thermalScene = (function () {
   }
 
   function fanOf(cab) {
-    return (cab.walls || []).find((w) => /^GQ/.test(w.ref)) || null;
+    return (cab.walls || []).find((w) => Wiring.settings.wallRole(w.ref) === 'fan') || null;
   }
 
   function outletOf(cab) {
-    return (cab.walls || []).find((w) => w.ref === 'outlet') || null;
+    return (cab.walls || []).find((w) => Wiring.settings.wallRole(w.ref) === 'outlet') || null;
   }
 
   // Vertical distance from the centre of the fan (inlet) to the centre of the outlet, mm.
@@ -136,7 +136,7 @@ Wiring.thermalScene = (function () {
     const put = (ref, w) => { if (refs.has(ref) && w) watts[ref] = (watts[ref] || 0) + w; };
     heat.sources.filter((s) => s.where === 'inside').forEach((s) => {
       if (s.id === 'gear') {
-        const on = ['FB1', 'FC1', 'FC2', 'FC3', 'QB1'].filter((r) => refs.has(r));
+        const on = ((Wiring.projectThermal || {}).gear || []).filter((r) => refs.has(r));
         on.forEach((r) => put(r, s.w / on.length));
       } else {
         put(s.ref, s.w);

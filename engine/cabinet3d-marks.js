@@ -9,13 +9,12 @@ window.Wiring = window.Wiring || {};
 Wiring.cabinet3dMarks = (function () {
   'use strict';
 
-  // Sizes in mm. WMB: marker on the top of a block, its centre `above` the rail centre line,
-  // clear of the jumper pockets (2.7 mm either side of it) and the inner clamps. LABEL: silver
-  // polyester labels. SLEEVE: PVC marker tube, GAP behind the face the conductor leaves.
-  const WMB = { h: 6, above: 8, inset: 0.3, bg: '#ffffff', ink: '#14191f', border: '#9aa3ad' };
-  const LABEL = { h: 7, gap: 4, top: 3, bg: '#dde1e6', ink: '#14191f', border: '#8a939c' };
-  const FUSE_LABEL = { h: 26, top: 4 };
-  const SLEEVE = { length: 10, min: 4, gap: 3, wall: 0.35, bg: '#f6f6f2', ink: '#14191f' };
+  // Sizes in mm, from the marking products of the parts library (parts/markers.js).
+  const MARKERS = (Wiring.partsLibrary && Wiring.partsLibrary.markers) || {};
+  const WMB = MARKERS.block;
+  const LABEL = MARKERS.label;
+  const FUSE_LABEL = MARKERS.fuseLabel;
+  const SLEEVE = MARKERS.sleeve;
   const LIFT = 0.15;
   const PX = 14;
   const CHAR = 0.62;
@@ -30,15 +29,16 @@ Wiring.cabinet3dMarks = (function () {
     return (Wiring.cabinet && Wiring.cabinet.parts && Wiring.cabinet.parts[meta.part]) || {};
   }
 
-  // Number of a WAGO block: the leading number of its term (cabinet.js rails).
+  // Number of a block that carries a marker card (numbered in the parts library): the leading
+  // number of its term (cabinet.js rails).
   function blockNumber(meta) {
     if (!meta || meta.kind !== 'part' || !meta.ref || meta.jumper) return null;
-    if (!/^WAGO/.test(partOf(meta).example || '') || /^END/.test(meta.part)) return null;
+    if (!(Wiring.parts.terminal(meta.part) || {}).numbered) return null;
     const m = String(meta.term || '').match(/^(\d+)\b/);
     return m ? m[1] : null;
   }
 
-  // Printed label of a fuse terminal ('FC4 T1A') or a diode carrier ('-RA1').
+  // Printed label of a fuse terminal ('<fuse> <rating>') or a diode carrier ('-<ref>').
   function printedLabel(meta) {
     if (!meta || meta.kind !== 'part' || !meta.ref) return null;
     if (String(meta.part).startsWith('TB-FUSE')) {

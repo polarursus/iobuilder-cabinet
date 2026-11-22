@@ -28,19 +28,20 @@ Wiring.cabinet3dRoute = (function () {
   const CLEAR = 1;
   // Most duct points tried for one approach.
   const TRIES = 40;
+  const R = Wiring.settings.merged('route', { bridge: 30, bridgeOut: 8, cross: 60, crossDepth: 5, bendFactor: 4, bendMin: 8, bendCable: 25 });
   // Largest distance between the terminal entries of a bridge, and how far a bridge comes out of
   // its device before it loops over to the other terminal.
-  const BRIDGE = 30;
-  const BRIDGE_OUT = 8;
+  const BRIDGE = R.bridge;
+  const BRIDGE_OUT = R.bridgeOut;
   // A conductor that runs less than CROSS along a duct only crosses it, just under the cover
   // (CROSS_DEPTH below its front), instead of dropping to half its depth.
-  const CROSS = 60;
-  const CROSS_DEPTH = 5;
+  const CROSS = R.cross;
+  const CROSS_DEPTH = R.crossDepth;
   // Bending radius: BEND_FACTOR times the outer diameter of a single wire, at least BEND_MIN;
   // BEND_CABLE for a ready-made cable.
-  const BEND_FACTOR = 4;
-  const BEND_MIN = 8;
-  const BEND_CABLE = 25;
+  const BEND_FACTOR = R.bendFactor;
+  const BEND_MIN = R.bendMin;
+  const BEND_CABLE = R.bendCable;
 
   const same = (a, b) => Math.abs(a[0] - b[0]) < 0.01 && Math.abs(a[1] - b[1]) < 0.01 && Math.abs(a[2] - b[2]) < 0.01;
 

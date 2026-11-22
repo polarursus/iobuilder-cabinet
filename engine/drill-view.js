@@ -52,14 +52,7 @@ Wiring.drillView = (function () {
     out.push(p.text(X(0) - 4, Y(0) - 6, '0,0', 'drill-id', { 'text-anchor': 'end' }));
     out.push(p.dimH(X(0), X(cab.plate.w), Y(0), Y(0) - 30, `${fmt(cab.plate.w)}`));
     out.push(p.dimV(Y(0), Y(cab.plate.h), X(0), X(0) - 30, `${fmt(cab.plate.h)}`));
-    [
-      'x to the right, y down, from the top left corner of the plate, seen from the front.',
-      'Dashed outlines: ducts, rails and devices, for orientation only. Dashed hole: mark through the part.',
-      'Drill from the front and deburr both sides; the galvanised plate needs no paint removed.',
-      'Before drilling, measure the gap from the back of the plate to the back wall: at least 7 mm',
-      '(M6 heads with washer 6.7 mm, M4 screw tails 7 mm); use low heads (ISO 7380) if it is less.',
-      'Rails: drill the first hole of each to the table, mark the second through the rail slot.'
-    ].forEach((t, i) => out.push(p.text(X(0), Y(cab.plate.h) + 22 + i * 14, t, small)));
+    (((Wiring.project || {}).drill || {}).plateNotes || []).forEach((t, i) => out.push(p.text(X(0), Y(cab.plate.h) + 22 + i * 14, t, small)));
 
     // Plate hole table with the fixing keys below it.
     const c = TABLE.cols;
@@ -211,13 +204,7 @@ Wiring.drillView = (function () {
       else r.cells.forEach((v, i) => out.push(p.text(CUT_TABLE.x + cc[i], ry, v, 'drill-td')));
     });
     const ny = cy0 + (rows.length + 2) * CUT_TABLE.row;
-    [
-      'Walls 4 mm ABS: hole saw Ø89 for the fan and the outlet;',
-      'Ø22.5 with a PG16 step or a 22.5 mm punch, Ø24 on a 2 mm step drill;',
-      'slot and panel cut-out: drill the corners Ø10 (R5) and saw between.',
-      'Panel: hold it at its edges, drill the fixing holes through it, trace its outline;',
-      'the cut-out lies inside the outline (panel table). Dashed: usable band of the walls.'
-    ].forEach((t, i) => out.push(p.text(CUT_TABLE.x, ny + i * 14, t, small)));
+    (((Wiring.project || {}).drill || {}).wallNotes || []).forEach((t, i) => out.push(p.text(CUT_TABLE.x, ny + i * 14, t, small)));
     plan.panels(cab).slice(0, 1).forEach((panel) => out.push(panelView(p, panel, fmt)));
     return out.join('');
   }

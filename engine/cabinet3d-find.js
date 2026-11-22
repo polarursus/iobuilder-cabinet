@@ -1,6 +1,6 @@
 window.Wiring = window.Wiring || {};
 
-// Wire finder of the 3D view: a wire number (84), a cable core (WG2/3) or a cable (WG2, with
+// Wire finder of the 3D view: a wire number, a cable core (<cable>/<core>) or a cable (with
 // all its cores), several separated by spaces or commas, leaves only the stubs of those
 // conductors in the view and keeps their runs drawn and listed (cabinet3d-paths.js), as if
 // they were clicked. A term that names no conductor exactly finds the ones whose number starts

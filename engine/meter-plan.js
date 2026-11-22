@@ -17,6 +17,8 @@ Wiring.meterPlan = (function () {
 
   const NL = () => Wiring.schematicNetlist;
   const DEV = () => Wiring.meterDevices || {};
+  // Main earthing terminal of the project: the far side of every protective-conductor check.
+  const PE_TERMINAL = () => DEV().peTerminal;
   // Points whose heights differ by less than this (mm) are walked as one row.
   const ROW_GAP = 15;
   const PLATE = 'plate:bond';
@@ -323,14 +325,14 @@ Wiring.meterPlan = (function () {
         groups.get(net).push(p);
       });
       const reps = [...groups.values()].map(bestPoint).filter(Boolean);
-      const labels = netLabels(ctx, findOp, findOp('XE1.in'));
+      const labels = netLabels(ctx, findOp, findOp(PE_TERMINAL()));
       reps.forEach((a, i) => reps.slice(i + 1).forEach((b) => add(`op:${op.dev}`, a, b, op.action, { find: findOp, labels })));
     });
   }
 
   function shortCheck(ctx) {
     const find = nets(ctx);
-    const peNet = find('XE1.in');
+    const peNet = find(PE_TERMINAL());
     const labels = netLabels(ctx, find, peNet);
     const loads = loadNotes(ctx, find);
     const steps = [];
@@ -357,7 +359,7 @@ Wiring.meterPlan = (function () {
     const groups = [
       { key: 'neighbours', title: 'Neighbouring terminals', hint: 'Where a stray strand or a wrong clamp would short.' },
       { key: 'pins', title: 'Neighbouring device pins', hint: 'Screw and push-in terminals side by side on a device.' },
-      { key: 'pe', title: 'Against PE / 0 V', hint: 'Every other net once against earth; 0 V is bonded to PE at -XD2:26.' }
+      { key: 'pe', title: 'Against PE / 0 V', hint: DEV().peHint || 'Every other net once against earth.' }
     ].concat((DEV().operated || []).map((op) => ({ key: `op:${op.dev}`, title: `With -${op.dev} operated`, hint: op.action, condition: op.action })));
     return { groups: groups.filter((g) => steps.some((s) => s.group === g.key)), steps };
   }

@@ -407,10 +407,10 @@ Wiring.thermalModel = (function () {
         else flag(1, `derated to ${Math.round(cap * 100)} %${r.load !== null ? `, load ${Math.round(r.load * 100)} %` : ''}`);
       }
       if (r.airflow && vMean < r.airflow) flag(1, `mean airflow ${vMean.toFixed(2)} m/s, needs ${r.airflow} m/s at the device (not modelled locally)`);
-      if (r.ref === 'TA1') {
+      if (r.maxRate) {
         let rate = 0;
         for (let i = 1; i < series.length; i++) rate = Math.max(rate, Math.abs(series[i] - series[i - 1]) / 10);
-        if (rate > 0.5) flag(1, `air changes up to ${rate.toFixed(2)} K/min (limit 0.5)`);
+        if (rate > r.maxRate) flag(1, `air changes up to ${rate.toFixed(2)} K/min (limit ${r.maxRate})`);
       }
       return Object.assign({}, r, { peak, low, steady: steadyT, cap, margin: r.max - peak, level, status: ['ok', 'warn', 'fail'][level], reasons });
     });

@@ -15,6 +15,10 @@ Wiring.meterDevices = {
     'Meter on continuity (beep). Touch the tips together first: it beeps and reads close to 0 Ω.'
   ],
 
+  // Main earthing terminal: protective conductors are checked against it.
+  peTerminal: 'XE1.in',
+  peHint: 'Every other net once against earth; 0 V is bonded to PE at -XD2:26.',
+
   // Cables whose conductors play no part: unplugged during the test, or ready-made with nothing
   // landed by hand.
   unplugged: ['WD1'],

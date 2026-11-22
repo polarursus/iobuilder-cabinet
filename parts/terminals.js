@@ -13,6 +13,7 @@ Wiring.partsLibrary = Wiring.partsLibrary || {};
 //                            unless the project declares the feed at the bottom); parts without
 //                            clamps are not checked by the clamp validator
 //   jumper                   push-in jumper series for the jumper slots of the part
+//   numbered                 carries a marker card with the terminal number
 //   body                     clamp entries and jumper slots measured on the manufacturer's model
 //   outline                  clamp entries estimated from the datasheet outline (no model)
 //   model                    converted manufacturer model (cad/, see engine/cabinet3d-models.js)
@@ -52,18 +53,18 @@ Wiring.partsLibrary.terminals = (function () {
   // bottom outer]. The 2004-1407 insets scale the 2002 entries.
   return {
     'TB-2.5': { name: 'Through terminal block 2.5 mm\u00b2, 2 conductors, grey', example: 'WAGO 2002-1201', w: 5.2, h: 49, d: 33, railAt: 20,
-      clamps: 2, kind: 'through', jumper: '2002-4', body: WAGO_2002_2, model: wago('WAGO_2002-1201/2002-1201_HI.glb') },
+      numbered: true, clamps: 2, kind: 'through', jumper: '2002-4', body: WAGO_2002_2, model: wago('WAGO_2002-1201/2002-1201_HI.glb') },
     'TB-2.5-N': { name: 'Through terminal block 2.5 mm\u00b2, 2 conductors, blue (N)', example: 'WAGO 2002-1204', w: 5.2, h: 49, d: 33, railAt: 20,
-      clamps: 2, kind: 'through', jumper: '2002-4' },
+      numbered: true, clamps: 2, kind: 'through', jumper: '2002-4' },
     'TB-2.5-Q': { name: 'Through terminal block 2.5 mm\u00b2, 4 conductors, grey', example: 'WAGO 2002-1401', w: 5.2, h: 70, d: 33, railAt: 31,
-      clamps: 4, kind: 'through', jumper: '2002-4', body: WAGO_2002_4, model: wago('WAGO_2002-1401/2002-1401_HI.glb') },
+      numbered: true, clamps: 4, kind: 'through', jumper: '2002-4', body: WAGO_2002_4, model: wago('WAGO_2002-1401/2002-1401_HI.glb') },
     // 2002-1404: the 2002-1401 geometry with the housing colour set to blue.
     'TB-2.5-Q-N': { name: 'Through terminal block 2.5 mm\u00b2, 4 conductors, blue (N)', example: 'WAGO 2002-1404', w: 5.2, h: 70, d: 33, railAt: 31,
-      clamps: 4, kind: 'through', jumper: '2002-4', body: WAGO_2002_4, model: wago('XD9_2002-1404/2002-1404_blue-from-2002-1401_HI.glb') },
+      numbered: true, clamps: 4, kind: 'through', jumper: '2002-4', body: WAGO_2002_4, model: wago('XD9_2002-1404/2002-1404_blue-from-2002-1401_HI.glb') },
     'TB-PE': { name: 'Ground terminal block 2.5 mm\u00b2, 2 conductors', example: 'WAGO 2002-1207', w: 5.2, h: 49, d: 33, railAt: 20,
-      clamps: 2, kind: 'through', jumper: '2002-4' },
+      numbered: true, clamps: 2, kind: 'through', jumper: '2002-4' },
     'TB-PE-Q': { name: 'Ground terminal block 2.5 mm\u00b2, 4 conductors', example: 'WAGO 2002-1407', w: 5.2, h: 70, d: 33, railAt: 31,
-      clamps: 4, kind: 'through', jumper: '2002-4', body: WAGO_2002_4, model: wago('WAGO_2002-1407/2002-1407_HI.glb') },
+      numbered: true, clamps: 4, kind: 'through', jumper: '2002-4', body: WAGO_2002_4, model: wago('WAGO_2002-1407/2002-1407_HI.glb') },
     'TB-FUSE-WSI': { name: 'Fuse terminal block 5 \u00d7 20 mm, pivoting holder, screw clamp, max. 6.3 A', example: 'Weidm\u00fcller WSI 4 1886580000', w: 8, h: 50.7, d: 46.5, railAt: 32.5,
       clamps: 2, kind: 'fuse', outline: { inset: 7, height: 0.72 } },
     'TB-DIODE-V3': { name: 'Function terminal block with diode 1N4007, screw clamp', example: 'Legrand Viking 3 037154', w: 5, h: 71.5, d: 46.5, railAt: 35.75,
@@ -77,7 +78,7 @@ Wiring.partsLibrary.terminals = (function () {
       model: wago('WAGO_249-116/249-116_HI.glb') },
     // The clamp mapping of this block is not described for the clamp validator yet.
     'TB-PE-4': { name: 'Ground terminal block 4 mm\u00b2, 4 conductors, contact foot on the rail', example: 'WAGO 2004-1407', w: 6.2, h: 78.7, d: 39.5, railAt: 35,
-      jumper: '2004-4', outline: { inset: [6, 18], height: 0.8 } },
+      numbered: true, jumper: '2004-4', outline: { inset: [6, 18], height: 0.8 } },
     'END-PLATE-PE-4': { name: 'End and intermediate plate 1 mm, 4-conductor 2004', example: 'WAGO 2004-1491', w: 1, h: 78.7, d: 39.5, railAt: 35 },
     'STANDOFF': { name: 'Standoff column M4, hex', example: 'DREMEC 127X50 (8 mm AF, F-F 50 mm) + DZ-M4-KB-1506 (7 mm AF, M-F 15 mm), the brass one screwed straight into the steel one' }
   };

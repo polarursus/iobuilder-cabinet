@@ -9,7 +9,7 @@ window.Wiring = window.Wiring || {};
 Wiring.mapGraph = (function () {
   'use strict';
 
-  const DEFAULTS = { grid: 4, clear: 1, margin: 20, free: 12, bend: 10, minStub: 1.5 };
+  const DEFAULTS = Wiring.settings.merged('map', { grid: 4, clear: 1, margin: 20, free: 12, bend: 10, minStub: 1.5 });
   const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
   const EPS = 1e-6;
 

@@ -7,14 +7,9 @@ globalThis.Wiring = globalThis.Wiring || {};
 Wiring.cfdScene = (function () {
   'use strict';
 
-  // wetted area over the box surface (fins), conductance into the plate in W/K, emissivity.
-  const SURFACE = {
-    KF1: { areaFactor: 2.5, plateG: 0.17, eps: 0.85 },
-    TA1: { areaFactor: 1.5, plateG: 0.5, eps: 0.85 },
-    TB1: { plateG: 0.05, eps: 0.9 },
-    TB2: { plateG: 0.05, eps: 0.9 },
-    reserve: { plateG: 0.05, eps: 0.9 }
-  };
+  // Wetted area over the box surface (fins), conductance into the plate in W/K, emissivity: per
+  // device from the project (the project's thermal.js surface), the rest by default.
+  const SURFACE = (Wiring.projectThermal || {}).surface || {};
   const SURFACE_DEFAULT = { areaFactor: 1, plateG: 0.02, eps: 0.9, view: 0.7 };
   const HEAT_CAPACITY = 1.2e6;
 
@@ -54,7 +49,8 @@ Wiring.cfdScene = (function () {
     const out = {};
     model.items.forEach((it) => {
       if (it.section !== 'walls') return;
-      const key = /^GQ/.test(it.ref || '') ? 'fan' : it.ref === 'outlet' ? 'outlet' : it.ref === 'hole' ? 'hole' : null;
+      const role = Wiring.settings.wallRole(it.ref);
+      const key = role === 'fan' || role === 'outlet' || role === 'hole' ? role : null;
       if (!key || out[key]) return;
       const o = openingOf(it, model.frame, {});
       if (o) out[key] = { id: it.ref, face: o.face, centre: o.centre, size: [it.box.max[0] - it.box.min[0], it.box.max[1] - it.box.min[1]] };
@@ -96,7 +92,7 @@ Wiring.cfdScene = (function () {
         return;
       }
       const ref = it.kind === 'reserve' ? 'reserve' : it.ref;
-      if (it.section === 'walls' && (/^GQ/.test(ref || '') || ref === 'outlet' || ref === 'hole')) return;
+      if (it.section === 'walls' && ['fan', 'outlet', 'hole'].includes(Wiring.settings.wallRole(ref))) return;
       const s = sourceFor(ref, it.section === 'walls');
       solids.push({ min: it.box.min.slice(), max: it.box.max.slice(), source: s, ref: ref || '' });
       if (s >= 0) {

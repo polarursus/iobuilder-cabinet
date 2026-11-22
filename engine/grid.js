@@ -553,7 +553,7 @@ Wiring.grid = (function () {
     return Promise.all(inSection(sectionId).map((g) => g.ready));
   }
 
-  // Element id of a row anchor (#chk-row-27, #row-WG1) when a table of the section holds it.
+  // Element id of a row anchor (#chk-row-<n>, #row-<cable>) when a table of the section holds it.
   function elementId(key, sectionId) {
     for (const g of inSection(sectionId)) {
       if (!g.def.rowAttrs) continue;

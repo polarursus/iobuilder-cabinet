@@ -14,11 +14,12 @@ window.Wiring = window.Wiring || {};
 Wiring.cabinetLengths = (function () {
   'use strict';
 
-  const DUCT_SHARE = 0.1;
-  const END_RESERVE = 50;
-  const STRIP = 10;
-  const STEP = 50;
-  const BRIDGE_STEP = 10;
+  const L = Wiring.settings.merged('lengths', { ductShare: 0.1, endReserve: 50, strip: 10, step: 50, bridgeStep: 10 });
+  const DUCT_SHARE = L.ductShare;
+  const END_RESERVE = L.endReserve;
+  const STRIP = L.strip;
+  const STEP = L.step;
+  const BRIDGE_STEP = L.bridgeStep;
 
   let table = null;
   let failed = false;

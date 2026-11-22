@@ -70,20 +70,13 @@ Wiring.tablesWires = (function () {
     return { text: M.ferruleText(f), conflict: !!(f && f.conflict) };
   }
 
-  // Marker of a conductor end: the wire number (CABLE/CORE for a core) on a printed PVC marker
-  // tube of the conductor's cross-section (data.js note 'Labels', BOM marker rows); the 4 mm²
-  // bonding wires carry it on a cable tie, and the 0.75 mm² tube sits loose on thinner cores,
-  // where a 2 mm heat-shrink tube fits.
+  // Marker of a conductor end: the wire number (CABLE/CORE for a core) on the carrier the project
+  // uses for the conductor's cross-section (markerCarriers: the first entry whose min the
+  // cross-section reaches, or exceeds for an entry marked above).
   function markerOf(link) {
     const mm2 = Number(link.mm2);
-    let carrier = '';
-    if (mm2 >= 4) carrier = 'on a cable tie';
-    else if (mm2 >= 2.5) carrier = 'tube 2.5 mm²';
-    else if (mm2 >= 1.5) carrier = 'tube 1.5 mm²';
-    else if (mm2 >= 1) carrier = 'tube 1 mm²';
-    else if (mm2 >= 0.5) carrier = 'tube 0.75 mm²';
-    else if (mm2 > 0) carrier = 'heat-shrink 2 mm or tube 0.75 mm²';
-    return { text: String(link.tag), carrier };
+    const hit = ((Wiring.project || {}).markerCarriers || []).find((c) => (c.above ? mm2 > c.min : mm2 >= c.min));
+    return { text: String(link.tag), carrier: hit ? hit.carrier : '' };
   }
 
   function tagOrder(tag) {

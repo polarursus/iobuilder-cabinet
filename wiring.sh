@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rotary platform wiring drawing: prepares the Python environment, the vendored libraries
+# IO Builder Cabinet page: prepares the Python environment, the vendored libraries
 # and the 3D models (STEP files in cad/ converted to .glb with Node.js), then starts, stops
 # or inspects the local server (serve.py) that serves wiring.html, the single page of the
 # drawing set: drawing sheets, A4 schematic set, cabinet 3D view, lists and purchasing.
@@ -595,7 +595,7 @@ while :; do
     running=$(server_pid)
     [[ -z "$running" && "$(port_state)" == ours ]] && running="unknown"
     echo
-    echo -e "\033[1m==> Rotary Platform Wiring\033[0m  $(url)"
+    echo -e "\033[1m==> IO Builder Cabinet\033[0m  $(url)"
     echo "    Network: $(network_text)"
     if [[ -n "$running" ]]; then
         echo "    Server is running (PID $running)"

@@ -56,7 +56,17 @@ Wiring.thermalParams = (function () {
   // Temperature distribution factor c = top rise / mid-height rise when no value is entered.
   const C_AUTO = { sealed: 1.3, vents: 1.5, fans: 1.15 };
 
-  const SITE = { name: 'Frankfurt Airport', lat: 50.03, lon: 8.57 };
+
+  // Project inputs (the project's thermal.js): the default site, the scenario buttons, the heat
+  // sources, the supplies whose loss stays inside and the temperature ratings of the devices.
+  const P = Wiring.projectThermal || {};
+  const SITE = P.site || { name: 'no site set', lat: 0, lon: 0 };
+  const PRESETS = P.presets || [];
+  const SOURCES = P.sources || [];
+  const SUPPLIES = P.supplies || [];
+  const RATINGS = P.ratings || [];
+  const DEFAULTS = P.defaults || {};
+  const FAN_SUPPLY = P.fanSupply || null;
 
   const pick = (table, key, fallback) => table[key] || table[fallback];
   const options = (table) => Object.keys(table).map((k) => [k, table[k].label || table[k]]);
@@ -109,11 +119,11 @@ Wiring.thermalParams = (function () {
     { key: 'shadeTop', group: 'shade', label: 'Top', type: 'bool', def: false, show: outdoor },
     { key: 'shadeBack', group: 'shade', label: 'Back', type: 'bool', def: false, show: outdoor },
 
-    { key: 'airMode', group: 'airflow', label: 'Ventilation', type: 'select', def: (v, cab) => ((cab.walls || []).some((w) => /^GQ/.test(w.ref)) ? 'fans' : 'sealed'), options: options(AIR_MODES) },
+    { key: 'airMode', group: 'airflow', label: 'Ventilation', type: 'select', def: (v, cab) => ((cab.walls || []).some((w) => Wiring.settings.wallRole(w.ref) === 'fan') ? 'fans' : 'sealed'), options: options(AIR_MODES) },
     { key: 'fanCount', group: 'airflow', label: 'Number of fans', unit: 'pcs', def: 1, min: 0, max: 20, step: 1, show: fans },
-    { key: 'fanFlow', group: 'airflow', label: 'Fan airflow, free-blowing', unit: 'm³/h', def: 67.1, min: 0, max: 5000, show: fans },
-    { key: 'fanPmax', group: 'airflow', label: 'Fan maximum static pressure', unit: 'Pa', def: 24.9, min: 0, max: 2000, show: fans, hint: '0 = the free-blowing airflow, whatever the openings' },
-    { key: 'fanW', group: 'airflow', label: 'Fan power', unit: 'W', def: 1.01, min: 0, max: 200, show: fans },
+    { key: 'fanFlow', group: 'airflow', label: 'Fan airflow, free-blowing', unit: 'm³/h', def: DEFAULTS.fanFlow, min: 0, max: 5000, show: fans },
+    { key: 'fanPmax', group: 'airflow', label: 'Fan maximum static pressure', unit: 'Pa', def: DEFAULTS.fanPmax, min: 0, max: 2000, show: fans, hint: '0 = the free-blowing airflow, whatever the openings' },
+    { key: 'fanW', group: 'airflow', label: 'Fan power', unit: 'W', def: DEFAULTS.fanW, min: 0, max: 200, show: fans },
     { key: 'filter', group: 'airflow', label: 'Filter: airflow left', unit: '%', def: 100, min: 5, max: 100, show: fans, hint: '100 = no filter mat' },
     { key: 'thermostat', group: 'airflow', label: 'Fan thermostat', unit: '°C', def: null, min: -40, max: 80, show: fans, hint: 'empty = always on; otherwise the fan runs as much as it takes to hold the air here' },
     { key: 'outletCm2', group: 'airflow', label: 'Outlet open area', unit: 'cm²', def: 55, min: 0, max: 5000, show: openings },
@@ -123,7 +133,7 @@ Wiring.thermalParams = (function () {
     { key: 'windCp', group: 'airflow', label: 'Wind pressure difference across the openings', unit: 'ΔCp', def: 0, min: 0, max: 1.5, show: (v) => openings(v) && v.wind > 0, hint: '0 = ignore wind-driven airflow' },
     { key: 'circulation', group: 'airflow', label: 'Internal circulation fan', unit: 'm³/h', def: 0, min: 0, max: 5000 },
     { key: 'coolingW', group: 'airflow', label: 'Active cooling, continuous', unit: 'W', def: 0, min: 0, max: 5000 },
-    { key: 'limit', group: 'airflow', label: 'Keep the air at the top at or below', unit: '°C', def: 35, min: -20, max: 100 },
+    { key: 'limit', group: 'airflow', label: 'Keep the air at the top at or below', unit: '°C', def: DEFAULTS.limit, min: -20, max: 100 },
 
     { key: 'evalHour', group: 'model', label: 'Steady state at', unit: 'h', def: null, min: 0, max: 23.99, hint: 'empty = the hottest hour of the day' },
     { key: 'cFactor', group: 'model', label: 'Temperature distribution factor c', unit: 'top / mid', def: null, min: 1, max: 2.5, hint: 'empty: sealed 1.3, vents 1.5, fans 1.15' },
@@ -139,64 +149,9 @@ Wiring.thermalParams = (function () {
     { key: 'model', title: 'Model' }
   ];
 
-  // Scenario buttons: each sets these fields and leaves the others as they are. Office: 25 degC,
-  // the upper end of a usual office (23-25 degC), still air, no sun; it equals the defaults.
-  const PRESETS = [
-    { key: 'office', label: 'Office', title: 'Still air at 25 °C, no sun', values: { placement: 'indoor', ambientMode: 'steady', tSteady: 25, wind: 0 } },
-    { key: 'summer', label: 'Outdoor, Frankfurt summer', title: 'Clear sky on 21 July, air 20 °C at night to 35 °C at 15:00, light wind 1.5 m/s', values: { placement: 'outdoor', ambientMode: 'daily', tMin: 20, tMax: 35, tPeakHour: 15, wind: 1.5, sunMode: 'clear', sunStrength: 100, lat: SITE.lat, lon: SITE.lon, month: 7, day: 21 } }
-  ];
 
-  // Heat inside the enclosure. P = idle + (full - idle) * load; where 'outside' only adds to the
-  // output of its supply, whose loss stays inside. supply: the DC supply that feeds it.
-  const SOURCES = [
-    { id: 'TA1', ref: 'TA1', label: 'Servo drive', where: 'inside', full: 35, idle: 10, load: 0.5,
-      note: 'No loss figure in the A6 manual. Full load from a comparable 400 W drive (Yaskawa SGD7S-2R8A: 22.5 W main circuit + 12 W control circuit); idle 10 W assumed; load = average share of the rated current (assumed 0.5)' },
-    { id: 'KF1', ref: 'KF1', label: 'Industrial PC', where: 'inside', supply: 'TB2', full: 20, idle: 7, load: 0.55,
-      note: 'MSI Cubi N ADL S, Intel N100 (6 W TDP): about 7 W idle and 20 W under load assumed' },
-    { id: 'IO', ref: 'reserve', label: 'EtherCAT I/O reserve (Us)', where: 'inside', supply: 'TB1', full: 3, idle: 0, load: 1,
-      note: 'Reserve on rail R1, as in the dimensioning sheet; load 0 while it is not fitted' },
-    { id: 'KF3', ref: 'KF3', label: 'Brake relay coil', where: 'inside', supply: 'TB1', full: 0.25, idle: 0, load: 1,
-      note: 'Finder 38.51.7.024: 10.4 mA at 24 V; load = share of time the axis is enabled' },
-    { id: 'XD1', ref: 'XD1', label: 'Mains inlet module: rocker lamp and filter', where: 'inside', full: 0.5, idle: 0, load: 1,
-      note: 'No loss figure from the seller: about 0.5 W assumed for the lamp in the rocker switch and the filter chokes at a few amperes' },
-    { id: 'gear', ref: 'FB, FC, XD', label: 'RCCB, breakers, fuses, terminals, wires', where: 'inside', full: 2, idle: 0, load: 1,
-      note: 'I²R losses at a few amperes, estimate' },
-    { id: 'MA1', ref: 'MA1', label: 'Motor holding brake', where: 'outside', supply: 'TB1', full: 7.3, idle: 0, load: 0.5,
-      note: 'Released while the axis is enabled; load = share of that time' },
-    { id: 'lamps', ref: 'PF2-PF4', label: 'Signal lamps in the enclosure top', where: 'outside', supply: 'TB1', full: 1.5, idle: 0, load: 0.67,
-      note: 'Three lamps of about 20 mA, two lit on average; counted outside: about 1 W, mostly in the lenses above the top wall' },
-    { id: 'field', ref: 'BG1-BG3, TA1', label: 'Limit switches, STO and DI inputs', where: 'outside', supply: 'TB1', full: 1.1, idle: 0, load: 1,
-      note: 'From the 24 V power budget' },
-    { id: 'Up', ref: 'reserve', label: 'Custom part, 24 V on FC9 (budget)', where: 'outside', supply: 'TB1', full: 55, idle: 0, load: 1,
-      note: 'FC9 at its full budget, as on sheet 7, with the EtherCAT I/O outputs later; set 0 while nothing is connected' },
-    { id: 'custom12', ref: 'reserve', label: 'Custom part, 12 V on FC8 (budget)', where: 'outside', supply: 'TB2', full: 36, idle: 0, load: 1,
-      note: 'FC8 at its full budget, as on sheet 7; set 0 while nothing is connected' },
-    { id: 'BR1', ref: 'BR1', label: 'Camera', where: 'outside', supply: 'TB2', full: 16, idle: 0, load: 1,
-      note: 'Limit of the dummy battery cable -WD5 (8 V / 2 A); camera model open' }
-  ];
 
-  // no load: input power at 230 V without load; eff: efficiency at full load (taken as constant).
-  const SUPPLIES = [
-    { ref: 'TB1', label: '24 V supply loss', rated: 120, eff: 0.91, noLoad: 1.0, note: 'Mean Well XDR-120E-24: 91 %, 1 W without load at 230 V' },
-    { ref: 'TB2', label: '12 V supply loss', rated: 120, eff: 0.89, noLoad: 0.9, note: 'Mean Well XDR-120E-12: 89 %, 0.9 W without load at 230 V' }
-  ];
 
-  // Temperature ratings of the devices inside. derate: [[temperature, share of the rating]],
-  // linear in between; loadOf: the source or supply whose load is held against it.
-  const DERATE_XDR = [[-40, 0.5], [-30, 1], [50, 1], [60, 0.8], [70, 0.75]];
-  const RATINGS = [
-    { ref: 'KF1', label: 'Industrial PC', min: 0, max: 35, note: 'MSI Cubi N ADL S: 0-35 °C operating' },
-    { ref: 'TA1', label: 'Servo drive', min: 0, max: 55, derate: [[45, 1], [55, 0.8]], loadOf: 'TA1', note: 'A6 manual 2.1: 0-55 °C, above 45 °C 10 % less per 5 K, change below 0.5 °C/min' },
-    { ref: 'FB1', label: 'RCCB type F', min: -25, max: 45, note: 'Siemens 5SV3 type F data sheets (5SV3317-3, 5SV3344-3): -25 to +45 °C; check the 5SV3314-3 sheet' },
-    { ref: 'TB1', label: '24 V supply', min: -40, max: 70, derate: DERATE_XDR, loadOf: 'TB1', note: 'Mean Well XDR-120E: full load -30 to 50 °C, 80 % at 60 °C, 75 % at 70 °C' },
-    { ref: 'TB2', label: '12 V supply', min: -40, max: 70, derate: DERATE_XDR, loadOf: 'TB2', note: 'Mean Well XDR-120E: full load -30 to 50 °C, 80 % at 60 °C, 75 % at 70 °C' },
-    { ref: 'FC1', label: 'MCB servo drive', min: -35, max: 70, note: 'Schneider iC60N: -35 to +70 °C (not checked on the data sheet); trips earlier when warm' },
-    { ref: 'FC2', label: 'MCB 24 V supply', min: -35, max: 70, note: 'Schneider iC60N: -35 to +70 °C (not checked on the data sheet)' },
-    { ref: 'FC3', label: 'MCB 12 V supply', min: -35, max: 70, note: 'Schneider iC60N: -35 to +70 °C (not checked on the data sheet)' },
-    { ref: 'KF3', label: 'Brake relay', min: -40, max: 70, note: 'Finder 38.51: -40 to +70 °C (not checked on the data sheet)' },
-    { ref: 'GQ1', label: 'Fan', min: -10, max: 70, note: 'Sunon MF series: -10 to +70 °C (not checked on the data sheet)' },
-    { ref: 'XD1', label: 'Mains inlet module', min: -25, max: 85, note: 'Typical for such filter modules (-25 to +85 °C), not verified: the seller gives no range' }
-  ];
 
   function validNumber(field, v) {
     if (typeof v !== 'number' || !Number.isFinite(v)) return false;
@@ -296,7 +251,7 @@ Wiring.thermalParams = (function () {
   // Supply loss from the output it delivers; fanW joins the 24 V output while the fans run.
   function supplyLosses(sources, fanW) {
     return SUPPLIES.map((sup) => {
-      const out = sources.filter((s) => s.supply === sup.ref).reduce((a, s) => a + s.w, 0) + (sup.ref === 'TB1' ? fanW : 0);
+      const out = sources.filter((s) => s.supply === sup.ref).reduce((a, s) => a + s.w, 0) + (sup.ref === FAN_SUPPLY ? fanW : 0);
       return Object.assign({}, sup, { out, load: out / sup.rated, w: sup.noLoad + out * (1 / sup.eff - 1) });
     });
   }

@@ -5,9 +5,9 @@ window.Wiring = window.Wiring || {};
 Wiring.materials = (function () {
   'use strict';
 
-  const FERRULE_RESERVE = 1.2;
+  const FERRULE_RESERVE = Wiring.settings.get('purchasing.ferruleReserve', 1.2);
   // Ring lugs: a few extra of each size for trial crimps.
-  const LUG_SPARE = 3;
+  const LUG_SPARE = Wiring.settings.get('purchasing.lugSpare', 3);
 
   function wireRows(model, state) {
     return model.stock.map((g) => {

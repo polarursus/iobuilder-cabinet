@@ -20,15 +20,8 @@ Wiring.drillPlan = (function () {
   // Ducts longer than this get a third screw in the middle.
   const DUCT_SPLIT = 320;
 
-  // Fixing keys of the plate holes, listed under the hole table.
-  const FIX = {
-    A: 'M4 × 10, lock nut behind (rails; ducts through their base)',
-    F: 'M4 × 10, serrated washers under head and nut (PE bond), lock nut behind',
-    B: 'M4 × 10 from behind into the standoff, before the plate goes in',
-    C: 'M4 × 10, lock nut; mark through the part, then drill',
-    D: 'M6 × 20 from behind, on the bench: -XE3 with lug, clamps held by a plain nut',
-    E: 'tie through D4 base, T1, behind the plate and out at T2, before fitting it'
-  };
+  // Fixing keys of the plate holes, listed under the hole table (the project's drill.fixings).
+  const FIX = ((Wiring.project || {}).drill || {}).fixings || {};
 
   // Cut-out kinds of the wall items (cut: '<kind>' in cabinet.js walls). screws: centres from
   // the cut-out centre in the view of the wall, x along the view, y down.

@@ -55,7 +55,7 @@ Wiring.cfdLink = (function () {
     const st = lumped.steady;
     const env = M.environment(cfg, lumped.faces, lumped.hour);
     const heat = {};
-    snap.scene.devices.forEach((d) => { if (d.heatW > 0 && !/^GQ/.test(d.ref)) heat[d.ref] = d.heatW; });
+    snap.scene.devices.forEach((d) => { if (d.heatW > 0 && Wiring.settings.wallRole(d.ref) !== 'fan') heat[d.ref] = d.heatW; });
     const model = Wiring.cabinet3d.layout(cab, calc, devices);
     const mode = cfg.air.mode === 'fans' && !(cfg.air.fanCount > 0) ? 'vents' : cfg.air.mode;
     const scene = Wiring.cfdScene.fromCabinet(cab, model, {

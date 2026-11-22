@@ -217,12 +217,23 @@ Wiring.shell = (function () {
     Object.values(adapters).forEach((a) => { if (a.onData) a.onData(info); });
   }
 
+  // Names the page after the project (project.js title, pageTitle and eyebrow).
+  function nameThePage() {
+    const P = Wiring.project || {};
+    if (P.pageTitle || P.title) document.title = P.pageTitle || P.title;
+    const h1 = document.querySelector('.masthead h1');
+    if (h1 && P.title) h1.textContent = P.title;
+    const eyebrow = document.querySelector('.masthead .eyebrow');
+    if (eyebrow && P.eyebrow) eyebrow.textContent = P.eyebrow;
+  }
+
   // Called once the drawing data is ready: draws the drawer and shows the first section. The
   // sections get the data before the first one is shown; a hash naming an element opens the
   // section that holds it.
   function start() {
     if (started) return;
     started = true;
+    nameThePage();
     baseTitle = document.title;
     // Each section keeps its own scroll position (show); the browser must not restore the
     // position of the history entry on top of it.

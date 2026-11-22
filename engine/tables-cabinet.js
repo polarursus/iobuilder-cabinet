@@ -72,7 +72,7 @@ Wiring.tablesCabinet = (function () {
       </tr>`);
       const reserve = sup.reserveW ? `, of which ${U.esc(M.fmtNum(sup.reserveW))} W reserve` : '';
       rows.push(`<tr class="total"><td colspan="3">Total${reserve} (${U.esc(f1(sup.current))} A)</td><td class="num">${U.esc(f1(sup.total))} W</td></tr>`);
-      rows.push(`<tr class="total"><td colspan="3">-${U.esc(sup.ref)} rated ${sup.ratedW} W, load ${Math.round(sup.ratio * 100)} % (target ≤ 80 %)</td><td>${status(sup.ok)}</td></tr>`);
+      rows.push(`<tr class="total"><td colspan="3">-${U.esc(sup.ref)} rated ${sup.ratedW} W, load ${Math.round(sup.ratio * 100)} % (target ≤ ${Math.round(Wiring.cabinetCalc.LIMITS.supplyLoad * 100)} %)</td><td>${status(sup.ok)}</td></tr>`);
       return table(`${sup.voltage} V DC power budget, -${U.esc(sup.ref)} (reserve = capacity for parts not drawn)`, ['Branch', 'Device', 'Load', 'Power'], rows);
     };
     const branchRows = calc.supplies.flatMap((sup) => sup.branches.map((b) => Object.assign({ voltage: sup.voltage }, b))).map((b) => `<tr>
@@ -87,10 +87,10 @@ Wiring.tablesCabinet = (function () {
 
     el.innerHTML = `<div class="calc-sheets">
       ${calc.supplies.map(budgetTable).join('')}
-      ${table('Fuse branches (load ≤ 80 % of fuse rating)', ['Branch', 'Voltage', 'Power', 'Current', 'Fuse', 'Load', ''], branchRows)}
+      ${table(`Fuse branches (load ≤ ${Math.round(Wiring.cabinetCalc.LIMITS.branchLoad * 100)} % of fuse rating)`, ['Branch', 'Voltage', 'Power', 'Current', 'Fuse', 'Load', ''], branchRows)}
       ${table('DIN rails (target reserve ≥ 20 %)', ['Rail', 'Purpose', 'Length', 'Used', 'Free', 'Tallest item / zone', 'Status'], railRows)}
       ${table(`Plate width (${cab.plate.w} mm)`, ['Item', 'Width', 'Minimum', ''], widthRows)}
-      ${table(`Plate height, rail column right of D4 (${cab.plate.h} mm)`, ['Item', 'Height', 'Minimum', ''], heightRows)}
+      ${table(`${((Wiring.project || {}).dimensioning || {}).heightTitle || 'Plate height'} (${cab.plate.h} mm)`, ['Item', 'Height', 'Minimum', ''], heightRows)}
       ${table('Drive clearances (A6 manual 2.2)', ['Clearance', 'Actual', 'Required', ''], clearRows)}
       ${table('Depth', ['Item', 'Depth from plate'], depthRows)}
       ${table('Heat loss inside the enclosure', ['Device', 'Source', 'Loss'], lossRows)}

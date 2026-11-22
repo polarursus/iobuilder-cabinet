@@ -24,7 +24,7 @@ Wiring.cabinet3dWires = (function () {
   const CABLE = { colour: '#5b6571', radius: 1.4 };
   const BAND = 4;
   // Straight end of a conductor out of its device (ferrule and marker sleeve) before it bends.
-  const STUB = 20;
+  const STUB = Wiring.settings.get('route.stub', 20);
   const MIN_STUB = 8;
   // A stub reaches at least this far out of the front of its box, also where the clamp sits
   // deep inside the box (fuse blocks).

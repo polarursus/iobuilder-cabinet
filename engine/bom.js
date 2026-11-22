@@ -6,10 +6,12 @@ Wiring.bom = (function () {
   'use strict';
 
   const M = Wiring.model;
-  const GROUPS = [
+  // Groups in list order: the project's (bomGroups), or these.
+  const GROUPS = (Wiring.project || {}).bomGroups || [
     'Devices', 'Terminal blocks and rail', 'Jumpers', 'Fuses', 'Wire', 'Cables',
-    'Ferrules and markers', 'Enclosure and mechanics', 'Safety signs and labels', 'Machine housing', 'Custom'
+    'Ferrules and markers', 'Enclosure and mechanics', 'Custom'
   ];
+  const CABLE_RESERVE = Wiring.settings.get('purchasing.cableReserve', 1.2);
   const STATUSES = ['to order', 'ordered', 'received', 'in stock'];
   const CURRENCIES = ['HUF', 'EUR', 'USD'];
   const TEXT_FIELDS = ['item', 'spec', 'mfrPart', 'supplier', 'url', 'note', 'unit', 'group'];
@@ -45,9 +47,9 @@ Wiring.bom = (function () {
       w.toOrder, 'm'
     ));
 
-    // Cut-to-length cables are bought in whole metres with the same 20 % reserve as wire.
+    // Cut-to-length cables are bought in whole metres with the order reserve.
     mat.cables.forEach((c) => (c.soldPerMetre
-      ? add(`cable:${c.id}`, 'Cables', `-${c.id} ${c.name}`, `${c.spec}; ${M.fmtNum(Math.round(c.length * 12) / 10)} m incl. 20 %`, Math.ceil(c.length * 1.2), 'm')
+      ? add(`cable:${c.id}`, 'Cables', `-${c.id} ${c.name}`, `${c.spec}; ${M.fmtNum(Math.round(c.length * (CABLE_RESERVE * 10)) / 10)} m incl. ${Math.round((CABLE_RESERVE - 1) * 100)} %`, Math.ceil(c.length * CABLE_RESERVE), 'm')
       : add(`cable:${c.id}`, 'Cables', `-${c.id} ${c.name}`, `${c.spec}; ${M.fmtLen(c.length)}`, 1, 'pcs')));
 
     mat.ferrules.forEach((f) => add(

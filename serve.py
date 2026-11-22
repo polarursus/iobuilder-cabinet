@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local server for the rotary platform wiring drawing.
+"""Local server for the IO Builder Cabinet page.
 
 Serves this folder on http://127.0.0.1:8765/wiring.html and stores the page state
 (layout, edits, checklist ticks, BOM) in data/state.json. Start it with ./wiring.sh,
