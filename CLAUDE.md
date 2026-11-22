@@ -10,17 +10,21 @@ Cabinet design tool grown from the LH PoC wiring app. The first commit, tagged
 |---|---|
 | `engine/` | the program: lists, BOM, 3D, routing, lengths, schematic, map, thermal, CFD, UI. No device names (`node tools/check-engine-names.js`). Project values come through `Wiring.settings` (engine/settings.js) with engine defaults. |
 | `parts/` | part knowledge by part: terminal types (`terminals.js`), device sizes, conductor entries and models (`devices.js`), marker products (`markers.js`). |
-| `projects/<id>/` | one cabinet: `data.js`, `cabinet.js`, `sheets.js`, `schematic-pages.js`, `bom-defaults.js`, `meter-devices.js`, `project.js` (settings the engine reads), `parts.js` (ref to library part), `thermal.js`, `DECISIONS.md`. Only `projects/lh-poc/` exists. |
+| `projects/<id>/` | one cabinet: `data.js`, `cabinet.js`, `sheets.js`, `schematic-pages.js`, `bom-defaults.js`, `meter-devices.js`, `project.js` (settings the engine reads), `parts.js` (ref to library part), `thermal.js`, `DECISIONS.md`; a project lists the files it has in the registry. `lh-poc` is the handed-over PoC; `lh-mvp` is the Digitize R MVP draft without an enclosure layout (`layout: false`). |
+| `projects/registry.js` | the project list (id, title, state folder, files, checks), strict JSON read by the page, `serve.py`, `wiring.sh` and the Node tools. |
 | `tools/` | checks and the STEP converter; `tools/lib/modules.js` loads the modules in Node (project from `CABINET_PROJECT`, default `projects/lh-poc`). |
 
-`wiring.html` loads the parts library and the project first, then the engine; its script tags name
-`projects/lh-poc/`. `css/`, `vendor/`, `cad/` stay at the root.
+`wiring.html?project=<id>` picks the project (else the viewer's last choice, else lh-poc);
+`engine/project-loader.js` loads the parts library, the project files and the engine in the order of
+`engine/page-scripts.js`. `css/`, `vendor/`, `cad/` stay at the root.
 
 ## Hard rules
 
-1. **Saved state.** `data/state.json` holds the user's order and wiring status; losing it cannot
-   be undone. Never write, copy over, move or delete any `data/state.json` or `data/backups/`,
-   never send `PUT /api/state`, never commit them (they are gitignored). Reading is allowed.
+1. **Saved state.** The state files hold the user's order and wiring status; losing them cannot be
+   undone. lh-poc keeps `data/state.json` and `data/backups/`, every other project
+   `data/projects/<id>/state.json` and its `backups/`. Never write, copy over, move or delete any of
+   them, never send `PUT /api/state`, never commit them (they are gitignored). Reading is allowed.
+   Test the server against a copy of `serve.py` in a scratch folder outside the repo.
 2. **The archive is read only.** `/home/bear/Documents/Projects/digitizer/sites/wiring/` is the
    handed-over PoC: never change, add or delete anything inside it. Changes here change the
    repository model only, not the built cabinet.
@@ -29,9 +33,9 @@ Cabinet design tool grown from the LH PoC wiring app. The first commit, tagged
    `data.js`. Run `node tools/run-checks.js` first, then give order quantities only after a
    per-spool audit (needed length x 1.2 against ordered and on hand), shown spool by spool. That
    audit is not a command yet: do it explicitly and show it.
-4. **Checks run headless in Node.** `node tools/run-checks.js` runs every check without server or
-   browser and compares outputs, stderr and exit codes with `tools/golden/`. A refactor must leave
-   every check `same`. Use `--update-golden` only after a change whose delta was checked line by
+4. **Checks run headless in Node.** `node tools/run-checks.js` runs every project's checks without
+   server or browser (`--project <id>` for one) and compares outputs, stderr and exit codes with
+   `tools/golden/<id>/`. A refactor must leave every check `same`. Use `--update-golden` only after a change whose delta was checked line by
    line against the expected one, and commit the new golden files with that change. Recorded
    does not mean accepted.
 5. **No server or browser without the user's go-ahead.** That covers `./wiring.sh`, `serve.py` and
@@ -45,10 +49,16 @@ Cabinet design tool grown from the LH PoC wiring app. The first commit, tagged
 8. **Local git only.** No remote, no push, no GitHub repo until the user approves it. Commit after
    each finished step with a short English message.
 9. **Decision log is DRAFT.** `DECISIONS.md` (engine: rules, expectations, work rules, conventions,
-   lessons, hardcoded places) and `projects/lh-poc/DECISIONS.md` (LH PoC facts) are unreviewed; no
-   entry is approved. A new decision goes into the log of its kind; ask when unsure.
+   lessons, hardcoded places) and `projects/<id>/DECISIONS.md` (project facts) are drafts; only
+   entries whose Source says accepted by the user are accepted. A new decision goes into the log of
+   its kind; ask when unsure.
+10. **No invented geometry.** A project without an enclosure layout keeps `layout: false`: no
+   dimensions, routes, lengths or order quantities until the enclosure is sized.
 
 ## Checks
+
+The registry says which checks apply to a project: lh-poc runs all nine, lh-mvp only `schematic`
+(its recorded output is a baseline, not an accepted result).
 
 | Name | Script | Looks at |
 |---|---|---|
@@ -62,5 +72,5 @@ Cabinet design tool grown from the LH PoC wiring app. The first commit, tagged
 | route-vs-data | `tools/audit/audit.js` | 3D route against the `data.js` length |
 | clamp-optimiser | `tools/audit/clampopt.js` | shorter clamp orders (proposals only: the panel is built) |
 
-Outside the golden runner: `node tools/check-engine-names.js` (no project designation in
-`engine/`).
+Outside the golden runner: `node tools/check-engine-names.js` (no designation of the project in
+`CABINET_PROJECT` in `engine/`).
