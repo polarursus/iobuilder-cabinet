@@ -14,11 +14,21 @@ function projectDir() {
   return path.resolve(ROOT, process.env.CABINET_PROJECT || DEFAULT_PROJECT);
 }
 
+// Names of the project files of every registered project (projects/registry.js).
+function projectFiles() {
+  const text = fs.readFileSync(path.join(ROOT, 'projects', 'registry.js'), 'utf8');
+  const registry = JSON.parse(text.slice(text.indexOf('{', text.indexOf('Wiring.projectRegistry')), text.lastIndexOf('}') + 1));
+  return new Set(registry.projects.flatMap((p) => p.files || []));
+}
+
+// A project file the loaded project does not have resolves to an empty module, as the page
+// leaves it out.
 function modulePath(name) {
   const dirs = [projectDir(), path.join(ROOT, 'parts'), path.join(ROOT, 'engine')];
   const hit = dirs.map((d) => path.join(d, name)).find((p) => fs.existsSync(p));
-  if (!hit) throw new Error(`module ${name} is in none of ${dirs.map((d) => path.relative(ROOT, d)).join(', ')}`);
-  return hit;
+  if (hit) return hit;
+  if (projectFiles().has(name)) return path.join(__dirname, 'absent.js');
+  throw new Error(`module ${name} is in none of ${dirs.map((d) => path.relative(ROOT, d)).join(', ')}`);
 }
 
 // Loaded before any other module, in the order of the page: the parts lookup and the settings,

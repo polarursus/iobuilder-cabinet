@@ -27,6 +27,7 @@ Wiring.cabinetScope = (function () {
   // layout is not loaded or fails (the lists then leave the conductors unclassified, and the
   // 3D section reports the layout error itself).
   function cabinetPlateRefs() {
+    if (!Wiring.settings.hasLayout()) return null;
     if (!cabinetRefs && !failed && Wiring.cabinet3d && Wiring.cabinet && Wiring.cabinetCalc) {
       try {
         const cab = Wiring.cabinet;

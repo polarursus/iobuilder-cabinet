@@ -305,7 +305,7 @@ Wiring.storage = (function () {
     const fallback = records.slice().sort(newestFirst)[0];
     current = parsed && isObject(parsed.state) ? normalize(parsed.state) : (fallback ? fallback.state : emptyState());
     localBase = clone(current);
-    onStatus({ kind: 'local', text: 'Saving in this browser only. To keep the data in a shared file, start ./wiring.sh, use Save JSON here, then Load JSON on http://127.0.0.1:8765/wiring.html.' });
+    onStatus({ kind: 'local', text: `Saving in this browser only. To keep the data in a shared file, start ./wiring.sh, use Save JSON here, then Load JSON on http://127.0.0.1:8765/wiring.html${PROJECT && PROJECT !== (Wiring.projectRegistry || {}).default ? `?project=${PROJECT}` : ''}.` });
     return clone(current);
   }
 

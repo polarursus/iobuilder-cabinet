@@ -279,7 +279,18 @@ Wiring.cabinetCalc = (function () {
     };
   }
 
+  // Calculation of a project without an enclosure layout: nothing placed, no budgets.
+  function empty(cab) {
+    return {
+      rails: [], widths: [], widthTotal: 0, heights: [], heightTotal: 0, clearances: [], depth: null,
+      supplies: [], thermal: null,
+      materials: { parts: [], railTotal: 0, railPieces: [], railBars: [], ducts: [], kerf: KERF, fuses: (cab && cab.fuses) || [] },
+      plateFits: null, noLayout: true
+    };
+  }
+
   function compute(cab) {
+    if (!cab || !Wiring.settings.hasLayout()) return empty(cab);
     const rails = layoutRails(cab);
     const supplies = cab.supplies.map(supplyBudget);
     const widths = widthStack(cab);

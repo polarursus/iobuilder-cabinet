@@ -1,8 +1,8 @@
 window.Wiring = window.Wiring || {};
 
 // Project settings for the engine (Wiring.project, the project's project.js): a value by dotted
-// path with the engine default when the project sets none, and the role of a wall item (fan,
-// outlet, cable hole) by its ref.
+// path with the engine default when the project sets none, the role of a wall item (fan,
+// outlet, cable hole) by its ref, and whether the project has an enclosure layout.
 Wiring.settings = (function () {
   'use strict';
 
@@ -22,5 +22,9 @@ Wiring.settings = (function () {
 
   const wallRole = (ref) => (project().wallRoles || {})[ref] || null;
 
-  return { get, merged, wallRole };
+  // False for a project without an enclosure layout yet (project.js layout: false): no 3D view,
+  // routes, lengths, cabinet sheets, dimensioning, thermal model or purchasing quantities.
+  const hasLayout = () => project().layout !== false;
+
+  return { get, merged, wallRole, hasLayout };
 })();
