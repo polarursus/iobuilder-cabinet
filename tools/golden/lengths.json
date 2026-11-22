@@ -396,9 +396,9 @@
    "bridge": false
   },
   "WG5:5": {
-   "route": 0.09,
-   "cut": 0.2,
-   "bridge": false
+   "route": 0.038,
+   "cut": 0.06,
+   "bridge": true
   },
   "WG5:6": {
    "route": 0.097,

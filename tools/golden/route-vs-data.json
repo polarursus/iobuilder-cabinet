@@ -2015,9 +2015,9 @@
   "outside": false,
   "unplacedFar": false,
   "stubs": 2,
-  "route": 247,
-  "stubA": 20,
-  "stubB": 20,
+  "route": 271,
+  "stubA": 8,
+  "stubB": 8,
   "total": 287,
   "ducts": [
    "D1"

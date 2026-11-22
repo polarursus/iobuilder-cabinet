@@ -62,7 +62,7 @@
     "behindPlate": 0,
     "outsideFarEnds": 25,
     "farEndsWithoutStub": 0,
-    "throughComponents": 2,
+    "throughComponents": 0,
     "selfTest": true
    }
   },
@@ -105,8 +105,8 @@
    "stderr": "",
    "headline": {
     "conductors": 81,
-    "bridges": 8,
-    "conductorCutM": 40.49,
+    "bridges": 9,
+    "conductorCutM": 40.35,
     "cables": 8,
     "cablesIncomplete": 0,
     "cableCutM": 4.15

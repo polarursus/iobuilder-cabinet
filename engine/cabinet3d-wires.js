@@ -277,14 +277,15 @@ Wiring.cabinet3dWires = (function () {
     }));
   }
 
-  // Both stubs of a bridge between neighbouring terminals (cabinet3d-route.js isBridge) end
-  // BRIDGE_OUT after they leave their device, where the bridge loops over.
+  // Both stubs of a bridge between neighbouring terminals (cabinet3d-route.js isBridge), a single
+  // wire or a short cable core chained from one terminal to the next, end BRIDGE_OUT after they
+  // leave their device, where the bridge loops over.
   function shortenBridges(stubs) {
     const R = Wiring.cabinet3dRoute;
     if (!R || !R.isBridge) return;
     const byId = new Map();
     stubs.forEach((s) => {
-      if (s.meta.type !== 'wire') return;
+      if (s.meta.type !== 'wire' && s.meta.type !== 'core') return;
       if (!byId.has(s.meta.id)) byId.set(s.meta.id, []);
       byId.get(s.meta.id).push(s);
     });

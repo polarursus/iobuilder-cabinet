@@ -300,9 +300,9 @@ Wiring.cabinet3dRoute = (function () {
   // direction, which find bridges; freeAir, a cable outside the ducts); b null: out through the
   // cable slot. Also returns the ducts it runs in, and bridge: true for a bridge.
   function route(net, cab, a, b) {
-    if (b && a.freeAir) return { points: freeAir(net, a, b), ducts: [] };
     const direct = b ? bridge(a, b) : null;
     if (direct) return { points: direct, ducts: [], bridge: true };
+    if (b && a.freeAir) return { points: freeAir(net, a, b), ducts: [] };
     if (!b) {
       const floor = floorToSlot(net, cab, a.tip, a.ref);
       if (floor) return { points: simplify(floor), ducts: [] };
