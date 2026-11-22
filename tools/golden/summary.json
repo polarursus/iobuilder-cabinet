@@ -4,10 +4,10 @@
    "title": "Clamp mapping of the terminal blocks",
    "script": "tools/validate-clamps.js",
    "args": [],
-   "exit": 1,
+   "exit": 0,
    "stderr": "",
    "headline": {
-    "errors": 6,
+    "errors": 0,
     "ends": 99,
     "clamps": 120,
     "unmapped": 0

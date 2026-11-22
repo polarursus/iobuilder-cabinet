@@ -1,7 +1,7 @@
-R1 #1 -XD11 TB-FUSE-WSI 'FC8 +12 V take-off' x 11  [unlabelled | L+ 12 V + XD11 FC8 out + XD5 FC6 out + XD5 FC7 out]
+R1 #1 -XD11 TB-FUSE-WSI 'FC8 +12 V take-off' x 11  [XD11 FC8 out | L+ 12 V]
     top          FC8                no conductor
     bottom       IN8                wire 51 [wire] 1.5 mm² WH -> XD5.IN7 (L+ 12 V to FC8, custom part)
-R1 #2 -XD11 TB-FUSE-WSI 'FC9 +24 V take-off' x 19  [unlabelled | L+ 24 V + XD11 FC9 out]
+R1 #2 -XD11 TB-FUSE-WSI 'FC9 +24 V take-off' x 19  [XD11 FC9 out | L+ 24 V]
     top          FC9                no conductor
     bottom       IN9                wire 49 [wire] 1.5 mm² RD -> XD2.IN5 (L+ 24 V to FC9, custom part)
 R1 #3 -XD11 TB-2.5-Q '34 GND (0 V of both supplies)' x 27  [M/PE]
@@ -96,10 +96,10 @@ R2 #29 -XD8 TB-2.5 '21 DI1' x 218.2  [unlabelled]
 R2 #30 -XD8 TB-2.5 '22 DI2' x 223.4  [unlabelled]
     top          D2b                WG2/9 [core] 0.14 mm² GY -> TA1.CN1 (DI2 negative limit)
     bottom       D2a                WG8/BK [core] 0.25 mm² CORE -> BG2.BK (switching output)
-R2 #32 -XD2 TB-FUSE-WSI 'FC4 (L+ in)' x 229.4  [L+ 24 V + XD11 FC9 out | XD2 FC4 out]
+R2 #32 -XD2 TB-FUSE-WSI 'FC4 (L+ in)' x 229.4  [L+ 24 V | XD2 FC4 out]
     top          IN                 wire 21 [wire] 1.5 mm² RD -> TB1.VP (L+ 24 V main) ; wire 48 [wire] 1.5 mm² RD -> XD2.IN5 (L+ bridge FC4 input to FC5 input)
     bottom       FC4                wire 52 [wire] 1.5 mm² RD -> XD2.CIN (FC4 output to the C terminals)
-R2 #33 -XD2 TB-FUSE-WSI 'FC5' x 237.4  [L+ 24 V + XD11 FC9 out | XD2 FC5 out]
+R2 #33 -XD2 TB-FUSE-WSI 'FC5' x 237.4  [L+ 24 V | XD2 FC5 out]
     top          IN5                wire 48 [wire] 1.5 mm² RD -> XD2.IN (L+ bridge FC4 input to FC5 input) ; wire 49 [wire] 1.5 mm² RD -> XD11.IN9 (L+ 24 V to FC9, custom part)
     bottom       FC5                wire 68 [wire] 1.5 mm² RD -> XD4.1 (L+ signal lamps (FC5) to DO1+ and DO2+)
 R2 #34 -XD2 TB-2.5-Q '23 C: in (FC4), DO3+, fan, limit switches' x 245.4  jumper XD2-C12  [XD2 FC4 out]
@@ -127,10 +127,10 @@ R2 #39 -XD2 TB-2.5-Q '27 M: fan, limit switches, 2 spare' x 267  jumper XD2-M23 
     top inner    M7                 WD6/BK [core] 0.14 mm² CORE -> GQ1.M (M fan)
     bottom inner M9                 no conductor
     bottom outer M10                no conductor
-R2 #41 -XD5 TB-FUSE-WSI 'FC6 (L+ in)' x 273  [unlabelled | L+ 12 V + XD11 FC8 out + XD5 FC6 out + XD5 FC7 out]
+R2 #41 -XD5 TB-FUSE-WSI 'FC6 (L+ in)' x 273  [XD5 FC6 out | L+ 12 V]
     top          FC6                WD3/1 [core] 0.75 mm² CORE -> KF1.P12 (L+ 12 V industrial PC)
     bottom       IN                 wire 24 [wire] 1.5 mm² WH -> TB2.VP (L+ 12 V main) ; wire 50 [wire] 1.5 mm² WH -> XD5.IN7 (L+ 12 V bridge FC6 input to FC7 input)
-R2 #42 -XD5 TB-FUSE-WSI 'FC7' x 281  [unlabelled | L+ 12 V + XD11 FC8 out + XD5 FC6 out + XD5 FC7 out]
+R2 #42 -XD5 TB-FUSE-WSI 'FC7' x 281  [XD5 FC7 out | L+ 12 V]
     top          FC7                WD4/+ [bundle core] 0.75 mm² CORE -> XD6.F (L+ 12 V camera)
     bottom       IN7                wire 50 [wire] 1.5 mm² WH -> XD5.IN (L+ 12 V bridge FC6 input to FC7 input) ; wire 51 [wire] 1.5 mm² WH -> XD11.IN8 (L+ 12 V to FC8, custom part)
 R2 #43 -XD5 TB-2.5-Q '28 M: in, camera, PC, to the common GND' x 289  [M/PE]
@@ -174,10 +174,4 @@ jumpers:
     XE1-23    2002-402  pitch 5.2  R3 -XE1: #4 '31 PE: spare, 0 V, spare, XE3' (all clamps) + #5 '32 PE: XE2, spares' (all clamps)
     items in two jumpers (one jumper per slot): R2 #38 -XD2 '26 M: STO COM, common GND, WG2 shield, to PE': XD2-M12 + XD2-M23; R3 #4 -XE1 '31 PE: spare, 0 V, spare, XE3': XE1-12 + XE1-23
     BOM: 2002-402 5 on the rails / BOM qty 5
-errors: 
-    short: one potential carries L+ 24 V + XD11 FC9 out
-    short: one potential carries L+ 12 V + XD11 FC8 out + XD5 FC6 out + XD5 FC7 out
-    -XD11 'FC8 +12 V take-off': fuse input is not fed from an L+ supply
-    -XD11 'FC9 +24 V take-off': fuse input is not fed from an L+ supply
-    -XD5 'FC6 (L+ in)': fuse input is not fed from an L+ supply
-    -XD5 'FC7': fuse input is not fed from an L+ supply
+errors: none

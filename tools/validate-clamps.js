@@ -19,6 +19,13 @@ const THROUGH = new Set(typesOf((t) => t.kind === 'through'));
 const FUSES = new Set(typesOf((t) => t.kind === 'fuse'));
 const DIODES = new Set(typesOf((t) => t.kind === 'diode'));
 const POSITIONS = { 2: ['top', 'bottom'], 4: ['top outer', 'top inner', 'bottom inner', 'bottom outer'] };
+// Clamps of a fuse or diode block: the infeed on the top clamp, the output on the bottom one,
+// unless the project declares the feed at the bottom (cabinet.js rail item feed: 'bottom').
+const feedClamp = (item) => (item.p.feed === 'bottom' ? item.p.clamps.length - 1 : 0);
+const outClamp = (item) => (item.p.feed === 'bottom' ? 0 : item.p.clamps.length - 1);
+// Clamp a jumper bridges: every clamp of a through block is one potential, a fuse or diode block
+// is bridged on its infeed.
+const jumperClamp = (item) => (THROUGH.has(item.p.part) ? 0 : feedClamp(item));
 // Supply outputs and earth points of the project with the potential they carry.
 const POTENTIALS = (W.project && W.project.potentials) || {};
 
@@ -161,7 +168,7 @@ function jumperGroups(calc, items, bomExtras, errors) {
     const series = LIB[sorted[0].p.part] ? LIB[sorted[0].p.part].jumper : null;
     if (!series) errors.push(`jumper ${key}: no push-in jumper known for pitch ${pitch} mm`);
     const part = series ? `${series}${String(members.length).padStart(2, '0')}` : '?';
-    result.push({ key, part, pitch: Number(pitch), ref: sorted[0].p.ref, rail: sorted[0].rail, items: sorted.map((m) => ({ index: m.index, term: m.p.term, part: m.p.part, x: m.p.x, bridges: THROUGH.has(m.p.part) ? 'all clamps' : `clamp 0 (${POSITIONS[CLAMP_COUNT[m.p.part]][0]})` })) });
+    result.push({ key, part, pitch: Number(pitch), ref: sorted[0].p.ref, rail: sorted[0].rail, items: sorted.map((m) => ({ index: m.index, term: m.p.term, part: m.p.part, x: m.p.x, bridges: THROUGH.has(m.p.part) ? 'all clamps' : `clamp ${jumperClamp(m)} (${POSITIONS[CLAMP_COUNT[m.p.part]][jumperClamp(m)]})` })) });
   });
   const counts = {};
   result.forEach((g) => { counts[g.part] = (counts[g.part] || 0) + 1; });
@@ -204,7 +211,7 @@ function electrical(data, pins, items, slots, jumpers, errors) {
   });
   jumpers.groups.forEach((g) => {
     const members = items.filter((i) => (i.p.jumper || []).includes(g.key));
-    members.forEach((m) => union(slotNode(members[0], 0), slotNode(m, 0)));
+    members.forEach((m) => union(slotNode(members[0], jumperClamp(members[0])), slotNode(m, jumperClamp(m))));
   });
   data.wires.forEach((w) => union(endNode(w.from, `wire ${w.id}`), endNode(w.to, `wire ${w.id}`)));
   data.cables.filter((c) => c.mode === 'cores').forEach((c) => c.cores.forEach((k) => {
@@ -219,18 +226,18 @@ function electrical(data, pins, items, slots, jumpers, errors) {
     labels.get(r).add(text);
   };
   Object.entries(POTENTIALS).forEach(([ref, text]) => label(ref, text));
-  items.filter((i) => FUSES.has(i.p.part)).forEach((i) => label(slotNode(i, 1), `${i.p.ref} ${i.p.term.split(' ')[0]} out`));
+  items.filter((i) => FUSES.has(i.p.part)).forEach((i) => label(slotNode(i, outClamp(i)), `${i.p.ref} ${i.p.term.split(' ')[0]} out`));
   labels.forEach((set) => { if (set.size > 1) errors.push(`short: one potential carries ${[...set].join(' + ')}`); });
   items.filter((i) => !THROUGH.has(i.p.part)).forEach((i) => {
     if (find(slotNode(i, 0)) === find(slotNode(i, 1))) errors.push(`-${i.p.ref} '${i.p.term}' (${i.p.part}): both clamps on one potential, the component is bypassed`);
     if (DIODES.has(i.p.part) && i.p.clamps.some((e) => e === '')) errors.push(`-${i.p.ref} '${i.p.term}': diode with an empty clamp`);
   });
-  // A fuse terminal is fed on its input (top) from a supply, directly or through its jumper,
+  // A fuse terminal is fed on its infeed clamp from a supply, directly or through its jumper,
   // and something must leave its output; otherwise the load side is fed unfused.
   items.filter((i) => FUSES.has(i.p.part)).forEach((i) => {
-    const input = labels.get(find(slotNode(i, 0)));
+    const input = labels.get(find(slotNode(i, feedClamp(i))));
     if (!input || ![...input].some((t) => t.startsWith('L+'))) errors.push(`-${i.p.ref} '${i.p.term}': fuse input is not fed from an L+ supply`);
-    if (i.p.clamps[1] === '') errors.push(`-${i.p.ref} '${i.p.term}': nothing leaves the fuse output`);
+    if (i.p.clamps[outClamp(i)] === '') errors.push(`-${i.p.ref} '${i.p.term}': nothing leaves the fuse output`);
   });
   const netOf = (item, k) => {
     const set = labels.get(find(slotNode(item, k)));

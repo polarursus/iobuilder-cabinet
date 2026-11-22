@@ -20,7 +20,7 @@ Wiring.cabinet = {
 
   // Terminal types of this cabinet, from the parts library (parts/terminals.js).
   // clamps (TB-* rail items): pin ids of the ref from the top down; 2-conductor, fuse and
-  // diode [top, bottom], fuse input on top; 4-conductor [top outer, top inner, bottom inner,
+  // diode [top, bottom], fuse input on top unless the item sets feed: 'bottom' (-XD5, -XD11); 4-conductor [top outer, top inner, bottom inner,
   // bottom outer]; '' = empty; 'extra:<id>' = bomDefaults extra wire, listed at both ends.
   // gap: empty rail in mm; free: true marks it as open rail for later parts (counted as free).
   // jumper (TB-* rail items): keys of the push-in jumpers in the item's jumper slots; each key
@@ -65,8 +65,8 @@ Wiring.cabinet = {
       id: 'R1', title: 'Custom part take-off terminals, EtherCAT I/O reserve, fan thermostat', x: 5, y: 63.5, length: 330, zone: [0, 115.5],
       items: [
         { part: 'END-STOP' },
-        { ref: 'XD11', part: 'TB-FUSE-WSI', term: 'FC8 +12 V take-off', clamps: ['FC8', 'IN8'] },
-        { ref: 'XD11', part: 'TB-FUSE-WSI', term: 'FC9 +24 V take-off', clamps: ['FC9', 'IN9'] },
+        { ref: 'XD11', part: 'TB-FUSE-WSI', term: 'FC8 +12 V take-off', clamps: ['FC8', 'IN8'], feed: 'bottom' },
+        { ref: 'XD11', part: 'TB-FUSE-WSI', term: 'FC9 +24 V take-off', clamps: ['FC9', 'IN9'], feed: 'bottom' },
         { ref: 'XD11', part: 'TB-2.5-Q', term: '34 GND (0 V of both supplies)', clamps: ['GND1', 'GND2', 'G24', 'G12'] },
         { ref: 'XD11', part: 'END-PLATE-Q' },
         { part: 'END-STOP' },
@@ -124,8 +124,8 @@ Wiring.cabinet = {
         { ref: 'XD2', part: 'TB-2.5-Q', term: '26 M: STO COM, common GND, WG2 shield, to PE', clamps: ['M5', 'M6', 'M4', 'OPE'], jumper: ['XD2-M12', 'XD2-M23'] },
         { ref: 'XD2', part: 'TB-2.5-Q', term: '27 M: fan, limit switches, 2 spare', clamps: ['M8', 'M7', 'M9', 'M10'], jumper: ['XD2-M23'] },
         { ref: 'XD2', part: 'END-PLATE-Q' },
-        { ref: 'XD5', part: 'TB-FUSE-WSI', term: 'FC6 (L+ in)', clamps: ['FC6', 'IN'] },
-        { ref: 'XD5', part: 'TB-FUSE-WSI', term: 'FC7', clamps: ['FC7', 'IN7'] },
+        { ref: 'XD5', part: 'TB-FUSE-WSI', term: 'FC6 (L+ in)', clamps: ['FC6', 'IN'], feed: 'bottom' },
+        { ref: 'XD5', part: 'TB-FUSE-WSI', term: 'FC7', clamps: ['FC7', 'IN7'], feed: 'bottom' },
         { ref: 'XD5', part: 'TB-2.5-Q', term: '28 M: in, camera, PC, to the common GND', clamps: ['OPE', 'M2', 'IN0', 'M1'] },
         { ref: 'XD5', part: 'END-PLATE-Q' },
         { part: 'END-STOP' }

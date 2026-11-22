@@ -12,7 +12,7 @@ Wiring.cabinetCalc = (function () {
     }
     if (item.part) {
       const p = cab.parts[item.part];
-      return { kind: 'part', part: item.part, ref: item.ref || '', term: item.term || '', label: item.label || '', w: p.w, h: p.h, d: p.d, railAt: p.railAt, clamps: item.clamps || [], jumper: item.jumper || [] };
+      return { kind: 'part', part: item.part, ref: item.ref || '', term: item.term || '', label: item.label || '', w: p.w, h: p.h, d: p.d, railAt: p.railAt, clamps: item.clamps || [], jumper: item.jumper || [], ...(item.feed ? { feed: item.feed } : {}) };
     }
     return { kind: 'device', ref: item.ref, label: item.label || item.ref, w: item.w, h: item.h, d: item.d, slices: item.slices, railAt: item.railAt };
   }
