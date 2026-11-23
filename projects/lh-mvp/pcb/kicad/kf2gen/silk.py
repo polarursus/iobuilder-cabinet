@@ -1,18 +1,35 @@
-"""Silkscreen: connector names and pin functions, fuse ratings, LED and test point labels,
-the UP corners, board name, revision and the IO Builder logo text. silk_tidy.py moves them clear
-of pads and outlines after routing."""
+"""Silkscreen: connector function labels and pin texts, fuse ratings, LED and test point labels,
+the UP corners, the IO Builder wordmark with the board name, designation, revision and a serial
+number field. silk_tidy.py puts the connector texts behind their headers and moves the other
+labels clear of pads and outlines after routing. Text 1.0 mm high, 0.15 mm stroke (JLC minimum)."""
 
 import pcbnew
+
+import os
 
 from .geom import to_k
 
 MM = pcbnew.FromMM
+SIZE = 1.0                  # mm, every silk text
+ART = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'art')
 
-PIN_SHORT = {'+24V_IN': '+24V', 'GND': '0V', '+12V_UP': '+12V', '+24V_S1': 'S1+', '+24V_S2': 'S2+',
-             '+24V_IEP': '+24V', '+24V_SP': '+24V', '+24V_NET': '+24V', '+24V_SENS': '+24V', '+12V_CAM1': '+12V',
-             '+12V_CAM2': '+12V', '+24V_DI': '+24V', '+24V_FAN1': '+24V', '+24V_FAN2': '+24V', '+24V_FAN3': '+24V',
-             '+24V_HEAT': 'HEAT+', '+24V_QA1': 'QA1+', '3V3_PRB': '3V3', 'PRB1_SDA': 'SDA', 'PRB1_SCL': 'SCL',
-             'PRB2_SDA': 'SDA', 'PRB2_SCL': 'SCL'}
+# pin functions on the silk; other nets print their own name
+PIN_FUNC = {'+24V_IN': '+24V', 'GND': '0V', '+12V_UP': '+12V', '+24V_S1': 'S1+', '+24V_S2': 'S2+',
+            '+24V_IEP': '+24V', '+24V_SP': '+24V', '+24V_NET': '+24V', '+24V_SENS': '+24V', '+12V_CAM1': '+12V',
+            '+12V_CAM2': '+12V', '+24V_DI': '+24V', '+24V_FAN1': '+24V', '+24V_FAN2': '+24V', '+24V_FAN3': '+24V',
+            '+24V_HEAT': '+24V', '+24V_QA1': '+24V', '3V3_PRB': '3V3', 'PRB1_SDA': 'SDA', 'PRB1_SCL': 'SCL',
+            'PRB2_SDA': 'SDA', 'PRB2_SCL': 'SCL', 'FAN1_TACH': 'TACH', 'FAN2_TACH': 'TACH', 'FAN3_TACH': 'TACH',
+            'FAN1_PWM': 'PWM', 'FAN2_PWM': 'PWM', 'FAN3_PWM': 'PWM', 'RS485_3_A': 'A', 'RS485_3_B': 'B',
+            'SHLD_3': 'SHLD', 'KF5_RSTREQ_IN': 'RQ+', 'KF5_RSTREQ_FGND': 'RQ-', 'KF5_PB_A': 'PB1', 'KF5_PB_B': 'PB2',
+            'UP_RESET': 'RST', 'UP_PWRBTN': 'PWR'}
+# text angle that reads from the edge a header faces, and the inboard direction (spec frame)
+EDGE = {'bottom': (0, (0, 1)), 'top': (180, (0, -1)), 'left': (270, (1, 0)), 'right': (90, (-1, 0)),
+        'inner': (0, (0, 1))}
+ROLES = {}                  # text uuid -> (role, data) for silk_tidy: 'edge', 'pin', 'fixed'
+
+
+def _role(t, role, **data):
+    ROLES[t.m_Uuid.AsString()] = (role, data)
 
 LED_LABEL = {'LED1': 'S1', 'LED2': 'S2', 'LED3': 'KF5', 'LED4': 'NET', 'LED5': 'SENS', 'LED6': 'FAN1',
              'LED7': 'FAN2', 'LED8': 'TWR', 'LED9': 'HEAT', 'LED10': 'QA1', 'LED11': 'SP24', 'LED12': 'DI',
@@ -49,48 +66,23 @@ def line(board, a, b, layer=pcbnew.F_SilkS, width=0.15):
     board.Add(s)
 
 
-def _pin_text(c):
-    parts = []
-    for p in c['pins']:
-        net = p['net']
-        parts.append('%d %s' % (p['pin'], PIN_SHORT.get(net, net.replace('RS485_', '').replace('_', ''))))
-    return '  '.join(parts)
-
-
 def connectors(board, design, P):
-    from .pcb_place import DEPTH
+    """Per header: 'Xnn FUNCTION -DEVICE' (names as in the cabinet data.js) and one function text
+    per pin, all reading from the edge the header faces; silk_tidy places them behind the header
+    and drops pin texts that do not fit. Pin 1 carries the footprint's triangle."""
     for c in design.spec['connectors']:
         cid = c['id']
         x, y, r = P.pos[cid]
+        angle, normal = EDGE[c.get('edge', 'inner')]
+        lab = c.get('silk_label') or c['short_label']
+        t = text(board, '%s %s' % (cid, lab), x, y, SIZE, angle=angle)
+        _role(t, 'edge', ref=cid, normal=normal, short='%s %s' % (cid, lab.split(' -')[0]))
         if cid == 'J1':
-            text(board, 'J1 UP CN8', x + 1.27, y + 7.4, 1.0)
-            text(board, '1', x - 2.6, y, 1.0)
+            text(board, '1', x - 2.6, y, SIZE)
             continue
-        if cid == 'J4':
-            text(board, 'J4 UP CN17: 1 RST 2 0V 3 PWR', x + 2.5, y + 4.3, 0.8)
-            continue
-        n, p = c['poles'], c['pitch_mm']
-        span = (n - 1) * p
-        name = '%s %s' % (cid, c['short_label'])
-        pins = _pin_text(c)
-        back = 1.2 if c['family'] == 'MC-GF' else 2.0
-        if r == 0:                       # bottom edge: text behind the header
-            cx = x + span / 2
-            text(board, name + ':  ' + pins, cx, y + back + 1.0, 0.8)
-        elif r == 180:
-            cx = x - span / 2
-            if cid == 'J4':
-                text(board, name, cx, y + DEPTH[c['family']] + 1.6, 1.0)
-                text(board, pins, cx, y + DEPTH[c['family']] + 3.2, 0.8)
-            else:
-                text(board, name, cx, y - back - 1.0, 0.9)
-                text(board, pins, cx, y - back - 2.3, 0.8)
-        elif r == 90:
-            cy = y + span / 2
-            text(board, name + ':  ' + pins, x - back - 0.9, cy, 0.8, angle=90)
-        else:
-            cy = y - span / 2
-            text(board, name + ':  ' + pins, x + back + 0.9, cy, 0.8, angle=90)
+        for pin in c['pins']:
+            t = text(board, PIN_FUNC.get(pin['net'], pin['net']), x, y, SIZE, angle=angle)
+            _role(t, 'pin', ref=cid, pin=str(pin['pin']), normal=normal)
 
 
 def fuses(board, design, P):
@@ -113,9 +105,9 @@ def leds(board, design, P):
     for ref, lab in LED_LABEL.items():
         x, y, r = P.pos[ref]
         if r in (90, 270):
-            text(board, lab, x + 1.6, y, 0.8, just='left')
+            text(board, lab, x + 1.6, y, SIZE, just='left')
         else:
-            text(board, lab, x, y + 1.5, 0.8)
+            text(board, lab, x, y + 1.6, SIZE)
 
 
 TP_SHORT = {'+24V': '24V', '+12V': '12V', '5V_SYS': '5V', '3V3_SYS': '3V3', 'UP_GPIO3_ADC': 'ADC3',
@@ -132,16 +124,16 @@ def test_points(board, design, P):
         if p.ref.startswith('TP'):
             x, y, r = P.pos[p.ref]
             net = p.resolved['1']
-            text(board, p.ref, x, y + 1.8, 0.8)
-            text(board, TP_SHORT.get(net, net), x, y - 1.8, 0.8)
+            text(board, p.ref, x, y + 1.9, SIZE)
+            text(board, TP_SHORT.get(net, net), x, y - 1.9, SIZE)
 
 
 def switches(board, P):
     notes = {'SW3': ('BUS3 set 1110', '1 TERM 2 B+ 3 A- 4 SHLD'), 'SW4': ('ON 1: no UP reset', '2: MAINT flag')}
     for sw, (a, b) in notes.items():
         x, y, r = P.pos[sw]
-        text(board, a, x, y - 4.0, 0.8)
-        text(board, b, x, y - 5.2, 0.8)
+        text(board, a, x, y - 4.0, SIZE)
+        text(board, b, x, y - 5.4, SIZE)
 
 
 def up_outline(board, design):
@@ -159,12 +151,36 @@ def up_outline(board, design):
          (x0 + x1) / 2, y0 + 1.5, 1.0, layer=pcbnew.F_Fab)
 
 
+# top branding in the free strip between the 12 V LED row and the fan control (x 153.5-229.5,
+# y 92.5-99.25 after placement): round mark, wordmark, then three text lines and the S/N field
+BRAND_X, BRAND_Y = 154.2, 92.75
+BRAND_H = 6.3               # wordmark height: its tagline strokes come out at 0.15 mm
+
+
+def branding(board):
+    from . import svg_silk
+    from .schematic import DOC, DATE, REV
+    x, y = BRAND_X, BRAND_Y
+    mark = svg_silk.svg_shapes(os.path.join(ART, 'iobuilder-mark.svg'))
+    x1 = svg_silk.place(board, mark, x, y + 0.15, BRAND_H - 0.3)[2]
+    word = svg_silk.svg_shapes(os.path.join(ART, 'iobuilder-logo.svg'))
+    x2 = svg_silk.place(board, word, x1 + 1.0, y, BRAND_H, grow=0.01)[2]
+    tx = x2 + 1.9
+    rows = ['Digitize R MVP -KF2 control board', '%s Rev %s %s' % (DOC, REV.split()[0], DATE)]
+    for k, row in enumerate(rows):
+        _role(text(board, row, tx, y + 5.1 - 1.9 * k, SIZE, just='left'), 'fixed')
+    _role(text(board, '24 V PELV', tx, y + 1.25, SIZE, just='left'), 'fixed')
+    _role(text(board, 'S/N', tx + 9.6, y + 1.25, SIZE, just='left'), 'fixed')
+    bx = tx + 13.6
+    for a, b in (((bx, y + 0.25), (229.0, y + 0.25)), ((229.0, y + 0.25), (229.0, y + 2.25)),
+                 ((229.0, y + 2.25), (bx, y + 2.25)), ((bx, y + 2.25), (bx, y + 0.25))):
+        line(board, a, b)
+
+
 def logo(board):
-    text(board, 'IO Builder  -KF2  rev 0.2', 25.0, 9.0, 1.2, bold=True, thick=0.2)
-    # bottom: in the free field right of J1, above the U7 thermal pad
-    text(board, 'IO Builder', 158.0, 100.0, 5.0, bold=True, thick=0.8, layer=pcbnew.B_SilkS)
-    text(board, 'Digitize R MVP  -KF2 control board', 158.0, 92.0, 2.0, layer=pcbnew.B_SilkS)
-    text(board, 'IOB-DR-MVP-KF2  rev 0.2 draft  2026-11-23  PELV 24 V', 158.0, 88.0, 1.5, layer=pcbnew.B_SilkS)
+    branding(board)
+    # bottom: designation only, in the free field right of J1
+    text(board, 'IOB-DR-MVP-KF2  rev 0.2  IO Builder', 158.0, 95.0, 1.5, layer=pcbnew.B_SilkS)
 
 
 FAB_NOTES = [
