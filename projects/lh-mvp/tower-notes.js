@@ -21,8 +21,27 @@ Wiring.towerNotes = (function () {
   const wall = ring(U.rOut, U.rOut - U.wall, U.y1 - U.y0 - U.base);
   const base = ring(U.rOut, 30, U.base);
   const tube = { m: wall.m + base.m, J: wall.J + base.J };
-  // Head: mesh estimate of the tower sketch (its parts table, 14 head parts).
-  const head = { m: 11.5, J: 0.50 };
+  // Head: mesh estimate of the tower sketch (its parts table, 14 head parts), with its double
+  // wall, top and skirt ring swapped for the head tube, lid, floor rim and lining (aluminium
+  // 2700, PU foam 40, elastomer foam 60 kg/m3 assumed).
+  const H = P.head;
+  const shellRing = (ro, ri, len, rho) => {
+    const m = Math.PI * (ro * ro - ri * ri) * len * 1e-9 * rho;
+    return { m, J: m * ((ro * ro + ri * ri) * 1e-6) / 2 };
+  };
+  const sum = (list) => list.reduce((a, b) => ({ m: a.m + b.m, J: a.J + b.J }), { m: 0, J: 0 });
+  const sketchHead = sum([
+    shellRing(224, 222, 367.3, 2700), shellRing(192, 190, 335.3, 2700), shellRing(192, 0, 2, 2700),
+    shellRing(228, 0, 2, 2700), shellRing(230, 228, 49.7, 2700), shellRing(230, 166, 4, 2700),
+    shellRing(222, 192, 335.3, 40), shellRing(222, 0, 30, 40)
+  ]);
+  const stackHead = sum([
+    shellRing(H.rOut, H.rIn, H.tubeTop - H.skirtY0, 2700), shellRing(H.rOut + 1 + P.sheet, 0, H.top - H.tubeTop, 2700),
+    shellRing(H.rOut + 1 + P.sheet, H.rOut + 1, H.tubeTop - H.lidRim, 2700), shellRing(H.floorRout, H.floorRin, H.floorT, 2700),
+    shellRing(H.floorRout, H.floorRout - H.rimT, H.rimTop - H.floorY - H.floorT, 2700),
+    shellRing(H.rIn, H.lin, H.innerTop - H.wallY0, 60), shellRing(H.rIn, 0, H.tubeTop - H.innerTop, 60)
+  ]);
+  const head = { m: 11.5 - sketchHead.m + stackHead.m, J: 0.50 - sketchHead.J + stackHead.J };
 
   // Lowest lens height of the on-axis PoC chain with the motor above the reserve.
   const onAxis = S.reserve + (S.lensHeight - P.motorBottom);
@@ -32,9 +51,17 @@ Wiring.towerNotes = (function () {
     : `At the lens height nothing reaches into the lens's field: the highest obstacle (${V.tallest.label}, top at Y ${f0(V.tallest.top)}) is ${V.tallest.margin} mm under it.`}`;
 
   const notes = [
-    { title: 'What is drawn', items: [`The camera tower sketch of 2026-11-23 beside this box, at its real place: the box ${S.box.gap} mm from the tower shell, hose and conduit between their stubs. PoC parts come from the PoC STEP (cad/TOWER_LH-POC-ASSY3), lifted ${P.chainLift} mm; new parts are simple solids. The PoC 400 x 400 frame is replaced by a round double-walled shell with two decks at the PoC plate heights (layer PoC frame).`] },
+    { title: 'What is drawn', items: [`The camera tower sketch of 2026-11-23 beside this box, at its real place: the box ${S.box.gap} mm from the tower shell, hose and conduit between their stubs. PoC parts come from the PoC STEP (cad/TOWER_LH-POC-ASSY3), lifted ${P.chainLift} mm; new parts are simple solids. The PoC 400 x 400 frame is replaced by a stack of lined metal tubes and an inner frame with two decks at the PoC plate heights (layer PoC frame).`] },
+    { title: 'Tube stack and service', items: [
+      `Built from below, every tube slid on from above, each upper tube outside the lower one, so no joint faces up: plinth spigot, base tube D${P.base.rOut * 2} (fixed, hose and conduit stubs), shell tube D${P.shellTube.rOut * 2} over the base tube top (${P.base.y1 - P.shellTube.y0} mm overlap), head tube D${H.rOut * 2} with its lid.`,
+      `Static joints: an EPDM band in the ${P.fit} mm fit and ${P.screws.n} captive M${P.screws.d} screws (fixed guard: the screws stay on the tube when it is off). No door and no door switch.`,
+      `The head tube hangs ${Math.round(P.shellTube.y1 - H.skirtY0)} mm over the shell tube top with an ${P.gap} mm gap: rain runs off the skirt edge outside the shell, and the overpressure air leaks out through this gap, which keeps it dry and free of ice.`,
+      'Service: drive off and locked out, unscrew the head and lift it off (window, mirror, camera, PTC); unscrew the shell tube and lift it off (cable loop, limit switches, decks, drive). The base tube with the hose and conduit stays.',
+      'The inner frame (floor, posts, decks, top cap, riser) stands on the plinth on its own; everything inside stays within the shell lining, so the tubes slide over it.'
+    ] },
     { title: 'User decisions of 2026-11-23', items: [
-      'Stationary shell, rotating head: the head caps the shell top with a skirt (labyrinth).',
+      'Stationary shell, rotating head: the head tube itself hangs over the shell tube as a skirt below the rotating platform (no separate ring).',
+      'No service door: the tower is a stack of tubes slid on from above and screwed; service by lifting the tubes off.',
       `Travel +-${P.travel} deg: limit switches at the end of travel, cable loop for 360 deg (${P.loop.turns} turns).`,
       'Rotating tube and structure in metal (thermal expansion): aluminium drawn, material open.',
       `Lens height (optical axis at the window) 800-1200 mm, the lower the better: drawn at ${S.lensHeight} mm.`,
@@ -46,11 +73,11 @@ Wiring.towerNotes = (function () {
     ] },
     { title: 'Air loop', items: [`The climate unit blows freely into the box. The booster fan -GQ1 at the hose stub draws through a duct whose mouth faces the unit's cold outlet with an open gap (${S.duct.gap} mm assumed) and pushes the air through the insulated hose into the tower: riser, 360 deg channel in the stationary top cap, head floor, plenum, flat nozzle, the air curtain up the inner surface of the pane. Back down the tube past lens and camera, out at the tube base, past the bottom deck into the motor space, through the cable conduit (open inside at both ends) into the box and up to the unit intake.`] },
     { title: 'Main dimensions', items: [
-      `Shell D${P.shell.rIn * 2} clear inside, D${P.shell.rOut * 2} outside, Y ${P.shell.y0}..${f0(P.shell.y1)}; head to Y ${f0(P.head.top)} (skirt D${(P.head.skirtR + 2) * 2}).`,
+      `Tubes ${P.sheet} mm aluminium with ${P.insul} mm foam lining: base D${P.base.rOut * 2} (Y ${P.base.y0}..${P.base.y1}), shell D${P.shellTube.rOut * 2} (Y ${P.shellTube.y0}..${f0(P.shellTube.y1)}), head D${H.rOut * 2} (Y ${f0(H.skirtY0)}..${f0(H.top)}); D${P.shell.rIn * 2} clear inside at the decks.`,
       `Window: one pane ${P.win.paneHalf * 2} x ${P.win.paneHalf * 2} x ${P.win.paneT}, clear ${P.win.clearHalf * 2} x ${P.win.clearHalf * 2}, centre at Y ${S.lensHeight}.`,
       `Hose ID ${S.ports.hose.id} / OD ${S.ports.hose.od}: box Y ${S.ports.hose.boxY}, tower Y ${S.ports.hose.towerY}. Conduit ID ${S.ports.conduit.id} / OD ${S.ports.conduit.od}: box Y ${S.ports.conduit.boxY}, tower Y ${S.ports.conduit.towerY}.`,
       `Box bottom at Y ${S.box.base} (flood gap), top at Y ${S.box.y1}, sun shield roof at Y ${S.box.y1 + 42}.`,
-      `Head about ${f1(head.m)} kg, J about ${f1(head.J)} kgm2 (sketch mesh estimate); metal tube about ${f1(tube.m)} kg, J about ${(Math.round(tube.J * 1000) / 1000)} kgm2 (aluminium, ${U.wall} mm wall, ${U.base} mm base disc, assumed); the PoC printed tube was about 0.03 kgm2. Camera, lens, mirror and platform are not included.`
+      `Head about ${f1(head.m)} kg, J about ${f1(head.J)} kgm2 (sketch mesh estimate with the tube stack: the single wall at the larger radius weighs about what the double wall did); metal tube about ${f1(tube.m)} kg, J about ${(Math.round(tube.J * 1000) / 1000)} kgm2 (aluminium, ${U.wall} mm wall, ${U.base} mm base disc, assumed); the PoC printed tube was about 0.03 kgm2. Camera, lens, mirror and platform are not included.`
     ] },
     { title: 'Lens height and the drive chain', items: [
       `On-axis PoC chain (motor below the gearbox, camera and 600 mm lens looking up into the mirror): ${f0(S.lensHeight - P.motorBottom)} mm from the motor bottom to the lens axis, so the lowest lens height with the motor above the reserve is about ${f0(onAxis)} mm (drawn ${S.lensHeight}). It stays there (user 2026-11-23).`
@@ -58,7 +85,10 @@ Wiring.towerNotes = (function () {
     { title: 'Sight line', items: [sight] },
     { title: 'Open questions', kind: 'question', items: [
       'Air into the rotating head: is the labyrinth channel with some leakage acceptable, or should the supply cross the rotation in a sealed rotary joint?',
-      'Tube material and wall (aluminium 3 mm drawn); the head adds about 11.5 kg and 0.5 kgm2, which lowers the torsional resonance.',
+      `Tube material and wall (aluminium 3 mm drawn); the head adds about ${f1(head.m)} kg and ${f1(head.J)} kgm2, which lowers the torsional resonance.`,
+      `Shell tubes: rolled and welded aluminium, or a stock tube (spiral duct, pre-insulated double-wall chimney elements, which are also built from above); ${P.insul} mm elastomer lining against the earlier 30 mm PU double wall (about 20 % less insulation).`,
+      `Skirt: is ${Math.round(P.shellTube.y1 - H.skirtY0)} mm overlap and an ${P.gap} mm gap right for wind-driven rain and ice?`,
+      'A plug at the head floor for the PTC and the window sensors, so the head can be lifted off.',
       `Bottom reserve: is ${S.reserve} mm with no openings, entries or electrical parts below it right?`,
       'Sun shield on the box door side: left out, because it would cover the door.',
       'Booster fan type and size, and the open gap between its duct mouth and the unit outlet.'
@@ -74,13 +104,16 @@ Wiring.towerNotes = (function () {
   const hoseMid = S.run('hose')[2];
   const conduitMid = S.run('conduit')[2];
   const labels = [
-    { text: 'Rotating head', sub: 'caps the shell, rain skirt', at: [2, 1170 + dz, 207] },
-    { text: 'Window: one pane + air curtain', sub: `lens height ${S.lensHeight}`, at: [2, S.lensHeight - 35, -212] },
+    { text: 'Rotating head tube', sub: 'lid on top, skirt over the shell', at: [2, 1170 + dz, 221] },
+    { text: 'Skirt', sub: `${Math.round(P.shellTube.y1 - H.skirtY0)} mm over the shell, ${P.gap} mm gap`, at: [2, H.skirtY0 + 30, -240] },
+    { text: 'Window: one pane + air curtain', sub: `lens height ${S.lensHeight}`, at: [2, S.lensHeight - 35, -226] },
     { text: '45 deg mirror (PoC)', at: [2, 1110 + dz, -12] },
     { text: 'FE 600 mm lens (PoC)', at: [2, 950 + dz, 60] },
     { text: 'Metal tube, rotating', sub: 'aluminium assumed', at: [2, 790 + dz, 104] },
     { text: 'Cable loop', sub: `+-${P.travel} deg`, at: [12, P.loop.y, -142] },
-    { text: 'Stationary shell', sub: 'double wall, 30 mm insulation', at: [2, 520, -207] },
+    { text: 'Shell tube, removable', sub: `${P.insul} mm lining, slid on from above`, at: [2, 600, -213] },
+    { text: 'Joint: EPDM + screws', sub: 'upper tube over the lower', at: [2, P.shellTube.screwY, -224] },
+    { text: 'Base tube, fixed', sub: 'hose and conduit stubs', at: [2, 310, -213] },
     { text: 'A6M60 + ZXS20 (PoC)', at: [2, 250 + dz, -28] },
     { text: 'Supply hose', sub: `ID ${S.ports.hose.id}, OD ${S.ports.hose.od}`, at: [0, hoseMid[1] + 60, hoseMid[2]] },
     { text: 'Return conduit', sub: `ID ${S.ports.conduit.id}, OD ${S.ports.conduit.od}`, at: [0, conduitMid[1] - 50, conduitMid[2]] },

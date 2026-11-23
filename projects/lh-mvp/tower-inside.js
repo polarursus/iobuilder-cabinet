@@ -2,9 +2,9 @@ window.Wiring = window.Wiring || {};
 Wiring.siteParts = Wiring.siteParts || {};
 
 // Inside the stationary tower: the metal tube (replaces the printed PoC tube), port stubs (the
-// booster fan GQ1 sits in the box, cabinet.js), cable runs and the cable loop for the +-180 deg travel, limit switches and their cam,
-// door switch, 12 V converter TB3, NTCs and the ZXS20 gearbox (simplified from the vendor
-// drawing, no STEP). After Tower/src/parts-links.js of the tower sketch (2026-11-23).
+// booster fan GQ1 sits in the box, cabinet.js), cable runs and the cable loop for the +-180 deg
+// travel, limit switches and their cam, 12 V converter TB3, NTCs and the ZXS20 gearbox
+// (simplified from the vendor drawing, no STEP). After Tower/src/parts-links.js of the tower sketch (2026-11-23).
 Wiring.siteParts.inside = (function () {
   'use strict';
 
@@ -63,11 +63,10 @@ Wiring.siteParts.inside = (function () {
   const ends = [C.camPhi + 180 - C.gap, C.camPhi + 180 + C.gap];
   add({ id: 'tower-limit-switches', label: 'Limit switches BG1 / BG2 (+-180 deg)', colour: '#f0c22c', dims: `at ${ends.join(' and ')} deg, the cam at ${C.camPhi} deg at home; exact positions follow the cam and the switch travel`, prims: ends.map((phi) => ({ box: [-9, 9, deckTop, deckTop + 40, 113, 143], rotY: phi })) });
   add({ id: 'tower-limit-cam', label: 'Limit cam on the tube base disc', colour: '#f0c22c', moves: 'rotating', prims: [{ box: [-8, 8, P.tube.y0 + P.tube.base, P.tube.y0 + P.tube.base + 12, 101, 112], rotY: C.camPhi }] });
-  add({ id: 'tower-door-switch', label: 'Door safety switch BG4', colour: '#f0c22c', prims: [{ box: [-12, 12, 640 + dz, 700 + dz, 150, 178], rotY: 57 }] });
 
   // 12 V converter TB3 on a short DIN rail under the bottom deck (above the bottom reserve).
   const by = P.deck.bottomY;
-  add({ id: 'tower-tb3', label: 'Camera supply TB3, 12 V converter', colour: '#5f7364', dims: 'DIN module about 52 x 90 x 55', prims: [{ box: [-26, 26, by - 100, by - 10, 120, 175], rotY: 110 }, { box: [-60, 60, by - 60, by - 25, 175, 182], rotY: 110 }] });
+  add({ id: 'tower-tb3', label: 'Camera supply TB3, 12 V converter', colour: '#5f7364', dims: 'DIN module about 52 x 90 x 55', prims: [{ box: [-26, 26, by - 100, by - 10, 117, 172], rotY: 110 }, { box: [-60, 60, by - 60, by - 25, 172, 179], rotY: 110 }] });
 
   add({ id: 'tower-ntc-motor', label: 'NTC on motor / gearbox', colour: '#ff9b1f', dims: 'D6 bead', prims: [{ cyl: { r: 4, a: [46, 336 + dz, 0], b: [56, 336 + dz, 0] } }] });
   add({ id: 'tower-ntc-camera', label: 'NTC on the camera body', colour: '#ff9b1f', moves: 'rotating', dims: 'D6 bead', prims: [{ cyl: { r: 4, a: [56, 575 + dz, 10], b: [64, 575 + dz, 10] } }] });

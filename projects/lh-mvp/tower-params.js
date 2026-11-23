@@ -2,31 +2,47 @@ window.Wiring = window.Wiring || {};
 
 // Main dimensions of the MVP camera tower sketch (mm, site frame of site.js), after the tower
 // sketch of 2026-11-23 (LH/Engineering/MVP/Tower/src/tower-params.js) with the user decisions of
-// the same day: stationary shell with a rotating head, +-180 deg of travel, a metal tube, the
-// optical axis at the window at site.lensHeight, nothing open or electrical below site.reserve.
+// the same day: stationary shell with a rotating head, +-180 deg of travel, metal, the optical
+// axis at the window at site.lensHeight, nothing open or electrical below site.reserve; no
+// service door: the tower is a stack of metal tubes slid on from above, each upper tube over the
+// lower one, the head tube hanging over the shell tube as a skirt.
 // The PoC drive and optics stand where the PoC model has them, lifted 375 mm (chainLift); the
 // heights that follow the drive chain move with dz when the lens height changes.
 Wiring.towerParams = (function () {
   'use strict';
 
   const S = Wiring.site;
+  // Tube wall (aluminium assumed) and the closed-cell foam lining glued inside every tube.
   const sheet = 2;
-  const insul = 30;
+  const insul = 32;
   // Lens height of the PoC chain as converted (window centre 1095 mm); dz moves the chain.
   const chainLens = 1095;
   const dz = S.lensHeight - chainLens;
   const up = (y) => y + dz;
-  const rIn = 190;
-  const rOut = rIn + sheet + insul + sheet;
+  // Clear radius inside the lining at the decks, radial fit of a screwed overlap (EPDM band in
+  // it) and the radial gap between the rotating skirt and the shell tube.
+  const clear = 190;
+  const fit = 2;
+  const gap = 8;
+  const tube = (rIn) => ({ rIn, rOut: rIn + sheet, lin: rIn - insul });
+
+  // Base tube: fixed on the plinth spigot, carries the hose and conduit stubs. Shell tube: slid
+  // over the base tube top, removable after the head. Head tube: rotating, over the shell tube.
+  const base = Object.assign(tube(clear + insul), { y0: 20, y1: 470, screwY: 60 });
+  const shellTube = Object.assign(tube(base.rOut + fit), { y0: 410, y1: up(881), screwY: 440 });
+  const headTube = tube(shellTube.rOut + gap);
+  const rIn = clear;
+  const rOut = base.rOut;
 
   const P = {
-    sheet, insul, dz, chainLift: 375 + dz,
-    plinth: { plate: 520, plateT: 12, ringR: 200, ringT: 6, top: 100 },
-    shell: { rIn, rOut, y0: 100, y1: up(881) },
+    sheet, insul, fit, gap, dz, chainLift: 375 + dz,
+    plinth: { plate: 520, plateT: 12, ringR: base.rIn - fit, ringT: 3, top: 100 },
+    // shell: the clear inside and the outside at the ports (base tube), read by the port stubs.
+    shell: { rIn, rOut, y0: base.y0, y1: shellTube.y1 },
+    base, shellTube,
+    screws: { n: 6, phi0: 30, d: 6 },
     floorTop: 134,
-    topCap: { rIn: 166, y0: up(851), y1: up(881), chIn: 168, chOut: 188, chBottom: up(861) },
-    // Service door, its sill above the reserve.
-    door: { phiA: 48, phiB: 132, y0: Math.max(160, S.reserve + 10), y1: up(760) },
+    topCap: { rIn: 166, rOut: shellTube.lin - 1, y0: up(851), y1: up(881), chIn: 168, chOut: 188, chBottom: up(861) },
     // Decks at the PoC plate heights.
     deck: { r: 188, t: 10, bottomY: up(352.7), topY: up(840.7), bottomHole: 37.5, topHole: 114 },
     posts: { r: 172, d: 25, phis: [45, -45, 135, -135] },
@@ -34,13 +50,19 @@ Wiring.towerParams = (function () {
       supply: { y: S.ports.hose.towerY, rIn: S.ports.hose.stubIn, rStub: S.ports.hose.stubOut, rHoseOut: S.ports.hose.od / 2 },
       ret: { y: S.ports.conduit.towerY, rIn: S.ports.conduit.stubIn, rStub: S.ports.conduit.stubOut, rConduitOut: S.ports.conduit.od / 2 }
     },
-    head: { floorY: up(885.7), floorT: 4, floorRin: 166, floorRout: 230, wallY0: up(889.7), innerTop: up(1225), top: up(1259), skirtR: 228, skirtY0: up(836) },
+    // Head: floor ring with an upturned rim on the PoC platform; the head tube is screwed to the
+    // rim and hangs over the shell tube top as a skirt (skirtY0); a lid is pressed on its top.
+    head: {
+      floorY: up(885.7), floorT: 4, floorRin: 166, floorRout: headTube.rIn - 1, rimT: 2, rimTop: up(905),
+      rIn: headTube.rIn, rOut: headTube.rOut, lin: headTube.lin, skirtY0: up(781),
+      wallY0: up(889.7), innerTop: up(1225), tubeTop: up(1257), top: up(1259), lidRim: up(1239), screwY: up(897)
+    },
     win: {
-      yc: S.lensHeight, clearHalf: 90, paneHalf: 105, paneT: 8, paneZ: -214,
-      frameHalf: 125, frameZ0: -228, frameZ1: -190, seatZ: -214,
-      sleeveIn: 100, sleeveOut: 122, sleeveZ0: -190, sleeveZ1: -140,
+      yc: S.lensHeight, clearHalf: 90, paneHalf: 105, paneT: 8, paneZ: -228,
+      frameHalf: 125, frameZ0: -242, frameZ1: -204, seatZ: -228,
+      sleeveIn: 100, sleeveOut: 122, sleeveZ0: -204, sleeveZ1: -154,
       cutY0: up(966), cutY1: up(1222), cutHalf: 127,
-      lip: { half: 145, y: up(1224), t: 4, z0: -292, drip: 18 }
+      lip: { half: 145, y: up(1224), t: 4, z0: -306, z1: -214, drip: 18 }
     },
     // Metal tube (replaces the printed PoC tube): aluminium assumed, the PoC tube's outside and
     // height, wall and base disc thickness assumed.

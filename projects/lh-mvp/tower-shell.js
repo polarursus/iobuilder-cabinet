@@ -1,19 +1,18 @@
 window.Wiring = window.Wiring || {};
 Wiring.siteParts = Wiring.siteParts || {};
 
-// Stationary tower: plinth, double-walled shell with the door and port openings, insulated floor,
-// top cap with the 360 deg supply channel, decks at the PoC plate heights, posts, supply riser,
-// service door. After Tower/src/parts-shell.js of the tower sketch (2026-11-23).
+// Stationary tower: plinth with its spigot and the insulated floor, the base tube with the port
+// openings, the shell tube slid over it from above, both lined inside and joined by captive
+// screws through an EPDM band; the inner frame stands on the floor on its own: decks at the PoC
+// plate heights, posts, top cap with the 360 deg supply channel, supply riser. After
+// Tower/src/parts-shell.js of the tower sketch (2026-11-23).
 Wiring.siteParts.shell = (function () {
   'use strict';
 
   const P = Wiring.towerParams;
   const { sheet, insul } = P;
-  const S = P.shell;
-  const rI = S.rIn;
-  const rA = rI + sheet;
-  const rB = rA + insul;
-  const rO = rB + sheet;
+  const B = P.base;
+  const T = P.shellTube;
   const sp = P.ports.supply;
   const rp = P.ports.ret;
   const parts = [];
@@ -21,39 +20,64 @@ Wiring.siteParts.shell = (function () {
 
   const pl = P.plinth;
   const h = pl.plate / 2;
+  add({ id: 'tower-plinth-spigot', edges: false, label: 'Plinth spigot', colour: '#a9afb4', dims: `D${pl.ringR * 2} x ${pl.ringT} wall, Y ${pl.plateT}..${pl.top}; the base tube slides over it`, prims: [{ ring: { rIn: pl.ringR - pl.ringT, rOut: pl.ringR, y0: pl.plateT, y1: pl.top } }] });
   add({
     id: 'tower-plinth', label: 'Tower plinth, galvanised', colour: '#a9afb4',
-    dims: `plate ${pl.plate} x ${pl.plate} x ${pl.plateT}, ring D${pl.ringR * 2} x ${pl.ringT} wall, top at Y ${pl.top}`,
+    dims: `plate ${pl.plate} x ${pl.plate} x ${pl.plateT}, 4 anchors`,
     prims: [
       { box: [-h, h, 0, pl.plateT, -h, h] },
-      { ring: { rIn: pl.ringR - pl.ringT, rOut: pl.ringR, y0: pl.plateT, y1: pl.top } },
       ...[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([sx, sz]) => ({ cyl: { r: 8, a: [sx * (h - 40), -40, sz * (h - 40)], b: [sx * (h - 40), pl.plateT + 18, sz * (h - 40)] } }))
     ]
   });
+  add({
+    id: 'tower-floor', edges: false, label: 'Floor on the spigot, insulated, closed', colour: '#ead889', dims: `Y ${pl.top}..${P.floorTop}`,
+    prims: [{ ring: { rIn: 0, rOut: pl.ringR - 0.3, y0: pl.top + 0.2, y1: pl.top + sheet } }, { ring: { rIn: 0, rOut: B.lin, y0: pl.top + sheet, y1: P.floorTop } }]
+  });
 
-  // Openings in the shell wall: the door and the two ports (towards the box, phi 0).
+  // Port openings in the base tube (towards the box, phi 0).
   const cuts = (r) => [
-    { y0: P.door.y0, y1: P.door.y1, gap: [P.door.phiA, P.door.phiB] },
     { y0: sp.y - sp.rStub - 2, y1: sp.y + sp.rStub + 2, gap: [-P.halfAngle(sp.rStub + 2, r), P.halfAngle(sp.rStub + 2, r)] },
     { y0: rp.y - rp.rStub - 2, y1: rp.y + rp.rStub + 2, gap: [-P.halfAngle(rp.rStub + 2, r), P.halfAngle(rp.rStub + 2, r)] }
   ];
-  add({ id: 'tower-shell-outer', edges: false, label: 'Shell outer sheet (white)', colour: '#f2f1ec', dims: `D${rO * 2} outer, ${sheet} mm Al, Y ${S.y0}..${S.y1}`, prims: [{ ring: { rIn: rB, rOut: rO, y0: S.y0, y1: S.y1, cuts: cuts((rB + rO) / 2) } }] });
-  add({ id: 'tower-shell-insulation', edges: false, label: 'Shell insulation', colour: '#ead889', dims: `${insul} mm gap, PU/PIR foam assumed`, prims: [{ ring: { rIn: rA, rOut: rB, y0: S.y0 + sheet, y1: P.topCap.y0, cuts: cuts((rA + rB) / 2) } }] });
-  add({ id: 'tower-shell-inner', edges: false, label: 'Shell inner sheet', colour: '#c4c9cf', dims: `D${rI * 2} clear, ${sheet} mm Al`, prims: [{ ring: { rIn: rI, rOut: rA, y0: P.floorTop - sheet, y1: P.topCap.y0, cuts: cuts((rI + rA) / 2) } }] });
   add({
-    id: 'tower-shell-floor', edges: false, label: 'Shell floor, insulated, closed', colour: '#ead889', dims: `Y ${S.y0}..${P.floorTop}`,
-    prims: [{ ring: { rIn: 0, rOut: rB, y0: S.y0, y1: S.y0 + sheet } }, { ring: { rIn: 0, rOut: rA, y0: S.y0 + sheet, y1: P.floorTop } }]
+    id: 'tower-base-tube', edges: false, label: 'Base tube, fixed: hose and conduit stubs', colour: '#f2f1ec',
+    dims: `D${B.rOut * 2} x ${sheet} Al, Y ${B.y0}..${B.y1}, slid over the plinth spigot (${pl.top - B.y0} mm overlap)`,
+    prims: [{ ring: { rIn: B.rIn, rOut: B.rOut, y0: B.y0, y1: B.y1, cuts: cuts((B.rIn + B.rOut) / 2) } }]
+  });
+  add({ id: 'tower-base-lining', edges: false, label: 'Base tube lining', colour: '#ead889', dims: `${insul} mm closed-cell foam, glued inside`, prims: [{ ring: { rIn: B.lin, rOut: B.rIn, y0: pl.top + sheet, y1: B.y1, cuts: cuts((B.lin + B.rIn) / 2) } }] });
+  add({
+    id: 'tower-shell-tube', edges: false, label: 'Shell tube, slid on from above, removable', colour: '#f2f1ec',
+    dims: `D${T.rOut * 2} x ${sheet} Al, Y ${T.y0}..${Math.round(T.y1)}, over the base tube top (${B.y1 - T.y0} mm overlap)`,
+    prims: [{ ring: { rIn: T.rIn, rOut: T.rOut, y0: T.y0, y1: T.y1 } }]
+  });
+  add({ id: 'tower-shell-lining', edges: false, label: 'Shell tube lining', colour: '#ead889', dims: `${insul} mm closed-cell foam, glued inside, above the overlap`, prims: [{ ring: { rIn: T.lin, rOut: T.rIn, y0: B.y1 + 2, y1: T.y1 } }] });
+
+  // Screwed overlaps: EPDM band in the fit, captive screws on a circle avoiding the ports.
+  const Q = P.screws;
+  const screwRing = (y, rIn, rOut) => Array.from({ length: Q.n }, (_, i) => {
+    const phi = Q.phi0 + (360 * i) / Q.n;
+    const [ax, az] = P.at(rIn, phi);
+    const [bx, bz] = P.at(rOut + 4, phi);
+    return { cyl: { r: Q.d / 2 + 2, a: [ax, y, az], b: [bx, y, bz] } };
+  });
+  add({
+    id: 'tower-joints', edges: false, label: 'Screwed overlaps: captive screws (EPDM band in the fit, not drawn)', colour: '#3b3f44',
+    dims: `${Q.n} x M${Q.d} per joint at Y ${B.screwY} and ${T.screwY}; the band fills the ${P.fit} mm fit`,
+    prims: [
+      ...screwRing(B.screwY, pl.ringR - pl.ringT, B.rOut),
+      ...screwRing(T.screwY, B.rIn, T.rOut)
+    ]
   });
 
-  const T = P.topCap;
+  const C = P.topCap;
   const R = P.riser;
   add({
-    id: 'tower-top-cap', edges: false, label: 'Insulated top cap with 360 deg supply channel', colour: '#d6dadf',
-    dims: `r ${T.rIn}..${rB}, Y ${T.y0}..${T.y1}, channel r ${T.chIn}..${T.chOut}`,
+    id: 'tower-top-cap', edges: false, label: 'Insulated top cap with 360 deg supply channel (on the top deck)', colour: '#d6dadf',
+    dims: `r ${C.rIn}..${C.rOut}, Y ${C.y0}..${C.y1}, channel r ${C.chIn}..${C.chOut}`,
     prims: [
-      { ring: { rIn: T.rIn, rOut: T.chIn, y0: T.y0, y1: T.y1 } },
-      { ring: { rIn: T.chOut, rOut: rB, y0: T.y0, y1: T.y1 } },
-      { ring: { rIn: T.chIn, rOut: T.chOut, y0: T.y0, y1: T.chBottom, phi: [R.half, 360 - 2 * R.half] } }
+      { ring: { rIn: C.rIn, rOut: C.chIn, y0: C.y0, y1: C.y1 } },
+      { ring: { rIn: C.chOut, rOut: C.rOut, y0: C.y0, y1: C.y1 } },
+      { ring: { rIn: C.chIn, rOut: C.chOut, y0: C.y0, y1: C.chBottom, phi: [R.half, 360 - 2 * R.half] } }
     ]
   });
 
@@ -73,26 +97,6 @@ Wiring.siteParts.shell = (function () {
     })
   });
   add({ id: 'tower-supply-riser', label: 'Supply riser duct', colour: '#94c3ea', alpha: 0.7, dims: `r ${R.rIn}..${R.rOut} x ${2 * R.half} deg, Y ${R.y0}..${R.y1}`, prims: [{ ring: { rIn: R.rIn, rOut: R.rOut, y0: R.y0, y1: R.y1, phi: [-R.half, 2 * R.half] } }] });
-
-  // Service door: double wall in the door opening, hinges on the phiB edge, handle near phiA.
-  const dd = P.door;
-  const a0 = dd.phiA + 0.6;
-  const a1 = dd.phiB - 0.6;
-  const [hx, hz] = P.at(rO + 14, dd.phiA + 9);
-  const mid = (dd.y0 + dd.y1) / 2;
-  add({
-    id: 'tower-door', label: 'Service door, double-walled', colour: '#e9eef0', dims: `${dd.phiB - dd.phiA} deg wide (about 300 mm chord), Y ${dd.y0}..${dd.y1}, sill above the bottom reserve`,
-    prims: [
-      { ring: { rIn: rB, rOut: rO, y0: dd.y0 + 2, y1: dd.y1 - 2, phi: [a0, a1 - a0] } },
-      { ring: { rIn: rI, rOut: rA, y0: dd.y0 + 2, y1: dd.y1 - 2, phi: [a0, a1 - a0] } },
-      { box: [-6, 6, mid - 40, mid + 40, -6, 6], rotY: dd.phiA + 9, move: [hx, 0, hz] },
-      ...[dd.y0 + 80, dd.y1 - 80].map((y) => {
-        const [x, z] = P.at(rO + 6, dd.phiB);
-        return { cyl: { r: 7, a: [x, y - 30, z], b: [x, y + 30, z] } };
-      })
-    ]
-  });
-  add({ id: 'tower-door-insulation', edges: false, label: 'Door insulation', colour: '#ead889', prims: [{ ring: { rIn: rA, rOut: rB, y0: dd.y0 + 2, y1: dd.y1 - 2, phi: [a0, a1 - a0] } }] });
 
   return parts;
 })();

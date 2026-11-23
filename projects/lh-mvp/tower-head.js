@@ -1,10 +1,11 @@
 window.Wiring = window.Wiring || {};
 Wiring.siteParts = Wiring.siteParts || {};
 
-// Rotating head: a cap over the shell top with the rain skirt, floor on the PoC platform,
-// double-walled wall and top, window (one optical pane in the outer wall, insulated sleeve to the
-// inner wall), drip lip, air-curtain nozzle fed from the floor plenum, PTC heater and the window
-// sensors. After Tower/src/parts-head.js of the tower sketch (2026-11-23).
+// Rotating head: floor ring with an upturned rim on the PoC platform, one metal tube screwed to
+// the rim that hangs over the shell tube top as a skirt (labyrinth), lining inside, lid pressed on
+// its top; window (one optical pane, insulated sleeve through the lining), drip lip, air-curtain
+// nozzle fed from the floor plenum, PTC heater and the window sensors. After
+// Tower/src/parts-head.js of the tower sketch (2026-11-23).
 Wiring.siteParts.head = (function () {
   'use strict';
 
@@ -12,21 +13,42 @@ Wiring.siteParts.head = (function () {
   const { sheet, insul } = P;
   const H = P.head;
   const W = P.win;
-  const rI = P.shell.rIn;
-  const rA = rI + sheet;
-  const rB = rA + insul;
-  const rO = rB + sheet;
+  const T = P.shellTube;
   const parts = [];
   const add = (p) => parts.push(Object.assign({ group: 'head', moves: 'rotating' }, p));
   const half = (r) => P.halfAngle(W.cutHalf, r);
   const cut = (r) => [{ y0: W.cutY0, y1: W.cutY1, gap: [180 - half(r), 180 + half(r)] }];
+  const rimIn = H.floorRout - H.rimT;
 
-  add({ id: 'head-floor', label: 'Head floor plate with transfer holes', colour: '#9fb7cf', dims: `r ${H.floorRin}..${H.floorRout} x ${H.floorT}; the 3 x D14 transfer holes over the channel are not drawn`, prims: [{ ring: { rIn: H.floorRin, rOut: H.floorRout, y0: H.floorY, y1: H.floorY + H.floorT } }] });
-  add({ id: 'head-wall-outer', edges: false, label: 'Head outer sheet', colour: '#e4edf6', dims: `D${rO * 2}, Y ${H.wallY0}..${H.top - sheet}`, prims: [{ ring: { rIn: rB, rOut: rO, y0: H.wallY0, y1: H.top - sheet, cuts: cut((rB + rO) / 2) } }] });
-  add({ id: 'head-wall-insulation', edges: false, label: 'Head insulation', colour: '#ead889', dims: `${insul} mm`, prims: [{ ring: { rIn: rA, rOut: rB, y0: H.wallY0, y1: H.top - sheet, cuts: cut((rA + rB) / 2) } }, { ring: { rIn: 0, rOut: rA, y0: H.innerTop + sheet + 0.3, y1: H.top - sheet - 0.3 } }] });
-  add({ id: 'head-wall-inner', edges: false, label: 'Head inner sheet', colour: '#b9c9d9', dims: `D${rI * 2} clear`, prims: [{ ring: { rIn: rI, rOut: rA, y0: H.wallY0, y1: H.innerTop, cuts: cut((rI + rA) / 2) } }, { ring: { rIn: 0, rOut: rA, y0: H.innerTop, y1: H.innerTop + sheet } }] });
-  add({ id: 'head-top-sheet', label: 'Head top sheet', colour: '#e4edf6', dims: `D${(rO + 4) * 2}`, prims: [{ ring: { rIn: 0, rOut: rO + 4, y0: H.top - sheet, y1: H.top } }] });
-  add({ id: 'head-skirt', label: 'Rain skirt: the head caps the shell top (labyrinth)', colour: '#e4edf6', dims: `r ${H.skirtR}..${H.skirtR + 2}, ${Math.round(H.floorY - H.skirtY0)} mm overlap`, prims: [{ ring: { rIn: H.skirtR, rOut: H.skirtR + 2, y0: H.skirtY0, y1: H.floorY } }] });
+  add({
+    id: 'head-floor', label: 'Head floor ring with upturned rim', colour: '#9fb7cf',
+    dims: `r ${H.floorRin}..${H.floorRout} x ${H.floorT}, rim to Y ${Math.round(H.rimTop)}; the 3 x D14 transfer holes over the channel are not drawn`,
+    prims: [{ ring: { rIn: H.floorRin, rOut: H.floorRout, y0: H.floorY, y1: H.floorY + H.floorT } }, { ring: { rIn: rimIn, rOut: H.floorRout, y0: H.floorY + H.floorT, y1: H.rimTop } }]
+  });
+  add({
+    id: 'head-tube', edges: false, label: 'Head tube: hangs over the shell tube as a skirt', colour: '#e4edf6',
+    dims: `D${H.rOut * 2} x ${sheet} Al, Y ${Math.round(H.skirtY0)}..${Math.round(H.tubeTop)}; skirt ${Math.round(T.y1 - H.skirtY0)} mm below the shell top, ${P.gap} mm gap`,
+    prims: [{ ring: { rIn: H.rIn, rOut: H.rOut, y0: H.skirtY0, y1: H.tubeTop, cuts: cut((H.rIn + H.rOut) / 2) } }]
+  });
+  add({
+    id: 'head-lining', edges: false, label: 'Head lining', colour: '#ead889', dims: `${insul} mm closed-cell foam, wall and under the lid`,
+    prims: [
+      { ring: { rIn: H.lin, rOut: rimIn, y0: H.wallY0, y1: H.rimTop, cuts: cut((H.lin + rimIn) / 2) } },
+      { ring: { rIn: H.lin, rOut: H.rIn, y0: H.rimTop, y1: H.innerTop, cuts: cut((H.lin + H.rIn) / 2) } },
+      { ring: { rIn: 0, rOut: H.rIn, y0: H.innerTop, y1: H.tubeTop } }
+    ]
+  });
+  add({ id: 'head-lid', label: 'Head lid, pressed on from above', colour: '#e4edf6', dims: `D${(H.rOut + 1 + sheet) * 2}, rim ${Math.round(H.top - H.lidRim)} mm over the tube`, prims: [{ ring: { rIn: 0, rOut: H.rOut + 1 + sheet, y0: H.tubeTop, y1: H.top } }, { ring: { rIn: H.rOut + 1, rOut: H.rOut + 1 + sheet, y0: H.lidRim, y1: H.tubeTop } }] });
+  const Q = P.screws;
+  add({
+    id: 'head-screws', label: 'Captive screws, head tube to the floor rim', colour: '#3b3f44', dims: `${Q.n} x M${Q.d} at Y ${Math.round(H.screwY)}`,
+    prims: Array.from({ length: Q.n }, (_, i) => {
+      const phi = Q.phi0 + (360 * i) / Q.n;
+      const [ax, az] = P.at(rimIn, phi);
+      const [bx, bz] = P.at(H.rOut + 4, phi);
+      return { cyl: { r: Q.d / 2 + 2, a: [ax, H.screwY, az], b: [bx, H.screwY, bz] } };
+    })
+  });
 
   // Window frame: bezel (clear aperture) and seat (holds the pane), both along Z.
   const yc = W.yc;
@@ -46,7 +68,7 @@ Wiring.siteParts.head = (function () {
     prims: [{ plate: { outline: P.rect(-W.sleeveOut, W.sleeveOut, yc - W.sleeveOut, yc + W.sleeveOut), holes: [P.rect(-W.sleeveIn, W.sleeveIn, yc - W.sleeveIn, yc + W.sleeveIn)], axis: 'z', at: W.sleeveZ0, t: W.sleeveZ1 - W.sleeveZ0 } }]
   });
   const L = W.lip;
-  add({ id: 'head-window-lip', label: 'Drip / sun lip', colour: '#e4edf6', dims: `${L.half * 2} wide, ${W.frameZ0 - L.z0} mm overhang`, prims: [{ box: [-L.half, L.half, L.y, L.y + L.t, L.z0, -200] }, { box: [-L.half, L.half, L.y + L.t - L.drip, L.y + L.t, L.z0 - 2, L.z0 + 2] }] });
+  add({ id: 'head-window-lip', label: 'Drip / sun lip', colour: '#e4edf6', dims: `${L.half * 2} wide, ${W.frameZ0 - L.z0} mm overhang`, prims: [{ box: [-L.half, L.half, L.y, L.y + L.t, L.z0, L.z1] }, { box: [-L.half, L.half, L.y + L.t - L.drip, L.y + L.t, L.z0 - 2, L.z0 + 2] }] });
 
   // Air-curtain feed: plenum over the floor holes, riser, flat nozzle; the slot blows up across
   // the inner pane surface. Open faces are left out of the hollow boxes.
@@ -61,11 +83,11 @@ Wiring.siteParts.head = (function () {
   const ny1 = ny0 + 8;
   add({
     id: 'head-nozzle', label: 'Air-curtain feed: plenum, riser and flat nozzle', colour: '#94c3ea',
-    dims: 'plenum 100 x 22 x 59, riser 100 x 20, nozzle 170 x 8 with a 4 mm slot',
+    dims: 'plenum 100 x 22 x 64, riser 100 x 20, nozzle 170 x 8 with a 4 mm slot; the nozzle sits on the window frame and plugs onto the riser',
     prims: [
-      ...hollow(-50, 50, H.wallY0, H.wallY0 + 22, -184, -118, ['y0']),
-      ...hollow(-50, 50, H.wallY0 + 22, ny0, -138, -118, ['y0', 'y1']),
-      ...hollow(-85, 85, ny0, ny1, slotZ, -118, ['z0']),
+      ...hollow(-50, 50, H.wallY0, H.wallY0 + 22, -196, -132, ['y0']),
+      ...hollow(-50, 50, H.wallY0 + 22, ny0, -152, -132, ['y0', 'y1']),
+      ...hollow(-85, 85, ny0, ny1, slotZ, -132, ['z0']),
       { box: [-85, 85, ny1, ny1 + 7, slotZ + 5, slotZ + 6.5] }
     ]
   });

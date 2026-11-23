@@ -57,7 +57,7 @@ Wiring.towerSight = (function () {
 
   // Display: the plane of the sight line (green where free, red where blocked) and the line in
   // the home direction.
-  const rings = (ranges, colour, alpha) => ranges.map(([a, b]) => ({ ring: { rIn: P.head.floorRout + 5, rOut: 1600, y0: lens - 0.5, y1: lens + 0.5, phi: [a, b - a] }, colour, alpha }));
+  const rings = (ranges, colour, alpha) => ranges.map(([a, b]) => ({ ring: { rIn: P.head.rOut + 8, rOut: 1600, y0: lens - 0.5, y1: lens + 0.5, phi: [a, b - a] }, colour, alpha }));
   const freeRanges = [];
   let cursor = blocked.length ? blocked[0][1] : 0;
   const end = blocked.length ? blocked[0][0] + 360 : 360;
