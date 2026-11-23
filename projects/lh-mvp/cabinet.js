@@ -132,21 +132,32 @@ Wiring.cabinet = (function () {
       }
     ],
 
-    // Devices fixed on the plate. -KF2 (rev 0.2, 240 x 152 mm) stands on 7 x M4 x 10 mm
-    // standoffs at its mounting holes H1-H7 (kf2-board.json, board y turned to plate y); -KF1 on 5 x M2.5 x 25 mm standoffs on -KF2,
-    // its box from the underside of its heatsink (18.35 mm above the plate) to its tallest part
-    // (65.98 mm). Drive clearances as in the A6 manual 2.2.
+    // Devices fixed on the plate. -KF2 (rev 0.3, 270 x 152 mm, notched left edge) stands on
+    // 9 x M4 x 20 mm standoffs at its mounting holes H1-H9 (kf2-board.json, board y turned to
+    // plate y: plate y = 152 - board y); its box runs from the board underside to its tallest
+    // part (13.3 mm, rev 0.3 STEP). -KF1 hangs upside down on -KF2 (heatsink towards the door) on
+    // 4 x M2.5 x 11 mm standoffs from the -KF2 top (21.6 mm) to its component side (32.6 mm):
+    // its body box from its lowest part over -KF2 (CN8, 23.8 mm) to the heatsink top (52.4 mm),
+    // and its I/O band through the notch from 4.8 mm (15.2 mm below the -KF2 bottom) to the
+    // component side, from the DC jack face (6.9 mm left of the -KF2 edge) to the RJ45 backs
+    // (board x 28.5). Drive clearances as in the A6 manual 2.2.
     free: [
       {
-        ref: 'KF2', label: 'KF2 control board', x: 80, y: 60, w: 240, h: 152, d: 13.1, raise: 10,
-        note: 'Phoenix SKS 8-D shield clamps on the bare plate beside the board: -WG4 at the right edge (X46), the tower NTC leads -WG30 to -WG33 at the left edge (X48); their shields are earthed at this end only (placement proposal)',
-        standoffs: { d: 8.1, at: [[5.5, 146.5], [234.5, 146.5], [234.5, 5.5], [5.5, 5.5], [50, 44], [151, 103], [100, 92]] }
+        ref: 'KF2', label: 'KF2 control board', x: 90, y: 60, w: 270, h: 152, d: 13.3, raise: 20,
+        where: 'on 9 x M4 x 20 mm standoffs on the mounting plate (each an RF bond to the plate)',
+        note: 'rev 0.3: every standoff is a plated hole of its own (CHASSIS_Hn) on bare plate metal, with a 4.7 nF 1 kV capacitor to M beside it; H5 also takes the bus 3 shield (X42.5). Phoenix SKS 8-D shield clamps on the bare plate beside the board near X46 (top right, -WG4) and X48 (top left, tower NTC leads -WG30 to -WG33); their shields are earthed at this end only (placement proposal)',
+        standoffs: { d: 8.1, at: [[5.5, 146.5], [264.5, 146.5], [264.5, 5.5], [5.5, 5.5], [96, 34], [162, 90], [8.5, 126.5], [79, 104], [217, 119]] }
       },
       {
-        ref: 'KF1', label: 'KF1 UP Squared 7100', x: 91.4, y: 71.4, w: 90, h: 85.6, d: 47.63, raise: 18.35,
-        where: 'stacked on -KF2, on 25 mm standoffs',
-        note: 'board 85.6 x 90 mm turned 90 deg, I/O edge (DC jack, USB, HDMI, 2x GbE) to the left: keep room for the patch plugs towards V1',
-        standoffs: { d: 5.8, from: 11.6, to: 36.6, on: 'KF2', at: [[3.5, 4.1], [3.5, 80.1], [37.5, 4.1], [86.5, 4.1], [86.5, 62.1]] }
+        ref: 'KF1', label: 'KF1 UP Squared 7100', x: 90, y: 71.4, w: 90, h: 85.6, d: 28.6, raise: 23.8,
+        where: 'upside down on -KF2, heatsink towards the door, on 4 x M2.5 x 11 mm standoffs',
+        note: 'board 85.6 x 90 mm, CN8 straight into the -KF2 J1 socket; I/O edge (DC jack, USB, HDMI, 2x GbE) to the left through the notch: angled RJ45 and DC plugs towards V1 (USB and HDMI for service only)',
+        standoffs: { d: 5.8, from: 21.6, to: 32.6, on: 'KF2', at: [[3.5, 5.5], [37.5, 81.5], [86.5, 81.5], [86.5, 23.5]] }
+      },
+      {
+        ref: 'KF1', label: 'KF1 I/O band', x: 83.1, y: 80.25, w: 35.4, h: 70.75, d: 27.8, raise: 4.8,
+        where: 'UP I/O connectors through the notch in the -KF2 left edge, down to 15.2 mm below the -KF2 bottom',
+        note: 'DC jack face 6.9 mm, RJ45, USB and HDMI faces 1.3 mm left of the -KF2 edge (UP STEP): 43 mm and 48.7 mm to duct V1 for the plugs'
       },
       {
         ref: 'TA1', label: 'TA1 servo drive', x: 480, y: 330, w: 40, h: 170, d: 150, clearance: { t: 50, b: 50, l: 20, r: 20 }, cableBend: true,
@@ -155,7 +166,7 @@ Wiring.cabinet = (function () {
       {
         ref: 'GQ2', label: 'GQ2 box fan 1', group: 'cooling', x: 447, y: 232, w: 92, h: 25, d: 92, raise: 25,
         where: 'on a bracket under -KF5, blowing up along it',
-        note: 'placeholder, 92 x 92 x 25 mm 4-wire fan assumed: -KF2 X20, box circulation across -KF5 (0.5-0.8 m/s needed)'
+        note: 'placeholder, 92 x 92 x 25 mm 12 V 4-wire PC fan (Arctic P9 Max class): -KF2 X20, box circulation across -KF5 (0.5-0.8 m/s needed)'
       },
       {
         ref: 'BT6', label: 'BT6 NTC1', group: 'field', x: 362, y: 70, w: 8, h: 8, d: 20, raise: 60,
@@ -189,7 +200,9 @@ Wiring.cabinet = (function () {
       { ref: 'EC1', wall: 'left', z: A.zEnc, y: S.encY(B.base + A.bottom + A.h), w: A.w, h: A.h, in: 2, out: A.d, tag: 'OC 8708YF', note: `outside on the left wall, away from the tower, ${A.bottom} mm above the box bottom on the cradle; cut-outs from its drawing (missing)` },
       { ref: 'EC1-ret', label: 'EC1 return air in', tag: 'placeholder', wall: 'left', inside: true, z: S.encZ(-100), y: S.encY(B.base + A.bottom + A.h - 20), w: 200, h: 70, in: 3, out: 0, fill: '#e8a87c', note: 'placeholder: position and size from the cut-out drawing (missing)' },
       { ref: 'EC1-cold', label: 'EC1 cold air out', tag: 'placeholder', wall: 'left', inside: true, z: S.encZ(-S.duct.w / 2), y: S.encY(hose.boxY + S.duct.h / 2), w: S.duct.w, h: S.duct.h, in: 3, out: 0, fill: '#6fa8dc', note: 'placeholder: at the hose height so the duct runs straight; position and size from the cut-out drawing (missing)' },
-      { ref: 'GQ3', group: 'cooling', label: 'GQ3 box fan 2', tag: 'X22', wall: 'left', inside: true, z: 40, y: 50, w: 92, h: 92, in: 25, out: 0, note: 'placeholder, 92 x 92 x 25 mm 4-wire fan assumed: -KF2 X22, box circulation of the hot top zone' },
+      // -GQ3 stands 10 mm in front of the front face of ducts D1 and V1 (z 75), so its outlet face
+      // blows clear across the box.
+      { ref: 'GQ3', group: 'cooling', label: 'GQ3 box fan 2', tag: 'X22', wall: 'left', inside: true, z: 85, y: 50, w: 92, h: 92, in: 25, out: 0, note: 'placeholder, 92 x 92 x 25 mm 12 V 4-wire PC fan (Arctic P9 Max class): -KF2 X22, box circulation of the hot top zone; in front of ducts D1 and V1 so its outlet is not blocked' },
       stub('hose-flange', hose, 'air hose stub', 'cold air to the tower', 2),
       stub('conduit-flange', conduit, 'conduit stub', 'cables and return air', 46),
       // EMC bond of the tower cables at the conduit entry: the tinned copper braid sleeve over the
@@ -198,8 +211,8 @@ Wiring.cabinet = (function () {
       { ref: 'braid-bond', label: 'braid sleeve bond', tag: 'SK 35-D', wall: 'right', inside: true, z: S.encZ(0) + conduit.stubOut + 15, y: S.encY(conduit.boxY) - 15, w: 35, h: 30, in: 20, out: 0, fill: '#c9a227', note: 'Phoenix SK 35-D shield clamp on bare metal of the right wall (paint removed): 360 deg contact of the braid sleeve over the tower signal bundle at the box wall (placement proposal)' },
       { ref: 'XE2', tag: 'M6, tower bond', wall: 'right', inside: true, round: true, z: S.encZ(0) + conduit.stubOut + 60, y: S.encY(conduit.boxY) - 10, w: 20, h: 20, in: 25, out: 0, note: 'M6 earth stud on bare metal next to the conduit stub: PE from -XE1 (wire 77) and the 6 mm2 bonding conductor to the tower frame (wire 78) (placement proposal)' },
       // Booster fan -GQ1 against the hose stub (-KF2 X21): it takes the cold air through the duct
-      // from in front of the unit's outlet into the hose. Inline fan about D100 assumed.
-      { ref: 'GQ1', wall: 'right', inside: true, round: true, z: S.encZ(0) - S.booster.d / 2, y: S.encY(hose.boxY) - S.booster.d / 2, w: S.booster.d, h: S.booster.d, in: S.booster.l, out: 0, tag: 'booster, X21', note: `placeholder, inline fan D${S.booster.d} x ${S.booster.l} mm assumed, at the hose stub` },
+      // from in front of the unit's outlet into the hose. Drawn with the site.js booster size.
+      { ref: 'GQ1', wall: 'right', inside: true, round: true, z: S.encZ(0) - S.booster.d / 2, y: S.encY(hose.boxY) - S.booster.d / 2, w: S.booster.d, h: S.booster.d, in: S.booster.l, out: 0, tag: 'booster, X21', note: `placeholder, drawn as D${S.booster.d} x ${S.booster.l} mm (site.js), at the hose stub; -KF2 X21 is a 12 V 4-wire PC fan header (Arctic P9 Max class), the fan choice is open` },
       { ref: 'BT7', group: 'field', label: 'BT7 NTC2', tag: 'NTC2, cold outlet', wall: 'left', inside: true, z: S.encZ(70), y: S.encY(hose.boxY + 30), w: 10, h: 10, in: 25, out: 0, note: 'NTC2, 10k temperature point at the climate unit cold outlet (-KF2 X45.3/4)' },
       { ref: 'BG3', tag: 'X31', wall: 'top', inside: true, x: 545, z: 355, w: 30, h: 40, in: 60, out: 0, note: 'door contact at the top of the frame, lock side: intrusion signal only, NC to -KF2 DI2 (placement proposal; size from the former safety switch)' },
       { ref: 'glands', label: 'cable gland plate', tag: 'S3D standard, size assumed', wall: 'bottom', x: 300, z: 200, w: 495, h: 220, in: 2, out: 2, note: 'factory gland plate in the bottom; 495 x 220 mm assumed; the box bottom is the top of the flood gap' },
