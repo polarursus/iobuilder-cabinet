@@ -58,7 +58,7 @@ def switches_safe(d):
     d.begin_sheet('sw24safe', '24 V switches with fail-safe defaults: window heater, servo contactor -QA1', notes=SW_NOTES + [
         'U22 ch0 = window-frame PTC heater (F09 T4A, X17): IN_HEAT pulled up, so the heater is ON while the MCU is in',
         'reset or dead; self-regulating PTC 15-20 W with a bimetal in the field; cold inrush up to about 8 A, so T4A.',
-        'U22 ch1 = -QA1 coil (F10 T1A, X18): Finder 22.74, 24 V AC/DC coil about 2.6 W (0.11 A); IN_QA1 pulled down,',
+        'U22 ch1 = -QA1 coil (PTC F10, X18): Finder 22.74, 24 V AC/DC coil about 2.6 W (0.11 A); IN_QA1 pulled down,',
         'so the coil is OFF while the MCU is in reset or dead. The coil has its own varistor; the output clamp',
         '(VS - 70 V, EAS 85 mJ) covers it anyway.',
     ])

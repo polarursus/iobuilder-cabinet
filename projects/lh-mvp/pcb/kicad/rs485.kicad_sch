@@ -672,11 +672,11 @@
 		(effects (font (size 1.27 1.27)) (justify left bottom))
 		(uuid "1bfca24e-2425-530e-b802-35710901b4a1")
 	)
-	(text "X42 pin 1 carries the switched sensor supply +24V_SENS (F05 T1A; -PG1 and -EC1 are mains powered)."
+	(text "X42 pin 1 carries the switched sensor supply +24V_SENS (PTC F05; -PG1 and -EC1 are mains powered)."
 		(exclude_from_sim no)
 		(at 15.24 41.4 0)
 		(effects (font (size 1.27 1.27)) (justify left bottom))
-		(uuid "34639d91-e5b7-59d2-9bb0-182c72f723c6")
+		(uuid "2e25cf35-fe2d-5a19-9077-12c3ce485b06")
 	)
 	(wire
 		(pts (xy 30.48 58.42) (xy 27.94 58.42))

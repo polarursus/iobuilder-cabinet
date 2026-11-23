@@ -40,7 +40,7 @@ def rs485(d):
         'U55 THVD1450 uses TI names (A non-inverting), so U55 A goes to bus B (D1+) and U55 B to bus A (D0-).',
         'DIP SW3: 1 = 120 ohm termination, 2 = bias up, 3 = bias down, 4 unused. Default 1110.',
         'Shield X42.5 to the plated hole H5 (CHASSIS), 4.7 nF 1 kV || 1M from it to M. SM712 at X42, 10 ohm 1206 in A and B.',
-        'X42 pin 1 carries the switched sensor supply +24V_SENS (F05 T1A; -PG1 and -EC1 are mains powered).',
+        'X42 pin 1 carries the switched sensor supply +24V_SENS (PTC F05; -PG1 and -EC1 are mains powered).',
     ])
     k = 3
     d.group('Bus 3')

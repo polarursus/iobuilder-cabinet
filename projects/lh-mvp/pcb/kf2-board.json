@@ -1081,7 +1081,7 @@
      "net": "+24V_S1",
      "kind": "power",
      "max_current_a": 2.0,
-     "note": "F01 T2A: STO channels and brake (data.js S+)"
+     "note": "F01 PTC 1.5A: STO channels and brake (data.js S+)"
     },
     {
      "pin": 2,
@@ -1095,7 +1095,7 @@
      "net": "+24V_S2",
      "kind": "power",
      "max_current_a": 0.5,
-     "note": "F02 T0.5A: limit switches and drive DO (new, protects 0.14-0.25 mm2 cores)"
+     "note": "F02 PTC 0.5A: limit switches and drive DO (new, protects 0.14-0.25 mm2 cores)"
     },
     {
      "pin": 4,
@@ -1286,7 +1286,7 @@
      "net": "+24V_NET",
      "kind": "power",
      "max_current_a": 2.0,
-     "note": "router -TF1 Teltonika RUTC50; U21 ch1, F04 T2A",
+     "note": "router -TF1 Teltonika RUTC50; U21 ch1, F04 PTC 1.5A",
      "silk": "RTR+"
     },
     {
@@ -1585,7 +1585,7 @@
      "net": "+24V_DI",
      "kind": "power",
      "max_current_a": 0.5,
-     "note": "F12 T0.5A, shared by X30-X36"
+     "note": "F12 PTC 0.5A, shared by X30-X36"
     },
     {
      "pin": 2,
@@ -2462,7 +2462,7 @@
      "net": "+24V_SENS",
      "kind": "power",
      "max_current_a": 0.5,
-     "note": "sensor supply U21 ch0, F05 T1A (reserve: -PG1 and -EC1 are mains powered)"
+     "note": "sensor supply U21 ch0, F05 PTC 0.5A (reserve: -PG1 and -EC1 are mains powered)"
     },
     {
      "pin": 2,
@@ -3161,7 +3161,7 @@
      "net": "+24V_QA1",
      "kind": "power",
      "max_current_a": 1.0,
-     "note": "U22 ch1, F10 T1A; dropped in hardware when the watchdog trips"
+     "note": "U22 ch1, F10 PTC 0.5A; dropped in hardware when the watchdog trips"
     },
     {
      "pin": 2,
@@ -3352,7 +3352,7 @@
      "net": "MODEM_ALM",
      "kind": "signal",
      "max_current_a": 0.1,
-     "note": "2N7002 open drain, 60 V, SMBJ33CA; 10k 1206 pull-up to +24V_NET (F04 T2A): the RUTC50 DI reads low 0-6 V, high from 8 V"
+     "note": "2N7002 open drain, 60 V, SMBJ33CA; 10k 1206 pull-up to +24V_NET (F04 PTC 1.5A): the RUTC50 DI reads low 0-6 V, high from 8 V"
     },
     {
      "pin": 2,
@@ -10435,7 +10435,7 @@
    "board_termination": "on (SW3-1)",
    "far_end_termination": "-EC1 (its own setting or 120 ohm at its terminal)",
    "bias": "on (SW3-2, SW3-3)",
-   "supply": "B05 F05 T1A sensor supply (switched, default on; reserve)",
+   "supply": "B05 F05 PTC 0.5A sensor supply (switched, default on; reserve)",
    "note": "rev 0.1 buses 1 and 2 (RS-485 T/RH probes) removed: the probes are SHT45 on I2C"
   }
  ],
@@ -12224,7 +12224,7 @@
   "VP24": "X01.1 + X01.2",
   "VM24": "X01.3 + X01.4",
   "GPIO": "J1 (ribbon to UP CN8)",
-  "S+": "X03.1 (+24V_S1, F01 T2A)",
+  "S+": "X03.1 (+24V_S1, F01 PTC 1.5A)",
   "S-": "X03.2",
   "X10": "X10",
   "X11": "X11",

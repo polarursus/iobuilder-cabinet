@@ -358,11 +358,11 @@
 		(effects (font (size 1.27 1.27)) (justify left bottom))
 		(uuid "511b1fb3-01fb-5bde-b491-dc222f92b848")
 	)
-	(text "U22 ch1 = -QA1 coil (F10 T1A, X18): Finder 22.74, 24 V AC/DC coil about 2.6 W (0.11 A); IN_QA1 pulled down,"
+	(text "U22 ch1 = -QA1 coil (PTC F10, X18): Finder 22.74, 24 V AC/DC coil about 2.6 W (0.11 A); IN_QA1 pulled down,"
 		(exclude_from_sim no)
 		(at 15.24 44.6 0)
 		(effects (font (size 1.27 1.27)) (justify left bottom))
-		(uuid "357b69a9-314f-50e2-bd04-860b66dbd12b")
+		(uuid "83a40894-ed38-5003-a33a-ff2d5ce24a2e")
 	)
 	(text "so the coil is OFF while the MCU is in reset or dead. The coil has its own varistor; the output clamp"
 		(exclude_from_sim no)
