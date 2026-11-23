@@ -87,7 +87,7 @@ no thermal model and no purchasing quantities (rule 10).
 | `cab-hose-conduit` | Hose flange low and conduit flange high on the right (tower) wall, both DN100 placeholders (flanges 130 and 140 mm); the tower stands about 200 mm to the right. The conduit brings the tower cables in next to the drive and the -KF5 column. | User air loop: cold air out through the hose, back through the conduit; diameters open (tower heat load and air flow not known). | cabinet.js walls, outside | user concept; sizes by Claude, placeholder; superseded by `site-ports-reconciled` |
 | `cab-vent` | Membrane vent (IP66, M12 placeholder) in the bottom gland plate. | Keeps the box at ambient, so the tower runs at slight overpressure; the bottom is out of the rain. | cabinet.js walls | user concept; place by Claude |
 | `cab-rows` | Plate rows from the top: D1; -KF2 with -KF1 stacked (left) and -KF5 on R1 with box fan 1 under it (right), the hot zone at the top next to the conduit; drive -TA1 in the right column under -KF5; R2: -TB1, -XD3, -XD4, -RA1, -KF3, -XD5, -XD6, -KF4, -TF1; R3: -QB1, -FA1, -PG1, -FB1, -FC1 to -FC6, -XD9, -QA1; R4: -XD1, -XE1, -XD2 and the reserve; at the bottom the cold-air duct. Wire ducts 40 x 60 mm, size to confirm with the conductor count. | Mains near the bottom entry, the computers and the drive near the conduit to the tower, the return air from the tower across -KF5 first. | cabinet.js | Claude, proposal; superseded by `box-relayout-800` |
-| `cab-kf2-stack` | -KF2 on 10 x M4 x 10 mm standoffs at its holes; -KF1 per kf2-board.json stack: heatsink underside 18.35 mm, top 65.98 mm above the plate, 5 standoffs from the -KF2 top (11.6 mm) to the UP board (36.6 mm). The -KF2 model is the rev 0.1 STEP (`cad/KF2_kf2-rev0.1/`); rev 0.2 is expected to keep the 270 x 180 mm outline and the 10 holes. | Board spec; another work stream revises the board. | cabinet.js free; parts/devices.js | kf2-board.json; coordinating agent (2026-11-23) |
+| `cab-kf2-stack` | -KF2 rev 0.3 on 9 x M4 x 20 mm standoffs at H1-H9, each an RF bond to the plate; -KF1 upside down on 4 x M2.5 x 11 mm standoffs from the -KF2 top (21.6 mm) to the UP component side (32.6 mm), heatsink top 52.4 mm above the plate, its I/O band through the notch down to 4.8 mm. The -KF2 model is the rev 0.3 STEP (`cad/KF2_kf2-rev0.3/`). Details in `cab-r3-board` and `cab-r3-up`. | Board spec rev 0.3 (kf2-board.json board and stack). | cabinet.js free; parts/devices.js | kf2-board.json; coordinating agent (2026-11-23); rev 0.3 on 2026-11-23, DRAFT |
 | `cab-qa1-contactor` | New -QA1 between -FC1 and -TA1: Finder 22.74.0.024.1717 (3 NO + 1 NC mirror contact, 24 V AC/DC coil, 35 x 85 x 64.4 mm): L and N through two NO contacts, the third NO spare, the NC mirror contact to -KF2 X33 (spare DI4). The coil is fed by -KF2 through an output in series with a hardware watchdog, still being designed: coil wires 64 and 65 are planned only. | The user wants the drive de-energized by a contactor with feedback. | data.js -QA1, wires 18, 19, 62-67 | user request of 2026-11-23; type proposed by Claude |
 | `cab-tb2-dropped` | -TB2 dropped: the 12 V is made on -KF2 from 24 V. Its wires 24-26, 35 and 36 are retired, -KF2 loses its 12 V input pins, -FC3 stays as a spare MCB. | Fewer parts; the board revision makes the 12 V. | data.js; project.js retiredWireIds | user decision of 2026-11-23 (via the coordinating agent) |
 | `cab-tb1-240w` | -TB1 about 240 W / 10 A at 24 V: Mean Well XDR-240-24 proposed (40 x 125.2 x 116 mm, -40 to +85 C). The lh-poc supplies as built are Mean Well XDR-120E (projects/lh-poc/DECISIONS.md `power-supplies-meanwell-xdr120e`); the Schneider ABL units were only an earlier lh-poc choice, so the same family is the XDR. | It now feeds everything on 24 V. | data.js -TB1; parts.js | user decision of 2026-11-23 (240 W); type by Claude |
@@ -326,7 +326,9 @@ at -XF1, eleven bundle cables and the three cores of WG34 are new; the device li
 router and safety chain: 128 (wires 0/69, cable cores 0/31, bundle cables 0/28): wires 40-43 and
 45-47 and the cores of WG5 are gone, wire 64 now ends on -SF1.11, wires 82-84 are new, WD10 and
 WG23 are gone, WG21 and WG22 end on -TF1; the device list drops -XD6, -KF4 and -BG4; 9 pages.
-The other checks need conductor routes and do not run for this project.
+2026-11-23, -KF2 rev 0.3 in the cabinet data: still 128 (wires 0/69, cable cores 0/31, bundle
+cables 0/28): WG17 (the J1-CN8 ribbon) is gone and WG36 (-KF2 X19 to -TF1.DI, modem alarm) is
+new; 9 pages. The other checks need conductor routes and do not run for this project.
 
 ## Control board -KF2 draft of 2026-11-22
 
@@ -650,3 +652,48 @@ map: `pcb/kf2-board.json`; outputs in `~/Documents/LH/Engineering/MVP/PCB/rev0.3
 | `kf2-open-rom-boot` | The STM32 ROM UART bootloader takes any image (CE technical file, software section). Options: (a) keep it as the last resort, reachable only from the UP through the CN8 BOOT0 and NRST lines inside the locked box, with the server checking the hashes of the loader and the image at every start and logging a mismatch as an intervention; (b) lock it after production programming with the option bytes (SWD on the bench stays), which loses the remote recovery of a broken loader. Claude proposes (a). | U10; firmware |
 | `kf2-open-booster-fan` | The air study (`site-sim-coupled-*`) assumes a San Ace 92HV class booster (190 Pa shut-off, 165 m3/h free). An Arctic P9 Max gives about 60 Pa shut-off and 99 m3/h free: check one P9 Max, two in series, or a 12 V high-pressure 92 mm fan on the same 4-pin header. | -GQ1, X21 |
 | `kf2-open-cn8-pin1` | On hardware: CN8 pin 1 at the DC jack end (u 9.0) with the odd row inboard (AAEON drawing and the Pi layout); pad k = pin k depends on it. The AAEON heatsink screw thread (for the male-female standoffs) on a sample. | J1; standoffs |
+
+## -KF2 rev 0.3 in the cabinet data (2026-11-23)
+
+`data.js`, `sheets.js`, `project.js`, `cabinet.js`, `parts.js` and `parts/devices.js` follow
+`pcb/kf2-board.json` rev 0.3 (connector edges, holes H1-H9, stack) and the "Control board -KF2
+rev 0.3" section above. Plug names stay as data.js had them (MSTB 2,5 / MC 1,5 classes) while
+the board's cost review changes the header families. No conductor has a length (no routes).
+Commits 8b94db6 (data) and 23bd5a1 (layout). DRAFT: every row below is a draft until the user
+accepts it.
+
+### Decisions
+
+| Id | Decision | Why | Where | Source |
+|---|---|---|---|---|
+| `cab-r3-board` | -KF2 at plate x 90-360, y 60-212 (270 x 152 mm), on 9 x M4 x 20 mm standoffs at H1-H9 (plate y = 152 - board y), each a plated hole on bare plate metal; box from the board underside (20 mm) to its tallest part (33.3 mm above the plate). Model `cad/KF2_kf2-rev0.3/kf2.glb`, converted cleanly from the rev 0.3 STEP by tools/step-to-glb.js (160 110 triangles, 270 x 152 mm, z -2.42 to 13.28 mm). | Rev 0.3 board; every standoff is an RF bond (`kf2-r3-chassis`). | cabinet.js free KF2; parts/devices.js iobuilder-kf2-rev03; parts.js | DRAFT; kf2-board.json, board agent (x 90) |
+| `cab-r3-up` | -KF1 drawn as two boxes: the body (x 90-180, y 71.4-157, z 23.8-52.4: from CN8, its lowest part over -KF2, to the heatsink top) on 4 x M2.5 x 11 mm standoffs (z 21.6-32.6), and the I/O band through the notch (x 83.1-118.5, y 80.25-151, z 4.8-32.6). The UP model of the board view is not drawn in the cabinet view. | kf2-board.json stack; the band from the UP STEP mesh (cad/KF1_up-squared-7100, registry frame): DC jack face 6.9 mm, RJ45/USB/HDMI faces 1.3 mm left of the -KF2 edge, lowest part 14.6 mm under the -KF2 bottom (spec 15.2, used). | cabinet.js free KF1 | DRAFT; Claude |
+| `cab-r3-io-room` | Board at x 90-360 as the board agent proposed (`kf2-r3-io-room`), with angled RJ45 plugs (-WG20, -WG21) and an angled locking DC plug (-WD7). Measured to duct V1: 48.7 mm from the RJ45, USB and HDMI faces, 43.1 mm from the DC jack face; right edge 30 mm to V2, top edge 20 mm to D1, bottom edge 58 mm to D4. | Angled plugs need 35-40 mm, straight ones with their bends 60-70 mm. No better fit: V2 and R1 (x 440-546) fix the right side, and a board further right leaves 20 mm or less for the right-edge plugs. | cabinet.js; data.js WD7 | DRAFT; board agent proposal, measured by Claude |
+| `cab-r3-gq3` | -GQ3 moves forward on the left wall from z 40-132 to z 85-177 (y 50-142 unchanged): its outlet face stands 10 mm in front of the front face of D1 and V1 (z 75). V1 stays as it is. | The 3D layout gave 38 % of its outlet face blocked (V1 31.7 %, D1 6.3 %; the air study's about 40 %), now 0 %. A shorter V1 would open the D1-V1 corner. It stays above the -EC1 return opening (y 165-235), clear of the door braid (z 345) and on the flat 377 mm of the side panel. | cabinet.js walls GQ3 | DRAFT; Claude |
+| `cab-r3-x19` | New -WG36 "Modem alarm cable": 2 cores with a 2-pole 3.81 mm plug (MC 1,5/2-STF class) from -KF2 X19 (1 MODEM_ALM, 2 M) to the RUTC50 4-pin socket, pin 3 DI and pin 2 ground; new pins -KF2.X19 and -TF1.DI. On the overview -KF2 grows to 540 high (y 1155); sheets 3 and 5 move -XD3 and -BG3 25 down. | `kf2-r3-x11-x19`: closed = OK, open while the MCU is in reset or dead. | data.js KF2, TF1, WG36; sheets.js | DRAFT; user via the board agent, cable by Claude |
+| `cab-r3-x11` | X11: pins 1/2 feed -TF1 (-WD9, unchanged), pins 3/4 are a spare 24 V on the same switch channel and fuse (F04 T2A), silk "ROUTER -TF1 / SPARE". No X15 is left in the project data. | `kf2-r3-x11-x19`. | data.js KF2 X11, WD9 | DRAFT; kf2-board.json |
+| `cab-r3-fans` | -GQ1, -GQ2, -GQ3 are 12 V 4-wire PC fans (Arctic P9 Max class) on the KK headers X21, X20, X22 (1 GND, 2 +12 V, 3 tach, 4 PWM), F06-F08 T1A on +12 V. -WG3, -WG25 and -WG26 are the fans' standard PC fan leads with no MC plug (sold with the fan, an extension lead where one does not reach). -GQ1 stays drawn at the site.js booster size (D110 x 62). | `kf2-r3-fans`; site.js belongs to the air study. | data.js GQ1-GQ3, WG3, WG25, WG26; cabinet.js notes | DRAFT; user via the board agent |
+| `cab-r3-wg17` | -WG17 (the 40-way ribbon J1 to CN8) is retired (project.js retiredCableIds): CN8 plugs straight into the J1 socket. The pins -KF1.GPIO and -KF2.GPIO stay, without a conductor. | `kf2-r3-up-mount`: no ribbon. | data.js; project.js | DRAFT; Claude |
+| `cab-r3-pc-leads` | -WD7: 12 V lead about 150 mm, 0.75 mm2, angled 5.5/2.5 locking DC plug, out of the left edge at X14 (below the notch) up into the notch to CN20. -WG27: 60 mm harness, JST XHP-3 at J4 (top left of -KF2) to a CATCH 1204-700-06SMR mate at CN17. The lengths are text in the spec only. | kf2-board.json stack.up_board.cables. | data.js WD7, WG27 | DRAFT; kf2-board.json |
+| `cab-r3-bus3-shield` | X42 pin 5: the bus 3 shield is DC-bonded to the plate through H5, with 4.7 nF 1 kV parallel to 1M to M; the -WG35 note and the bus open item say so instead of "RC to M on the board". | `kf2-r3-chassis`. | data.js WG35, open items | DRAFT; board agent |
+| `cab-r3-mcu-text` | Texts that named the rev 0.2 hardware watchdog describe the rev 0.3 MCU: 3 s after the server heartbeat stops it drops the -QA1 coil, runs the climate control on its own and opens the modem alarm; in reset its pulls hold -QA1 off, the fans at 100 %, the heater on and the network and sensor supplies on; it resets the PC through J4 when the PC heartbeat stops. | `kf2-r3-mcu`, `kf2-fw-watchdog`, kf2-board.json mcu.pins reset defaults. | data.js KF2 note, QA1 source, WG27 note | DRAFT; board agent |
+
+### Rail fill (unchanged by this step)
+
+R1 22.0 of 106 mm free (20.8 %), R2 67.6 of 340 mm (19.9 %, 0.4 mm short of the 20 % target),
+R3 76.0 of 500 mm (15.2 %, `tb2-open-r3`); all rails 165.6 of 946 mm (17.5 %). No duct fill can be
+given: the placement layout routes no conductor (rule 10). Depth: 210 mm needed (-TA1 with its
+cable bend) of 360 mm usable; the -KF1 heatsink top is 52.4 mm above the plate.
+
+### Open items
+
+| Id | Open item | Where |
+|---|---|---|
+| `cab-r3-open-modem-pullup` | The RUTC50 digital input reads a voltage (non-isolated, low 0-6 V, high 8 V to the supply voltage; Teltonika wiki, RUTC50 Input/Output), and the MODEM_ALM net has only Q29, D29 and X19.1: the open (alarm) state floats. It needs a pull-up to +24 V, on the board at X19 or in the router plug from pin 1. For the board agent. | X19, -WG36, -TF1 |
+| `cab-r3-open-router-plug` | Does the RUTC50 power plug take two cores in pin 2 (the -WD9 ground and the -WG36 M)? Else one ground core serves both. | -TF1, WD9, WG36 |
+| `cab-r3-open-service` | Straight HDMI and USB service plugs (60-70 mm) do not fit in front of V1 (48.7 mm): service through short angled adapters. | -KF1, V1 |
+| `cab-r3-open-top-edge` | 20 mm between the top-edge plugs (X48 to X46) and D1: enough for a plug with its cores straight into the duct slots; check with the chosen plug. | -KF2, D1 |
+| `cab-r3-open-booster` | -GQ1 is still drawn as the D110 x 62 inline placeholder of site.js; a 92 mm PC fan (or two in series) changes the hose stub geometry (`kf2-open-booster-fan`). | site.js, cabinet.js GQ1 |
+| `cab-r3-open-sim` | The air study ran on the rev 0.2 layout (board at x 80, -GQ3 at z 40): run it again before quoting its box numbers. | sim |
+| `cab-r3-open-plugs` | The board's cost review moves the headers to other families (`kf2-r3-connectors`); the plug names in data.js follow once the board is done. | data.js cables |
+| `cab-r3-open-up-model` | The UP is drawn as boxes in the cabinet view; its mesh (cad/KF1_up-squared-7100, metres, not in cad/models.json) would need a scaled model entry. | -KF1 |
