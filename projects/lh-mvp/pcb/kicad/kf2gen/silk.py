@@ -1,5 +1,5 @@
 """Silkscreen: connector function labels and pin texts, fuse ratings, LED and test point labels,
-the UP corners, the IO Builder wordmark with the board name, designation, revision and a serial
+the UP corners, the IO Builder logo with the board name, designation, revision and a serial
 number field. silk_tidy.py puts the connector texts behind their headers and moves the other
 labels clear of pads and outlines after routing. Text 1.0 mm high, 0.15 mm stroke (JLC minimum)."""
 
@@ -152,29 +152,27 @@ def up_outline(board, design):
 
 
 # top branding in the free strip between the 12 V LED row and the fan control (x 153.5-229.5,
-# y 92.5-99.25 after placement): round mark, wordmark, then three text lines and the S/N field
-BRAND_X, BRAND_Y = 154.2, 92.75
-BRAND_H = 6.3               # wordmark height: its tagline strokes come out at 0.15 mm
+# y 92.0-99.5 after placement): the IO Builder header logo traced from the manual's PNG, then the
+# text block with the S/N field. 50 mm keeps the thinnest silk bridge of the mark at 0.15 mm and
+# its smallest dot at about 0.19 mm.
+LOGO = 'iobuilder-header.png'
+LOGO_X, LOGO_Y, LOGO_W = 154.4, 92.04, 50.0
+TEXT_X = 206.6
 
 
 def branding(board):
-    from . import svg_silk
+    from . import bitmap_silk
     from .schematic import DOC, DATE, REV
-    x, y = BRAND_X, BRAND_Y
-    mark = svg_silk.svg_shapes(os.path.join(ART, 'iobuilder-mark.svg'))
-    x1 = svg_silk.place(board, mark, x, y + 0.15, BRAND_H - 0.3)[2]
-    word = svg_silk.svg_shapes(os.path.join(ART, 'iobuilder-logo.svg'))
-    x2 = svg_silk.place(board, word, x1 + 1.0, y, BRAND_H, grow=0.01)[2]
-    tx = x2 + 1.9
-    rows = ['Digitize R MVP -KF2 control board', '%s Rev %s %s' % (DOC, REV.split()[0], DATE)]
+    mask = bitmap_silk.silk_mask(os.path.join(ART, LOGO))
+    bitmap_silk.place(board, mask, LOGO_X, LOGO_Y, LOGO_W)
+    rows = ['Digitize R MVP -KF2', 'control board', '%s Rev %s' % (DOC, REV.split()[0]),
+            '%s  24 V PELV' % DATE, 'S/N']
     for k, row in enumerate(rows):
-        _role(text(board, row, tx, y + 5.1 - 1.9 * k, SIZE, just='left'), 'fixed')
-    _role(text(board, '24 V PELV', tx, y + 1.25, SIZE, just='left'), 'fixed')
-    _role(text(board, 'S/N', tx + 9.6, y + 1.25, SIZE, just='left'), 'fixed')
-    bx = tx + 13.6
-    for a, b in (((bx, y + 0.25), (229.0, y + 0.25)), ((229.0, y + 0.25), (229.0, y + 2.25)),
-                 ((229.0, y + 2.25), (bx, y + 2.25)), ((bx, y + 2.25), (bx, y + 0.25))):
-        line(board, a, b)
+        _role(text(board, row, TEXT_X, 98.9 - 1.45 * k, SIZE, just='left'), 'fixed')
+    bx0, by0, bx1, by1 = TEXT_X + 4.0, 92.45, 228.6, 93.85     # clear of the X46 pin 1 mark
+    for p, q in (((bx0, by0), (bx1, by0)), ((bx1, by0), (bx1, by1)), ((bx1, by1), (bx0, by1)),
+                 ((bx0, by1), (bx0, by0))):
+        line(board, p, q)
 
 
 def logo(board):
