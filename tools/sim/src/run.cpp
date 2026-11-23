@@ -49,6 +49,15 @@ void Solver::run(const std::string& logPath) {
                   "%6d  mass %.2e  out %.1f leak %.2f slot %.1f m3/h  pOut %.1f Pa  pane %.2f cam %.2f motor %.2f head %.2f C  balance %+.3f  %.0f s\n",
                   it, m.mass, m.Qout * 3600, m.Ql * 3600, m.Qn * 3600, m.pOut, m.tPane, m.tCamera, m.tMotor, m.tHead, m.balance, sec);
     say(line);
+    if (!links.empty()) {
+      std::string ls = "        links:";
+      for (size_t k = 0; k < links.size(); k++) {
+        char b[96];
+        std::snprintf(b, sizeof b, " %s %.2f m3/h %.2f C;", links[k].name.c_str(), m.qLinks[k] * 3600, m.tLinks[k]);
+        ls += b;
+      }
+      say((ls + "\n").c_str());
+    }
     if (!std::isfinite(m.mass) || !std::isfinite(m.tMax) || m.tMax > 1e4) {
       if (log) std::fclose(log);
       throw std::runtime_error("the solution diverged");
@@ -57,8 +66,11 @@ void Solver::run(const std::string& logPath) {
     const Monitor& a = history[history.size() - 4];
     auto close = [&](double x, double y) { return !(std::isfinite(x) && std::isfinite(y)) || std::fabs(x - y) <= C.tempTol; };
     auto flowClose = [&](double x, double y) { return std::fabs(x - y) <= 2e-3 * std::max(C.Qin, 1e-9); };
+    // Links: their end temperatures sit in the moving box air, and a law link's flow answers
+    // a fraction of a pascal at its ends: 3 times the temperature tolerance, 1 % of the flow.
     bool linksOk = m.tLinks.size() == a.tLinks.size();
-    for (size_t k = 0; linksOk && k < m.tLinks.size(); k++) linksOk = close(m.tLinks[k], a.tLinks[k]) && flowClose(m.qLinks[k], a.qLinks[k]);
+    for (size_t k = 0; linksOk && k < m.tLinks.size(); k++)
+      linksOk = std::fabs(m.tLinks[k] - a.tLinks[k]) <= 3 * C.tempTol && std::fabs(m.qLinks[k] - a.qLinks[k]) <= 0.01 * std::fabs(m.qLinks[k]) + 1e-9;
     const bool ok = m.mass <= C.massTol && close(m.tPane, a.tPane) && close(m.tCamera, a.tCamera) && close(m.tMotor, a.tMotor) &&
                     close(m.tHead, a.tHead) && flowClose(m.Qn, a.Qn) && flowClose(m.Ql, a.Ql) && linksOk && std::fabs(m.balance) <= C.balanceTol;
     if (ok) {
