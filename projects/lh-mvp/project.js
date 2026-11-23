@@ -27,7 +27,39 @@ Wiring.project = {
         { ref: 'GQ1', blow: '+x', size: 92, depth: 25, at: 'outlet', sleeve: true, link: 'hose' },
         { ref: 'GQ2', blow: '+y', size: 92, depth: 25, link: '-GQ2' },
         { ref: 'GQ3', blow: '+x', size: 92, depth: 25, link: '-GQ3' }
-      ]
+      ],
+      // Exploded view of the tower (engine/cabinet3d-explode.js): lift = step x spacing x slider.
+      // The order is the way the tower comes apart from above: lid, head tube with its window,
+      // air-curtain feed, head floor and mirror, shell tube, top cap, platform, bearing, top deck,
+      // camera and lens out of the tube top, rotating tube, spacer; the base tube, the motor
+      // space, the plinth, the posts, the riser and the cables stay. The steps also set the
+      // distance: each group clears the one under it at 1, and each lining is drawn 60 mm out of
+      // the top of its tube. Rules by id and id prefix, so a reshaped part keeps its place.
+      explode: {
+        title: 'Explode tower',
+        spacing: 100,
+        note: 'air result shows the assembled tower',
+        steps: [
+          { id: 'head-lid', step: 18, label: 'Head lid' },
+          { id: 'head-lining', step: 17.4, label: 'Head lining' },
+          { id: ['head-tube', 'head-screws', 'head-bond-braids', 'head-ptc-heater', 'head-ntc-glass'], prefix: 'head-window-', step: 16.8, label: 'Head tube (skirt) with the window' },
+          { id: ['head-nozzle', 'head-feed-bypass'], step: 13, label: 'Air-curtain feed: ring plenum and nozzle' },
+          { id: 'head-floor', step: 12.6, label: 'Head floor ring' },
+          { prefix: 'poc-mirror', step: 12.6, label: 'Mirror and mount (PoC)' },
+          { id: 'tower-shell-lining', step: 12.2, label: 'Shell tube lining' },
+          { id: 'tower-shell-tube', step: 11.6, label: 'Shell tube' },
+          { id: 'tower-top-cap', step: 6.5, label: 'Top cap, supply channel' },
+          { id: 'poc-platform', step: 5.8, label: 'Rotating platform (PoC)' },
+          { id: 'poc-bearing-housing', step: 5.2, label: 'Bearing 61840 and housing (PoC)' },
+          { id: 'tower-top-deck', step: 4.8, label: 'Top deck' },
+          { id: ['poc-camera', 'poc-lens', 'tower-ntc-camera'], step: 2.6, label: 'Camera and lens (PoC)' },
+          { prefix: 'tower-tube-', id: ['tower-limit-cam', 'tower-bond-braid-head'], step: 1.6, label: 'Rotating tube, arched openings' },
+          { id: 'poc-spacer', step: 0.8, label: 'Spacer (PoC)' },
+          { id: 'tower-base-lining', step: 0.6, label: 'Base tube lining' },
+          { id: ['tower-posts', 'tower-supply-riser'], step: 0, label: 'Posts and supply riser (stay)' },
+          { id: 'tower-base-tube', step: 0, label: 'Base tube (stays)' }
+        ]
+      }
     }
   },
 

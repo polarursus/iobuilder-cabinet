@@ -186,6 +186,11 @@
             <button type="button" data-toggle="air" title="Air paths: supply blue, return orange">Air</button>
             <button type="button" data-toggle="motion" title="Colour the site parts by motion, sweep the rotating parts across their working sector and turn the fans">Motion</button>
           </div>
+          <div class="tool-group c3d-explode" role="group" aria-label="Exploded view" data-explode-group hidden>
+            <label class="c3d-explode-label" for="c3d-explode">Explode</label>
+            <input type="range" id="c3d-explode" data-explode="t" min="0" max="1000" value="0" title="Pull the parts apart along the vertical axis, in the order they come off: 0 assembled, right end fully apart">
+            <span class="c3d-explode-note" aria-live="polite" hidden></span>
+          </div>
           <div class="tool-group" role="group" aria-label="Wire selection" data-needs="routes">
             <button type="button" data-toggle="ontop" title="Draw the wires and their markings over everything, to follow whole runs">On top</button>
             <button type="button" data-action="clear-wires" title="Clear the clicked wires (Esc)" disabled>Clear</button>

@@ -113,3 +113,12 @@ field `<run>.field.json/.bin` (about 10 MB per run at 5 mm). The 3D toolbar's Ai
 the section plane (air cells only) and, with Flow, animates particles on the kept side
 (`engine/cabinet3d-sim-flow.js`; still streamlines under reduced motion). After any change to the
 tower geometry or the cabinet layout (`cabinet.js`), run the study again before quoting its numbers.
+
+## 3D fans and exploded view
+
+A project's `settings.view3d.fans` (project.js) draws the listed devices as axial fans in place of
+their boxes (`engine/fan-geom.js`, `engine/cabinet3d-fans.js`; the box stays the hidden picking
+proxy); the blades turn while the air result shows Flow or Motion is on, at a speed from the
+run's link flow. `settings.view3d.explode` gives the site assembly an exploded view on the toolbar
+slider (`engine/cabinet3d-explode.js`): rules by part id, id prefix or group, each with a step,
+lift = step x spacing x slider; the air result is hidden while the parts are apart.

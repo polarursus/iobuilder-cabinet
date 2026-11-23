@@ -345,6 +345,11 @@ Wiring.cabinet3dCut = (function () {
         stage.requestRender();
       },
       isOn: () => on,
+      // The bounds changed (parts moved apart): the plane, its caps quad and the slider follow.
+      redraw: () => {
+        pos = Math.min(bounds.max.getComponent(axis), Math.max(bounds.min.getComponent(axis), pos));
+        draw();
+      },
       state: () => ({ on, axis, sign, pos }),
       onChange: (fn) => { listeners.push(fn); }
     };
