@@ -28,6 +28,7 @@ Wiring.projectRegistry = {
           "view": "projects/lh-mvp/pcb/view/kf2"
         }
       ],
+      "sim": { "config": "tower-sim.js", "dir": "projects/lh-mvp/sim" },
       "checks": ["schematic"]
     }
   ]

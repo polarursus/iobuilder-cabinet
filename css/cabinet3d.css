@@ -319,3 +319,8 @@
 .c3d .tool-group > button[data-cut-axis][aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
 .c3d .c3d-cut input[type="range"] { width: 130px; margin: 0 6px; vertical-align: middle; }
 .c3d .c3d-cut-at { display: inline-block; min-width: 9ch; font-family: var(--font-mono); font-size: 11px; font-variant-numeric: tabular-nums; color: var(--muted); }
+
+/* Flow and heat result of a site assembly (cabinet3d-sim.js). */
+.c3d .c3d-sim select { max-width: 260px; min-height: 30px; margin-left: 6px; padding: 2px 6px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--surface); color: var(--ink-2); font-size: 13px; }
+.c3d .c3d-sim-notes .c3d-sim-case { margin: 8px 0 2px; font-weight: 600; color: var(--ink); }
+.c3d .c3d-sim-notes li.is-shown { background: var(--accent-soft); }

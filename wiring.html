@@ -177,6 +177,10 @@
             <input type="range" data-cut="pos" min="0" max="1000" value="500" aria-label="Position of the section plane">
             <span class="c3d-cut-at" aria-live="polite"></span>
           </div>
+          <div class="tool-group c3d-sim" role="group" aria-label="Flow and heat result" data-sim-group hidden>
+            <button type="button" data-sim="toggle" aria-pressed="false" title="Show the temperature and the air movement of a simulated case on the section plane (the stored result plane nearest to it)">Air result</button>
+            <select data-sim="run" aria-label="Case and arrangement of the result"></select>
+          </div>
           <div class="tool-group" role="group" aria-label="Site" data-needs="site" data-site-layers hidden>
             <button type="button" data-toggle="air" title="Air paths: supply blue, return orange">Air</button>
             <button type="button" data-toggle="motion" title="Colour the site parts by motion and sweep the rotating parts across their working sector">Motion</button>
@@ -202,6 +206,7 @@
           </div>
           <ul class="legend c3d-legend" aria-label="Element types"></ul>
           <div class="c3d-cfd-legend" aria-live="polite" hidden></div>
+          <div class="c3d-cfd-legend c3d-sim-legend" aria-live="polite" hidden></div>
           <p class="c3d-display-status" aria-live="polite"></p>
         </div>
         <div class="c3d-workspace">

@@ -96,6 +96,10 @@ Wiring.cabinet3dCut = (function () {
       return `${LETTERS[k]} ${Math.round(p.getComponent(k))} mm`;
     }
 
+    // Listeners of the plane (the result slice follows it): fn({ on, axis, sign, pos }).
+    const listeners = [];
+    const notify = () => listeners.forEach((fn) => fn({ on, axis, sign, pos }));
+
     function draw() {
       plane.set(unit(axis, sign), -sign * pos);
       const c = corners();
@@ -120,6 +124,7 @@ Wiring.cabinet3dCut = (function () {
       if (readout) readout.textContent = on ? readoutText() : '';
       if (toggle) toggle.setAttribute('aria-pressed', String(on));
       box.querySelectorAll('[data-cut-axis]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.cutAxis) === axis)));
+      notify();
       stage.requestRender();
     }
 
@@ -220,7 +225,12 @@ Wiring.cabinet3dCut = (function () {
 
     draw();
     // Models that load later take both sides too.
-    return { refresh: () => { if (on) setSides(true); }, isOn: () => on };
+    return {
+      refresh: () => { if (on) setSides(true); },
+      isOn: () => on,
+      state: () => ({ on, axis, sign, pos }),
+      onChange: (fn) => { listeners.push(fn); }
+    };
   }
 
   return { attach };

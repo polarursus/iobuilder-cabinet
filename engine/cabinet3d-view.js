@@ -266,6 +266,7 @@ Wiring.cabinet3dView = (function () {
     C3().populate(stage, model);
     if (Wiring.cabinet3dSite) stage.site = Wiring.cabinet3dSite.attach(stage, container, model, cab);
     if (Wiring.cabinet3dCut) stage.cut = Wiring.cabinet3dCut.attach(stage, container, model);
+    if (Wiring.cabinet3dSim) stage.sim = Wiring.cabinet3dSim.attach(stage, container, model);
     // The first view is framed once the host has a size; the camera aspect enters the fit.
     // stage.initialView: a preset asked for before that (the flow result opens on its plane).
     let framed = false;

@@ -235,5 +235,5 @@ Wiring.towerNetwork = (function () {
     return CASES.map((c) => ({ case: c, results: ARRANGEMENTS.map((a) => run(c, a, opts)) }));
   }
 
-  return { CASES, ARRANGEMENTS, LOADS, FLOW, HYD, run, study, supplyFloor, pressure, dewPoint, geometry };
+  return { CASES, ARRANGEMENTS, LOADS, FLOW, HYD, run, study, supplyFloor, pressure, leakFlow, returnFlow, dewPoint, geometry };
 })();
