@@ -792,3 +792,22 @@ search snapshots of 2026-11-23, to confirm on the live pages. DRAFT. Coordinates
 | `box-open-lining-measure` | Measure on a delivered S3D: the plate offset (the 10 mm back lining needs at least 13 mm), the door rim depth, the lock bar position and the door zone. | lining |
 | `box-open-lining-floor` | The floor lining over the gland plate: cut-outs for every gland and later entries, the breathers kept open, -RF1 on bare metal, -BL1 at the bare floor so water reaches it; condensate must not collect under the foam. | lining bottom |
 | `box-open-breather-flow-law` | The DA 084's flow is not published. As an orifice, Q = Cd A sqrt(2 dp / rho); the study's 40 l/min at 5 Pa matches A of about 400 mm2 with Cd 0.6 per piece. Its 40.5 mm bore is 1288 mm2, an upper bound. To measure or ask STEGO. | vent, vent-2, sim |
+
+### Unit openings, duct mouth and door rim (2026-11-24)
+
+The final air study (056511f) found the climate unit's fan lifting about 115 Pa with the lining
+(46 Pa unlined) and the door losing 82 W (26 W fully lined). Layout fixes, commit 367595d. DRAFT.
+Enclosure frame: z from the back wall, y from the box top (the 3D view counts y up from the
+bottom).
+
+| Id | Decision | Why | Where | Source |
+|---|---|---|---|---|
+| `box-lining-unit-cutouts` | The lining round the unit openings is cut out wide and stepped to flare towards the box (drawn as two 10 mm layers; cut from one 19 mm sheet with a bevelled edge). Return opening (z 100-300, y 165-235): wall layer z 70-330, y 145-265 (260 x 120 mm), face layer z 55-345, y 145-280 (290 x 135 mm); the margin above it is 20 mm in both layers (the unit's top edge outside, -GQ3 inside). Outlet opening (z 140-260, y 565-635): wall layer z 110-290, y 535-665 (180 x 130 mm), face layer z 95-305, y 520-680 (210 x 160 mm). -BT7 stands in the outlet cut-out. | The 20 mm deep cut-outs the size of the openings throttled the unit's fan. The bared steel lies behind the unit casing outside, so it loses little heat. | cabinet.js UNIT_RET, UNIT_COLD, CUT_*, lining | DRAFT; coordinator (air study), sizes by Claude |
+| `box-duct-mouth` | The booster suction duct's mouth moves to 60 mm from the left lining face (x 80, 80 mm from the bare wall; it was 20 mm from the lining face); the duct now runs x 80-574.6, still on the outlet axis so the booster draws from the unit jet (`site-booster`). site.js `duct.gap` (40 mm, from the bare wall) and the tower notes text built from it no longer give the mouth position: cabinet.js DUCT_MOUTH does. | Back-pressure on the unit fan; the jet core of a 120 x 70 mm opening runs several hundred mm, so 60 mm keeps the capture. | cabinet.js cold-duct | DRAFT; coordinator (at least 40 mm), 60 mm by Claude |
+| `box-door-rim` | The door lining grows to x 35-535, y 35-765, z 380-400 (500 x 730 mm, was 480 x 720), and 10 mm rim strips line the inner edges of the front frame opening on the hinge side (x 20-30, y 20-780), the top (x 30-535, y 20-30) and the bottom (x 30-535, y 770-780), z 377-397: they continue the wall lining past the end of the flat side panel to 3 mm short of the door. The door closes with 5 mm play between its lining and the strips and 5 mm to the lock bar path; nothing touches the seal land. Left bare: the lock side band x 535-580 of the door and the lock side of the frame (the lock bar and its hooks at the top, middle and bottom), the 5 mm play gaps and the 3 mm between the strips and the door. Assumed: the frame's clear opening 20 mm in from the box outline with the seal on its land at z 377-400, the lock bar on the door at x 540-575. | The bare door rim and the 3 mm gap cost about 55 W. | cabinet.js lining (RIM, PLAY, LOCK_BAR) | DRAFT; coordinator (air study), geometry by Claude |
+| `box-lining-quantity` | Per box: 19 mm about 1.31 m2 net (right wall 0.29, left wall 0.24 after its cut-outs, top and bottom 0.41, door 0.37), about 1.5 m2 with offcuts; 10 mm about 0.52 m2 (back 0.48, rim strips 0.035), about 0.6 m2 with offcuts. One 6 m2 roll of 19 mm still covers both units. | Supersedes the areas in `box-lining`. | data.js open item Enclosure | DRAFT; Claude |
+
+| Id | Open item | Where |
+|---|---|---|
+| `box-open-frame-measure` | Measure on a delivered S3D: the front frame's clear opening and land, the lock bar path and its hook points, so the rim strips and the door lining fit with their 5 mm play. | lining, door |
+| `box-open-duct-gap-source` | site.js `duct.gap` and the tower notes text still read 40 mm; the air study's files carry them. | site.js, tower-notes.js |
