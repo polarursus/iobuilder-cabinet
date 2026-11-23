@@ -129,17 +129,17 @@ Wiring.cabinet = (function () {
       }
     ],
 
-    // Devices fixed on the plate. -KF2 stands on 10 x M4 x 10 mm standoffs at its mounting holes
-    // (kf2-board.json, board y turned to plate y); -KF1 on 5 x M2.5 x 25 mm standoffs on -KF2,
+    // Devices fixed on the plate. -KF2 (rev 0.2, 240 x 152 mm) stands on 7 x M4 x 10 mm
+    // standoffs at its mounting holes H1-H7 (kf2-board.json, board y turned to plate y); -KF1 on 5 x M2.5 x 25 mm standoffs on -KF2,
     // its box from the underside of its heatsink (18.35 mm above the plate) to its tallest part
     // (65.98 mm). Drive clearances as in the A6 manual 2.2.
     free: [
       {
-        ref: 'KF2', label: 'KF2 control board', x: 80, y: 60, w: 270, h: 180, d: 13.1, raise: 10,
-        standoffs: { d: 8.1, at: [[7, 173], [263, 173], [263, 7], [7, 17], [119.81, 173], [158.04, 7], [222, 80], [7, 116], [114, 114], [172, 74]] }
+        ref: 'KF2', label: 'KF2 control board', x: 80, y: 60, w: 240, h: 152, d: 13.1, raise: 10,
+        standoffs: { d: 8.1, at: [[5.5, 146.5], [234.5, 146.5], [234.5, 5.5], [5.5, 5.5], [50, 44], [151, 103], [100, 92]] }
       },
       {
-        ref: 'KF1', label: 'KF1 UP Squared 7100', x: 82, y: 84.4, w: 90, h: 85.6, d: 47.63, raise: 18.35,
+        ref: 'KF1', label: 'KF1 UP Squared 7100', x: 91.4, y: 71.4, w: 90, h: 85.6, d: 47.63, raise: 18.35,
         where: 'stacked on -KF2, on 25 mm standoffs',
         note: 'board 85.6 x 90 mm turned 90 deg, I/O edge (DC jack, USB, HDMI, 2x GbE) to the left: keep room for the patch plugs towards V1',
         standoffs: { d: 5.8, from: 11.6, to: 36.6, on: 'KF2', at: [[3.5, 4.1], [3.5, 80.1], [37.5, 4.1], [86.5, 4.1], [86.5, 62.1]] }

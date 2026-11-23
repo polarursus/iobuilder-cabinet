@@ -86,6 +86,10 @@ Wiring.partsLibrary.devices = {
   'iobuilder-kf2-rev01': {
     models: [{ file: 'KF2_kf2-rev0.1/kf2.glb', plane: 0 }]
   },
+  // The same board, rev 0.2 STEP: 240 x 152 x 1.6 mm, 6 layers, same model frame.
+  'iobuilder-kf2-rev02': {
+    models: [{ file: 'KF2_kf2-rev0.2/kf2.glb', plane: 0 }]
+  },
   // A6 400 W drive: power plug with front wire entries (L1, L2, spare, U, V, W, PE from the top
   // down), CN5 STO plug on the top with entries from above, CN1 I/O, CN2 encoder and CN3
   // EtherCAT on the front panel, PE stud under the housing. Model y 79.7..-90.3 = the 170 mm
