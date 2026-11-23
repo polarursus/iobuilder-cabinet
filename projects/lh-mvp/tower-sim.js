@@ -489,6 +489,7 @@ Wiring.siteSim = (function () {
       hose, conduit, unit, devices,
       leak: fl.leakM3h, channelPa: fl.channelPa, curtain: fl.curtainM3h, slotV: fl.slotVelocity,
       boxPa: z.box && z.box.pressure, boxAir: z.box && z.box.mean, boxMax: z.box && z.box.max,
+      headPa: z.head && z.head.pressure, motorPa: z.motor && z.motor.pressure,
       head: z.head && z.head.mean, camera: pt.camera && pt.camera.mean, motor: pt.motor && pt.motor.mean,
       paneIn: pane.innerMean, paneMin: pane.innerMin, marginIn: pane.innerMargin, paneOut: pane.outerMean, marginOut: pane.outerMargin, dewIn: pane.dewIn,
       probe: around.trhMotor, ntc: pt.ntcGlass && pt.ntcGlass.mean,
@@ -522,7 +523,9 @@ Wiring.siteSim = (function () {
     const rows = Wiring.towerNetwork.CASES.map((c) => [c, summaries && summaries.get(`${c.id}.coupled`)]).filter(([, x]) => x).map(([c, x]) => [c, digest(x)]);
     if (rows.length) {
       notes.push(`Air loop: ${rows.map(([c, d]) => `${c.title.split(':')[0]}: ${f1(d.hose.m3h)} m3/h up the hose at ${f1(d.hose.tIn)} C, ${f1(d.conduit.m3h)} m3/h back through the conduit at ${f1(d.conduit.tA)} C`).join('; ')}.`);
-      notes.push(`Pressures over the outside air: ${rows.map(([c, d]) => `${c.title.split(':')[0]}: box ${sign(d.boxPa)} Pa, tower stub ${sign(d.hose.pB)} Pa, joint leak ${f1(d.leak)} m3/h, vent ${f1(d.vent.m3h * 1000)} l/h`).join('; ')}.`);
+      notes.push(`Pressures over the outside air: ${rows.map(([c, d]) => `${c.title.split(':')[0]}: box ${sign(d.boxPa)} Pa, tower stub ${sign(d.hose.pB)} Pa, head ${sign(d.headPa)} Pa, motor space ${sign(d.motorPa)} Pa, joint leak ${f1(d.leak)} m3/h, vent ${f1(-d.vent.m3h * 1000)} l/h in`).join('; ')}. The membrane vent is the box's only opening and passes almost nothing, so the loop settles where the rotating joint leaks nothing: the tower runs below the outside air.`);
+      notes.push(`Climate unit: ${rows.map(([c, d]) => `${c.title.split(':')[0]}: ${d.unit.coolW > 1 ? `cools ${f0(d.unit.coolW)} W` : `heats ${f0(d.unit.heatW)} W`}, intake ${f1(d.unit.tA)} C, out ${f1(d.unit.tIn)} C, ${f0(100 * d.unit.tracerA)} % of the intake air is its own cold air that passed no load`).join('; ')}. The booster takes only unit air (${f0(100 * rows[0][1].hose.tracerA)} %).`);
+      notes.push(`Air next to the box devices, mean / warmest cell (C): ${rows.map(([c, d]) => `${c.title.split(':')[0]}: ${d.devices.filter((x) => Number.isFinite(x.air)).map((x) => `${x.id.replace('box-', '-')} ${f1(x.air)} / ${f1(x.airMax)}${x.rated ? ` (rated ${x.rated})` : ''}`).join(', ')}`).join('; ')}.`);
     }
     return { title: 'Air study: box and tower in one 3D model', notes, default: rows.length ? `${rows[0][0].id}.coupled` : undefined, section: { axis: 'x', at: 0 } };
   }
