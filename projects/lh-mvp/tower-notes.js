@@ -130,7 +130,7 @@ Wiring.towerNotes = (function () {
           const pc = (v) => `${Math.round(v * 1000) / 10} %`;
           return `Front glass (square camera filter glass, 4 mm seat per side): 6.6 in (167.6 mm, clear ${Math.round(a.clear)} mm) lets ${pc(a.centre)} of the tested light through in the centre and ${pc(a.corner)} in the corner, so only the mirror limits the beam; 5.65 in (143.5 mm, clear ${Math.round(b.clear)} mm) lets ${pc(b.centre)} / ${pc(b.corner)} through, so it becomes a second stop. A 4 x 5.65 in filter would pass about half. Chosen: 6.6 x 6.6 in (user 2026-11-23); the drawn pane (210 mm) follows with the next geometry change.`;
         })(),
-        'Drive chain: the teleconverter (about 20 mm) and the deeper a9 III body make the camera stack about 25 mm longer than the PoC a7 III without converter; the lens front already sits 6.6 mm under the mirror, so tube, platform, mirror and head rise by about 25 mm, the lens height to about 1120 mm. Not drawn yet: the model still carries the PoC camera.'
+        'Drive chain: the teleconverter is already in the PoC stack (user 2026-11-23), so the lens height stays. The a9 III body is about 9 mm deeper than the a7 III of the PoC model (part of it the grip); its back has about 12 mm to the tube base disc, to check on the real body.'
       ];
     })() },
     { title: 'Sight line', items: [sight] },
@@ -144,7 +144,7 @@ Wiring.towerNotes = (function () {
       `Bottom reserve: is ${S.reserve} mm with no openings, entries or electrical parts below it right?`,
       'Sun shield on the box door side: left out, because it would cover the door.',
       'Booster fan type and size, and the open gap between its duct mouth and the unit outlet.',
-      'Camera stack with the a9 III and the 1.4x teleconverter: raise tube, platform, mirror and head by about 25 mm (lens at about 1120 mm).',
+      'a9 III body in the PoC camera space: about 9 mm deeper than the a7 III, about 12 mm free above the tube base disc; check on the real body.',
       'Front glass 6.6 x 6.6 in camera filter glass (chosen): thickness, coating and supplier.'
     ] },
     { title: 'Not known, drawn as assumed', items: [
