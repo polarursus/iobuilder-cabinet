@@ -164,6 +164,31 @@ void Solver::writeField(const std::string& stem) const {
   w.beginArray("dims").num(nx).num(ny).num(nz).endArray();
   w.num("count", double(count), 12).num("tLo", tLo, 6).num("tHi", tHi, 6).num("vMax", vMax, 6);
   w.num("bitBytes", double(bits.size()), 12);
+  // Where air enters the solved volume: the receiving ends of the links, the supply port and the
+  // transfer outlets (the curtain slot, the bypass); their air cells, for particles to start.
+  w.beginArray("inlets");
+  auto inlet = [&](const std::string& name, double m3h, const std::vector<size_t>& cells) {
+    if (cells.empty() || m3h <= 0) return;
+    w.begin().str("name", name).num("m3h", m3h, 5).beginArray("cells");
+    for (size_t c : cells) w.num(double(c), 12);
+    w.endArray().end();
+  };
+  for (const auto& L : links) inlet(L.name, std::fabs(L.Q) * 3600, L.Q >= 0 ? L.b.cells : L.a.cells);
+  if (!inletFaces.empty()) {
+    std::vector<size_t> cells;
+    const int a = inletAxis;
+    for (size_t f : inletFaces) {
+      const size_t D0 = fdim[a][0], D1 = fdim[a][1];
+      const int i = int(f % D0), j = int((f / D0) % D1), k = int(f / (D0 * D1));
+      size_t c = M.idx(i, j, k);
+      if (i >= nx || j >= ny || k >= nz || M.kind[c] != FLUID) c = M.idx(i - E[a][0], j - E[a][1], k - E[a][2]);
+      cells.push_back(c);
+    }
+    inlet("supply", C.Qin * 3600, cells);
+  }
+  if (Qn > 0)
+    for (size_t k = 0; k < outlets.size(); k++) inlet(k == 0 ? "curtain slot" : "bypass", outlets[k].share * Qn * 3600, outlets[k].cells);
+  w.endArray();
   w.str("encoding", "bit per cell (i + nx (j + ny k), LSB first): air; then per air cell in order T uint8 over tLo..tHi, u v w int8 = sign * 127 sqrt(|v| / vMax)");
   w.end();
   std::ofstream js(stem + ".field.json");
