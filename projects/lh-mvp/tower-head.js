@@ -64,8 +64,6 @@ Wiring.siteParts.head = (function () {
     dims: `D${lidR * 2}, ${H.roof.deg} deg, high over the window: ${Math.round(drop)} mm lower at the back, where the rain runs off; rim ${Math.round(H.top - H.lidRim)} mm over the tube`,
     prims: [{ ring: { rIn: 0, rOut: lidR, y0: H.tubeTop, y1: H.top, slope: slope(true) } }, { ring: { rIn: H.rOut + 1, rOut: lidR, y0: H.lidRim, y1: H.tubeTop, slope: slope(true) } }]
   });
-  const K = P.closed;
-  add({ id: 'head-sensor-band', edges: false, label: 'Steel target band inside the skirt (for BG4)', colour: '#7d858d', dims: `${K.band.t} mm galvanised steel, Y ${K.band.y0}..${K.band.y1}, all round`, prims: [{ ring: { rIn: H.rIn - K.band.t, rOut: H.rIn - 0.2, y0: K.band.y0, y1: K.band.y1 } }] });
   const Q = P.screws;
   add({
     id: 'head-screws', label: 'Countersunk captive screws, head tube to the floor rim', colour: '#3b3f44', dims: `${Q.n} x M${Q.d} at Y ${Math.round(H.screwY)}, heads flush with the tube`,

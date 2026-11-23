@@ -89,15 +89,6 @@ Wiring.siteParts.shell = (function () {
     ]
   });
 
-  const K = P.closed;
-  const [kx0, kz0] = P.at(T.lin - 20, K.phi);
-  const [kx1, kz1] = P.at(T.rOut, K.phi);
-  add({
-    id: 'tower-closed-sensor', label: 'BG4 tower closed sensor (inductive), flush in the shell tube', colour: '#f0c22c',
-    dims: `M${K.r * 2} at Y ${K.y}, ${P.head.rIn - K.band.t - T.rOut} mm to the steel band in the skirt; M12 plug, the shell tube lifts off with it; safety type open (data.js -BG4)`,
-    prims: [{ cyl: { r: K.r, a: [kx0, K.y, kz0], b: [kx1, K.y, kz1] } }]
-  });
-
   const C = P.topCap;
   const R = P.riser;
   add({

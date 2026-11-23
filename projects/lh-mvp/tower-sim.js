@@ -91,7 +91,6 @@ Wiring.siteSim = (function () {
     // Fit of the screwed overlap between the base and the shell tube: the EPDM band.
     { paint: [ring(P.base.rOut, P.shellTube.rIn, P.shellTube.y0, P.base.y1)], material: 'epdm', label: 'EPDM band in the tube overlap' },
     part('tower-joints', 'steel'),
-    part('tower-closed-sensor', 'sensor'),
     part('tower-top-cap', 'cap'),
     part('tower-bottom-deck', 'aluminium'),
     part('tower-top-deck', 'aluminium'),
@@ -120,7 +119,6 @@ Wiring.siteSim = (function () {
     part('head-lining', 'foam'),
     part('head-tube', 'aluminium'),
     part('head-lid', 'aluminium'),
-    part('head-sensor-band', 'steel'),
     part('head-screws', 'steel'),
     part('head-window-sleeve', 'foam'),
     part('head-window-pocket', 'aluminium'),

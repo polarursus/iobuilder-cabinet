@@ -56,9 +56,6 @@ Wiring.towerParams = (function () {
     shell: { rIn, rOut, y0: base.y0, y1: shellTube.y1 },
     base, shellTube,
     screws: { n: 6, phi0: 30, d: 6 },
-    // Tower closed sensor -BG4: M30 inductive, flush in the shell tube top under the skirt,
-    // facing a steel band inside the skirt (all round, so the head is seen at any angle).
-    closed: { phi: 90, y: up(812), r: 15, band: { t: 1.5, y0: up(787), y1: up(837) } },
     floorTop: 134,
     // The 360 deg channel uses the whole top cap: 23 mm wide, 28 mm deep (a 2 mm floor and an
     // outer wall of 2 mm); the platform inside and the shell lining outside leave no more.
