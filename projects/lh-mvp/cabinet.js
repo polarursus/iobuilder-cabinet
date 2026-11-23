@@ -15,7 +15,7 @@ Wiring.cabinet = (function () {
   // A device with no chosen part: a box of assumed size, marked as placeholder.
   const placeholder = (ref, label, w, h, d, railAt, what) => ({ ref, label, w, h, d, railAt, note: `placeholder, ${w} x ${h} x ${d} mm assumed: ${what}` });
   // NSYAEFPFSC wall lug (74 x 42 mm, 12 mm off the wall) on a corner of the back.
-  const lug = (ref, x, y, label) => ({ ref, context: true, title: 'NSYAEFPFSC wall lug (sun shield fixing)', x, y, w: 42, h: 74, z: -12, d: 12, label, note: 'factory rear lug of the S3D; the sun shield is fixed to the four lugs, no new holes in the box' });
+  const lug = (ref, x, y, label) => ({ ref, context: true, title: 'NSYAEFPFSC rear lug', x, y, w: 42, h: 74, z: -12, d: 12, label, note: 'factory rear lug of the S3D; the sun shield is fixed to the four lugs, no new holes in the box' });
   // Front-mount M12 socket of the -KF2 field cables (Phoenix SACC-E-M12FS, M16 thread, 0.5 m leads).
   const m12 = (ref, wall, at, what) => Object.assign({ ref, group: 'connector', label: ref, tag: what, wall, w: 20, h: 20, round: true, note: `M12 A-coded socket, ${what}` }, at);
 
@@ -164,15 +164,15 @@ Wiring.cabinet = (function () {
       lug('lug2', 558, 0, false),
       lug('lug3', 0, 1126, false),
       lug('lug4', 558, 1126, false),
-      { ref: 'frame', context: true, style: 'ghost', title: 'base frame (own design, galvanised; height open)', x: -340, y: 1200, w: 990, h: 500, z: -60, d: 520, note: 'carries the box and the climate unit cradle; its height and footprint are open' },
-      { ref: 'cradle', context: true, title: 'climate unit cradle (part of the base frame)', x: -320, y: 1160, w: 315, h: 40, z: 20, d: 360, note: 'carries the 27 kg of -EC1 from below' },
-      { ref: 'shield-top', context: true, fill: '#f2f2ef', title: 'sun shield, white aluminium (own design)', x: -345, y: -43, w: 1000, h: 3, z: -45, d: 490, note: '40 mm above the box and the climate unit; fixed to the rear lugs' },
-      { ref: 'shield-back', context: true, fill: '#f2f2ef', title: 'sun shield, back', label: false, x: -5, y: -40, w: 645, h: 1240, z: -43, d: 3, note: 'on the four rear lugs' },
-      { ref: 'shield-right', context: true, fill: '#f2f2ef', style: 'ghost', title: 'sun shield, tower side', label: false, x: 640, y: -40, w: 3, h: 1240, z: -43, d: 488, note: 'cut-outs for the hose and the conduit' },
-      { ref: 'hose', context: true, fill: '#6fa8dc', title: 'air hose to the tower (DN100 placeholder)', x: 660, y: 1045, w: 140, h: 130, z: 30, d: 130, note: 'cold air from -EC1 to the camera tower; diameter open' },
-      { ref: 'conduit', context: true, fill: '#b9b4a8', title: 'cable conduit to the tower (DN100 placeholder)', x: 660, y: 80, w: 140, h: 140, z: 120, d: 140, note: 'cables to the tower; also the return air; open inside at both ends, sealed to the outside' },
-      { ref: 'tower', context: true, style: 'ghost', title: 'camera tower side, about 200 mm from the box (outline open)', x: 800, y: -100, w: 4, h: 1400, z: -100, d: 600 },
-      { ref: 'A1', context: true, fill: '#e6dfd1', title: 'A1 outside T/RH probe in a radiation shield (position open)', x: 470, y: 1240, w: 90, h: 110, z: 440, d: 90, note: 'data.js -BT5; shaded side, away from the climate unit exhaust; cable through W-X44' }
+      { ref: 'frame', context: true, style: 'ghost', title: 'base frame (own, galvanised; height open)', x: -340, y: 1200, w: 990, h: 500, z: -60, d: 520, note: 'carries the box and the climate unit cradle; its height and footprint are open' },
+      { ref: 'cradle', context: true, title: 'climate unit cradle', x: -320, y: 1160, w: 315, h: 40, z: 20, d: 360, note: 'carries the 27 kg of -EC1 from below' },
+      { ref: 'shield-top', context: true, fill: '#c9cdd2', style: 'ghost', title: 'sun shield (own, white aluminium)', x: -345, y: -43, w: 1000, h: 3, z: -45, d: 490, note: '40 mm above the box and the climate unit; fixed to the rear lugs' },
+      { ref: 'shield-back', context: true, fill: '#c9cdd2', style: 'ghost', title: 'sun shield, back', label: false, x: -5, y: -40, w: 645, h: 1240, z: -43, d: 3, note: 'on the four rear lugs' },
+      { ref: 'shield-right', context: true, fill: '#c9cdd2', style: 'ghost', title: 'sun shield, tower side', label: false, x: 640, y: -40, w: 3, h: 1240, z: -43, d: 488, note: 'cut-outs for the hose and the conduit' },
+      { ref: 'hose', context: true, fill: '#6fa8dc', title: 'air hose to the tower', x: 660, y: 1045, w: 140, h: 130, z: 30, d: 130, note: 'cold air from -EC1 to the camera tower; diameter open' },
+      { ref: 'conduit', context: true, fill: '#b9b4a8', title: 'cable conduit to the tower', x: 660, y: 80, w: 140, h: 140, z: 120, d: 140, note: 'cables to the tower; also the return air; open inside at both ends, sealed to the outside' },
+      { ref: 'tower', context: true, style: 'ghost', title: 'camera tower, about 200 mm away (outline open)', x: 800, y: -100, w: 4, h: 1400, z: -100, d: 600 },
+      { ref: 'A1', context: true, fill: '#e6dfd1', title: 'A1 outside probe (position open)', x: 470, y: 1240, w: 90, h: 110, z: 440, d: 90, note: 'data.js -BT5; shaded side, away from the climate unit exhaust; cable through W-X44' }
     ],
 
     // Wall items (engine/cabinet3d.js layoutWalls): side walls z = edge from the back wall, y = top
@@ -181,7 +181,7 @@ Wiring.cabinet = (function () {
     // The S3D side panel is flat over C-23 = 377 mm of the depth (catalogue "areas without
     // cut-outs"); -EC1 is centred on it.
     walls: [
-      { ref: 'EC1', wall: 'left', z: 36, y: 575, w: 305, h: 585, in: 2, out: 305, tag: 'Seifert OC 8708YF, 27 kg', note: 'outside on the left wall, away from the tower; cut-outs from its drawing (missing)' },
+      { ref: 'EC1', wall: 'left', z: 36, y: 575, w: 305, h: 585, in: 2, out: 305, tag: 'OC 8708YF', note: 'outside on the left wall, away from the tower; cut-outs from its drawing (missing)' },
       { ref: 'EC1-ret', label: 'EC1 return air in', tag: 'placeholder', wall: 'left', inside: true, z: 90, y: 600, w: 200, h: 100, in: 3, out: 0, fill: '#e8a87c', note: 'placeholder: position and size from the cut-out drawing (missing)' },
       { ref: 'EC1-cold', label: 'EC1 cold air out', tag: 'placeholder', wall: 'left', inside: true, z: 90, y: 1040, w: 200, h: 100, in: 3, out: 0, fill: '#6fa8dc', note: 'placeholder: position and size from the cut-out drawing (missing)' },
       { ref: 'GQ3', group: 'cooling', label: 'GQ3 box fan 2', tag: 'X22', wall: 'left', inside: true, z: 150, y: 180, w: 92, h: 92, in: 25, out: 0, note: 'placeholder, 92 x 92 x 25 mm 4-wire fan assumed: -KF2 X22, box circulation of the hot top zone (not in data.js yet)' },
@@ -193,19 +193,19 @@ Wiring.cabinet = (function () {
       m12('W-X45', 'right', { inside: true, z: 270, y: 225, in: 35, out: 0 }, 'tower NTC T4'),
       { ref: 'hose-flange', label: 'air hose flange', tag: 'DN100 placeholder', wall: 'right', z: 30, y: 1045, w: 130, h: 130, in: 10, out: 60, note: 'cold air to the tower' },
       { ref: 'C1', group: 'field', label: 'C1 NTC', tag: 'cold air', wall: 'right', inside: true, z: 170, y: 1100, w: 10, h: 10, in: 40, out: 0, note: 'NTC 10k temperature point in the cold air going into the hose (2026-11-23)' },
-      { ref: 'BG3', wall: 'top', inside: true, x: 545, z: 355, w: 30, h: 40, in: 60, out: 0, note: 'door switch at the top of the frame, lock side (placement proposal)' },
+      { ref: 'BG3', tag: '', wall: 'top', inside: true, x: 545, z: 355, w: 30, h: 40, in: 60, out: 0, note: 'door switch at the top of the frame, lock side (placement proposal)' },
       { ref: 'glands', label: 'cable gland plate', tag: 'S3D standard, size assumed', wall: 'bottom', x: 300, z: 200, w: 495, h: 220, in: 2, out: 2, note: 'factory gland plate in the bottom; 495 x 220 mm assumed' },
       { ref: 'WD1', label: '-WD1 gland', tag: 'M20', wall: 'bottom', x: 120, z: 270, w: 28, h: 28, round: true, in: 15, out: 25, note: 'supply cable gland, M20 placeholder (cable size open)' },
       m12('W-X44', 'bottom', { x: 200, z: 270, in: 35, out: 20 }, 'outside probe A1'),
       m12('W-X46', 'bottom', { x: 240, z: 270, in: 35, out: 20 }, 'outside NTC A2 (optional)'),
       { ref: 'vent', label: 'membrane vent', tag: 'IP66, M12 placeholder', wall: 'bottom', x: 480, z: 270, w: 24, h: 24, round: true, in: 10, out: 15, note: 'pressure compensation: keeps the box at ambient, so the tower runs at slight overpressure' },
-      { ref: 'BL1', wall: 'bottom', inside: true, x: 420, z: 330, w: 40, h: 40, in: 15, out: 0, note: 'water leak sensor on the floor (placeholder size)' }
+      { ref: 'BL1', tag: '', wall: 'bottom', inside: true, x: 420, z: 330, w: 40, h: 40, in: 15, out: 0, note: 'water leak sensor on the floor (placeholder size)' }
     ],
 
     // Cold air from the -EC1 outlet to the hose flange: a hood over the outlet, a run along the
     // plate bottom behind the rising cables, and a transition to the flange. Path OPEN.
     airDucts: [
-      { ref: 'cold-duct', title: 'cold-air duct to the hose (path OPEN)', x: 3, y: 1030, w: 67, h: 140, z: 15, d: 285, note: 'hood over the -EC1 cold outlet (placeholder position)' },
+      { ref: 'cold-duct', title: 'cold-air duct (path OPEN)', x: 3, y: 1030, w: 67, h: 140, z: 15, d: 285, note: 'hood over the -EC1 cold outlet (placeholder position)' },
       { ref: 'cold-duct', label: false, x: 70, y: 1068, w: 490, h: 102, z: 15, d: 120, note: 'run along the plate bottom, 102 x 120 mm; cables from the gland plate rise in front of it' },
       { ref: 'cold-duct', label: false, x: 560, y: 1045, w: 40, h: 125, z: 15, d: 160, note: 'transition to the hose flange' }
     ],
