@@ -2,11 +2,12 @@ window.Wiring = window.Wiring || {};
 
 // Flow and heat result of a site assembly in the 3D view (results from Wiring.simResults): the
 // toolbar group [data-sim-group] picks a run (case and arrangement) and switches the result on;
-// the temperature of the stored slice nearest to the section plane (cabinet3d-cut.js) is drawn
-// as a coloured plane at the section plane, with arrows for the air movement in that plane and
-// a colour legend. Switching the result on opens the section; with the section off, the index's
-// default slice is drawn where it lies. The index's notes and one line per run go into the notes
-// panel.
+// the stored 3D field is cut at the section plane (cabinet3d-cut.js): the layer of cells the
+// plane passes through is drawn on the plane, its air cells coloured by temperature, with arrows
+// for the air movement in the plane, and a colour legend. Flow shows the air moving through the
+// kept side instead (cabinet3d-sim-flow.js). Switching the result on opens the section; with the
+// section off, the index's default plane is drawn. The index's notes and one line per run go
+// into the notes panel.
 Wiring.cabinet3dSim = (function () {
   'use strict';
 
@@ -31,12 +32,12 @@ Wiring.cabinet3dSim = (function () {
     });
   }
 
-  // Corner of the slice plane in the assembly frame: plane axis value at, in-plane (a, b) mm.
+  // Point of the plane in the site frame: plane axis value at, in-plane (a, b) mm.
   function point(slice, at, a, b) {
     const p = [0, 0, 0];
-    p[AXES.indexOf(slice.axis)] = at;
-    p[AXES.indexOf(slice.u)] = a;
-    p[AXES.indexOf(slice.v)] = b;
+    p[slice.axis] = at;
+    p[slice.u] = a;
+    p[slice.v] = b;
     return p;
   }
 
@@ -58,13 +59,11 @@ Wiring.cabinet3dSim = (function () {
     return tex;
   }
 
-  // Plane mesh and arrows in the assembly frame at the plane value at.
+  // Plane mesh and arrows in the site frame at the plane value at; arrows only in air cells.
   function sliceObjects(field, slice, at, range) {
     const h = field.cellMm;
-    const ui = AXES.indexOf(slice.u);
-    const vi = AXES.indexOf(slice.v);
-    const u0 = field.origin[ui];
-    const v0 = field.origin[vi];
+    const u0 = field.origin[slice.u];
+    const v0 = field.origin[slice.v];
     const u1 = u0 + slice.nu * h;
     const v1 = v0 + slice.nv * h;
     const pts = [point(slice, at, u0, v0), point(slice, at, u1, v0), point(slice, at, u1, v1), point(slice, at, u0, v1)];
@@ -122,16 +121,20 @@ Wiring.cabinet3dSim = (function () {
     box.hidden = true;
     if (!site || !R || !R.dir()) return null;
     const toggle = box.querySelector('[data-sim="toggle"]');
+    const flowButton = box.querySelector('[data-sim="flow"]');
     const select = box.querySelector('[data-sim="run"]');
     const frame = new THREE.Matrix4().fromArray(site.frame);
     const toLocal = frame.clone().invert();
     let index = null;
     let enabled = false;
+    let flowOn = false;
     let current = null;
+    const flow = Wiring.cabinet3dSimFlow ? Wiring.cabinet3dSimFlow.create(stage, { colourAt }) : null;
     let group = null;
     let token = 0;
 
     function clear() {
+      if (flow) flow.hide();
       if (!group) return;
       stage.scene.remove(group);
       dispose(group);
@@ -151,13 +154,17 @@ Wiring.cabinet3dSim = (function () {
         <span class="c3d-cfd-info">${esc(text)}</span>`;
     }
 
-    // Plane of the section in the assembly frame: { axis: 'x' | 'y' | 'z', at, offset } or the
-    // index default when the section is off.
+    // Plane of the section in the site frame: { axis: 0 | 1 | 2, at, keep (the kept side, +1 or
+    // -1 along the axis), cut, offset (assembly frame) }, or the index default when the section
+    // is off.
     function planeOf() {
       const cut = stage.cut && stage.cut.state ? stage.cut.state() : null;
-      if (!cut || !cut.on) return { axis: (index.section && index.section.axis) || 'x', at: (index.section && index.section.at) || 0, cut: false };
+      if (!cut || !cut.on) {
+        const def = index.section || {};
+        return { axis: Math.max(0, AXES.indexOf(def.axis || 'x')), at: def.at || 0, keep: 1, cut: false };
+      }
       const n = new THREE.Vector3();
-      n.setComponent(cut.axis, 1);
+      n.setComponent(cut.axis, cut.sign);
       n.transformDirection(toLocal);
       const k = [0, 1, 2].reduce((a, i) => (Math.abs(n.getComponent(i)) > Math.abs(n.getComponent(a)) ? i : a), 0);
       const p = stage.bounds.getCenter(new THREE.Vector3());
@@ -166,7 +173,7 @@ Wiring.cabinet3dSim = (function () {
       // Drawn half a millimetre on the kept side, so the clipping keeps it.
       const off = new THREE.Vector3();
       off.setComponent(cut.axis, cut.sign * 0.5);
-      return { axis: AXES[k], at: p.getComponent(k), cut: true, offset: off };
+      return { axis: k, at: p.getComponent(k), keep: Math.sign(n.getComponent(k)) || 1, cut: true, offset: off };
     }
 
     function draw() {
@@ -178,14 +185,20 @@ Wiring.cabinet3dSim = (function () {
       }
       const f = current.field;
       const pl = planeOf();
-      const slice = R.nearest(f, pl.axis, pl.at);
+      const name = `${AXES[pl.axis].toUpperCase()} ${Math.round(pl.at)} mm`;
+      const cells = `${current.run.title} (${f.cellMm} mm cells)`;
+      if (flowOn && flow) {
+        flow.show(f, f.range, pl, frame);
+        flowLegend();
+        return;
+      }
+      const slice = R.plane(f, pl.axis, pl.at);
       if (!slice) {
-        legend(`No stored result plane across ${pl.axis.toUpperCase()}; the run has ${[...new Set(f.slices.map((s) => s.axis))].join(', ')} planes.`, f.range);
+        legend(`${cells}: the plane ${name} is outside the solved volume.`, f.range);
         stage.requestRender();
         return;
       }
-      const at = pl.cut ? pl.at : slice.at;
-      const o = sliceObjects(f, slice, at, f.range);
+      const o = sliceObjects(f, slice, pl.at, f.range);
       group = new THREE.Group();
       group.name = 'sim-result';
       group.renderOrder = 3;
@@ -193,10 +206,15 @@ Wiring.cabinet3dSim = (function () {
       group.applyMatrix4(frame);
       if (pl.offset) group.position.add(pl.offset);
       stage.scene.add(group);
-      const away = Math.abs(slice.at - pl.at);
-      const where = pl.cut && away > f.cellMm ? `result plane ${slice.axis.toUpperCase()} ${Math.round(slice.at)} mm, ${Math.round(away)} mm from the section` : `${slice.axis.toUpperCase()} ${Math.round(slice.at)} mm`;
-      legend(`${current.run.title} (${current.summary ? `${current.summary.cellMm} mm cells` : ''}); ${where}; arrows: air in the plane, full length from ${o.vRef.toFixed(2)} m/s, up to ${o.vMax.toFixed(1)} m/s`, f.range);
+      legend(`${cells}; plane ${name}, the air cells it cuts; arrows: air in the plane, full length from ${o.vRef.toFixed(2)} m/s, up to ${o.vMax.toFixed(1)} m/s`, f.range);
       stage.requestRender();
+    }
+
+    function flowLegend() {
+      const f = current.field;
+      const pl = planeOf();
+      const side = pl.cut ? ` on the kept side of the plane ${AXES[pl.axis].toUpperCase()} ${Math.round(pl.at)} mm` : '';
+      legend(`${current.run.title} (${f.cellMm} mm cells); ${flow.reduced ? 'streamlines of the air' : 'the air moving at half speed'}${side}, coloured by its temperature`, f.range);
     }
 
     function load() {
@@ -206,7 +224,7 @@ Wiring.cabinet3dSim = (function () {
       R.loadRun(run).then((res) => {
         if (mine !== token) return;
         current = res;
-        if (!res.field) legend(`${run.title}: the slices are missing; run tools/sim-run.js again.`, { lo: 0, hi: 1 });
+        if (!res.field) legend(`${run.title}: the 3D field is missing; run tools/sim-run.js again.`, { lo: 0, hi: 1 });
         else draw();
         markNotes();
       }, (err) => {
@@ -219,6 +237,7 @@ Wiring.cabinet3dSim = (function () {
     function setEnabled(on) {
       enabled = on;
       toggle.setAttribute('aria-pressed', String(on));
+      if (flowButton) flowButton.disabled = !on;
       if (on && stage.cut && stage.cut.isOn && !stage.cut.isOn()) {
         const cutToggle = container.querySelector('[data-cut="toggle"]');
         if (cutToggle) cutToggle.click();
@@ -264,10 +283,29 @@ Wiring.cabinet3dSim = (function () {
       box.hidden = false;
       addNotes();
       toggle.addEventListener('click', () => setEnabled(!enabled));
+      if (flowButton) {
+        flowButton.hidden = !flow;
+        flowButton.disabled = true;
+        if (flow && flow.reduced) flowButton.title = 'Streamlines of the air on the kept side of the section plane, coloured by temperature (still: reduced motion is set)';
+        flowButton.addEventListener('click', () => {
+          flowOn = !flowOn;
+          flowButton.setAttribute('aria-pressed', String(flowOn));
+          draw();
+        });
+      }
       select.addEventListener('change', () => {
         if (enabled) load();
       });
-      if (stage.cut && stage.cut.onChange) stage.cut.onChange(() => { if (enabled) draw(); });
+      // A moved plane: the particles keep running on the new kept side.
+      if (stage.cut && stage.cut.onChange) {
+        stage.cut.onChange(() => {
+          if (!enabled) return;
+          if (flowOn && flow && current && current.field) {
+            flow.setPlane(planeOf(), frame);
+            flowLegend();
+          } else draw();
+        });
+      }
     });
 
     return { redraw: draw };
