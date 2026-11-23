@@ -49,9 +49,11 @@ Wiring.site = (function () {
     return [[0, p.boxY, zb], [0, p.boxY - 6, zb - 30], [0, (p.boxY + p.towerY) / 2, (zb + zt) / 2], [0, p.towerY + 6, zt + 30], [0, p.towerY, zt]];
   }
 
-  // Cold-air duct inside the box from the unit's outlet to the hose stub: 120 x 70 mm on the
-  // hose axis, across the box width.
-  const duct = { w: 120, h: 70 };
+  // Air in the box (user 2026-11-23): the climate unit blows freely into the box; the booster fan
+  // -GQ1 sits against the hose stub and draws through a 120 x 70 mm duct on the hose axis whose
+  // mouth faces the unit's cold outlet with an open gap (40 mm assumed), not sealed to the unit.
+  const duct = { w: 120, h: 70, gap: 40 };
+  const booster = { d: 110, l: 62 };
 
   // Site point of an enclosure-frame position and the drawing coordinates cabinet.js uses
   // (y down from the box top, z from the back wall).
@@ -59,7 +61,7 @@ Wiring.site = (function () {
   const encZ = (siteX) => siteX + box.d / 2;
 
   return {
-    reserve, lensHeight, tower, box, ac, ports, stubs, run, duct, encY, encZ,
+    reserve, lensHeight, tower, box, ac, ports, stubs, run, duct, booster, encY, encZ,
     frame: { rotY: -90, offset: [box.z1, -box.base, box.d / 2] }
   };
 })();

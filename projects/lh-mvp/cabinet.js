@@ -187,25 +187,25 @@ Wiring.cabinet = (function () {
       { ref: 'GQ3', group: 'cooling', label: 'GQ3 box fan 2', tag: 'X22', wall: 'left', inside: true, z: 40, y: 50, w: 92, h: 92, in: 25, out: 0, note: 'placeholder, 92 x 92 x 25 mm 4-wire fan assumed: -KF2 X22, box circulation of the hot top zone (not in data.js yet)' },
       stub('hose-flange', hose, 'air hose stub', 'cold air to the tower', 2),
       stub('conduit-flange', conduit, 'conduit stub', 'cables and return air', 46),
-      m12('W-X10', 'right', { inside: true, z: 70, y: 390, in: 35, out: 0 }, 'camera 1, 12 V'),
-      m12('W-X13', 'right', { inside: true, z: 120, y: 390, in: 35, out: 0 }, 'camera 2 (optional)'),
-      m12('W-X21', 'right', { inside: true, z: 170, y: 390, in: 35, out: 0 }, 'tower fan'),
-      m12('W-X41', 'right', { inside: true, z: 220, y: 390, in: 35, out: 0 }, 'tower RS-485 bus 2'),
-      m12('W-X45', 'right', { inside: true, z: 270, y: 390, in: 35, out: 0 }, 'tower NTC T4'),
-      { ref: 'C1', group: 'field', label: 'C1 NTC', tag: 'cold air', wall: 'right', inside: true, z: S.encZ(50), y: S.encY(hose.boxY + 25), w: 10, h: 10, in: 40, out: 0, note: 'NTC 10k temperature point in the cold air going into the hose (2026-11-23)' },
+      // Booster fan -GQ1 against the hose stub (-KF2 X21): it takes the cold air through the duct
+      // from in front of the unit's outlet into the hose. Inline fan about D100 assumed.
+      { ref: 'GQ1', wall: 'right', inside: true, round: true, z: S.encZ(0) - S.booster.d / 2, y: S.encY(hose.boxY) - S.booster.d / 2, w: S.booster.d, h: S.booster.d, in: S.booster.l, out: 0, tag: 'booster', note: `placeholder, inline fan D${S.booster.d} x ${S.booster.l} mm assumed, at the hose stub` },
+      { ref: 'C1', group: 'field', label: 'C1 NTC', tag: 'cold outlet', wall: 'left', inside: true, z: S.encZ(70), y: S.encY(hose.boxY + 30), w: 10, h: 10, in: 25, out: 0, note: 'NTC 10k temperature point at the climate unit cold outlet (-KF2 X45, NTC2)' },
       { ref: 'BG3', tag: '', wall: 'top', inside: true, x: 545, z: 355, w: 30, h: 40, in: 60, out: 0, note: 'door switch at the top of the frame, lock side (placement proposal)' },
       { ref: 'glands', label: 'cable gland plate', tag: 'S3D standard, size assumed', wall: 'bottom', x: 300, z: 200, w: 495, h: 220, in: 2, out: 2, note: 'factory gland plate in the bottom; 495 x 220 mm assumed; the box bottom is the top of the flood gap' },
       { ref: 'WD1', label: '-WD1 gland', tag: 'M20', wall: 'bottom', x: 120, z: 270, w: 28, h: 28, round: true, in: 15, out: 25, note: 'supply cable gland, M20 placeholder (cable size open)' },
-      m12('W-X44', 'bottom', { x: 200, z: 270, in: 35, out: 20 }, 'outside probe A1'),
-      m12('W-X46', 'bottom', { x: 240, z: 270, in: 35, out: 20 }, 'outside NTC A2 (optional)'),
+      // The only M12 socket at the box wall: the outside probe A1 (-KF2 X47); tower lines plug
+      // straight onto -KF2 through the conduit (user 2026-11-23).
+      m12('W-X47', 'bottom', { x: 200, z: 270, in: 35, out: 20 }, 'outside probe A1'),
       { ref: 'vent', label: 'membrane vent', tag: 'IP66, M12 placeholder', wall: 'bottom', x: 480, z: 270, w: 24, h: 24, round: true, in: 10, out: 15, note: 'pressure compensation: keeps the box at ambient, so the tower runs at slight overpressure' },
       { ref: 'BL1', tag: '', wall: 'bottom', inside: true, x: 420, z: 330, w: 40, h: 40, in: 15, out: 0, note: 'water leak sensor on the floor (placeholder size)' }
     ],
 
-    // Cold air from the -EC1 outlet straight across the box to the hose stub on the hose axis
-    // (site.js duct). Path OPEN: the outlet position comes with the cut-out drawing.
+    // Suction duct of the booster on the hose axis (site.js duct): its mouth faces the -EC1 cold
+    // outlet with an open gap, so the unit blows freely into the box; it ends at the booster.
+    // Path OPEN: the outlet position comes with the cut-out drawing.
     airDucts: [
-      { ref: 'cold-duct', title: 'cold-air duct (path OPEN)', x: 2, y: S.encY(hose.boxY + S.duct.h / 2), w: B.w - 4, h: S.duct.h, z: S.encZ(-S.duct.w / 2), d: S.duct.w, note: `${S.duct.w} x ${S.duct.h} mm on the hose axis, from the unit outlet to the hose stub` }
+      { ref: 'cold-duct', title: 'booster suction duct (path OPEN)', x: S.duct.gap, y: S.encY(hose.boxY + S.duct.h / 2), w: B.w - S.duct.gap - S.booster.l, h: S.duct.h, z: S.encZ(-S.duct.w / 2), d: S.duct.w, note: `${S.duct.w} x ${S.duct.h} mm on the hose axis; mouth ${S.duct.gap} mm from the unit outlet (open gap, assumed), into the booster -GQ1` }
     ],
 
     panels: [],

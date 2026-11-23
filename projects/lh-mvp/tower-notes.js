@@ -24,16 +24,12 @@ Wiring.towerNotes = (function () {
   // Head: mesh estimate of the tower sketch (its parts table, 14 head parts).
   const head = { m: 11.5, J: 0.50 };
 
-  // Lens heights the drive chain allows with nothing electrical below the reserve.
+  // Lowest lens height of the on-axis PoC chain with the motor above the reserve.
   const onAxis = S.reserve + (S.lensHeight - P.motorBottom);
-  const camBottom = 401.7 + dz;
-  const offAxis = S.reserve + (S.lensHeight - camBottom);
-  const tubeBase = U.y0;
-  const offAxisStructure = S.reserve + 30 + (S.lensHeight - tubeBase);
 
-  const sight = V.blocked.length
-    ? `The box, its sun shield or the probe block ${f0(V.width)} deg of the turn: head angle ${V.blocked.map(([a, b]) => `${V.headAngle(a)} to ${V.headAngle(b)} deg`).join(', ')} (field of view included).`
-    : `No blocked sector: the highest obstacle (${V.tallest.label}, top at Y ${f0(V.tallest.top)}) is ${V.tallest.margin} mm under the lens height; it stays out of the lens's vertical field (half angle ${f1(V.halfV)} deg) over its distance.`;
+  const sight = `Display only: the tower faces away from the box, so the box does not limit its height (user 2026-11-23). ${V.blocked.length
+    ? `At the lens height the box, its sun shield or the probe cover ${f0(V.width)} deg of a full turn (head angle ${V.blocked.map(([a, b]) => `${V.headAngle(a)} to ${V.headAngle(b)} deg`).join(', ')}).`
+    : `At the lens height nothing reaches into the lens's field: the highest obstacle (${V.tallest.label}, top at Y ${f0(V.tallest.top)}) is ${V.tallest.margin} mm under it.`}`;
 
   const notes = [
     { title: 'What is drawn', items: [`The camera tower sketch of 2026-11-23 beside this box, at its real place: the box ${S.box.gap} mm from the tower shell, hose and conduit between their stubs. PoC parts come from the PoC STEP (cad/TOWER_LH-POC-ASSY3), lifted ${P.chainLift} mm; new parts are simple solids. The PoC 400 x 400 frame is replaced by a round double-walled shell with two decks at the PoC plate heights (layer PoC frame).`] },
@@ -42,9 +38,13 @@ Wiring.towerNotes = (function () {
       `Travel +-${P.travel} deg: limit switches at the end of travel, cable loop for 360 deg (${P.loop.turns} turns).`,
       'Rotating tube and structure in metal (thermal expansion): aluminium drawn, material open.',
       `Lens height (optical axis at the window) 800-1200 mm, the lower the better: drawn at ${S.lensHeight} mm.`,
-      `Bottom reserve against water from below: nothing open, no entry and no electrical part below ${S.reserve} mm (working assumption, to confirm).`
+      `Bottom reserve against water from below: nothing open, no entry and no electrical part below ${S.reserve} mm (working assumption, to confirm).`,
+      'No off-axis drive and no belt: the tower is not lowered at the cost of complexity; the lens height stays at the on-axis minimum.',
+      'The tower faces away from the box; the sight line is shown for information only.',
+      'Tower cables go straight to the -KF2 board through the conduit; only the outside probe A1 has an M12 socket at the box wall.',
+      'The climate unit blows freely into the box; a booster fan (-KF2 X21) at the hose stub carries the cold air into the tower and keeps it at overpressure.'
     ] },
-    { title: 'Air loop', items: ['Climate unit outlet, cold-air duct in the box, insulated hose, fan GQ1 in the tower inlet, riser, 360 deg channel in the stationary top cap, head floor, plenum, flat nozzle: the air curtain runs up the inner surface of the pane. Back down the tube past lens and camera, out at the tube base, past the bottom deck into the motor space, through the cable conduit (open inside at both ends) into the box and up to the unit intake.'] },
+    { title: 'Air loop', items: [`The climate unit blows freely into the box. The booster fan -GQ1 at the hose stub draws through a duct whose mouth faces the unit's cold outlet with an open gap (${S.duct.gap} mm assumed) and pushes the air through the insulated hose into the tower: riser, 360 deg channel in the stationary top cap, head floor, plenum, flat nozzle, the air curtain up the inner surface of the pane. Back down the tube past lens and camera, out at the tube base, past the bottom deck into the motor space, through the cable conduit (open inside at both ends) into the box and up to the unit intake.`] },
     { title: 'Main dimensions', items: [
       `Shell D${P.shell.rIn * 2} clear inside, D${P.shell.rOut * 2} outside, Y ${P.shell.y0}..${f0(P.shell.y1)}; head to Y ${f0(P.head.top)} (skirt D${(P.head.skirtR + 2) * 2}).`,
       `Window: one pane ${P.win.paneHalf * 2} x ${P.win.paneHalf * 2} x ${P.win.paneT}, clear ${P.win.clearHalf * 2} x ${P.win.clearHalf * 2}, centre at Y ${S.lensHeight}.`,
@@ -53,16 +53,15 @@ Wiring.towerNotes = (function () {
       `Head about ${f1(head.m)} kg, J about ${f1(head.J)} kgm2 (sketch mesh estimate); metal tube about ${f1(tube.m)} kg, J about ${(Math.round(tube.J * 1000) / 1000)} kgm2 (aluminium, ${U.wall} mm wall, ${U.base} mm base disc, assumed); the PoC printed tube was about 0.03 kgm2. Camera, lens, mirror and platform are not included.`
     ] },
     { title: 'Lens height and the drive chain', items: [
-      `On-axis PoC chain (motor below the gearbox, camera and 600 mm lens looking up into the mirror): ${f0(S.lensHeight - P.motorBottom)} mm from the motor bottom to the lens axis, so the lowest lens height with the motor above the reserve is about ${f0(onAxis)} mm (drawn ${S.lensHeight}).`,
-      `Off-axis drive (motor beside the tube, nothing below the tube base): the camera body would be the lowest electrical part on the axis, about ${f0(offAxis)} mm; with the tube base, its bearing (about 30 mm) and the floor also above the reserve about ${f0(offAxisStructure)} mm.`
+      `On-axis PoC chain (motor below the gearbox, camera and 600 mm lens looking up into the mirror): ${f0(S.lensHeight - P.motorBottom)} mm from the motor bottom to the lens axis, so the lowest lens height with the motor above the reserve is about ${f0(onAxis)} mm (drawn ${S.lensHeight}). It stays there (user 2026-11-23).`
     ] },
     { title: 'Sight line', items: [sight] },
     { title: 'Open questions', kind: 'question', items: [
       'Air into the rotating head: is the labyrinth channel with some leakage acceptable, or should the supply cross the rotation in a sealed rotary joint?',
-      `Envelope: the tower is about ${f0(P.head.top)} mm tall with a D${P.shell.rOut * 2} shell; the RFQ named a 400 x 400 base, 600-700 mm high. Keep the PoC drive chain or move to an off-axis drive?`,
       'Tube material and wall (aluminium 3 mm drawn); the head adds about 11.5 kg and 0.5 kgm2, which lowers the torsional resonance.',
       `Bottom reserve: is ${S.reserve} mm with no openings, entries or electrical parts below it right?`,
-      'Sun shield on the box door side: left out, because it would cover the door.'
+      'Sun shield on the box door side: left out, because it would cover the door.',
+      'Booster fan type and size, and the open gap between its duct mouth and the unit outlet.'
     ] },
     { title: 'Not known, drawn as assumed', items: [
       'ZXS20 gearbox and its cast-iron adapter: no STEP, drawn from the webshop drawing.',
@@ -91,5 +90,5 @@ Wiring.towerNotes = (function () {
 
   const openItems = notes.find((n) => n.kind === 'question').items.map((text) => ({ topic: 'Camera tower', text }));
 
-  return { notes, labels, openItems, tube, head, onAxis, offAxis, offAxisStructure };
+  return { notes, labels, openItems, tube, head, onAxis };
 })();

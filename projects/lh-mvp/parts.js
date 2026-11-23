@@ -14,7 +14,7 @@ Wiring.projectParts = {
     FC6: 'schneider-acti9-ic60n-1p',
     FB1: 'siemens-5sv3314-3',
     QA1: 'finder-22-74-0-024-1717',
-    TB1: 'meanwell-xdr-240',
+    TB1: 'meanwell-xdr-480',
     TA1: 'stepperonline-a6-ec400h2b1-m17-sto',
     KF3: 'finder-38-51-7-024-0050',
     KF5: 'asrock-iep-6020e-5g',

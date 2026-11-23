@@ -192,9 +192,9 @@ Wiring.data = {
       ]
     },
     {
-      id: 'TB1', name: 'Power supply 24 V DC', type: '24 V DIN-rail supply, about 240 W / 10 A, start-up rated at -25 C', group: 'supply',
+      id: 'TB1', name: 'Power supply 24 V DC', type: '24 V DIN-rail supply, 480 W / 20 A class, start-up rated at -25 C', group: 'supply',
       x: 1330, y: 60, w: 190, h: 190,
-      part: 'Mean Well XDR-240-24 (proposal, same family as the lh-poc supplies)', source: 'feeds the control board -KF2, which also makes the 12 V from it (the 12 V supply -TB2 was dropped on 2026-11-23); datasheet: 40 x 125.2 x 116 mm, -40 to +85 C', state: 'planned',
+      part: 'Mean Well XDR-480-24 (proposal, same family as the lh-poc supplies)', source: 'feeds the control board -KF2, which also makes the 12 V from it; the board peak is about 255 W, above the 240 W class (user 2026-11-23); datasheet: 48 x 125.2 x 125 mm, -40 to +85 C', state: 'planned',
       pins: [
         { id: 'L', side: 'l', at: 90, label: 'L' },
         { id: 'N', side: 'l', at: 115, label: 'N' },
@@ -243,7 +243,7 @@ Wiring.data = {
       id: 'EC1', name: 'Climate unit', type: 'Seifert OC 8708YF-230V wall-mounted unit on the side wall facing away from the tower; R1234yf (GWP below 1); working assumption', group: 'cooling', location: 'wall',
       x: 1580, y: 640, w: 190, h: 190,
       part: 'Seifert OC 8708YF-230V (order number 87080..., working assumption)', source: 'datasheet OC 87XX: 780/830 W at L35L35, 585 x 305 x 305 mm (H x W x D), 27 kg, IP56, wall mounted, RS-485 Modbus; own MCB -FC4; alarm contact to the control board; condensate drain; cold air to the camera tower through a duct and a hose', state: 'planned',
-      note: 'The cut-out drawing is not available yet: the openings drawn in the box wall are placeholders. Its cold air goes through a duct inside the box to the hose to the camera tower (path OPEN); the air comes back through the cable conduit.',
+      note: 'The cut-out drawing is not available yet: the openings drawn in the box wall are placeholders. The unit blows freely into the box; the booster fan -GQ1 takes the cold air from in front of its outlet (open gap) into the hose to the camera tower, and the air comes back through the cable conduit.',
       pins: [
         { id: 'L', side: 'l', at: 90, label: 'L' },
         { id: 'N', side: 'l', at: 115, label: 'N' },
@@ -281,13 +281,13 @@ Wiring.data = {
         { id: 'X14', side: 'r', at: 165, label: 'X14 PC 12 V (fused)', kind: 'conn' },
         { id: 'X15', side: 'r', at: 190, label: 'X15 Ethernet switch (fused)', kind: 'conn' },
         { id: 'X20', side: 'r', at: 215, label: 'X20 fan + tach (spare)', kind: 'conn' },
-        { id: 'X21', side: 'r', at: 240, label: 'X21 tower fan + tach', kind: 'conn' },
+        { id: 'X21', side: 'r', at: 240, label: 'X21 booster fan + tach', kind: 'conn' },
         { id: 'X30', side: 'r', at: 265, label: 'X30 climate alarm in', kind: 'conn' },
         { id: 'X31', side: 'r', at: 290, label: 'X31 box door in', kind: 'conn' },
         { id: 'X32', side: 'r', at: 315, label: 'X32 water leak in', kind: 'conn' },
         { id: 'X33', side: 'r', at: 415, label: 'X33 contactor -QA1 feedback in (spare DI4)', kind: 'conn' },
         { id: 'X40', side: 'r', at: 340, label: 'X40 RS-485 box sensors', kind: 'conn' },
-        { id: 'X41', side: 'r', at: 365, label: 'X41 RS-485 tower sensors', kind: 'conn' },
+        { id: 'X46', side: 'r', at: 365, label: 'X46 T/RH probe 1, tower (I2C, rev 0.2)', kind: 'conn' },
         { id: 'X42', side: 'r', at: 390, label: 'X42 RS-485 energy meter', kind: 'conn' }
       ]
     },
@@ -554,9 +554,9 @@ Wiring.data = {
       ]
     },
     {
-      id: 'GQ1', name: 'Tower fan', type: 'fan of the camera tower, 24 V with tach output', group: 'cooling', location: 'outside',
+      id: 'GQ1', name: 'Booster fan', type: 'booster fan in the box at the hose stub: carries the cold air into the camera tower and keeps the tower at overpressure; 24 V 4-wire with tach', group: 'cooling',
       x: 2900, y: 1380, w: 190, h: 140,
-      part: 'type open', source: 'switched by the control board', state: 'planned',
+      part: 'type open (inline fan about D100 assumed)', source: '-KF2 X21; its suction duct mouth faces the climate unit cold outlet with an open gap, so the unit fan blows freely into the box (user 2026-11-23)', state: 'planned',
       pins: [
         { id: 'PWR', side: 'l', at: 90, label: 'supply + tach', kind: 'conn' }
       ]
@@ -723,9 +723,9 @@ Wiring.data = {
       ]
     },
     {
-      id: 'WD3', name: 'Camera supply cable', spec: 'M12 power cable, 12 V', mode: 'bundle', sheet: '6', from: 'KF2.X10', to: 'TB3.IN',
+      id: 'WD3', name: 'Camera supply cable', spec: '12 V supply cable with a pluggable connector for -KF2 X10', mode: 'bundle', sheet: '6', from: 'KF2.X10', to: 'TB3.IN',
       sold: 'm', status: 'to verify', state: 'planned', shielded: false,
-      note: 'Interconnect between the box and the rotary housing: the 180 degree pan needs a cable loop, not a slip ring; length open.'
+      note: 'Through the conduit to the rotary housing, plugged straight onto the -KF2 connector (no M12 socket at the box wall, user 2026-11-23); the cable loop in the tower takes the +-180 deg travel; length open.'
     },
     {
       id: 'WD4', name: 'Camera power lead', spec: 'lead of the camera supply (camera model open)', mode: 'bundle', sheet: '6', from: 'TB3.OUT', to: 'BR1.PWR',
@@ -738,14 +738,14 @@ Wiring.data = {
       note: 'Interconnect between the box and the rotary housing: the 180 degree pan needs a cable loop, not a slip ring; length open.'
     },
     {
-      id: 'WG3', name: 'Tower fan cable', spec: 'M12 cable, supply and tach', mode: 'bundle', sheet: '6', from: 'KF2.X21', to: 'GQ1.PWR',
+      id: 'WG3', name: 'Booster fan cable', spec: '4-wire fan lead with a pluggable connector for -KF2 X21', mode: 'bundle', sheet: '6', from: 'KF2.X21', to: 'GQ1.PWR',
       sold: 'm', status: 'to verify', state: 'planned', shielded: false,
-      note: 'Interconnect between the box and the rotary housing: the 180 degree pan needs a cable loop, not a slip ring; length open.'
+      note: 'Inside the box, from the booster at the hose stub to -KF2.'
     },
     {
-      id: 'WG4', name: 'Tower sensor bus cable', spec: 'M12 RS-485 bus cable with supply', mode: 'bundle', sheet: '5', from: 'KF2.X41', to: 'BT3.IN',
+      id: 'WG4', name: 'Tower sensor cable', spec: 'T/RH probe cable (SHT45 on I2C, -KF2 rev 0.2) with a pluggable connector for -KF2 X46', mode: 'bundle', sheet: '5', from: 'KF2.X46', to: 'BT3.IN',
       sold: 'm', status: 'to verify', state: 'planned', shielded: false,
-      note: 'Interconnect between the box and the rotary housing: the 180 degree pan needs a cable loop, not a slip ring; length open.'
+      note: 'Through the conduit to the rotary housing, plugged straight onto the -KF2 connector (no M12 socket at the box wall, user 2026-11-23); the cable loop in the tower takes the +-180 deg travel; length open.'
     },
     {
       id: 'WG10', name: 'Tower sensor bus link', spec: 'M12 RS-485 bus cable with supply', mode: 'bundle', sheet: '5', from: 'BT3.OUT', to: 'BT4.IN',
@@ -825,7 +825,7 @@ Wiring.data = {
 
   // Open questions of the draft; the decisions and contract facts are in projects/lh-mvp/DECISIONS.md.
   openItems: [
-    { topic: 'Enclosure', text: 'Proposal: Schneider Spacial S3D NSYS3D8640P, 800 x 600 x 400 mm, IP66, mounting plate NSYMM86 (550 x 750), its bottom 200 mm above ground on an own galvanised base frame (flood gap) with a cradle for the climate unit, and an own white aluminium sun shield. Proposed by Claude from the user request of 2026-11-23 (height set by the climate unit); not confirmed. Parts are placed (placement layout); no conductor is routed yet, so there are no lengths or purchasing quantities.' },
+    { topic: 'Enclosure', text: 'Schneider Spacial S3D NSYS3D8640P, 800 x 600 x 400 mm, IP66, mounting plate NSYMM86 (550 x 750), accepted by the user on 2026-11-23; its bottom 200 mm above ground on an own galvanised base frame (flood gap) with a cradle for the climate unit, and an own white aluminium sun shield. Parts are placed (placement layout); no conductor is routed yet, so there are no lengths or purchasing quantities.' },
     { topic: 'Climate unit', text: 'Working assumption: Seifert OC 8708YF-230V (R1234yf, 585 x 305 x 305 mm, 27 kg, IP56) on the side wall facing away from the tower. The cut-out drawing is missing: the wall openings and the cold-air duct to the tower hose are placeholders.' },
     { topic: 'Airflow for the image processing computer', text: 'The iEP-6020E (Orin NX) is rated -25 to 50 C only with 0.5-0.8 m/s airflow: the box circulation must blow across it.' },
     { topic: 'Motion and cabinet control PC', text: 'UP Squared 7100: the GbE controller is not stated; OPEN whether it suits the IO Builder EtherCAT master. GPIO logic level not stated, 3.3 V assumed until confirmed.' },

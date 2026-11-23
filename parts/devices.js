@@ -64,6 +64,11 @@ Wiring.partsLibrary.devices = {
   'meanwell-xdr-240': {
     size: { w: 40, h: 125.2, d: 116, railAt: 60 }
   },
+  // Mean Well XDR-480-24: 48 x 125.2 x 125 mm (W x H x D) from the XDR-480 datasheet; the clip
+  // position is taken from the XDR-120E of the same housing height (not measured).
+  'meanwell-xdr-480': {
+    size: { w: 48, h: 125.2, d: 125, railAt: 60 }
+  },
   // Finder 22.74 modular contactor (4 pole, 32 A, 35 mm wide): 35 x 85 x 64.4 mm from the outline
   // drawing of the 22 series datasheet (60.4 mm housing + 4 mm clip); the clip is taken as centred.
   'finder-22-74-0-024-1717': {

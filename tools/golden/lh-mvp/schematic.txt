@@ -105,7 +105,7 @@ unplaced conductor ends:
     WD4 (bundle) TB3.OUT -> BR1.PWR: not placed TB3.OUT, BR1.PWR
     WG9 (bundle) BR1.DATA -> KF5.CAM: not placed BR1.DATA, KF5.CAM
     WG3 (bundle) KF2.X21 -> GQ1.PWR: not placed KF2.X21, GQ1.PWR
-    WG4 (bundle) KF2.X41 -> BT3.IN: not placed KF2.X41, BT3.IN
+    WG4 (bundle) KF2.X46 -> BT3.IN: not placed KF2.X46, BT3.IN
     WG10 (bundle) BT3.OUT -> BT4.IN: not placed BT3.OUT, BT4.IN
     WG11 (bundle) KF2.X40 -> BT1.IN: not placed KF2.X40, BT1.IN
     WG12 (bundle) BT1.OUT -> BT2.IN: not placed BT1.OUT, BT2.IN

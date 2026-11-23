@@ -1,8 +1,8 @@
 window.Wiring = window.Wiring || {};
 Wiring.siteParts = Wiring.siteParts || {};
 
-// Inside the stationary tower: the metal tube (replaces the printed PoC tube), port stubs, fan
-// GQ1, cable runs and the cable loop for the +-180 deg travel, limit switches and their cam,
+// Inside the stationary tower: the metal tube (replaces the printed PoC tube), port stubs (the
+// booster fan GQ1 sits in the box, cabinet.js), cable runs and the cable loop for the +-180 deg travel, limit switches and their cam,
 // door switch, 12 V converter TB3, NTCs and the ZXS20 gearbox (simplified from the vendor
 // drawing, no STEP). After Tower/src/parts-links.js of the tower sketch (2026-11-23).
 Wiring.siteParts.inside = (function () {
@@ -25,7 +25,7 @@ Wiring.siteParts.inside = (function () {
     prims: [{ ring: { rIn: U.rOut - U.wall, rOut: U.rOut, y0: U.y0 + U.base, y1: U.y1 } }, { ring: { rIn: 30, rOut: U.rOut, y0: U.y0, y1: U.y0 + U.base } }]
   });
 
-  // Port stubs through the shell wall towards the box, fan GQ1 inline in the supply stub.
+  // Port stubs through the shell wall towards the box.
   const riserMid = (P.riser.rIn + P.riser.rOut) / 2;
   add({
     id: 'tower-port-stubs', label: 'Tower port stubs', colour: '#6d7680', dims: `supply at Y ${sp.y}, return at Y ${rp.y}`,
@@ -36,7 +36,6 @@ Wiring.siteParts.inside = (function () {
       { pipe: { rIn: rp.rStub, rOut: rp.rStub + 12, a: [0, rp.y, rO], b: [0, rp.y, rO + 4] } }
     ]
   });
-  add({ id: 'tower-fan-gq1', label: 'Tower fan GQ1 (inline in the supply stub)', colour: '#26292d', dims: 'D70 x 25 axial fan', prims: [{ pipe: { rIn: 30, rOut: 35, a: [0, sp.y, 196], b: [0, sp.y, 220] } }, { cyl: { r: 13, a: [0, sp.y, 198], b: [0, sp.y, 218] } }] });
 
   // Cable runs: motor to the conduit, conduit up the wall to the loop's fixed end.
   const L = P.loop;
