@@ -828,6 +828,6 @@ Follows the board commits 321528d and 5f3b4df; cabinet data commit 1ca30ba. DRAF
 
 | Id | Open item | Where |
 |---|---|---|
-| `cab-open-x48-8pole` | Should X48 become 8-pole so each NTC core has its own pin? That is a board change (header, footprint, silk, spec pins). | -KF2 X48 |
+| `cab-open-x48-8pole` | Closed 2026-11-24 (Claude, draft): X48 stays 6-pole. The two 0.25 mm2 returns on pins 3 and 6 share one 0.5 mm2 ferrule (`cab-r3-x48-ferrule`), which is within the 15EDGKM range; an 8-pole header would not fit the full top edge without a layout change. | -KF2 X48 |
 
 CN8 pin 29 (now MCU_RECOVERY_REQ) is not named in the cabinet data; only the board rows above name it.
