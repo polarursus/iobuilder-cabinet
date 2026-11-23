@@ -1,13 +1,14 @@
 pages:
    1  cover     Cover sheet
    2  toc       Table of contents
-   3  cables    Cable list (1/3)
-   4  cables    Cable list (2/3)
-   5  cables    Cable list (3/3)
-   6  devices   Device list (1/4)
-   7  devices   Device list (2/4)
-   8  devices   Device list (3/4)
-   9  devices   Device list (4/4)
+   3  cables    Cable list (1/4)
+   4  cables    Cable list (2/4)
+   5  cables    Cable list (3/4)
+   6  cables    Cable list (4/4)
+   7  devices   Device list (1/4)
+   8  devices   Device list (2/4)
+   9  devices   Device list (3/4)
+  10  devices   Device list (4/4)
 coverage (placed / in data.js): wires 0/69, cable cores 0/33, bundle cables 0/28
 unplaced conductor ends: 
     1 (wire) XD1.Lo -> QB1.1: not placed XD1.Lo, QB1.1

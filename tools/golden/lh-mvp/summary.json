@@ -11,7 +11,7 @@
     "warnings": 0,
     "unplacedEnds": 130,
     "geometryIssues": 0,
-    "pages": 9,
+    "pages": 10,
     "coverage": {
      "wires": "0/69",
      "cores": "0/33",

@@ -263,7 +263,7 @@ Wiring.cabinet = (function () {
       // Booster fan -GQ1 against the hose stub (-KF2 X21): it takes the cold air through the duct
       // from in front of the unit's outlet into the hose. On the bare wall through a cut-out in the
       // lining, centred on the hose axis.
-      { ref: 'GQ1', wall: 'right', inside: true, z: S.encZ(0) - booster.size / 2, y: S.encY(hose.boxY) - booster.size / 2, w: booster.size, h: booster.size, in: booster.depth, out: 0, tag: 'booster, X21', note: 'Delta AFC0912D-AF00 (user 2026-11-23), 92 x 92 x 25.4 mm, 12 V 0.75 A, 131 Pa, 174 m3/h, on the hose stub; the 120 x 70 mm suction duct meets its 92 mm frame through a transition (open)' },
+      { ref: 'GQ1', wall: 'right', inside: true, z: S.encZ(0) - booster.size / 2, y: S.encY(hose.boxY) - booster.size / 2, w: booster.size, h: booster.size, in: booster.depth, out: 0, tag: 'booster, X21', note: 'Delta AFC0912D-AF00 (user 2026-11-23), 92 x 92 x 25.4 mm, 12 V 0.75 A, 131 Pa, 174 m3/h, on the hose stub, fixed through its four 4.5 mm holes on 82.5 mm; the 120 x 70 mm suction duct meets its 92 mm frame through a transition (open)' },
       { ref: 'BT7', group: 'field', label: 'BT7 NTC2', tag: 'NTC2, cold outlet', wall: 'left', inside: true, z: S.encZ(70), y: S.encY(hose.boxY + 30), w: 10, h: 10, in: 25, out: 0, note: 'NTC2, 10k temperature point at the climate unit cold outlet (-KF2 X45.3/4)' },
       { ref: 'BG3', tag: 'X31', wall: 'top', inside: true, x: 545, z: 355, w: 30, h: 40, in: 60, out: 0, note: 'door contact at the top of the frame, lock side: intrusion signal only, NC to -KF2 DI2 (placement proposal; size from the former safety switch)' },
       { ref: 'glands', label: 'cable gland plate', tag: 'S3D standard, size assumed', wall: 'bottom', x: 300, z: 200, w: 495, h: 220, in: 2, out: 2, note: 'factory gland plate in the bottom; 495 x 220 mm assumed; the box bottom is the top of the flood gap' },
@@ -330,7 +330,16 @@ Wiring.cabinet = (function () {
 
     panels: [],
     top: [],
-    fuses: [],
+    // 5 x 20 mm glass fuses of -KF2 (Littelfuse 218 time-lag in 646 holders); the other branches
+    // have resettable PTCs. The engine adds one spare per rating to the material list.
+    fuses: [
+      { ref: 'KF2-F03', rating: 'T5A', circuit: '-KF5 24 V (X12)' },
+      { ref: 'KF2-F09', rating: 'T4A', circuit: 'window heater -EB2 (X17)' },
+      { ref: 'KF2-F11', rating: 'T2A', circuit: 'spare 24 V (X16)' },
+      { ref: 'KF2-F13', rating: 'T5A', circuit: 'PC -KF1 12 V (X14)' },
+      { ref: 'KF2-F14', rating: 'T3.15A', circuit: 'camera 1 12 V (X10)' },
+      { ref: 'KF2-F15', rating: 'T3.15A', circuit: 'camera 2 or spare 12 V (X13)' }
+    ],
     supplies: [],
     losses: [],
     thermal: null
