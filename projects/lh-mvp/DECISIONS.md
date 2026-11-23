@@ -470,4 +470,22 @@ open questions. This answers `kf2-r2-open-datajs`. No conductor has a length (no
 | `kf2-wd-open-j4` | UP CN17 plug type and reset input level (not stated in the UP manual). | WG27 |
 | `kf2-wd-open-qa1` | Confirm the -QA1 order code with the NC mirror contact and the coil power (2.6 W from the 22.74.0.024.1710 distributor data). | -QA1 |
 | `kf2-wd-open-fans-heater` | Fans that stop at 0 % PWM; the PTC of -EB2 and its cold inrush (up to about 8 A) against F09 T4A. | -GQ1 to -GQ3, -EB2 |
-| `kf2-wd-open-board-json` | Older texts in kf2-board.json still name removed wall sockets: sensors T1 and NTC3-NTC6 "via W-X46 / W-X48", branch B08 "tower fan -GQ1 via M12 W-X21", B14 and B15 "via M12 W-X10 / W-X13", open question 5 (one M12 8-pin feedthrough for the tower NTCs); open question 6 is answered here. Not changed: pcb/ belongs to the board work. | kf2-board.json |
+| `kf2-wd-open-board-json` | Closed on 2026-11-23 (c90c5dd, e654b61). Older texts in kf2-board.json still name removed wall sockets: sensors T1 and NTC3-NTC6 "via W-X46 / W-X48", branch B08 "tower fan -GQ1 via M12 W-X21", B14 and B15 "via M12 W-X10 / W-X13", open question 5 (one M12 8-pin feedthrough for the tower NTCs); open question 6 is answered here. Not changed: pcb/ belongs to the board work. | kf2-board.json |
+
+## 12 V supply -TB2 (2026-11-23)
+
+The user decided: "take the 12 V supply off the PCB and put it separately, as in the PoC". Wiring data commit 31216da.
+
+| Id | Decision | Why | Where | Source |
+|---|---|---|---|---|
+| `tb2-separate-12v` | The 12 V comes from a separate DIN supply -TB2, Mean Well XDR-120E-12 (120 W / 10 A, 30 x 125.2 x 116 mm, the lh-poc 12 V supply), fed from -FC3 (wires 72 L, 73 N from -XD9 N4, 74 PE from -XE1 p5). Its output goes to -KF2 X02 (wire 75 L+ to X02.1, 76 M to X02.2, 1.5 mm2). On the board the UP stays on F13 and the cameras on F14/F15 and their switches; the two bucks U6/U7 leave the board with rev 0.3. | User. 12 V loads peak about 67 W (UP up to 37 W, cameras up to 30 W; kf2-board.json power_budget), 56 % of 120 W. | data.js -TB2, -FC3, -KF2 X02, wires 72-76; parts.js | user; type and wiring by Claude |
+| `tb2-single-earth` | -TB2's -V joins the 24 V M on -KF2 (one 0 V on the board) and is earthed only through wire 39 at -XD3, the single earth point of the PELV system, as in lh-poc. | lh-poc rule. | wires 39, 76 | Claude, from lh-poc |
+| `tb2-on-r3` | -TB2 sits on R3 between -XD9 and -QA1, next to its MCB and its N and PE terminals. R2 keeps 69.4 mm (20 %), R3 drops to 76 mm (15 %, under the 20 % target); beside -TB1 on R2, R2 would drop to 34.4 mm (10 %). | The larger remaining reserve; short mains wiring; drive clearances untouched. | cabinet.js R3 | Claude, proposal |
+
+| Id | Open item | Where |
+|---|---|---|
+| `tb2-open-x02` | X02 pinout (1 +12 V, 2 GND) taken from the rev 0.1 board until rev 0.3 lists X02 (2-pole MSTB, +12V_IN, GND). | -KF2 X02 |
+| `tb2-open-temp` | Confirm the XDR-120E-12 operating and start-up temperature against the -20 C design target. | -TB2 |
+| `tb2-open-fuses` | Confirm that -TB2's overload current (constant current 10.5-13 A, 2.1-2.6 x the T5A of F13) opens the board fuses in time. | -TB2, F13-F15 |
+| `tb1-open-class` | -TB1 XDR-480-24 was sized for the about 255 W peak with the 12 V made on the board; the 24 V peak is now about 180 W. Whether -TB1 stays in the 480 W class is open. | -TB1 |
+| `tb2-open-r3` | R3 is under the 20 % reserve target (15 %). | cabinet.js R3 |
