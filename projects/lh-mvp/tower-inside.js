@@ -17,12 +17,31 @@ Wiring.siteParts.inside = (function () {
   const parts = [];
   const add = (p) => parts.push(Object.assign({ group: 'tower', moves: 'stationary' }, p));
 
-  // Metal tube on the gearbox output: aluminium assumed (material open), PoC outside diameter.
+  // Metal tube on the gearbox output: aluminium assumed (material open), one piece, with the
+  // arched openings of the PoC tube. A ring cut is a band of constant angle, so each opening is
+  // its straight part plus each semicircular end as a staircase of bands (A.step high, as wide
+  // as the arc at the band middle), the angles taken at the middle of the wall.
   const U = P.tube;
+  const archCuts = (r) => {
+    const A = U.arches;
+    const cuts = [];
+    A.rows.forEach(([y0, y1]) => A.openings.forEach((o) => {
+      const R = o.w / 2;
+      const gap = (half) => [o.phi - P.halfAngle(half, r), o.phi + P.halfAngle(half, r)];
+      cuts.push({ y0: y0 + R, y1: y1 - R, gap: gap(R) });
+      for (let d0 = 0; d0 < R; d0 += A.step) {
+        const d1 = Math.min(R, d0 + A.step);
+        const half = Math.sqrt(R * R - ((d0 + d1) / 2) ** 2);
+        cuts.push({ y0: y0 + R - d1, y1: y0 + R - d0, gap: gap(half) }, { y0: y1 - R + d0, y1: y1 - R + d1, gap: gap(half) });
+      }
+    }));
+    return cuts;
+  };
+  const A = U.arches;
   add({
-    id: 'tower-tube-metal', label: 'Rotating tube, metal (aluminium assumed)', colour: '#aeb8c2', moves: 'rotating',
-    dims: `D${U.rOut * 2} x ${U.wall} wall, Y ${U.y0}..${U.y1}, ${U.base} mm base disc; replaces the printed PoC tube`,
-    prims: [{ ring: { rIn: U.rOut - U.wall, rOut: U.rOut, y0: U.y0 + U.base, y1: U.y1 } }, { ring: { rIn: 30, rOut: U.rOut, y0: U.y0, y1: U.y0 + U.base } }]
+    id: 'tower-tube-metal', label: 'Rotating tube, metal in one piece (aluminium assumed), arched openings as on the PoC tube', colour: '#aeb8c2', moves: 'rotating',
+    dims: `D${U.rOut * 2} x ${U.wall} wall, Y ${U.y0}..${U.y1}, ${U.base} mm base disc; ${A.rows.length} x ${A.openings.length} arched openings ${A.openings.map((o) => o.w).join(' / ')} mm wide, Y ${A.rows.map((r) => r.join('..')).join(' and ')}`,
+    prims: [{ ring: { rIn: U.rOut - U.wall, rOut: U.rOut, y0: U.y0 + U.base, y1: U.y1, cuts: archCuts(U.rOut - U.wall / 2) } }, { ring: { rIn: U.hole, rOut: U.rOut, y0: U.y0, y1: U.y0 + U.base } }]
   });
 
   // Port stubs through the shell wall towards the box.

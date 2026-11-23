@@ -19,8 +19,12 @@ Wiring.towerNotes = (function () {
     const m = Math.PI * (ro * ro - ri * ri) * len * 1e-9 * 2700;
     return { m, J: m * ((ro * ro + ri * ri) * 1e-6) / 2 };
   };
-  const wall = ring(U.rOut, U.rOut - U.wall, U.y1 - U.y0 - U.base);
-  const base = ring(U.rOut, 30, U.base);
+  const full = ring(U.rOut, U.rOut - U.wall, U.y1 - U.y0 - U.base);
+  // The arched openings take their share of the wall away.
+  const open = U.arches.rows.reduce((s, [y0, y1]) => s + U.arches.openings.reduce((t, o) => t + o.w * (y1 - y0 - o.w) + Math.PI * o.w * o.w / 4, 0), 0);
+  const kept = 1 - open / (2 * Math.PI * (U.rOut - U.wall / 2) * (U.y1 - U.y0 - U.base));
+  const wall = { m: full.m * kept, J: full.J * kept };
+  const base = ring(U.rOut, U.hole, U.base);
   const tube = { m: wall.m + base.m, J: wall.J + base.J };
   // Head: mesh estimate of the tower sketch (its parts table, 14 head parts), with its double
   // wall, top and skirt ring swapped for the head tube, lid, floor rim and lining (aluminium

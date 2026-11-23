@@ -83,9 +83,19 @@ Wiring.towerParams = (function () {
     // The pane is a 6.6 x 6.6 in square camera filter glass (user 2026-11-23) held by a 4 mm
     // bezel lip per side; frame, pocket, sleeve and the lining cut follow its size.
     win: winOf(S.lensHeight, 6.6 * 25.4),
-    // Metal tube (replaces the printed PoC tube): aluminium assumed, the PoC tube's outside and
-    // height, wall and base disc thickness assumed.
-    tube: { rOut: 111.5, wall: 3, y0: up(383.3), y1: up(883.7), base: 6 },
+    // Metal tube in one piece (replaces the printed PoC tube): aluminium assumed, wall assumed.
+    // From the PoC tube (2026-10-12 export, poc-tube meshes): its top, its base disc (12 mm,
+    // D11 centre hole, on the spacer over the gearbox output) and its arched cut-outs, two rows
+    // of five; the joint between the printed halves and its flange are not taken. An opening is
+    // a radial cut w wide across (mm) with semicircular ends of radius w / 2; phi of its middle.
+    tube: {
+      rOut: 111.5, wall: 3, y0: up(400.7), y1: up(883.7), base: 12, hole: 11,
+      arches: {
+        rows: [[up(437), up(621)], [up(647), up(831)]],
+        openings: [{ phi: 0, w: 69.4 }, { phi: 68.9, w: 105.3 }, { phi: 142.9, w: 105.3 }, { phi: 217, w: 105.3 }, { phi: 291.1, w: 105.3 }],
+        step: 4
+      }
+    },
     // Travel +-90 deg (user 2026-11-23): the cable loop takes a full turn, plenty for half a
     // turn of travel; the limit switches trip 5 deg beyond each end of travel.
     travel: 90,
