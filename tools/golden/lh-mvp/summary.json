@@ -9,11 +9,11 @@
    "headline": {
     "errors": 0,
     "warnings": 0,
-    "unplacedEnds": 128,
+    "unplacedEnds": 133,
     "geometryIssues": 0,
     "pages": 8,
     "coverage": {
-     "wires": "0/66",
+     "wires": "0/71",
      "cores": "0/32",
      "bundles": "0/30"
     }

@@ -102,7 +102,7 @@ Wiring.cabinet = (function () {
         ]
       },
       {
-        id: 'R3', title: 'Incoming supply, main switch, SPD, energy meter, RCCB, MCBs, N distribution, drive contactor, PE and outgoing 230 V terminals', x: 45, y: 670, length: 500, zone: [590, 750],
+        id: 'R3', title: 'Incoming supply, main switch, SPD, energy meter, RCCB, MCBs, N distribution, 12 V supply, drive contactor, PE and outgoing 230 V terminals', x: 45, y: 670, length: 500, zone: [590, 750],
         items: [
           { part: 'END-STOP' },
           ...block('XD1', ['TB-2.5', 'TB-2.5-N', 'TB-PE'], 'END-PLATE'),
@@ -113,12 +113,14 @@ Wiring.cabinet = (function () {
           size('FB1', 'FB1 RCCB type F'),
           size('FC1', 'FC1'),
           size('FC2', 'FC2'),
-          size('FC3', 'FC3 spare'),
+          size('FC3', 'FC3'),
           size('FC4', 'FC4'),
           size('FC5', 'FC5'),
           size('FC6', 'FC6 spare'),
           { gap: 3 },
           ...block('XD9', ['TB-2.5-Q-N', 'TB-2.5-Q-N'], 'END-PLATE-Q'),
+          { gap: 5 },
+          size('TB2', 'TB2 12 V 120 W'),
           { gap: 5 },
           size('QA1', 'QA1 drive contactor'),
           { gap: 3 },

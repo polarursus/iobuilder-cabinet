@@ -108,9 +108,9 @@ Wiring.data = {
       ]
     },
     {
-      id: 'FC3', name: 'MCB, spare', type: '1-pole MCB, rating open', group: 'protection',
+      id: 'FC3', name: 'MCB, 12 V supply', type: '1-pole MCB, rating open', group: 'protection',
       x: 1100, y: 360, w: 190, h: 140,
-      part: 'type open', source: 'spare: fed the 12 V supply -TB2, dropped on 2026-11-23 (12 V is made on -KF2)', state: 'planned',
+      part: 'type open', source: 'feeds the 12 V supply -TB2', state: 'planned',
       pins: [
         { id: '1', side: 'l', at: 90, label: '1' },
         { id: '2', side: 'r', at: 90, label: '2' }
@@ -195,7 +195,19 @@ Wiring.data = {
     {
       id: 'TB1', name: 'Power supply 24 V DC', type: '24 V DIN-rail supply, 480 W / 20 A class, start-up rated at -25 C', group: 'supply',
       x: 1330, y: 60, w: 190, h: 190,
-      part: 'Mean Well XDR-480-24 (proposal, same family as the lh-poc supplies)', source: 'feeds the control board -KF2, which also makes the 12 V from it; the board peak is about 255 W, above the 240 W class (user 2026-11-23); datasheet: 48 x 125.2 x 125 mm, -40 to +85 C', state: 'planned',
+      part: 'Mean Well XDR-480-24 (proposal, same family as the lh-poc supplies)', source: 'feeds the 24 V side of the control board -KF2; the 480 W class was chosen for the about 255 W board peak with the 12 V made on the board (user 2026-11-23); with the 12 V on -TB2 the 24 V input peak is about 180 W at most (kf2-board.json power_budget: 24 V loads 170.9 W, board logic and losses up to 11.5 W); datasheet: 48 x 125.2 x 125 mm, -40 to +85 C', state: 'planned',
+      pins: [
+        { id: 'L', side: 'l', at: 90, label: 'L' },
+        { id: 'N', side: 'l', at: 115, label: 'N' },
+        { id: 'PE', side: 'l', at: 140, label: 'PE' },
+        { id: 'VP', side: 'r', at: 90, label: '+V' },
+        { id: 'VM', side: 'r', at: 115, label: '-V' }
+      ]
+    },
+    {
+      id: 'TB2', name: 'Power supply 12 V DC', type: '12 V DIN-rail supply, 120 W / 10 A', group: 'supply',
+      x: 1330, y: 820, w: 190, h: 190,
+      part: 'Mean Well XDR-120E-12 (proposal, the 12 V supply of lh-poc; 30 x 125.2 x 116 mm, DC output on the top face, AC input and FG at the bottom)', source: 'feeds the 12 V input X02 of -KF2: the PC through F13, the cameras through F14/F15 and the switches on the board; 12 V loads about 23 W typical, 67 W peak (PC up to 37 W, cameras up to 30 W; kf2-board.json power_budget); overload: constant current at 105-130 % (10.5-13 A) without shutdown; -V joins the 24 V M on -KF2 and is earthed only at -XD3 (wire 39); user 2026-11-23: 12 V off the board, as in lh-poc', state: 'planned',
       pins: [
         { id: 'L', side: 'l', at: 90, label: 'L' },
         { id: 'N', side: 'l', at: 115, label: 'N' },
@@ -272,8 +284,8 @@ Wiring.data = {
       ]
     },
     {
-      id: 'KF2', name: 'Industrial control board', type: 'PCB rev 0.2, 240 x 152 mm, 24 V and 12 V PELV only: 12 V made on the board, per-branch fuses, 8 switched outputs, hardware watchdog, PWM fans with tach, isolated inputs, RS-485 bus 3, I2C T/RH probes, NTC inputs', group: 'controller',
-      x: 1790, y: 1180, w: 300, h: 490,
+      id: 'KF2', name: 'Industrial control board', type: 'PCB rev 0.2, 240 x 152 mm, 24 V and 12 V PELV only: 24 V in X01, 12 V in X02 from -TB2, per-branch fuses, 8 switched outputs, hardware watchdog, PWM fans with tach, isolated inputs, RS-485 bus 3, I2C T/RH probes, NTC inputs', group: 'controller',
+      x: 1790, y: 1180, w: 300, h: 515,
       part: 'own design (PCB), projects/lh-mvp/pcb/kf2-board.json rev 0.2', source: 'carrier and companion board of the motion and cabinet control PC -KF1 (stacked, J1 ribbon to CN8): drives the switched outputs and reads the inputs through isolation and protection on the board; the safety chain is only fed through the fuses F01/F02 (X03); Phoenix MSTB 2,5 headers for power, MC 1,5 for signals; tower cables plug straight onto the headers', state: 'planned',
       note: 'No 230 V and no PE on the board. The box T/RH sensor is the SHT40 on the board (U43). Switched outputs allow a remote restart of the cameras, the network (5G modem and Ethernet switch) and the image processing computer; the fans are always powered, speed and stop by PWM. When the watchdog trips the -QA1 coil drops, the window heater is forced on, the fans run at 100 % and the PC is reset through J4.',
       pins: [
@@ -281,18 +293,19 @@ Wiring.data = {
         { id: 'VP24B', side: 'l', at: 115, label: 'X01.2 24 V in +' },
         { id: 'VM24', side: 'l', at: 140, label: 'X01.3 24 V in -' },
         { id: 'VM24B', side: 'l', at: 165, label: 'X01.4 24 V in -' },
-        { id: 'S+', side: 'l', at: 190, label: 'X03.1 S1 L+ STO/brake' },
-        { id: 'S-', side: 'l', at: 215, label: 'X03.2 S1 0 V' },
-        { id: 'S2+', side: 'l', at: 240, label: 'X03.3 S2 L+ limit/DO' },
-        { id: 'S2-', side: 'l', at: 265, label: 'X03.4 S2 0 V' },
-        { id: 'X18', side: 'l', at: 290, label: 'X18 -QA1 coil', kind: 'conn' },
-        { id: 'GPIO', side: 'l', at: 315, label: 'J1 40-pin to PC CN8', kind: 'conn' },
-        { id: 'J4', side: 'l', at: 340, label: 'J4 PC reset CN17', kind: 'conn' },
-        { id: 'X14', side: 'l', at: 365, label: 'X14 PC 12 V', kind: 'conn' },
-        { id: 'X12', side: 'l', at: 390, label: 'X12 -KF5 24 V', kind: 'conn' },
-        { id: 'X11', side: 'l', at: 415, label: 'X11 network 24 V', kind: 'conn' },
-        { id: 'X16', side: 'l', at: 440, label: 'X16 spare 24 V', kind: 'conn' },
-        { id: 'X42', side: 'l', at: 465, label: 'X42 RS-485 bus 3', kind: 'conn' },
+        { id: 'VP12', side: 'l', at: 190, label: 'X02.1 12 V in +' },
+        { id: 'VM12', side: 'l', at: 215, label: 'X02.2 12 V in -' },
+        { id: 'S+', side: 'l', at: 240, label: 'X03.1 S1 L+ STO/brake' },
+        { id: 'S-', side: 'l', at: 265, label: 'X03.2 S1 0 V' },
+        { id: 'S2+', side: 'l', at: 290, label: 'X03.3 S2 L+ limit/DO' },
+        { id: 'S2-', side: 'l', at: 315, label: 'X03.4 S2 0 V' },
+        { id: 'X18', side: 'l', at: 340, label: 'X18 -QA1 coil', kind: 'conn' },
+        { id: 'GPIO', side: 'l', at: 365, label: 'J1 40-pin to PC CN8', kind: 'conn' },
+        { id: 'J4', side: 'l', at: 390, label: 'J4 PC reset CN17', kind: 'conn' },
+        { id: 'X14', side: 'l', at: 415, label: 'X14 PC 12 V', kind: 'conn' },
+        { id: 'X12', side: 'l', at: 440, label: 'X12 -KF5 24 V', kind: 'conn' },
+        { id: 'X11', side: 'l', at: 465, label: 'X11 network 24 V', kind: 'conn' },
+        { id: 'X42', side: 'l', at: 490, label: 'X42 RS-485 bus 3', kind: 'conn' },
         { id: 'X10', side: 'r', at: 90, label: 'X10 camera 1 12 V', kind: 'conn' },
         { id: 'X13', side: 'r', at: 115, label: 'X13 camera 2 12 V', kind: 'conn' },
         { id: 'X17', side: 'r', at: 140, label: 'X17 window heater', kind: 'conn' },
@@ -308,7 +321,8 @@ Wiring.data = {
         { id: 'X32', side: 'r', at: 390, label: 'X32 DI3 water leak', kind: 'conn' },
         { id: 'X33', side: 'r', at: 415, label: 'X33 DI4 -QA1 mirror', kind: 'conn' },
         { id: 'X34', side: 'r', at: 440, label: 'X34 DI5 spare', kind: 'conn' },
-        { id: 'X36', side: 'r', at: 465, label: 'X36 -KF5 link (opt.)', kind: 'conn' }
+        { id: 'X36', side: 'r', at: 465, label: 'X36 -KF5 link (opt.)', kind: 'conn' },
+        { id: 'X16', side: 'r', at: 490, label: 'X16 spare 24 V', kind: 'conn' }
       ]
     },
     {
@@ -655,6 +669,9 @@ Wiring.data = {
     { id: '21', sheet: '2', kind: 'ac', from: 'FC2.2', to: 'TB1.L', fn: 'L 24 V supply', mm2: 1.5, color: 'BN', status: 'to verify' },
     { id: '22', sheet: '2', kind: 'ac', from: 'XD9.N3', to: 'TB1.N', fn: 'N 24 V supply', mm2: 1.5, color: 'BU', status: 'to verify' },
     { id: '23', sheet: '2', kind: 'pe', from: 'XE1.p4', to: 'TB1.PE', fn: 'PE 24 V supply', mm2: 1.5, color: 'GNYE', status: 'to verify' },
+    { id: '72', sheet: '2', kind: 'ac', from: 'FC3.2', to: 'TB2.L', fn: 'L 12 V supply', mm2: 1.5, color: 'BN', status: 'to verify' },
+    { id: '73', sheet: '2', kind: 'ac', from: 'XD9.N4', to: 'TB2.N', fn: 'N 12 V supply', mm2: 1.5, color: 'BU', status: 'to verify' },
+    { id: '74', sheet: '2', kind: 'pe', from: 'XE1.p5', to: 'TB2.PE', fn: 'PE 12 V supply', mm2: 1.5, color: 'GNYE', status: 'to verify' },
     { id: '27', sheet: '2', kind: 'ac', from: 'FC4.2', to: 'XD2.L1', fn: 'L climate unit', mm2: 1.5, color: 'BN', status: 'to verify' },
     { id: '28', sheet: '2', kind: 'ac', from: 'XD9.N5', to: 'XD2.N1', fn: 'N climate unit', mm2: 1.5, color: 'BU', status: 'to verify' },
     { id: '29', sheet: '2', kind: 'pe', from: 'XE1.p6', to: 'XD2.PE1', fn: 'PE climate unit', mm2: 1.5, color: 'GNYE', status: 'to verify' },
@@ -665,11 +682,13 @@ Wiring.data = {
     { id: '68', sheet: '3', kind: 'dc', from: 'TB1.VP', to: 'KF2.VP24B', fn: 'L+ 24 V to the control board X01.2 (second contact of the pole)', mm2: 1.5, color: 'RD', status: 'to verify' },
     { id: '34', sheet: '3', kind: 'dc', from: 'TB1.VM', to: 'KF2.VM24', fn: 'M 24 V to the control board X01.3', mm2: 1.5, color: 'BU', status: 'to verify' },
     { id: '69', sheet: '3', kind: 'dc', from: 'TB1.VM', to: 'KF2.VM24B', fn: 'M 24 V to the control board X01.4 (second contact of the pole)', mm2: 1.5, color: 'BU', status: 'to verify' },
+    { id: '75', sheet: '3', kind: 'dc', from: 'TB2.VP', to: 'KF2.VP12', fn: 'L+ 12 V to the control board X02.1 (about 6 A peak)', mm2: 1.5, color: 'WH', status: 'to verify' },
+    { id: '76', sheet: '3', kind: 'dc', from: 'TB2.VM', to: 'KF2.VM12', fn: 'M 12 V to the control board X02.2, joined with the 24 V M on the board', mm2: 1.5, color: 'BU', status: 'to verify' },
     { id: '37', sheet: '3', kind: 'dc', from: 'KF2.S+', to: 'XD3.P1', fn: 'L+ S1 24 V safety chain and brake (X03.1, fuse F01 T2A on the board)', mm2: 1.5, color: 'RD', status: 'to verify' },
     { id: '38', sheet: '3', kind: 'dc', from: 'KF2.S-', to: 'XD3.M1', fn: 'M S1 (X03.2)', mm2: 1.5, color: 'BU', status: 'to verify' },
     { id: '70', sheet: '3', kind: 'dc', from: 'KF2.S2+', to: 'XD3.P7', fn: 'L+ S2 24 V limit switches and drive DO (X03.3, fuse F02 T0.5A on the board)', mm2: 0.75, color: 'RD', status: 'to verify' },
     { id: '71', sheet: '3', kind: 'dc', from: 'KF2.S2-', to: 'XD3.M7', fn: 'M S2 (X03.4)', mm2: 0.75, color: 'BU', status: 'to verify' },
-    { id: '39', sheet: '3', kind: 'pe', from: 'XD3.M2', to: 'XE1.p8', fn: 'M of the PELV system earthed at one point', mm2: 1.5, color: 'GNYE', status: 'to verify' },
+    { id: '39', sheet: '3', kind: 'pe', from: 'XD3.M2', to: 'XE1.p8', fn: 'M of both supplies (joined on -KF2) earthed at one point (PELV)', mm2: 1.5, color: 'GNYE', status: 'to verify' },
     { id: '40', sheet: '4', kind: 'ctl', from: 'XD3.P2', to: 'SF1.11', fn: 'STO channel 1 to the emergency stop', mm2: 0.75, color: 'RD', status: 'to verify' },
     { id: '41', sheet: '4', kind: 'ctl', from: 'SF1.12', to: 'BG3.11', fn: 'STO channel 1 to the box door switch', mm2: 0.75, color: 'RD', status: 'to verify' },
     { id: '42', sheet: '4', kind: 'ctl', from: 'BG3.12', to: 'XD6.C1', fn: 'STO channel 1 to the tower closed sensor', mm2: 0.75, color: 'RD', status: 'to verify' },
@@ -829,7 +848,7 @@ Wiring.data = {
     {
       id: 'WG4', name: 'Tower T/RH probe cable', spec: '4-core I2C probe cable, M12 A-coded at the probe, MC 1,5/4-STF plug for -KF2 X46 (1 3V3, 2 GND, 3 SDA, 4 SCL)', mode: 'bundle', sheet: '6', from: 'KF2.X46', to: 'BT3.IN',
       sold: 'm', status: 'to verify', state: 'planned', shielded: false,
-      note: 'Through the conduit to the probe in the tower (through the cable loop if it sits in the head), plugged straight onto the -KF2 header (no M12 socket at the box wall, user 2026-11-23). I2C: the run from -KF2 should stay under about 4 m (kf2-board.json); length open.'
+      note: 'Through the conduit to the probe in the motor space of the tower, plugged straight onto the -KF2 header (no M12 socket at the box wall, user 2026-11-23). I2C: the run from -KF2 should stay under about 4 m (kf2-board.json); length open.'
     },
     {
       id: 'WG30', name: 'NTC3 lead, motor / gearbox', spec: '2-core NTC lead to -KF2 X48.1 (NTC3) and X48.3 (return shared with NTC4), MC 1,5/6-STF plug', mode: 'bundle', sheet: '6', from: 'KF2.X48', to: 'BT8.T',
@@ -960,6 +979,7 @@ Wiring.data = {
     { topic: 'Fans and window heater', text: '-GQ1 booster (X21), -GQ2 box fan 1 (X20) and -GQ3 box fan 2 (X22): 24 V 4-wire fans, always powered, speed and stop by PWM; types open, they must stop at 0 % PWM. -EB2 window heater (X17): self-regulating 24 V PTC 15-20 W with a bimetal, forced on when the watchdog trips; confirm the PTC and its cold inrush (up to about 8 A) against F09 T4A.' },
     { topic: 'Climate unit bus and alarm', text: '-EC1 is the far end of RS-485 bus 3 after -PG1 (cable -WG34): its Modbus terminal, address, baud rate, parity and termination are open; X42 pin 5 (shield, RC to M on the board) is unused with the single wires 59-61. DI1 (X30) expects the -EC1 alarm contact closed in normal operation: confirm the contact and whether it is still wanted. The -BG3 signal contact must be NC for DI2 (closed = door closed).' },
     { topic: 'Safety chain', text: 'Emergency stop, the box door switch and the tower closed sensor remove both STO channels, as in lh-poc; the tower has no door (tubes screwed on), so -BG4 is an inductive sensor that sees the head tube on (user 2026-11-23); with an OSSD sensor the chain needs a safety relay or a series input. To be confirmed by the risk assessment of the MVP (unfenced operation).' },
+    { topic: 'Power supplies', text: '-TB2 Mean Well XDR-120E-12 (12 V 10 A) feeds -KF2 X02 (user 2026-11-23: 12 V off the board, as in lh-poc); X02 pinout 1 +12 V, 2 GND as on the rev 0.1 board until kf2-board.json lists it. Confirm the XDR-120E-12 temperature range against the -20 C design target, and that its overload current (constant current 10.5-13 A, 2.1-2.6 x the rating of F13 T5A) opens the board fuses in time. -TB1 XDR-480-24 was sized for the about 255 W peak with the 12 V made on the board; the 24 V peak is now about 180 W at most: whether -TB1 stays in the 480 W class is open.' },
     { topic: 'Ratings', text: 'MCB, fuse and conductor ratings are open until the loads are known.' }
   ]
 };
