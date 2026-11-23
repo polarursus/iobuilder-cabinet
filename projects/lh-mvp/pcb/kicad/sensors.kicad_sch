@@ -2790,8 +2790,8 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "3e6ef5a5-d9ea-509e-aaa7-39ce946d29f9")
-		(property "Reference" "#FLG019"
+		(uuid "bc3bd1a3-2846-525c-832f-b484e8f719e9")
+		(property "Reference" "#FLG018"
 			(at 22.86 160.1 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
@@ -2799,11 +2799,11 @@
 			(at 22.86 159.6 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom))
 		)
-		(pin "1" (uuid "49109998-8bfd-5879-bfc9-3311275940c4"))
+		(pin "1" (uuid "a33cb32e-7a5e-512a-9c86-5d35bd13212b"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/2b3f147b-675b-5603-9a9a-ba576f836165"
-					(reference "#FLG019")
+					(reference "#FLG018")
 					(unit 1)
 				)
 			)

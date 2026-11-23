@@ -55,28 +55,27 @@ def write_stackup(path):
         f.write(text)
 
 
-def _outline(board):
-    r = 3.0
-    w, h = geom.W, geom.H
-    segs = [((r, 0), (w - r, 0)), ((w, r), (w, h - r)), ((w - r, h), (r, h)), ((0, h - r), (0, r))]
-    for a, b in segs:
-        s = pcbnew.PCB_SHAPE(board)
+def _edge(board, kind, *pts):
+    s = pcbnew.PCB_SHAPE(board)
+    if kind == 'seg':
         s.SetShape(pcbnew.SHAPE_T_SEGMENT)
-        s.SetStart(to_k(*a))
-        s.SetEnd(to_k(*b))
-        s.SetLayer(pcbnew.Edge_Cuts)
-        s.SetWidth(MM(0.1))
-        board.Add(s)
-    k = 1 - 0.7071067811865476
-    arcs = [((0, r), (k * r, k * r), (r, 0)), ((w - r, 0), (w - k * r, k * r), (w, r)),
-            ((w, h - r), (w - k * r, h - k * r), (w - r, h)), ((r, h), (k * r, h - k * r), (0, h - r))]
-    for a, m, b in arcs:
-        s = pcbnew.PCB_SHAPE(board)
+        s.SetStart(to_k(*pts[0]))
+        s.SetEnd(to_k(*pts[1]))
+    else:
         s.SetShape(pcbnew.SHAPE_T_ARC)
-        s.SetArcGeometry(to_k(*a), to_k(*m), to_k(*b))
-        s.SetLayer(pcbnew.Edge_Cuts)
-        s.SetWidth(MM(0.1))
-        board.Add(s)
+        s.SetArcGeometry(to_k(*pts[0]), to_k(*pts[1]), to_k(*pts[2]))
+    s.SetLayer(pcbnew.Edge_Cuts)
+    s.SetWidth(MM(0.1))
+    board.Add(s)
+
+
+def _outline(board):
+    """The rectilinear board outline from the spec with rounded corners, and its cut-outs."""
+    for item in geom.filleted(geom.OUTLINE, geom.vertex_radii(geom.OUTLINE)):
+        _edge(board, item[0], *item[1:])
+    for cut in geom.CUTOUTS:
+        for item in geom.filleted(cut, geom.vertex_radii(cut, outer=False)):
+            _edge(board, item[0], *item[1:])
     # milled slots around the SHT40 (C4) on three sides, 1.0 mm wide
     for a, b in SLOT_SHT40:
         _slot(board, a, b, 1.0)
@@ -171,6 +170,24 @@ def keepout_rect(board, x0, y0, x1, y1, name):
 
 
 BOARD_W = (0.5, 0.5, geom.W - 0.5, geom.H - 0.5)
+
+
+def _no_copper():
+    """Rectangles 0.5 mm beyond the notch and the cut-outs: the bounding boxes of their axis-aligned parts."""
+    out = []
+    o = geom.OUTLINE
+    xs = sorted({p[0] for p in o if 0.0 < p[0] < geom.W})
+    if xs:                                      # the left-edge notch: one rectangle per step
+        for x in xs:
+            ys = [p[1] for p in o if p[0] == x]
+            out.append((0.0, min(ys) - 0.5, x + 0.5, max(ys) + 0.5))
+    for c in geom.CUTOUTS:
+        out.append((min(p[0] for p in c) - 0.5, min(p[1] for p in c) - 0.5,
+                    max(p[0] for p in c) + 0.5, max(p[1] for p in c) + 0.5))
+    return out
+
+
+NO_COPPER = _no_copper()
 
 # KiCad 9 ships no 3D model for these footprints: a body of about the same size stands in (renders, STEP)
 MODEL_STAND_IN = {
@@ -274,15 +291,16 @@ def build(design, out_dir):
                 pad.SetNet(nets[net])
         board.Add(fp)
 
-    # planes: L2 and L5 GND, L4 power split (+24V, +12V camera rail, +12V_A UP rail, 3V3_SYS island)
+    # planes: L2 and L5 GND, L4 power split (+24V, the +12V band, two 3V3_SYS islands)
     zone(board, nets['GND'], pcbnew.In1_Cu, rect(*BOARD_W), priority=0, name='GND plane L2')
     zone(board, nets['GND'], pcbnew.In4_Cu, rect(*BOARD_W), priority=0, name='GND plane L5')
     zone(board, nets['+24V'], pcbnew.In3_Cu, PLANE_24V, priority=0, clearance=0.5, name='+24V plane')
-    zone(board, nets['+12V'], pcbnew.In3_Cu, PLANE_12V, priority=1, clearance=0.5, name='+12V camera rail')
-    zone(board, nets['3V3_SYS'], pcbnew.In3_Cu, rect(*ISLAND_3V3), priority=2, clearance=0.5, name='3V3_SYS under the UP')
-    zone(board, nets['3V3_SYS'], pcbnew.In3_Cu, rect(*ISLAND_3V3_B), priority=2, clearance=0.5, name='3V3_SYS fans')
-    for h in design.spec['board']['mounting_holes']:
-        keepout_circle(board, h['xy'][0], h['xy'][1], h['copper_keepout_dia'], 'keepout ' + h['id'])
+    zone(board, nets['+12V'], pcbnew.In3_Cu, PLANE_12V, priority=1, clearance=0.5, name='+12V band')
+    zone(board, nets['3V3_SYS'], pcbnew.In3_Cu, rect(*ISLAND_3V3), priority=2, clearance=0.5, name='3V3_SYS MCU')
+    zone(board, nets['3V3_SYS'], pcbnew.In3_Cu, rect(*ISLAND_3V3_B), priority=2, clearance=0.5, name='3V3_SYS inputs')
+    # no copper in the I/O notch and the M.2 window beyond the edge clearance (the router reads these)
+    for k, (x0, y0, x1, y1) in enumerate(NO_COPPER):
+        keepout_rect(board, x0, y0, x1, y1, 'keepout outline %d' % (k + 1))
     for (x0, y0), (x1, y1) in SLOT_SHT40:
         keepout_rect(board, min(x0, x1) - 1.1, min(y0, y1) - 1.1, max(x0, x1) + 1.1, max(y0, y1) + 1.1, 'keepout SHT40 slot')
     silk.add(board, design, P)

@@ -666,11 +666,11 @@
 		(effects (font (size 1.27 1.27)) (justify left bottom))
 		(uuid "a9487ad1-bd6b-516c-a189-0473fe79c449")
 	)
-	(text "Shield X42.5 to CHASSIS (plated mounting holes), 4.7 nF 1 kV || 1M CHASSIS to M here. SM712 at X42, 10 ohm 1206 in A and B."
+	(text "Shield X42.5 to the plated hole H5 (CHASSIS), 4.7 nF 1 kV || 1M from it to M. SM712 at X42, 10 ohm 1206 in A and B."
 		(exclude_from_sim no)
 		(at 15.24 38.2 0)
 		(effects (font (size 1.27 1.27)) (justify left bottom))
-		(uuid "ed4a7232-075b-54b6-98d3-2bbecc4a4c86")
+		(uuid "1bfca24e-2425-530e-b802-35710901b4a1")
 	)
 	(text "X42 pin 1 carries the switched sensor supply +24V_SENS (F05 T1A; -PG1 and -EC1 are mains powered)."
 		(exclude_from_sim no)
@@ -1353,29 +1353,29 @@
 		)
 	)
 	(wire
-		(pts (xy 140.97 93.98) (xy 138.43 93.98))
+		(pts (xy 143.51 93.98) (xy 140.97 93.98))
 		(stroke (width 0) (type default))
-		(uuid "7a60d76b-828a-5469-8f13-47a010ff0be9")
+		(uuid "d4b431d4-4bf3-52e4-bc72-9cd835257e7d")
 	)
-	(global_label "CHASSIS"
+	(global_label "CHASSIS_H5"
 		(shape passive)
-		(at 138.43 93.98 180)
+		(at 140.97 93.98 180)
 		(fields_autoplaced yes)
 		(effects (font (size 1.27 1.27)) (justify right))
-		(uuid "29f05b1c-50e3-520a-85a0-f594f46a8736")
+		(uuid "c36111dd-cec2-59c3-9db5-1343a18cafc7")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 138.43 93.98 0)
+			(at 140.97 93.98 0)
 			(effects (font (size 1.27 1.27)) (justify right) (hide yes))
 		)
 	)
 	(wire
-		(pts (xy 148.59 93.98) (xy 151.13 93.98))
+		(pts (xy 151.13 93.98) (xy 153.67 93.98))
 		(stroke (width 0) (type default))
-		(uuid "fed0b2f1-cfd6-5a02-a87b-58410f98f75e")
+		(uuid "c2325106-6d07-5416-a353-434483af88f8")
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 151.13 93.98 90)
+		(at 153.67 93.98 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -1383,10 +1383,10 @@
 		(dnp no)
 		(uuid "a448de03-b816-5754-b25d-0ddef3a77737")
 		(property "Reference" "#PWR0302"
-			(at 151.13 93.98 0)
+			(at 153.67 93.98 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
-		(property "Value" "GND" (at 155.7492 93.98 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 158.2892 93.98 90) (effects (font (size 1.27 1.27))))
 		(pin "1" (uuid "df7409c5-871e-5d58-b00b-4aa7e670ceae"))
 		(instances
 			(project "kf2"
@@ -1399,26 +1399,26 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 144.78 93.98 90)
+		(at 147.32 93.98 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
 		(uuid "6d809336-9ccf-5290-adfa-f1a184f4f510")
-		(property "Reference" "C1201" (at 144.78 90.548 90) (effects (font (size 1.27 1.27))))
-		(property "Value" "4.7nF 1kV" (at 144.78 97.412 90) (effects (font (size 1.27 1.27))))
+		(property "Reference" "C1201" (at 147.32 90.548 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "4.7nF 1kV" (at 147.32 97.412 90) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
-			(at 144.78 93.98 0)
+			(at 147.32 93.98 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Datasheet" "" (at 144.78 93.98 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 147.32 93.98 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "MPN" "CC1206KKX7RCBB472"
-			(at 144.78 93.98 0)
+			(at 147.32 93.98 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "LCSC" "C107198" (at 144.78 93.98 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "Assembly" "JLC SMT" (at 144.78 93.98 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "LCSC" "C107198" (at 147.32 93.98 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Assembly" "JLC SMT" (at 147.32 93.98 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(pin "1" (uuid "3fe9aa98-4ae3-55f0-bd61-554a7ae52a07"))
 		(pin "2" (uuid "c17dc262-678e-5a52-9679-99a6904c25b4"))
 		(instances
@@ -1431,29 +1431,29 @@
 		)
 	)
 	(wire
-		(pts (xy 140.97 104.14) (xy 138.43 104.14))
+		(pts (xy 143.51 104.14) (xy 140.97 104.14))
 		(stroke (width 0) (type default))
-		(uuid "67095eb4-41cf-5d49-b1bc-105de2ad7e0d")
+		(uuid "c7509e37-6753-5035-832b-66464cf3bf6a")
 	)
-	(global_label "CHASSIS"
+	(global_label "CHASSIS_H5"
 		(shape passive)
-		(at 138.43 104.14 180)
+		(at 140.97 104.14 180)
 		(fields_autoplaced yes)
 		(effects (font (size 1.27 1.27)) (justify right))
-		(uuid "36544175-4d53-52c1-9a17-855e8ea32927")
+		(uuid "b9582a37-aa64-58c0-b745-97191a04c4cf")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 138.43 104.14 0)
+			(at 140.97 104.14 0)
 			(effects (font (size 1.27 1.27)) (justify right) (hide yes))
 		)
 	)
 	(wire
-		(pts (xy 148.59 104.14) (xy 151.13 104.14))
+		(pts (xy 151.13 104.14) (xy 153.67 104.14))
 		(stroke (width 0) (type default))
-		(uuid "bc9a901c-531c-5949-8f50-12a9fd15d0fe")
+		(uuid "7575f896-6993-55df-bcd3-163d8c578bd1")
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 151.13 104.14 90)
+		(at 153.67 104.14 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -1461,10 +1461,10 @@
 		(dnp no)
 		(uuid "5ba6a59e-e893-5230-980c-63f7ee68fca2")
 		(property "Reference" "#PWR0303"
-			(at 151.13 104.14 0)
+			(at 153.67 104.14 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
-		(property "Value" "GND" (at 155.7492 104.14 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 158.2892 104.14 90) (effects (font (size 1.27 1.27))))
 		(pin "1" (uuid "7864d607-58a4-58ee-b181-6f2b7dd97ebf"))
 		(instances
 			(project "kf2"
@@ -1477,23 +1477,23 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 144.78 104.14 90)
+		(at 147.32 104.14 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
 		(uuid "bbce1842-8103-562e-aeaa-a3adcc42d88f")
-		(property "Reference" "R1206" (at 144.78 101.44 90) (effects (font (size 1.27 1.27))))
-		(property "Value" "1M" (at 144.78 106.84 90) (effects (font (size 1.27 1.27))))
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 144.78 104.14 0)
+		(property "Reference" "R1206" (at 147.32 101.44 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "1M" (at 147.32 106.84 90) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
+			(at 147.32 104.14 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Datasheet" "" (at 144.78 104.14 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "MPN" "0603WAF1004T5E" (at 144.78 104.14 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "LCSC" "C22935" (at 144.78 104.14 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "Assembly" "JLC SMT" (at 144.78 104.14 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 147.32 104.14 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "MPN" "1206W4F1004T5E" (at 147.32 104.14 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "LCSC" "C17927" (at 147.32 104.14 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Assembly" "JLC SMT" (at 147.32 104.14 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(pin "1" (uuid "a45d024a-7695-5263-89d6-a31dc4fe846d"))
 		(pin "2" (uuid "eb2f695c-0347-597a-a17c-c9cbb4f74ee7"))
 		(instances
@@ -1759,12 +1759,12 @@
 		(stroke (width 0) (type default))
 		(uuid "11b0b48d-f49b-5b3d-b14e-71266256a154")
 	)
-	(global_label "CHASSIS"
+	(global_label "CHASSIS_H5"
 		(shape passive)
 		(at 238.76 66.04 180)
 		(fields_autoplaced yes)
 		(effects (font (size 1.27 1.27)) (justify right))
-		(uuid "cc445942-d47c-5bf0-9458-378566aa939b")
+		(uuid "268f4707-37c7-5d56-b9fa-1d4dcca47140")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 238.76 66.04 0)
 			(effects (font (size 1.27 1.27)) (justify right) (hide yes))

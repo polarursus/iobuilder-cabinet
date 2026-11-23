@@ -125,13 +125,81 @@
  },
  "board": {
   "outline": {
-   "type": "rectangle",
+   "type": "polygon",
    "x": 0,
    "y": 0,
-   "w": 240.0,
+   "w": 270.0,
    "h": 152.0,
+   "thickness": 1.6,
    "corner_radius": 3.0,
-   "thickness": 1.6
+   "inner_radius": 1.0,
+   "points": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     270.0,
+     0.0
+    ],
+    [
+     270.0,
+     152.0
+    ],
+    [
+     0.0,
+     152.0
+    ],
+    [
+     0.0,
+     131.75
+    ],
+    [
+     28.5,
+     131.75
+    ],
+    [
+     28.5,
+     113.0
+    ],
+    [
+     17.25,
+     113.0
+    ],
+    [
+     17.25,
+     61.0
+    ],
+    [
+     0.0,
+     61.0
+    ]
+   ],
+   "cutouts": [
+    {
+     "id": "M2-WINDOW",
+     "points": [
+      [
+       45.5,
+       55.75
+      ],
+      [
+       68.75,
+       55.75
+      ],
+      [
+       68.75,
+       136.25
+      ],
+      [
+       45.5,
+       136.25
+      ]
+     ],
+     "what": "window under the UP M.2 2280 SSD and its socket (and the M.2 2230 card under it): the SSD faces -KF2 2.6 mm above the board top at the 11 mm gap; the window leaves room for a label or a thin heat spreader and lets the SSD breathe"
+    }
+   ],
+   "note": "Rectilinear outline, outer corners R3, notch and window corners R1 (1 mm bit, JLC minimum inner radius 0.5 mm). Left edge: stepped notch y 61.0-131.75 for the UP I/O band (DC jack, USB, HDMI/DP to x 17.25; 2x RJ45 to x 28.5): the UP connectors hang through it 15.2 mm below the board bottom."
   },
   "mounting_holes": [
    {
@@ -141,31 +209,40 @@
      5.5
     ],
     "drill": 4.3,
-    "plated": false,
+    "plated": true,
+    "net": "CHASSIS",
+    "pad_dia": 8.0,
     "copper_keepout_dia": 10.0,
-    "standoff": "M4 x 10 mm hex, female-female, to the mounting plate"
+    "role": "corner",
+    "standoff": "M4 x 20 mm hex standoff, female-female, to the mounting plate (CHASSIS)"
    },
    {
     "id": "H2",
     "xy": [
-     234.5,
+     264.5,
      5.5
     ],
     "drill": 4.3,
-    "plated": false,
+    "plated": true,
+    "net": "CHASSIS",
+    "pad_dia": 8.0,
     "copper_keepout_dia": 10.0,
-    "standoff": "M4 x 10 mm hex, female-female, to the mounting plate"
+    "role": "corner",
+    "standoff": "M4 x 20 mm hex standoff, female-female, to the mounting plate (CHASSIS)"
    },
    {
     "id": "H3",
     "xy": [
-     234.5,
+     264.5,
      146.5
     ],
     "drill": 4.3,
-    "plated": false,
+    "plated": true,
+    "net": "CHASSIS",
+    "pad_dia": 8.0,
     "copper_keepout_dia": 10.0,
-    "standoff": "M4 x 10 mm hex, female-female, to the mounting plate"
+    "role": "corner",
+    "standoff": "M4 x 20 mm hex standoff, female-female, to the mounting plate (CHASSIS)"
    },
    {
     "id": "H4",
@@ -174,214 +251,354 @@
      146.5
     ],
     "drill": 4.3,
-    "plated": false,
+    "plated": true,
+    "net": "CHASSIS",
+    "pad_dia": 8.0,
     "copper_keepout_dia": 10.0,
-    "standoff": "M4 x 10 mm hex, female-female, to the mounting plate"
+    "role": "corner",
+    "standoff": "M4 x 20 mm hex standoff, female-female, to the mounting plate (CHASSIS)"
    },
    {
     "id": "H5",
     "xy": [
-     50.0,
-     108.0
+     96.0,
+     118.0
     ],
     "drill": 4.3,
-    "plated": false,
+    "plated": true,
+    "net": "CHASSIS",
+    "pad_dia": 8.0,
     "copper_keepout_dia": 10.0,
-    "standoff": "M4 x 10 mm hex, female-female, to the mounting plate"
+    "role": "X42 shield (bus 3): X42 pin 5 by a B.Cu strip",
+    "standoff": "M4 x 20 mm hex standoff, female-female, to the mounting plate (CHASSIS)"
    },
    {
     "id": "H6",
     "xy": [
-     151.0,
-     49.0
+     162.0,
+     62.0
     ],
     "drill": 4.3,
-    "plated": false,
+    "plated": true,
+    "net": "CHASSIS",
+    "pad_dia": 8.0,
     "copper_keepout_dia": 10.0,
-    "standoff": "M4 x 10 mm hex, female-female, to the mounting plate"
+    "role": "middle support",
+    "standoff": "M4 x 20 mm hex standoff, female-female, to the mounting plate (CHASSIS)"
    },
    {
     "id": "H7",
     "xy": [
-     100.0,
-     60.0
+     8.5,
+     25.5
     ],
     "drill": 4.3,
-    "plated": false,
+    "plated": true,
+    "net": "CHASSIS",
+    "pad_dia": 8.0,
     "copper_keepout_dia": 10.0,
-    "standoff": "M4 x 10 mm hex, female-female, to the mounting plate"
+    "role": "X01 input filter Y capacitors",
+    "standoff": "M4 x 20 mm hex standoff, female-female, to the mounting plate (CHASSIS)"
+   },
+   {
+    "id": "H8",
+    "xy": [
+     79.0,
+     48.0
+    ],
+    "drill": 4.3,
+    "plated": true,
+    "net": "CHASSIS",
+    "pad_dia": 8.0,
+    "copper_keepout_dia": 10.0,
+    "role": "support below J1",
+    "standoff": "M4 x 20 mm hex standoff, female-female, to the mounting plate (CHASSIS)"
+   },
+   {
+    "id": "H9",
+    "xy": [
+     251.0,
+     36.0
+    ],
+    "drill": 4.3,
+    "plated": true,
+    "net": "CHASSIS",
+    "pad_dia": 8.0,
+    "copper_keepout_dia": 10.0,
+    "role": "X02 input filter Y capacitors",
+    "standoff": "M4 x 20 mm hex standoff, female-female, to the mounting plate (CHASSIS)"
    }
   ],
-  "standoff_height_to_plate": 10.0,
+  "standoff_height_to_plate": 20.0,
   "keepouts": [
    {
     "id": "KO-UP",
     "rect": {
-     "x": 11.4,
+     "x": 0.0,
      "y": 55.0,
      "w": 90.0,
      "h": 85.6
     },
-    "rule": "under the stacked UP: only parts up to 3 mm high and no heat source (logic, passives, TVS); UP heatsink fins end 6.75 mm above the board top; air must pass along x through the fins; test points here are reachable with the UP removed"
+    "rule": "under the upside-down UP (11 mm gap, its component side 2.2 mm above the tallest -KF2 part): SMD parts up to 2.6 mm (the UP part at x 74.5-91.25, y 120.25-135.25 reaches 7.84 mm), no heat source, nothing that must be seen or reached with the UP fitted (LEDs, switches, headers); test points here are reachable with the UP removed"
+   },
+   {
+    "id": "KO-M2-POST",
+    "rect": {
+     "x": 53.0,
+     "y": 136.25,
+     "w": 7.0,
+     "h": 5.0
+    },
+    "rule": "M.2 retention post of the UP (8.45 mm): no parts"
    }
   ],
-  "conformal_coating": "acrylic or polyurethane (IPC-CC-830), both sides; keep-outs: every connector header and its mating area, fuse holders and fuses, DIP switches SW1-SW3, SHT40 U43 (or mask its opening), J1, test points, mounting holes and UP standoff pads"
+  "conformal_coating": "acrylic or polyurethane (IPC-CC-830), both sides; keep-outs: every connector header and its mating area, fuse holders and fuses, DIP switches SW1-SW3, SHT40 U43 (or mask its opening), J1, test points, mounting holes and UP standoff pads",
+  "standoff_note": "20 mm: the UP RJ45 (27.8 mm above the UP PCB) ends 15.2 mm below the -KF2 bottom at the 11 mm board gap; 4.8 mm stay to the plate"
  },
  "stack": {
-  "board_top_z": 11.6,
-  "board_bottom_z": 10.0,
+  "board_top_z": 21.6,
+  "board_bottom_z": 20.0,
   "up_board": {
    "device": "-KF1 UP Squared 7100",
    "size_uv": [
     85.6,
     90.0
    ],
-   "placement": "rotated 90 deg clockwise: the UP I/O edge (DC jack, USB, HDMI/DP, 2x GbE) faces the left board edge, 11.4 mm inboard, so the left-edge headers sit under the UP cables; the UP 40-pin header CN8 faces J1; CN17 is cabled to J4",
+   "placement": "upside down: the component side faces -KF2, the heatsink faces the box door; the I/O edge (DC jack, USB, HDMI/DP, 2x GbE) lies on the -KF2 left edge and its connectors hang through the stepped notch; CN8 plugs straight into the J1 socket; CN17 is cabled to J4",
    "outline_on_board": {
-    "x": 11.4,
+    "x": 0.0,
     "y": 55.0,
     "w": 90.0,
     "h": 85.6
    },
-   "mapping": "board x = 11.4 + v, board y = 55.0 + (85.6 - u); u along the UP I/O edge from the DC-jack corner, v from the I/O edge",
+   "mapping": "board x = v, board y = 55.0 + u, height above the -KF2 top = 11.0 - h; u along the UP I/O edge from the DC-jack corner, v from the I/O edge, h above the UP component side (AAEON STEP frame)",
    "standoffs": [
     {
      "xy": [
-      14.9,
-      136.5
+      3.5,
+      135.1
+     ],
+     "uv": [
+      80.1,
+      3.5
      ],
      "drill": 2.7,
      "plated": true,
      "net": "GND",
-     "part": "M2.5 x 25 mm hex standoff, female-female, M2.5 screws both ends"
+     "pad_dia": 4.5,
+     "part": "M2.5 x 11 mm hex standoff, female-female, M2.5 screws both ends"
     },
     {
      "xy": [
-      14.9,
-      60.5
+      37.5,
+      59.1
+     ],
+     "uv": [
+      4.1,
+      37.5
      ],
      "drill": 2.7,
      "plated": true,
      "net": "GND",
-     "part": "M2.5 x 25 mm hex standoff, female-female, M2.5 screws both ends"
+     "pad_dia": 4.5,
+     "part": "M2.5 x 11 mm hex standoff, male-female: the male end takes the place of the AAEON heatsink screw (thread into the heatsink to be confirmed on a sample), the female end takes an M2.5 screw from the -KF2 bottom"
     },
     {
      "xy": [
-      48.9,
-      136.5
+      86.5,
+      59.1
+     ],
+     "uv": [
+      4.1,
+      86.5
      ],
      "drill": 2.7,
      "plated": true,
      "net": "GND",
-     "part": "M2.5 x 25 mm hex standoff, female-female, M2.5 screws both ends"
+     "pad_dia": 4.5,
+     "part": "M2.5 x 11 mm hex standoff, male-female: the male end takes the place of the AAEON heatsink screw (thread into the heatsink to be confirmed on a sample), the female end takes an M2.5 screw from the -KF2 bottom"
     },
     {
      "xy": [
-      97.9,
-      136.5
+      86.5,
+      117.1
+     ],
+     "uv": [
+      62.1,
+      86.5
      ],
      "drill": 2.7,
      "plated": true,
      "net": "GND",
-     "part": "M2.5 x 25 mm hex standoff, female-female, M2.5 screws both ends"
-    },
-    {
-     "xy": [
-      97.9,
-      78.5
-     ],
-     "drill": 2.7,
-     "plated": true,
-     "net": "GND",
-     "part": "M2.5 x 25 mm hex standoff, female-female, M2.5 screws both ends"
+     "pad_dia": 4.5,
+     "part": "M2.5 x 11 mm hex standoff, male-female: the male end takes the place of the AAEON heatsink screw (thread into the heatsink to be confirmed on a sample), the female end takes an M2.5 screw from the -KF2 bottom"
     }
    ],
-   "pcb_bottom_z": 36.6,
-   "pcb_top_z": 38.2,
+   "pcb_bottom_z": 32.6,
+   "pcb_top_z": 34.2,
    "heatsink_bottom_z": 18.35,
-   "max_height_z": 65.98,
+   "max_height_z": 50.85,
    "connectors_on_board": {
     "CN8": {
      "xy": [
-      97.9,
-      107.5
+      86.5,
+      88.1
      ],
-     "what": "40-pin HAT header (to J1 by ribbon)"
+     "what": "40-pin header, plugged into J1; pin 1 at u 9.0, odd row inboard"
     },
     "CN20": {
      "xy": [
-      15.4,
-      132.6
+      3.0,
+      67.5
      ],
-     "what": "12 V DC jack 5.5/2.5 lock type (from X14)"
+     "what": "12 V DC jack 5.5/2.5 lock type (from X14), in the notch"
     },
     "CN29": {
      "xy": [
-      17.4,
-      110.6
+      8.0,
+      81.6
      ],
-     "what": "USB 3.2 Type-A x2"
+     "what": "USB 3.2 Type-A x2, in the notch"
     },
     "CN9": {
      "xy": [
-      17.4,
-      92.6
+      8.0,
+      101.6
      ],
-     "what": "HDMI / DP"
+     "what": "HDMI / DP, in the notch"
     },
     "CN12": {
      "xy": [
-      19.4,
-      69.6
+      13.0,
+      122.4
      ],
-     "what": "2x GbE RJ-45 (EtherCAT, network)"
+     "what": "2x GbE RJ-45 (EtherCAT, network), in the notch"
     },
     "CN17": {
      "xy": [
-      20.4,
-      56.0
+      9.0,
+      139.6
      ],
      "what": "front panel wafer: reset, power button (to J4)"
     },
     "CN24": {
      "xy": [
-      34.4,
-      56.0
+      23.0,
+      139.6
      ],
-     "what": "COM wafer RS-232/422/485 (unused in rev 0.2)"
+     "what": "COM wafer RS-232/422/485 (unused)"
     },
     "CN26": {
      "xy": [
-      48.4,
-      56.0
-     ],
-     "what": "COM wafer RS-232/422/485 (unused in rev 0.2)"
-    },
-    "CN3": {
-     "xy": [
-      87.4,
+      37.0,
       139.6
      ],
-     "what": "USB 2.0 / UART wafer (not used)"
+     "what": "COM wafer RS-232/422/485 (unused)"
+    },
+    "M2_2280": {
+     "rect": {
+      "x": 46.0,
+      "y": 56.25,
+      "w": 22.25,
+      "h": 84.75
+     },
+     "h": [
+      6.5,
+      8.45
+     ],
+     "what": "M.2 2280 SSD, its key-M socket at the I/O end and its retention post: over the M2-WINDOW cut-out and KO-M2-POST"
+    },
+    "M2_2230": {
+     "rect": {
+      "x": 34.75,
+      "y": 106.0,
+      "w": 36.25,
+      "h": 22.25
+     },
+     "h": [
+      2.45,
+      4.85
+     ],
+     "what": "M.2 2230 slot with a card, partly under the SSD: -KF2 parts there up to 5.6 mm"
     }
    },
    "cables": [
     {
-     "from": "J1",
-     "to": "UP CN8",
-     "part": "40-way 1.27 mm flat cable, 2x IDC 2x20 sockets, straight, about 80 mm"
-    },
-    {
      "from": "J4",
      "to": "UP CN17",
-     "part": "harness: 6-pin CATCH 1204-700-06SMR mate to MC 1,5/3-STF plug"
+     "part": "harness: 6-pin CATCH 1204-700-06SMR mate to JST XHP-3, about 60 mm"
     },
     {
      "from": "X14",
      "to": "UP CN20",
-     "part": "0.75 mm2 2-core lead, 5.5/2.5 mm locking DC plug (AAEON PSU type FJ-SW20251206000; plug model to confirm)"
+     "part": "0.75 mm2 2-core lead, 5.5/2.5 mm locking DC plug, about 150 mm (out of the left edge into the notch)"
     }
-   ]
+   ],
+   "gap_mm": 11.0,
+   "gap_note": "8.5 mm socket J1 (C5124634) + 2.5 mm CN8 header body = 11.0 mm from the -KF2 top to the UP component side; the UP parts reach 8.8 mm (CN8), so 2.2 mm stay above the tallest -KF2 part",
+   "unused_holes": [
+    {
+     "uv": [
+      4.1,
+      3.5
+     ],
+     "why": "beside the DC jack (2.4 mm away): it would sit in the notch"
+    },
+    {
+     "uv": [
+      62.1,
+      37.5
+     ],
+     "why": "heatsink screw under the M.2 2230 card"
+    }
+   ],
+   "heatsink_top_z": 50.85,
+   "io_below_board_mm": 15.2,
+   "height_zones": [
+    {
+     "rect": {
+      "x": 74.5,
+      "y": 120.25,
+      "w": 16.75,
+      "h": 15.0
+     },
+     "up_h": 7.84,
+     "kf2_max_h": 2.6
+    },
+    {
+     "rect": {
+      "x": 34.75,
+      "y": 106.0,
+      "w": 11.25,
+      "h": 22.25
+     },
+     "up_h": 4.85,
+     "kf2_max_h": 5.6
+    },
+    {
+     "rect": {
+      "x": 83.75,
+      "y": 62.5,
+      "w": 5.5,
+      "h": 51.25
+     },
+     "up_h": 8.8,
+     "kf2_max_h": 0.0,
+     "what": "CN8 over J1"
+    },
+    {
+     "rect": {
+      "x": 0.0,
+      "y": 55.0,
+      "w": 90.0,
+      "h": 85.6
+     },
+     "up_h": 2.2,
+     "kf2_max_h": 8.3,
+     "what": "elsewhere"
+    }
+   ],
+   "io_room": "left of the board: straight plugs with their cable bends need about 60-65 mm (HDMI and USB-A overmoulds 35-45 mm + bend), angled RJ45 and DC plugs about 35 mm"
   }
  },
  "connectors": [
@@ -391,7 +608,7 @@
    "short_label": "24V IN",
    "silk_label": "24V IN -TB1",
    "group": "power",
-   "edge": "left",
+   "edge": "bottom",
    "family": "MSTB-GF",
    "poles": 4,
    "pitch_mm": 5.08,
@@ -453,19 +670,19 @@
    "rating": "IEC 12 A / 320 V (III/2); cULus 10 A / 300 V (use group D); VDE 12 A / 250 V; -40..+105 C; 9.6 A peak shared by two contacts per pole",
    "position": {
     "face_centre_xy": [
-     0.0,
-     26.79
+     27.215,
+     0.0
     ],
     "body": {
-     "x": 0.0,
-     "y": 11.57,
-     "w": 12.0,
-     "h": 30.43
+     "x": 12.0,
+     "y": 0.0,
+     "w": 30.43,
+     "h": 12.0
     }
    },
    "orientation": {
-    "facing": "left",
-    "rotation_deg": 270,
+    "facing": "bottom",
+    "rotation_deg": 0,
     "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
    },
    "height_mm": {
@@ -517,7 +734,7 @@
    "short_label": "UP 12V",
    "silk_label": "PC 12V -KF1",
    "group": "power",
-   "edge": "bottom",
+   "edge": "left",
    "family": "MSTB-GF",
    "poles": 2,
    "pitch_mm": 5.08,
@@ -579,19 +796,19 @@
    "rating": "IEC 12 A / 320 V (III/2); cULus 10 A / 300 V (use group D); VDE 12 A / 250 V; -40..+105 C",
    "position": {
     "face_centre_xy": [
-     50.71,
-     0.0
+     0.0,
+     44.035
     ],
     "body": {
-     "x": 40.58,
-     "y": 0.0,
-     "w": 20.27,
-     "h": 12.0
+     "x": 0.0,
+     "y": 33.9,
+     "w": 12.0,
+     "h": 20.27
     }
    },
    "orientation": {
-    "facing": "bottom",
-    "rotation_deg": 0,
+    "facing": "left",
+    "rotation_deg": 270,
     "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
    },
    "height_mm": {
@@ -661,12 +878,12 @@
    "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
    "position": {
     "face_centre_xy": [
-     240.0,
-     75.83
+     270.0,
+     57.005
     ],
     "body": {
-     "x": 230.8,
-     "y": 66.82,
+     "x": 260.8,
+     "y": 48.0,
      "w": 9.2,
      "h": 18.01
     }
@@ -743,12 +960,12 @@
    "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
    "position": {
     "face_centre_xy": [
-     240.0,
-     55.72
+     270.0,
+     76.505
     ],
     "body": {
-     "x": 230.8,
-     "y": 46.71,
+     "x": 260.8,
+     "y": 67.5,
      "w": 9.2,
      "h": 18.01
     }
@@ -850,11 +1067,11 @@
    "rating": "IEC 12 A / 320 V (III/2); cULus 10 A / 300 V (use group D); VDE 12 A / 250 V; -40..+105 C",
    "position": {
     "face_centre_xy": [
-     78.21,
+     59.215,
      0.0
     ],
     "body": {
-     "x": 63.0,
+     "x": 44.0,
      "y": 0.0,
      "w": 30.43,
      "h": 12.0
@@ -974,11 +1191,11 @@
    "rating": "IEC 12 A / 320 V (III/2); cULus 10 A / 300 V (use group D); VDE 12 A / 250 V; -40..+105 C",
    "position": {
     "face_centre_xy": [
-     105.71,
+     86.135,
      0.0
     ],
     "body": {
-     "x": 95.58,
+     "x": 76.0,
      "y": 0.0,
      "w": 20.27,
      "h": 12.0
@@ -1083,11 +1300,11 @@
    "rating": "IEC 12 A / 320 V (III/2); cULus 10 A / 300 V (use group D); VDE 12 A / 250 V; -40..+105 C",
    "position": {
     "face_centre_xy": [
-     155.63,
+     134.815,
      0.0
     ],
     "body": {
-     "x": 140.41,
+     "x": 119.6,
      "y": 0.0,
      "w": 30.43,
      "h": 12.0
@@ -1180,12 +1397,12 @@
    "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
    "position": {
     "face_centre_xy": [
-     240.0,
-     35.61
+     270.0,
+     96.005
     ],
     "body": {
-     "x": 230.8,
-     "y": 26.6,
+     "x": 260.8,
+     "y": 87.0,
      "w": 9.2,
      "h": 18.01
     }
@@ -1289,11 +1506,11 @@
    "rating": "IEC 12 A / 320 V (III/2); cULus 10 A / 300 V (use group D); VDE 12 A / 250 V; -40..+105 C",
    "position": {
     "face_centre_xy": [
-     128.13,
+     107.935,
      0.0
     ],
     "body": {
-     "x": 117.99,
+     "x": 97.8,
      "y": 0.0,
      "w": 20.27,
      "h": 12.0
@@ -1396,11 +1613,11 @@
    "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
    "position": {
     "face_centre_xy": [
-     22.51,
+     127.41,
      152.0
     ],
     "body": {
-     "x": 11.6,
+     "x": 116.5,
      "y": 142.8,
      "w": 21.82,
      "h": 9.2
@@ -1512,11 +1729,11 @@
    "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
    "position": {
     "face_centre_xy": [
-     46.53,
+     150.71,
      152.0
     ],
     "body": {
-     "x": 35.62,
+     "x": 139.8,
      "y": 142.8,
      "w": 21.82,
      "h": 9.2
@@ -1628,11 +1845,11 @@
    "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
    "position": {
     "face_centre_xy": [
-     70.55,
+     174.01,
      152.0
     ],
     "body": {
-     "x": 59.64,
+     "x": 163.1,
      "y": 142.8,
      "w": 21.82,
      "h": 9.2
@@ -1744,11 +1961,11 @@
    "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
    "position": {
     "face_centre_xy": [
-     94.57,
+     197.31,
      152.0
     ],
     "body": {
-     "x": 83.66,
+     "x": 186.4,
      "y": 142.8,
      "w": 21.82,
      "h": 9.2
@@ -1858,11 +2075,11 @@
    "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
    "position": {
     "face_centre_xy": [
-     118.59,
+     220.61,
      152.0
     ],
     "body": {
-     "x": 107.68,
+     "x": 209.7,
      "y": 142.8,
      "w": 21.82,
      "h": 9.2
@@ -1972,11 +2189,11 @@
    "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
    "position": {
     "face_centre_xy": [
-     210.16,
+     188.22,
      0.0
     ],
     "body": {
-     "x": 195.44,
+     "x": 173.5,
      "y": 0.0,
      "w": 29.44,
      "h": 9.2
@@ -2038,7 +2255,7 @@
    "short_label": "FAN1",
    "silk_label": "FAN1 -GQ2",
    "group": "signal",
-   "edge": "top",
+   "edge": "inner",
    "family": "FAN4",
    "poles": 4,
    "pitch_mm": 2.54,
@@ -2068,21 +2285,15 @@
    },
    "rating": "KK 254: 3 A per contact",
    "position": {
-    "face_centre_xy": [
-     144.51,
-     152.0
-    ],
-    "body": {
-     "x": 131.7,
-     "y": 142.8,
-     "w": 25.63,
-     "h": 9.2
-    }
+    "pin1_xy": [
+     180.43,
+     108.0
+    ]
    },
    "orientation": {
-    "facing": "top",
-    "rotation_deg": 180,
-    "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
+    "facing": "up (vertical header)",
+    "rotation_deg": 0,
+    "note": "plugged from above"
    },
    "height_mm": {
     "header_above_board": 11.5,
@@ -2130,7 +2341,7 @@
    "short_label": "FAN2",
    "silk_label": "FAN2 -GQ3",
    "group": "signal",
-   "edge": "top",
+   "edge": "inner",
    "family": "FAN4",
    "poles": 4,
    "pitch_mm": 2.54,
@@ -2160,21 +2371,15 @@
    },
    "rating": "KK 254: 3 A per contact",
    "position": {
-    "face_centre_xy": [
-     172.34,
-     152.0
-    ],
-    "body": {
-     "x": 159.53,
-     "y": 142.8,
-     "w": 25.63,
-     "h": 9.2
-    }
+    "pin1_xy": [
+     194.43,
+     108.0
+    ]
    },
    "orientation": {
-    "facing": "top",
-    "rotation_deg": 180,
-    "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
+    "facing": "up (vertical header)",
+    "rotation_deg": 0,
+    "note": "plugged from above"
    },
    "height_mm": {
     "header_above_board": 11.5,
@@ -2220,7 +2425,7 @@
    "short_label": "BOOST FAN",
    "silk_label": "BOOSTER -GQ1",
    "group": "signal",
-   "edge": "top",
+   "edge": "inner",
    "family": "FAN4",
    "poles": 4,
    "pitch_mm": 2.54,
@@ -2250,21 +2455,15 @@
    },
    "rating": "KK 254: 3 A per contact",
    "position": {
-    "face_centre_xy": [
-     200.17,
-     152.0
-    ],
-    "body": {
-     "x": 187.36,
-     "y": 142.8,
-     "w": 25.63,
-     "h": 9.2
-    }
+    "pin1_xy": [
+     208.43,
+     108.0
+    ]
    },
    "orientation": {
-    "facing": "top",
-    "rotation_deg": 180,
-    "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
+    "facing": "up (vertical header)",
+    "rotation_deg": 0,
+    "note": "plugged from above"
    },
    "height_mm": {
     "header_above_board": 11.5,
@@ -2312,7 +2511,7 @@
    "short_label": "BUS3 PG1/EC1",
    "silk_label": "BUS3 PG1/EC1",
    "group": "signal",
-   "edge": "left",
+   "edge": "top",
    "family": "MC-GF",
    "poles": 5,
    "pitch_mm": 3.81,
@@ -2374,19 +2573,19 @@
    "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
    "position": {
     "face_centre_xy": [
-     0.0,
-     58.9
+     100.32,
+     152.0
     ],
     "body": {
-     "x": 0.0,
-     "y": 44.18,
-     "w": 9.2,
-     "h": 29.44
+     "x": 85.6,
+     "y": 142.8,
+     "w": 29.44,
+     "h": 9.2
     }
    },
    "orientation": {
-    "facing": "left",
-    "rotation_deg": 270,
+    "facing": "top",
+    "rotation_deg": 180,
     "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
    },
    "height_mm": {
@@ -2442,7 +2641,7 @@
    "short_label": "PROBE1 TWR",
    "silk_label": "T/RH TOWER -BT3",
    "group": "signal",
-   "edge": "right",
+   "edge": "top",
    "family": "MC-GF",
    "poles": 4,
    "pitch_mm": 3.81,
@@ -2504,19 +2703,19 @@
    "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
    "position": {
     "face_centre_xy": [
-     240.0,
-     99.75
+     245.815,
+     152.0
     ],
     "body": {
-     "x": 230.8,
-     "y": 86.93,
-     "w": 9.2,
-     "h": 25.63
+     "x": 233.0,
+     "y": 142.8,
+     "w": 25.63,
+     "h": 9.2
     }
    },
    "orientation": {
-    "facing": "right",
-    "rotation_deg": 90,
+    "facing": "top",
+    "rotation_deg": 180,
     "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
    },
    "height_mm": {
@@ -2627,12 +2826,12 @@
    "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
    "position": {
     "face_centre_xy": [
-     240.0,
-     127.47
+     270.0,
+     119.315
     ],
     "body": {
-     "x": 230.8,
-     "y": 114.66,
+     "x": 260.8,
+     "y": 106.5,
      "w": 9.2,
      "h": 25.63
     }
@@ -2688,7 +2887,7 @@
    "short_label": "NTC BOX",
    "silk_label": "NTC BOX",
    "group": "signal",
-   "edge": "left",
+   "edge": "top",
    "family": "MC-GF",
    "poles": 4,
    "pitch_mm": 3.81,
@@ -2750,19 +2949,19 @@
    "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
    "position": {
     "face_centre_xy": [
-     0.0,
-     88.63
+     71.315,
+     152.0
     ],
     "body": {
-     "x": 0.0,
-     "y": 75.82,
-     "w": 9.2,
-     "h": 25.63
+     "x": 58.5,
+     "y": 142.8,
+     "w": 25.63,
+     "h": 9.2
     }
    },
    "orientation": {
-    "facing": "left",
-    "rotation_deg": 270,
+    "facing": "top",
+    "rotation_deg": 180,
     "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
    },
    "height_mm": {
@@ -2811,7 +3010,7 @@
    "short_label": "NTC TWR",
    "silk_label": "NTC TOWER",
    "group": "signal",
-   "edge": "left",
+   "edge": "top",
    "family": "MC-GF",
    "poles": 6,
    "pitch_mm": 3.81,
@@ -2846,19 +3045,19 @@
    "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
    "position": {
     "face_centre_xy": [
-     0.0,
-     120.28
+     40.425,
+     152.0
     ],
     "body": {
-     "x": 0.0,
-     "y": 103.65,
-     "w": 9.2,
-     "h": 33.25
+     "x": 23.8,
+     "y": 142.8,
+     "w": 33.25,
+     "h": 9.2
     }
    },
    "orientation": {
-    "facing": "left",
-    "rotation_deg": 270,
+    "facing": "top",
+    "rotation_deg": 180,
     "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
    },
    "height_mm": {
@@ -2950,23 +3149,9 @@
    },
    "rating": "3 A, 250 V",
    "position": {
-    "face_centre_xy": [
-     68.5,
-     47.5
-    ],
-    "body": {
-     "x": 63.5,
-     "y": 44.6,
-     "w": 9.9,
-     "h": 5.75
-    },
     "pin1_xy": [
-     66.0,
-     47.5
-    ],
-    "pin_step_xy": [
-     2.5,
-     0.0
+     14.0,
+     146.5
     ]
    },
    "orientation": {
@@ -3007,7 +3192,7 @@
   },
   {
    "id": "J1",
-   "function": "2x20 2.54 mm socket mated directly with UP CN8 (UP mounted upside down, no ribbon); socket pad k = UP pin with odd/even swapped (mirror)",
+   "function": "2x20 2.54 mm socket, 8.5 mm, mated directly with UP CN8 (UP mounted upside down on 11 mm standoffs, no ribbon): socket pad k = UP CN8 pin k",
    "short_label": "40-PIN",
    "silk_label": "UP CN8",
    "group": "internal",
@@ -3041,29 +3226,15 @@
    },
    "rating": "signal, 1 A per pin",
    "position": {
-    "face_centre_xy": [
-     107.5,
-     99.6
-    ],
-    "body": {
-     "x": 103.05,
-     "y": 70.4,
-     "w": 8.9,
-     "h": 58.4
-    },
     "pin1_xy": [
-     106.23,
-     124.0
-    ],
-    "pin_step_xy": [
-     0.0,
-     -2.54
+     85.2,
+     64.0
     ]
    },
    "orientation": {
-    "facing": "up (vertical box header)",
-    "rotation_deg": 0,
-    "note": "pin 1 at the top"
+    "facing": "up (vertical header)",
+    "rotation_deg": 180,
+    "note": "UP CN8 plugs in from above, UP upside down"
    },
    "height_mm": {
     "header_above_board": 9.0,
@@ -3144,11 +3315,11 @@
    "rating": "IEC 12 A / 320 V (III/2); cULus 10 A / 300 V (use group D); VDE 12 A / 250 V; -40..+105 C",
    "position": {
     "face_centre_xy": [
-     183.13,
+     161.735,
      0.0
     ],
     "body": {
-     "x": 173.0,
+     "x": 151.6,
      "y": 0.0,
      "w": 20.27,
      "h": 12.0
@@ -3191,7 +3362,7 @@
    "short_label": "12V IN",
    "silk_label": "12V IN -TB2",
    "group": "power",
-   "edge": "left",
+   "edge": "bottom",
    "family": "MSTB-GF",
    "poles": 2,
    "pitch_mm": 5.08,
@@ -3253,11 +3424,11 @@
    "rating": "IEC 12 A / 320 V (III/2); cULus 10 A / 300 V (use group D); VDE 12 A / 250 V; -40..+105 C",
    "position": {
     "face_centre_xy": [
-     50.71,
+     234.135,
      0.0
     ],
     "body": {
-     "x": 40.58,
+     "x": 224.0,
      "y": 0.0,
      "w": 20.27,
      "h": 12.0
@@ -3336,19 +3507,19 @@
    "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
    "position": {
     "face_centre_xy": [
-     240.0,
-     75.83
+     213.505,
+     0.0
     ],
     "body": {
-     "x": 230.8,
-     "y": 66.82,
-     "w": 9.2,
-     "h": 18.01
+     "x": 204.5,
+     "y": 0.0,
+     "w": 18.01,
+     "h": 9.2
     }
    },
    "orientation": {
-    "facing": "right",
-    "rotation_deg": 90,
+    "facing": "bottom",
+    "rotation_deg": 0,
     "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
    },
    "height_mm": {
@@ -3920,8 +4091,8 @@
     "Link to -KF1 UP Squared 7100: J1 socket on CN8, UART, reset and boot requests"
    ],
    "connects": [
-    "J1.2",
-    "J1.18",
+    "J1.1",
+    "J1.17",
     "R806.1",
     "C801.1",
     "TP8.1"
@@ -3979,30 +4150,131 @@
    ]
   },
   {
-   "net": "CHASSIS",
+   "net": "CHASSIS_H1",
    "class": "Default",
-   "pins": 21,
+   "pins": 2,
+   "sheets": [
+    "Mechanical: mounting holes to CHASSIS, UP standoffs, fiducials"
+   ],
+   "connects": [
+    "H1.1",
+    "C1601.1"
+   ],
+   "description": "plated mounting hole H1 on the mounting plate (CHASSIS, one net per hole: the plate joins them); RF bond to GND by 4.7 nF 1 kV"
+  },
+  {
+   "net": "CHASSIS_H2",
+   "class": "Default",
+   "pins": 2,
+   "sheets": [
+    "Mechanical: mounting holes to CHASSIS, UP standoffs, fiducials"
+   ],
+   "connects": [
+    "H2.1",
+    "C1602.1"
+   ],
+   "description": "plated mounting hole H2 on the mounting plate (CHASSIS, one net per hole: the plate joins them); RF bond to GND by 4.7 nF 1 kV"
+  },
+  {
+   "net": "CHASSIS_H3",
+   "class": "Default",
+   "pins": 2,
+   "sheets": [
+    "Mechanical: mounting holes to CHASSIS, UP standoffs, fiducials"
+   ],
+   "connects": [
+    "H3.1",
+    "C1603.1"
+   ],
+   "description": "plated mounting hole H3 on the mounting plate (CHASSIS, one net per hole: the plate joins them); RF bond to GND by 4.7 nF 1 kV"
+  },
+  {
+   "net": "CHASSIS_H4",
+   "class": "Default",
+   "pins": 2,
+   "sheets": [
+    "Mechanical: mounting holes to CHASSIS, UP standoffs, fiducials"
+   ],
+   "connects": [
+    "H4.1",
+    "C1604.1"
+   ],
+   "description": "plated mounting hole H4 on the mounting plate (CHASSIS, one net per hole: the plate joins them); RF bond to GND by 4.7 nF 1 kV"
+  },
+  {
+   "net": "CHASSIS_H5",
+   "class": "Default",
+   "pins": 5,
    "sheets": [
     "Mechanical: mounting holes to CHASSIS, UP standoffs, fiducials",
-    "Power inputs 24 V (X01) and 12 V (X02)",
     "RS-485 bus 3: energy meter -PG1, climate unit -EC1"
+   ],
+   "connects": [
+    "C1201.1",
+    "R1206.1",
+    "X42.5",
+    "H5.1",
+    "C1605.1"
+   ],
+   "description": "plated mounting hole H5 on the mounting plate (CHASSIS, one net per hole: the plate joins them); RF bond to GND by 4.7 nF 1 kV"
+  },
+  {
+   "net": "CHASSIS_H6",
+   "class": "Default",
+   "pins": 2,
+   "sheets": [
+    "Mechanical: mounting holes to CHASSIS, UP standoffs, fiducials"
+   ],
+   "connects": [
+    "H6.1",
+    "C1606.1"
+   ],
+   "description": "plated mounting hole H6 on the mounting plate (CHASSIS, one net per hole: the plate joins them); RF bond to GND by 4.7 nF 1 kV"
+  },
+  {
+   "net": "CHASSIS_H7",
+   "class": "Default",
+   "pins": 4,
+   "sheets": [
+    "Mechanical: mounting holes to CHASSIS, UP standoffs, fiducials",
+    "Power inputs 24 V (X01) and 12 V (X02)"
    ],
    "connects": [
     "C3.2",
     "C4.2",
+    "H7.1",
+    "C1607.1"
+   ],
+   "description": "plated mounting hole H7 on the mounting plate (CHASSIS, one net per hole: the plate joins them); RF bond to GND by 4.7 nF 1 kV"
+  },
+  {
+   "net": "CHASSIS_H8",
+   "class": "Default",
+   "pins": 2,
+   "sheets": [
+    "Mechanical: mounting holes to CHASSIS, UP standoffs, fiducials"
+   ],
+   "connects": [
+    "H8.1",
+    "C1608.1"
+   ],
+   "description": "plated mounting hole H8 on the mounting plate (CHASSIS, one net per hole: the plate joins them); RF bond to GND by 4.7 nF 1 kV"
+  },
+  {
+   "net": "CHASSIS_H9",
+   "class": "Default",
+   "pins": 4,
+   "sheets": [
+    "Mechanical: mounting holes to CHASSIS, UP standoffs, fiducials",
+    "Power inputs 24 V (X01) and 12 V (X02)"
+   ],
+   "connects": [
     "C6.2",
     "C7.2",
-    "C1201.1",
-    "R1206.1",
-    "X42.5",
-    "H1.1",
-    "C1601.1",
-    "H2.1",
-    "C1602.1",
-    "H3.1",
-    "... 9 more"
+    "H9.1",
+    "C1609.1"
    ],
-   "description": "plated mounting holes on the mounting plate, X42 shield; RF bond to GND by 4.7 nF 1 kV capacitors"
+   "description": "plated mounting hole H9 on the mounting plate (CHASSIS, one net per hole: the plate joins them); RF bond to GND by 4.7 nF 1 kV"
   },
   {
    "net": "DEN",
@@ -4579,7 +4851,7 @@
   {
    "net": "GND",
    "class": "SUPPLY",
-   "pins": 241,
+   "pins": 242,
    "sheets": [
     "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses",
     "Cross-link to -KF5 (optional) and J4 to the UP reset header",
@@ -4611,7 +4883,7 @@
     "U2.2",
     "C5.2",
     "C106.2",
-    "... 229 more"
+    "... 230 more"
    ],
    "description": "single PELV 0 V (= M in data.js) of 24 V, 12 V and logic; earthed once off the board at -XD3"
   },
@@ -4650,7 +4922,7 @@
     "Link to -KF1 UP Squared 7100: J1 socket on CN8, UART, reset and boot requests"
    ],
    "connects": [
-    "J1.38",
+    "J1.37",
     "R804.1",
     "TP12.1"
    ],
@@ -5327,7 +5599,7 @@
    ],
    "connects": [
     "R702.1",
-    "J1.30",
+    "J1.29",
     "R809.1"
    ]
   },
@@ -5369,7 +5641,7 @@
    ],
    "connects": [
     "C707.1",
-    "J1.32",
+    "J1.31",
     "R808.1"
    ]
   },
@@ -6377,7 +6649,7 @@
     "Link to -KF1 UP Squared 7100: J1 socket on CN8, UART, reset and boot requests"
    ],
    "connects": [
-    "J1.9",
+    "J1.10",
     "R803.2",
     "TP11.1"
    ]
@@ -6390,7 +6662,7 @@
     "Link to -KF1 UP Squared 7100: J1 socket on CN8, UART, reset and boot requests"
    ],
    "connects": [
-    "J1.7",
+    "J1.8",
     "R801.1",
     "TP10.1"
    ]
@@ -9207,287 +9479,287 @@
   }
  ],
  "header_40pin": {
-  "connector": "UP CN8 plugs straight into J1 (UP upside down): socket pad = UP pin with odd and even swapped",
+  "connector": "UP CN8 plugs straight into J1 (UP upside down); the socket footprint is the mirror of a header, so with J1 turned 180 deg socket pad k = UP pin k",
   "source": "UP Squared 7100 Manual 2nd Ed., 2.3.7 (CN8); pin names as printed",
   "logic_level": "not stated in the manual; 3.3 V assumed (CPLD Altera MAX V level shifter per AAEON block diagram). UNVERIFIED",
   "pins": [
    {
     "pin": 1,
     "up_signal": "+3.3V/2A (UP output)",
-    "socket_pad": 2,
+    "socket_pad": 1,
     "board_net": "3V3_UP",
     "use": "UP 3.3 V: UP-alive sense only (10k into PC4)"
    },
    {
     "pin": 2,
     "up_signal": "+5V/2A (UP output)",
-    "socket_pad": 1,
+    "socket_pad": 2,
     "board_net": "NC",
     "use": "not connected"
    },
    {
     "pin": 3,
     "up_signal": "I2C1_SDA",
-    "socket_pad": 4,
+    "socket_pad": 3,
     "board_net": "NC",
     "use": "not connected"
    },
    {
     "pin": 4,
     "up_signal": "+5V/2A (UP output)",
-    "socket_pad": 3,
+    "socket_pad": 4,
     "board_net": "NC",
     "use": "not connected"
    },
    {
     "pin": 5,
     "up_signal": "I2C1_SCL",
-    "socket_pad": 6,
+    "socket_pad": 5,
     "board_net": "NC",
     "use": "not connected"
    },
    {
     "pin": 6,
     "up_signal": "GND",
-    "socket_pad": 5,
+    "socket_pad": 6,
     "board_net": "GND",
     "use": ""
    },
    {
     "pin": 7,
     "up_signal": "GPIO3_ADC",
-    "socket_pad": 8,
+    "socket_pad": 7,
     "board_net": "NC",
     "use": "not connected"
    },
    {
     "pin": 8,
     "up_signal": "UART_TX",
-    "socket_pad": 7,
+    "socket_pad": 8,
     "board_net": "UP_TXD",
     "use": "UP UART TX -> 1k -> MCU USART2_RX PA3"
    },
    {
     "pin": 9,
     "up_signal": "GND",
-    "socket_pad": 10,
+    "socket_pad": 9,
     "board_net": "GND",
     "use": ""
    },
    {
     "pin": 10,
     "up_signal": "UART_RX",
-    "socket_pad": 9,
+    "socket_pad": 10,
     "board_net": "UP_RXD",
     "use": "UP UART RX <- 1k <- MCU USART2_TX PA2"
    },
    {
     "pin": 11,
     "up_signal": "RTS",
-    "socket_pad": 12,
+    "socket_pad": 11,
     "board_net": "NC",
     "use": "not connected"
    },
    {
     "pin": 12,
     "up_signal": "I2S_CLK",
-    "socket_pad": 11,
+    "socket_pad": 12,
     "board_net": "NC",
     "use": "not connected"
    },
    {
     "pin": 13,
     "up_signal": "TIME_SYNC0",
-    "socket_pad": 14,
+    "socket_pad": 13,
     "board_net": "NC",
     "use": "not connected"
    },
    {
     "pin": 14,
     "up_signal": "GND",
-    "socket_pad": 13,
+    "socket_pad": 14,
     "board_net": "GND",
     "use": ""
    },
    {
     "pin": 15,
     "up_signal": "TIME_SYNC1",
-    "socket_pad": 16,
+    "socket_pad": 15,
     "board_net": "NC",
     "use": "not connected"
    },
    {
     "pin": 16,
     "up_signal": "ISH_I2C2_SDA",
-    "socket_pad": 15,
+    "socket_pad": 16,
     "board_net": "NC",
     "use": "not connected"
    },
    {
     "pin": 17,
     "up_signal": "+3.3V/2A (UP output)",
-    "socket_pad": 18,
+    "socket_pad": 17,
     "board_net": "3V3_UP",
     "use": "UP 3.3 V: UP-alive sense only (10k into PC4)"
    },
    {
     "pin": 18,
     "up_signal": "ISH_I2C2_SCL",
-    "socket_pad": 17,
+    "socket_pad": 18,
     "board_net": "NC",
     "use": "not connected"
    },
    {
     "pin": 19,
     "up_signal": "SPI_MOSI",
-    "socket_pad": 20,
+    "socket_pad": 19,
     "board_net": "NC",
     "use": "not connected"
    },
    {
     "pin": 20,
     "up_signal": "GND",
-    "socket_pad": 19,
+    "socket_pad": 20,
     "board_net": "GND",
     "use": ""
    },
    {
     "pin": 21,
     "up_signal": "SPI_MISO",
-    "socket_pad": 22,
+    "socket_pad": 21,
     "board_net": "NC",
     "use": "not connected"
    },
    {
     "pin": 22,
     "up_signal": "GPIO21",
-    "socket_pad": 21,
+    "socket_pad": 22,
     "board_net": "NC",
     "use": "not connected"
    },
    {
     "pin": 23,
     "up_signal": "SPI_CLK",
-    "socket_pad": 24,
+    "socket_pad": 23,
     "board_net": "NC",
     "use": "not connected"
    },
    {
     "pin": 24,
     "up_signal": "SPI_CS0",
-    "socket_pad": 23,
+    "socket_pad": 24,
     "board_net": "NC",
     "use": "not connected"
    },
    {
     "pin": 25,
     "up_signal": "GND",
-    "socket_pad": 26,
+    "socket_pad": 25,
     "board_net": "GND",
     "use": ""
    },
    {
     "pin": 26,
     "up_signal": "SPI_CS1",
-    "socket_pad": 25,
+    "socket_pad": 26,
     "board_net": "NC",
     "use": "not connected"
    },
    {
     "pin": 27,
     "up_signal": "I2C0_SDA",
-    "socket_pad": 28,
+    "socket_pad": 27,
     "board_net": "NC",
     "use": "not connected"
    },
    {
     "pin": 28,
     "up_signal": "I2C0_SCL",
-    "socket_pad": 27,
+    "socket_pad": 28,
     "board_net": "NC",
     "use": "not connected"
    },
    {
     "pin": 29,
     "up_signal": "GPIO11",
-    "socket_pad": 30,
+    "socket_pad": 29,
     "board_net": "MCU_BOOT0_REQ",
     "use": "UP GPIO11 -> 1k -> PA14-BOOT0"
    },
    {
     "pin": 30,
     "up_signal": "GND",
-    "socket_pad": 29,
+    "socket_pad": 30,
     "board_net": "GND",
     "use": ""
    },
    {
     "pin": 31,
     "up_signal": "GPIO12",
-    "socket_pad": 32,
+    "socket_pad": 31,
     "board_net": "MCU_RST_REQ",
     "use": "UP GPIO12 rising edge -> 100 nF -> Q27 -> MCU NRST pulse (about 10 ms)"
    },
    {
     "pin": 32,
     "up_signal": "PWM0",
-    "socket_pad": 31,
+    "socket_pad": 32,
     "board_net": "NC",
     "use": "not connected"
    },
    {
     "pin": 33,
     "up_signal": "PWM1",
-    "socket_pad": 34,
+    "socket_pad": 33,
     "board_net": "NC",
     "use": "not connected"
    },
    {
     "pin": 34,
     "up_signal": "GND",
-    "socket_pad": 33,
+    "socket_pad": 34,
     "board_net": "GND",
     "use": ""
    },
    {
     "pin": 35,
     "up_signal": "I2S_FRM",
-    "socket_pad": 36,
+    "socket_pad": 35,
     "board_net": "NC",
     "use": "not connected"
    },
    {
     "pin": 36,
     "up_signal": "CTS",
-    "socket_pad": 35,
+    "socket_pad": 36,
     "board_net": "NC",
     "use": "not connected"
    },
    {
     "pin": 37,
     "up_signal": "GPIO15",
-    "socket_pad": 38,
+    "socket_pad": 37,
     "board_net": "HEARTBEAT",
     "use": "UP GPIO15 OS heartbeat -> 1k -> MCU PA15"
    },
    {
     "pin": 38,
     "up_signal": "I2S_RX",
-    "socket_pad": 37,
+    "socket_pad": 38,
     "board_net": "NC",
     "use": "not connected"
    },
    {
     "pin": 39,
     "up_signal": "GND",
-    "socket_pad": 40,
+    "socket_pad": 39,
     "board_net": "GND",
     "use": ""
    },
    {
     "pin": 40,
     "up_signal": "I2S_TX",
-    "socket_pad": 39,
+    "socket_pad": 40,
     "board_net": "NC",
     "use": "not connected"
    }
@@ -10538,184 +10810,184 @@
  ],
  "fuse_holders_placed": [
   {
-   "ref": "F13",
-   "rect": {
-    "x": 41.6,
-    "y": 14.0,
-    "w": 10.8,
-    "h": 25.0
-   },
-   "out": "down",
-   "side": 8.0,
-   "height_mm": 12.7
-  },
-  {
    "ref": "F01",
    "rect": {
-    "x": 67.5,
+    "x": 49.3,
     "y": 14.0,
-    "w": 10.8,
-    "h": 25.0
+    "w": 9.0,
+    "h": 26.6
    },
    "out": "down",
-   "side": -8.0,
-   "height_mm": 12.7
+   "side": -7.6,
+   "height_mm": 14.5
   },
   {
    "ref": "F02",
    "rect": {
-    "x": 78.9,
+    "x": 60.0,
     "y": 14.0,
-    "w": 10.8,
-    "h": 25.0
+    "w": 9.0,
+    "h": 26.6
    },
    "out": "down",
    "side": 8.0,
-   "height_mm": 12.7
+   "height_mm": 14.5
   },
   {
    "ref": "F03",
    "rect": {
-    "x": 97.0,
+    "x": 77.0,
     "y": 14.0,
-    "w": 10.8,
-    "h": 25.0
+    "w": 9.0,
+    "h": 26.6
    },
    "out": "down",
    "side": 8.0,
-   "height_mm": 12.7
+   "height_mm": 14.5
   },
   {
    "ref": "F11",
    "rect": {
-    "x": 119.4,
+    "x": 99.0,
     "y": 14.0,
-    "w": 10.8,
-    "h": 25.0
+    "w": 9.0,
+    "h": 26.6
    },
    "out": "down",
    "side": 8.0,
-   "height_mm": 12.7
+   "height_mm": 14.5
   },
   {
    "ref": "F04",
    "rect": {
-    "x": 146.9,
+    "x": 125.0,
     "y": 14.0,
-    "w": 10.8,
-    "h": 25.0
+    "w": 9.0,
+    "h": 26.6
    },
    "out": "down",
    "side": 8.0,
-   "height_mm": 12.7
+   "height_mm": 14.5
   },
   {
    "ref": "F10",
    "rect": {
-    "x": 174.4,
+    "x": 153.0,
     "y": 14.0,
-    "w": 10.8,
-    "h": 25.0
+    "w": 9.0,
+    "h": 26.6
    },
    "out": "down",
    "side": 8.0,
-   "height_mm": 12.7
+   "height_mm": 14.5
   },
   {
-   "ref": "F09",
+   "ref": "F13",
    "rect": {
-    "x": 203.75,
-    "y": 27.7,
-    "w": 25.0,
-    "h": 10.8
+    "x": 200.0,
+    "y": 49.0,
+    "w": 26.6,
+    "h": 9.0
    },
-   "out": "right",
-   "side": null,
-   "height_mm": 12.7
-  },
-  {
-   "ref": "F15",
-   "rect": {
-    "x": 203.75,
-    "y": 47.9,
-    "w": 25.0,
-    "h": 10.8
-   },
-   "out": "right",
-   "side": null,
-   "height_mm": 12.7
+   "out": "left",
+   "side": "below",
+   "height_mm": 14.5
   },
   {
    "ref": "F14",
    "rect": {
-    "x": 203.75,
-    "y": 68.1,
-    "w": 25.0,
-    "h": 10.8
+    "x": 230.4,
+    "y": 52.5,
+    "w": 26.6,
+    "h": 9.0
    },
    "out": "right",
    "side": null,
-   "height_mm": 12.7
+   "height_mm": 14.5
   },
   {
-   "ref": "F06",
+   "ref": "F15",
    "rect": {
-    "x": 144.6,
-    "y": 115.5,
-    "w": 10.8,
-    "h": 25.0
+    "x": 230.4,
+    "y": 72.0,
+    "w": 26.6,
+    "h": 9.0
    },
-   "out": "up",
-   "side": 8.0,
-   "height_mm": 12.7
+   "out": "right",
+   "side": null,
+   "height_mm": 14.5
   },
   {
-   "ref": "F07",
+   "ref": "F09",
    "rect": {
-    "x": 166.6,
-    "y": 115.5,
-    "w": 10.8,
-    "h": 25.0
+    "x": 230.4,
+    "y": 91.5,
+    "w": 26.6,
+    "h": 9.0
    },
-   "out": "up",
-   "side": 8.0,
-   "height_mm": 12.7
-  },
-  {
-   "ref": "F08",
-   "rect": {
-    "x": 191.3,
-    "y": 115.5,
-    "w": 10.8,
-    "h": 25.0
-   },
-   "out": "up",
-   "side": -8.0,
-   "height_mm": 12.7
-  },
-  {
-   "ref": "F12",
-   "rect": {
-    "x": 126.1,
-    "y": 115.5,
-    "w": 10.8,
-    "h": 25.0
-   },
-   "out": "up",
-   "side": 8.0,
-   "height_mm": 12.7
+   "out": "right",
+   "side": null,
+   "height_mm": 14.5
   },
   {
    "ref": "F05",
    "rect": {
-    "x": 13.0,
-    "y": 43.2,
-    "w": 25.0,
-    "h": 10.8
+    "x": 106.0,
+    "y": 109.0,
+    "w": 9.0,
+    "h": 26.6
    },
-   "out": "left",
-   "side": null,
-   "height_mm": 12.7
+   "out": "up",
+   "side": 8.0,
+   "height_mm": 14.5
+  },
+  {
+   "ref": "F12",
+   "rect": {
+    "x": 140.0,
+    "y": 82.0,
+    "w": 9.0,
+    "h": 26.6
+   },
+   "out": "up",
+   "side": 8.0,
+   "height_mm": 14.5
+  },
+  {
+   "ref": "F06",
+   "rect": {
+    "x": 172.0,
+    "y": 64.0,
+    "w": 9.0,
+    "h": 26.6
+   },
+   "out": "up",
+   "side": 8.0,
+   "height_mm": 14.5
+  },
+  {
+   "ref": "F07",
+   "rect": {
+    "x": 187.5,
+    "y": 64.0,
+    "w": 9.0,
+    "h": 26.6
+   },
+   "out": "up",
+   "side": 8.0,
+   "height_mm": 14.5
+  },
+  {
+   "ref": "F08",
+   "rect": {
+    "x": 203.0,
+    "y": 64.0,
+    "w": 9.0,
+    "h": 26.6
+   },
+   "out": "up",
+   "side": 8.0,
+   "height_mm": 14.5
   }
  ],
  "fuse_holder_body": {
@@ -10726,966 +10998,1304 @@
  },
  "parts": [
   {
-   "ref": "connector MC-GF 3-pos header",
-   "qty_per_board": 6,
-   "mfr": "Phoenix Contact",
-   "mpn": "MC 1,5/ 3-GF-3,81",
-   "article": "1827871",
-   "lcsc": null,
-   "jlc_class": "none",
-   "assembly": "hand",
-   "offers": [
-    {
-     "source": "farnell",
-     "order_no": "2493737",
-     "unit_price_eur_qty10": 2.82,
-     "stock_seen": "DE 724 (snippet)",
-     "note": ""
-    },
-    {
-     "source": "mouser",
-     "order_no": "651-1827871",
-     "unit_price_eur_qty10": 2.62,
-     "stock_seen": "US 72 + 1000 on order (snippet)",
-     "note": "USD 2.85 at qty 1"
-    }
-   ],
-   "unit_price_eur": 2.62,
-   "certification": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
-   "source": "mouser",
-   "order_no": "651-1827871",
-   "stock_seen": "US 72 + 1000 on order (snippet)",
-   "used_for": "X30, X31, X32, X33, X34, J4"
-  },
-  {
-   "ref": "connector MC-GF 3-pos plug",
-   "qty_per_board": 6,
-   "mfr": "Phoenix Contact",
-   "mpn": "MC 1,5/ 3-STF-3,81",
-   "article": "1827716",
-   "lcsc": null,
-   "jlc_class": "none",
-   "assembly": "loose (cable side)",
-   "offers": [
-    {
-     "source": "mouser",
-     "order_no": "651-1827716",
-     "unit_price_eur_qty10": 4.76,
-     "stock_seen": "UK 11695 (snippet)",
-     "note": "GBP 4.07 at qty 1; qty 10 tier not seen"
-    },
-    {
-     "source": "farnell",
-     "order_no": "1792848",
-     "unit_price_eur_qty10": 4.18,
-     "stock_seen": "SE 903 (snippet)",
-     "note": "qty 1 price; DE page flags no longer stocked"
-    }
-   ],
-   "unit_price_eur": 4.76,
-   "certification": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
-   "source": "mouser",
-   "order_no": "651-1827716",
-   "stock_seen": "UK 11695 (snippet)",
-   "used_for": "X30, X31, X32, X33, X34, J4"
-  },
-  {
-   "ref": "connector MC-GF 4-pos header",
-   "qty_per_board": 6,
-   "mfr": "Phoenix Contact",
-   "mpn": "MC 1,5/ 4-GF-3,81",
-   "article": "1827884",
-   "lcsc": null,
-   "jlc_class": "none",
-   "assembly": "hand",
-   "offers": [
-    {
-     "source": "farnell",
-     "order_no": "2493738",
-     "unit_price_eur_qty10": 3.21,
-     "stock_seen": "DE 876 (snippet)",
-     "note": ""
-    },
-    {
-     "source": "mouser",
-     "order_no": "651-1827884",
-     "unit_price_eur_qty10": 3.73,
-     "stock_seen": "US 2561 (snippet)",
-     "note": "USD 4.05 at qty 1"
-    }
-   ],
-   "unit_price_eur": 3.21,
-   "certification": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
-   "source": "farnell",
-   "order_no": "2493738",
-   "stock_seen": "DE 876 (snippet)",
-   "used_for": "X20, X22, X21, X46, X47, X45"
-  },
-  {
-   "ref": "connector MC-GF 4-pos plug",
-   "qty_per_board": 6,
-   "mfr": "Phoenix Contact",
-   "mpn": "MC 1,5/ 4-STF-3,81",
-   "article": "1827729",
-   "lcsc": null,
-   "jlc_class": "none",
-   "assembly": "loose (cable side)",
-   "offers": [
-    {
-     "source": "farnell",
-     "order_no": "1792849",
-     "unit_price_eur_qty10": 3.59,
-     "stock_seen": "2979 (snippet, undated)",
-     "note": "Farnell shows EUR 1.99 and EUR 3.59; the higher is used; EN page flags no longer stocked"
-    },
-    {
-     "source": "mouser",
-     "order_no": "651-1827729",
-     "unit_price_eur_qty10": null,
-     "stock_seen": "3400-5600 (snippet)",
-     "note": ""
-    }
-   ],
-   "unit_price_eur": 3.59,
-   "certification": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
-   "source": "mouser",
-   "order_no": "651-1827729",
-   "stock_seen": "3400-5600 (snippet)",
-   "price_note": "price taken from another distributor listing (that listing is flagged no longer stocked)",
-   "used_for": "X20, X22, X21, X46, X47, X45"
-  },
-  {
-   "ref": "connector MC-GF 5-pos header",
+   "refs": "C1,C5",
    "qty_per_board": 2,
-   "mfr": "Phoenix Contact",
-   "mpn": "MC 1,5/ 5-GF-3,81",
-   "article": "1827897",
-   "lcsc": null,
-   "jlc_class": "none",
-   "assembly": "hand",
-   "offers": [
-    {
-     "source": "farnell",
-     "order_no": "2493739",
-     "unit_price_eur_qty10": 3.49,
-     "stock_seen": "DE 239 (snippet)",
-     "note": ""
-    },
-    {
-     "source": "mouser",
-     "order_no": "651-1827897",
-     "unit_price_eur_qty10": null,
-     "stock_seen": "794-3143 (snippet)",
-     "note": ""
-    }
-   ],
-   "unit_price_eur": 3.49,
-   "certification": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
-   "source": "farnell",
-   "order_no": "2493739",
-   "stock_seen": "DE 239 (snippet)",
-   "used_for": "X36, X42"
-  },
-  {
-   "ref": "connector MC-GF 5-pos plug",
-   "qty_per_board": 2,
-   "mfr": "Phoenix Contact",
-   "mpn": "MC 1,5/ 5-STF-3,81",
-   "article": "1827732",
-   "lcsc": null,
-   "jlc_class": "none",
-   "assembly": "loose (cable side)",
-   "offers": [
-    {
-     "source": "farnell",
-     "order_no": "1792850",
-     "unit_price_eur_qty10": 4.43,
-     "stock_seen": "DE 673 (snippet)",
-     "note": "flags no longer stocked"
-    },
-    {
-     "source": "mouser",
-     "order_no": "651-1827732",
-     "unit_price_eur_qty10": 5.51,
-     "stock_seen": "EU 789 (snippet)",
-     "note": ""
-    }
-   ],
-   "unit_price_eur": 5.51,
-   "certification": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
-   "source": "mouser",
-   "order_no": "651-1827732",
-   "stock_seen": "EU 789 (snippet)",
-   "used_for": "X36, X42"
-  },
-  {
-   "ref": "connector MC-GF 6-pos header",
-   "mfr": "Phoenix Contact",
-   "mpn": "MC 1,5/ 6-GF-3,81",
-   "article": null,
-   "lcsc": null,
-   "jlc_class": "none",
-   "assembly": "hand",
-   "offers": [],
-   "unit_price_eur": null,
-   "note": "article and price to look up",
-   "qty_per_board": 1,
-   "used_for": "X48"
-  },
-  {
-   "ref": "connector MC-GF 6-pos plug",
-   "mfr": "Phoenix Contact",
-   "mpn": "MC 1,5/ 6-STF-3,81",
-   "article": null,
-   "lcsc": null,
-   "jlc_class": "none",
-   "assembly": "hand",
-   "offers": [],
-   "unit_price_eur": null,
-   "note": "article and price to look up",
-   "qty_per_board": 1,
-   "used_for": "X48"
-  },
-  {
-   "ref": "connector MSTB-GF 2-pos header",
-   "qty_per_board": 7,
-   "mfr": "Phoenix Contact",
-   "mpn": "MSTB 2,5/ 2-GF-5,08",
-   "article": "1776508",
-   "lcsc": null,
-   "jlc_class": "none",
-   "assembly": "hand",
-   "offers": [
-    {
-     "source": "farnell",
-     "order_no": "2671279",
-     "unit_price_eur_qty10": 1.59,
-     "stock_seen": "FR 1967 (snippet)",
-     "note": "DE price, offer data dated 2023"
-    },
-    {
-     "source": "mouser",
-     "order_no": "651-1776508",
-     "unit_price_eur_qty10": null,
-     "stock_seen": "about 6900-9400 (snippet)",
-     "note": ""
-    }
-   ],
-   "unit_price_eur": 1.59,
-   "certification": "IEC 12 A / 320 V (III/2); cULus 10 A / 300 V (use group D); VDE 12 A / 250 V; -40..+105 C",
-   "source": "farnell",
-   "order_no": "2671279",
-   "stock_seen": "FR 1967 (snippet)",
-   "used_for": "X14, X10, X13, X12, X11, X15, X16"
-  },
-  {
-   "ref": "connector MSTB-GF 2-pos plug",
-   "qty_per_board": 7,
-   "mfr": "Phoenix Contact",
-   "mpn": "MSTB 2,5/ 2-STF-5,08",
-   "article": "1777989",
-   "lcsc": null,
-   "jlc_class": "none",
-   "assembly": "loose (cable side)",
-   "offers": [
-    {
-     "source": "mouser",
-     "order_no": "651-1777989",
-     "unit_price_eur_qty10": 2.14,
-     "stock_seen": "US 7175, UK 10987, EU 987 (snippet)",
-     "note": ""
-    },
-    {
-     "source": "farnell",
-     "order_no": "1792832",
-     "unit_price_eur_qty10": 1.75,
-     "stock_seen": "UK about 1677 (snippet)",
-     "note": "one Farnell page flags no longer stocked"
-    }
-   ],
-   "unit_price_eur": 2.14,
-   "certification": "IEC 12 A / 320 V (III/2); cULus 10 A / 300 V (use group D); VDE 12 A / 250 V; -40..+105 C",
-   "source": "mouser",
-   "order_no": "651-1777989",
-   "stock_seen": "US 7175, UK 10987, EU 987 (snippet)",
-   "used_for": "X14, X10, X13, X12, X11, X15, X16"
-  },
-  {
-   "ref": "connector MSTB-GF 4-pos header",
-   "qty_per_board": 3,
-   "mfr": "Phoenix Contact",
-   "mpn": "MSTB 2,5/ 4-GF-5,08",
-   "article": "1776524",
-   "lcsc": null,
-   "jlc_class": "none",
-   "assembly": "hand",
-   "offers": [
-    {
-     "source": "farnell",
-     "order_no": "2671281",
-     "unit_price_eur_qty10": 3.46,
-     "stock_seen": "UK 501 (snippet)",
-     "note": ""
-    },
-    {
-     "source": "mouser",
-     "order_no": "651-1776524",
-     "unit_price_eur_qty10": 4.14,
-     "stock_seen": "US 3217 (snippet)",
-     "note": "USD 4.50"
-    }
-   ],
-   "unit_price_eur": 3.46,
-   "certification": "IEC 12 A / 320 V (III/2); cULus 10 A / 300 V (use group D); VDE 12 A / 250 V; -40..+105 C",
-   "source": "farnell",
-   "order_no": "2671281",
-   "stock_seen": "UK 501 (snippet)",
-   "used_for": "X01, X03, X17"
-  },
-  {
-   "ref": "connector MSTB-GF 4-pos plug",
-   "qty_per_board": 3,
-   "mfr": "Phoenix Contact",
-   "mpn": "MSTB 2,5/ 4-STF-5,08",
-   "article": "1778001",
-   "lcsc": null,
-   "jlc_class": "none",
-   "assembly": "loose (cable side)",
-   "offers": [
-    {
-     "source": "farnell",
-     "order_no": "1792834",
-     "unit_price_eur_qty10": 2.94,
-     "stock_seen": "FR/CH 960, IE 1841 (snippet)",
-     "note": ""
-    },
-    {
-     "source": "mouser",
-     "order_no": "651-1778001",
-     "unit_price_eur_qty10": null,
-     "stock_seen": "not seen",
-     "note": ""
-    }
-   ],
-   "unit_price_eur": 2.94,
-   "certification": "IEC 12 A / 320 V (III/2); cULus 10 A / 300 V (use group D); VDE 12 A / 250 V; -40..+105 C",
-   "source": "farnell",
-   "order_no": "1792834",
-   "stock_seen": "FR/CH 960, IE 1841 (snippet)",
-   "used_for": "X01, X03, X17"
-  },
-  {
-   "ref": "J1",
-   "qty_per_board": 1,
-   "mfr": "BOOMELE",
-   "mpn": "2.54-2*20P (2x20 shrouded box header, straight)",
-   "lcsc": "C9138",
+   "mpn": "VZH470M1HTR-0806L",
+   "value": "47uF 50V",
+   "footprint": "CP_Elec_8x6.5",
+   "lcsc": "C176689",
    "jlc_class": "extended",
-   "assembly": "tht_jlc",
-   "offers": [
-    {
-     "source": "jlc",
-     "order_no": "C9138",
-     "unit_price_eur_qty10": 0.15,
-     "stock_seen": "8290-8690 (snippet)",
-     "note": "JLC wave soldering"
-    }
-   ],
-   "unit_price_eur": 0.15,
-   "source": "jlc",
-   "order_no": "C9138",
-   "stock_seen": "8290-8690 (snippet)"
+   "jlc_stock": 19735,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.1568,
+   "checked": "2026-11-23"
   },
   {
-   "ref": "F01-F15 holders",
-   "qty_per_board": 15,
-   "mfr": "Schurter",
-   "mpn": "OGN 0031.8201",
-   "lcsc": null,
-   "jlc_class": "none",
-   "assembly": "hand",
-   "offers": [
-    {
-     "source": "farnell",
-     "order_no": "1162740",
-     "unit_price_eur_qty10": 0.853,
-     "stock_seen": "DE 22591, UK 24632 (snippet)",
-     "note": ""
-    },
-    {
-     "source": "mouser",
-     "order_no": "693-0031.8201",
-     "unit_price_eur_qty10": 1.1,
-     "stock_seen": "27809 (snippet)",
-     "note": "USD 1.20 at qty 1"
-    }
-   ],
-   "unit_price_eur": 0.853,
-   "certification": "VDE 40045404, cURus E39328, IEC 60127-6, UL 4248-1; -40..+85 C; 10 A (VDE)",
-   "source": "farnell",
-   "order_no": "1162740",
-   "stock_seen": "DE 22591, UK 24632 (snippet)"
+   "refs": "C3,C4,C6,C7,C1201,C1601,C1602,C1603,C1604,C1605,C1606,C1607",
+   "qty_per_board": 12,
+   "mpn": "CC1206KKX7RCBB472",
+   "value": "4.7nF 1kV",
+   "footprint": "C_1206_3216Metric",
+   "lcsc": "C107198",
+   "jlc_class": "extended",
+   "jlc_stock": 72079,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0321,
+   "checked": "2026-11-23"
   },
   {
-   "ref": "F01-F15 covers",
-   "qty_per_board": 15,
-   "mfr": "Schurter",
-   "mpn": "0853.0551 (11, transparent), 0853.0575 (4, black: F03, F13, F14, F15)",
-   "lcsc": null,
-   "jlc_class": "none",
-   "assembly": "hand",
-   "offers": [
-    {
-     "source": "farnell",
-     "order_no": "1176774",
-     "unit_price_eur_qty10": 0.68,
-     "stock_seen": "UK 23574 (snippet)",
-     "note": "transparent 0853.0551"
-    },
-    {
-     "source": "mouser",
-     "order_no": "693-0853.0575",
-     "unit_price_eur_qty10": 0.7,
-     "stock_seen": "HU 84 (snippet)",
-     "note": "black 0853.0575, HUF 277.53 at qty 1"
-    }
-   ],
-   "unit_price_eur": 0.68,
-   "source": "farnell",
-   "order_no": "1176774",
-   "stock_seen": "UK 23574 (snippet)"
+   "refs": "C101,C104,C201,C202,C209,C210,C704,C1001",
+   "qty_per_board": 8,
+   "mpn": "CL31B105KBHNNNE",
+   "value": "1uF 50V",
+   "footprint": "C_1206_3216Metric",
+   "lcsc": "C1848",
+   "jlc_class": "basic",
+   "jlc_stock": 738252,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0506,
+   "checked": "2026-11-23"
   },
   {
-   "ref": "fuse T0.5A",
-   "qty_per_board": 2,
-   "spares_per_board": 3,
-   "mfr": "Schurter",
-   "mpn": "0001.2501",
-   "lcsc": null,
-   "jlc_class": "none",
-   "assembly": "hand (plug-in)",
-   "offers": [
-    {
-     "source": "farnell",
-     "order_no": "not seen",
-     "unit_price_eur_qty10": null,
-     "stock_seen": "not seen",
-     "note": ""
-    }
-   ],
-   "unit_price_eur": null,
-   "price_estimated": true,
-   "certification": "Schurter SPT: VDE + cURus, IEC 60127-2, 1500 A breaking at 250 VAC; the only family seen with a published DC rating (300 VDC up to 3.15 A, 150 VDC at 5 A). Glass FST (0034.31xx) and Littelfuse 0218 publish AC ratings only.",
-   "source": "farnell",
-   "order_no": "not seen",
-   "stock_seen": "not seen",
-   "unit_price_eur_estimate": 0.8,
-   "used_for": "F02, F12"
+   "refs": "C102,C105,C203,C301,C305,C401,C501,C702,C703,C705,C706,C707,C801,C901,C902,C903,C904,C905,C906,C907,C908,C1002,C1003,C1202,C1301,C1302,C1303,C1401",
+   "qty_per_board": 28,
+   "mpn": "CC0603KRX7R9BB104",
+   "value": "100nF 50V",
+   "footprint": "C_0603_1608Metric",
+   "lcsc": "C14663",
+   "jlc_class": "basic",
+   "jlc_stock": 52088733,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0055,
+   "checked": "2026-11-23"
   },
   {
-   "ref": "fuse T1A",
-   "qty_per_board": 5,
-   "spares_per_board": 6,
-   "mfr": "Schurter",
-   "mpn": "0001.2504",
-   "lcsc": null,
-   "jlc_class": "none",
-   "assembly": "hand (plug-in)",
-   "offers": [
-    {
-     "source": "farnell",
-     "order_no": "1360848",
-     "unit_price_eur_qty10": 0.77,
-     "stock_seen": "UK 14551 (snippet)",
-     "note": "GBP 0.659 at 10+"
-    },
-    {
-     "source": "mouser",
-     "order_no": "693-0001.2504.PT",
-     "unit_price_eur_qty10": 1.17,
-     "stock_seen": "111 (snippet)",
-     "note": ""
-    }
-   ],
-   "unit_price_eur": 0.77,
-   "price_estimated": false,
-   "certification": "Schurter SPT: VDE + cURus, IEC 60127-2, 1500 A breaking at 250 VAC; the only family seen with a published DC rating (300 VDC up to 3.15 A, 150 VDC at 5 A). Glass FST (0034.31xx) and Littelfuse 0218 publish AC ratings only.",
-   "source": "farnell",
-   "order_no": "1360848",
-   "stock_seen": "UK 14551 (snippet)",
-   "used_for": "F05, F06, F07, F08, F10"
-  },
-  {
-   "ref": "fuse T2A",
+   "refs": "C103,C106,C207,C208",
    "qty_per_board": 4,
-   "spares_per_board": 3,
-   "mfr": "Schurter",
-   "mpn": "0001.2507",
-   "lcsc": null,
-   "jlc_class": "none",
-   "assembly": "hand (plug-in)",
-   "offers": [
-    {
-     "source": "farnell",
-     "order_no": "order code not seen",
-     "unit_price_eur_qty10": 0.77,
-     "stock_seen": "in stock (snippet)",
-     "note": "GBP 0.655 at 10+"
-    }
-   ],
-   "unit_price_eur": 0.77,
-   "price_estimated": false,
-   "certification": "Schurter SPT: VDE + cURus, IEC 60127-2, 1500 A breaking at 250 VAC; the only family seen with a published DC rating (300 VDC up to 3.15 A, 150 VDC at 5 A). Glass FST (0034.31xx) and Littelfuse 0218 publish AC ratings only.",
-   "source": "farnell",
-   "order_no": "order code not seen",
-   "stock_seen": "in stock (snippet)",
-   "used_for": "F01, F04, F09, F11"
+   "mpn": "GRM32ER71H106KA12L",
+   "value": "10uF 50V",
+   "footprint": "C_1210_3225Metric",
+   "lcsc": "C77102",
+   "jlc_class": "extended",
+   "jlc_stock": 79587,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.3802,
+   "checked": "2026-11-23"
   },
   {
-   "ref": "fuse T3.15A",
-   "qty_per_board": 2,
-   "spares_per_board": 2,
-   "mfr": "Schurter",
-   "mpn": "0001.2509",
-   "lcsc": null,
-   "jlc_class": "none",
-   "assembly": "hand (plug-in)",
-   "offers": [
-    {
-     "source": "farnell",
-     "order_no": "not seen",
-     "unit_price_eur_qty10": null,
-     "stock_seen": "not seen",
-     "note": ""
-    }
-   ],
-   "unit_price_eur": null,
-   "price_estimated": true,
-   "certification": "Schurter SPT: VDE + cURus, IEC 60127-2, 1500 A breaking at 250 VAC; the only family seen with a published DC rating (300 VDC up to 3.15 A, 150 VDC at 5 A). Glass FST (0034.31xx) and Littelfuse 0218 publish AC ratings only.",
-   "source": "farnell",
-   "order_no": "not seen",
-   "stock_seen": "not seen",
-   "unit_price_eur_estimate": 0.8,
-   "used_for": "F14, F15"
-  },
-  {
-   "ref": "fuse T5A",
-   "qty_per_board": 2,
-   "spares_per_board": 2,
-   "mfr": "Schurter",
-   "mpn": "0001.2511",
-   "lcsc": null,
-   "jlc_class": "none",
-   "assembly": "hand (plug-in)",
-   "offers": [
-    {
-     "source": "farnell",
-     "order_no": "not seen",
-     "unit_price_eur_qty10": null,
-     "stock_seen": "not seen",
-     "note": ""
-    }
-   ],
-   "unit_price_eur": null,
-   "price_estimated": true,
-   "certification": "Schurter SPT: VDE + cURus, IEC 60127-2, 1500 A breaking at 250 VAC; the only family seen with a published DC rating (300 VDC up to 3.15 A, 150 VDC at 5 A). Glass FST (0034.31xx) and Littelfuse 0218 publish AC ratings only.",
-   "source": "farnell",
-   "order_no": "not seen",
-   "stock_seen": "not seen",
-   "unit_price_eur_estimate": 0.8,
-   "used_for": "F03, F13"
-  },
-  {
-   "ref": "U20 U21 U22 U24",
-   "qty_per_board": 4,
-   "mpn": "BTT6030-2ERA",
-   "lcsc": "C534865",
-   "jlc_class": "extended or basic",
-   "assembly": "JLC SMT",
-   "unit_price_eur": 2.751,
-   "note": "one switch type for all eight outputs"
-  },
-  {
-   "ref": "U1",
+   "refs": "C204",
    "qty_per_board": 1,
-   "mpn": "LM74700QDBVRQ1",
-   "lcsc": "C2941042",
-   "jlc_class": "extended or basic",
-   "assembly": "JLC SMT",
-   "unit_price_eur": 1.803,
-   "note": "not the Tokmas clone C7589230"
+   "mpn": "CC0603KRX7R9BB222",
+   "value": "2.2nF 50V",
+   "footprint": "C_0603_1608Metric",
+   "lcsc": "C1604",
+   "jlc_class": "basic",
+   "jlc_stock": 879605,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0109,
+   "checked": "2026-11-23"
   },
   {
-   "ref": "Q1",
+   "refs": "C205",
    "qty_per_board": 1,
-   "mpn": "NTMFS5C628NLT1G",
-   "lcsc": "C145537",
-   "jlc_class": "extended or basic",
-   "assembly": "JLC SMT",
-   "unit_price_eur": 0.552,
-   "note": ""
+   "mpn": "CC0603KRX7R9BB332",
+   "value": "3.3nF 50V",
+   "footprint": "C_0603_1608Metric",
+   "lcsc": "C107088",
+   "jlc_class": "extended",
+   "jlc_stock": 294975,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0031,
+   "checked": "2026-11-23"
   },
   {
-   "ref": "U6 U7",
-   "qty_per_board": 2,
-   "mpn": "TPS54560BDDAR",
-   "lcsc": "C1850354",
-   "jlc_class": "extended or basic",
-   "assembly": "JLC SMT",
-   "unit_price_eur": null,
-   "note": "price at the JLC BOM upload"
-  },
-  {
-   "ref": "L2 L3",
-   "qty_per_board": 2,
-   "mpn": "SRP1265A-100M",
-   "lcsc": "C840531",
-   "jlc_class": "extended or basic",
-   "assembly": "JLC SMT",
-   "unit_price_eur": null,
-   "note": "price at the JLC BOM upload"
-  },
-  {
-   "ref": "D5 D6",
-   "qty_per_board": 2,
-   "mpn": "B560C-13-F",
-   "lcsc": "C85100",
-   "jlc_class": "extended or basic",
-   "assembly": "JLC SMT",
-   "unit_price_eur": null,
-   "note": "price at the JLC BOM upload"
-  },
-  {
-   "ref": "F17",
+   "refs": "C206",
    "qty_per_board": 1,
-   "mpn": "0466001.NRHF",
-   "lcsc": "C151135",
-   "jlc_class": "extended or basic",
-   "assembly": "JLC SMT",
-   "unit_price_eur": 0.046,
-   "note": ""
+   "mpn": "CC0603KRX7R9BB102",
+   "value": "1nF 50V",
+   "footprint": "C_0603_1608Metric",
+   "lcsc": "C1588",
+   "jlc_class": "basic",
+   "jlc_stock": 5132629,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0063,
+   "checked": "2026-11-23"
   },
   {
-   "ref": "F18 F19",
-   "qty_per_board": 2,
-   "mpn": "0466005.NRHF",
-   "lcsc": "C57525",
-   "jlc_class": "extended or basic",
-   "assembly": "JLC SMT",
-   "unit_price_eur": null,
-   "note": "price at the JLC BOM upload"
+   "refs": "C302,C303,C304,C306,C307,C308,C402,C403,C404,C502,C503,C504",
+   "qty_per_board": 12,
+   "mpn": "CC0603KRX7R9BB103",
+   "value": "10nF 50V",
+   "footprint": "C_0603_1608Metric",
+   "lcsc": "C57112",
+   "jlc_class": "basic",
+   "jlc_stock": 4490598,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0044,
+   "checked": "2026-11-23"
   },
   {
-   "ref": "U3",
+   "refs": "C701",
    "qty_per_board": 1,
-   "mpn": "LM5164DDAR",
-   "lcsc": "C477928",
-   "jlc_class": "extended or basic",
-   "assembly": "JLC SMT",
-   "unit_price_eur": 1.84,
-   "note": ""
+   "mpn": "CL21A475KAQNNNE",
+   "value": "4.7uF 25V",
+   "footprint": "C_0805_2012Metric",
+   "lcsc": "C1779",
+   "jlc_class": "basic",
+   "jlc_stock": 2680837,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0342,
+   "checked": "2026-11-23"
   },
   {
-   "ref": "L1",
-   "qty_per_board": 1,
-   "mpn": "FNR5040S470MT",
-   "lcsc": "C167974",
-   "jlc_class": "extended or basic",
-   "assembly": "JLC SMT",
-   "unit_price_eur": 0.083,
-   "note": ""
-  },
-  {
-   "ref": "U4",
-   "qty_per_board": 1,
-   "mpn": "XC6206P332MR-G",
-   "lcsc": "C5446",
-   "jlc_class": "extended or basic",
-   "assembly": "JLC SMT",
-   "unit_price_eur": 0.083,
-   "note": ""
-  },
-  {
-   "ref": "U5",
-   "qty_per_board": 1,
-   "mpn": "TCA4307DGKR",
-   "lcsc": "C880333",
-   "jlc_class": "extended or basic",
-   "assembly": "JLC SMT",
-   "unit_price_eur": 1.582,
-   "note": ""
-  },
-  {
-   "ref": "U30 U31",
-   "qty_per_board": 2,
-   "mpn": "TCA6416APWR",
-   "lcsc": "C130203",
-   "jlc_class": "extended or basic",
-   "assembly": "JLC SMT",
-   "unit_price_eur": 1.343,
-   "note": ""
-  },
-  {
-   "ref": "U40",
-   "qty_per_board": 1,
-   "mpn": "EMC2305-1-AP-TR",
-   "lcsc": "C621415",
-   "jlc_class": "extended or basic",
-   "assembly": "JLC SMT",
-   "unit_price_eur": 2.567,
-   "note": "low stock; alt ADI MAX31790ATI+T C570996"
-  },
-  {
-   "ref": "U41 U42",
-   "qty_per_board": 2,
-   "mpn": "TLA2528IRTER",
-   "lcsc": "C2866175",
-   "jlc_class": "extended or basic",
-   "assembly": "JLC SMT",
-   "unit_price_eur": 1.996,
-   "note": ""
-  },
-  {
-   "ref": "U43",
-   "qty_per_board": 1,
-   "mpn": "SHT40-AD1F-R2",
-   "lcsc": "C7461846",
-   "jlc_class": "extended or basic",
-   "assembly": "JLC SMT",
-   "unit_price_eur": 1.748,
-   "note": ""
-  },
-  {
-   "ref": "U44",
-   "qty_per_board": 1,
-   "mpn": "TCA9546APWR",
-   "lcsc": "C201653",
-   "jlc_class": "extended or basic",
-   "assembly": "JLC SMT",
-   "unit_price_eur": null,
-   "note": "price at the JLC BOM upload"
-  },
-  {
-   "ref": "U45",
-   "qty_per_board": 1,
-   "mpn": "SRV05-4",
-   "lcsc": "C85364",
-   "jlc_class": "extended or basic",
-   "assembly": "JLC SMT",
-   "unit_price_eur": null,
-   "note": "price at the JLC BOM upload"
-  },
-  {
-   "ref": "U60 U63",
-   "qty_per_board": 2,
-   "mpn": "SN74LVC1G123DCTR",
-   "lcsc": "C123302",
-   "jlc_class": "extended or basic",
-   "assembly": "JLC SMT",
-   "unit_price_eur": null,
-   "note": "price at the JLC BOM upload"
-  },
-  {
-   "ref": "U61",
-   "qty_per_board": 1,
-   "mpn": "74LVC1G08GW,125",
-   "lcsc": "C12512",
-   "jlc_class": "extended or basic",
-   "assembly": "JLC SMT",
-   "unit_price_eur": null,
-   "note": ""
-  },
-  {
-   "ref": "U64",
-   "qty_per_board": 1,
-   "mpn": "74LVC1G32GW,125",
-   "lcsc": "C12516",
-   "jlc_class": "extended or basic",
-   "assembly": "JLC SMT",
-   "unit_price_eur": null,
-   "note": ""
-  },
-  {
-   "ref": "U62",
-   "qty_per_board": 1,
-   "mpn": "74HC4060D,653",
-   "lcsc": "C5649",
-   "jlc_class": "extended or basic",
-   "assembly": "JLC SMT",
-   "unit_price_eur": null,
-   "note": ""
-  },
-  {
-   "ref": "U50 U51",
-   "qty_per_board": 2,
-   "mpn": "ISO1212DBQR",
-   "lcsc": "C2859667",
-   "jlc_class": "extended or basic",
-   "assembly": "JLC SMT",
-   "unit_price_eur": 0.635,
-   "note": ""
-  },
-  {
-   "ref": "U52 U53",
-   "qty_per_board": 2,
-   "mpn": "ISO1211DR",
-   "lcsc": "C2674102",
-   "jlc_class": "extended or basic",
-   "assembly": "JLC SMT",
-   "unit_price_eur": 0.672,
-   "note": "U53 only with the -KF5 cross-link"
-  },
-  {
-   "ref": "U55",
-   "qty_per_board": 1,
-   "mpn": "THVD1450DR",
-   "lcsc": "C2671361",
-   "jlc_class": "extended or basic",
-   "assembly": "JLC SMT",
-   "unit_price_eur": 0.856,
-   "note": ""
-  },
-  {
-   "ref": "K1 K2",
-   "qty_per_board": 2,
-   "mpn": "AQY212GS",
-   "lcsc": "C719745",
-   "jlc_class": "extended or basic",
-   "assembly": "JLC SMT",
-   "unit_price_eur": 0.635,
-   "note": "only with the -KF5 cross-link"
-  },
-  {
-   "ref": "Q10-Q25",
-   "qty_per_board": 16,
-   "mpn": "2N7002",
-   "lcsc": "C8545",
-   "jlc_class": "extended or basic",
-   "assembly": "JLC SMT",
-   "unit_price_eur": 0.018,
-   "note": ""
-  },
-  {
-   "ref": "Q26",
-   "qty_per_board": 1,
-   "mpn": "AO3401A",
-   "lcsc": "C15127",
-   "jlc_class": "extended or basic",
-   "assembly": "JLC SMT",
-   "unit_price_eur": null,
-   "note": ""
-  },
-  {
-   "ref": "D1",
+   "refs": "D1",
    "qty_per_board": 1,
    "mpn": "SMCJ33CA",
+   "value": "SMCJ33CA",
+   "footprint": "D_SMC",
    "lcsc": "C224050",
-   "jlc_class": "extended or basic",
-   "assembly": "JLC SMT",
-   "unit_price_eur": 0.12,
-   "note": ""
+   "jlc_class": "extended",
+   "jlc_stock": 8252,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.2987,
+   "checked": "2026-11-23"
   },
   {
-   "ref": "D30-D34",
-   "qty_per_board": 5,
-   "mpn": "SMBJ15CA",
-   "lcsc": "C78809",
-   "jlc_class": "extended or basic",
-   "assembly": "JLC SMT",
-   "unit_price_eur": 0.064,
-   "note": ""
-  },
-  {
-   "ref": "D10-D28",
-   "qty_per_board": 18,
-   "mpn": "SMBJ33CA",
-   "lcsc": "C83325",
-   "jlc_class": "extended or basic",
-   "assembly": "JLC SMT",
-   "unit_price_eur": 0.064,
-   "note": ""
-  },
-  {
-   "ref": "D40",
+   "refs": "D2",
    "qty_per_board": 1,
-   "mpn": "SM712.TCT",
-   "lcsc": "C12067",
-   "jlc_class": "extended or basic",
-   "assembly": "JLC SMT",
-   "unit_price_eur": 0.23,
-   "note": ""
+   "mpn": "SMCJ15CA",
+   "value": "SMCJ15CA",
+   "footprint": "D_SMC",
+   "lcsc": "C310017",
+   "jlc_class": "extended",
+   "jlc_stock": 72303,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.1346,
+   "checked": "2026-11-23"
   },
   {
-   "ref": "D50-D58",
-   "qty_per_board": 9,
-   "mpn": "BAT54S,215",
-   "lcsc": "C47546",
-   "jlc_class": "extended or basic",
-   "assembly": "JLC SMT",
-   "unit_price_eur": 0.028,
-   "note": ""
-  },
-  {
-   "ref": "D3",
+   "refs": "D3",
    "qty_per_board": 1,
    "mpn": "SS210",
+   "value": "SS210",
+   "footprint": "D_SMA",
    "lcsc": "C14996",
-   "jlc_class": "extended or basic",
-   "assembly": "JLC SMT",
-   "unit_price_eur": 0.018,
-   "note": ""
+   "jlc_class": "basic",
+   "jlc_stock": 950356,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0315,
+   "checked": "2026-11-23"
   },
   {
-   "ref": "SW3",
+   "refs": "D10,D11,D12,D13,D14,D18,D19,D20,D21,D23,D24,D25,D26,D27,D28,D29",
+   "qty_per_board": 16,
+   "mpn": "SMBJ33CA",
+   "value": "SMBJ33CA",
+   "footprint": "D_SMB",
+   "lcsc": "C83325",
+   "jlc_class": "extended",
+   "jlc_stock": 24178,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.148,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "D15,D16,D17,D30,D31,D32",
+   "qty_per_board": 6,
+   "mpn": "SMBJ15CA",
+   "value": "SMBJ15CA",
+   "footprint": "D_SMB",
+   "lcsc": "C78809",
+   "jlc_class": "extended",
+   "jlc_stock": 18119,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.1548,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "D40",
+   "qty_per_board": 1,
+   "mpn": "SM712.TCT",
+   "value": "SM712",
+   "footprint": "SOT-23",
+   "lcsc": "C12067",
+   "jlc_class": "extended",
+   "jlc_stock": 22008,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.4157,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "D50,D51,D52,D53,D54,D55,D56,D57,D58,D60,D61,D62,D63",
+   "qty_per_board": 13,
+   "mpn": "BAT54S,215",
+   "value": "BAT54S",
+   "footprint": "SOT-23",
+   "lcsc": "C47546",
+   "jlc_class": "extended",
+   "jlc_stock": 427006,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.02,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "F01,F04,F11",
+   "qty_per_board": 3,
+   "mpn": "64600001003 + cover 64800001009; fuse 0218002.MXP T2A",
+   "value": "T2A",
+   "footprint": "Fuseholder_Cylinder-5x20mm_Littelfuse_646_Horizontal",
+   "lcsc": "C206887",
+   "jlc_class": "extended",
+   "jlc_stock": 1496,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.9393,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "F02,F12",
+   "qty_per_board": 2,
+   "mpn": "64600001003 + cover 64800001009; fuse 0218.500MXP T0.5A",
+   "value": "T0.5A",
+   "footprint": "Fuseholder_Cylinder-5x20mm_Littelfuse_646_Horizontal",
+   "lcsc": "C206887",
+   "jlc_class": "extended",
+   "jlc_stock": 1496,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.9393,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "F03,F13",
+   "qty_per_board": 2,
+   "mpn": "64600001003 + cover 64800001009; fuse 0218005.MXP T5A",
+   "value": "T5A",
+   "footprint": "Fuseholder_Cylinder-5x20mm_Littelfuse_646_Horizontal",
+   "lcsc": "C206887",
+   "jlc_class": "extended",
+   "jlc_stock": 1496,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.9393,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "F05,F06,F07,F08,F10",
+   "qty_per_board": 5,
+   "mpn": "64600001003 + cover 64800001009; fuse 0218001.MXP T1A",
+   "value": "T1A",
+   "footprint": "Fuseholder_Cylinder-5x20mm_Littelfuse_646_Horizontal",
+   "lcsc": "C206887",
+   "jlc_class": "extended",
+   "jlc_stock": 1496,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.9393,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "F09",
+   "qty_per_board": 1,
+   "mpn": "64600001003 + cover 64800001009; fuse 0218004.MXP T4A",
+   "value": "T4A",
+   "footprint": "Fuseholder_Cylinder-5x20mm_Littelfuse_646_Horizontal",
+   "lcsc": "C206887",
+   "jlc_class": "extended",
+   "jlc_stock": 1496,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.9393,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "F14,F15",
+   "qty_per_board": 2,
+   "mpn": "64600001003 + cover 64800001009; fuse 02183.15MXP T3.15A",
+   "value": "T3.15A",
+   "footprint": "Fuseholder_Cylinder-5x20mm_Littelfuse_646_Horizontal",
+   "lcsc": "C206887",
+   "jlc_class": "extended",
+   "jlc_stock": 1496,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.9393,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "F17",
+   "qty_per_board": 1,
+   "mpn": "0466001.NRHF",
+   "value": "1A",
+   "footprint": "Fuse_1206_3216Metric",
+   "lcsc": "C151135",
+   "jlc_class": "extended",
+   "jlc_stock": 23861,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0932,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "J1",
+   "qty_per_board": 1,
+   "mpn": "2.54 mm 2x20 female header, straight, 8.5 mm",
+   "value": "J1 40-PIN",
+   "footprint": "PinSocket_2x20_P2.54mm_Vertical",
+   "lcsc": "C5124634",
+   "jlc_class": "extended",
+   "jlc_stock": 6774,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.33,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "J4",
+   "qty_per_board": 1,
+   "mpn": "B3B-XH-A(LF)(SN)",
+   "value": "J4 UP RST",
+   "footprint": "JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical",
+   "lcsc": "C144394",
+   "jlc_class": "extended",
+   "jlc_stock": 89270,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0526,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "J5",
+   "qty_per_board": 1,
+   "mpn": "1.27-2*5PLTM",
+   "value": "SWD",
+   "footprint": "PinHeader_2x05_P1.27mm_Vertical_SMD",
+   "lcsc": "C59983",
+   "jlc_class": "extended",
+   "jlc_stock": 3035,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.2229,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "K1,K2",
+   "qty_per_board": 2,
+   "mpn": "AQY212GS",
+   "value": "AQY212GS",
+   "footprint": "Panasonic_SOP-4_GS",
+   "lcsc": "C719745",
+   "jlc_class": "extended",
+   "jlc_stock": 1909,
+   "moq": 1,
+   "unit_price_usd_qty1": 1.3402,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "L1",
+   "qty_per_board": 1,
+   "mpn": "FNR5040S470MT",
+   "value": "47uH",
+   "footprint": "L_Changjiang_FNR5040S",
+   "lcsc": "C167974",
+   "jlc_class": "extended",
+   "jlc_stock": 58327,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0617,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "L4,L5",
+   "qty_per_board": 2,
+   "mpn": "ACM12V-351-2PL-TL00",
+   "value": "ACM12V-351-2PL-TL00",
+   "footprint": "L_CommonModeChoke_TDK_ACM12V",
+   "lcsc": "C24009256",
+   "jlc_class": "extended",
+   "jlc_stock": 1867,
+   "moq": 1,
+   "unit_price_usd_qty1": 1.6102,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "LED1,LED2,LED3,LED4,LED5,LED6,LED7,LED8,LED9,LED10,LED11,LED12,LED13,LED14,LED15,LED17,LED18,LED19,LED20,LED21,LED23",
+   "qty_per_board": 21,
+   "mpn": "KT-0603G",
+   "value": "green",
+   "footprint": "LED_0603_1608Metric",
+   "lcsc": "C12624",
+   "jlc_class": "extended",
+   "jlc_stock": 193956,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0119,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "Q1,Q2",
+   "qty_per_board": 2,
+   "mpn": "NTMFS5C628NLT1G",
+   "value": "NTMFS5C628NLT1G",
+   "footprint": "ONSemi_SO-8FL_488AA",
+   "lcsc": "C145537",
+   "jlc_class": "extended",
+   "jlc_stock": 5406,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.7642,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "Q10,Q11,Q12,Q15,Q16,Q24,Q25,Q27,Q28,Q29",
+   "qty_per_board": 10,
+   "mpn": "2N7002",
+   "value": "2N7002",
+   "footprint": "SOT-23",
+   "lcsc": "C8545",
+   "jlc_class": "basic",
+   "jlc_stock": 6065401,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0156,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "Q26",
+   "qty_per_board": 1,
+   "mpn": "AO3401A",
+   "value": "AO3401A",
+   "footprint": "SOT-23",
+   "lcsc": "C15127",
+   "jlc_class": "basic",
+   "jlc_stock": 1147315,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.082,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "R101,R205,R207,R302,R303,R304,R305,R309,R310,R311,R312,R402,R403,R404,R405,R502,R503,R504,R505,R601,R602,R603,R604,R605,R609,R610,R611,R612,R703,R704,R705,R706,R707,R708,R709,R710,R711,R712,R713,R721,R806,R902,R904,R910,R1001,R1010,R1011,R1104,R1108,R1112,R1207",
+   "qty_per_board": 51,
+   "mpn": "0603WAF1002T5E",
+   "value": "10k",
+   "footprint": "R_0603_1608Metric",
+   "lcsc": "C25804",
+   "jlc_class": "basic",
+   "jlc_stock": 42104515,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0017,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "R102,R307,R314,R407,R507,R606,R607,R608,R613,R614,R615",
+   "qty_per_board": 11,
+   "mpn": "0603WAF4701T5E",
+   "value": "4.7k",
+   "footprint": "R_0603_1608Metric",
+   "lcsc": "C23162",
+   "jlc_class": "basic",
+   "jlc_stock": 18933537,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0018,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "R201,R206,R701,R714,R715,R716,R717,R718,R719,R720,R802,R805,R807,R808,R809,R901,R905,R907,R1403",
+   "qty_per_board": 19,
+   "mpn": "0603WAF1003T5E",
+   "value": "100k",
+   "footprint": "R_0603_1608Metric",
+   "lcsc": "C25803",
+   "jlc_class": "basic",
+   "jlc_stock": 13000982,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0026,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "R202",
+   "qty_per_board": 1,
+   "mpn": "0603WAF2002T5E",
+   "value": "20k",
+   "footprint": "R_0603_1608Metric",
+   "lcsc": "C4184",
+   "jlc_class": "basic",
+   "jlc_stock": 4706859,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0018,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "R203",
+   "qty_per_board": 1,
+   "mpn": "0603WAF3002T5E",
+   "value": "30k",
+   "footprint": "R_0603_1608Metric",
+   "lcsc": "C22984",
+   "jlc_class": "basic",
+   "jlc_stock": 1768904,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0021,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "R204,R909",
+   "qty_per_board": 2,
+   "mpn": "0603WAF3302T5E",
+   "value": "33k",
+   "footprint": "R_0603_1608Metric",
+   "lcsc": "C4216",
+   "jlc_class": "basic",
+   "jlc_stock": 2700786,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0021,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "R208,R702,R801,R803,R804,R912,R914,R916,R918,R920,R922,R1103,R1107,R1111",
+   "qty_per_board": 14,
+   "mpn": "0603WAF1001T5E",
+   "value": "1k",
+   "footprint": "R_0603_1608Metric",
+   "lcsc": "C21190",
+   "jlc_class": "basic",
+   "jlc_stock": 39618543,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0016,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "R209,R722,R723,R1404,R1405",
+   "qty_per_board": 5,
+   "mpn": "0603WAF3300T5E",
+   "value": "330",
+   "footprint": "R_0603_1608Metric",
+   "lcsc": "C23138",
+   "jlc_class": "basic",
+   "jlc_stock": 2471744,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0015,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "R301,R308,R401,R501,R1102,R1106,R1110",
+   "qty_per_board": 7,
+   "mpn": "0603WAF470JT5E",
+   "value": "47",
+   "footprint": "R_0603_1608Metric",
+   "lcsc": "C23182",
+   "jlc_class": "basic",
+   "jlc_stock": 1145988,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0018,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "R306,R313,R406,R506",
+   "qty_per_board": 4,
+   "mpn": "0603WAF1201T5E",
+   "value": "1.2k",
+   "footprint": "R_0603_1608Metric",
+   "lcsc": "C22765",
+   "jlc_class": "basic",
+   "jlc_stock": 1611521,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0034,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "R903",
+   "qty_per_board": 1,
+   "mpn": "0603WAF4702T5E",
+   "value": "47k",
+   "footprint": "R_0603_1608Metric",
+   "lcsc": "C25819",
+   "jlc_class": "basic",
+   "jlc_stock": 2927975,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0054,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "R906,R908",
+   "qty_per_board": 2,
+   "mpn": "0603WAF1202T5E",
+   "value": "12k",
+   "footprint": "R_0603_1608Metric",
+   "lcsc": "C22790",
+   "jlc_class": "basic",
+   "jlc_stock": 1043763,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0018,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "R911,R913,R915,R917,R919,R921",
+   "qty_per_board": 6,
+   "mpn": "RT0603BRD0710KL",
+   "value": "10k 0.1%",
+   "footprint": "R_0603_1608Metric",
+   "lcsc": "C95204",
+   "jlc_class": "extended",
+   "jlc_stock": 1969488,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0246,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "R1002,R1004,R1006,R1008",
+   "qty_per_board": 4,
+   "mpn": "0603WAF2201T5E",
+   "value": "2.2k",
+   "footprint": "R_0603_1608Metric",
+   "lcsc": "C4190",
+   "jlc_class": "basic",
+   "jlc_stock": 4048138,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0018,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "R1003,R1005,R1007,R1009",
+   "qty_per_board": 4,
+   "mpn": "0603WAF330JT5E",
+   "value": "33",
+   "footprint": "R_0603_1608Metric",
+   "lcsc": "C23140",
+   "jlc_class": "basic",
+   "jlc_stock": 3586898,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.002,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "R1101,R1105,R1109,R1501",
+   "qty_per_board": 4,
+   "mpn": "0603WAF1000T5E",
+   "value": "100",
+   "footprint": "R_0603_1608Metric",
+   "lcsc": "C22775",
+   "jlc_class": "basic",
+   "jlc_stock": 12825714,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0017,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "R1201,R1202",
+   "qty_per_board": 2,
+   "mpn": "1206W4F100JT5E",
+   "value": "10",
+   "footprint": "R_1206_3216Metric",
+   "lcsc": "C17903",
+   "jlc_class": "basic",
+   "jlc_stock": 1159202,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0061,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "R1203",
+   "qty_per_board": 1,
+   "mpn": "1206W4F1200T5E",
+   "value": "120",
+   "footprint": "R_1206_3216Metric",
+   "lcsc": "C17909",
+   "jlc_class": "basic",
+   "jlc_stock": 678506,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0045,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "R1204,R1205,R1302,R1304,R1306,R1308,R1310,R1402",
+   "qty_per_board": 8,
+   "mpn": "0603WAF5600T5E",
+   "value": "560",
+   "footprint": "R_0603_1608Metric",
+   "lcsc": "C23204",
+   "jlc_class": "basic",
+   "jlc_stock": 2280847,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0033,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "R1206",
+   "qty_per_board": 1,
+   "mpn": "0603WAF1004T5E",
+   "value": "1M",
+   "footprint": "R_0603_1608Metric",
+   "lcsc": "C22935",
+   "jlc_class": "basic",
+   "jlc_stock": 5572960,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0016,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "R1301,R1303,R1305,R1307,R1309,R1401",
+   "qty_per_board": 6,
+   "mpn": "1206W4F1001T5E",
+   "value": "1k",
+   "footprint": "R_1206_3216Metric",
+   "lcsc": "C4410",
+   "jlc_class": "basic",
+   "jlc_stock": 1779506,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0085,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "SW3",
    "qty_per_board": 1,
    "mpn": "DSHP04TSGET",
+   "value": "DSHP04TSGET",
+   "footprint": "SW_DIP_SPSTx04_Slide_KingTek_DSHP04TS_W7.62mm_P1.27mm",
    "lcsc": "C40736",
-   "jlc_class": "extended or basic",
-   "assembly": "JLC SMT",
-   "unit_price_eur": 0.506,
-   "note": ""
+   "jlc_class": "extended",
+   "jlc_stock": 23034,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.5449,
+   "checked": "2026-11-23"
   },
   {
-   "ref": "LED1-LED23",
-   "qty_per_board": 22,
-   "mpn": "KT-0603G",
-   "lcsc": "C12624",
-   "jlc_class": "extended or basic",
-   "assembly": "JLC SMT",
-   "unit_price_eur": 0.009,
-   "note": ""
-  },
-  {
-   "ref": "C1",
+   "refs": "SW4",
    "qty_per_board": 1,
-   "mpn": "VZH470M1HTR-0806L",
-   "lcsc": "C176689",
-   "jlc_class": "extended or basic",
-   "assembly": "JLC SMT",
-   "unit_price_eur": 0.11,
-   "note": ""
+   "mpn": "DSHP02TSGET",
+   "value": "DSHP02TSGET",
+   "footprint": "SW_DIP_SPSTx02_Slide_KingTek_DSHP02TS_W7.62mm_P1.27mm",
+   "lcsc": "C40735",
+   "jlc_class": "extended",
+   "jlc_stock": 9896,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.6039,
+   "checked": "2026-11-23"
   },
   {
-   "ref": "R, C passives",
-   "qty_per_board": "about 330",
-   "mpn": "see kicad/kf2gen/model.py PASSIVES and the generated BOM",
-   "lcsc": "per value",
-   "unit_price_eur": null,
-   "note": "mostly JLC basic"
+   "refs": "U1,U2",
+   "qty_per_board": 2,
+   "mpn": "LM74700QDBVRQ1",
+   "value": "LM74700QDBVRQ1",
+   "footprint": "SOT-23-6",
+   "lcsc": "C2941042",
+   "jlc_class": "extended",
+   "jlc_stock": 8322,
+   "moq": 1,
+   "unit_price_usd_qty1": 2.7311,
+   "checked": "2026-11-23"
   },
   {
-   "ref": "mechanical",
-   "qty_per_board": null,
-   "mfr": "any",
-   "assembly": "hand",
-   "mpn": "10 x M4 x 10 mm hex standoff F-F + 20 x M4 screw; 5 x M2.5 x 25 mm hex standoff F-F + 10 x M2.5 screw; 40-way IDC flat cable about 80 mm; COM harnesses 2x (AAEON 1701100180 cut or CATCH 1204-700-10SMR mate) and CN17 harness; 5.5/2.5 mm locking DC plug lead",
-   "offers": [],
-   "unit_price_eur": null,
-   "source": null,
-   "order_no": null,
-   "stock_seen": null,
-   "lcsc": null,
-   "jlc_class": "none"
+   "refs": "U3",
+   "qty_per_board": 1,
+   "mpn": "LM5163DDAR",
+   "value": "LM5163DDAR",
+   "footprint": "HSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.1mm",
+   "lcsc": "C2873264",
+   "jlc_class": "extended",
+   "jlc_stock": 5264,
+   "moq": 1,
+   "unit_price_usd_qty1": 2.2729,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "U4",
+   "qty_per_board": 1,
+   "mpn": "XC6206P332MR-G",
+   "value": "XC6206P332MR-G",
+   "footprint": "SOT-23-3",
+   "lcsc": "C5446",
+   "jlc_class": "basic",
+   "jlc_stock": 474273,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.1357,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "U10",
+   "qty_per_board": 1,
+   "mpn": "STM32G0B1RET6",
+   "value": "STM32G0B1RET6",
+   "footprint": "LQFP-64_10x10mm_P0.5mm",
+   "lcsc": "C2829307",
+   "jlc_class": "extended",
+   "jlc_stock": 743,
+   "moq": 1,
+   "unit_price_usd_qty1": 7.9378,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "U20,U21,U22,U24",
+   "qty_per_board": 4,
+   "mpn": "BTT6030-2ERA",
+   "value": "BTT6030-2ERA",
+   "footprint": "Infineon_PG-TSDSO-14-22",
+   "lcsc": "C534865",
+   "jlc_class": "extended",
+   "jlc_stock": 10453,
+   "moq": 1,
+   "unit_price_usd_qty1": 2.9781,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "U43",
+   "qty_per_board": 1,
+   "mpn": "SHT40-AD1F-R2",
+   "value": "SHT40-AD1F-R2",
+   "footprint": "Sensirion_DFN-4_1.5x1.5mm_P0.8mm_SHT4x_NoCentralPad",
+   "lcsc": "C7461846",
+   "jlc_class": "extended",
+   "jlc_stock": 2131,
+   "moq": 4,
+   "unit_price_usd_qty1": 2.4316,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "U45,U46,U47,U48,U49,U54",
+   "qty_per_board": 6,
+   "mpn": "SRV05-4",
+   "value": "SRV05-4",
+   "footprint": "SOT-23-6",
+   "lcsc": "C85364",
+   "jlc_class": "extended",
+   "jlc_stock": 53710,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.236,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "U50,U51",
+   "qty_per_board": 2,
+   "mpn": "ISO1212DBQR",
+   "value": "ISO1212DBQR",
+   "footprint": "SSOP-16_3.9x4.9mm_P0.635mm",
+   "lcsc": "C2859667",
+   "jlc_class": "extended",
+   "jlc_stock": 2294,
+   "moq": 1,
+   "unit_price_usd_qty1": 1.1537,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "U52,U53",
+   "qty_per_board": 2,
+   "mpn": "ISO1211DR",
+   "value": "ISO1211DR",
+   "footprint": "SOIC-8_3.9x4.9mm_P1.27mm",
+   "lcsc": "C2674102",
+   "jlc_class": "extended",
+   "jlc_stock": 1398,
+   "moq": 1,
+   "unit_price_usd_qty1": 1.5693,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "U55",
+   "qty_per_board": 1,
+   "mpn": "THVD1450DR",
+   "value": "THVD1450DR",
+   "footprint": "SOIC-8_3.9x4.9mm_P1.27mm",
+   "lcsc": "C2671361",
+   "jlc_class": "extended",
+   "jlc_stock": 6562,
+   "moq": 1,
+   "unit_price_usd_qty1": 1.2927,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "X01",
+   "qty_per_board": 1,
+   "mpn": "MSTB 2,5/ 4-GF-5,08",
+   "value": "X01 24V IN",
+   "footprint": "PhoenixContact_MSTB_2,5_4-GF-5,08_1x04_P5.08mm_Horizontal_ThreadedFlange",
+   "lcsc": "C480527",
+   "jlc_class": "extended",
+   "jlc_stock": 187,
+   "moq": 1,
+   "unit_price_usd_qty1": 1.2617,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "X02",
+   "qty_per_board": 1,
+   "mpn": "MSTB 2,5/ 2-GF-5,08",
+   "value": "X02 12V IN",
+   "footprint": "PhoenixContact_MSTB_2,5_2-GF-5,08_1x02_P5.08mm_Horizontal_ThreadedFlange",
+   "lcsc": "C480526",
+   "jlc_class": "extended",
+   "jlc_stock": 1839,
+   "moq": 1,
+   "unit_price_usd_qty1": 1.1537,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "X03",
+   "qty_per_board": 1,
+   "mpn": "MSTB 2,5/ 4-GF-5,08",
+   "value": "X03 S1/S2 24V",
+   "footprint": "PhoenixContact_MSTB_2,5_4-GF-5,08_1x04_P5.08mm_Horizontal_ThreadedFlange",
+   "lcsc": "C480527",
+   "jlc_class": "extended",
+   "jlc_stock": 187,
+   "moq": 1,
+   "unit_price_usd_qty1": 1.2617,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "X10",
+   "qty_per_board": 1,
+   "mpn": "MC 1,5/ 2-GF-3,81",
+   "value": "X10 CAM1 12V",
+   "footprint": "PhoenixContact_MC_1,5_2-GF-3.81_1x02_P3.81mm_Horizontal_ThreadedFlange",
+   "lcsc": "C3585934",
+   "jlc_class": "extended",
+   "jlc_stock": 53,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.9573,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "X11",
+   "qty_per_board": 1,
+   "mpn": "MSTB 2,5/ 4-GF-5,08",
+   "value": "X11 NET",
+   "footprint": "PhoenixContact_MSTB_2,5_4-GF-5,08_1x04_P5.08mm_Horizontal_ThreadedFlange",
+   "lcsc": "C480527",
+   "jlc_class": "extended",
+   "jlc_stock": 187,
+   "moq": 1,
+   "unit_price_usd_qty1": 1.2617,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "X12",
+   "qty_per_board": 1,
+   "mpn": "MSTB 2,5/ 2-GF-5,08",
+   "value": "X12 iEP 24V",
+   "footprint": "PhoenixContact_MSTB_2,5_2-GF-5,08_1x02_P5.08mm_Horizontal_ThreadedFlange",
+   "lcsc": "C480526",
+   "jlc_class": "extended",
+   "jlc_stock": 1839,
+   "moq": 1,
+   "unit_price_usd_qty1": 1.1537,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "X13",
+   "qty_per_board": 1,
+   "mpn": "MC 1,5/ 2-GF-3,81",
+   "value": "X13 CAM2 12V",
+   "footprint": "PhoenixContact_MC_1,5_2-GF-3.81_1x02_P3.81mm_Horizontal_ThreadedFlange",
+   "lcsc": "C3585934",
+   "jlc_class": "extended",
+   "jlc_stock": 53,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.9573,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "X14",
+   "qty_per_board": 1,
+   "mpn": "MSTB 2,5/ 2-GF-5,08",
+   "value": "X14 UP 12V",
+   "footprint": "PhoenixContact_MSTB_2,5_2-GF-5,08_1x02_P5.08mm_Horizontal_ThreadedFlange",
+   "lcsc": "C480526",
+   "jlc_class": "extended",
+   "jlc_stock": 1839,
+   "moq": 1,
+   "unit_price_usd_qty1": 1.1537,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "X16",
+   "qty_per_board": 1,
+   "mpn": "MSTB 2,5/ 2-GF-5,08",
+   "value": "X16 SPARE 24V",
+   "footprint": "PhoenixContact_MSTB_2,5_2-GF-5,08_1x02_P5.08mm_Horizontal_ThreadedFlange",
+   "lcsc": "C480526",
+   "jlc_class": "extended",
+   "jlc_stock": 1839,
+   "moq": 1,
+   "unit_price_usd_qty1": 1.1537,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "X17",
+   "qty_per_board": 1,
+   "mpn": "MC 1,5/ 2-GF-3,81",
+   "value": "X17 HEAT",
+   "footprint": "PhoenixContact_MC_1,5_2-GF-3.81_1x02_P3.81mm_Horizontal_ThreadedFlange",
+   "lcsc": "C3585934",
+   "jlc_class": "extended",
+   "jlc_stock": 53,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.9573,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "X18",
+   "qty_per_board": 1,
+   "mpn": "MSTB 2,5/ 2-GF-5,08",
+   "value": "X18 QA1 COIL",
+   "footprint": "PhoenixContact_MSTB_2,5_2-GF-5,08_1x02_P5.08mm_Horizontal_ThreadedFlange",
+   "lcsc": "C480526",
+   "jlc_class": "extended",
+   "jlc_stock": 1839,
+   "moq": 1,
+   "unit_price_usd_qty1": 1.1537,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "X19",
+   "qty_per_board": 1,
+   "mpn": "MC 1,5/ 2-GF-3,81",
+   "value": "X19 MODEM ALM",
+   "footprint": "PhoenixContact_MC_1,5_2-GF-3.81_1x02_P3.81mm_Horizontal_ThreadedFlange",
+   "lcsc": "C3585934",
+   "jlc_class": "extended",
+   "jlc_stock": 53,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.9573,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "X20",
+   "qty_per_board": 1,
+   "mpn": "47053-1000",
+   "value": "X20 FAN1",
+   "footprint": "Molex_KK-254_AE-6410-04A_1x04_P2.54mm_Vertical",
+   "lcsc": "C240840",
+   "jlc_class": "extended",
+   "jlc_stock": 2846,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.1793,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "X21",
+   "qty_per_board": 1,
+   "mpn": "47053-1000",
+   "value": "X21 BOOST FAN",
+   "footprint": "Molex_KK-254_AE-6410-04A_1x04_P2.54mm_Vertical",
+   "lcsc": "C240840",
+   "jlc_class": "extended",
+   "jlc_stock": 2846,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.1793,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "X22",
+   "qty_per_board": 1,
+   "mpn": "47053-1000",
+   "value": "X22 FAN2",
+   "footprint": "Molex_KK-254_AE-6410-04A_1x04_P2.54mm_Vertical",
+   "lcsc": "C240840",
+   "jlc_class": "extended",
+   "jlc_stock": 2846,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.1793,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "X30",
+   "qty_per_board": 1,
+   "mpn": "MC 1,5/ 3-GF-3,81",
+   "value": "X30 DI1 ALM",
+   "footprint": "PhoenixContact_MC_1,5_3-GF-3.81_1x03_P3.81mm_Horizontal_ThreadedFlange",
+   "lcsc": "C3579819",
+   "jlc_class": "extended",
+   "jlc_stock": 1015,
+   "moq": 1,
+   "unit_price_usd_qty1": 1.1438,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "X31",
+   "qty_per_board": 1,
+   "mpn": "MC 1,5/ 3-GF-3,81",
+   "value": "X31 DI2 DOOR",
+   "footprint": "PhoenixContact_MC_1,5_3-GF-3.81_1x03_P3.81mm_Horizontal_ThreadedFlange",
+   "lcsc": "C3579819",
+   "jlc_class": "extended",
+   "jlc_stock": 1015,
+   "moq": 1,
+   "unit_price_usd_qty1": 1.1438,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "X32",
+   "qty_per_board": 1,
+   "mpn": "MC 1,5/ 3-GF-3,81",
+   "value": "X32 DI3 LEAK",
+   "footprint": "PhoenixContact_MC_1,5_3-GF-3.81_1x03_P3.81mm_Horizontal_ThreadedFlange",
+   "lcsc": "C3579819",
+   "jlc_class": "extended",
+   "jlc_stock": 1015,
+   "moq": 1,
+   "unit_price_usd_qty1": 1.1438,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "X33",
+   "qty_per_board": 1,
+   "mpn": "MC 1,5/ 3-GF-3,81",
+   "value": "X33 DI4 QA1",
+   "footprint": "PhoenixContact_MC_1,5_3-GF-3.81_1x03_P3.81mm_Horizontal_ThreadedFlange",
+   "lcsc": "C3579819",
+   "jlc_class": "extended",
+   "jlc_stock": 1015,
+   "moq": 1,
+   "unit_price_usd_qty1": 1.1438,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "X34",
+   "qty_per_board": 1,
+   "mpn": "MC 1,5/ 3-GF-3,81",
+   "value": "X34 DI5",
+   "footprint": "PhoenixContact_MC_1,5_3-GF-3.81_1x03_P3.81mm_Horizontal_ThreadedFlange",
+   "lcsc": "C3579819",
+   "jlc_class": "extended",
+   "jlc_stock": 1015,
+   "moq": 1,
+   "unit_price_usd_qty1": 1.1438,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "X36",
+   "qty_per_board": 1,
+   "mpn": "MC 1,5/ 5-GF-3,81",
+   "value": "X36 KF5 LINK",
+   "footprint": "PhoenixContact_MC_1,5_5-GF-3.81_1x05_P3.81mm_Horizontal_ThreadedFlange",
+   "lcsc": "C3579871",
+   "jlc_class": "extended",
+   "jlc_stock": 499,
+   "moq": 1,
+   "unit_price_usd_qty1": 1.5153,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "X42",
+   "qty_per_board": 1,
+   "mpn": "MC 1,5/ 5-GF-3,81",
+   "value": "X42 BUS3 PG1/EC1",
+   "footprint": "PhoenixContact_MC_1,5_5-GF-3.81_1x05_P3.81mm_Horizontal_ThreadedFlange",
+   "lcsc": "C3579871",
+   "jlc_class": "extended",
+   "jlc_stock": 499,
+   "moq": 1,
+   "unit_price_usd_qty1": 1.5153,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "X45",
+   "qty_per_board": 1,
+   "mpn": "MC 1,5/ 4-GF-3,81",
+   "value": "X45 NTC BOX",
+   "footprint": "PhoenixContact_MC_1,5_4-GF-3.81_1x04_P3.81mm_Horizontal_ThreadedFlange",
+   "lcsc": "C480609",
+   "jlc_class": "extended",
+   "jlc_stock": 800,
+   "moq": 1,
+   "unit_price_usd_qty1": 1.2404,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "X46",
+   "qty_per_board": 1,
+   "mpn": "MC 1,5/ 4-GF-3,81",
+   "value": "X46 PROBE1 TWR",
+   "footprint": "PhoenixContact_MC_1,5_4-GF-3.81_1x04_P3.81mm_Horizontal_ThreadedFlange",
+   "lcsc": "C480609",
+   "jlc_class": "extended",
+   "jlc_stock": 800,
+   "moq": 1,
+   "unit_price_usd_qty1": 1.2404,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "X47",
+   "qty_per_board": 1,
+   "mpn": "MC 1,5/ 4-GF-3,81",
+   "value": "X47 PROBE2 OUT",
+   "footprint": "PhoenixContact_MC_1,5_4-GF-3.81_1x04_P3.81mm_Horizontal_ThreadedFlange",
+   "lcsc": "C480609",
+   "jlc_class": "extended",
+   "jlc_stock": 800,
+   "moq": 1,
+   "unit_price_usd_qty1": 1.2404,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "X48",
+   "qty_per_board": 1,
+   "mpn": "MC 1,5/ 6-GF-3,81",
+   "value": "X48 NTC TWR",
+   "footprint": "PhoenixContact_MC_1,5_6-GF-3.81_1x06_P3.81mm_Horizontal_ThreadedFlange",
+   "lcsc": "C3585949",
+   "jlc_class": "extended",
+   "jlc_stock": 105,
+   "moq": 1,
+   "unit_price_usd_qty1": 1.1782,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "loose (in the fuse blocks)",
+   "qty_per_board": 2,
+   "mpn": "0218.500MXP",
+   "value": "fuse T0.5A",
+   "footprint": "",
+   "lcsc": "C142727",
+   "jlc_class": "extended",
+   "jlc_stock": 2031,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.2174,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "loose (in the fuse blocks)",
+   "qty_per_board": 5,
+   "mpn": "0218001.MXP",
+   "value": "fuse T1A",
+   "footprint": "",
+   "lcsc": "C142743",
+   "jlc_class": "extended",
+   "jlc_stock": 3933,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.1377,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "loose (in the fuse blocks)",
+   "qty_per_board": 3,
+   "mpn": "0218002.MXP",
+   "value": "fuse T2A",
+   "footprint": "",
+   "lcsc": "C142702",
+   "jlc_class": "extended",
+   "jlc_stock": 3109,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.1421,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "loose (in the fuse blocks)",
+   "qty_per_board": 2,
+   "mpn": "02183.15MXP",
+   "value": "fuse T3.15A",
+   "footprint": "",
+   "lcsc": "C142708",
+   "jlc_class": "extended",
+   "jlc_stock": 1026,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.1483,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "loose (in the fuse blocks)",
+   "qty_per_board": 1,
+   "mpn": "0218004.MXP",
+   "value": "fuse T4A",
+   "footprint": "",
+   "lcsc": "C142750",
+   "jlc_class": "extended",
+   "jlc_stock": 2092,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.1815,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "loose (in the fuse blocks)",
+   "qty_per_board": 2,
+   "mpn": "0218005.MXP",
+   "value": "fuse T5A",
+   "footprint": "",
+   "lcsc": "C142728",
+   "jlc_class": "extended",
+   "jlc_stock": 14048,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.1723,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "loose (in the fuse blocks)",
+   "qty_per_board": 15,
+   "mpn": "64800001009",
+   "value": "fuse block cover 64800001009",
+   "footprint": "",
+   "lcsc": "C187509",
+   "jlc_class": "extended",
+   "jlc_stock": 538,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.3214,
+   "checked": "2026-11-23"
   }
  ],
  "power_budget": {
@@ -11721,30 +12331,9 @@
   }
  },
  "cost_summary": {
-  "basis": "per board, rev 0.2 draft; prices from the rev 0.1 lookups (2026-11-22) where the part is unchanged",
-  "hand_parts_eur_known": 178.31,
-  "hand_parts_unpriced": [
-   "connector MC-GF 6-pos header",
-   "connector MC-GF 6-pos plug",
-   "fuse T0.5A",
-   "fuse T3.15A",
-   "fuse T5A"
-  ],
-  "smt_known_parts_eur": 35.92,
-  "smt_unpriced": [
-   "U6 U7",
-   "L2 L3",
-   "D5 D6",
-   "F18 F19",
-   "U44",
-   "U45",
-   "U60 U63",
-   "U61",
-   "U64",
-   "U62",
-   "Q26"
-  ],
-  "note": "plus passives (about 3 EUR), JLC setup, extended-part fees, 6-layer fabrication and assembly (not quoted); sensors and field accessories in sensor_cost_estimate_eur_per_unit"
+  "board_parts_usd_qty1": 104.8,
+  "basis": "JLC unit price at quantity 1 per part, without PCB, assembly and setup fees",
+  "date": "2026-11-23"
  },
  "datajs_mapping": {
   "note": "data.js -KF2 pins and the board connectors; for the integrating agent",
@@ -12278,5 +12867,6 @@
     "reset_default": ""
    }
   ]
- }
+ },
+ "parts_rule": "Every part in JLC stock in at least its MOQ (basic or extended), LCSC as fallback; checked against the JLC parts API on 2026-11-23. Loose fuses and covers ship from LCSC with the order."
 }

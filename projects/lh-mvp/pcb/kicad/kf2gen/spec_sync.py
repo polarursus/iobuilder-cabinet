@@ -11,7 +11,6 @@ BLOCK_PREFIXES = ('U', 'Q', 'K', 'L', 'D', 'F', 'SW', 'JP', 'NT')
 
 RAILS = {
     'GND': 'single PELV 0 V (= M in data.js) of 24 V, 12 V and logic; earthed once off the board at -XD3',
-    'CHASSIS': 'plated mounting holes on the mounting plate, X42 shield; RF bond to GND by 4.7 nF 1 kV capacitors',
     '+24V_IN': '24 V from -TB1 at X01, before the common mode choke L4',
     '+24V': '24 V after Q1: L4 plane; feeds the 24 V switches, fuse-only branches and the logic supply',
     '+12V_IN': '12 V from -TB2 at X02, before the common mode choke L5',
@@ -55,6 +54,9 @@ def sync(design, path=SPEC_PATH):
                  'connects': conn if len(conn) <= 12 else conn[:12] + ['... %d more' % (len(conn) - 12)]}
         if net in RAILS:
             entry['description'] = RAILS[net]
+        elif net.startswith('CHASSIS_H'):
+            entry['description'] = ('plated mounting hole %s on the mounting plate (CHASSIS, one net per hole: the plate '
+                                    'joins them); RF bond to GND by 4.7 nF 1 kV' % net[8:])
         nets.append(entry)
     blocks = []
     for p in design.parts:
@@ -107,5 +109,5 @@ def _cn8_map(old):
     sig = {p['pin']: p.get('up_signal', '') for p in old.get('pins', [])}
     pins = [{'pin': n, 'up_signal': sig.get(n, ''), 'socket_pad': socket_pad(n),
              'board_net': CN8.get(n, 'NC'), 'use': use.get(CN8.get(n), 'not connected')} for n in range(1, 41)]
-    return {'connector': 'UP CN8 plugs straight into J1 (UP upside down): socket pad = UP pin with odd and even swapped',
+    return {'connector': 'UP CN8 plugs straight into J1 (UP upside down); the socket footprint is the mirror of a header, so with J1 turned 180 deg socket pad k = UP pin k',
             'source': old.get('source', ''), 'logic_level': old.get('logic_level', ''), 'pins': pins}

@@ -6,16 +6,27 @@ from . import geom
 
 GAP = 0.2499        # extra space between courtyards (0.25 with a rounding margin)
 MIN_EDGE = 1.0      # courtyard to board edge (connectors excepted)
-# footprint libraries low enough (3 mm) and cool enough for the area under the stacked UP
-LOW_LIBS = ('Resistor_SMD:', 'Capacitor_SMD:C_0', 'Capacitor_SMD:C_1206', 'Capacitor_SMD:C_1210', 'LED_SMD:',
-            'Package_TO_SOT_SMD:', 'Package_DFN_QFN:', 'Diode_SMD:D_SMB', 'Diode_SMD:D_SMA', 'TestPoint:',
-            'Jumper:', 'NetTie:', 'kf2:Panasonic_SOP-4_GS', 'Package_SO:SOIC-8_', 'Package_SO:SOIC-16_',
-            'Package_SO:TSSOP', 'Package_SO:SSOP', 'Package_SO:VSSOP', 'Sensor_Humidity:', 'MountingHole:',
-            'Fiducial:')
+# approximate maximum body height above the board (mm) by footprint, longest prefix first
+HEIGHT = (('Resistor_SMD:', 0.7), ('Capacitor_SMD:C_0603', 0.9), ('Capacitor_SMD:C_0805', 1.35),
+          ('Capacitor_SMD:C_1206', 1.8), ('Capacitor_SMD:C_1210', 2.7), ('Capacitor_SMD:CP_Elec', 6.9),
+          ('LED_SMD:', 0.8), ('Package_TO_SOT_SMD:SOT-23', 1.45), ('Package_SO:ONSemi_SO-8FL', 1.1),
+          ('Package_SO:', 1.75), ('Package_QFP:', 1.6), ('Package_DFN_QFN:', 1.0), ('Diode_SMD:D_SMA', 2.3),
+          ('Diode_SMD:D_SMB', 2.45), ('Diode_SMD:D_SMC', 2.65), ('Diode_SMD:D_SOD-123', 1.35),
+          ('kf2:Panasonic_SOP-4', 2.1), ('kf2:Infineon', 1.2), ('Fuse:Fuse_1206', 0.9), ('TestPoint:', 0.1),
+          ('Jumper:', 0.1), ('Sensor_Humidity:', 0.8), ('Fiducial:', 0.0), ('MountingHole:', 0.0),
+          ('Inductor_SMD:', 4.0), ('kf2:L_CommonModeChoke', 7.0), ('Button_Switch_SMD:', 4.5))
+VISIBLE = ('LED', 'SW', 'J', 'X', 'F')      # seen or reached with the UP fitted (F17 excepted)
 
 
-def is_low(fpid):
-    return fpid.startswith(LOW_LIBS)
+def height(fpid):
+    for prefix, h in HEIGHT:
+        if fpid.startswith(prefix):
+            return h
+    return 20.0
+
+
+def must_show(ref):
+    return ref.startswith(VISIBLE) and ref != 'F17'
 
 
 class Placer:
@@ -24,8 +35,9 @@ class Placer:
         self.pos = {}          # ref -> (x, y, rot)
         self.boxes = []        # (x0, y0, x1, y1, ref)
         self.keepouts = []     # (x0, y0, x1, y1, name)
-        self.low_zones = []    # (x0, y0, x1, y1): only low parts (is_low) may sit here
-        self._low = True
+        self.limits = []       # (x0, y0, x1, y1, max height, name, visible parts allowed)
+        self._h = 0.0
+        self._show = False
 
     # lookup --------------------------------------------------------------------
     def find(self, prefix, *nets, sheet=None, placed=False):
@@ -48,17 +60,27 @@ class Placer:
     def keepout(self, x0, y0, x1, y1, name):
         self.keepouts.append((x0, y0, x1, y1, name))
 
+    def limit(self, box, max_h, name, visible=True):
+        """An area for parts up to max_h (mm; below 0: no parts); visible=False also bars parts that
+        must be seen or reached (LEDs, switches, headers, fuse holders)."""
+        self.limits.append(tuple(box) + (max_h, name, visible))
+
+    def _limited(self, b, h, show):
+        for k in self.limits:
+            if b[0] < k[2] and b[2] > k[0] and b[1] < k[3] and b[3] > k[1]:
+                if h > k[4] or (show and not k[6]):
+                    return True
+        return False
+
     def _free(self, b, ignore_keepouts=False):
         if not ignore_keepouts:
-            if b[0] < MIN_EDGE or b[1] < MIN_EDGE or b[2] > geom.W - MIN_EDGE or b[3] > geom.H - MIN_EDGE:
+            if not geom.on_board(b, MIN_EDGE):
                 return False
             for k in self.keepouts:
                 if b[0] < k[2] and b[2] > k[0] and b[1] < k[3] and b[3] > k[1]:
                     return False
-            if not self._low:
-                for k in self.low_zones:
-                    if b[0] < k[2] and b[2] > k[0] and b[1] < k[3] and b[3] > k[1]:
-                        return False
+            if self._limited(b, self._h, self._show):
+                return False
         for o in self.boxes:
             if b[0] < o[2] + GAP and b[2] + GAP > o[0] and b[1] < o[3] + GAP and b[3] + GAP > o[1]:
                 return False
@@ -78,7 +100,8 @@ class Placer:
     def near(self, ref, x, y, deg=0, radius=14.0, step=0.25, prefer=None):
         """Place at (x, y) or the closest free spot; prefer = (dx, dy) biases the search direction."""
         fpid = self.fp(ref)
-        self._low = is_low(fpid)
+        self._h = height(fpid)
+        self._show = must_show(ref)
         best = None
         n = int(radius / step)
         cands = []
@@ -104,13 +127,14 @@ class Placer:
     def unplaced(self):
         return [p.ref for p in self.d.parts if p.ref not in self.pos]
 
-    def tall_in_low_zones(self):
-        """Refs of parts that are not low but overlap a low zone (must stay empty)."""
+    def limit_violations(self):
+        """Refs of placed parts (fixed ones included) against an area limit."""
         bad = []
         for b in self.boxes:
-            if is_low(self.fp(b[4])):
+            ref = b[4]
+            if ref.startswith(('H', 'FID')) or ref == 'J1':
                 continue
-            for k in self.low_zones:
-                if b[0] < k[2] - 0.01 and b[2] > k[0] + 0.01 and b[1] < k[3] - 0.01 and b[3] > k[1] + 0.01:
-                    bad.append(b[4])
+            g = (b[0] + 0.01, b[1] + 0.01, b[2] - 0.01, b[3] - 0.01)
+            if self._limited(g, height(self.fp(ref)), must_show(ref)):
+                bad.append(ref)
         return bad

@@ -11,4 +11,4 @@
   (condition "(A.NetName == 'KF5_PB_A' || A.NetName == 'KF5_PB_B') && A.NetName != B.NetName && !(A.memberOfFootprint('K1') && B.memberOfFootprint('K1')) && !(A.memberOfFootprint('X36') && B.memberOfFootprint('X36'))"))
 (rule "CHASSIS (mounting holes, shields, Y capacitors) to everything else"
   (constraint clearance (min 1.0mm))
-  (condition "A.NetName == 'CHASSIS' && B.NetName != 'CHASSIS'"))
+  (condition "A.NetName == 'CHASSIS_H*' && A.NetName != B.NetName"))

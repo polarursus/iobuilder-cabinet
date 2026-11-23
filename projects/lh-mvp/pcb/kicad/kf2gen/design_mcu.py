@@ -49,8 +49,9 @@ CN8 = {1: '3V3_UP', 17: '3V3_UP', 8: 'UP_TXD', 10: 'UP_RXD', 29: 'MCU_BOOT0_REQ'
 
 
 def socket_pad(up_pin):
-    """The UP sits upside down on the socket, so its CN8 is mirrored: UP odd pins land on the even row."""
-    return up_pin + 1 if up_pin % 2 else up_pin - 1
+    """The UP sits upside down on J1. KiCad's socket footprint is the mirror of a header (pad 2 at -2.54 mm),
+    which is exactly that flip: with J1 turned 180 deg, socket pad k mates UP pin k."""
+    return up_pin
 
 
 def mcu(d):
@@ -104,8 +105,8 @@ def mcu(d):
 
 def up_link(d):
     d.begin_sheet('up_link', 'Link to -KF1 UP Squared 7100: J1 socket on CN8, UART, reset and boot requests', notes=[
-        'The UP is mounted upside down; CN8 plugs straight into the J1 socket. The flip mirrors CN8, so socket pad',
-        'k carries UP pin k with odd and even swapped (pad 2 = UP pin 1 = 3V3_UP). 3V3_UP only feeds the UP sense.',
+        'The UP is mounted upside down; CN8 plugs straight into the J1 socket. The socket footprint is the mirror',
+        'of a header, so with J1 turned 180 deg pad k mates UP pin k (pin 1 = 3V3_UP). 3V3_UP only feeds the UP sense.',
         'UART at 3.3 V: 1k series both ways (no back-feed while one side is off), 100k idle pull-up on the MCU RX.',
         'CN8 pin 31 (GPIO12) pulses the MCU reset, pin 29 (GPIO11) holds BOOT0, pin 37 (GPIO15) is the OS heartbeat.',
     ])

@@ -1,12 +1,13 @@
 """Placement of every part, in the spec frame (origin bottom-left, y up, mm).
 
-Connectors, fuse holders, holes and the UP stack sit where kf2-board.json puts them; the area
-under the UP takes only low parts (placer.LOW_LIBS). The blocks are placed by the modules
-pcb_place_power (input, bucks, switches, logic supply), pcb_place_logic (UP link, expanders,
-watchdog, fans) and pcb_place_sense (bus 3, NTC, probes, board T/RH, inputs, cross-link).
+Connectors, fuse holders, holes and the UP standoffs sit where kf2-board.json puts them. Under the
+upside-down UP only flat SMD parts may go (placer.HEIGHT against the spec's under-UP limits), and
+nothing that must be seen or reached with the UP fitted. The blocks are placed by pcb_place_power
+(input filters, switches, logic supply), pcb_place_logic (MCU, UP link, analog, fans) and
+pcb_place_sense (bus 3, NTC, probes, board T/RH, inputs, cross-link, modem alarm).
 """
 
-from .geom import H, W, pad_at
+from .geom import pad_at
 from .placer import Placer
 
 DEPTH = {'MSTB-GF': 10.0, 'MC-GF': 8.0}   # pin row to mating face (KiCad footprint geometry)
@@ -35,20 +36,31 @@ def connector_origin(c):
 
 
 def fuse_origin(f):
-    """Pin 1 position and rotation of a fuse holder from its rect and output side."""
+    """Pin 1 position and rotation of a Littelfuse 646 holder from its body rect (26.6 x 9 mm, pin 1
+    2.0 mm inside the body end, pin 2 22.6 mm further) and the side its output (pin 2) faces."""
     r = f['rect']
     if f['out'] == 'down':
-        return r['x'] + r['w'] / 2.0, r['y'] + r['h'] - 1.25, 270
+        return r['x'] + r['w'] / 2.0, r['y'] + r['h'] - 2.0, 270
     if f['out'] == 'up':
-        return r['x'] + r['w'] / 2.0, r['y'] + 0.65, 90
+        return r['x'] + r['w'] / 2.0, r['y'] + 2.0, 90
     if f['out'] == 'right':
-        return r['x'] + 1.25, r['y'] + r['h'] / 2.0, 0
-    return r['x'] + r['w'] - 1.25, r['y'] + r['h'] / 2.0, 180
+        return r['x'] + 2.0, r['y'] + r['h'] / 2.0, 0
+    return r['x'] + r['w'] - 2.0, r['y'] + r['h'] / 2.0, 180
 
 
 def pin_xy(P, ref, num):
     x, y, r = P.pos[ref]
     return pad_at(P.fp(ref), x, y, r, num)
+
+
+def _limits(P, spec):
+    for k in spec['board']['keepouts']:
+        r = k['rect']
+        box = (r['x'], r['y'], r['x'] + r['w'], r['y'] + r['h'])
+        if k['id'] == 'KO-UP':
+            P.limit(box, 2.6, k['id'], visible=False)
+        else:
+            P.limit(box, -1.0, k['id'])
 
 
 def place(d):
@@ -60,9 +72,9 @@ def place(d):
     for h in spec['board']['mounting_holes']:
         x, y = h['xy']
         P.keepout(x - 5.2, y - 5.2, x + 5.2, y + 5.2, h['id'])
-    ko = spec['board']['keepouts'][0]['rect']
-    P.low_zones.append((ko['x'], ko['y'], ko['x'] + ko['w'], ko['y'] + ko['h']))
-
+    _limits(P, spec)
+    from .silk import BRAND_BOX
+    P.keepout(*BRAND_BOX, 'branding')
     for c in spec['connectors']:
         x, y, r = connector_origin(c)
         P.fix(c['id'], x, y, r)
@@ -72,70 +84,68 @@ def place(d):
     for h in spec['board']['mounting_holes']:
         P.fix(h['id'], h['xy'][0], h['xy'][1], 0, check=False)
     for i, s in enumerate(spec['stack']['up_board']['standoffs']):
-        P.fix('H%d' % (11 + i), s['xy'][0], s['xy'][1], 0, check=False)
-    P.fix('FID1', 30.0, 5.0)
-    P.fix('FID2', 236.0, 18.0)
-    P.fix('FID3', 4.0, 139.6)
+        x, y = s['xy']
+        P.fix('H%d' % (11 + i), x, y, 0, check=False)
+        P.keepout(x - 2.6, y - 2.6, x + 2.6, y + 2.6, 'H%d' % (11 + i))
+    for ref, x, y in FIDUCIALS:
+        P.fix(ref, x, y)
 
-    power.power_input(P)
+    power.inputs(P)
+    sense.hole_caps(P)
     power.switches(P)
-    power.bucks(P)
     power.logic_supply(P)
     branch_parts(P)
+    logic.mcu(P)
     logic.up_link(P)
-    logic.expanders(P)
-    logic.monitoring(P)
-    logic.watchdog(P)
+    logic.analog(P)
     logic.fans(P)
     sense.rs485(P)
     sense.ntc(P)
-    sense.probes(P)
     sense.sht40(P)
+    sense.probes(P)
     sense.inputs(P)
     sense.crosslink(P)
+    sense.modem(P)
     leftovers = P.unplaced()
     if leftovers:
         raise ValueError('unplaced parts: %s' % leftovers)
-    tall = P.tall_in_low_zones()
-    if tall:
-        raise ValueError('tall parts under the UP: %s' % tall)
+    bad = P.limit_violations()
+    if bad:
+        raise ValueError('parts against the under-UP limits: %s' % bad)
     return P
+
+
+FIDUCIALS = (('FID1', 2.5, 18.5), ('FID2', 265.0, 18.0), ('FID3', 14.0, 137.0))
 
 
 # ---------------------------------------------------------------------------------
 def branch_parts(P):
-    """TVS, LED resistor and LED of every fused branch, beside its fuse or at its connector."""
+    """TVS, LED resistor and LED of every fused branch, in a column beside the holder's output end."""
     from .design_switches import OUTPUTS
-    side = {f['ref']: (f['out'], f.get('side')) for f in P.d.spec['fuse_holders_placed']}
+    spec = {f['ref']: f for f in P.d.spec['fuse_holders_placed']}
     for bid, fref, nin, nout, tvs in OUTPUTS:
-        fx, fy, frot = P.pos[fref]
+        f = spec[fref]
+        r = f['rect']
         led = 'LED%d' % int(bid[1:])
         rled = P.find('R', nout, led + '_A')
-        out, dx = side[fref]
-        if out == 'down':                       # bottom row, pin 2 at y 15.25
-            P.near(tvs, fx + dx, 17.6, 90, radius=3)
-            P.near(rled, fx + dx - (1.2 if dx > 0 else -1.2), 24.2, 90, radius=3)
-            P.near(led, fx + dx - (1.2 if dx > 0 else -1.2), 27.6, 270, radius=3)
-        elif out == 'up':                       # top row, pin 2 at y 138.65
-            P.near(tvs, fx + dx, H - 17.4, 270, radius=3)
-            P.near(rled, fx + dx - (1.2 if dx > 0 else -1.2), H - 24.0, 270, radius=3)
-            P.near(led, fx + dx - (1.2 if dx > 0 else -1.2), H - 27.4, 90, radius=3)
-        elif out == 'right':                    # right column: parts above the holder, at the connector
-            P.near(tvs, W - 17.6, fy + 8.6, 0, radius=3)
-            P.near(rled, W - 29.0, fy + 7.8, 0, radius=3)
-            P.near(led, W - 32.4, fy + 7.8, 180, radius=3)
-        else:                                   # F05 on the left: parts at X42 pin 1, under the UP
-            px, py = pin_xy(P, 'X42', 1)
-            P.near(tvs, px + 8.0, py + 1.5, 0, radius=4)
-            P.near(rled, 40.6, 49.6, 90, radius=3)
-            P.near(led, 40.6, 46.0, 270, radius=3)
-    f = P.find
-    P.near(f('R', '+24V_S2', 'F02_OK'), P.pos['F02'][0] + 8.0 - 1.2, 31.0, 90, radius=3)
-    P.near(f('R', 'F02_OK', 'GND'), P.pos['F02'][0] + 8.0 - 1.2, 34.6, 90, radius=3)
-    P.near(f('R', '+12V_UP', 'F13_OK'), P.pos['F13'][0] + 8.0 - 1.2, 31.0, 90, radius=3)
-    P.near(f('R', 'F13_OK', 'GND'), P.pos['F13'][0] + 8.0 - 1.2, 34.6, 90, radius=3)
-    P.near(f('R', '+24V_DI', 'F12_OK'), P.pos['F12'][0] + 8.0 - 1.2, H - 31.0, 90, radius=3)
-    P.near(f('R', 'F12_OK', 'GND'), P.pos['F12'][0] + 8.0 - 1.2, H - 34.6, 90, radius=3)
+        if f['out'] in ('down', 'up'):
+            cx = r['x'] + r['w'] / 2.0 + f['side']
+            if f['out'] == 'down':
+                y0, step = r['y'] + 3.6, 1
+            else:
+                y0, step = r['y'] + r['h'] - 3.6, -1
+            P.near(tvs, cx, y0, 90, radius=3)
+            P.near(rled, cx, y0 + step * 6.4, 90, radius=3)
+            P.near(led, cx, y0 + step * 9.6, 270 if step > 0 else 90, radius=3)
+        else:
+            cy = r['y'] - 3.4 if f.get('side') == 'below' else r['y'] + r['h'] + 3.4
+            if f['out'] == 'right':
+                x0, step = r['x'] + r['w'] - 5.0, -1
+            else:
+                x0, step = r['x'] + 5.0, 1
+            P.near(tvs, x0, cy, 0, radius=3)
+            P.near(rled, x0 + step * 7.0, cy, 0, radius=3)
+            P.near(led, x0 + step * 10.4, cy, 180 if step < 0 else 0, radius=3)
 
 
 # ---------------------------------------------------------------------------------

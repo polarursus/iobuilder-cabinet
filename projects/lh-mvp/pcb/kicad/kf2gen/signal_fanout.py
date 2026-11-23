@@ -10,9 +10,9 @@ import pcbnew
 
 from . import gridgeom, gridroute as g
 
-FANOUT_REFS = ('U30', 'U31', 'U40', 'U41', 'U42', 'U5', 'U44', 'U62')
+FANOUT_REFS = ('U10', 'U50', 'U51')
 LOCAL = 12.0                      # mm: a net whose pads all lie this close to the pin is routed on L1
-FANOUT_ALL = ('U30', 'U31')       # expanders: their pull resistors sit in staggered columns, every pin takes a via
+FANOUT_ALL = ()
 STUB_W = 0.2
 COLUMNS = (0.95, 2.05, 3.15)      # via centre beyond the pad tip, straight fanout
 SPLAY_PITCH = 1.1

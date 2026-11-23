@@ -263,8 +263,15 @@ def place_connectors(board, field, roles):
             a = t.GetTextAngleDegrees()
             pad = [p for p in fp.Pads() if p.GetNumber() == data['pin']][0]
             at = from_k(pad.GetPosition())
-            spots = [_behind(body, data['normal'], d, at=at) + (a,) for d in (0.75, 2.15)]
-            if _try(t, field, spots, keep=False):
+            ok = False
+            for size, rows in ((1.2, (0.85, 2.45)), (1.0, (0.75, 2.15))):    # as large as fits
+                t.SetTextSize(pcbnew.VECTOR2I(MM(size), MM(size)))
+                t.SetTextThickness(MM(max(0.15, size * 0.15)))
+                spots = [_behind(body, data['normal'], d, at=at) + (a,) for d in rows]
+                if _try(t, field, spots, keep=False):
+                    ok = True
+                    break
+            if ok:
                 placed.append((t, field.texts[-1]))
                 pins += 1
             else:

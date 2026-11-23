@@ -7,7 +7,7 @@ CMC = ('Filter:Choke_CommonMode_FerriteCore_1423', 'ACM12V-351-2PL-TL00', 'kf2:L
        'C24009256', 'TDK')
 
 
-def _input(d, cid, raw, filt, rail, tvs, cmc, ic, fet, bulk, ychip):
+def _input(d, cid, raw, filt, rail, tvs, cmc, ic, fet, bulk, ychip, chassis):
     """Connector -> TVS -> common mode choke -> X and Y capacitors -> ideal diode -> bulk."""
     gnd_in = 'GND_' + cid
     c = d.spec_connector(cid)
@@ -18,8 +18,8 @@ def _input(d, cid, raw, filt, rail, tvs, cmc, ic, fet, bulk, ychip):
                mpn=mpn, mfr=mfr, desc='common mode choke, 16 A, 350 ohm at 100 MHz'))
     d.flag(gnd_in)
     d.C('1uF', filt, 'GND', size='1206', desc='X capacitor')
-    d.C('4.7nF 1kV', filt, 'CHASSIS', size='1206', desc='Y capacitor', ref=ychip[0])
-    d.C('4.7nF 1kV', 'GND', 'CHASSIS', size='1206', desc='Y capacitor', ref=ychip[1])
+    d.C('4.7nF 1kV', filt, chassis, size='1206', desc='Y capacitor', ref=ychip[0])
+    d.C('4.7nF 1kV', 'GND', chassis, size='1206', desc='Y capacitor', ref=ychip[1])
     d.add(Part(ic, 'Power_Management:LM74700', 'LM74700QDBVRQ1', 'Package_TO_SOT_SMD:SOT-23-6',
                {'ANODE': filt, 'CATHODE': rail, 'GATE': ic + '_GATE', 'VCAP': ic + '_VCAP', 'EN': filt, 'GND': 'GND'},
                d.sheet.key, lcsc='C2941042', mpn='LM74700QDBVRQ1', mfr='TI'))
@@ -36,21 +36,22 @@ def power_inputs(d):
     d.begin_sheet('power_in', 'Power inputs 24 V (X01) and 12 V (X02)', notes=[
         'X01 24 V from -TB1, X02 12 V from -TB2 (both PELV, current limited, no board input fuse).',
         'Each input: TVS across the terminals, TDK ACM12V-351 common mode choke (16 A), 1 uF X capacitor,',
-        '4.7 nF 1 kV Y capacitors from each line to CHASSIS (the plated mounting holes on the plate),',
+        '4.7 nF 1 kV Y capacitors from each line to the plated mounting hole beside the stage (H7, H9: CHASSIS),',
         'LM74700-Q1 ideal diode with a 60 V N-MOSFET (reverse polarity), 47 uF + 10 uF bulk.',
         'One 0 V (M) for 24 V, 12 V and logic, earthed once off the board at -XD3; CHASSIS only RF-bonded.',
     ])
     d.group('24 V input')
-    _input(d, 'X01', '+24V_IN', '+24V_F', '+24V', ('D1', 'SMCJ33CA'), 'L4', 'U1', 'Q1', 'C1', ('C3', 'C4'))
+    _input(d, 'X01', '+24V_IN', '+24V_F', '+24V', ('D1', 'SMCJ33CA'), 'L4', 'U1', 'Q1', 'C1', ('C3', 'C4'),
+           'CHASSIS_H7')
     d.flag('+24V_IN')
     d.flag('+24V_F')
     d.flag('+24V')
     d.group('12 V input')
-    _input(d, 'X02', '+12V_IN', '+12V_F', '+12V', ('D2', 'SMCJ15CA'), 'L5', 'U2', 'Q2', 'C5', ('C6', 'C7'))
+    _input(d, 'X02', '+12V_IN', '+12V_F', '+12V', ('D2', 'SMCJ15CA'), 'L5', 'U2', 'Q2', 'C5', ('C6', 'C7'),
+           'CHASSIS_H9')
     d.flag('+12V_IN')
     d.flag('+12V_F')
     d.flag('+12V')
-    d.flag('CHASSIS')
     d.group('Rail indicators and test points')
     d.R('10k', '+24V', 'LED17_A')
     d.LED('LED17', 'LED17_A', 'GND', desc='+24V rail')

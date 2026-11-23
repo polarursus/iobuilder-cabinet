@@ -20,10 +20,87 @@ def _outline():
     import json
     spec = json.load(open(os.path.join(HERE, '..', 'kf2-board.json'), encoding='utf-8'))
     o = spec['board']['outline']
-    return float(o['w']), float(o['h'])
+    w, h = float(o['w']), float(o['h'])
+    pts = [tuple(p) for p in o.get('points') or [(0, 0), (w, 0), (w, h), (0, h)]]
+    cuts = [[tuple(p) for p in c['points']] for c in o.get('cutouts', [])]
+    return w, h, pts, cuts, float(o.get('corner_radius', 3.0)), float(o.get('inner_radius', 1.0))
 
 
-W, H = _outline()                # board size from the spec outline
+# board size (bounding box), the rectilinear outline (counter-clockwise, spec frame) and the cut-outs
+W, H, OUTLINE, CUTOUTS, CORNER_R, INNER_R = _outline()
+
+
+def _edges(poly):
+    return list(zip(poly, poly[1:] + poly[:1]))
+
+
+def point_in(poly, x, y):
+    inside = False
+    for (x1, y1), (x2, y2) in _edges(poly):
+        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+            inside = not inside
+    return inside
+
+
+def _crosses(poly, b):
+    """True if an edge of the rectilinear polygon passes through the open box b."""
+    for (x1, y1), (x2, y2) in _edges(poly):
+        if x1 == x2 and b[0] < x1 < b[2] and min(y1, y2) < b[3] and max(y1, y2) > b[1]:
+            return True
+        if y1 == y2 and b[1] < y1 < b[3] and min(x1, x2) < b[2] and max(x1, x2) > b[0]:
+            return True
+    return False
+
+
+def on_board(b, margin=0.0):
+    """True if the box (x0, y0, x1, y1), grown by margin, lies on the board: inside the outline and
+    clear of every cut-out."""
+    g = (b[0] - margin, b[1] - margin, b[2] + margin, b[3] + margin)
+    corners = ((g[0], g[1]), (g[2], g[1]), (g[2], g[3]), (g[0], g[3]))
+    if not all(point_in(OUTLINE, x, y) for x, y in corners) or _crosses(OUTLINE, g):
+        return False
+    for c in CUTOUTS:
+        if any(point_in(c, x, y) for x, y in corners) or _crosses(c, g):
+            return False
+        cx, cy = c[0]
+        if g[0] < cx < g[2] and g[1] < cy < g[3]:
+            return False
+    return True
+
+
+def vertex_radii(poly, outer=True):
+    """Fillet radius per vertex: the board's outer corners get CORNER_R, notch and cut-out corners INNER_R."""
+    out = []
+    for x, y in poly:
+        corner = outer and x in (0.0, W) and y in (0.0, H)
+        out.append(CORNER_R if corner else INNER_R)
+    return out
+
+
+def filleted(poly, radii):
+    """Segments and arcs (spec frame) of a rectilinear polygon with every corner rounded:
+    [('seg', a, b), ('arc', a, mid, b), ...]."""
+    n = len(poly)
+    tang = []
+    for i in range(n):
+        px, py = poly[i]
+        ax, ay = poly[i - 1]
+        bx, by = poly[(i + 1) % n]
+        r = radii[i]
+        d1 = ((px - ax) / math.hypot(px - ax, py - ay), (py - ay) / math.hypot(px - ax, py - ay))
+        d2 = ((bx - px) / math.hypot(bx - px, by - py), (by - py) / math.hypot(bx - px, by - py))
+        a = (px - d1[0] * r, py - d1[1] * r)
+        b = (px + d2[0] * r, py + d2[1] * r)
+        c = (a[0] + d2[0] * r, a[1] + d2[1] * r)
+        ln = math.hypot(px - c[0], py - c[1])
+        mid = (c[0] + (px - c[0]) / ln * r, c[1] + (py - c[1]) / ln * r)
+        tang.append((a, mid, b))
+    out = []
+    for i in range(n):
+        a, mid, b = tang[i]
+        out.append(('arc', a, mid, b))
+        out.append(('seg', b, tang[(i + 1) % n][0]))
+    return out
 
 
 def to_k(x, y):

@@ -56,9 +56,11 @@ class Obstacles:
                 yield (i, j)
 
     def free(self, x, y, r, net, clearance):
+        mine = net.startswith('CHASSIS_H')
         for it in self.grid.get((int(x // 5), int(y // 5)), []):
             if it[3] == net:
                 continue
+            need = max(clearance, 1.0) if mine or it[3].startswith('CHASSIS_H') else clearance
             kind, g = it[1], it[2]
             if kind == 'box':
                 dx = max(g[0] - x, 0, x - g[2])
@@ -72,7 +74,7 @@ class Obstacles:
                 ln2 = vx * vx + vy * vy
                 t = 0 if ln2 == 0 else max(0, min(1, ((x - ax) * vx + (y - ay) * vy) / ln2))
                 d = math.hypot(x - (ax + t * vx), y - (ay + t * vy)) - rr
-            if d < r + clearance:
+            if d < r + need:
                 return False
         return True
 
@@ -112,6 +114,66 @@ def stitching(board, pitch=10.0, keepouts=()):
                 n += 1
             x += pitch
         y += pitch
+    return n
+
+
+def edge_stitching(board, pitch=5.0, inset=1.6, log=print):
+    """GND via fence 1.6 mm inside the board edge and along the inboard side of every edge connector
+    body: ties L2 and L5 together where the cables come in. Spots taken by copper are skipped."""
+    from . import gridroute
+    from .silk_tidy import _silk_box
+    obs = Obstacles(board)
+    r = gridroute.Router(board)
+    gnd = board.FindNet('GND')
+    have = [from_k(t.GetPosition()) for t in board.GetTracks()
+            if t.GetClass() == 'PCB_VIA' and t.GetNetname() == 'GND']
+    from . import geom
+    spots = []
+    polys = [(geom.OUTLINE, 1)] + [(c, -1) for c in geom.CUTOUTS]
+    for poly, sense in polys:
+        for (x1, y1), (x2, y2) in zip(poly, poly[1:] + poly[:1]):
+            ln = math.hypot(x2 - x1, y2 - y1)
+            ux, uy = (x2 - x1) / ln, (y2 - y1) / ln
+            nx, ny = -uy * sense, ux * sense             # into the board
+            k = 1
+            while k * pitch < ln - 2.0:
+                t = k * pitch
+                spots.append((x1 + ux * t + nx * inset, y1 + uy * t + ny * inset))
+                k += 1
+    spots = [(x, y) for x, y in spots if geom.on_board((x - 0.3, y - 0.3, x + 0.3, y + 0.3), 0.6)]
+    for fp in board.GetFootprints():
+        if not fp.GetReference().startswith('X'):
+            continue
+        b = _silk_box(fp)
+        cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+        horiz = (b[2] - b[0]) >= (b[3] - b[1])
+        if horiz:
+            yy = b[3] + 1.2 if cy < H / 2 else b[1] - 1.2
+            spots += [(b[0] + k * 4.0, yy) for k in range(int((b[2] - b[0]) / 4.0) + 1)]
+        else:
+            xx = b[2] + 1.2 if cx < W / 2 else b[0] - 1.2
+            spots += [(xx, b[1] + k * 4.0) for k in range(int((b[3] - b[1]) / 4.0) + 1)]
+    n = 0
+    for x, y in spots:
+        if any(abs(hx - x) < 1.2 and abs(hy - y) < 1.2 for hx, hy in have):
+            continue
+        p = to_k(x, y)
+        kx, ky = pcbnew.ToMM(p.x), pcbnew.ToMM(p.y)
+        if not (obs.free(x, y, 0.3, 'GND', 0.35) and r.via_clear('GND', 'SUPPLY', kx, ky)):
+            continue
+        v = pcbnew.PCB_VIA(board)
+        v.SetPosition(p)
+        v.SetWidth(MM(0.6))
+        v.SetDrill(MM(0.3))
+        v.SetNet(gnd)
+        v.SetLocked(True)
+        board.Add(v)
+        have.append((x, y))
+        obs.items.append((None, 'circle', (x, y, 0.3), 'GND'))
+        for key in obs._cells(obs.items[-1]):
+            obs.grid.setdefault(key, []).append(obs.items[-1])
+        n += 1
+    log('edge stitching: %d GND vias along the edges and the connectors' % n)
     return n
 
 
@@ -422,6 +484,7 @@ def finish(here, design=None):
                 z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
     thermals(board)
     tidy_vias(board, print)
+    edge_stitching(board, log=print)
     from .silk_tidy import tidy
     tidy(board)
     filler = pcbnew.ZONE_FILLER(board)

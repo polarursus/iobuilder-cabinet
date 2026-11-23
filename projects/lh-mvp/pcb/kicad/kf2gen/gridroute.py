@@ -4,7 +4,7 @@ change costs VIA_COST, so a net stays on L1 unless a long run or a crossing pays
 
 It works in KiCad millimetres (y down). Obstacles are inflated per net-class pair: 0.2 mm
 default clearance, 0.5 mm between 24/12 V power copper and 3.3 V logic (PELV rule), 2 mm between
-field-side input nets and logic, and 2 mm around the photoMOS contacts.
+field-side input nets and logic, 2 mm around the photoMOS contacts and 1 mm around CHASSIS copper.
 """
 
 import heapq
@@ -25,6 +25,7 @@ POWER = ('PWR_IN', 'BR_5A', 'BR_3A', 'BR_2A', 'BR_1A', 'BR_05A')
 WIDE_CLASSES = POWER + ('SUPPLY',)
 PLANE_NETS = {'GND': pcbnew.In1_Cu, '+24V': pcbnew.In3_Cu, '+12V': pcbnew.In3_Cu, '3V3_SYS': pcbnew.In3_Cu}
 PHOTOMOS = ('KF5_PB_A', 'KF5_PB_B')
+CHASSIS = 'CHASSIS_H'       # one net per plated mounting hole
 TRACK_W = 0.25
 MARGIN = 0.1           # grid discretisation and diagonal steps
 VIA_CELLS = ((-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 0), (0, 1), (1, -1), (1, 0), (1, 1), (-2, 0), (2, 0), (0, -2),
@@ -77,7 +78,7 @@ class Router:
         self.items = []
         self.version = 0
         self.own = {L: array('i', [0]) * (NX * NY) for L in LAYERS}
-        self.halo = {k: {L: bytearray(NX * NY) for L in LAYERS} for k in ('pwr', 'logic', 'field', 'logic2', 'pmos')}
+        self.halo = {k: {L: bytearray(NX * NY) for L in LAYERS} for k in ('pwr', 'logic', 'field', 'logic2', 'pmos', 'chas')}
         self.block = {L: bytearray(NX * NY) for L in LAYERS}
         self.hard = {L: bytearray(NX * NY) for L in LAYERS}
         self.holes = bytearray(NX * NY)
@@ -282,6 +283,8 @@ class Router:
             n = 2.0
         if net != o.net and (net in PHOTOMOS or o.net in PHOTOMOS):
             n = 2.0
+        if net != o.net and (net.startswith(CHASSIS) or o.net.startswith(CHASSIS)):
+            n = max(n, 1.0)
         return n
 
     def _stub_ok(self, it, end, width=0.2):
@@ -370,6 +373,8 @@ class Router:
             halos.append(('field', 2.0 + TRACK_W / 2 + MARGIN))
         if it.net in PHOTOMOS:
             halos.append(('pmos', 2.0 + TRACK_W / 2 + MARGIN))
+        if it.net.startswith(CHASSIS):
+            halos.append(('chas', 1.0 + TRACK_W / 2 + MARGIN))
         for name, infl in halos:
             for L in it.layers:
                 h = self.halo[name][L]
@@ -385,7 +390,7 @@ class Router:
                         m[k] = 0
             for name, infl in halos:
                 keys = {'pwr': ('LOGIC',), 'field': ('LOGIC',), 'logic': ('POWER',), 'logic2': ('FIELD',),
-                        'pmos': tuple(self.base)}.get(name, ())
+                        'pmos': tuple(self.base), 'chas': tuple(self.base)}.get(name, ())
                 for L in it.layers:
                     li = LAYERS.index(L)
                     for k in self._cells(it, infl):
@@ -449,6 +454,8 @@ class Router:
             return False
         if net not in PHOTOMOS and self.halo['pmos'][L][k]:
             return False
+        if not net.startswith(CHASSIS) and self.halo['chas'][L][k]:
+            return False
         return True
 
     def _via_ok(self, i, j, nid, cls, net):
@@ -491,6 +498,8 @@ class Router:
 
     def _bad_halos(self, cls, net, L):
         bad = [self.halo['pmos'][L]] if net not in PHOTOMOS else []
+        if not net.startswith(CHASSIS):
+            bad.append(self.halo['chas'][L])
         if cls == 'LOGIC':
             bad += [self.halo['pwr'][L], self.halo['field'][L]]
         elif cls in POWER:

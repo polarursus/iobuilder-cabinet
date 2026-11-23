@@ -2521,8 +2521,8 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "aa6e2780-47fd-58ee-861a-e1971bb4cffe")
-		(property "Reference" "#FLG013"
+		(uuid "ad132404-15a3-522a-ba3d-e413e34640b7")
+		(property "Reference" "#FLG012"
 			(at 22.86 124.54 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
@@ -2530,11 +2530,11 @@
 			(at 22.86 124.04 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom))
 		)
-		(pin "1" (uuid "d4d71687-ff7b-5a2e-a441-8bef75b30e5b"))
+		(pin "1" (uuid "1a256a7e-b243-5776-9f26-3fc226eb4416"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/f14d474e-53ac-5d28-aa72-d890000dfbf3"
-					(reference "#FLG013")
+					(reference "#FLG012")
 					(unit 1)
 				)
 			)
@@ -2564,8 +2564,8 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "f5c38203-44b7-5dd1-b6b9-9f1cb05f5328")
-		(property "Reference" "#FLG014"
+		(uuid "aa6e2780-47fd-58ee-861a-e1971bb4cffe")
+		(property "Reference" "#FLG013"
 			(at 50.8 124.54 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
@@ -2573,11 +2573,11 @@
 			(at 50.8 124.04 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom))
 		)
-		(pin "1" (uuid "95de4eb2-d49a-5759-80b2-5047a73847ae"))
+		(pin "1" (uuid "d4d71687-ff7b-5a2e-a441-8bef75b30e5b"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/f14d474e-53ac-5d28-aa72-d890000dfbf3"
-					(reference "#FLG014")
+					(reference "#FLG013")
 					(unit 1)
 				)
 			)

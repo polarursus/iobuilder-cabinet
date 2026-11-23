@@ -1,16 +1,15 @@
 """Routing on six layers: scripted power copper first, then the grid router for everything else.
 
-Scripted: L1 pours for the input stage (+24V_IN, the Q1 drain with a via array to the L4 +24V
-plane) and for the three power nodes of each buck (input, switch, output); the feedback,
-compensation and output sense nodes of each buck on L1 without a via; fine-pitch rail pins tied
-across the part body to a neighbour pin of the same net, and a few hand-placed escapes (TIE_PATHS,
-ESCAPES); via grids under the exposed pads; the PROFET output pins joined on their pads; the fans
-from the PROFET logic pins to their resistors (profet_fans.py); a via beside every SMD pad of a
-plane net (GND to L2/L5, +24V, +12V and 3V3_SYS to the L4 split); a stub and via only for
-fine-pitch IC pins whose net leaves the neighbourhood (signal_fanout.py).
+Scripted: L1 pours for each input stage (connector, TVS and choke input as one pour per line, the
+filtered line from the choke to the MOSFET sources, the drain tab with a via array to its L4 plane,
+a via grid under the choke's 0 V pad); the RF bond of every mounting hole to its capacitors (and
+X42 pin 5 to H5 on L6); via grids under the exposed pads; the PROFET output pins joined on their
+pads; the fans from the PROFET logic pins to their resistors (profet_fans.py); a via beside every
+SMD pad of a plane net (GND to L2/L5, +24V, +12V and 3V3_SYS to the L4 split); a stub and via only
+for fine-pitch IC pins whose net leaves the neighbourhood (signal_fanout.py).
 The grid router (gridroute.py, gridcomplete.py) then routes on L1, L3 and L6: branch and supply
-nets at class width first, the long logic nets (the I2C bus on L3 by preference), then the rest
-with rip-up; tracks that still break a rule are removed and routed again.
+nets at class width first, the long logic nets, then the rest with rip-up; tracks that still break
+a rule are removed and routed again.
 """
 
 import math
@@ -78,25 +77,102 @@ def _hull(boxes):
     return _rect(min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
 
 
+def _hull_rect(boxes):
+    return (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
+
+
+INPUTS = (('X01', 'D1', 'L4', 'Q1'), ('X02', 'D2', 'L5', 'Q2'))
+
+
 def input_stage(c):
-    """X01 -> TVS -> Q1 source as one L1 pour; the Q1 drain pour with a via array to the L4 +24V plane."""
-    # X01 pins 1-2 and the TVS pad, then a strip above the Q1 gate pin to the three source pins
-    a = _hull([_pad_box(c, 'X01', 1), _pad_box(c, 'X01', 2), _pad_box(c, 'D1', 1)])
-    src = [_pad_box(c, 'Q1', n) for n in (1, 2, 3)]
-    gate = _pad_box(c, 'Q1', 4, grow=0.0)
-    _zones(c, '+24V_IN', [(a[0][0], a[0][1], a[2][0], a[2][1]),
-                          (a[2][0] - 0.5, gate[3] + 0.35, max(b[2] for b in src), max(b[3] for b in src))])
-    x0, y0, x1, y1 = _pad_box(c, 'Q1', 5, grow=0.4)
-    _zone(c, '+24V', _rect(x0, y0, x1, y1))
-    for x in (x0 + 0.8, (x0 + x1) / 2, x1 - 0.8):
-        for y in (y0 + 0.8, (y0 + y1) / 2, y1 - 0.8):
-            c.via('+24V', x, y, 0.8, 0.4)
+    """Per input (pcb_place_power geometry): the line and the 0 V of the connector, the TVS and the
+    choke input as one pour each; the filtered line from the choke output down to the MOSFET
+    sources; the drain tab with a via array to the L4 plane; a via grid under the choke's 0 V pad."""
+    for cid, tvs, cmc, fet in INPUTS:
+        fp = c.fps[cid]
+        raw = c.pad_obj(cmc, 1).GetNetname()
+        gnd_in = c.pad_obj(cmc, 2).GetNetname()
+        filt = c.pad_obj(cmc, 4).GetNetname()
+        for net, tnum, cnum in ((raw, '1', 1), (gnd_in, '2', 2)):
+            boxes = [_pad_box(c, cid, p.GetNumber()) for p in fp.Pads() if p.GetNetname() == net]
+            boxes += [_pad_box(c, tvs, tnum), _pad_box(c, cmc, cnum)]
+            _zone(c, net, _rect(*_hull_rect(boxes)))
+        p4 = _pad_box(c, cmc, 4, grow=0.0)
+        src = [_pad_box(c, fet, n, grow=0.0) for n in (1, 2, 3)]
+        gate = _pad_box(c, fet, 4, grow=0.0)
+        x_right = gate[0] - 0.45
+        _zones(c, filt, [(min(b[0] for b in src) - 0.3, p4[1], x_right, max(b[3] for b in src) + 0.2),
+                         (p4[0], p4[1], x_right, p4[3])])
+        rail = c.pad_obj(fet, 5).GetNetname()
+        x0, y0, x1, y1 = _pad_box(c, fet, 5, grow=0.4)
+        _zone(c, rail, _rect(x0, y0, x1, y1))
+        for x in (x0 + 0.8, (x0 + x1) / 2, x1 - 0.8):
+            for y in (y0 + 0.8, (y0 + y1) / 2, y1 - 0.8):
+                c.via(rail, x, y, 0.8, 0.4)
+        gx0, gy0, gx1, gy1 = _pad_box(c, cmc, 3, grow=0.0)
+        for x in (gx0 + 0.6, gx1 - 0.6):
+            for y in (gy0 + 0.6, gy1 - 0.6):
+                c.via('GND', x, y)
+
+
+def _bond_path(obs, a, b, net, width):
+    """A straight or L-shaped track from a to b that keeps 1 mm from other nets' copper."""
+    import math
+    half = width / 2
+    cands = [[a, b], [a, (b[0], a[1]), b], [a, (a[0], b[1]), b]]
+    for pts in cands:
+        ok = True
+        for p, q in zip(pts, pts[1:]):
+            n = max(2, int(math.hypot(q[0] - p[0], q[1] - p[1]) / 0.1))
+            for i in range(n + 1):
+                t = i / n
+                if not obs.free(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, half, net, 1.0):
+                    ok = False
+                    break
+            if not ok:
+                break
+        if ok:
+            return pts
+    return None
+
+
+def chassis_bonds(c, log=print):
+    """Each mounting hole (net CHASSIS_Hn) to the CHASSIS pads of its capacitors on L1 (1 mm track,
+    1 mm from other nets), X42 pin 5 to H5 on L6."""
+    from .pcb_finish import Obstacles
+    obs = Obstacles(c.b)
+    failed = []
+    for fp in c.b.GetFootprints():
+        ref = fp.GetReference()
+        if not ref.startswith('H') or not fp.Pads():
+            continue
+        net = list(fp.Pads())[0].GetNetname()
+        if not net.startswith('CHASSIS'):
+            continue
+        hx, hy = from_k(fp.GetPosition())
+        for other in c.b.GetFootprints():
+            if other is fp:
+                continue
+            for p in other.Pads():
+                if p.GetNetname() != net:
+                    continue
+                tx, ty = from_k(p.GetPosition())
+                layer = 'F' if p.GetAttribute() == pcbnew.PAD_ATTRIB_SMD else 'B'
+                pts = _bond_path(obs, (hx, hy), (tx, ty), net, 1.0)
+                if pts is None:
+                    failed.append('%s-%s.%s' % (ref, other.GetReference(), p.GetNumber()))
+                    continue
+                c.track(net, pts, 1.0, layer=layer)
+                for a, b in zip(pts, pts[1:]):
+                    obs.items.append(('F' if layer == 'F' else 'B', 'seg', (a, b, 0.5), net))
+                    for key in obs._cells(obs.items[-1]):
+                        obs.grid.setdefault(key, []).append(obs.items[-1])
+    log('chassis bonds: %s' % ('all joined' if not failed else 'open ' + ', '.join(failed)))
 
 
 def exposed_pads(c):
     """Via grids under the exposed pads: PROFET tabs to their supply plane, controller pads to GND."""
-    for ref, num in (('U20', '15'), ('U21', '15'), ('U22', '15'), ('U24', '15'), ('U3', '9'), ('U40', '17'),
-                     ('U41', '17'), ('U42', '17')):
+    for ref, num in (('U20', '15'), ('U21', '15'), ('U22', '15'), ('U24', '15'), ('U3', '9')):
         p = c.pad_obj(ref, num)
         net = p.GetNetname()
         x0, y0, x1, y1 = _pad_box(c, ref, num, grow=0.0)
@@ -110,24 +186,6 @@ def exposed_pads(c):
                 c.via(net, x, y)
 
 
-def buck_loops(c):
-    """L1 pours for the three power nodes of each buck, drawn from the placement geometry
-    (pcb_place_power): the input node joins the VIN pin to the input capacitor column, the switch
-    node joins pin 8, the catch diode cathode and the inductor, the output node runs from the
-    inductor's second pad down the output capacitor column. GND of these parts goes to L2 through
-    the plane fanout vias at each pad."""
-    from .pcb_place_power import BUCK_CIN_X, BUCK_COUT_X
-    for ic, vin, sw, vout in (('U6', 'U6_VIN', 'U6_SW', '+12V_A'), ('U7', 'U7_VIN', 'U7_SW', '+12V')):
-        x, y = c.pos(ic)
-        cx = x + BUCK_CIN_X
-        # input column left of the pin row (pins 1-4 start at x - 4.75), tab only at the VIN pin
-        _zones(c, vin, [(cx - 1.8, y - 1.3, x - 4.95, y + 2.3), (x - 4.95, y + 0.25, x - 1.65, y + 1.03)])
-        _zones(c, sw, [(x + 1.7, y + 1.45, x + 15.4, y + 5.65)])
-        ox = x + BUCK_COUT_X
-        # output column under the capacitors' + pads, joined to the inductor's second pad inside its body
-        _zones(c, vout, [(ox + 0.9, y - 19.6, ox + 3.4, y - 6.6), (ox + 0.9, y - 6.6, ox + 6.5, y + 3.5)])
-
-
 def _two_pad(c, a, b):
     """The two-pad part joining nets a and b, and its pad on each."""
     for ref, fp in c.fps.items():
@@ -138,15 +196,10 @@ def _two_pad(c, a, b):
     raise KeyError((a, b))
 
 
-TIE_OFFS = (('U65', '2', '7'),)     # 74LVC1G74 D input to its PRE pin (both 3V3_SYS) under the body
-# a pin joined to a pad of another part over waypoints (offsets from the pin): the EMC2305 VDD pin
-# straight to its decoupling capacitor, below the SMBus escapes
-TIE_PATHS = (('U40', '3', [(1.95, 0.0)], 'C1301', '1'),)
-# hand-placed escapes (path offsets from the pad centre, width, via at the end): the TLA2528 U42 has
-# GND (9), VDD (10) and the ADDR strap (11) side by side, so GND leaves diagonally below the corner
-# and VDD straight out under the ADDR track; the EMC2305 SMBus pins take vias in two columns
-ESCAPES = (('U42', '9', [(0.95, -0.55)], 0.25), ('U42', '10', [(1.25, 0.0), (1.4, -0.15)], 0.25),
-           ('U40', '1', [(1.4, 0.0)], 0.2), ('U40', '2', [(2.5, 0.0)], 0.2))
+# pins tied to a neighbour pin or a hand-placed escape (none on rev 0.3; kept for plane_fanout)
+TIE_OFFS = ()
+TIE_PATHS = ()
+ESCAPES = ()
 TIED = ({(ref, a) for ref, a, _ in TIE_OFFS} | {(t[0], t[1]) for t in TIE_PATHS} |
         {(e[0], e[1]) for e in ESCAPES})
 
@@ -167,31 +220,6 @@ def tie_offs(c):
         pts = [(x, y)] + [(x + dx, y + dy) for dx, dy in path]
         c.track(net, pts, width)
         c.via(net, *pts[-1])
-
-
-def feedback(c):
-    """Feedback, compensation and output sense of each buck on L1 without a via, from the placement
-    geometry (pcb_place_power): pin 5 drops to the level FB pads of the divider, pin 6 runs right of
-    the divider down to the compensation parts under the catch diode, and the sense trace leaves the
-    top resistor downwards and joins the output pour between the first two output capacitors."""
-    from .pcb_place_power import BUCK_COUT_X, COMP_X, SENSE_Y
-    for ic, vout in (('U6', '+12V_A'), ('U7', '+12V')):
-        x, y = c.pos(ic)
-        fb, comp, cz = ic + '_FB', ic + '_COMP', ic + '_CZ'
-        p5, p6 = c.pad(ic, 5), c.pad(ic, 6)
-        fb_bot, _ = _two_pad(c, fb, 'GND')
-        sense, fb_top = _two_pad(c, vout, fb)
-        r_comp, r_cz = _two_pad(c, comp, cz)
-        c_comp, _ = _two_pad(c, comp, 'GND')
-        c_cz, _ = _two_pad(c, cz, 'GND')
-        knee = (fb_bot[0], p5[1] + fb_bot[0] - p5[0] - 0.45)     # 45 degrees down from the pin tip
-        c.track(fb, [(p5[0] + 0.45, p5[1]), knee, fb_bot, fb_top], 0.25)
-        cx = x + COMP_X
-        c.track(comp, [(p6[0] + 0.45, p6[1]), (cx, p6[1]), (cx, c_comp[1]), c_comp], 0.25)
-        c.track(comp, [(cx, r_comp[1]), r_comp], 0.25)
-        c.track(cz, [r_cz, (c_cz[0], r_cz[1])], 0.25)
-        ty = y + SENSE_Y
-        c.track(vout, [sense, (sense[0], ty + 0.8), (sense[0] + 0.8, ty), (x + BUCK_COUT_X + 1.8, ty)], 0.3)
 
 
 def _num_of(c, ref, net):
@@ -218,9 +246,8 @@ def pre_route(board):
     c = Copper(board)
     input_stage(c)
     exposed_pads(c)
-    buck_loops(c)
-    feedback(c)
     tie_offs(c)
+    chassis_bonds(c)
     profet_bars(c)
     from .profet_fans import logic_fan
     for ic in ('U20', 'U21', 'U22', 'U24'):

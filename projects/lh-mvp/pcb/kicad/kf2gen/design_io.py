@@ -36,7 +36,7 @@ def rs485(d):
         'Modbus names: A = D0 (-), B = D1 (+). Bias pulls B up (560 ohm to 5V_SYS) and A down (560 ohm to M).',
         'U55 THVD1450 uses TI names (A non-inverting), so U55 A goes to bus B (D1+) and U55 B to bus A (D0-).',
         'DIP SW3: 1 = 120 ohm termination, 2 = bias up, 3 = bias down, 4 unused. Default 1110.',
-        'Shield X42.5 to CHASSIS (plated mounting holes), 4.7 nF 1 kV || 1M CHASSIS to M here. SM712 at X42, 10 ohm 1206 in A and B.',
+        'Shield X42.5 to the plated hole H5 (CHASSIS), 4.7 nF 1 kV || 1M from it to M. SM712 at X42, 10 ohm 1206 in A and B.',
         'X42 pin 1 carries the switched sensor supply +24V_SENS (F05 T1A; -PG1 and -EC1 are mains powered).',
     ])
     k = 3
@@ -50,8 +50,8 @@ def rs485(d):
     d.R('120', 'TERM_3', b, size='1206')
     d.R('560', 'BIAS3_UP', '5V_SYS')
     d.R('560', 'BIAS3_DN', 'GND')
-    d.C('4.7nF 1kV', 'CHASSIS', 'GND', size='1206')
-    d.R('1M', 'CHASSIS', 'GND')
+    d.C('4.7nF 1kV', 'CHASSIS_H5', 'GND', size='1206')
+    d.R('1M', 'CHASSIS_H5', 'GND', size='1206')
     d.add(Part('U55', 'kf2:THVD1450DR', 'THVD1450DR', 'Package_SO:SOIC-8_3.9x4.9mm_P1.27mm',
                {'VCC': '3V3_SYS', 'GND': 'GND', 'DI': 'RS485_3_TXD', 'RO': 'RS485_3_RXD', 'DE': 'RS485_3_DE',
                 '~{RE}': 'RS485_3_DE', 'A': 'RS485_3_BU', 'B': 'RS485_3_AU'}, d.sheet.key,
@@ -59,7 +59,7 @@ def rs485(d):
     d.C('100nF', '3V3_SYS', 'GND')
     d.R('10k', 'RS485_3_RXD', '3V3_SYS')
     d.group('Connector and TVS')
-    connector(d, 'X42', nets={5: 'CHASSIS'})
+    connector(d, 'X42', nets={5: 'CHASSIS_H5'})
     d.add(Part('D40', 'Diode:SM712_SOT23', 'SM712', 'Package_TO_SOT_SMD:SOT-23',
                {'A1': a, 'A2': b, 'common': 'GND'}, d.sheet.key, lcsc='C12067', mpn='SM712.TCT', mfr='Semtech'))
 
@@ -162,17 +162,18 @@ def modem_alarm(d):
 
 def mechanical(d):
     d.begin_sheet('mechanical', 'Mechanical: mounting holes to CHASSIS, UP standoffs, fiducials', notes=[
-        'H1-H7: plated 4.3 mm for the M4 standoffs to the mounting plate (CHASSIS), each with a 4.7 nF 1 kV cap to M',
-        'next to it (RF bond; M stays earthed once at -XD3). H11-H15: plated M2.5 for the UP standoffs (to M).',
+        'H1-H9: plated 4.3 mm for the M4 x 20 mm standoffs to the mounting plate (CHASSIS), each with a 4.7 nF 1 kV',
+        'cap to M next to it (RF bond; M stays earthed once at -XD3). Each hole is its own net CHASSIS_Hn: the plate',
+        'joins them. H11-H14: plated M2.5 for the 11 mm standoffs of the upside-down UP (to M).',
     ])
     d.group('Board holes and RF bond')
     for k, h in enumerate(d.spec['board']['mounting_holes']):
         d.add(Part(h['id'], 'Mechanical:MountingHole_Pad', 'M4', 'MountingHole:MountingHole_4.3mm_M4_Pad_Via',
-                   {'1': 'CHASSIS'}, d.sheet.key, assembly='none'))
-        d.C('4.7nF 1kV', 'CHASSIS', 'GND', size='1206', ref='C%d' % (1601 + k), desc='RF bond at ' + h['id'])
+                   {'1': 'CHASSIS_' + h['id']}, d.sheet.key, assembly='none'))
+        d.C('4.7nF 1kV', 'CHASSIS_' + h['id'], 'GND', size='1206', ref='C%d' % (1601 + k), desc='RF bond at ' + h['id'])
     d.group('UP standoffs')
     for i, s in enumerate(d.spec['stack']['up_board']['standoffs']):
-        d.add(Part('H%d' % (11 + i), 'Mechanical:MountingHole_Pad', 'M2.5', 'MountingHole:MountingHole_2.7mm_M2.5_Pad_Via',
+        d.add(Part('H%d' % (11 + i), 'Mechanical:MountingHole_Pad', 'M2.5', 'MountingHole:MountingHole_2.7mm_M2.5_ISO7380_Pad',
                    {'1': 'GND'}, d.sheet.key, assembly='none'))
     d.group('Fiducials')
     for i in range(3):

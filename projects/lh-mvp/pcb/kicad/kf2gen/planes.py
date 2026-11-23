@@ -1,15 +1,14 @@
 """Inner planes in the spec frame, and where a via of a plane net really reaches its plane.
 
-L2 (In1.Cu) and L5 (In4.Cu) are solid GND. L4 (In3.Cu) is the power split: the +12V camera rail
-between the buck U7 and U24, 3V3_SYS islands under the UP (logic) and under the fan control,
-+24V everywhere else. L3 (In2.Cu) carries signals. The UP rail +12V_A runs as a wide track."""
+L2 (In1.Cu) and L5 (In4.Cu) are solid GND. L4 (In3.Cu) is the power split: +12V in the right
+band from the X02 input stage over F13, the camera switch U24 and the fan fuses F06-F08; 3V3_SYS
+islands around the MCU and under the input isolators along the top headers; +24V everywhere else."""
 
 from .geom import OX, OY, H, W
 
-PLANE_12V = [(166.0, 57.0), (201.0, 57.0), (201.0, 88.0), (166.0, 88.0)]
-PLANE_12VA = []
-ISLAND_3V3 = (12.0, 56.0, 101.0, 140.0)
-ISLAND_3V3_B = (150.0, 98.0, 202.0, 113.5)
+PLANE_12V = [(173.0, 40.0), (258.0, 40.0), (258.0, 102.0), (173.0, 102.0)]
+ISLAND_3V3 = (96.0, 76.0, 138.0, 108.0)
+ISLAND_3V3_B = (114.0, 112.0, 234.0, 128.0)
 PLANE_24V = [(0.5, 0.5), (W - 0.5, 0.5), (W - 0.5, H - 0.5), (0.5, H - 0.5)]
 MARGIN = 1.0        # vias keep this far inside their plane's outline
 
