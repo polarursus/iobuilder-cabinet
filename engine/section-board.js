@@ -24,8 +24,12 @@ Wiring.sectionBoard = (function () {
     root.querySelectorAll('[data-bv-pane]').forEach((p) => { p.hidden = p.dataset.bvPane !== name || !built; });
     if (built && name === '3d' && !built.three && built.manifest.glb) {
       const url = `${built.base}/${built.manifest.glb}`;
+      const attachments = built.board.attachments || [];
+      const tools = q('.bv-3d-tools');
+      tools.innerHTML = attachments.map((a) => `<button type="button" data-bv-attach="${esc(a.id)}" aria-pressed="${a.on === false ? 'false' : 'true'}">${esc(a.title || a.id)}</button>`).join('');
+      tools.hidden = !attachments.length;
       Wiring.section3d.loadThree().then(() => {
-        built.three = Wiring.board3d.create(q('.bv-3d'), url, status);
+        built.three = Wiring.board3d.create(q('.bv-3d'), url, status, { outline: built.manifest.outline, attachments });
       }, (err) => status(`three.js did not load: ${err.message}`));
     }
     if (built && name === 'schematic' && !built.sch) {
@@ -101,6 +105,13 @@ Wiring.sectionBoard = (function () {
     pick.hidden = boards().length < 2;
     pick.addEventListener('change', () => load(boards()[Number(pick.value)]));
     root.querySelectorAll('[data-bv-tab]').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.bvTab)));
+    q('.bv-3d-tools').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-bv-attach]');
+      if (!b || !built || !built.three) return;
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', String(on));
+      built.three.setVisible(b.dataset.bvAttach, on);
+    });
     let started = false;
     Wiring.shell.register('board', {
       show: () => {

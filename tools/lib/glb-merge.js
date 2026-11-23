@@ -3,8 +3,14 @@
 // Merges every triangle primitive of a binary glTF into one primitive per material, with the
 // node transforms baked in, so a viewer draws a few large meshes instead of tens of thousands of
 // small ones (kicad-cli writes one primitive per track, pad and via). Keeps the material
-// definitions (factors only; textures are dropped) and POSITION and NORMAL only.
-//   node tools/lib/glb-merge.js in.glb out.glb   or   require(...).merge(buffer) -> buffer
+// definitions (factors only; textures are dropped) and POSITION and NORMAL only. With
+// --srgb-colours the base colour factors are taken as sRGB values and written linear, as glTF
+// defines them: kicad-cli writes the BOARD's own sRGB colours (mask 20, 51, 36) straight into
+// the factor, so every viewer showed the board washed out, while the component models' factors
+// are already linear. --srgb-mesh=<regex> limits the conversion to the materials of the meshes
+// whose names match (kicad-cli names the board's meshes <board>_copper, _pad, _soldermask, ...).
+//   node tools/lib/glb-merge.js in.glb out.glb [--srgb-colours] [--srgb-mesh=^kf2_]
+//   require(...).merge(buffer, { srgbColours, srgbMesh: RegExp }) -> buffer
 
 const fs = require('fs');
 
@@ -82,7 +88,8 @@ function normalMatrix(m) {
   return [0, 1, 2].flatMap((i) => [0, 1, 2].map((j) => sign * cof(i, j)));
 }
 
-function merge(buf) {
+function merge(buf, opts) {
+  const options = opts || {};
   const { json: g, bin } = parse(buf);
   const groups = new Map();
   const group = (mat) => {
@@ -125,10 +132,22 @@ function merge(buf) {
   }
   const scene = g.scenes[g.scene || 0];
   scene.nodes.forEach((n) => visit(n, IDENTITY));
-  return write([...groups.entries()], g.materials || []);
+  // Materials whose colours are sRGB values: every one, or those of the matching meshes.
+  let srgb = null;
+  if (options.srgbColours) {
+    srgb = new Set();
+    g.meshes.forEach((mesh) => {
+      if (options.srgbMesh && !options.srgbMesh.test(mesh.name || '')) return;
+      mesh.primitives.forEach((p) => { if (p.material !== undefined) srgb.add(p.material); });
+    });
+  }
+  return write([...groups.entries()], g.materials || [], srgb);
 }
 
-function write(groups, materials) {
+// sRGB value to linear (the IEC 61966-2-1 curve).
+const toLinear = (v) => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+
+function write(groups, materials, srgb) {
   const chunks = [];
   let offset = 0;
   const bufferViews = [];
@@ -166,6 +185,8 @@ function write(groups, materials) {
         src.pbrMetallicRoughness = Object.assign({}, src.pbrMetallicRoughness);
         delete src.pbrMetallicRoughness.baseColorTexture;
         delete src.pbrMetallicRoughness.metallicRoughnessTexture;
+        const f = src.pbrMetallicRoughness.baseColorFactor;
+        if (srgb && srgb.has(mat) && Array.isArray(f)) src.pbrMetallicRoughness.baseColorFactor = [toLinear(f[0]), toLinear(f[1]), toLinear(f[2]), f[3] === undefined ? 1 : f[3]];
       }
       ['normalTexture', 'occlusionTexture', 'emissiveTexture'].forEach((k) => delete src[k]);
       usedMaterials.push(src);
@@ -203,13 +224,16 @@ function write(groups, materials) {
 module.exports = { merge };
 
 if (require.main === module) {
-  const [src, dst] = process.argv.slice(2);
+  const [src, dst] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+  const srgbColours = process.argv.includes('--srgb-colours');
+  const meshArg = process.argv.find((a) => a.startsWith('--srgb-mesh='));
+  const srgbMesh = meshArg ? new RegExp(meshArg.slice('--srgb-mesh='.length)) : null;
   if (!src || !dst) {
     console.error('usage: node tools/lib/glb-merge.js in.glb out.glb');
     process.exit(2);
   }
   const before = parse(fs.readFileSync(src)).json;
-  const out = merge(fs.readFileSync(src));
+  const out = merge(fs.readFileSync(src), { srgbColours, srgbMesh });
   fs.writeFileSync(dst, out);
   const after = parse(out).json;
   const count = (j) => j.meshes.reduce((s, m) => s + m.primitives.length, 0);
