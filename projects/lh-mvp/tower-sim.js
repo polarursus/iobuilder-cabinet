@@ -21,10 +21,9 @@ Wiring.siteSim = (function () {
   const P = Wiring.towerParams;
   const S = Wiring.site;
   // What-if settings (tools/sim-export.js --option): boxLining = closed-cell foam inside the box
-  // walls and door, mm (the back wall behind the mounting plate takes at most 10 mm); 20 mm is
-  // the design (user 2026-11-23), 0 the unlined box.
+  // walls and door, mm (the back wall behind the mounting plate takes at most 10 mm), in place
+  // of the lining drawn in cabinet.js (layout entries 'lining'); 0 = the unlined box.
   const OPT = Wiring.siteSimOptions || {};
-  const LINING = OPT.boxLining === undefined ? 20 : OPT.boxLining;
   const H = P.head;
   const W = P.win;
   const R = P.riser;
@@ -127,8 +126,8 @@ Wiring.siteSim = (function () {
   const FANS = ['GQ1', 'GQ2', 'GQ3'];
   const LINKED = FANS.concat(['EB3', 'EC1']);
   const BREATHERS = ['vent', 'vent-2'];
-  // -EB3 (STEGO CR 027) stands 40 mm above the box bottom on its rail: air in under its body.
-  const EB3_GAP = 40;
+  // -EB3 (STEGO CR 027) stands 60 mm above the bare box floor on its rail: air in under its body.
+  const EB3_GAP = 60;
   const eb3Body = () => {
     const b = itemBox('EB3');
     return [b[0], b[1], b[2] + EB3_GAP, b[3], b[4], b[5]];
@@ -148,28 +147,29 @@ Wiring.siteSim = (function () {
       { box: [x0 - e, x1 + e, y0 - e, y1 + e, z1, z1 + t], grow: 'hi' }
     ];
     const out = [{ paint: walls, material: 'boxSteel', label: 'Box body and door (1.5 mm steel)', part: 'box-body' }];
-    // Lining inside the walls and the door, opened at the climate unit's openings and the
-    // breathers; the fans, the conduit stub and the parts paint over it.
-    const L = LINING;
-    if (L > 0) {
-      const lb = Math.min(L, 10);
-      out.push({ paint: [
-        { box: [x0, x0 + lb, y0, y1, z0, z1] },
-        { box: [x1 - L, x1, y0, y1, z0, z1] },
-        { box: [x0, x1, y0, y0 + L, z0, z1] },
-        { box: [x0, x1, y1 - L, y1, z0, z1] },
-        { box: [x0, x1, y0, y1, z0, z0 + L] },
-        { box: [x0, x1, y0, y1, z1 - L, z1] }
-      ], material: 'foam', label: `Box lining ${L} mm`, part: 'box-lining' });
+    // Lining inside the walls and the door: the pieces drawn in cabinet.js, or a what-if
+    // thickness. Cut out at the climate unit's openings, the breathers and -GQ3 (on the bare
+    // wall); -GQ1, the conduit stub and the parts paint over it.
+    const drawn = boxItems().filter((it) => it.ref === 'lining').map((it) => clipIn(siteBox(it.box))).filter(Boolean);
+    const L = OPT.boxLining;
+    const pieces = L === undefined ? drawn : L > 0 ? [
+      [x0, x0 + Math.min(L, 10), y0, y1, z0, z1], [x1 - L, x1, y0, y1, z0, z1], [x0, x1, y0, y0 + L, z0, z1],
+      [x0, x1, y1 - L, y1, z0, z1], [x0, x1, y0, y1, z0, z0 + L], [x0, x1, y0, y1, z1 - L, z1]
+    ] : [];
+    if (pieces.length) {
+      out.push({ paint: pieces.map((b) => ({ box: b })), material: 'foam', label: `Box lining (${L === undefined ? 'as drawn' : `${L} mm`})`, part: 'box-lining' });
+      const deep = 30;
       const hole = (ref) => {
         const o = itemBox(ref);
-        return { box: [o[0], o[1], o[2], o[3], z1 - L - 1, z1] };
+        return { box: [o[0], o[1], o[2], o[3], z1 - deep, z1] };
       };
       const vents = BREATHERS.map((ref) => {
         const v = itemBox(ref);
-        return { box: [v[0], v[1], y0, y0 + L + 1, v[4], v[5]] };
+        return { box: [v[0], v[1], y0, y0 + deep, v[4], v[5]] };
       });
-      out.push({ carve: [hole('EC1-ret'), hole('EC1-cold')].concat(vents), label: 'Lining openings (unit, breathers)' });
+      const g3 = itemBox('GQ3');
+      const fanCut = { box: [g3[0] - 10, g3[1] + 10, g3[2] - 10, g3[3] + 10, z1 - deep, z1] };
+      out.push({ carve: [hole('EC1-ret'), hole('EC1-cold'), fanCut].concat(vents), label: 'Lining cut-outs (unit, -GQ3, breathers)' });
     }
     // Parts by layout kind, in layout order (a later part paints over an earlier one).
     const groups = new Map();
@@ -376,7 +376,7 @@ Wiring.siteSim = (function () {
   function ventCells() {
     return Object.fromEntries(BREATHERS.map((ref, i) => {
       const v = itemBox(ref);
-      return [`vent${i ? i + 1 : ''}`, { air: { box: [v[0], v[1], B.base, B.base + LINING + 12, v[4], v[5]] }, title: `breather ${i + 1}` }];
+      return [`vent${i ? i + 1 : ''}`, { air: { box: [v[0], v[1], B.base, B.base + 32, v[4], v[5]] }, title: `breather ${i + 1}` }];
     }));
   }
   const patches = {
@@ -579,7 +579,7 @@ Wiring.siteSim = (function () {
   function index(items, validation, summaries) {
     const notes = [
       'Native 3D solver (tools/sim/): steady incompressible flow with Boussinesq buoyancy on a voxel grid of the drawn tower and the electrical box beside it, conjugate heat transfer through tubes, lining, glass, box walls, mounting plate and every part, Chen-Xu zero-equation turbulence with a log-law wall shear, wall films from the natural/forced correlations of the cabinet CFD, long-wave exchange inside each zone, outer faces with wind, sky, ground and sun as in stage 1 (box walls under the sun shield and behind the unit shaded). Same cases as stage 1.',
-      `Lumped: the climate unit (its intake and cold outlet in the box wall, 300 m3/h, cooling above 25 C at the intake and heating below 20 C, data sheet capacities), the booster -GQ1 with the hose (Delta AFC0912D: ${BOOSTER.p0} Pa shut-off, ${BOOSTER.qFreeM3h} m3/h free), the conduit with the cables, the box fans (40 m3/h each), the heater -EB3 (${EB3.heatW} W, ${EB3.m3h} m3/h, thermostat ${EB3.setHeat} C), the two breathers (together 2.5 m3/h at 5 Pa), the rotating joint (brush seal) and the air-curtain feed; the box parts are blocks from the 3D cabinet layout with typical loads, the box lined with ${LINING} mm foam.`
+      `Lumped: the climate unit (its intake and cold outlet in the box wall, 300 m3/h, cooling above 25 C at the intake and heating below 20 C, data sheet capacities), the booster -GQ1 with the hose (Delta AFC0912D: ${BOOSTER.p0} Pa shut-off, ${BOOSTER.qFreeM3h} m3/h free), the conduit with the cables, the box fans (40 m3/h each), the heater -EB3 (${EB3.heatW} W, ${EB3.m3h} m3/h, thermostat ${EB3.setHeat} C), the two breathers (together 2.5 m3/h at 5 Pa), the rotating joint (brush seal) and the air-curtain feed; the box parts are blocks from the 3D cabinet layout with typical loads, the box lined with foam as drawn (20 mm, 10 mm behind the plate).`
     ];
     if (validation && validation.rows) {
       const best = {};
