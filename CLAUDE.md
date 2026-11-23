@@ -89,6 +89,7 @@ versioned (`projects/*/pcb/view/`); after every routing or schematic change run
     python3 tools/pcb-view-export.py --project lh-mvp --board KF2
 
 It copies the KiCad project to a temporary folder (the source stays untouched) and runs kicad-cli:
-GLB, one SVG per layer on the page frame, schematic SVGs, BOM (joined with the spec's parts),
+GLB (merged into one primitive per material by `tools/lib/glb-merge.js`, else the routed board's
+tens of thousands of primitives freeze the page), one SVG per layer on the page frame, schematic SVGs, BOM (joined with the spec's parts),
 footprint positions, DRC summary and `manifest.json`. In the cabinet 3D view a double click on the
 board's device (`ref`) opens it.

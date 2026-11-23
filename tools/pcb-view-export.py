@@ -7,7 +7,9 @@ The boards come from projects/registry.js ("boards": id, title, ref, kicad .kica
 view folder). The KiCad project is read only: it is copied to a temporary folder first, so a
 board that another process is writing is never touched. kicad-cli then writes into the view
 folder (generated, gitignored):
-  board.glb            3D board with tracks, pads, zones, silkscreen and mask
+  board.glb            3D board with tracks, pads, zones, silkscreen and mask, merged into one
+                       primitive per material (tools/lib/glb-merge.js): kicad-cli writes one per
+                       track, pad and via, tens of thousands, which a browser cannot draw
   layers/<layer>.svg   one SVG per layer on the same page frame (black and white turned into
                        currentColor, so the page colours them), copper, silkscreen, mask, edge
   sch/*.svg            the schematic pages
@@ -159,6 +161,11 @@ def export_board(board, project):
         try:
             cli(['pcb', 'export', 'glb', '-f', '-o', glb, '--subst-models', '--include-tracks', '--include-pads', '--include-zones',
                  '--include-silkscreen', '--include-soldermask', pcb])
+            merged = glb + '.merged'
+            run = subprocess.run(['node', os.path.join(ROOT, 'tools', 'lib', 'glb-merge.js'), glb, merged], capture_output=True, text=True)
+            if run.returncode != 0:
+                raise RuntimeError(f'glb-merge failed: {run.stderr.strip()}')
+            os.replace(merged, glb)
         except RuntimeError as err:
             warnings.append(str(err))
 
