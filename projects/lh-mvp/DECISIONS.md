@@ -211,6 +211,18 @@ component list. DRAFT: a sketch for discussion, nothing is designed or ordered.
 | `site-section-plane` | The section is a plane the user moves (engine `3d-section-plane`); the first plane is the one through the tower axis (surroundings.js section). | User. | engine/cabinet3d-cut.js | user |
 
 
+### Air arrangement study, stage 1 (2026-11-23): thermal network
+
+The user asked whether cold in at the top and warm back from the bottom is right, and for a physics simulation in two stages: a quick model first, then an own 3D flow simulation (native code allowed), OpenFOAM later once the options narrow. Stage 1 is `tower-network.js` on the engine solver `engine/heat-network.js`; its results are in the notes panel (Air arrangement study). All inputs below are assumptions of Claude.
+
+| Id | Assumption or result | Where | Source |
+|---|---|---|---|
+| `site-net-cases` | Four cases: summer peak +45 C 20 % RH with clear-sky sun at 50 deg N (DNI 850, elevation 62 deg, diffuse 110 W/m2, 600 W/m2 on the window), wind 1 m/s, ground 60 C; humid summer +32 C 70 % RH, hazy sun; winter night -20 C, clear sky 20 K colder, wind 5 m/s; winter fog 0 C 95 % RH. Supply at the tower stub 22 C in summer, 25 C in winter; loop dew point 12 C in summer (the evaporator dries it), outside dew point + 3 K in winter. | tower-network.js CASES | Claude, assumption |
+| `site-net-model` | Zones well mixed: head, rotating tube, annulus, motor space, riser; outer surfaces with wind, sky, ground and sun (absorptance 0.35, emittance 0.9); 32 mm elastomer lining (0.034 W/mK); single 8 mm pane, its inside film 12 W/m2K under the air curtain, 4 without; pane frame on a thermal break (0.3 W/K to outside); posts to the plinth 0.5 W/K; motor 15 W, camera 5 W, 12 V converter 1.5 W; 40 m3/h booster flow. | tower-network.js | Claude, assumption |
+| `site-net-joint` | Pressure balance: the return conduit with 9 cables needs about 51 Pa for 40 m3/h; the open rotating joint (4.7 mm head floor gap, 8 mm skirt gap) passes about 77 % of the flow at 2.9 Pa, so the loop is not closed and the box would draw outside air through its seals. A brush seal in the head floor gap (0.3 mm equivalent) leaves about 2 %. | tower-network.js pressure | Claude, computed |
+| `site-net-result` | The arrangement changes the camera and the motor by a few K only; it decides the pane: cold in at the top keeps the pane 5-8 K warmer in winter and fog, and in humid summer keeps the outer pane 3 K above the outside dew point while the supply is at least 20 C. Proposal: keep the drawn arrangement, with the supply floor as a control rule, a sealed rotating joint and at least 40 m3/h through the tube (at 20 m3/h the camera body reaches about 39 C in the summer peak). With a sealed joint the winter loop air must be kept dry, else the pane needs about 40 W at -20 C. The head is buoyancy dominated (Richardson 2-5): the curtain on the pane is for stage 2. | tower-notes.js | Claude, proposal |
+
+
 ### Facts used
 
 | Id | Fact | Where | Source |

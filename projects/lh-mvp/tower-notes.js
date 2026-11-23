@@ -44,6 +44,31 @@ Wiring.towerNotes = (function () {
   ]);
   const head = { m: 11.5 - sketchHead.m + stackHead.m, J: 0.50 - sketchHead.J + stackHead.J };
 
+  // Stage 1 of the air study (tower-network.js): both arrangements in the four design cases,
+  // with a brush seal at the rotating joint; the open joint and the supply floor beside them.
+  function airStudy() {
+    const N = Wiring.towerNetwork;
+    const t = (v) => `${v.toFixed(1)}`;
+    const pair = (rs, fn) => rs.map(fn).map(t).join(' / ');
+    const open = N.pressure(N.FLOW.m3h);
+    const seal = N.pressure(N.FLOW.m3h, { gapH: 0.3 });
+    const study = N.study({ seal: true });
+    const lines = [
+      `Zones well mixed (head, rotating tube, annulus, motor space, riser); ${N.FLOW.m3h} m3/h booster flow; motor ${N.LOADS.motor} W, camera ${N.LOADS.camera} W; supply 22 C in summer, 25 C in winter; ${P.insul} mm lining; single pane. Values below: cold in at the top (as drawn) / cold in at the bottom, with a brush seal at the rotating joint.`
+    ];
+    study.forEach((s) => {
+      const rs = s.results;
+      lines.push(`${s.case.title}: inner pane ${pair(rs, (r) => r.T.glassIn)} C (loop dew point ${t(s.case.dpIn)} C), outer pane ${pair(rs, (r) => r.paneOutMargin)} K above the outside dew point, camera body ${pair(rs, (r) => r.T.camera)} C, motor ${pair(rs, (r) => r.T.motorBody)} C, head air ${pair(rs, (r) => r.T.head)} C; the air ${s.case.tAmb > 20 ? 'takes away' : 'brings'} ${pair(rs, (r) => Math.abs(r.gain))} W.`);
+    });
+    const humid = N.CASES.find((c) => c.id === 'summer-humid');
+    const floor = N.supplyFloor(humid, N.ARRANGEMENTS[0], { seal: true });
+    const head = study.map((s) => s.results[0].riHead);
+    lines.push(`Rotating joint: with the open 4.7 mm head floor gap and the ${P.gap} mm skirt gap about ${Math.round(open.leak * 100)} % of the flow leaves there at ${t(open.p)} Pa, because the return conduit with its cables needs about ${Math.round(seal.p)} Pa for ${N.FLOW.m3h} m3/h; the box would then draw outside air through its seals. A brush seal in the head floor gap brings the leak to about ${Math.round(seal.leak * 100)} % at ${Math.round(seal.p)} Pa, which the booster must deliver.`);
+    lines.push(`Buoyancy: in the rotating tube the forced flow wins (Richardson number below ${Math.max(0.1, Math.max(...study.map((s) => s.results[0].riTube))).toFixed(1)}); in the head buoyancy wins (Richardson ${t(Math.min(...head))}..${t(Math.max(...head))}), so the head stratifies and the curtain on the pane needs the 3D check of stage 2.`);
+    lines.push(`Result: the arrangement hardly changes the camera and the motor (a few K); it decides the pane. Cold in at the top keeps the pane 5-8 K warmer in winter and fog; in humid summer it cools the pane, which stays 3 K above the outside dew point while the supply is at least ${t(floor)} C. So the drawn arrangement stays, with the supply floor as a control rule, the joint sealed and at least ${N.FLOW.m3h} m3/h through the tube.`);
+    return lines;
+  }
+
   // Lowest lens height of the on-axis PoC chain with the motor above the reserve.
   const onAxis = S.reserve + (S.lensHeight - P.motorBottom);
 
@@ -78,6 +103,7 @@ Wiring.towerNotes = (function () {
       'The head turns within its own cylinder: no part of it sweeps past a fixed object. Keep any other fixed object at head height either away from the head or at least 500 mm from it (EN ISO 13854, body).',
       'Drive measures to settle in the risk assessment: limited speed and torque (force at the head surface, ISO/TS 15066 as a reference), stop on a following error, mechanical end stops beyond the limit switches; STO from the emergency stop, the box door and BG4.'
     ] },
+    { title: 'Air arrangement study, stage 1: thermal network', items: airStudy() },
     { title: 'Air loop', items: [`The climate unit blows freely into the box. The booster fan -GQ1 at the hose stub draws through a duct whose mouth faces the unit's cold outlet with an open gap (${S.duct.gap} mm assumed) and pushes the air through the insulated hose into the tower: riser, 360 deg channel in the stationary top cap, head floor, plenum, flat nozzle, the air curtain up the inner surface of the pane. Back down the tube past lens and camera, out at the tube base, past the bottom deck into the motor space, through the cable conduit (open inside at both ends) into the box and up to the unit intake.`] },
     { title: 'Main dimensions', items: [
       `Tubes ${P.sheet} mm aluminium with ${P.insul} mm foam lining: base D${P.base.rOut * 2} (Y ${P.base.y0}..${P.base.y1}), shell D${P.shellTube.rOut * 2} (Y ${P.shellTube.y0}..${f0(P.shellTube.y1)}), head D${H.rOut * 2} (Y ${f0(H.skirtY0)}..${f0(H.top)}); D${P.shell.rIn * 2} clear inside at the decks.`,
@@ -92,7 +118,8 @@ Wiring.towerNotes = (function () {
     ] },
     { title: 'Sight line', items: [sight] },
     { title: 'Open questions', kind: 'question', items: [
-      'Air into the rotating head: is the labyrinth channel with some leakage acceptable, or should the supply cross the rotation in a sealed rotary joint?',
+      'Rotating joint: brush seal or lip seal in the head floor gap (stage 1: the open joint leaks most of the flow); booster type for about 60 Pa at 40 m3/h, or a wider return path.',
+      'Loop air in winter: with the joint sealed the loop is not refreshed by dry outside air; keep its dew point low (desiccant in the box), else the pane needs about 40 W at -20 C, more than the 15-20 W PTC.',
       `Tube material and wall (aluminium 3 mm drawn); the head adds about ${f1(head.m)} kg and ${f1(head.J)} kgm2, which lowers the torsional resonance.`,
       `Shell tubes: rolled and welded aluminium, or a stock tube (spiral duct, pre-insulated double-wall chimney elements, which are also built from above); ${P.insul} mm elastomer lining against the earlier 30 mm PU double wall (about 20 % less insulation).`,
       `Skirt: is ${Math.round(P.shellTube.y1 - H.skirtY0)} mm overlap and an ${P.gap} mm gap right for wind-driven rain and ice?`,

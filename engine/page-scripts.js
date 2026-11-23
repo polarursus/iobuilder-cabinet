@@ -7,6 +7,7 @@ window.Wiring = window.Wiring || {};
 Wiring.pageScripts = [
   'engine/parts-lookup.js',
   'engine/settings.js',
+  'engine/heat-network.js',
   'parts/terminals.js',
   'parts/devices.js',
   'parts/markers.js',
