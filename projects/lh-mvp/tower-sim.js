@@ -323,7 +323,7 @@ Wiring.siteSim = (function () {
     const s1 = stage1(run, fl.leakShare);
     const st2 = { head: z.head && z.head.mean, tube: z.tube && z.tube.mean, annulus: z.annulus && z.annulus.mean, motorAir: z.motor && z.motor.mean, riser: z.riser && z.riser.mean, camera: pt.camera && pt.camera.mean, motor: pt.motor && pt.motor.mean, paneIn: pane.innerMean, paneOut: pane.outerMean, leak: fl.leakShare };
     const curtain = run.arrangement === 'top-down'
-      ? `curtain ${f1(fl.transferM3h)} m3/h out of the slot at ${f1(fl.slotVelocity)} m/s, ${f0(100 * (mid.share || 0))} % of it still rising within 20 mm of the pane at mid-height`
+      ? `curtain ${f1(fl.transferM3h)} m3/h out of the slot at ${f1(fl.slotVelocity)} m/s; within 20 mm of the pane at mid-height ${f1(mid.netM3h)} m3/h rise (slot air and the head air it takes along)`
       : `no curtain: ${f1(-fl.transferM3h)} m3/h leave the head through the slot into the channel; air rising within 20 mm of the pane at mid-height ${f1(mid.upM3h)} m3/h`;
     const line = `pane inside ${f1(pane.innerMean)} C (coldest ${f1(pane.innerMin)}, ${sign(pane.innerMargin)} K over the loop dew point ${f1(pane.dewIn)}), outside ${f1(pane.outerMean)} C (${sign(pane.outerMargin)} K over the outside dew point ${f1(pane.dewOut)}); `
       + `camera ${f1(st2.camera)} C, motor ${f1(st2.motor)} C, head air ${f1(st2.head)} C, tube air ${f1(st2.tube)} C; leak ${f0(100 * fl.leakShare)} % of ${f0(fl.supplyM3h)} m3/h, channel at ${f0(fl.channelPa)} Pa; ${curtain}; `
@@ -336,7 +336,7 @@ Wiring.siteSim = (function () {
       compare: { stage2: st2, stage1: s1.own, stage1SameLeak: s1.same }
     };
   }
-  function index(items, validation) {
+  function index(items, validation, summaries) {
     const notes = [
       'Native 3D solver (tools/sim/): steady incompressible flow with Boussinesq buoyancy on a voxel grid of the drawn tower, conjugate heat transfer through tubes, lining, glass and the PoC parts, Chen-Xu zero-equation turbulence with a log-law wall shear, wall films from the natural/forced correlations of the cabinet CFD, inside long-wave exchange with the mean radiant temperature of each zone, outer faces with wind, sky, ground and sun as in stage 1. Same cases, loads and 40 m3/h booster flow as stage 1.',
       'Lumped parts of the model: the hose and conduit (the return curve of stage 1 at the conduit stub), the rotating joint (stage 1 gap model, driven by the channel pressure), the head floor holes and the air-curtain feed (3 x D14 holes and the 170 x 4 mm slot as drawn), and the openings the drawing leaves out (tube windows near its base, return-air holes in the bottom deck: placeholders).'
@@ -360,6 +360,12 @@ Wiring.siteSim = (function () {
     if (pair.length) notes.push(`Cold in at the top / at the bottom, joint with brush seal: ${pair.join('; ')}.`);
     const open = ['summer-peak', 'winter-night'].map((id) => [cmp(`${id}.top-down.sealed`), cmp(`${id}.top-down.open`), id]).filter(([a, b]) => a && b);
     if (open.length) notes.push(`Open rotating joint (drawn arrangement): ${open.map(([a, b, id]) => `${id.replace('-', ' ')}: leak ${f0(100 * b.stage2.leak)} % instead of ${f0(100 * a.stage2.leak)} %, camera ${f1(b.stage2.camera)} C instead of ${f1(a.stage2.camera)} C, motor ${f1(b.stage2.motor)} C instead of ${f1(a.stage2.motor)} C, pane inside ${f1(b.stage2.paneIn)} C instead of ${f1(a.stage2.paneIn)} C`).join('; ')}.`);
+    const ref = summaries && summaries.get('summer-peak.top-down.sealed');
+    if (ref) {
+      const cu = ref.curtain || [];
+      notes.push(`Curtain (drawn arrangement, sealed joint; the same in every case): ${f1(ref.flow.transferM3h)} m3/h leave the slot at ${f1(ref.flow.slotVelocity)} m/s; within 20 mm of the pane ${cu.map((x) => f0(x.netM3h)).join(', ')} m3/h rise at the bottom, middle and top of the clear aperture (the jet takes head air with it), ${cu.map((x) => f1(x.vFirst)).join(', ')} m/s next to the glass; the film on the inner pane is about ${f0(ref.pane.innerFilm)} W/m2K. It stays on the pane in summer and winter.`);
+      notes.push(`The drawn feed (channel half a turn, 3 x D14 holes, 4 mm slot) needs about ${f0(ref.flow.channelPa - ref.flow.slotPa)} Pa: the channel stands at ${f0(ref.flow.channelPa)} Pa, the booster would have to give about ${f0(ref.flow.supplyPa)} Pa at the tower stub, and even the brush seal leaks ${f0(100 * ref.flow.leakShare)} %. The feed needs much larger openings.`);
+    }
     const cam8 = cmp('summer-peak.top-down.sealed.camera-8w');
     const cam5 = cmp('summer-peak.top-down.sealed');
     if (cam8 && cam5) notes.push(`Camera at 8 W instead of 5 W (summer peak, drawn arrangement): camera ${f1(cam8.stage2.camera)} C instead of ${f1(cam5.stage2.camera)} C (stage 1 ${f1(cam8.stage1.camera)} instead of ${f1(cam5.stage1.camera)} C).`);

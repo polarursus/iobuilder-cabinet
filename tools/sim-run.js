@@ -160,12 +160,14 @@ function collect(ctx) {
   const valPath = path.join(ctx.dir, 'validation.json');
   const validation = fs.existsSync(valPath) ? JSON.parse(fs.readFileSync(valPath, 'utf8')) : null;
   const done = runs.filter((r) => fs.existsSync(path.join(ctx.dir, `${r.id}.json`)) && fs.existsSync(path.join(ctx.dir, `${r.id}.slices.json`)));
+  const summaries = new Map();
   const items = done.map((r) => {
     const summary = JSON.parse(fs.readFileSync(path.join(ctx.dir, `${r.id}.json`), 'utf8'));
+    summaries.set(r.id, summary);
     const d = cfg.describe(r, summary);
     return { id: r.id, title: summary.title, group: d.group, label: d.label, line: d.line, converged: summary.converged, cellMm: summary.cellMm, summary: `${r.id}.json`, slices: `${r.id}.slices.json`, compare: d.compare };
   });
-  const index = Object.assign({ generated: new Date().toISOString(), runs: items, validation }, cfg.index(items, validation));
+  const index = Object.assign({ generated: new Date().toISOString(), runs: items, validation }, cfg.index(items, validation, summaries));
   fs.writeFileSync(path.join(ctx.dir, 'index.json'), JSON.stringify(index, null, 1));
   console.log(`index.json: ${items.length} of ${runs.length} runs`);
 }
