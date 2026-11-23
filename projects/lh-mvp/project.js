@@ -16,7 +16,7 @@ Wiring.project = {
   retiredWireIds: [24, 25, 26, 35, 36],
 
   // Dimensioning sheet: title of the plate-height stack.
-  dimensioning: { heightTitle: 'Plate height, rail column of R3 and R4' },
+  dimensioning: { heightTitle: 'Plate height, rail column of R3' },
 
   // Element types of the devices: colour of the device header in the sheets and the grouping of
   // the device list.

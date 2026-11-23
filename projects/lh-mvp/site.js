@@ -1,0 +1,65 @@
+window.Wiring = window.Wiring || {};
+
+// Site layout of one MVP unit and the interface between the electrical box and the camera tower:
+// one set of numbers that cabinet.js (box side) and the tower files (tower-*.js, site-*.js) both
+// read. Sources and choices: projects/lh-mvp/DECISIONS.md, "Tower and site of 2026-11-23".
+//
+// Site frame: mm, Y up, ground at Y 0, tower axis at x = z = 0. The window looks towards -Z at
+// home; the box stands on +Z with its tower-facing wall towards the tower and its door on +X
+// (the tower's service side). The engine's enclosure frame: x along the box width from the far
+// wall, y up from the box bottom, z from the back wall to the door; the engine draws a site
+// point p at rotY(p) + frame.offset in it (enclosure x = 1024 - Z, y = Y - 230, z = X + 200).
+Wiring.site = (function () {
+  'use strict';
+
+  // Lowest band kept free of openings, entries and electrical parts against water from below
+  // (user working assumption of 2026-11-23, to confirm), and the optical axis at the window
+  // (user: 800-1200 mm, the lower the better; 1095 is the lowest the on-axis PoC chain allows).
+  const reserve = 200;
+  const lensHeight = 1095;
+
+  // Box: Schneider Spacial S3D NSYS3D8640P, 800 x 600 x 400 (H x W x D), its bottom on the base
+  // frame at the reserve height (flood gap, IP66 is not immersion-proof).
+  const tower = { shellOut: 224, axis: [0, 0] };
+  const box = { gap: 200, base: reserve, w: 600, h: 800, d: 400 };
+  box.z0 = tower.shellOut + box.gap;
+  box.z1 = box.z0 + box.w;
+  box.y1 = box.base + box.h;
+
+  // Climate unit -EC1 outside on the far wall (enclosure x = 0): on the cradle ac.bottom above
+  // the box bottom, its edge zEnc from the back wall (centred on the flat 377 mm of the S3D side
+  // panel). Its openings are placeholders until the cut-out drawing comes.
+  const ac = { h: 585, w: 305, d: 305, bottom: 70, zEnc: 36 };
+
+  // Hose (cold supply) and conduit (cables and return air) on the tower axis plane (site X 0,
+  // the middle of the box depth): box stub height, tower stub height, sizes. The hose sits above
+  // the conduit, both above the reserve with their whole stub.
+  const ports = {
+    hose: { id: 75, od: 105, stubIn: 37.5, stubOut: 40, flange: 54, boxY: 400, towerY: 340 },
+    conduit: { id: 56, od: 66, stubIn: 28, stubOut: 31, flange: 43, boxY: 290, towerY: 240 }
+  };
+  // Stub ends: 30 mm out of the box wall, 28 mm out of the tower shell.
+  const stubs = { box: box.z0 - 30, tower: tower.shellOut + 28 };
+
+  // The flexible run between the stubs (S shape, through these control points).
+  function run(key) {
+    const p = ports[key];
+    const zb = stubs.box;
+    const zt = stubs.tower;
+    return [[0, p.boxY, zb], [0, p.boxY - 6, zb - 30], [0, (p.boxY + p.towerY) / 2, (zb + zt) / 2], [0, p.towerY + 6, zt + 30], [0, p.towerY, zt]];
+  }
+
+  // Cold-air duct inside the box from the unit's outlet to the hose stub: 120 x 70 mm on the
+  // hose axis, across the box width.
+  const duct = { w: 120, h: 70 };
+
+  // Site point of an enclosure-frame position and the drawing coordinates cabinet.js uses
+  // (y down from the box top, z from the back wall).
+  const encY = (siteY) => box.h - (siteY - box.base);
+  const encZ = (siteX) => siteX + box.d / 2;
+
+  return {
+    reserve, lensHeight, tower, box, ac, ports, stubs, run, duct, encY, encZ,
+    frame: { rotY: -90, offset: [box.z1, -box.base, box.d / 2] }
+  };
+})();

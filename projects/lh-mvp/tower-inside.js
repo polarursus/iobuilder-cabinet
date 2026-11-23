@@ -1,0 +1,88 @@
+window.Wiring = window.Wiring || {};
+Wiring.siteParts = Wiring.siteParts || {};
+
+// Inside the stationary tower: the metal tube (replaces the printed PoC tube), port stubs, fan
+// GQ1, cable runs and the cable loop for the +-180 deg travel, limit switches and their cam,
+// door switch, 12 V converter TB3, NTCs and the ZXS20 gearbox (simplified from the vendor
+// drawing, no STEP). After Tower/src/parts-links.js of the tower sketch (2026-11-23).
+Wiring.siteParts.inside = (function () {
+  'use strict';
+
+  const P = Wiring.towerParams;
+  const sp = P.ports.supply;
+  const rp = P.ports.ret;
+  const rO = P.shell.rOut;
+  const stubOut = Wiring.site.stubs.tower;
+  const dz = P.dz;
+  const parts = [];
+  const add = (p) => parts.push(Object.assign({ group: 'tower', moves: 'stationary' }, p));
+
+  // Metal tube on the gearbox output: aluminium assumed (material open), PoC outside diameter.
+  const U = P.tube;
+  add({
+    id: 'tower-tube-metal', label: 'Rotating tube, metal (aluminium assumed)', colour: '#aeb8c2', moves: 'rotating',
+    dims: `D${U.rOut * 2} x ${U.wall} wall, Y ${U.y0}..${U.y1}, ${U.base} mm base disc; replaces the printed PoC tube`,
+    prims: [{ ring: { rIn: U.rOut - U.wall, rOut: U.rOut, y0: U.y0 + U.base, y1: U.y1 } }, { ring: { rIn: 30, rOut: U.rOut, y0: U.y0, y1: U.y0 + U.base } }]
+  });
+
+  // Port stubs through the shell wall towards the box, fan GQ1 inline in the supply stub.
+  const riserMid = (P.riser.rIn + P.riser.rOut) / 2;
+  add({
+    id: 'tower-port-stubs', label: 'Tower port stubs', colour: '#6d7680', dims: `supply at Y ${sp.y}, return at Y ${rp.y}`,
+    prims: [
+      { pipe: { rIn: sp.rIn, rOut: sp.rStub, a: [0, sp.y, riserMid], b: [0, sp.y, stubOut] } },
+      { pipe: { rIn: sp.rStub, rOut: sp.rStub + 14, a: [0, sp.y, rO], b: [0, sp.y, rO + 4] } },
+      { pipe: { rIn: rp.rIn, rOut: rp.rStub, a: [0, rp.y, P.shell.rIn - 4], b: [0, rp.y, stubOut] } },
+      { pipe: { rIn: rp.rStub, rOut: rp.rStub + 12, a: [0, rp.y, rO], b: [0, rp.y, rO + 4] } }
+    ]
+  });
+  add({ id: 'tower-fan-gq1', label: 'Tower fan GQ1 (inline in the supply stub)', colour: '#26292d', dims: 'D70 x 25 axial fan', prims: [{ pipe: { rIn: 30, rOut: 35, a: [0, sp.y, 196], b: [0, sp.y, 220] } }, { cyl: { r: 13, a: [0, sp.y, 198], b: [0, sp.y, 218] } }] });
+
+  // Cable runs: motor to the conduit, conduit up the wall to the loop's fixed end.
+  const L = P.loop;
+  const fixed = P.at(L.rOut, L.fixedPhi);
+  const wall = P.at(160, -25);
+  add({
+    id: 'tower-cables', label: 'Cable runs (motor, loop)', colour: '#d0782b',
+    prims: [
+      { tube: { r: 7, curve: true, points: [[0, rp.y, P.shell.rIn - 6], [-30, rp.y + 20, 172], [wall[0], rp.y + 80, wall[1]], [wall[0], L.y - 40, wall[1]], [fixed[0], L.y, fixed[1]]] } },
+      { tube: { r: 6, curve: true, points: [[-6, 262 + dz, 40], [-6, 240 + dz, 90], [-3, rp.y + 8, 150], [0, rp.y, P.shell.rIn - 6]] } }
+    ]
+  });
+  // Cable loop: flat spiral from the tube to the fixed end, for 360 deg of travel (+-180).
+  const loop = [];
+  for (let i = 0; i <= 96; i++) {
+    const u = i / 96;
+    const [x, z] = P.at(L.rIn + (L.rOut - L.rIn) * u, L.fixedPhi - 360 * L.turns * (1 - u));
+    loop.push([x, L.y, z]);
+  }
+  add({ id: 'tower-cable-loop', label: 'Cable loop to the rotating part (camera data, 12 V, T/RH, NTCs, PTC)', colour: '#d0782b', moves: 'flexible', dims: `spiral r ${L.rIn}..${L.rOut}, ${L.turns} turns for +-${P.travel} deg travel, at Y ${L.y}`, prims: [{ tube: { r: 5, curve: true, points: loop } }] });
+
+  // Limit switches side by side opposite the cam's home angle (end of travel at about +-180).
+  const deckTop = P.deck.bottomY + P.deck.t;
+  const C = P.limits;
+  const ends = [C.camPhi + 180 - C.gap, C.camPhi + 180 + C.gap];
+  add({ id: 'tower-limit-switches', label: 'Limit switches BG1 / BG2 (+-180 deg)', colour: '#f0c22c', dims: `at ${ends.join(' and ')} deg, the cam at ${C.camPhi} deg at home; exact positions follow the cam and the switch travel`, prims: ends.map((phi) => ({ box: [-9, 9, deckTop, deckTop + 40, 113, 143], rotY: phi })) });
+  add({ id: 'tower-limit-cam', label: 'Limit cam on the tube base disc', colour: '#f0c22c', moves: 'rotating', prims: [{ box: [-8, 8, P.tube.y0 + P.tube.base, P.tube.y0 + P.tube.base + 12, 101, 112], rotY: C.camPhi }] });
+  add({ id: 'tower-door-switch', label: 'Door safety switch BG4', colour: '#f0c22c', prims: [{ box: [-12, 12, 640 + dz, 700 + dz, 150, 178], rotY: 57 }] });
+
+  // 12 V converter TB3 on a short DIN rail under the bottom deck (above the bottom reserve).
+  const by = P.deck.bottomY;
+  add({ id: 'tower-tb3', label: 'Camera supply TB3, 12 V converter', colour: '#5f7364', dims: 'DIN module about 52 x 90 x 55', prims: [{ box: [-26, 26, by - 100, by - 10, 120, 175], rotY: 110 }, { box: [-60, 60, by - 60, by - 25, 175, 182], rotY: 110 }] });
+
+  add({ id: 'tower-ntc-motor', label: 'NTC on motor / gearbox', colour: '#ff9b1f', dims: 'D6 bead', prims: [{ cyl: { r: 4, a: [46, 336 + dz, 0], b: [56, 336 + dz, 0] } }] });
+  add({ id: 'tower-ntc-camera', label: 'NTC on the camera body', colour: '#ff9b1f', moves: 'rotating', dims: 'D6 bead', prims: [{ cyl: { r: 4, a: [56, 575 + dz, 10], b: [64, 575 + dz, 10] } }] });
+
+  // ZXS20 strain-wave gearbox and its 20 mm cast-iron motor adapter, after the vendor drawing.
+  const y = { flange: 322.7 + dz, adapterTop: 342.7 + dz, rimTop: 352.7 + dz, out: 380.2 + dz };
+  add({
+    id: 'poc-zxs20-simplified', label: 'ZXS20 gearbox + cast-iron adapter (simplified, PoC)', colour: '#50565e',
+    dims: `rim D93 x 10, body D72, output at Y ${Math.round(y.out)}; adapter 20 mm`,
+    prims: [
+      { box: [-32, 32, y.flange, y.flange + 12, -32, 32] },
+      { ring: { rIn: 0, rOut: 46.5, y0: y.flange + 12, y1: y.rimTop } },
+      { ring: { rIn: 0, rOut: 36, y0: y.rimTop, y1: y.out } }
+    ]
+  });
+  return parts;
+})();

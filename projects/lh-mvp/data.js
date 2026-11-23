@@ -825,7 +825,7 @@ Wiring.data = {
 
   // Open questions of the draft; the decisions and contract facts are in projects/lh-mvp/DECISIONS.md.
   openItems: [
-    { topic: 'Enclosure', text: 'Working assumption: Schneider Spacial S3D NSYS3D12640P, 1200 x 600 x 400 mm, IP66, mounting plate NSYMM126 (550 x 1150), on an own galvanised base frame with a cradle for the climate unit and an own white aluminium sun shield. Proposed by Claude, not confirmed by the user. Parts are placed (placement layout); no conductor is routed yet, so there are no lengths or purchasing quantities.' },
+    { topic: 'Enclosure', text: 'Proposal: Schneider Spacial S3D NSYS3D8640P, 800 x 600 x 400 mm, IP66, mounting plate NSYMM86 (550 x 750), its bottom 200 mm above ground on an own galvanised base frame (flood gap) with a cradle for the climate unit, and an own white aluminium sun shield. Proposed by Claude from the user request of 2026-11-23 (height set by the climate unit); not confirmed. Parts are placed (placement layout); no conductor is routed yet, so there are no lengths or purchasing quantities.' },
     { topic: 'Climate unit', text: 'Working assumption: Seifert OC 8708YF-230V (R1234yf, 585 x 305 x 305 mm, 27 kg, IP56) on the side wall facing away from the tower. The cut-out drawing is missing: the wall openings and the cold-air duct to the tower hose are placeholders.' },
     { topic: 'Airflow for the image processing computer', text: 'The iEP-6020E (Orin NX) is rated -25 to 50 C only with 0.5-0.8 m/s airflow: the box circulation must blow across it.' },
     { topic: 'Motion and cabinet control PC', text: 'UP Squared 7100: the GbE controller is not stated; OPEN whether it suits the IO Builder EtherCAT master. GPIO logic level not stated, 3.3 V assumed until confirmed.' },
