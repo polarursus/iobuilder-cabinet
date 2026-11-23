@@ -452,7 +452,8 @@ Wiring.siteSim = (function () {
   // air) with the hose (K 2 for the fan exit into the stub, the S bends and the run); the
   // conduit with its cables (the stage 1 law); the box fans -GQ2 and -GQ3 at a fixed 40 m3/h
   // each; the cabinet heater -EB3 (STEGO CR 027: 35 m3/h free blowing, 475 W at +20 C) on its
-  // own thermostat at 12 C at its intake, a reserve below the unit's 20 C. The two breathers
+  // own thermostat at 12 C at its intake (off at 12 C, full on at 5 C), a reserve below the
+  // unit's 20 C. The two breathers
   // (STEGO DA 084, no flow published) pass together what a 400 mm2 orifice passes: 2.5 m3/h at
   // 5 Pa, as a straight law. The box loads are typical figures (kf2-board.json power_budget,
   // data.js); the tower loads are those of stage 1. Winter night variants: -EB3 held on at full
@@ -461,7 +462,9 @@ Wiring.siteSim = (function () {
   const RHO = 1.16;
   const UNIT = { m3h: 300, setCool: 25, setHeat: 20, gain: 500, coolL35L35: 780, coolL35L50: 600, tiSlope: 0.015, heatW: 400 };
   const BOOSTER = { p0: 131, qFreeM3h: 174, heatW: 9 };
-  const EB3 = { m3h: 35, setHeat: 12, gain: 500, heatW: 475 };
+  // -EB3 thermostat: off at the dial value, on again 7 K lower (its switching difference): a
+  // proportional band of 7 K below 12 C, full power at 5 C.
+  const EB3 = { m3h: 35, setHeat: 12, gain: 475 / 7, heatW: 475 };
   const HOSE = { K: 2.0, ua: 0.1 };
   const CONDUIT = { ua: 0.25 };
   const BOX_FANS = { m3h: 40, heatW: 2.5 };
