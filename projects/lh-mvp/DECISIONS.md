@@ -288,8 +288,11 @@ shows -QA1 instead of -TB2. 2026-11-23, -KF2 rev 0.2 in the wiring data: 128 (wi
 cable cores 0/32, bundle cables 0/30): wires 68-71 are new (second X01 contacts, the S2 feed),
 wires 64 and 65 end on X18, cables WG10-WG12, WG18 and WG19 are gone, WD10 starts at X11, WG13
 at -XF1, eleven bundle cables and the three cores of WG34 are new; the device list drops -BT1,
--BT2 and -BT4 and adds -EB2, -XF1, -BT6 to -BT11, -GQ2 and -GQ3; still 8 pages. The other checks
-need conductor routes and do not run for this project.
+-BT2 and -BT4 and adds -EB2, -XF1, -BT6 to -BT11, -GQ2 and -GQ3; still 8 pages. 2026-11-23,
+router and safety chain: 128 (wires 0/69, cable cores 0/31, bundle cables 0/28): wires 40-43 and
+45-47 and the cores of WG5 are gone, wire 64 now ends on -SF1.11, wires 82-84 are new, WD10 and
+WG23 are gone, WG21 and WG22 end on -TF1; the device list drops -XD6, -KF4 and -BG4; 9 pages.
+The other checks need conductor routes and do not run for this project.
 
 ## Control board -KF2 draft of 2026-11-22
 
@@ -549,4 +552,33 @@ The user: "take every theoretical step" for EMC. Cabinet and wiring side committ
 |---|---|---|---|---|
 | `kf2-r2-silk-labels` | Header labels "Xnn FUNCTION -DEVICE" from `silk_label` (names as in data.js), reading from the edge the header faces, pin texts where they fit; the foundry manual's header logo (iobuilder-header.png, traced to silk polygons, 50 x 7.4 mm) with name, designation, revision, date, 24 V PELV and an S/N field on the top. Rev 0.3: labels of connectors and fuses at least 1.5 mm and bold (user). | User requests. | silk.py, silk_tidy.py, bitmap_silk.py | user (labels, logo), Claude (placement) |
 | `kf2-up-model` | The UP Squared 7100 model comes from AAEON's STEP (UP-Squared-7100-2D3D-Drawing.zip from the user), meshed through KiCad (occt-import-js gave no triangles), without its 32 mm case spacers: cad/KF1_up-squared-7100/. Measured: CN8 centre at the spec's (97.9, 107.5), 8.8 mm high; I/O band 28 mm high and 28 mm deep; heatsink 18.2 mm. Rev 0.3: the UP upside down (heatsink out), CN8 into a standard 8.5 mm socket (11 mm gap), all five holes on standoffs, the I/O band through a cut-out in the -KF2 left edge, -KF2 about 20 mm off the plate, board 270 x 152. | User: heatsink outwards, plugged directly; the raised sockets in stock give at most 16 mm, too little for the 28 mm I/O band, and an overhang leaves two UP holes unsupported. | registry boards[].attachments; rev 0.3 | user (mounting), Claude and the KiCad agent (geometry) |
+
+## Router and safety chain (2026-11-23)
+
+User decisions of 2026-11-23, applied to `data.js`, `cabinet.js`, `sheets.js` and `project.js`.
+DRAFT: the rows below are drafts until the user accepts them.
+
+### Decisions
+
+| Id | Decision | Why | Where | Source |
+|---|---|---|---|---|
+| `net-rutc50` | -TF1 is a Teltonika RUTC50 5G router (5 x Gigabit RJ45, 2 x SIM, 9-50 V DC on a 4-pin power socket: 1 power, 2 ground, 3 digital input, 4 digital output; passive PoE input on LAN1 only, not used; 130.4 x 42.6 x 103.4 mm, 452 g; 4.61 W idle to 15.68 W max at 24 V; RED with EN 18031-1/-2, EU type examination NB2906.2024.000530). LH supplies it, IO Builder mounts and powers it. | Draft. User decision. | data.js -TF1 | user 2026-11-23; facts from the Teltonika wiki |
+| `net-no-switch` | The separate Ethernet switch -KF4 goes with its supply cable -WD10 and the modem patch cable -WG23. -WG21 (-KF1 LAN2) goes to router port 2, -WG22 (-KF5 LAN1) to port 3; port 1 (PoE input) stays unused, ports 4 and 5 are free, one for service. -WD9 feeds the router from -KF2 X11.1/2 to its socket pins 1 and 2; X11.3/4 is a spare switched 24 V output. | Draft. The router has five ports. | data.js; cabinet.js R2; sheets.js 5 | user 2026-11-23 |
+| `net-kf5-no-5g` | The 5G SKU of -KF5 is no longer needed. | Draft. The router carries the 5G link. | data.js -KF5 | user 2026-11-23 |
+| `net-rutc50-rail` | -TF1 is drawn on R2 on its DIN rail kit, bottom face to the rail, 103.4 mm along the rail and 130.4 mm high, the RJ45 ports towards duct V2; R2 keeps 67.6 mm (19.9 %). 130.4 mm along the rail would leave 40.6 mm (12 %). | Draft. The kit and the orientation are not known yet. | cabinet.js R2 | Claude, placeholder |
+| `safety-minimum` | No safety function beyond what the regulation requires. The tower opens only with tools after lockout at the main switch -QB1; no door opening and no service mode with motion while the tower is open. | Draft. User rule. | project | user 2026-11-23 |
+| `safety-no-bg4` | The tower closed sensor -BG4 goes, with its pass-through terminals -XD6, its cable -WG5 and wires 42, 43, 46 and 47. Supersedes `site-closed-sensor` and the data.js part of `site-no-door-switch`. | Draft. Follows `safety-minimum`. | data.js; cabinet.js R2; sheets.js 4, 6 | user 2026-11-23 |
+| `safety-bg3-signal` | -BG3 is a plain door / intrusion contact on the box door, NC, signal only, to -KF2 X31 DI2 (closed = door closed); it leaves the STO chain (wires 41 and 45 go). | Draft. Not a safety function. | data.js -BG3, -WG15 | user 2026-11-23 |
+| `safety-estop-qa1` | The emergency stop -SF1 stays (Machinery Regulation Annex III 1.2.4.3). Its contact 11-12 sits in series with the -QA1 coil: -KF2 X18.1 to SF1.11 (wire 64), SF1.12 to QA1.A1 (wire 82), QA1.A2 back to X18.2 (wire 65). This is the credited stop function: stop category 0, Category 1, PL c, with -QA1 as the well-tried component. | Draft. The STO of the drive has no safety rating in its manual, so it is not credited. | wires 64, 65, 82 | user 2026-11-23 |
+| `safety-estop-sto` | Contact 21-22 of -SF1 opens the STO feed of both STO inputs: -XD3 P3 to SF1.21 (wire 44), SF1.22 to STO1 and STO2 (wires 83, 84, two wires in SF1.22); STO COM stays (wire 48). Extra measure, not credited. -XD3 P2 is a spare S1 clamp. | Draft. User. | wires 44, 48, 83, 84 | user 2026-11-23 (wire layout Claude) |
+| `safety-wire-ids` | Wire 64 keeps its id (the coil feed from X18.1) and now ends on SF1.11; 44 keeps its id (STO feed into SF1.21) and 48 (STO COM). Retired: wires 40-43 and 45-47, cable WG5 (its cores 1-4 all served -BG4), devices -BG4 and -XD6; new: 82, 83, 84. | Draft. Ids are reused only where a wire keeps its role. | project.js retired lists | Claude |
+
+### Open items
+
+| Id | Open item | Where |
+|---|---|---|
+| `net-open-rutc50` | The DIN rail kit of the RUTC50 and how it sits on the rail; antenna connector count and type, antennas and their mounting on the box; IP rating and operating temperature (not stated on the Teltonika wiki) against the box interior. | -TF1 |
+| `safety-open-ra` | The risk assessment of the MVP (unfenced operation) has to confirm Category 1 / PL c for the emergency stop through -QA1, and the lockout procedure for opening the tower. | -SF1, -QA1 |
+| `safety-open-sto-wiring` | Two wires in SF1.22 (to STO1 and STO2), 0.75 mm2 as before: check the contact block terminal and the A6 STO connector (lh-poc used 0.5 mm2 into its spring terminals). | -SF1, -TA1 |
+| `safety-open-tower` | The tower files still have to drop the -BG4 parts (simulation agent). | tower-*.js |
 

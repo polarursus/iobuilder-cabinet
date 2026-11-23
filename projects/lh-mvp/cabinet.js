@@ -85,7 +85,7 @@ Wiring.cabinet = (function () {
         ]
       },
       {
-        id: 'R2', title: '24 V supply, 24 V distribution, brake, limit switch and safety chain terminals, brake relay, Ethernet switch, 5G modem', x: 45, y: 425, length: 340, zone: [310, 550],
+        id: 'R2', title: '24 V supply, 24 V distribution, brake and limit switch terminals, brake relay, 5G router', x: 45, y: 425, length: 340, zone: [310, 550],
         items: [
           { part: 'END-STOP' },
           size('TB1', 'TB1 24 V 480 W'),
@@ -97,12 +97,9 @@ Wiring.cabinet = (function () {
           size('KF3', 'KF3'),
           { gap: 4 },
           ...block('XD5', ['TB-2.5', 'TB-2.5', 'TB-2.5', 'TB-2.5', 'TB-2.5', 'TB-2.5'], 'END-PLATE'),
-          ...block('XD6', ['TB-2.5', 'TB-2.5', 'TB-2.5', 'TB-2.5'], 'END-PLATE'),
           { part: 'END-STOP' },
           { gap: 10 },
-          placeholder('KF4', 'KF4 switch', 25, 100, 90, 50, 'small unmanaged industrial 5-port switch, type open'),
-          { gap: 5 },
-          placeholder('TF1', 'TF1 5G modem', 50, 120, 100, 60, 'dual-SIM 5G router on a DIN bracket, supplier open (may be LH; may be replaced by the 5G SKU of -KF5)')
+          placeholder('TF1', 'TF1 5G router', 103.4, 130.4, 42.6, 65.2, 'Teltonika RUTC50 (130.4 x 42.6 x 103.4 mm, W x H x D, Teltonika wiki) on its DIN rail kit, bottom face to the rail, 103.4 mm along the rail with the RJ45 ports towards duct V2; the kit and the orientation are assumed, the kit depth is not included')
         ]
       },
       {
@@ -204,7 +201,7 @@ Wiring.cabinet = (function () {
       // from in front of the unit's outlet into the hose. Inline fan about D100 assumed.
       { ref: 'GQ1', wall: 'right', inside: true, round: true, z: S.encZ(0) - S.booster.d / 2, y: S.encY(hose.boxY) - S.booster.d / 2, w: S.booster.d, h: S.booster.d, in: S.booster.l, out: 0, tag: 'booster, X21', note: `placeholder, inline fan D${S.booster.d} x ${S.booster.l} mm assumed, at the hose stub` },
       { ref: 'BT7', group: 'field', label: 'BT7 NTC2', tag: 'NTC2, cold outlet', wall: 'left', inside: true, z: S.encZ(70), y: S.encY(hose.boxY + 30), w: 10, h: 10, in: 25, out: 0, note: 'NTC2, 10k temperature point at the climate unit cold outlet (-KF2 X45.3/4)' },
-      { ref: 'BG3', tag: '', wall: 'top', inside: true, x: 545, z: 355, w: 30, h: 40, in: 60, out: 0, note: 'door switch at the top of the frame, lock side (placement proposal)' },
+      { ref: 'BG3', tag: 'X31', wall: 'top', inside: true, x: 545, z: 355, w: 30, h: 40, in: 60, out: 0, note: 'door contact at the top of the frame, lock side: intrusion signal only, NC to -KF2 DI2 (placement proposal; size from the former safety switch)' },
       { ref: 'glands', label: 'cable gland plate', tag: 'S3D standard, size assumed', wall: 'bottom', x: 300, z: 200, w: 495, h: 220, in: 2, out: 2, note: 'factory gland plate in the bottom; 495 x 220 mm assumed; the box bottom is the top of the flood gap' },
       { ref: 'WD1', label: '-WD1 gland', tag: 'M20', wall: 'bottom', x: 120, z: 270, w: 28, h: 28, round: true, in: 15, out: 25, note: 'supply cable gland, M20 placeholder (cable size open)' },
       // The only M12 socket at the box wall: -XF1 (W-X47) of the outside probe A1 on -KF2 X47;

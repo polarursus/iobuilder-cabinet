@@ -17,11 +17,11 @@ Wiring.project = {
 
   // Wire ids of earlier versions of this draft, never given again (old saved states may still
   // name them).
-  retiredWireIds: [24, 25, 26, 35, 36, 59, 60, 61],
+  retiredWireIds: [24, 25, 26, 35, 36, 40, 41, 42, 43, 45, 46, 47, 59, 60, 61],
   // Cable and device ids of earlier versions of this draft, never given again (old saved states
-  // may still name them): the RS-485 probe bus cables and probes and the PC COM wafer cables.
-  retiredCableIds: ['WG10', 'WG11', 'WG12', 'WG18', 'WG19'],
-  retiredDeviceIds: ['BT1', 'BT2', 'BT4'],
+  // may still name them).
+  retiredCableIds: ['WD10', 'WG5', 'WG10', 'WG11', 'WG12', 'WG18', 'WG19', 'WG23'],
+  retiredDeviceIds: ['BG4', 'BT1', 'BT2', 'BT4', 'KF4', 'XD6'],
 
   // Dimensioning sheet: title of the plate-height stack.
   dimensioning: { heightTitle: 'Plate height, rail column of R3' },
@@ -34,7 +34,7 @@ Wiring.project = {
     { key: 'drive', title: 'Servo drive', classes: 'TA' },
     { key: 'controller', title: 'Computers, control board and network', classes: 'KF, TF' },
     { key: 'relay', title: 'Relays and diodes', classes: 'KF, RA' },
-    { key: 'operator', title: 'Emergency stop, door switch and tower closed sensor', classes: 'SF, BG' },
+    { key: 'operator', title: 'Emergency stop and door contact', classes: 'SF, BG' },
     { key: 'terminal', title: 'Terminals and earthing', classes: 'XD, XE' },
     { key: 'connector', title: 'Supply point and wall socket', classes: 'XD, XF' },
     { key: 'cooling', title: 'Climate unit, heaters and fans', classes: 'EC, EB, GQ' },

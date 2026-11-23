@@ -248,7 +248,7 @@ Wiring.data = {
     {
       id: 'TA1', name: 'Servo drive', type: 'StepperOnline A6-EC 400 W with STO, as in lh-poc (placeholder, size open)', group: 'drive',
       x: 1580, y: 60, w: 190, h: 290,
-      part: 'StepperOnline A6-EC400H2B1-M17-STO (placeholder)', source: 'size open: to be chosen for the MVP axis; EtherCAT, STO; mounted with its whole conductive bottom on the bare galvanised mounting plate (A6 manual 3.4.3); motor and encoder cable shields clamped on the plate under it', state: 'planned',
+      part: 'StepperOnline A6-EC400H2B1-M17-STO (placeholder)', source: 'size open: to be chosen for the MVP axis; EtherCAT, STO; mounted with its whole conductive bottom on the bare galvanised mounting plate (A6 manual 3.4.3); motor and encoder cable shields clamped on the plate under it; STO1 and STO2 fed through the emergency stop -SF1 21-22, not credited (the manual gives the STO no safety rating)', state: 'planned',
       pins: [
         { id: 'L1', side: 'l', at: 90, label: 'L1' },
         { id: 'L2', side: 'l', at: 115, label: 'L2' },
@@ -268,7 +268,7 @@ Wiring.data = {
     {
       id: 'QA1', name: 'Drive contactor', type: 'modular contactor between -FC1 and -TA1: 230 V AC main contacts (L and N), 24 V DC coil, NC mirror contact (EN 60947-4-1 Annex F) to a -KF2 input', group: 'protection',
       x: 1330, y: 290, w: 190, h: 265,
-      part: 'Finder 22.74.0.024.1717 (proposal)', source: '4-pole 32 A AC-1, 3 NO + 1 NC mirror contact, 24 V AC/DC coil, 35 x 85 x 64.4 mm (Finder 22 series datasheet); coil on -KF2 X18 (switched output F10 T1A, dropped in hardware when the board watchdog trips), mirror contact on -KF2 X33 (DI4)', state: 'planned',
+      part: 'Finder 22.74.0.024.1717 (proposal)', source: '4-pole 32 A AC-1, 3 NO + 1 NC mirror contact, 24 V AC/DC coil, 35 x 85 x 64.4 mm (Finder 22 series datasheet); coil on -KF2 X18 (switched output F10 T1A, dropped in hardware when the board watchdog trips) through the emergency stop -SF1 11-12, mirror contact on -KF2 X33 (DI4)', state: 'planned',
       note: 'De-energizes the servo drive -TA1. Third NO contact spare. Coil about 2.6 W (distributor data of 22.74.0.024.1710, kf2-board.json).',
       pins: [
         { id: '1', side: 'l', at: 90, label: '1 (L in)' },
@@ -316,7 +316,7 @@ Wiring.data = {
       id: 'KF2', name: 'Industrial control board', type: 'PCB rev 0.2, 240 x 152 mm, 24 V and 12 V PELV only: 24 V in X01, 12 V in X02 from -TB2, per-branch fuses, 8 switched outputs, hardware watchdog, PWM fans with tach, isolated inputs, RS-485 bus 3, I2C T/RH probes, NTC inputs', group: 'controller',
       x: 1790, y: 1180, w: 300, h: 515,
       part: 'own design (PCB), projects/lh-mvp/pcb/kf2-board.json rev 0.2', source: 'carrier and companion board of the motion and cabinet control PC -KF1 (stacked, J1 ribbon to CN8): drives the switched outputs and reads the inputs through isolation and protection on the board; the safety chain is only fed through the fuses F01/F02 (X03); Phoenix MSTB 2,5 headers for power, MC 1,5 for signals; tower cables plug straight onto the headers', state: 'planned',
-      note: 'No 230 V and no PE on the board. The box T/RH sensor is the SHT40 on the board (U43). Switched outputs allow a remote restart of the cameras, the network (5G modem and Ethernet switch) and the image processing computer; the fans are always powered, speed and stop by PWM. When the watchdog trips the -QA1 coil drops, the window heater is forced on, the fans run at 100 % and the PC is reset through J4.',
+      note: 'No 230 V and no PE on the board. The box T/RH sensor is the SHT40 on the board (U43). Switched outputs allow a remote restart of the cameras, the router and the image processing computer; the fans are always powered, speed and stop by PWM. When the watchdog trips the -QA1 coil drops, the window heater is forced on, the fans run at 100 % and the PC is reset through J4.',
       pins: [
         { id: 'VP24', side: 'l', at: 90, label: 'X01.1 24 V in +' },
         { id: 'VP24B', side: 'l', at: 115, label: 'X01.2 24 V in +' },
@@ -333,7 +333,7 @@ Wiring.data = {
         { id: 'J4', side: 'l', at: 390, label: 'J4 PC reset CN17', kind: 'conn' },
         { id: 'X14', side: 'l', at: 415, label: 'X14 PC 12 V', kind: 'conn' },
         { id: 'X12', side: 'l', at: 440, label: 'X12 -KF5 24 V', kind: 'conn' },
-        { id: 'X11', side: 'l', at: 465, label: 'X11 network 24 V', kind: 'conn' },
+        { id: 'X11', side: 'l', at: 465, label: 'X11 router 24 V', kind: 'conn' },
         { id: 'X42', side: 'l', at: 490, label: 'X42 RS-485 bus 3', kind: 'conn' },
         { id: 'X10', side: 'r', at: 90, label: 'X10 camera 1 12 V', kind: 'conn' },
         { id: 'X13', side: 'r', at: 115, label: 'X13 camera 2 12 V', kind: 'conn' },
@@ -355,7 +355,7 @@ Wiring.data = {
       ]
     },
     {
-      id: 'XD3', name: '24 V distribution terminals', type: 'two L+ groups: S1 for the safety chain and the brake, S2 for the limit switches and the drive DO; one M group', group: 'terminal',
+      id: 'XD3', name: '24 V distribution terminals', type: 'two L+ groups: S1 for the STO feed and the brake, S2 for the limit switches and the drive DO; one M group', group: 'terminal',
       x: 2100, y: 60, w: 190, h: 365,
       part: 'type open', source: 'S1 fed from -KF2 X03.1/2 (F01 T2A), S2 from X03.3/4 (F02 T0.5A, protects the 0.14-0.25 mm2 cores); M bonded to PE once (PELV)', state: 'planned',
       pins: [
@@ -363,8 +363,8 @@ Wiring.data = {
         { id: 'M1', side: 'l', at: 115, label: 'M in S1' },
         { id: 'P7', side: 'l', at: 140, label: 'L+ in S2' },
         { id: 'M7', side: 'l', at: 165, label: 'M in S2' },
-        { id: 'P2', side: 'r', at: 90, label: 'L+ STO ch 1' },
-        { id: 'P3', side: 'r', at: 115, label: 'L+ STO ch 2' },
+        { id: 'P2', side: 'r', at: 90, label: 'L+ S1 spare' },
+        { id: 'P3', side: 'r', at: 115, label: 'L+ STO feed' },
         { id: 'P4', side: 'r', at: 140, label: 'L+ brake' },
         { id: 'P5', side: 'r', at: 165, label: 'L+ limit switches (S2)' },
         { id: 'P6', side: 'r', at: 190, label: 'L+ drive DO (S2)' },
@@ -376,9 +376,9 @@ Wiring.data = {
       ]
     },
     {
-      id: 'SF1', name: 'Emergency stop', type: 'mushroom head, twist release, 2 NC (one per STO channel)', group: 'operator', location: 'wall',
+      id: 'SF1', name: 'Emergency stop', type: 'mushroom head, twist release, 2 NC: 11-12 in series with the -QA1 coil (the credited stop function: stop category 0, Category 1, PL c, -QA1 the well-tried component), 21-22 opens the STO feed of both STO inputs (extra measure, not credited)', group: 'operator', location: 'wall',
       x: 2100, y: 520, w: 190, h: 165,
-      part: 'type open', source: 'on the box', state: 'planned',
+      part: 'type open', source: 'on the box door; required by the Machinery Regulation Annex III 1.2.4.3; the STO of the drive has no safety rating in its manual, so it is not credited', state: 'planned',
       pins: [
         { id: '11', side: 'l', at: 90, label: '11' },
         { id: '21', side: 'l', at: 115, label: '21' },
@@ -387,26 +387,11 @@ Wiring.data = {
       ]
     },
     {
-      id: 'BG3', name: 'Box door switch', type: 'safety switch, 2 NC for the STO channels + 1 NC signal contact to -KF2 DI2 (closed = door closed)', group: 'operator', location: 'wall',
-      x: 2100, y: 760, w: 190, h: 190,
+      id: 'BG3', name: 'Box door contact', type: 'door / intrusion contact on the box door, signal only, NC to -KF2 DI2 (closed = door closed); not part of any safety function', group: 'operator', location: 'wall',
+      x: 2100, y: 760, w: 190, h: 140,
       part: 'type open', source: 'door of the electrical box; -KF2 X31 reads an open contact or a wire break as door open', state: 'planned',
       pins: [
-        { id: '11', side: 'l', at: 90, label: '11' },
-        { id: '21', side: 'l', at: 115, label: '21' },
-        { id: '12', side: 'r', at: 90, label: '12' },
-        { id: '22', side: 'r', at: 115, label: '22' },
-        { id: 'SIG', side: 'r', at: 140, label: 'door signal (NC)', kind: 'conn' }
-      ]
-    },
-    {
-      id: 'XD6', name: 'Safety chain terminals', type: 'terminals of the tower closed sensor cable -WG5', group: 'terminal',
-      x: 2330, y: 520, w: 190, h: 165,
-      part: 'type open', source: 'two STO channels through the tower closed sensor', state: 'planned',
-      pins: [
-        { id: 'C1', side: 'l', at: 90, label: 'ch 1 out' },
-        { id: 'C3', side: 'l', at: 115, label: 'ch 2 out' },
-        { id: 'C2', side: 'r', at: 90, label: 'ch 1 back' },
-        { id: 'C4', side: 'r', at: 115, label: 'ch 2 back' }
+        { id: 'SIG', side: 'r', at: 90, label: 'door signal (NC)', kind: 'conn' }
       ]
     },
     {
@@ -471,7 +456,7 @@ Wiring.data = {
       id: 'KF5', name: 'Image processing computer', type: 'ASRock Industrial iEP-6020E, NVIDIA Jetson Orin NX edge AI controller: camera images, computer vision', group: 'controller',
       x: 1800, y: 640, w: 190, h: 165,
       part: 'ASRock Industrial iEP-6020E (SKU open)', source: '12-36 V DC on a Phoenix connector (80 V surge protection), runs from the 24 V rail; power draw not stated; DIN rail bracket, vertical; 5G SKU 72 x 170 x 134 mm, 1.7 kg; -25 to 50 C (Orin NX) only with 0.5-0.8 m/s airflow; 2x GbE (I210AT), RS-232, RS-232/422/485, DB15 4 DI / 4 DO, DB15 I2C/SPI/CAN', state: 'planned',
-      note: 'Supplier open (IO Builder or LH). The 5G SKU (iEP-6020E-003) takes an M.2 B-key 5G module with one nano SIM: an open option to replace -TF1, single SIM only.',
+      note: 'Supplier open (IO Builder or LH). Its 5G SKU is no longer needed: the router -TF1 (Teltonika RUTC50) carries the 5G link.',
       pins: [
         { id: 'PWR', side: 'l', at: 90, label: '24 V in (12-36 V)', kind: 'conn' },
         { id: 'CAM', side: 'l', at: 115, label: 'camera images (interface open)', kind: 'conn' },
@@ -480,25 +465,18 @@ Wiring.data = {
       ]
     },
     {
-      id: 'KF4', name: 'Industrial Ethernet switch', type: 'small unmanaged industrial switch, 5 ports', group: 'controller',
-      x: 2100, y: 1180, w: 190, h: 215,
-      part: 'type open', source: 'LAN of the control PC, the image processing computer and the modem; fed at 24 V from -KF2 X11 (pins 3/4, switched network output)', state: 'planned',
+      id: 'TF1', name: '5G router', type: 'Teltonika RUTC50 5G router: 5 x Gigabit RJ45 (the WAN is the 5G link; port roles set in the router configuration), 2 x SIM, 9-50 V DC on a 4-pin power socket (1 power, 2 ground, 3 digital input, 4 digital output); passive PoE input on LAN1 only, not used', group: 'controller',
+      x: 2330, y: 1180, w: 190, h: 215,
+      part: 'Teltonika RUTC50, supplied by the customer (LH); IO Builder mounts and powers it', source: 'Teltonika wiki (RUTC50 Interfaces, Powering Options, Power Consumption, Spatial Measurements & Weight, CE/RED): housing 130.4 x 42.6 x 103.4 mm (W x H x D), 452 g; draw at 24 V 4.61 W idle (no SIM) to 15.68 W max (5G at full speed, every port and Wi-Fi busy); RED with EN 18031-1/-2, EU type examination NB2906.2024.000530; DIN rail mounting shown on the wiki (kit to confirm); IP rating and operating temperature not stated; fed at 24 V from -KF2 X11.1/2 (switched network output)', state: 'planned',
+      note: 'External antennas on the box: connector count and type to confirm; antenna cables kept away from the motor cable, the drive and duct D6. Port 1 (LAN1, PoE input) unused; ports 4 and 5 free, one for service.',
       pins: [
-        { id: 'PWR', side: 'l', at: 90, label: '24 V in', kind: 'conn' },
-        { id: 'P1', side: 'r', at: 90, label: 'port 1', kind: 'conn' },
+        { id: 'PWR', side: 'l', at: 90, label: 'power socket (1 +, 2 -)', kind: 'conn' },
+        { id: 'ANT', side: 'l', at: 115, label: 'antennas (to confirm)', kind: 'conn' },
+        { id: 'P1', side: 'r', at: 90, label: 'port 1 (PoE in, unused)', kind: 'conn' },
         { id: 'P2', side: 'r', at: 115, label: 'port 2', kind: 'conn' },
         { id: 'P3', side: 'r', at: 140, label: 'port 3', kind: 'conn' },
-        { id: 'P4', side: 'r', at: 165, label: 'port 4 service', kind: 'conn' }
-      ]
-    },
-    {
-      id: 'TF1', name: '5G modem', type: 'dual-SIM 5G router with outdoor antennas; supplier open, may be LH', group: 'controller',
-      x: 2330, y: 1180, w: 190, h: 165,
-      part: 'supplier open, may be LH', source: 'fed at 24 V from -KF2 X11 (pins 1/2, switched network output); antenna cables to outdoor antennas on the box (count and mounting open), kept away from the motor cable, the drive and duct D6', state: 'planned',
-      pins: [
-        { id: 'PWR', side: 'l', at: 90, label: '24 V in', kind: 'conn' },
-        { id: 'LAN', side: 'r', at: 90, label: 'LAN', kind: 'conn' },
-        { id: 'ANT', side: 'r', at: 115, label: 'antennas', kind: 'conn' }
+        { id: 'P4', side: 'r', at: 165, label: 'port 4 service', kind: 'conn' },
+        { id: 'P5', side: 'r', at: 190, label: 'port 5 free', kind: 'conn' }
       ]
     },
     {
@@ -617,17 +595,6 @@ Wiring.data = {
       ]
     },
     {
-      id: 'BG4', name: 'Tower closed sensor', type: 'inductive safety sensor, type open: head tube on (senses a steel band inside the head skirt; the shell tube cannot come off while the head is on); drawn as 2 NC channels until the safety circuit is set with the risk assessment (an OSSD sensor needs a safety relay or a series input)', group: 'operator', location: 'outside',
-      x: 2900, y: 1000, w: 190, h: 215,
-      part: 'type open', source: 'in the rotary housing', state: 'planned',
-      pins: [
-        { id: '11', side: 'l', at: 90, label: '11' },
-        { id: '12', side: 'l', at: 115, label: '12' },
-        { id: '21', side: 'l', at: 140, label: '21' },
-        { id: '22', side: 'l', at: 165, label: '22' }
-      ]
-    },
-    {
       id: 'TB3', name: 'Camera supply', type: 'converter from the 12 V rail to the camera input (camera model open)', group: 'supply', location: 'outside',
       x: 2900, y: 1180, w: 190, h: 140,
       part: 'type open', source: 'in the camera tower', state: 'planned',
@@ -723,14 +690,9 @@ Wiring.data = {
     { id: '70', sheet: '3', kind: 'dc', from: 'KF2.S2+', to: 'XD3.P7', fn: 'L+ S2 24 V limit switches and drive DO (X03.3, fuse F02 T0.5A on the board)', mm2: 0.75, color: 'RD', status: 'to verify' },
     { id: '71', sheet: '3', kind: 'dc', from: 'KF2.S2-', to: 'XD3.M7', fn: 'M S2 (X03.4)', mm2: 0.75, color: 'BU', status: 'to verify' },
     { id: '39', sheet: '3', kind: 'pe', from: 'XD3.M2', to: 'XE1.p8', fn: 'M of both supplies (joined on -KF2) earthed at one point (PELV)', mm2: 1.5, color: 'GNYE', status: 'to verify' },
-    { id: '40', sheet: '4', kind: 'ctl', from: 'XD3.P2', to: 'SF1.11', fn: 'STO channel 1 to the emergency stop', mm2: 0.75, color: 'RD', status: 'to verify' },
-    { id: '41', sheet: '4', kind: 'ctl', from: 'SF1.12', to: 'BG3.11', fn: 'STO channel 1 to the box door switch', mm2: 0.75, color: 'RD', status: 'to verify' },
-    { id: '42', sheet: '4', kind: 'ctl', from: 'BG3.12', to: 'XD6.C1', fn: 'STO channel 1 to the tower closed sensor', mm2: 0.75, color: 'RD', status: 'to verify' },
-    { id: '43', sheet: '4', kind: 'ctl', from: 'XD6.C2', to: 'TA1.STO1', fn: 'STO channel 1 to the drive', mm2: 0.75, color: 'RD', status: 'to verify' },
-    { id: '44', sheet: '4', kind: 'ctl', from: 'XD3.P3', to: 'SF1.21', fn: 'STO channel 2 to the emergency stop', mm2: 0.75, color: 'RD', status: 'to verify' },
-    { id: '45', sheet: '4', kind: 'ctl', from: 'SF1.22', to: 'BG3.21', fn: 'STO channel 2 to the box door switch', mm2: 0.75, color: 'RD', status: 'to verify' },
-    { id: '46', sheet: '4', kind: 'ctl', from: 'BG3.22', to: 'XD6.C3', fn: 'STO channel 2 to the tower closed sensor', mm2: 0.75, color: 'RD', status: 'to verify' },
-    { id: '47', sheet: '4', kind: 'ctl', from: 'XD6.C4', to: 'TA1.STO2', fn: 'STO channel 2 to the drive', mm2: 0.75, color: 'RD', status: 'to verify' },
+    { id: '44', sheet: '4', kind: 'ctl', from: 'XD3.P3', to: 'SF1.21', fn: 'STO feed to the emergency stop contact 21', mm2: 0.75, color: 'RD', status: 'to verify' },
+    { id: '83', sheet: '4', kind: 'ctl', from: 'SF1.22', to: 'TA1.STO1', fn: 'STO1 from the emergency stop contact 22 (not credited)', mm2: 0.75, color: 'RD', status: 'to verify' },
+    { id: '84', sheet: '4', kind: 'ctl', from: 'SF1.22', to: 'TA1.STO2', fn: 'STO2 from the emergency stop contact 22 (not credited)', mm2: 0.75, color: 'RD', status: 'to verify' },
     { id: '48', sheet: '4', kind: 'ctl', from: 'XD3.M3', to: 'TA1.COM', fn: 'STO COM', mm2: 0.75, color: 'BU', status: 'to verify' },
     { id: '49', sheet: '4', kind: 'ctl', from: 'XD3.P4', to: 'KF3.11', fn: 'L+ brake through the relay contact', mm2: 0.75, color: 'RD', status: 'to verify' },
     { id: '50', sheet: '4', kind: 'ctl', from: 'KF3.14', to: 'XD4.BK', fn: 'brake + switched', mm2: 0.75, color: 'RD', status: 'to verify' },
@@ -742,7 +704,8 @@ Wiring.data = {
     { id: '56', sheet: '4', kind: 'ctl', from: 'XD5.P1', to: 'XD5.P2', fn: 'L+ bridge to limit switch 2', mm2: 0.75, color: 'RD', status: 'to verify' },
     { id: '57', sheet: '4', kind: 'ctl', from: 'XD3.M6', to: 'XD5.M1', fn: 'M limit switch 1', mm2: 0.75, color: 'BU', status: 'to verify' },
     { id: '58', sheet: '4', kind: 'ctl', from: 'XD5.M1', to: 'XD5.M2', fn: 'M bridge to limit switch 2', mm2: 0.75, color: 'BU', status: 'to verify' },
-    { id: '64', sheet: '3', kind: 'ctl', from: 'KF2.X18', to: 'QA1.A1', fn: 'contactor coil + from X18.1 (switched, fuse F10 T1A, dropped when the watchdog trips)', mm2: 0.75, color: 'RD', status: 'to verify' },
+    { id: '64', sheet: '3', kind: 'ctl', from: 'KF2.X18', to: 'SF1.11', fn: 'contactor coil + from X18.1 (switched, fuse F10 T1A, dropped when the watchdog trips) to the emergency stop contact 11', mm2: 0.75, color: 'RD', status: 'to verify' },
+    { id: '82', sheet: '3', kind: 'ctl', from: 'SF1.12', to: 'QA1.A1', fn: 'contactor coil + from the emergency stop contact 12 (credited stop function)', mm2: 0.75, color: 'RD', status: 'to verify' },
     { id: '65', sheet: '3', kind: 'ctl', from: 'QA1.A2', to: 'KF2.X18', fn: 'contactor coil M to X18.2', mm2: 0.75, color: 'BU', status: 'to verify' },
     { id: '66', sheet: '3', kind: 'ctl', from: 'KF2.X33', to: 'QA1.21', fn: '24 V from X33.1 to the contactor NC mirror contact', mm2: 0.5, color: 'RD', status: 'to verify' },
     { id: '67', sheet: '3', kind: 'ctl', from: 'QA1.22', to: 'KF2.X33', fn: 'contactor NC mirror contact back to X33.2, DI4 (closed = contactor released)', mm2: 0.5, color: 'WH', status: 'to verify' }
@@ -828,17 +791,6 @@ Wiring.data = {
         { core: 'BN', fn: 'L+', from: 'XD5.P2', to: 'BG2.BN', mm2: 0.25, color: 'BN', kind: 'ctl', sheet: '6' },
         { core: 'BU', fn: 'M', from: 'XD5.M2', to: 'BG2.BU', mm2: 0.25, color: 'BU', kind: 'ctl', sheet: '6' },
         { core: 'BK', fn: 'signal', from: 'XD5.S2', to: 'BG2.BK', mm2: 0.25, color: 'BK', kind: 'ctl', sheet: '6' }
-      ]
-    },
-    {
-      id: 'WG5', name: 'Tower closed sensor cable', spec: '4-core control cable', mode: 'cores', sheet: '6',
-      sold: 'm', status: 'to verify', state: 'planned', shielded: false,
-      note: 'Interconnect between the box and the rotary housing: the 180 degree pan needs a cable loop, not a slip ring; length open.',
-      cores: [
-        { core: '1', fn: 'STO ch 1 out', from: 'XD6.C1', to: 'BG4.11', mm2: 0.5, color: 'CORE', kind: 'ctl', sheet: '6' },
-        { core: '2', fn: 'STO ch 1 back', from: 'BG4.12', to: 'XD6.C2', mm2: 0.5, color: 'CORE', kind: 'ctl', sheet: '6' },
-        { core: '3', fn: 'STO ch 2 out', from: 'XD6.C3', to: 'BG4.21', mm2: 0.5, color: 'CORE', kind: 'ctl', sheet: '6' },
-        { core: '4', fn: 'STO ch 2 back', from: 'BG4.22', to: 'XD6.C4', mm2: 0.5, color: 'CORE', kind: 'ctl', sheet: '6' }
       ]
     },
     {
@@ -976,29 +928,20 @@ Wiring.data = {
       note: 'Switched output, fuse F03 T5A on the board.'
     },
     {
-      id: 'WD9', name: 'Modem supply cable', spec: '24 V DC lead from -KF2 X11.1/2 (MSTB 2,5/4-STF plug shared with the switch supply)', mode: 'bundle', sheet: '5', from: 'KF2.X11', to: 'TF1.PWR',
+      id: 'WD9', name: 'Router supply cable', spec: '2-core 24 V DC lead from -KF2 X11.1/2 (MSTB 2,5/4-STF plug) to pins 1 (power) and 2 (ground) of the RUTC50 4-pin power socket', mode: 'bundle', sheet: '5', from: 'KF2.X11', to: 'TF1.PWR',
       sold: 'm', status: 'to verify', state: 'planned', shielded: false,
-      note: 'Network output, switched together with the Ethernet switch, fuse F04 T2A on the board.'
-    },
-    {
-      id: 'WD10', name: 'Switch supply cable', spec: '24 V DC lead from -KF2 X11.3/4 (MSTB 2,5/4-STF plug shared with the modem supply)', mode: 'bundle', sheet: '5', from: 'KF2.X11', to: 'KF4.PWR',
-      sold: 'm', status: 'to verify', state: 'planned', shielded: false,
-      note: 'Network output, switched together with the 5G modem, fuse F04 T2A on the board.'
+      note: 'Network output, switched, fuse F04 T2A on the board; X11.3/4 is a spare switched 24 V output. Pins 3 and 4 of the router socket (digital input and output) stay unused.'
     },
     {
       id: 'WG20', name: 'EtherCAT cable', spec: 'Cat 6A S/FTP patch cable', mode: 'bundle', sheet: '5', from: 'KF1.LAN1', to: 'TA1.CN3',
       sold: 'factory', status: 'to verify', state: 'planned', shielded: true
     },
     {
-      id: 'WG21', name: 'Network cable, control PC', spec: 'Cat 6A S/FTP patch cable', mode: 'bundle', sheet: '5', from: 'KF1.LAN2', to: 'KF4.P1',
+      id: 'WG21', name: 'Network cable, control PC', spec: 'Cat 6A S/FTP patch cable', mode: 'bundle', sheet: '5', from: 'KF1.LAN2', to: 'TF1.P2',
       sold: 'factory', status: 'to verify', state: 'planned', shielded: true
     },
     {
-      id: 'WG22', name: 'Network cable, image processing', spec: 'Cat 6A S/FTP patch cable', mode: 'bundle', sheet: '5', from: 'KF5.LAN1', to: 'KF4.P2',
-      sold: 'factory', status: 'to verify', state: 'planned', shielded: true
-    },
-    {
-      id: 'WG23', name: 'Network cable, modem', spec: 'Cat 6A S/FTP patch cable', mode: 'bundle', sheet: '5', from: 'TF1.LAN', to: 'KF4.P3',
+      id: 'WG22', name: 'Network cable, image processing', spec: 'Cat 6A S/FTP patch cable', mode: 'bundle', sheet: '5', from: 'KF5.LAN1', to: 'TF1.P3',
       sold: 'factory', status: 'to verify', state: 'planned', shielded: true
     }
   ],
@@ -1009,19 +952,19 @@ Wiring.data = {
     { topic: 'Climate unit', text: 'Working assumption: Seifert OC 8708YF-230V (R1234yf, 585 x 305 x 305 mm, 27 kg, IP56) on the side wall facing away from the tower. The cut-out drawing is missing: the wall openings and the cold-air duct to the tower hose are placeholders.' },
     { topic: 'Airflow for the image processing computer', text: 'The iEP-6020E (Orin NX) is rated -25 to 50 C only with 0.5-0.8 m/s airflow: the box circulation must blow across it.' },
     { topic: 'Motion and cabinet control PC', text: 'UP Squared 7100: the GbE controller is not stated; OPEN whether it suits the IO Builder EtherCAT master. GPIO logic level not stated, 3.3 V assumed until confirmed.' },
-    { topic: 'Image processing computer', text: 'ASRock Industrial iEP-6020E: SKU open; supplier open (IO Builder or LH); power draw not stated. The 5G SKU (iEP-6020E-003) could replace the separate 5G modem, but with one nano SIM instead of the dual-SIM failover of the pre-contract proposal.' },
-    { topic: '5G modem', text: 'Supplier open, may be LH; antennas and their mounting open. -KF2 X11 feeds it at 24 V together with the Ethernet switch: the modem must take 24 V.' },
+    { topic: 'Image processing computer', text: 'ASRock Industrial iEP-6020E: SKU open; supplier open (IO Builder or LH); power draw not stated. Its 5G SKU is no longer needed: the router -TF1 carries the 5G link.' },
+    { topic: '5G router', text: 'Teltonika RUTC50 (-TF1), supplied by LH, mounted and powered by IO Builder; the separate Ethernet switch is gone (user 2026-11-23). -KF2 X11.1/2 feeds it at 24 V (4.61-15.68 W). Open: the DIN rail kit and how the router sits on the rail (drawn bottom face to the rail, 103.4 mm along it, ports towards duct V2: assumed); antenna connector count and type, the antennas and their mounting on the box; IP rating and operating temperature, which the Teltonika wiki does not state, against the box interior.' },
     { topic: 'Camera', text: 'Sony, LH supplied; count per unit open; camera supply and image interface follow the camera model. -KF2 X13 (camera 2, 12 V switched) is not wired until the count is known.' },
     { topic: 'Servo drive', text: 'StepperOnline A6-EC 400 W with STO is a placeholder from lh-poc; the size is open.' },
     { topic: 'Drive contactor', text: '-QA1 (Finder 22.74.0.024.1717 proposed) de-energizes the drive; its coil is on -KF2 X18 (switched, dropped in hardware when the watchdog trips), its NC mirror contact on X33 (DI4). Confirm the order code with the NC mirror contact and the coil power (2.6 W taken from the 22.74.0.024.1710 distributor data).' },
-    { topic: 'Control board -KF2', text: 'Wired to rev 0.2 of kf2-board.json. Open: X01 takes two wires per pole (33 and 68, 34 and 69, 1.5 mm2 drawn); their size against the XDR-480 limit current with no board fuse is open. -XD3 is split into S1 (X03.1/2: STO and brake) and S2 (X03.3/4: limit switches and drive DO), to confirm. J4 to the PC CN17: plug type and reset input level not stated by the UP manual. Not wired: X16 spare 24 V, X34 spare DI5, X36 -KF5 cross-link (optional; the -KF5 DPR DO and power button types are not stated).' },
+    { topic: 'Control board -KF2', text: 'Wired to rev 0.2 of kf2-board.json. Open: X01 takes two wires per pole (33 and 68, 34 and 69, 1.5 mm2 drawn); their size against the XDR-480 limit current with no board fuse is open. -XD3 is split into S1 (X03.1/2: STO and brake) and S2 (X03.3/4: limit switches and drive DO), to confirm. J4 to the PC CN17: plug type and reset input level not stated by the UP manual. Not wired: X11.3/4 and X16 spare switched 24 V, X34 spare DI5, X36 -KF5 cross-link (optional; the -KF5 DPR DO and power button types are not stated).' },
     { topic: 'T/RH probes', text: 'The box T/RH sensor is the SHT40 on -KF2. Tower -BT3 (X46) and outside -BT5 (X47 through the M12 socket -XF1) are SHT45 probes on I2C: probe, membrane, radiation shield and M12 cables are not chosen. -BT3 sits in the motor space air (user: one RH point per unit, box and motor space). Each I2C run should stay under about 4 m; check the tower run through the conduit and the cable loop once routed, else PCA9615 (not on rev 0.2) or Modbus probes.' },
     { topic: 'NTC points', text: 'NTC 10k: -BT6 (NTC1 box hot zone) and -BT7 (NTC2 cold outlet) on X45; -BT8 (NTC3 motor), -BT9 (NTC4 camera), -BT10 (NTC5 inner pane) and -BT11 (NTC6 sun-exposed surface, optional) on X48. X48 shares one return for NTC3/NTC4 (pin 3) and one for NTC5/NTC6 (pin 6): drawn as one 2-core lead per NTC with two leads in each shared pole; a multi-core cable split in the tower and the plug at the head floor for the rotating NTC4/NTC5 are open. Sensors not chosen; is NTC6 fitted?' },
     { topic: 'Fans and window heater', text: '-GQ1 booster (X21), -GQ2 box fan 1 (X20) and -GQ3 box fan 2 (X22): 24 V 4-wire fans, always powered, speed and stop by PWM; types open, they must stop at 0 % PWM. -EB2 window heater (X17): self-regulating 24 V PTC 15-20 W with a bimetal, forced on when the watchdog trips; confirm the PTC and its cold inrush (up to about 8 A) against F09 T4A.' },
     { topic: 'Climate unit bus and alarm', text: '-EC1 is the far end of RS-485 bus 3 after -PG1 (cable -WG34): its Modbus terminal, address, baud rate, parity and termination are open; X42 pin 5 (shield, RC to M on the board) is unused with the single wires 59-61. DI1 (X30) expects the -EC1 alarm contact closed in normal operation: confirm the contact and whether it is still wanted. The -BG3 signal contact must be NC for DI2 (closed = door closed).' },
-    { topic: 'Safety chain', text: 'Emergency stop, the box door switch and the tower closed sensor remove both STO channels, as in lh-poc; the tower has no door (tubes screwed on), so -BG4 is an inductive sensor that sees the head tube on (user 2026-11-23); with an OSSD sensor the chain needs a safety relay or a series input. To be confirmed by the risk assessment of the MVP (unfenced operation).' },
+    { topic: 'Safety chain', text: 'User 2026-11-23: no safety function beyond what the regulation requires. The tower opens only with tools, after lockout at the main switch -QB1; no door interlock and no service mode with motion while the tower is open. The emergency stop -SF1 (Machinery Regulation Annex III 1.2.4.3) is the only safety device: contact 11-12 in series with the -QA1 coil (-KF2 X18 + to SF1.11, SF1.12 to QA1.A1) is the credited stop function, stop category 0, Category 1, PL c, with -QA1 as the well-tried component (its NC mirror contact on DI4); contact 21-22 opens the STO feed of both STO inputs as an extra measure, not credited, because the drive manual gives its STO no safety rating; STO COM stays. The box door contact -BG3 is a plain intrusion signal on DI2. To be confirmed by the risk assessment of the MVP (unfenced operation).' },
     { topic: 'Power supplies', text: '-TB2 Mean Well XDR-120E-12 (12 V 10 A) feeds -KF2 X02 (user 2026-11-23: 12 V off the board, as in lh-poc); X02 pinout 1 +12 V, 2 GND as on the rev 0.1 board until kf2-board.json lists it. Confirm the XDR-120E-12 temperature range against the -20 C design target, and that its overload current (constant current 10.5-13 A, 2.1-2.6 x the rating of F13 T5A) opens the board fuses in time. -TB1 XDR-480-24 was sized for the about 255 W peak with the 12 V made on the board; the 24 V peak is now about 180 W at most: whether -TB1 stays in the 480 W class is open.' },
-    { topic: 'EMC', text: 'User 2026-11-23: take every EMC measure. Drawn: mains filter -RF1 (16 A) after -QB1/-FA1; shielded motor and encoder cables clamped 360 deg on the bare plate under the drive and at the motor; the tower signal cables (encoder, limit switches, tower closed sensor, camera supply and data, heater, tower probe, NTC leads) in one tinned copper braid sleeve inside the conduit, bonded 360 deg at the box wall (clamp beside the conduit stub) and at the tower stub; the motor cable runs outside that sleeve; a 6 mm2 bonding conductor (wire 78) from the earth stud -XE2 at the conduit entry to the tower frame -XE3; earth braids door-body, gland plate-body and mounting plate-body; the drive on the bare plate; shielded I2C, NTC and RS-485 cables with the shield at the box end only, the outside probe 360 deg through the EMC nut of -XF1. Open: the conduit enters at the level of the mains rail R3, so the signal bundle shares the right end of duct D6 with 230 V and the motor cable for about 120 mm (divider in D6, or the conduit above D6); the A6 manual asks 30 cm between the motor cable and signal or encoder cables, which one conduit cannot give (second conduit for the motor cable?); the A6 manual asks a type B RCD of at least 100 mA, -FB1 is 30 mA type F; the 5G antenna cables and bulkheads (antennas not placed) away from the motor cable and the drive; the EMC nut of -XF1 (order number not found); whether the -EC1 Modbus connector is outside the box (then an EMC gland).' },
+    { topic: 'EMC', text: 'User 2026-11-23: take every EMC measure. Drawn: mains filter -RF1 (16 A) after -QB1/-FA1; shielded motor and encoder cables clamped 360 deg on the bare plate under the drive and at the motor; the tower signal cables (encoder, limit switches, camera supply and data, heater, tower probe, NTC leads) in one tinned copper braid sleeve inside the conduit, bonded 360 deg at the box wall (clamp beside the conduit stub) and at the tower stub; the motor cable runs outside that sleeve; a 6 mm2 bonding conductor (wire 78) from the earth stud -XE2 at the conduit entry to the tower frame -XE3; earth braids door-body, gland plate-body and mounting plate-body; the drive on the bare plate; shielded I2C, NTC and RS-485 cables with the shield at the box end only, the outside probe 360 deg through the EMC nut of -XF1. Open: the conduit enters at the level of the mains rail R3, so the signal bundle shares the right end of duct D6 with 230 V and the motor cable for about 120 mm (divider in D6, or the conduit above D6); the A6 manual asks 30 cm between the motor cable and signal or encoder cables, which one conduit cannot give (second conduit for the motor cable?); the A6 manual asks a type B RCD of at least 100 mA, -FB1 is 30 mA type F; the 5G antenna cables and bulkheads (antennas not placed) away from the motor cable and the drive; the EMC nut of -XF1 (order number not found); whether the -EC1 Modbus connector is outside the box (then an EMC gland).' },
     { topic: 'Ratings', text: 'MCB, fuse and conductor ratings are open until the loads are known.' }
   ]
 };
