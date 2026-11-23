@@ -43,7 +43,9 @@ void Solver::solveTracer() {
   mg.fixedScale = 1.5;
   for (int pass = 0; pass < 10; pass++) {
     for (const auto& L : links) {
-      const double from = L.mode == 2 ? 1.0 : meanOf(L.Q >= 0 ? L.a.cells : L.b.cells);
+      // The climate unit (a unit link that can cool) is the source; a heater-only unit passes
+      // the share it takes in.
+      const double from = L.mode == 2 && L.coolP35 > 0 ? 1.0 : meanOf(L.Q >= 0 ? L.a.cells : L.b.cells);
       const LinkEnd& recv = L.Q >= 0 ? L.b : L.a;
       for (size_t k = 0; k < recv.faces.size(); k++) cFixed[recv.axis[k]][recv.faces[k]] = from;
     }
