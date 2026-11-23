@@ -20,7 +20,7 @@ Wiring.project = {
   retiredWireIds: [24, 25, 26, 35, 36, 40, 41, 42, 43, 45, 46, 47, 59, 60, 61],
   // Cable and device ids of earlier versions of this draft, never given again (old saved states
   // may still name them).
-  retiredCableIds: ['WD10', 'WG5', 'WG10', 'WG11', 'WG12', 'WG18', 'WG19', 'WG23'],
+  retiredCableIds: ['WD10', 'WG5', 'WG10', 'WG11', 'WG12', 'WG17', 'WG18', 'WG19', 'WG23'],
   retiredDeviceIds: ['BG4', 'BT1', 'BT2', 'BT4', 'KF4', 'XD6'],
 
   // Dimensioning sheet: title of the plate-height stack.

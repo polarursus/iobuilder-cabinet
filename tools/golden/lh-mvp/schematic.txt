@@ -130,11 +130,11 @@ unplaced conductor ends:
     WG14 (bundle) EC1.ALM -> KF2.X30: not placed EC1.ALM, KF2.X30
     WG15 (bundle) BG3.SIG -> KF2.X31: not placed BG3.SIG, KF2.X31
     WG16 (bundle) BL1.SIG -> KF2.X32: not placed BL1.SIG, KF2.X32
-    WG17 (bundle) KF1.GPIO -> KF2.GPIO: not placed KF1.GPIO, KF2.GPIO
     WG27 (bundle) KF2.J4 -> KF1.RST: not placed KF2.J4, KF1.RST
     WD7 (bundle) KF2.X14 -> KF1.PWR: not placed KF2.X14, KF1.PWR
     WD8 (bundle) KF2.X12 -> KF5.PWR: not placed KF2.X12, KF5.PWR
     WD9 (bundle) KF2.X11 -> TF1.PWR: not placed KF2.X11, TF1.PWR
+    WG36 (bundle) KF2.X19 -> TF1.DI: not placed KF2.X19, TF1.DI
     WG20 (bundle) KF1.LAN1 -> TA1.CN3: not placed KF1.LAN1, TA1.CN3
     WG21 (bundle) KF1.LAN2 -> TF1.P2: not placed KF1.LAN2, TF1.P2
     WG22 (bundle) KF5.LAN1 -> TF1.P3: not placed KF5.LAN1, TF1.P3
