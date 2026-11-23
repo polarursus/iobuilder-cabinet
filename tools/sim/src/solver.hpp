@@ -92,7 +92,9 @@ class Solver {
   void predictLumped();
   void assembleMomentum(int a, Stencil& S, std::vector<double>& b);
   void solveMomentum();
-  double solvePressure();
+  // projectOnly: make the face velocities mass conserving (unit coefficients, no pressure or
+  // lumped flow update), for velocities carried over from another grid.
+  double solvePressure(bool projectOnly = false);
   double massResidual(std::vector<double>* res) const;
  public:
   double channelPressure() const;

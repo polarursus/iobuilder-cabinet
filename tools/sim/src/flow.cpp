@@ -254,12 +254,17 @@ double Solver::massResidual(std::vector<double>* res) const {
   return sum;
 }
 
-double Solver::solvePressure() {
+double Solver::solvePressure(bool projectOnly) {
   if (pS_.n != n) {
     pS_.resize(nx, ny, nz);
     pB_.assign(n, 0.0);
   }
   const double rho = F.rho, h2 = h * h;
+  if (projectOnly) {
+    for (int a = 0; a < 3; a++)
+      for (size_t f = 0; f < fn[a]; f++)
+        dcoef[a][f] = (fstat[a][f] == F_ACTIVE || fstat[a][f] == F_OUTLET) ? 1.0 / (rho * h2) : 0.0;
+  }
   std::vector<double> res(n);
   const double total = massResidual(&res);
 #pragma omp parallel for schedule(static)
@@ -296,7 +301,12 @@ double Solver::solvePressure() {
       }
   pS_.lr.clear();
   double dQl = 0, dQn = 0;
-  if (!leakCells.empty() && !takeCells.empty()) {
+  if (projectOnly) {
+    // Groups without an outlet are held by a small diagonal.
+    for (size_t c = 0; c < n; c++)
+      if (pS_.active[c]) pS_.aP[c] += 1e-6;
+  }
+  if (!projectOnly && !leakCells.empty() && !takeCells.empty()) {
     const double dp = std::fabs(channelPressure() - stack(F, C, yLeak - yOut));
     dQl = C.leak.slope(std::max(dp, 1e-3));
     LowRank L;
@@ -304,7 +314,7 @@ double Solver::solvePressure() {
     for (size_t c : takeCells) { L.idx.push_back(c); L.w.push_back(1.0 / takeCells.size()); }
     pS_.lr.push_back(L);
   }
-  if (!slotFaceIdx.empty() && !takeCells.empty()) {
+  if (!projectOnly && !slotFaceIdx.empty() && !takeCells.empty()) {
     dQn = 1.0 / (C.R1 + 2 * C.R2 * std::fabs(Qn));
     LowRank L;
     L.c = rho * dQn;
@@ -313,13 +323,13 @@ double Solver::solvePressure() {
     pS_.lr.push_back(L);
   }
   // A closed box (the cavity) has no outlet: one cell holds the pressure level.
-  if (outletFaces.empty() && leakCells.empty()) {
+  if (!projectOnly && outletFaces.empty() && leakCells.empty()) {
     for (size_t c = 0; c < n; c++)
       if (M.kind[c] == FLUID) { pS_.aP[c] = 2 * pS_.aP[c] + 1e-12; break; }
   }
   pMg_.build(pS_, true, 250);
   std::fill(pc.begin(), pc.end(), 0.0);
-  const SolveStats ps = solveCG(pS_, pc, pB_, C.pTol, C.pMaxIt, pMg_);
+  const SolveStats ps = projectOnly ? solveCG(pS_, pc, pB_, 1e-6, 300, pMg_) : solveCG(pS_, pc, pB_, C.pTol, C.pMaxIt, pMg_);
   if (std::getenv("IOBSIM_DEBUG")) std::printf("  p': %d its, %.3e -> %.3e, mass %.3e\n", ps.iterations, ps.r0, ps.r, total);
   // Corrections.
   for (int a = 0; a < 3; a++) {
@@ -337,6 +347,10 @@ double Solver::solvePressure() {
           const double phi = M.kind[chi] == FLUID ? pc[chi] : 0;
           vel[a][f] += dcoef[a][f] * (plo - phi);
         }
+  }
+  if (projectOnly) {
+    if (std::getenv("IOBSIM_DEBUG")) std::printf("  projection: %d its, %.3e -> %.3e, mass after %.3e\n", ps.iterations, ps.r0, ps.r, massResidual(nullptr));
+    return total / std::max(F.rho * std::max(C.Qin, 1e-6), 1e-12);
   }
 #pragma omp parallel for schedule(static)
   for (size_t c = 0; c < n; c++)

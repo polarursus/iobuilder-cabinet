@@ -53,7 +53,7 @@ struct Case {
 
   // Solver.
   int maxIter = 4000, minIter = 300, report = 50;
-  double alphaU = 0.6, alphaP = 0.8, alphaT = 0.9, alphaLump = 0.5;  // alphaT: air only
+  double alphaU = 0.6, alphaP = 0.8, alphaT = 1.0, alphaLump = 0.5;  // alphaT: air only
   int momSweeps = 2;
   double pTol = 0.05; int pMaxIt = 40;
   double tTol = 1e-3; int tMaxIt = 6;

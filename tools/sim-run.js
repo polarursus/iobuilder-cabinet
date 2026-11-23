@@ -87,7 +87,7 @@ async function runOne(ctx, id, threads) {
   const coarseDir = path.join(ctx.dir, 'coarse');
   fs.mkdirSync(coarseDir, { recursive: true });
   const t0 = Date.now();
-  const cs = settingsFile(ctx, `coarse-${id}`, { threads, maxIter: 3000, minIter: 400, report: 50 });
+  const cs = settingsFile(ctx, `coarse-${id}`, { threads, maxIter: 3000, minIter: 250, report: 50 });
   const grid = (h) => path.join(ctx.dir, `grid-${h}mm.json`);
   const runs = path.join(ctx.dir, 'runs.json');
   // A converged coarse pass newer than its grid and the runs is used again.
@@ -108,11 +108,11 @@ async function runOne(ctx, id, threads) {
   if (ctx.cell === ctx.coarse) {
     ['json', 'slices.json', 'slices.bin', 'log'].forEach((ext) => fs.copyFileSync(path.join(coarseDir, `${id}.${ext}`), path.join(ctx.dir, `${id}.${ext}`)));
   } else {
-    // The fine grid starts from the coarse temperatures (the flow restarts there) and solves
-    // the energy every second iteration.
+    // The fine grid starts from the coarse fields (velocities made mass conserving on it) and
+    // solves the energy every second iteration.
     // At most 450 iterations: the summary says whether the run met the tolerances.
     const fs2 = settingsFile(ctx, `fine-${id}`, {
-      threads, maxIter: 450, minIter: 150, report: 25, energyEvery: 2, tMaxIt: 10, pMaxIt: 30,
+      threads, maxIter: 450, minIter: 120, report: 25, energyEvery: 2, tMaxIt: 10, pMaxIt: 30,
       tempTol: 0.03, massTol: 0.03, balanceTol: 0.03, initFrom: path.join(coarseDir, `${id}.state`), writeState: false
     });
     const c2 = await solve(['run', grid(ctx.cell), runs, id, path.join(ctx.dir, id), fs2], `${id} ${ctx.cell} mm`);

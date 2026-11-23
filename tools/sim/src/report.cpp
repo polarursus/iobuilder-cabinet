@@ -483,11 +483,12 @@ bool Solver::readState(const std::string& path) {
     T[c] = T2[c2];
     if (M.kind[c] == FLUID && sameGridLater) p[c] = p2[c2];
   }
-  // Face velocities only from a state of the same grid: velocities carried over from another
-  // grid are far from mass conserving next to the walls; the flow restarts from rest there.
+  // Face velocities from the face of the other grid nearest to each face; on another grid they
+  // are made mass conserving afterwards (projection) and the flow settles for a few
+  // iterations before the energy is solved again.
   const bool sameGrid = d[0] == nx && d[1] == ny && d[2] == nz && std::fabs(h2 - h) < 1e-9;
-  if (!sameGrid) warmup = 50;
-  for (int a = 0; a < 3 && sameGrid; a++) {
+  if (!sameGrid) warmup = 20;
+  for (int a = 0; a < 3; a++) {
 #pragma omp parallel for schedule(static)
     for (int k = 0; k < fdim[a][2]; k++)
       for (int j = 0; j < fdim[a][1]; j++)
@@ -508,5 +509,6 @@ bool Solver::readState(const std::string& path) {
         }
   }
   for (size_t f : slotFaceIdx) vel[slotAxis][f] = slotSign * Qn / std::max(slotGridArea, 1e-12);
+  if (!sameGrid) solvePressure(true);
   return true;
 }

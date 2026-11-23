@@ -4,8 +4,9 @@ window.Wiring = window.Wiring || {};
 // toolbar group [data-sim-group] picks a run (case and arrangement) and switches the result on;
 // the temperature of the stored slice nearest to the section plane (cabinet3d-cut.js) is drawn
 // as a coloured plane at the section plane, with arrows for the air movement in that plane and
-// a colour legend. With the section off, the index's default slice is drawn where it lies. The
-// index's notes and one line per run go into the notes panel.
+// a colour legend. Switching the result on opens the section; with the section off, the index's
+// default slice is drawn where it lies. The index's notes and one line per run go into the notes
+// panel.
 Wiring.cabinet3dSim = (function () {
   'use strict';
 
@@ -213,9 +214,15 @@ Wiring.cabinet3dSim = (function () {
       });
     }
 
+    // Switching the result on also opens the section (the site's first plane), since the slice
+    // lies inside the tower.
     function setEnabled(on) {
       enabled = on;
       toggle.setAttribute('aria-pressed', String(on));
+      if (on && stage.cut && stage.cut.isOn && !stage.cut.isOn()) {
+        const cutToggle = container.querySelector('[data-cut="toggle"]');
+        if (cutToggle) cutToggle.click();
+      }
       if (on) load();
       else draw();
     }
