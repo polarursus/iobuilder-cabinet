@@ -8,7 +8,7 @@ import math
 
 import pcbnew
 
-from . import gridroute as g
+from . import gridgeom, gridroute as g
 
 FANOUT_REFS = ('U30', 'U31', 'U40', 'U41', 'U42', 'U5', 'U50', 'U51')
 STUB_W = 0.2
@@ -55,7 +55,7 @@ def _wants(r, pad, it, pads_of):
         return False
     if len(pads_of.get(net, [])) < 2:
         return False
-    return not any(o is not it and o.kind in ('seg', 'circle') and g._touch(o, it) for o in r.by_net.get(net, []))
+    return not any(o is not it and o.kind in ('seg', 'circle') and gridgeom._touch(o, it) for o in r.by_net.get(net, []))
 
 
 def _path_ok(r, net, cls, pts):

@@ -421,7 +421,7 @@ def fanout_l(board, log=print):
 
 def repair(here, design=None, log=print):
     """Remove routed copper that breaks a rule and route the open connections again."""
-    from . import gridroute
+    from . import gridcomplete
     from .pcb_route import _drc_offenders, unconnected_nets, width_of
     pcb = os.path.join(here, 'kf2.kicad_pcb')
     workdir = os.path.join(here, 'build')
@@ -441,7 +441,7 @@ def repair(here, design=None, log=print):
                 GRAVEYARD.append(t)
                 removed += 1
         log('repair %d: %d offending tracks/vias removed' % (attempt + 1, removed))
-        left = gridroute.complete(board, width_of, log=log)
+        left = gridcomplete.complete(board, width_of, log=log)
         pcbnew.ZONE_FILLER(board).Fill(board.Zones())
         board.Save(pcb)
         if not removed and not left:
@@ -457,7 +457,7 @@ def repair(here, design=None, log=print):
             if t.GetNetname() in nets and not t.IsLocked():
                 board.Remove(t)
                 GRAVEYARD.append(t)
-        left = gridroute.complete(board, width_of, log=log)
+        left = gridcomplete.complete(board, width_of, log=log)
         pcbnew.ZONE_FILLER(board).Fill(board.Zones())
         board.Save(pcb)
     return left

@@ -6,8 +6,9 @@ with the branch width, the full fuse-to-connector paths of the wide branches (5 
 with their TVS, LED and sense taps, the fans from the PROFET logic pins to their resistors
 (profet_fans.py), a via beside every SMD pad of the plane nets, and a stub and via for every
 logic pin of the fine-pitch ICs (signal_fanout.py).
-The grid router (gridroute.py) then routes the branch and supply nets at class width, the long
-logic nets, and the rest, with rip-up; tracks that still break a rule are removed and routed again.
+The grid router (gridroute.py, gridcomplete.py) then routes the branch and supply nets at class
+width, the long logic nets, and the rest, with rip-up; tracks that still break a rule are removed
+and routed again.
 """
 
 import math
@@ -255,7 +256,7 @@ def unconnected_nets(pcb, workdir):
 
 
 def route(here, workdir=None, log=print):
-    from . import gridroute
+    from . import gridcomplete, gridroute
     pcb = os.path.join(here, 'kf2.kicad_pcb')
     workdir = workdir or os.path.join(here, 'build')
     os.makedirs(workdir, exist_ok=True)
@@ -268,12 +269,12 @@ def route(here, workdir=None, log=print):
     # branch and supply nets at class width, and the plane-net pins off their plane, while the board is empty
     wide = sorted(n for n, c in r.cls.items() if c in gridroute.WIDE_CLASSES or n in gridroute.PLANE_NETS)
     log('grid router: %d branch, supply and plane nets first' % len(wide))
-    gridroute.complete(board, width_of, log=log, max_rounds=2, max_ripups=20, windows=False, only=wide)
-    longs = gridroute.long_nets(board)
+    gridcomplete.complete(board, width_of, log=log, max_rounds=2, max_ripups=20, windows=False, only=wide)
+    longs = gridcomplete.long_nets(board)
     log('grid router: %d long logic nets' % len(longs))
-    gridroute.complete(board, width_of, log=log, max_rounds=2, max_ripups=40, windows=False, only=longs)
+    gridcomplete.complete(board, width_of, log=log, max_rounds=2, max_ripups=40, windows=False, only=longs)
     log('grid router: all nets')
-    left = gridroute.complete(board, width_of, log=log)
+    left = gridcomplete.complete(board, width_of, log=log)
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     board.Save(pcb)
     for attempt in range(3):
@@ -288,7 +289,7 @@ def route(here, workdir=None, log=print):
         log('DRC pass %d: %d offending tracks/vias removed' % (attempt + 1, removed))
         if not removed and not left:
             break
-        left = gridroute.complete(board, width_of, log=log)
+        left = gridcomplete.complete(board, width_of, log=log)
         pcbnew.ZONE_FILLER(board).Fill(board.Zones())
         board.Save(pcb)
     log('routing done; nets still open: %s' % left)
