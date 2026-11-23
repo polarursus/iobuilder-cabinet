@@ -97,15 +97,19 @@ void smooth(const Stencil& A, std::vector<double>& x, const std::vector<double>&
   rbgs(A, diagonal(A), x, b, sweeps, reverse);
 }
 
+// Block size of the coarsening per axis: 2, or 1 along an axis one cell thick.
+static inline int factor(int n) { return n > 1 ? 2 : 1; }
+
 // Coarse operator of fine (sum of the block equations) and the parent map.
 static void coarsen(const Stencil& F, Stencil& C, std::vector<size_t>& parent) {
-  const int cx = (F.nx + 1) / 2, cy = (F.ny + 1) / 2, cz = (F.nz + 1) / 2;
+  const int fx = factor(F.nx), fy = factor(F.ny), fz = factor(F.nz);
+  const int cx = (F.nx + fx - 1) / fx, cy = (F.ny + fy - 1) / fy, cz = (F.nz + fz - 1) / fz;
   C.resize(cx, cy, cz);
   parent.resize(F.n);
 #pragma omp parallel for schedule(static)
   for (int k = 0; k < F.nz; k++)
     for (int j = 0; j < F.ny; j++)
-      for (int i = 0; i < F.nx; i++) parent[F.idx(i, j, k)] = C.idx(i / 2, j / 2, k / 2);
+      for (int i = 0; i < F.nx; i++) parent[F.idx(i, j, k)] = C.idx(i / fx, j / fy, k / fz);
 #pragma omp parallel for schedule(static)
   for (int K = 0; K < cz; K++) {
     for (int J = 0; J < cy; J++) {
@@ -113,14 +117,14 @@ static void coarsen(const Stencil& F, Stencil& C, std::vector<size_t>& parent) {
         const size_t P = C.idx(I, J, K);
         double ap = 0, aw = 0, ae = 0, as = 0, an = 0, ab = 0, at = 0;
         bool act = false;
-        for (int dk = 0; dk < 2; dk++) {
-          const int k = 2 * K + dk;
+        for (int dk = 0; dk < fz; dk++) {
+          const int k = fz * K + dk;
           if (k >= F.nz) continue;
-          for (int dj = 0; dj < 2; dj++) {
-            const int j = 2 * J + dj;
+          for (int dj = 0; dj < fy; dj++) {
+            const int j = fy * J + dj;
             if (j >= F.ny) continue;
-            for (int di = 0; di < 2; di++) {
-              const int i = 2 * I + di;
+            for (int di = 0; di < fx; di++) {
+              const int i = fx * I + di;
               if (i >= F.nx) continue;
               const size_t c = F.idx(i, j, k);
               if (!F.active[c]) continue;
@@ -128,11 +132,11 @@ static void coarsen(const Stencil& F, Stencil& C, std::vector<size_t>& parent) {
               ap += F.aP[c];
               // Coupling inside the block moves to the diagonal, across it to the neighbour.
               if (di == 0) aw += F.aW[c]; else ap -= F.aW[c];
-              if (di == 1 || i + 1 >= F.nx) ae += F.aE[c]; else ap -= F.aE[c];
+              if (di == fx - 1 || i + 1 >= F.nx) ae += F.aE[c]; else ap -= F.aE[c];
               if (dj == 0) as += F.aS[c]; else ap -= F.aS[c];
-              if (dj == 1 || j + 1 >= F.ny) an += F.aN[c]; else ap -= F.aN[c];
+              if (dj == fy - 1 || j + 1 >= F.ny) an += F.aN[c]; else ap -= F.aN[c];
               if (dk == 0) ab += F.aB[c]; else ap -= F.aB[c];
-              if (dk == 1 || k + 1 >= F.nz) at += F.aT[c]; else ap -= F.aT[c];
+              if (dk == fz - 1 || k + 1 >= F.nz) at += F.aT[c]; else ap -= F.aT[c];
             }
           }
         }
@@ -278,7 +282,7 @@ void Multigrid::build(const Stencil& A, bool deflate, int coarseCells) {
   while (true) {
     size_t act = 0;
     for (size_t c = 0; c < cur->n; c++) act += cur->active[c];
-    if (act <= size_t(coarseCells) || std::min({cur->nx, cur->ny, cur->nz}) <= 1) break;
+    if (act <= size_t(coarseCells) || std::max({cur->nx, cur->ny, cur->nz}) <= 2) break;
     Level next;
     coarsen(*cur, next.A, levels_.back().parent);
     next.x.assign(next.A.n, 0.0);
@@ -330,14 +334,15 @@ void Multigrid::vcycle(size_t l, const Stencil& A, std::vector<double>& x, const
     for (int J = 0; J < C.ny; J++) {
       for (int I = 0; I < C.nx; I++) {
         double s = 0;
-        for (int dk = 0; dk < 2; dk++) {
-          const int k = 2 * K + dk;
+        const int fx = factor(A.nx), fy = factor(A.ny), fz = factor(A.nz);
+        for (int dk = 0; dk < fz; dk++) {
+          const int k = fz * K + dk;
           if (k >= A.nz) continue;
-          for (int dj = 0; dj < 2; dj++) {
-            const int j = 2 * J + dj;
+          for (int dj = 0; dj < fy; dj++) {
+            const int j = fy * J + dj;
             if (j >= A.ny) continue;
-            for (int di = 0; di < 2; di++) {
-              const int i = 2 * I + di;
+            for (int di = 0; di < fx; di++) {
+              const int i = fx * I + di;
               if (i >= A.nx) continue;
               s += r[A.idx(i, j, k)];
             }

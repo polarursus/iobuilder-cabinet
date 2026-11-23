@@ -3,7 +3,7 @@
 // (the lumped links between distant cell groups). Solved by flexible CG (symmetric) or
 // BiCGSTAB (convection), both preconditioned by one V-cycle of additive correction multigrid
 // (Hutchinson and Raithby 1986): the coarse equations are the sums of the fine equations of
-// 2 x 2 x 2 blocks, the correction is constant over a block, so blocked faces and large jumps
+// 2 x 2 x 2 blocks (2 x 2 on a grid one cell thick), the correction is constant over a block, so blocked faces and large jumps
 // of the coefficients (solids against air) carry over to the coarse levels as they are.
 #pragma once
 

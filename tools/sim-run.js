@@ -110,9 +110,10 @@ async function runOne(ctx, id, threads) {
   } else {
     // The fine grid starts from the coarse fields (velocities made mass conserving on it) and
     // solves the energy every second iteration.
-    // At most 450 iterations: the summary says whether the run met the tolerances.
+    // At most 260 iterations: the summary says whether the run met the tolerances, and its
+    // history how much the temperatures still moved.
     const fs2 = settingsFile(ctx, `fine-${id}`, {
-      threads, maxIter: 450, minIter: 120, report: 25, energyEvery: 2, tMaxIt: 10, pMaxIt: 30,
+      threads, maxIter: 260, minIter: 120, report: 25, energyEvery: 2, tMaxIt: 10, pMaxIt: 30,
       tempTol: 0.03, massTol: 0.03, balanceTol: 0.03, initFrom: path.join(coarseDir, `${id}.state`), writeState: false
     });
     const c2 = await solve(['run', grid(ctx.cell), runs, id, path.join(ctx.dir, id), fs2], `${id} ${ctx.cell} mm`);
@@ -175,8 +176,8 @@ async function menu(ctx, last) {
     console.log(`\nFlow and heat study: ${ctx.entry.title}\n  results in ${path.relative(ROOT, ctx.dir)}/`);
     console.log('  1) Build the solver\n  2) Export the geometry\n  3) Validate the solver (heated cavity)\n  4) Run the whole study\n  5) Run one case\n  6) Collect the results for the page\n  7) All of it: build, export, validate, study, collect\n  0) Quit');
     const choice = (await ask(rl, `Choice [${last.choice || 7}]: `)) || String(last.choice || 7);
-    last.choice = Number(choice);
     if (choice === '0') return [];
+    last.choice = Number(choice);
     const cell = Number((await ask(rl, `Fine cell size, 3-8 mm [${last.cell || 4}]: `)) || last.cell || 4);
     const coarse = Number((await ask(rl, `Coarse cell size for the first pass [${last.coarse || 8}]: `)) || last.coarse || 8);
     const jobs = Number((await ask(rl, `Runs at the same time (16 threads shared) [${last.jobs || 2}]: `)) || last.jobs || 2);
