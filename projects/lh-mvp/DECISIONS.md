@@ -697,3 +697,12 @@ cable bend) of 360 mm usable; the -KF1 heatsink top is 52.4 mm above the plate.
 | `cab-r3-open-sim` | The air study ran on the rev 0.2 layout (board at x 80, -GQ3 at z 40): run it again before quoting its box numbers. | sim |
 | `cab-r3-open-plugs` | The board's cost review moves the headers to other families (`kf2-r3-connectors`); the plug names in data.js follow once the board is done. | data.js cables |
 | `cab-r3-open-up-model` | The UP is drawn as boxes in the cabinet view; its mesh (cad/KF1_up-squared-7100, metres, not in cad/models.json) would need a scaled model entry. | -KF1 |
+
+## 3D view: fans and the exploded tower (2026-11-23)
+
+DRAFT. Project data for the engine's fans (`3d-fans`) and exploded view (`3d-explode`) in
+`project.js` settings.view3d.
+
+| Id | Decision | Why | Where | Source |
+|---|---|---|---|---|
+| `view-fans` | -GQ1, -GQ2 and -GQ3 are drawn as 92 x 92 x 25 mm 7-blade PC fans (Arctic P9 Max class) in place of their boxes. Air direction from cabinet.js and the study links (tower-sim.js): -GQ1 blows into the hose (+x, towards the tower wall), -GQ2 blows up along -KF5 (+y), -GQ3 blows from the left wall across the box (+x). -GQ1 keeps the site.js D110 x 62 placeholder slot: the fan sits against the hose stub, the remaining 37 mm towards the suction duct is a see-through sleeve (the adapter is not designed, `cab-r3-open-booster`). Blade speed from the study links hose, -GQ2 and -GQ3 of the run the air result shows (nominal 40 m3/h each). | User: put the fans in and animate them. | project.js settings.view3d.fans | user asked; directions and placement by Claude |

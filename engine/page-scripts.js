@@ -102,6 +102,8 @@ Wiring.pageScripts = [
   'engine/sim-results.js',
   'engine/cabinet3d-sim-flow.js',
   'engine/cabinet3d-sim.js',
+  'engine/fan-geom.js',
+  'engine/cabinet3d-fans.js',
   'engine/cabinet3d.js',
   'engine/cabinet3d-zoom.js',
   'engine/cabinet3d-stage.js',

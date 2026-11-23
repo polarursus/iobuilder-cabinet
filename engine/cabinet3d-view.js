@@ -12,6 +12,7 @@ Wiring.cabinet3dView = (function () {
 
   function applyVisibility(stage, state) {
     if (stage.site) stage.site.apply(state);
+    if (stage.fans) stage.fans.apply(state);
     stage.sections.shell.visible = state.shell;
     stage.sections.door.visible = state.door;
     stage.sections.wires.visible = state.wires;
@@ -264,6 +265,7 @@ Wiring.cabinet3dView = (function () {
     stage.root = container;
     stage.applyWireLayer = () => applyWireLayer(stage);
     C3().populate(stage, model);
+    if (Wiring.cabinet3dFans) stage.fans = Wiring.cabinet3dFans.attach(stage, container);
     if (Wiring.cabinet3dSite) stage.site = Wiring.cabinet3dSite.attach(stage, container, model, cab);
     if (Wiring.cabinet3dCut) stage.cut = Wiring.cabinet3dCut.attach(stage, container, model);
     if (Wiring.cabinet3dSim) stage.sim = Wiring.cabinet3dSim.attach(stage, container, model);
