@@ -73,6 +73,9 @@ Wiring.towerParams = (function () {
     // Travel +-180 deg: the cable loop takes a full turn plus margin; the limit switches sit
     // side by side opposite the cam's home position.
     travel: 180,
+    // Working sector of the camera: 180 deg centred on home, facing away from the box (user
+    // 2026-11-23); the sight display and the Motion sweep cover it.
+    sector: 180,
     loop: { y: up(700), rIn: 118, rOut: 155, turns: 1.5, fixedPhi: -38 },
     limits: { camPhi: -70, gap: 8 },
     // Supply riser from just under the supply port into the top cap channel.

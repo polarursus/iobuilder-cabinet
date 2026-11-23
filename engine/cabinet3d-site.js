@@ -2,7 +2,8 @@ window.Wiring = window.Wiring || {};
 
 // Toggles of the 3D view for a project with a site assembly (cabinet3d-assembly.js) or a door
 // swing (cabinet.js doorSwing { hinge: 'left' | 'right', angle }): Air (air paths), Motion
-// (rotating / stationary / flexible colours), one toggle per layer, Open door, and the notes
+// (rotating / stationary / flexible colours and the sweep of the rotating parts), one toggle per
+// layer, Open door, and the notes
 // panel; the section plane is cabinet3d-cut.js. attach() runs after populate and before the
 // toolbar binds, so the layer buttons it adds are bound with the others; apply(state) follows
 // the toolbar state.
@@ -30,6 +31,57 @@ Wiring.cabinet3dSite = (function () {
     const groups = site.notes.map((n) => `<h3>${esc(n.title)}</h3>${n.items.length > 1 || n.kind === 'question' ? `<${n.kind === 'question' ? 'ol' : 'ul'}>${n.items.map((t) => `<li>${esc(t)}</li>`).join('')}</${n.kind === 'question' ? 'ol' : 'ul'}>` : `<p>${esc(n.items[0] || '')}</p>`}`).join('');
     box.innerHTML = `<details open><summary class="c3d-parts-label">Notes: ${esc(site.title)}</summary><p class="c3d-notes-key">Motion colours:</p><ul class="legend">${legend}</ul>${groups}</details>`;
     box.hidden = !site.notes.length;
+  }
+
+  // Sweep of the 'rotating' parts while Motion is on (site.motion): a sine about the vertical axis
+  // through the assembly point, from -sweep/2 to +sweep/2 and back; with reduced motion they stay
+  // at home. Returns set(on), called on every apply, so models that load later turn too.
+  function sweeper(stage, site) {
+    const m = site.motion;
+    if (!m) return () => {};
+    const c = new THREE.Vector3(m.axis[0], 0, m.axis[1]).applyMatrix4(new THREE.Matrix4().fromArray(site.frame));
+    const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let list = [];
+    let raf = 0;
+    let t0 = 0;
+    function collect(o, out) {
+      const meta = o.userData.meta;
+      if (meta && meta.moves === 'rotating') out.push(o);
+      else o.children.forEach((k) => collect(k, out));
+      return out;
+    }
+    function turn(deg) {
+      const a = deg * Math.PI / 180;
+      const cos = Math.cos(a);
+      const sin = Math.sin(a);
+      list.forEach((o) => {
+        o.rotation.y = a;
+        o.position.set(c.x - (cos * c.x + sin * c.z), 0, c.z - (-sin * c.x + cos * c.z));
+      });
+    }
+    function tick(now) {
+      if (!t0) t0 = now;
+      if (!stage.paused) {
+        turn((m.sweep / 2) * Math.sin((2 * Math.PI * (now - t0)) / ((m.period || 8) * 1000)));
+        stage.requestRender();
+      }
+      raf = requestAnimationFrame(tick);
+    }
+    return (on) => {
+      const run = on && !reduced;
+      if (run) {
+        list = collect(stage.sections.site, []);
+        if (!raf) {
+          t0 = 0;
+          raf = requestAnimationFrame(tick);
+        }
+      } else if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+        turn(0);
+        stage.requestRender();
+      }
+    };
   }
 
   // The door group turns about its hinge line: its children move into the hinge's frame once.
@@ -60,6 +112,7 @@ Wiring.cabinet3dSite = (function () {
     }
     const motionCache = new Map();
     let coloured = false;
+    const sweep = site ? sweeper(stage, site) : () => {};
 
     function setMotion(on) {
       stage.sections.site.traverse((o) => {
@@ -84,6 +137,7 @@ Wiring.cabinet3dSite = (function () {
       // Models load later; colouring runs again on every apply so they follow.
       if (state.motion || coloured) setMotion(!!state.motion);
       coloured = !!state.motion;
+      sweep(!!state.motion);
       Object.entries(stage.layerGroups || {}).forEach(([key, g]) => { g.visible = !!state[`layer:${key}`]; });
     }
 

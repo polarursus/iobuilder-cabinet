@@ -55,9 +55,12 @@ Wiring.towerSight = (function () {
   };
   const tallest = results.reduce((a, r) => (r.top > a.top ? r : a), results[0]);
 
-  // Display: the plane of the sight line (green where free, red where blocked) and the line in
-  // the home direction.
-  const rings = (ranges, colour, alpha) => ranges.map(([a, b]) => ({ ring: { rIn: P.head.rOut + 8, rOut: 1600, y0: lens - 0.5, y1: lens + 0.5, phi: [a, b - a] }, colour, alpha }));
+  // Display: the plane of the sight line over the working sector (green where free, red where
+  // blocked) and the line in the home direction, which turns with the head.
+  const sector = [180 - P.sector / 2, 180 + P.sector / 2];
+  const inSector = (ranges) => ranges.flatMap(([a, b]) => [-360, 0, 360].map((k) => [Math.max(a + k, sector[0]), Math.min(b + k, sector[1])])).filter(([a, b]) => b - a > 0.01);
+  const rings = (ranges, colour, alpha) => inSector(ranges).map(([a, b]) => ({ ring: { rIn: P.head.rOut + 8, rOut: 1600, y0: lens - 0.5, y1: lens + 0.5, phi: [a, b - a] }, colour, alpha }));
+  const blockedInSector = inSector(blocked);
   const freeRanges = [];
   let cursor = blocked.length ? blocked[0][1] : 0;
   const end = blocked.length ? blocked[0][0] + 360 : 360;
@@ -68,15 +71,18 @@ Wiring.towerSight = (function () {
   freeRanges.push([cursor, end]);
 
   const parts = [{
-    id: 'site-sight', label: `Sight line at the lens height (${lens} mm)`, group: 'sight', moves: '', layer: 'sight', colour: '#2e9d5b', edges: false, kicker: 'Sight line', frame: false,
-    dims: blocked.length ? `blocked ${Math.round(width)} deg: head angle ${blocked.map(([a, b]) => `${headAngle(a)}..${headAngle(b)}`).join(', ')}` : `no blocked sector: the highest obstacle (${tallest.label}, Y ${tallest.top}) is ${tallest.margin} mm under the lens height`,
+    id: 'site-sight', label: `Field of view at the lens height (${lens} mm), ${P.sector} deg working sector`, group: 'sight', moves: '', layer: 'sight', colour: '#2e9d5b', edges: false, kicker: 'Sight line', frame: false,
+    dims: blockedInSector.length ? `blocked in the sector: head angle ${blockedInSector.map(([a, b]) => `${headAngle(a)}..${headAngle(b)}`).join(', ')}` : `nothing blocks the ${P.sector} deg sector; the highest obstacle (${tallest.label}, Y ${tallest.top}) is ${tallest.margin} mm under the lens height and behind the tower`,
     prims: [
       ...rings(freeRanges, '#2e9d5b', 0.06),
-      ...rings(blocked, '#d64545', 0.35),
-      { cyl: { r: 3, a: [0, lens, -winR], b: [0, lens, -1600] }, colour: '#2e9d5b' }
+      ...rings(blocked, '#d64545', 0.35)
     ]
+  }, {
+    id: 'site-sight-line', label: 'Sight line of the camera (turns with the head)', group: 'sight', moves: 'rotating', layer: 'sight', colour: '#2e9d5b', edges: false, kicker: 'Sight line', frame: false,
+    dims: `from the window at Y ${lens}, home direction away from the box`,
+    prims: [{ cyl: { r: 3, a: [0, lens, -winR], b: [0, lens, -1600] } }]
   }];
 
-  return { parts, blocked, width, results, tallest, halfV, halfH, headAngle };
+  return { parts, blocked, blockedInSector, width, results, tallest, halfV, halfH, headAngle };
 })();
 Wiring.siteParts.sight = Wiring.towerSight.parts;

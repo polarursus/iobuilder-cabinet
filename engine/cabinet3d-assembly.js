@@ -15,6 +15,8 @@ window.Wiring = window.Wiring || {};
 //   section   { point, normal, title }: the cut plane of the Section toggle (normal towards the
 //             kept side)
 //   layers    [{ key, title, on }]: parts with that layer show only while its toggle is on
+//   motion    { axis: [x, z], sweep: degrees, period: s }: while Motion is on, the 'rotating'
+//             parts turn about the vertical axis through (x, z), across sweep and back
 //   notes     [{ title, kind, items: [text] }] for the notes panel; openItems [{ topic, text }]
 // Plain specs only; three.js objects come from engine/assembly-geom.js.
 Wiring.cabinet3dAssembly = (function () {
@@ -118,6 +120,7 @@ Wiring.cabinet3dAssembly = (function () {
       air: S.air || [],
       section: sec ? { normal: T.dir(sec.normal), point: T.point(sec.point), title: sec.title || '' } : null,
       layers: S.layers || [],
+      motion: S.motion || null,
       notes: S.notes || []
     };
   }

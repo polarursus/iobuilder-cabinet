@@ -22,9 +22,11 @@ Wiring.surroundings = (function () {
     labels: Wiring.towerNotes.labels,
     air: Wiring.towerAir,
     section: { point: [0, 0, 0], normal: [1, 0, 0], title: 'through the tower axis' },
+    // Motion sweep: the rotating parts turn about the tower axis across the working sector.
+    motion: { axis: [0, 0], sweep: Wiring.towerParams.sector, period: 8 },
     layers: [
       { key: 'footprint', title: 'Footprint', on: true },
-      { key: 'sight', title: 'Sight line', on: true },
+      { key: 'sight', title: 'Sight line', on: false },
       { key: 'reserve', title: 'Reserve', on: false },
       { key: 'poc-frame', title: 'PoC frame', on: false }
     ],

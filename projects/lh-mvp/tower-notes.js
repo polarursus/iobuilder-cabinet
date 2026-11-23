@@ -47,7 +47,7 @@ Wiring.towerNotes = (function () {
   // Lowest lens height of the on-axis PoC chain with the motor above the reserve.
   const onAxis = S.reserve + (S.lensHeight - P.motorBottom);
 
-  const sight = `Display only: the tower faces away from the box, so the box does not limit its height (user 2026-11-23). ${V.blocked.length
+  const sight = `Display only, layer Sight line (off at the start): the ${P.sector} deg working sector centred on home, facing away from the box, so the box does not limit its height (user 2026-11-23). ${V.blocked.length
     ? `At the lens height the box, its sun shield or the probe cover ${f0(V.width)} deg of a full turn (head angle ${V.blocked.map(([a, b]) => `${V.headAngle(a)} to ${V.headAngle(b)} deg`).join(', ')}).`
     : `At the lens height nothing reaches into the lens's field: the highest obstacle (${V.tallest.label}, top at Y ${f0(V.tallest.top)}) is ${V.tallest.margin} mm under it.`}`;
 
