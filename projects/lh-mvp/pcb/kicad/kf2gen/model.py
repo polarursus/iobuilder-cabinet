@@ -6,12 +6,13 @@ import os
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPEC_PATH = os.path.normpath(os.path.join(HERE, '..', 'kf2-board.json'))
 
-# Passive catalogue: (kind, value, size) -> (LCSC, MPN). LCSC numbers of the JLC basic
-# passives are to be confirmed in the JLC BOM upload (none were looked up online).
+# Passive catalogue: (kind, value, size) -> (LCSC, MPN). Numbers marked 'seen' were checked on the
+# LCSC/JLC listing on 2026-11-23; the others are JLC basic parts to confirm in the BOM upload.
 PASSIVES = {
     ('R', '0', '0603'): ('C21189', '0603WAF0000T5E'),
     ('R', '10', '1206'): ('C17903', '1206W4F100JT5E'),
-    ('R', '47', '0603'): ('C23182', '0603WAF470JT5E'),
+    ('R', '33', '0603'): ('C23140', '0603WAF330JT5E'),          # seen
+    ('R', '47', '0603'): ('C23182', '0603WAF470JT5E'),          # seen
     ('R', '100', '0603'): ('C22775', '0603WAF1000T5E'),
     ('R', '120', '1206'): ('C17909', '1206W4F1200T5E'),
     ('R', '330', '0603'): ('C23138', '0603WAF3300T5E'),
@@ -19,26 +20,32 @@ PASSIVES = {
     ('R', '1k', '0603'): ('C21190', '0603WAF1001T5E'),
     ('R', '1k', '1206'): ('C4410', '1206W4F1001T5E'),
     ('R', '1.2k', '0603'): ('C22765', '0603WAF1201T5E'),
-    ('R', '2.2k', '0603'): ('C4190', '0603WAF2201T5E'),
+    ('R', '2.2k', '0603'): ('C4190', '0603WAF2201T5E'),          # seen
+    ('R', '3.3k', '0603'): ('C22978', '0603WAF3301T5E'),
     ('R', '4.7k', '0603'): ('C23162', '0603WAF4701T5E'),
     ('R', '10k', '0603'): ('C25804', '0603WAF1002T5E'),
-    ('R', '10k 0.1%', '0603'): ('C95204', 'RT0603BRD0710KL'),
+    ('R', '10k 0.1%', '0603'): ('C95204', 'RT0603BRD0710KL'),   # seen, 25 ppm/K thin film
+    ('R', '11k', '0603'): ('C25950', '0603WAF1102T5E'),          # seen
     ('R', '12k', '0603'): ('C22790', '0603WAF1202T5E'),
     ('R', '20k', '0603'): ('C4184', '0603WAF2002T5E'),
+    ('R', '22k', '0603'): ('C31850', '0603WAF2202T5E'),          # seen
     ('R', '30k', '0603'): ('C22984', '0603WAF3002T5E'),
     ('R', '33k', '0603'): ('C4216', '0603WAF3302T5E'),
     ('R', '47k', '0603'): ('C25819', '0603WAF4702T5E'),
     ('R', '100k', '0603'): ('C25803', '0603WAF1003T5E'),
+    ('R', '220k', '0603'): ('C22961', '0603WAF2203T5E'),         # seen (datasheet name)
+    ('R', '470k', '0603'): ('C23178', '0603WAF4703T5E'),         # seen
     ('R', '1M', '0603'): ('C22935', '0603WAF1004T5E'),
     ('C', '100pF', '0603'): ('C14858', 'CC0603JRNPO9BN101'),
     ('C', '1nF', '0603'): ('C1588', 'CC0603KRX7R9BB102'),
     ('C', '2.2nF', '0603'): ('C1604', 'CC0603KRX7R9BB222'),
+    ('C', '3.3nF', '0603'): ('C107088', 'CC0603KRX7R9BB332'),     # seen
     ('C', '10nF', '0603'): ('C57112', 'CC0603KRX7R9BB103'),
     ('C', '100nF', '0603'): ('C14663', 'CC0603KRX7R9BB104'),
     ('C', '1uF', '1206'): ('C1848', 'CL31B105KBHNNNE'),
     ('C', '22uF', '0805'): ('C45783', 'CL21A226MAQNNNE'),
     ('C', '10uF', '1210'): ('C77102', 'GRM32ER71H106KA12L'),
-    ('C', '4.7nF 1kV', '1206'): ('', '1206 X7R 4.7 nF 1 kV (part not chosen)'),
+    ('C', '4.7nF 1kV', '1206'): ('C107198', 'CC1206KKX7RCBB472'),  # seen
 }
 
 FP_R = {'0603': 'Resistor_SMD:R_0603_1608Metric', '1206': 'Resistor_SMD:R_1206_3216Metric'}
@@ -46,7 +53,7 @@ FP_C = {'0603': 'Capacitor_SMD:C_0603_1608Metric', '0805': 'Capacitor_SMD:C_0805
         '1206': 'Capacitor_SMD:C_1206_3216Metric', '1210': 'Capacitor_SMD:C_1210_3225Metric'}
 
 VOLT = {'C': {'100pF': '50V', '1nF': '50V', '2.2nF': '50V', '10nF': '50V', '100nF': '50V', '1uF': '50V',
-              '22uF': '10V', '10uF': '50V', '4.7nF 1kV': '1kV'}}
+              '22uF': '25V', '10uF': '50V', '4.7nF 1kV': '1kV', '3.3nF': '50V'}}
 
 
 class Part:

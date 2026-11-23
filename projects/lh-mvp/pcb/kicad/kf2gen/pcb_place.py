@@ -5,9 +5,11 @@ placement groups; passives are clustered at the pins they serve.
 """
 
 from .placer import Placer
+from . import pcb_place_power as power
+from . import pcb_place_sense as sense
 
 DEPTH = {'MSTB-GF': 10.0, 'MC-GF': 8.0}   # pin row to mating face (KiCad footprint geometry)
-NUDGE = {'J4': 1.3, 'J2': 1.6, 'J3': 1.95}   # KiCad MC/MSTB courtyards are wider than the spec bodies
+NUDGE = {'J4': 1.3}   # KiCad MC/MSTB courtyards are wider than the spec bodies
 
 
 def connector_origin(c):
@@ -66,90 +68,32 @@ def place(d):
         P.fix(h['id'], h['xy'][0], h['xy'][1], 0, check=False)
     for i, s in enumerate(spec['stack']['up_board']['standoffs']):
         P.fix('H%d' % (11 + i), s['xy'][0], s['xy'][1], 0, check=False)
-    P.fix('FID1', 40.0, 4.0)
+    P.fix('FID1', 4.0, 18.0)
     P.fix('FID2', 251.0, 176.0)
-    P.fix('FID3', 100.0, 62.0)
+    P.fix('FID3', 96.0, 66.0)
 
-    power_inputs(P)
-    logic_supply(P)
-    for ic, x, y in (('U20', 178.8, 47.0), ('U21', 222.3, 47.0), ('U24', 92.8, 47.0)):
+    power.power_input(P)
+    power.heater_coil(P, _pr, _src_of, _cout)
+    for ic, x, y in (('U20', 178.8, 47.0), ('U21', 222.3, 47.0), ('U24', 90.5, 47.0)):
         profet_dual(P, ic, x, y)
-    profet_quad_up(P, 'U22', 197.0, 132.0)
-    profet_quad_left(P, 'U23', 219.0, 72.0)
+    power.bucks(P)
+    power.logic_supply(P)
     branch_parts(P)
     up_link(P)
     expanders(P)
     monitoring(P)
     fans(P)
     rs485(P)
+    sense.watchdog(P)
+    sense.probes(P)
+    sense.sht40(P)
+    sense.ntc(P)
     inputs(P)
     crosslink(P)
     leftovers = P.unplaced()
     if leftovers:
         raise ValueError('unplaced parts: %s' % leftovers)
     return P
-
-
-# ---------------------------------------------------------------------------------
-def power_inputs(P):
-    f = P.find
-    P.fix('D1', 19.5, 43.7, 270)
-    P.fix(f('C', '+24V_IN', 'GND'), 24.5, 43.7, 270)
-    P.fix('Q1', 31.5, 43.7, 0)
-    P.fix('U1', 32.0, 37.2, 90)
-    P.fix(f('C', 'U1_VCAP', '+24V_IN'), 29.0, 36.8, 90)
-    P.fix('C1', 41.0, 43.2, 0)
-    P.fix('C2', 37.6, 36.6, 0)
-    P.fix('D2', 19.5, 24.0, 270)
-    P.fix(f('C', '+12V_IN', 'GND'), 24.5, 24.0, 270)
-    P.fix('Q2', 31.5, 24.0, 0)
-    P.fix('U2', 32.0, 17.5, 90)
-    P.fix(f('C', 'U2_VCAP', '+12V_IN'), 29.0, 17.1, 90)
-    P.fix('C3', 41.0, 23.5, 0)
-    P.fix('C4', 37.6, 16.9, 0)
-    P.near(f('R', '+24V', 'LED17_A'), 43.5, 36.4, 0, radius=1.0)
-    P.near('LED17', 43.5, 34.6, 180, radius=1.0)
-    P.near(f('R', '+12V', 'LED18_A'), 43.5, 31.0, 0, radius=1.0)
-    P.near('LED18', 43.5, 29.3, 180, radius=1.0)
-    P.near('TP1', 47.6, 36.0, radius=3.0)
-    P.near('TP2', 46.0, 27.0)
-    P.near('TP6', 24.5, 34.0)
-
-
-def logic_supply(P):
-    f = P.find
-    P.fix('D3', 153.0, 72.0, 180)
-    P.fix('D4', 153.0, 67.0, 180)
-    P.near('F17', 159.4, 69.5, 0, radius=2)
-    P.fix('U3', 167.0, 66.0, 0)
-    P.near(f('C', 'VLOG', 'GND'), 163.6, 71.6, 90)
-    P.near(f('C', 'VLOG', 'GND'), 166.4, 71.6, 90)
-    P.near(f('C', 'VLOG', 'GND'), 161.6, 71.6, 90)
-    P.near(f('R', 'VLOG', 'U3_EN'), 160.4, 65.4, 0)
-    P.near(f('R', 'U3_EN', 'GND'), 160.4, 63.6, 0)
-    P.near(f('R', 'U3_RON', 'GND'), 160.4, 61.8, 0)
-    P.near(f('C', 'U3_BST', 'U3_SW'), 172.0, 67.4, 90, radius=2)
-    P.fix('L1', 176.0, 67.0, 270)
-    P.near(f('R', '5V_SYS', 'U3_FB'), 172.6, 63.2, 0)
-    P.near(f('R', 'U3_FB', 'GND'), 172.6, 61.4, 0)
-    P.near(f('R', 'U3_SW', 'U3_RA'), 176.4, 62.4, 90)
-    P.near(f('C', 'U3_RA', '5V_SYS'), 178.4, 62.4, 90)
-    P.near(f('C', 'U3_RA', 'U3_FB'), 172.6, 59.6, 0)
-    P.near(f('C', '5V_SYS', 'GND'), 181.2, 67.0, 90)
-    P.near(f('C', '5V_SYS', 'GND'), 184.2, 67.0, 90)
-    P.near(f('R', 'U3_PGOOD', '5V_SYS'), 168.0, 60.4, 0)
-    P.near('TP13', 166.0, 57.5)
-    P.near('U4', 182.5, 61.0, 0)
-    P.near(f('C', '5V_SYS', 'GND', sheet='logic_supply'), 186.0, 61.5, 90)
-    P.near(f('C', '3V3_SYS', 'GND', sheet='logic_supply'), 182.5, 57.6, 0)
-    P.near(f('R', '5V_SYS', 'LED19_A'), 188.0, 69.0, 0)
-    P.near('LED19', 188.0, 71.0, 0)
-    P.near(f('R', '3V3_SYS', 'LED20_A'), 188.0, 66.0, 0)
-    P.near('LED20', 188.0, 64.0, 0)
-    P.near('TP3', 157.5, 74.5)
-    P.near('TP4', 180.5, 71.5)
-    P.near('TP5', 187.5, 58.0)
-    P.near('TP9', 156.5, 62.0)
 
 
 def _pr(P, ic, kind):
@@ -210,45 +154,11 @@ def profet_dual(P, ic, x, y):
     P.near(_cout(P, out0), x + 4.4, y - 2.6, 90)
 
 
-def profet_quad_up(P, ic, x, y):
-    """PG-TSDSO-24 turned 90: outputs face up toward F06-F08, logic pins face down."""
-    P.fix(ic, x, y, 90)
-    row = y - PROFET_ROW
-    order = [('RGND', -9.0, 270), ('U22_IN0', -7.2, 90), ('U22_IN1', -5.4, 90), ('U22_DEN', -3.6, 90),
-             ('RIS', -1.8, 270), ('RSENSE', 0.0, 270), ('U22_DSEL0', 1.8, 90), ('U22_DSEL1', 3.6, 90),
-             ('U22_IN2', 5.4, 90), ('U22_IN3', 7.2, 90)]
-    for role, dx, r in order:
-        ref = _pr(P, ic, role) if role.isupper() and not role.startswith('U') else _src_of(P, ic, role)
-        P.fix(ref, x + dx, row, r)
-    P.near(_pr(P, ic, 'CSENSE'), x, row - 3.4, 270)
-    P.near(P.find('C', '+24V', 'GND', sheet='sw24b'), x + 6.2, y - 1.0, 90)
-    part = P.d.by_ref[ic]
-    for k, (pin, dx) in enumerate((('22', -6.4), ('19', -6.4), ('16', 6.4), ('13', 6.4))):
-        P.near(_cout(P, part.resolved[pin]), x + dx, y + (2.6 if k in (0, 2) else -0.8) + (0 if k < 2 else 1.6), 90)
-
-
-def profet_quad_left(P, ic, x, y):
-    """PG-TSDSO-24 at 0: outputs on the right, logic pins on the left."""
-    P.fix(ic, x, y, 0)
-    col = x - PROFET_ROW
-    order = [('RGND', 8.1, 180), (ic + '_IN0', 6.3, 0), (ic + '_IN1', 4.5, 0), (ic + '_DEN', 2.7, 0),
-             ('RIS', 0.9, 180), ('RSENSE', -0.9, 180), (ic + '_DSEL0', -2.7, 0), (ic + '_DSEL1', -4.5, 0),
-             (ic + '_IN2', -6.3, 0), (ic + '_IN3', -8.1, 0)]
-    for role, dy, r in order:
-        ref = _pr(P, ic, role) if role in ('RGND', 'RIS', 'RSENSE') else _src_of(P, ic, role)
-        P.fix(ref, col, y + dy, r)
-    P.near(_pr(P, ic, 'CSENSE'), col - 3.4, y - 0.9, 180)
-    P.near(P.find('C', '+24V', 'GND', sheet='sw24b'), x, y + 6.4, 0)
-    part = P.d.by_ref[ic]
-    P.near(_cout(P, part.resolved['22']), x + 6.0, y + 3.0, 0)
-    P.near(_cout(P, part.resolved['19']), x + 6.0, y + 0.4, 0)
-    P.near(_cout(P, part.resolved['16']), x + 6.0, y - 2.2, 0)
-
-
 # ---------------------------------------------------------------------------------
 # branch output parts: TVS, LED resistor and LED beside each fuse
 BRANCH_SIDE = {  # fuse: (dx of the TVS/LED column from the fuse axis)
     'F13': 8.0, 'F14': 8.0, 'F15': 8.0, 'F01': -8.0, 'F02': 8.0, 'F03': 8.0, 'F11': 8.0, 'F04': 8.0, 'F05': 8.0,
+    'F09': -8.0, 'F10': 8.0,
 }
 
 
@@ -268,20 +178,18 @@ def branch_parts(P):
             P.near(tvs, fx + 8.0, 163.0, 270)
             P.near(rled, fx + 6.8, 156.5, 270)
             P.near(led, fx + 6.8, 153.0, 90)
-        elif fref == 'F12':
+        else:                                        # F12, horizontal, output to the left
             P.near(tvs, fx - 26.0, 151.0, 0)
             P.near(rled, fx - 19.0, 147.0, 0)
             P.near(led, fx - 19.0, 145.0, 180)
-        else:                                        # right column F16, F09, F10
-            P.near(tvs, fx + 12.0, fy + 8.6, 0)
-            P.near(rled, fx + 4.0, fy + 7.6, 0)
-            P.near(led, fx + 4.0, fy + 9.4, 180)
     f = P.find
     # fuse sense dividers next to their fuses
     P.near(f('R', '+24V_S2', 'F02_OK'), 154.5, 24.6, 90)
     P.near(f('R', 'F02_OK', 'GND'), 154.5, 28.4, 90)
     P.near(f('R', '+12V_UP', 'F13_OK'), 70.5, 31.0, 90)
     P.near(f('R', 'F13_OK', 'GND'), 70.5, 34.6, 90)
+    P.near(f('R', '+24V_DI', 'F12_OK'), 121.6, 156.6, 0, radius=4)
+    P.near(f('R', 'F12_OK', 'GND'), 121.6, 154.8, 0, radius=4)
 
 
 # ---------------------------------------------------------------------------------
@@ -302,7 +210,7 @@ def up_link(P):
     P.near(f('R', 'RS485_3_DE', 'GND'), 108.6, 126.0, 90)
     P.near(f('R', 'RS485_3_RXD', '3V3_UP'), 110.6, 126.0, 90)
     P.near('Q13', 110.5, 101.0, 0)
-    P.near(f('R', 'RUN_LED', 'RUN_LED_G'), 110.5, 97.6, 0)
+    P.near(f('R', 'HEARTBEAT', 'RUN_LED_G'), 110.5, 97.6, 0)
     P.near(f('R', 'RUN_LED_G', 'GND'), 114.0, 99.0, 90)
     P.near(f('R', '3V3_UP', 'LED21_A'), 114.0, 103.0, 90)
     P.near('LED21', 116.0, 103.0, 90)
@@ -340,8 +248,9 @@ def expanders(P):
     f = P.find
     P.fix('U30', 129.0, 100.5, 0)
     _expander_pulls(P, 'U30', 129.0, 100.5,
-                    ['IN_IEP', 'IN_SP24', 'IN_MODEM', 'IN_ETH', 'IN_FAN1', 'IN_FAN2', 'IN_FAN3', 'IN_BUS1'],
-                    ['DSEL1', 'DSEL0', 'DEN', 'IN_CAM2', 'IN_CAM1', 'IN_DIS', 'IN_BUS3', 'IN_BUS2'], 'expanders')
+                    ['IN_IEP', 'IN_SP24', 'IN_NET', 'IN_SENS', 'IN_HEAT', 'IN_QA1', 'IN_CAM1', 'IN_CAM2'],
+                    ['U30_P17', 'U30_P16', 'U30_P15', 'U30_P14', 'U30_P13', 'MUX_RESET_N', 'DSEL0', 'DEN'],
+                    'expanders')
     P.near(f('C', '3V3_SYS', 'GND', sheet='expanders'), 126.0, 106.4, 0)
     P.near(f('C', '3V3_SYS', 'GND', sheet='expanders'), 132.0, 106.4, 0)
     P.near(f('R', 'U30_INT', '3V3_SYS'), 124.0, 93.0, 0)
@@ -349,8 +258,8 @@ def expanders(P):
     P.fix('U31', 129.0, 117.0, 0)
     P.near(f('C', '3V3_SYS', 'GND', sheet='expanders'), 126.0, 122.9, 0)
     P.near(f('C', '3V3_SYS', 'GND', sheet='expanders'), 132.0, 122.9, 0)
-    _expander_pulls(P, 'U31', 129.0, 117.0, [None, None, None, None, None, None, 'U31_P06', None],
-                    ['U31_P17', 'U31_P16', 'KF5_PB_DRV', 'REV2', 'REV1', 'REV0', None, None], 'expanders')
+    _expander_pulls(P, 'U31', 129.0, 117.0, [None] * 8,
+                    ['U31_P17', None, 'KF5_PB_DRV', 'REV2', 'REV1', 'REV0', None, None], 'expanders')
     P.near('TP15', 120.5, 112.0)
     P.near('TP16', 139.0, 112.0)
     P.near('TP17', 139.0, 109.0)
@@ -359,27 +268,15 @@ def expanders(P):
 def monitoring(P):
     f = P.find
     P.fix('U41', 152.0, 100.5, 0)
-    P.near(f('C', '3V3_SYS', 'GND', sheet='monitoring'), 148.0, 103.8, 90)
+    P.near(f('C', '3V3_SYS', 'GND', sheet='monitoring'), 148.0, 104.6, 90)
+    P.near(f('C', '3V3_SYS', 'GND', sheet='monitoring'), 155.6, 97.0, 90)
     P.near(f('C', 'U41_DECAP', 'GND'), 156.6, 104.6, 0)
-    for i, (top, mid) in enumerate((('+24V', 'V24_SENSE'), ('+12V', 'V12_SENSE'), ('+24V_S1', 'S1_SENSE'))):
+    for i, (top, mid) in enumerate((('+24V', 'V24_SENSE'), ('+12V', 'V12_SENSE'), ('+12V_A', 'V12A_SENSE'),
+                                    ('+24V_S1', 'S1_SENSE'))):
         x = 141.0 + i * 3.2
         P.near(f('R', top, mid), x, 92.0, 90)
         P.near(f('R', mid, 'GND'), x + 1.6, 88.4, 90)
         P.near(f('C', mid, 'GND'), x, 88.4, 90)
-    # NTC block at X45
-    P.near('U42', 250.0, 153.0, 90)
-    P.near(f('C', '3V3_SYS', 'AGND'), 246.6, 153.0, 90)
-    P.near('NT1', 246.0, 149.0, 0)
-    for k, y in ((1, 149.0), (2, 157.0)):
-        P.near(f('R', '3V3_SYS', 'NTC%d' % k), 255.0, y + 1.6, 0)
-        P.near(f('R', 'NTC%d' % k, 'NTC%d_ADC' % k), 255.0, y - 0.2, 0)
-        P.near(f('C', 'NTC%d_ADC' % k, 'AGND'), 252.0, y - 2.0, 0)
-        P.near('D53' if k == 1 else 'D54', 255.0 if k == 1 else 255.5, y - 3.0 if k == 1 else y + 4.5, 0)
-    P.near('TP18', 245.0, 160.0)
-    P.near('TP19', 245.0, 163.0)
-    # board T/RH sensor in its slotted island
-    P.fix('U43', 200.0, 90.0, 0)
-    P.near(f('C', '3V3_SYS', 'GND', sheet='monitoring'), 200.0, 85.0, 0)
 
 
 def fans(P):
@@ -387,8 +284,8 @@ def fans(P):
     P.fix('U40', 176.0, 121.5, 180)
     P.near(f('C', '3V3_SYS', 'GND', sheet='fans'), 172.0, 118.6, 90)
     P.near(f('C', '3V3_SYS', 'GND', sheet='fans'), 170.2, 118.6, 90)
-    P.near(f('R', 'U40_ADDR', 'GND'), 180.6, 118.4, 90)
-    P.near(f('R', 'U40_CLK', 'GND'), 182.6, 118.4, 90)
+    P.near(f('R', 'U40_ADDR', '3V3_SYS'), 180.6, 118.4, 90)
+    P.near(f('R', 'U40_CLK', '3V3_SYS'), 182.6, 118.4, 90)
     P.near(f('R', 'U40_TACH4', '3V3_SYS'), 171.0, 125.2, 90)
     P.near(f('R', 'U40_TACH5', '3V3_SYS'), 169.0, 125.2, 90)
     P.near(f('R', 'FAN_ALERT_N', '3V3_SYS'), 184.6, 118.4, 90)
@@ -401,23 +298,21 @@ def fans(P):
         P.near(f('R', 'FAN%d_PWM_N' % k, '3V3_SYS'), x, 140.8, 0, radius=3)
         P.near(f('R', 'FAN%d_PWM_D' % k, 'FAN%d_PWM' % k), x + 4.2, 140.8, 0, radius=3)
         P.near(f('R', 'FAN%d_TACH' % k, 'FAN%d_TACH_L' % k), x + 8.4, 140.8, 0, radius=3)
+        P.near('Q%d' % (20 + k), x + 2.4, 129.6, 0, radius=4)
 
 
 def rs485(P):
     f = P.find
-    for k, (sw, cy) in ((3, ('SW3', 30.0)), (1, ('SW1', 70.0)), (2, ('SW2', 131.0))):
-        P.near(sw, 250.0, cy, 90)
-        P.near(f('R', 'TERM_%d' % k, 'RS485_%d_B' % k), 244.5, cy + 3.0, 90)
-        P.near(f('R', 'BIAS%d_UP' % k, '5V_SYS'), 244.6, cy - 1.6, 90)
-        P.near(f('R', 'BIAS%d_DN' % k, 'GND'), 242.8, cy - 1.6, 90)
-        P.near(f('C', 'SHLD_%d' % k, 'GND'), 254.0, cy + 7.0, 0)
-        P.near(f('R', 'SHLD_%d' % k, 'GND'), 254.0, cy + 9.0, 0)
-        P.near(f('R', 'RS485_%d_AU' % k, 'RS485_%d_A' % k), 244.0, cy - 6.0, 0)
-        P.near(f('R', 'RS485_%d_BU' % k, 'RS485_%d_B' % k), 244.0, cy - 8.4, 0)
+    cy = 30.0
+    P.near('SW3', 250.0, cy, 90)
+    P.near(f('R', 'TERM_3', 'RS485_3_B'), 244.5, cy + 3.0, 90)
+    P.near(f('R', 'BIAS3_UP', '5V_SYS'), 244.6, cy - 1.6, 90)
+    P.near(f('R', 'BIAS3_DN', 'GND'), 242.8, cy - 1.6, 90)
+    P.near(f('C', 'SHLD_3', 'GND'), 254.0, cy + 7.0, 0)
+    P.near(f('R', 'SHLD_3', 'GND'), 254.0, cy + 9.0, 0)
+    P.near(f('R', 'RS485_3_AU', 'RS485_3_A'), 244.0, cy - 6.0, 0)
+    P.near(f('R', 'RS485_3_BU', 'RS485_3_B'), 244.0, cy - 8.4, 0)
     P.near('D40', 256.0, 34.6, 90)
-    P.near('D41', 256.0, 65.6, 90)
-    P.near('D42', 256.0, 96.5, 90)
-    P.near('D43', 256.0, 127.4, 90)
 
 
 def inputs(P):

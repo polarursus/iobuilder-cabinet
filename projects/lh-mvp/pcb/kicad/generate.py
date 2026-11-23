@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Generates the -KF2 KiCad project from ../kf2-board.json.
 
-Steps (default: all): libs, sch, pcb, route, repair, finish, check, outputs.
+Steps (default: all): libs, sch, spec, pcb, route, repair, finish, check, outputs.
+Extra step: preview (schematic PDF, placement renders and STEP before routing, written beside the outputs).
     python3 generate.py            # everything
     python3 generate.py sch check  # selected steps
 """
@@ -18,7 +19,7 @@ if os.environ.get('PYTHONHASHSEED') != '0':
 from kf2gen import custom_footprints, custom_symbols, project, schematic  # noqa: E402
 from kf2gen.design import build  # noqa: E402
 
-STEPS = ['libs', 'sch', 'pcb', 'route', 'repair', 'finish', 'check', 'outputs']
+STEPS = ['libs', 'sch', 'spec', 'pcb', 'route', 'repair', 'finish', 'check', 'outputs']
 
 
 def main(argv):
@@ -35,6 +36,10 @@ def main(argv):
                               [(schematic.uid('sheet', s.key), s.title) for s in design.sheets])
         project.write_rules(HERE)
         print('schematic: %d parts on %d sheets' % (len(design.parts), len(design.sheets)))
+    if 'spec' in steps:
+        from kf2gen import spec_sync
+        design = design or build()
+        spec_sync.sync(design)
     if 'pcb' in steps:
         from kf2gen import pcb_build
         design = design or build()
@@ -53,6 +58,9 @@ def main(argv):
         from kf2gen import checks
         design = design or build()
         checks.run(design, HERE)
+    if 'preview' in steps:
+        from kf2gen import outputs
+        outputs.preview(HERE)
     if 'outputs' in steps:
         from kf2gen import outputs
         design = design or build()

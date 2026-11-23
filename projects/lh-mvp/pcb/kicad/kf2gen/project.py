@@ -5,20 +5,20 @@ import os
 
 # name: (track mm, clearance mm, via dia, via drill, nets or patterns, description)
 NETCLASSES = [
-    ('PWR_IN', 0.5, 0.2, 1.0, 0.5, ['+24V_IN', '+24V', '+12V_IN', '+12V'],
-     'input rails up to 10 A: carried by pours and the L3 planes; tracks only as 0.5 mm sense stubs'),
+    ('PWR_IN', 0.5, 0.2, 1.0, 0.5, ['+24V_IN', '+24V', '+12V', '+12V_A', 'U6_VIN', 'U7_VIN', 'U6_SW', 'U7_SW'],
+     'input rail up to 10.6 A and the 12 V rails: carried by pours and the L4 split plane; tracks as stubs'),
     ('BR_5A', 1.5, 0.2, 1.0, 0.5, ['+24V_IEP_SW', '+24V_IEP', '+12V_UP'],
      'T5A branches: 1.5 mm = 7.5 A (1.5 x fuse) at 20 C rise on 2 oz outer'),
     ('BR_3A', 1.0, 0.2, 1.0, 0.5, ['+12V_CAM1_SW', '+12V_CAM1', '+12V_CAM2_SW', '+12V_CAM2'],
      'T3.15A branches: 1.0 mm = 4.7 A at 20 C rise on 2 oz outer'),
-    ('BR_2A', 0.6, 0.2, 0.8, 0.4, ['+24V_S1', '+24V_MODEM_SW', '+24V_MODEM', '+24V_SP_SW', '+24V_SP'],
+    ('BR_2A', 0.6, 0.2, 0.8, 0.4, ['+24V_S1', '+24V_NET_SW', '+24V_NET', '+24V_SP_SW', '+24V_SP', '+24V_HEAT_SW',
+                                   '+24V_HEAT'],
      'T2A branches: 0.6 mm = 3 A at 20 C rise on 2 oz outer'),
-    ('BR_1A', 0.4, 0.2, 0.6, 0.3, ['+24V_ETH_SW', '+24V_ETH', '+24V_FAN?_SW', '+24V_FAN?', '+24V_BUS1_SW',
-                                   '+24V_BUS1', '+24V_BUS2_SW', '+24V_BUS2'],
+    ('BR_1A', 0.4, 0.2, 0.6, 0.3, ['+24V_SENS_SW', '+24V_SENS', '+24V_FAN?', '+24V_QA1_SW', '+24V_QA1'],
      'T1A branches'),
-    ('BR_05A', 0.3, 0.2, 0.6, 0.3, ['+24V_S2', '+24V_DI_SW', '+24V_DI', '+24V_BUS3_SW', '+24V_BUS3'],
+    ('BR_05A', 0.3, 0.2, 0.6, 0.3, ['+24V_S2', '+24V_DI'],
      'T0.5A branches'),
-    ('SUPPLY', 0.4, 0.2, 0.6, 0.3, ['VLOG_IN', 'VLOG', '5V_SYS', '3V3_SYS', '3V3_UP', 'U3_SW', 'GND', 'AGND'],
+    ('SUPPLY', 0.4, 0.2, 0.6, 0.3, ['VLOG_IN', 'VLOG', '5V_SYS', '3V3_SYS', '3V3_UP', '3V3_PRB', 'U3_SW', 'GND'],
      'logic supplies and ground stubs'),
     ('FIELD', 0.25, 0.2, 0.6, 0.3, ['DI?', 'DI?_S', 'DI?_I', 'KF5_RSTREQ_IN', 'KF5_RSTREQ_FGND', 'RSTREQ_S',
                                     'RSTREQ_I', 'KF5_PB_A', 'KF5_PB_B'],
@@ -27,15 +27,18 @@ NETCLASSES = [
 
 # 3.3 V logic signals (for the 0.5 mm PELV rule and the 2 mm barrier rule)
 LOGIC_PATTERNS = ['I2C_*', 'IN_*', 'DEN', 'DSEL?', 'U2?_IN?', 'U2?_DEN', 'U2?_DSEL*', 'IS_U2?*', 'DI?_L',
-                  'FAN?_PWM_L', 'FAN?_PWM_N', 'FAN?_TACH_L', 'FAN_ALERT_N', 'U40_*', 'U30_INT', 'U31_P*', 'REV?',
-                  'KF5_RSTREQ_L', 'KF5_PB_DRV', 'K?_LED_?', 'BOARD_INT_N', 'EXP_*', 'RUN_LED*', 'RS485_3_TXD',
-                  'RS485_3_RXD', 'RS485_3_DE', 'NTC?_ADC', 'ADS_AIN?', 'U41_DECAP', 'U5_READY', 'UP_*', 'F02_OK',
-                  'F13_OK', 'V24_SENSE', 'V12_SENSE', 'S1_SENSE', 'LED*_A', 'LED21_K', 'U3_FB', 'U3_PGOOD']
+                  'FAN?_PWM_L', 'FAN?_PWM_N', 'FAN?_TACH_L', 'FAN_ALERT_N', 'U40_*', 'U30_*', 'U31_P*', 'REV?',
+                  'KF5_RSTREQ_L', 'KF5_PB_DRV', 'K?_LED_?', 'BOARD_INT_N', 'EXP_*', 'RUN_LED*', 'HEARTBEAT', 'HB_IN',
+                  'WD_*', 'U6?_*', 'QA1_CMD', 'HEAT_CMD', 'RST_*', 'MUX_*', 'PRB?_S??_M', 'PRB_EN_N', 'SHT_*',
+                  'RS485_3_TXD', 'RS485_3_RXD', 'RS485_3_DE', 'NTC?_ADC', 'U4?_DECAP', 'U42_A*', 'U5_READY', 'UP_*',
+                  'F02_OK', 'F12_OK', 'F13_OK', 'V24_SENSE', 'V12_SENSE', 'V12A_SENSE', 'S1_SENSE', 'LED*_A',
+                  'LED21_K', 'U3_FB', 'U3_PGOOD']
 
 
 STD_SYMBOL_LIBS = ['power', 'Device', 'Connector', 'Connector_Generic', 'Diode', 'Transistor_FET', 'Power_Management',
                    'Regulator_Switching', 'Regulator_Linear', 'Driver_Motor', 'Analog_ADC', 'Sensor_Humidity',
-                   'Isolator', 'Interface_UART', 'Switch', 'Jumper', 'Mechanical']
+                   'Isolator', 'Interface_UART', 'Switch', 'Jumper', 'Mechanical', '74xGxx', 'Interface_Expansion',
+                   'Power_Protection']
 
 
 def write_lib_tables(out_dir):
@@ -76,7 +79,7 @@ def write_project(out_dir, name='kf2', sheets=()):
                              'silk_line_width': 0.15, 'silk_text_size_h': 1.0, 'silk_text_size_v': 1.0,
                              'silk_text_thickness': 0.15},
                 'rules': {'min_clearance': 0.2, 'min_track_width': 0.2, 'min_via_annular_width': 0.15,
-                          'min_via_diameter': 0.6, 'min_through_hole_diameter': 0.3, 'min_hole_to_hole': 0.25,
+                          'min_via_diameter': 0.6, 'min_through_hole_diameter': 0.2, 'min_hole_to_hole': 0.25,
                           'min_hole_clearance': 0.3, 'min_copper_edge_clearance': 0.5, 'min_silk_clearance': 0.0,
                           'min_text_height': 0.8, 'min_text_thickness': 0.12, 'solder_mask_to_copper_clearance': 0.0,
                           'min_microvia_diameter': 0.2, 'min_microvia_drill': 0.1, 'min_resolved_spokes': 2,
@@ -118,6 +121,9 @@ DRU = """(version 1)
 (rule "PhotoMOS K1 contacts to everything else"
   (constraint clearance (min 2.0mm))
   (condition "(A.NetName == 'KF5_PB_A' || A.NetName == 'KF5_PB_B') && A.NetName != B.NetName && !(A.memberOfFootprint('K1') && B.memberOfFootprint('K1')) && !(A.memberOfFootprint('X36') && B.memberOfFootprint('X36'))"))
+(rule "Holes 0.3 mm minimum, except the thermal vias in the U6/U7 exposed pads (0.2 mm, JLC plugged and capped)"
+  (constraint hole_size (min 0.3mm))
+  (condition "!A.memberOfFootprint('U6') && !A.memberOfFootprint('U7')"))
 (rule "VSSOP-8 land pattern (0.15 mm between its own pads)"
   (constraint clearance (min 0.15mm))
   (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.memberOfFootprint('U5') && B.memberOfFootprint('U5')"))

@@ -1,14 +1,15 @@
 """Inner planes in the spec frame, and where a via of a plane net really reaches its plane.
 
-L2 (In1.Cu) is solid GND. L3 (In2.Cu) is split: +12V in the lower left, a 3V3_SYS island under
-the logic and fan control, +24V everywhere else."""
+L2 (In1.Cu) and L5 (In4.Cu) are solid GND. L4 (In3.Cu) is the power split: the +12V camera rail
+around U7 and U24, the +12V_A UP rail between U6 and F13, a 3V3_SYS island under the logic and
+fan control, +24V everywhere else. L3 (In2.Cu) carries signals."""
 
 from .geom import OX, OY, H
 
-PLANE_12V = [(0.5, 0.5), (112.0, 0.5), (112.0, 54.0), (50.0, 54.0), (50.0, 32.4), (0.5, 32.4)]
+PLANE_12V = [(84.0, 39.0), (128.0, 39.0), (128.0, 61.0), (84.0, 61.0)]
+PLANE_12VA = [(53.0, 39.0), (83.0, 39.0), (83.0, 53.0), (53.0, 53.0)]
 ISLAND_3V3 = (104.0, 97.0, 190.0, 146.0)
-PLANE_24V = [(0.5, 33.4), (49.0, 33.4), (49.0, 55.0), (113.0, 55.0), (113.0, 0.5), (269.5, 0.5), (269.5, 179.5),
-             (0.5, 179.5)]
+PLANE_24V = [(0.5, 0.5), (269.5, 0.5), (269.5, 179.5), (0.5, 179.5)]
 MARGIN = 1.0        # vias keep this far inside their plane's outline
 
 
@@ -42,9 +43,12 @@ def covers(net, x, y, margin=MARGIN):
         return _in_rect(ISLAND_3V3, x, y, -margin)
     if net == '+12V':
         return _inside(PLANE_12V, x, y) and _edge_dist(PLANE_12V, x, y) >= margin
+    if net == '+12V_A':
+        return _inside(PLANE_12VA, x, y) and _edge_dist(PLANE_12VA, x, y) >= margin
     if net == '+24V':
         return (_inside(PLANE_24V, x, y) and _edge_dist(PLANE_24V, x, y) >= margin
-                and not _in_rect(ISLAND_3V3, x, y, margin))
+                and not _in_rect(ISLAND_3V3, x, y, margin)
+                and not any(_inside(p, x, y) or _edge_dist(p, x, y) < margin for p in (PLANE_12V, PLANE_12VA)))
     return False
 
 

@@ -15,12 +15,13 @@ G = 2.54
 PROJECT = 'kf2'
 NS = uuid.UUID('6f1d2b8e-9a43-4c71-8d55-0a6b1c2e3f40')
 POWER_SYM = {'GND': 'power:GND', '+24V': 'power:+24V', '+12V': 'power:+12V', 'AGND': 'kf2:AGND',
-             '3V3_SYS': 'kf2:3V3_SYS', '5V_SYS': 'kf2:5V_SYS', '3V3_UP': 'kf2:3V3_UP', 'VLOG': 'kf2:VLOG'}
+             '3V3_SYS': 'kf2:3V3_SYS', '5V_SYS': 'kf2:5V_SYS', '3V3_UP': 'kf2:3V3_UP', 'VLOG': 'kf2:VLOG',
+             '3V3_PRB': 'kf2:3V3_PRB'}
 GROUNDS = ('GND', 'AGND')
 TITLE = 'IO Builder Digitize R MVP control board -KF2'
 DOC = 'IOB-DR-MVP-KF2'
-REV = '0.1 draft'
-DATE = '2026-11-22'
+REV = '0.2 draft'
+DATE = '2026-11-23'
 PAPER = {'A3': (420.0, 297.0), 'A2': (594.0, 420.0)}
 
 
@@ -393,6 +394,7 @@ class SheetWriter:
 
 
 ASCII_SUBST = {'\u00b0': ' deg', '\u00b1': '+/-', '\u03a9': 'Ohm', '\u00b5': 'u', '\u03bc': 'u', '\u2013': '-',
+               '\u03a6': 'PHI',
                '\u2014': '-', '\u2019': "'"}
 
 

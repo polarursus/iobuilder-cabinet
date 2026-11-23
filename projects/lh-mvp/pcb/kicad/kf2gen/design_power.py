@@ -1,57 +1,50 @@
-"""Sheets: power inputs with reverse-polarity protection, and the logic supply."""
+"""Sheets: 24 V input with reverse-polarity protection, and the logic supply."""
 
 from .model import Part
 from .design_common import connector
 
 
 def power_inputs(d):
-    d.begin_sheet('power_in', 'Power inputs 24 V and 12 V', notes=[
-        'X01 24 V from -TB1 and X02 12 V from -TB2 (PELV). One 0 V (M) for 24 V, 12 V and logic,',
-        'earthed once off the board at -XD3.',
+    d.begin_sheet('power_in', 'Power input 24 V', notes=[
+        'X01 24 V from -TB1 (PELV), two contacts per pole (MSTB 2,5: 12 A per contact, IEC).',
+        'One 0 V (M) for 24 V, 12 V and logic, earthed once off the board at -XD3.',
         'Reverse polarity: LM74700-Q1 ideal diode controller with a 60 V N-MOSFET, source on the input side.',
-        'TVS: SMCJ33CA (24 V), SMBJ15CA (12 V) across each input before the MOSFET.',
+        'TVS SMCJ33CA across the input before the MOSFET. No board input fuse: -TB1 limits the current,',
+        'every outgoing branch is fused, the 12 V bucks have their own input fuses.',
     ])
-    for v, x, tvs, cbulk, cc in (('24', 'X01', 'D1', 'C1', 'C2'), ('12', 'X02', 'D2', 'C3', 'C4')):
-        u, q = ('U1', 'Q1') if v == '24' else ('U2', 'Q2')
-        nin, nout = '+%sV_IN' % v, '+%sV' % v
-        d.group('%s V input' % v)
-        connector(d, x)
-        d.TVS(tvs, 'SMCJ33CA' if v == '24' else 'SMBJ15CA', nin)
-        d.C('1uF', nin, 'GND', size='1206')
-        d.add(Part(u, 'Power_Management:LM74700', 'LM74700QDBVRQ1', 'Package_TO_SOT_SMD:SOT-23-6',
-                   {'ANODE': nin, 'CATHODE': nout, 'GATE': '%s_GATE' % q, 'VCAP': '%s_VCAP' % u,
-                    'EN': nin, 'GND': 'GND'}, d.sheet.key, lcsc='C2941042', mpn='LM74700QDBVRQ1', mfr='TI'))
-        d.C('100nF', '%s_VCAP' % u, nin, desc='charge pump capacitor VCAP to ANODE')
-        d.add(Part(q, 'kf2:NTMFS016N06CT1G', 'NTMFS5C628NLT1G', 'Package_SO:ONSemi_SO-8FL_488AA',
-                   {'S': nin, 'G': '%s_GATE' % q, 'D': nout}, d.sheet.key, lcsc='C145537',
-                   mpn='NTMFS5C628NLT1G', mfr='onsemi'))
-        d.add(Part(cbulk, 'Device:C_Polarized', '47uF 50V', 'Capacitor_SMD:CP_Elec_8x6.5', {'1': nout, '2': 'GND'},
-                   d.sheet.key, lcsc='C176689', mpn='VZH470M1HTR-0806L', mfr='Lelon'))
-        d.C('10uF', nout, 'GND', size='1210', ref=cc)
-        d.flag(nin)
-        d.flag(nout)
-    d.group('Rail indicators and test points')
+    d.group('24 V input')
+    connector(d, 'X01')
+    d.TVS('D1', 'SMCJ33CA', '+24V_IN')
+    d.C('1uF', '+24V_IN', 'GND', size='1206')
+    d.add(Part('U1', 'Power_Management:LM74700', 'LM74700QDBVRQ1', 'Package_TO_SOT_SMD:SOT-23-6',
+               {'ANODE': '+24V_IN', 'CATHODE': '+24V', 'GATE': 'Q1_GATE', 'VCAP': 'U1_VCAP',
+                'EN': '+24V_IN', 'GND': 'GND'}, d.sheet.key, lcsc='C2941042', mpn='LM74700QDBVRQ1', mfr='TI'))
+    d.C('100nF', 'U1_VCAP', '+24V_IN', desc='charge pump capacitor VCAP to ANODE')
+    d.add(Part('Q1', 'kf2:NTMFS016N06CT1G', 'NTMFS5C628NLT1G', 'Package_SO:ONSemi_SO-8FL_488AA',
+               {'S': '+24V_IN', 'G': 'Q1_GATE', 'D': '+24V'}, d.sheet.key, lcsc='C145537',
+               mpn='NTMFS5C628NLT1G', mfr='onsemi'))
+    d.add(Part('C1', 'Device:C_Polarized', '47uF 50V', 'Capacitor_SMD:CP_Elec_8x6.5', {'1': '+24V', '2': 'GND'},
+               d.sheet.key, lcsc='C176689', mpn='VZH470M1HTR-0806L', mfr='Lelon'))
+    d.C('10uF', '+24V', 'GND', size='1210', ref='C2')
+    d.flag('+24V_IN')
+    d.flag('+24V')
+    d.group('Rail indicator and test points')
     d.R('10k', '+24V', 'LED17_A')
     d.LED('LED17', 'LED17_A', 'GND', desc='+24V rail')
-    d.R('4.7k', '+12V', 'LED18_A')
-    d.LED('LED18', 'LED18_A', 'GND', desc='+12V rail')
     d.TP('TP1', '+24V')
-    d.TP('TP2', '+12V')
     d.TP('TP6', 'GND')
     d.flag('GND')
 
 
 def logic_supply(d):
     d.begin_sheet('logic_supply', 'Logic supply 5 V and 3.3 V', notes=[
-        'Diode OR of +24V and +12V after the reverse-polarity stages, 1 A SMD fuse, LM5164 buck to 5 V',
-        '(about 417 kHz, R_ON 30k), XC6206 LDO to 3.3 V. Nothing back-feeds the UP 3.3 V or 5 V pins.',
+        'Series Schottky from +24V (hold-up of the VLOG capacitors on supply dips), 1 A SMD fuse,',
+        'LM5164 buck to 5 V (about 417 kHz, R_ON 30k), XC6206 LDO to 3.3 V. Nothing back-feeds the UP.',
         'EN/UVLO 100k/20k: on above about 9 V. Output 1.2 V x (1 + 33k/10k) = 5.16 V.',
-        'Ripple injection (type 3): 100k + 2.2 nF across L1, 1 nF to FB.',
+        'Ripple injection (type 3): 100k + 3.3 nF (C_A, datasheet minimum about 3.0 nF) across L1, 1 nF to FB.',
     ])
-    d.group('OR and fuse')
+    d.group('Series diode and fuse')
     d.add(Part('D3', 'Diode:SS210', 'SS210', 'Diode_SMD:D_SMA', {'A': '+24V', 'K': 'VLOG_IN'}, d.sheet.key,
-               lcsc='C14996', mpn='SS210', mfr='MDD'))
-    d.add(Part('D4', 'Diode:SS210', 'SS210', 'Diode_SMD:D_SMA', {'A': '+12V', 'K': 'VLOG_IN'}, d.sheet.key,
                lcsc='C14996', mpn='SS210', mfr='MDD'))
     d.add(Part('F17', 'Device:Fuse', '1A', 'Fuse:Fuse_1206_3216Metric', {'1': 'VLOG_IN', '2': 'VLOG'}, d.sheet.key,
                lcsc='C151135', mpn='0466001.NRHF', mfr='Littelfuse'))
@@ -74,8 +67,8 @@ def logic_supply(d):
     d.R('33k', '5V_SYS', 'U3_FB')
     d.R('10k', 'U3_FB', 'GND')
     d.R('100k', 'U3_SW', 'U3_RA', desc='ripple injection')
-    d.C('2.2nF', 'U3_RA', '5V_SYS', desc='ripple injection')
-    d.C('1nF', 'U3_RA', 'U3_FB', desc='ripple injection')
+    d.C('3.3nF', 'U3_RA', '5V_SYS', desc='ripple injection C_A')
+    d.C('1nF', 'U3_RA', 'U3_FB', desc='ripple injection C_B')
     d.C('10uF', '5V_SYS', 'GND', size='1210')
     d.C('10uF', '5V_SYS', 'GND', size='1210')
     d.R('10k', 'U3_PGOOD', '5V_SYS')

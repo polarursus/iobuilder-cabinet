@@ -3,7 +3,8 @@
 from .model import Part
 from .design_common import connector
 
-J1_RENAME = {'TP7': 'UP_GPIO3_ADC', 'TP22': 'UP_GPIO21', 'TP32': 'UP_PWM0', 'TP33': 'UP_PWM1'}
+J1_RENAME = {'TP7': 'UP_GPIO3_ADC', 'TP22': 'UP_GPIO21', 'TP32': 'UP_PWM0', 'TP33': 'UP_PWM1',
+             'RUN_LED': 'HEARTBEAT'}
 
 
 def up_link(d):
@@ -11,9 +12,10 @@ def up_link(d):
         'J1 = UP CN8 pin for pin (80 mm 40-way IDC ribbon). 3V3_UP comes from the UP (pins 1, 17) and only',
         'feeds UP-side parts; the UP +5 V pins are not connected. Logic level 3.3 V assumed (UNVERIFIED).',
         'I2C1 runs through TCA4307 U5 (stuck-bus recovery) to the board bus at 100 kHz. Addresses:',
-        'U30 0x20, U31 0x21, U41 0x10, U43 0x44, U42 0x48, U40 0x4D (ADDR_SEL strap, check table).',
+        'U30 0x20, U31 0x21, U41 0x10, U42 0x11, U40 0x4C, U44 mux 0x70; behind U44: probes and U43 at 0x44.',
         'GPIO12 (pin 31) held high for about 1 s resets U30/U31 to their power-up defaults',
         '(100k into 1M || 22 uF, Q14); short boot glitches are ignored.',
+        'GPIO15 (pin 37) HEARTBEAT: toggled by the IO Builder server; feeds the hardware watchdog and the RUN LED.',
     ])
     d.group('40-pin header')
     nets = {}
@@ -45,7 +47,7 @@ def up_link(d):
     d.TP('TP12', 'U5_READY')
     d.TP('TP20', 'BOARD_INT_N')
     d.group('RUN LED')
-    d.R('1k', 'RUN_LED', 'RUN_LED_G')
+    d.R('1k', 'HEARTBEAT', 'RUN_LED_G')
     d.R('100k', 'RUN_LED_G', 'GND')
     d.NMOS('Q13', 'RUN_LED_G', 'LED21_K')
     d.R('330', '3V3_UP', 'LED21_A')
@@ -59,25 +61,28 @@ def up_link(d):
     d.TP('TP21', 'EXP_RESET_N')
 
 
-U30_PINS = [('P00', 'IN_IEP', 'down'), ('P01', 'IN_SP24', 'down'), ('P02', 'IN_MODEM', 'up'),
-            ('P03', 'IN_ETH', 'up'), ('P04', 'IN_FAN1', 'up'), ('P05', 'IN_FAN2', 'up'), ('P06', 'IN_FAN3', 'up'),
-            ('P07', 'IN_BUS1', 'up'), ('P10', 'IN_BUS2', 'up'), ('P11', 'IN_BUS3', 'up'), ('P12', 'IN_DIS', 'up'),
-            ('P13', 'IN_CAM1', 'down'), ('P14', 'IN_CAM2', 'down'), ('P15', 'DEN', 'down'),
-            ('P16', 'DSEL0', 'down'), ('P17', 'DSEL1', 'down')]
+U30_PINS = [('P00', 'IN_IEP', 'down'), ('P01', 'IN_SP24', 'down'), ('P02', 'IN_NET', 'up'),
+            ('P03', 'IN_SENS', 'up'), ('P04', 'IN_HEAT', 'down'), ('P05', 'IN_QA1', 'down'),
+            ('P06', 'IN_CAM1', 'down'), ('P07', 'IN_CAM2', 'down'), ('P10', 'DEN', 'down'), ('P11', 'DSEL0', 'down'),
+            ('P12', 'MUX_RESET_N', 'up'), ('P13', 'U30_P13', 'down'), ('P14', 'U30_P14', 'down'),
+            ('P15', 'U30_P15', 'down'), ('P16', 'U30_P16', 'down'), ('P17', 'U30_P17', 'down')]
 
 U31_PINS = [('P00', 'DI1_L'), ('P01', 'DI2_L'), ('P02', 'DI3_L'), ('P03', 'DI4_L'), ('P04', 'DI5_L'),
-            ('P05', 'FAN_ALERT_N'), ('P06', 'U31_P06'), ('P07', 'F02_OK'), ('P10', 'F13_OK'),
+            ('P05', 'FAN_ALERT_N'), ('P06', 'WD_OK'), ('P07', 'F02_OK'), ('P10', 'F13_OK'),
             ('P11', 'KF5_RSTREQ_L'), ('P12', 'REV0'), ('P13', 'REV1'), ('P14', 'REV2'), ('P15', 'KF5_PB_DRV'),
-            ('P16', 'U31_P16'), ('P17', 'U31_P17')]
+            ('P16', 'F12_OK'), ('P17', 'U31_P17')]
 
 
 def expanders(d):
     d.begin_sheet('expanders', 'I/O expanders U30 (outputs, 0x20) and U31 (inputs, 0x21)', notes=[
         'TCA6416A pins are inputs after power-up or RESET, so the 10k pull resistors set the board-reset state:',
-        'ON (pull-up): modem, Ethernet switch, fans 1-3, bus 1-3 supplies, DI supply.',
-        'OFF (pull-down): -KF5 (iEP), spare 24 V, cameras; DEN and DSEL low.',
-        'A UP reboot leaves the outputs as they are; board power-up or GPIO12 held about 1 s restores the defaults.',
-        'U31 board revision straps REV2..0 = 000 (rev 0.1).',
+        'ON (pull-up): network (modem + Ethernet switch), sensor supply; probe mux out of reset.',
+        'OFF (pull-down): -KF5 (iEP), spare 24 V, window heater, -QA1 coil, cameras; DEN and DSEL low.',
+        'The expanders hold their state while the watchdog trips and while the UP reboots; board power-up or',
+        'GPIO12 held about 1 s restores the defaults. Heater and -QA1 pass the watchdog gates after U30.',
+        'U31: DI1 climate alarm, DI2 door, DI3 leak, DI4 -QA1 mirror contact, DI5 spare (1 = contact closed =',
+        'normal; a broken wire reads as the alarm state). WD_OK read back on P06. Fuse senses F02, F12, F13.',
+        'U31 board revision straps REV2..0 = 001 (rev 0.2).',
     ])
     d.group('U30 outputs')
     pins = {'VCCI': '3V3_SYS', 'VCCP': '3V3_SYS', 'GND': 'GND', 'SDA': 'I2C_SDA', 'SCL': 'I2C_SCL',
@@ -101,68 +106,67 @@ def expanders(d):
     d.C('100nF', '3V3_SYS', 'GND')
     d.C('100nF', '3V3_SYS', 'GND')
     d.group('U31 straps, spares and fuse senses')
-    for n in ('REV0', 'REV1', 'REV2', 'U31_P06', 'U31_P16', 'U31_P17'):
+    d.R('10k', 'REV0', '3V3_SYS')
+    for n in ('REV1', 'REV2', 'U31_P17'):
         d.R('10k', n, 'GND')
     d.R('100k', 'KF5_PB_DRV', 'GND')
     d.R('100k', '+24V_S2', 'F02_OK', desc='F02 sense')
     d.R('12k', 'F02_OK', 'GND')
+    d.R('100k', '+24V_DI', 'F12_OK', desc='F12 sense')
+    d.R('12k', 'F12_OK', 'GND')
     d.R('33k', '+12V_UP', 'F13_OK', desc='F13 sense')
     d.R('10k', 'F13_OK', 'GND')
-    d.TP('TP15', 'U31_P06')
-    d.TP('TP16', 'U31_P16')
-    d.TP('TP17', 'U31_P17')
+    d.TP('TP15', 'U30_P13')
+    d.TP('TP16', 'U31_P17')
+    d.TP('TP17', 'WD_OK')
 
 
 def monitoring(d):
-    d.begin_sheet('monitoring', 'Monitoring: rail and current ADC, NTC ADC, board T/RH', notes=[
-        'U41 TLA2528 (0x10, ADDR to GND): AIN0 +24V 1/11, AIN1 +12V 1/5.7, AIN2-6 PROFET IS of U20-U24, AIN7 +24V_S1.',
-        'U41 PIN NUMBERS ARE A PLACEHOLDER (no datasheet at hand): verify before ordering.',
-        'U42 ADS1115 (0x48): NTC1 T4 window glass, NTC2 A2 surface (optional); ratiometric to 3V3_SYS',
-        'with 10k 0.1 % references. AGND joins GND at the net tie NT1 next to U42.',
-        'U43 SHT40-AD1F (0x44, C4): milled slots on three sides, keep out of the conformal coating.',
+    d.begin_sheet('monitoring', 'Monitoring: rail and current ADC U41, NTC ADC U42', notes=[
+        'TLA2528 pinout checked against the datasheet (SBAS961A): AIN2-7 = pins 1-6, AVDD 7, DECAP 8, GND 9,',
+        'DVDD 10, ADDR 11, NC 12 (leave open), SCL 13, SDA 14, AIN0 15, AIN1 16. AVDD is the reference.',
+        'U41 0x10 (ADDR open): AIN0 +24V 1/11, AIN1 +12V cameras 1/5.7, AIN2 +12V_A UP 1/5.7,',
+        'AIN3-6 PROFET IS of U20, U21, U22, U24, AIN7 +24V_S1 (F01 sense) 1/11.',
+        'U42 0x11 (11k ADDR to GND): NTC1-NTC6, ratiometric to AVDD = 3V3_SYS with 10k 0.1 % 25 ppm references;',
+        '1k + 100 nF + BAT54S clamp per input. NTC1 box hot zone, NTC2 climate unit outlet (X45); NTC3 motor/gearbox,',
+        'NTC4 camera, NTC5 inner window glass, NTC6 optional sun-exposed surface (X48 to the tower).',
     ])
     d.group('U41 rails and current sense')
     pins = {'AVDD': '3V3_SYS', 'DVDD': '3V3_SYS', 'GND': 'GND', 'EP': 'GND', 'DECAP': 'U41_DECAP',
-            'SDA': 'I2C_SDA', 'SCL': 'I2C_SCL', 'ADDR': 'GND', 'AIN0': 'V24_SENSE', 'AIN1': 'V12_SENSE',
-            'AIN2': 'IS_U20_ADC', 'AIN3': 'IS_U21_ADC', 'AIN4': 'IS_U22_ADC', 'AIN5': 'IS_U23_ADC',
+            'SDA': 'I2C_SDA', 'SCL': 'I2C_SCL', 'ADDR': None, 'AIN0': 'V24_SENSE', 'AIN1': 'V12_SENSE',
+            'AIN2': 'V12A_SENSE', 'AIN3': 'IS_U20_ADC', 'AIN4': 'IS_U21_ADC', 'AIN5': 'IS_U22_ADC',
             'AIN6': 'IS_U24_ADC', 'AIN7': 'S1_SENSE'}
     d.add(Part('U41', 'kf2:TLA2528IRTER', 'TLA2528IRTER', 'Package_DFN_QFN:WQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm',
                pins, d.sheet.key, lcsc='C2866175', mpn='TLA2528IRTER', mfr='TI'))
-    d.C('100nF', '3V3_SYS', 'GND')
+    d.C('1uF', '3V3_SYS', 'GND', size='1206', desc='AVDD')
+    d.C('100nF', '3V3_SYS', 'GND', desc='DVDD')
     d.C('1uF', 'U41_DECAP', 'GND', size='1206')
     d.group('Rail dividers')
-    d.R('100k', '+24V', 'V24_SENSE')
-    d.R('10k', 'V24_SENSE', 'GND')
-    d.C('100nF', 'V24_SENSE', 'GND')
-    d.R('47k', '+12V', 'V12_SENSE')
-    d.R('10k', 'V12_SENSE', 'GND')
-    d.C('100nF', 'V12_SENSE', 'GND')
-    d.R('100k', '+24V_S1', 'S1_SENSE')
-    d.R('10k', 'S1_SENSE', 'GND')
-    d.C('100nF', 'S1_SENSE', 'GND')
+    for top, mid, r in (('+24V', 'V24_SENSE', '100k'), ('+12V', 'V12_SENSE', '47k'), ('+12V_A', 'V12A_SENSE', '47k'),
+                        ('+24V_S1', 'S1_SENSE', '100k')):
+        d.R(r, top, mid)
+        d.R('10k', mid, 'GND')
+        d.C('100nF', mid, 'GND')
     d.group('U42 NTC inputs')
-    d.add(Part('U42', 'Analog_ADC:ADS1115IDGS', 'ADS1115IDGSR', 'Package_SO:VSSOP-10_3x3mm_P0.5mm',
-               {'VDD': '3V3_SYS', 'GND': 'AGND', 'ADDR': 'AGND', 'ALERT/RDY': None, 'SDA': 'I2C_SDA',
-                'SCL': 'I2C_SCL', 'AIN0': 'NTC1_ADC', 'AIN1': 'NTC2_ADC', 'AIN2': 'ADS_AIN2', 'AIN3': 'ADS_AIN3'},
-               d.sheet.key, lcsc='C37593', mpn='ADS1115IDGSR', mfr='TI'))
-    d.C('100nF', '3V3_SYS', 'AGND')
-    d.add(Part('NT1', 'Device:NetTie_2', 'NetTie', 'NetTie:NetTie-2_SMD_Pad0.5mm', {'1': 'AGND', '2': 'GND'},
-               d.sheet.key, assembly='none'))
-    d.flag('AGND')
-    d.TP('TP18', 'ADS_AIN2')
-    d.TP('TP19', 'ADS_AIN3')
-    for k, dref in ((1, 'D53'), (2, 'D54')):
+    pins = {'AVDD': '3V3_SYS', 'DVDD': '3V3_SYS', 'GND': 'GND', 'EP': 'GND', 'DECAP': 'U42_DECAP',
+            'SDA': 'I2C_SDA', 'SCL': 'I2C_SCL', 'ADDR': 'U42_ADDR', 'AIN6': 'U42_AIN6', 'AIN7': 'U42_AIN7'}
+    pins.update({'AIN%d' % (k - 1): 'NTC%d_ADC' % k for k in range(1, 7)})
+    d.add(Part('U42', 'kf2:TLA2528IRTER', 'TLA2528IRTER', 'Package_DFN_QFN:WQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm',
+               pins, d.sheet.key, lcsc='C2866175', mpn='TLA2528IRTER', mfr='TI'))
+    d.C('1uF', '3V3_SYS', 'GND', size='1206', desc='AVDD')
+    d.C('100nF', '3V3_SYS', 'GND', desc='DVDD')
+    d.C('1uF', 'U42_DECAP', 'GND', size='1206')
+    d.R('11k', 'U42_ADDR', 'GND', desc='I2C address 0x11')
+    d.TP('TP18', 'U42_AIN6')
+    d.TP('TP19', 'U42_AIN7')
+    for k in range(1, 7):
         d.group('NTC%d' % k)
         d.R('10k 0.1%', '3V3_SYS', 'NTC%d' % k, desc='NTC reference')
         d.R('1k', 'NTC%d' % k, 'NTC%d_ADC' % k)
-        d.C('100nF', 'NTC%d_ADC' % k, 'AGND')
-        d.add(Part(dref, 'Diode:BAT54S', 'BAT54S', 'Package_TO_SOT_SMD:SOT-23',
-                   {'A': 'AGND', 'K': '3V3_SYS', 'COM': 'NTC%d_ADC' % k}, d.sheet.key, lcsc='C47546',
+        d.C('100nF', 'NTC%d_ADC' % k, 'GND')
+        d.add(Part('D%d' % (52 + k), 'Diode:BAT54S', 'BAT54S', 'Package_TO_SOT_SMD:SOT-23',
+                   {'A': 'GND', 'K': '3V3_SYS', 'COM': 'NTC%d_ADC' % k}, d.sheet.key, lcsc='C47546',
                    mpn='BAT54S,215', mfr='Nexperia'))
+    d.group('NTC connectors')
     connector(d, 'X45')
-    d.group('U43 board T/RH')
-    d.add(Part('U43', 'kf2:SHT4x', 'SHT40-AD1F-R2',
-               'Sensor_Humidity:Sensirion_DFN-4_1.5x1.5mm_P0.8mm_SHT4x_NoCentralPad',
-               {'VDD': '3V3_SYS', 'VSS': 'GND', 'SDA': 'I2C_SDA', 'SCL': 'I2C_SCL'}, d.sheet.key,
-               lcsc='C7461846', mpn='SHT40-AD1F-R2', mfr='Sensirion'))
-    d.C('100nF', '3V3_SYS', 'GND')
+    connector(d, 'X48')

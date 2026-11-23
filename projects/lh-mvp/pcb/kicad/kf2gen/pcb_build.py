@@ -11,8 +11,12 @@ from .pcb_place import place
 MM = pcbnew.FromMM
 EXCLUDE = pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES
 
-from .planes import ISLAND_3V3, PLANE_12V, PLANE_24V  # noqa: E402
-SLOT_SHT40 = [((195.6, 86.0), (195.6, 93.3)), ((196.7, 94.6), (203.3, 94.6)), ((204.4, 93.3), (204.4, 86.0))]
+from .planes import ISLAND_3V3, PLANE_12V, PLANE_12VA, PLANE_24V  # noqa: E402
+from .pcb_place_sense import SHT40_XY  # noqa: E402
+# milled 1.0 mm slots around U43: left, bottom (toward the board edge) and right; the tongue opens upward
+_SX, _SY = SHT40_XY
+SLOT_SHT40 = [((_SX - 4.4, _SY + 3.7), (_SX - 4.4, _SY - 3.6)), ((_SX - 3.3, _SY - 4.7), (_SX + 3.3, _SY - 4.7)),
+              ((_SX + 4.4, _SY - 3.6), (_SX + 4.4, _SY + 3.7))]
 
 
 STACKUP = """		(stackup
@@ -20,11 +24,15 @@ STACKUP = """		(stackup
 			(layer "F.Paste" (type "Top Solder Paste"))
 			(layer "F.Mask" (type "Top Solder Mask") (thickness 0.01))
 			(layer "F.Cu" (type "copper") (thickness 0.07))
-			(layer "dielectric 1" (type "prepreg") (thickness 0.21) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))
+			(layer "dielectric 1" (type "prepreg") (thickness 0.2) (material "FR4") (epsilon_r 4.4) (loss_tangent 0.02))
 			(layer "In1.Cu" (type "copper") (thickness 0.035))
-			(layer "dielectric 2" (type "core") (thickness 0.97) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))
+			(layer "dielectric 2" (type "core") (thickness 0.25) (material "FR4") (epsilon_r 4.6) (loss_tangent 0.02))
 			(layer "In2.Cu" (type "copper") (thickness 0.035))
-			(layer "dielectric 3" (type "prepreg") (thickness 0.21) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))
+			(layer "dielectric 3" (type "prepreg") (thickness 0.42) (material "FR4") (epsilon_r 4.4) (loss_tangent 0.02))
+			(layer "In3.Cu" (type "copper") (thickness 0.035))
+			(layer "dielectric 4" (type "core") (thickness 0.25) (material "FR4") (epsilon_r 4.6) (loss_tangent 0.02))
+			(layer "In4.Cu" (type "copper") (thickness 0.035))
+			(layer "dielectric 5" (type "prepreg") (thickness 0.2) (material "FR4") (epsilon_r 4.4) (loss_tangent 0.02))
 			(layer "B.Cu" (type "copper") (thickness 0.07))
 			(layer "B.Mask" (type "Bottom Solder Mask") (thickness 0.01))
 			(layer "B.Paste" (type "Bottom Solder Paste"))
@@ -36,7 +44,7 @@ STACKUP = """		(stackup
 
 
 def write_stackup(path):
-    """L1/L4 2 oz, L2/L3 1 oz, 0.21 prepreg / 0.97 core: 1.6 mm (not reachable through the Python API)."""
+    """Six layers, outer 2 oz, inner 1 oz, 1.6 mm (not reachable through the Python API)."""
     text = open(path, encoding='utf-8').read()
     if '(stackup' in text:
         return
@@ -200,7 +208,7 @@ def build(design, out_dir):
         os.remove(path)
     P = place(design)
     board = pcbnew.NewBoard(path)
-    board.SetCopperLayerCount(4)
+    board.SetCopperLayerCount(6)
     ds = board.GetDesignSettings()
     ds.SetBoardThickness(MM(1.6))
     ds.SetAuxOrigin(to_k(0, 0))
@@ -249,20 +257,13 @@ def build(design, out_dir):
                 pad.SetNet(nets[net])
         board.Add(fp)
 
-    # planes
-    zone(board, nets['GND'], pcbnew.In1_Cu, rect(*BOARD_W), priority=0, name='GND plane')
-    zone(board, nets['+24V'], pcbnew.In2_Cu, PLANE_24V, priority=0, clearance=0.5, name='+24V plane')
-    zone(board, nets['+12V'], pcbnew.In2_Cu, PLANE_12V, priority=1, clearance=0.5, name='+12V plane')
-    zone(board, nets['3V3_SYS'], pcbnew.In2_Cu, rect(*ISLAND_3V3), priority=2, clearance=0.5, name='3V3_SYS island')
-    # input stage copper on L1 (hand-drawn power paths)
-    zone(board, nets['+24V_IN'], pcbnew.F_Cu, [(8.0, 49.0), (29.35, 49.0), (29.35, 42.62), (8.0, 42.62)],
-         priority=5, thermal=False, name='+24V_IN')
-    zone(board, nets['+24V'], pcbnew.F_Cu, [(30.6, 48.9), (39.6, 48.9), (39.6, 39.8), (34.6, 39.8), (34.6, 40.8),
-                                           (30.6, 40.8)], priority=5, thermal=False, name='+24V input')
-    zone(board, nets['+12V_IN'], pcbnew.F_Cu, [(8.0, 29.3), (29.35, 29.3), (29.35, 22.92), (8.0, 22.92)],
-         priority=5, thermal=False, name='+12V_IN')
-    zone(board, nets['+12V'], pcbnew.F_Cu, [(30.6, 28.7), (39.6, 28.7), (39.6, 20.1), (34.6, 20.1), (34.6, 21.1),
-                                           (30.6, 21.1)], priority=5, thermal=False, name='+12V input')
+    # planes: L2 and L5 GND, L4 power split (+24V, +12V camera rail, +12V_A UP rail, 3V3_SYS island)
+    zone(board, nets['GND'], pcbnew.In1_Cu, rect(*BOARD_W), priority=0, name='GND plane L2')
+    zone(board, nets['GND'], pcbnew.In4_Cu, rect(*BOARD_W), priority=0, name='GND plane L5')
+    zone(board, nets['+24V'], pcbnew.In3_Cu, PLANE_24V, priority=0, clearance=0.5, name='+24V plane')
+    zone(board, nets['+12V'], pcbnew.In3_Cu, PLANE_12V, priority=1, clearance=0.5, name='+12V camera rail')
+    zone(board, nets['+12V_A'], pcbnew.In3_Cu, PLANE_12VA, priority=1, clearance=0.5, name='+12V_A UP rail')
+    zone(board, nets['3V3_SYS'], pcbnew.In3_Cu, rect(*ISLAND_3V3), priority=2, clearance=0.5, name='3V3_SYS island')
     for h in design.spec['board']['mounting_holes']:
         keepout_circle(board, h['xy'][0], h['xy'][1], h['copper_keepout_dia'], 'keepout ' + h['id'])
     for (x0, y0), (x1, y1) in SLOT_SHT40:

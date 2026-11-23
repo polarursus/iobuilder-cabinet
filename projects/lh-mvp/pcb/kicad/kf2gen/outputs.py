@@ -117,6 +117,23 @@ def _refkey(ref):
     return (ref[:i], int(ref[i:] or 0))
 
 
+def preview(here, out=OUT + '/rev0.2-placement'):
+    """Placement review set before routing: schematic PDF, top and iso renders, assembly drawing, STEP."""
+    os.makedirs(out, exist_ok=True)
+    pcb = os.path.join(here, 'kf2.kicad_pcb')
+    cli('sch', 'export', 'pdf', '-o', os.path.join(out, 'kf2-schematic.pdf'), os.path.join(here, 'kf2.kicad_sch'))
+    cli('pcb', 'export', 'pdf', '--layers', 'F.Fab,F.SilkS,F.CrtYd', '--cl', 'Edge.Cuts', '--ibt', '--mode-single',
+        '-o', os.path.join(out, 'kf2-placement-top.pdf'), pcb)
+    common = ['--quality', 'high', '--background', 'opaque', '--width', '2000']
+    cli('pcb', 'render', *common, '--height', '1360', '--side', 'top', '--zoom', '1.4',
+        '-o', os.path.join(out, 'kf2-placement-render-top.png'), pcb)
+    cli('pcb', 'render', *common, '--height', '1400', '--rotate', '-45,0,30', '--perspective', '--zoom', '1.05',
+        '-o', os.path.join(out, 'kf2-placement-render-iso.png'), pcb)
+    cli('pcb', 'export', 'step', '--subst-models', '--drill-origin', '-f', '-o', os.path.join(out, 'kf2-placement.step'),
+        pcb)
+    print('placement preview written to ' + out)
+
+
 def run(design, here, out=OUT):
     os.makedirs(out, exist_ok=True)
     documents(here, out)

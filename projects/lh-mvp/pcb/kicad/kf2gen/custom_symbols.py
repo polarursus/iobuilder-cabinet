@@ -1,8 +1,8 @@
 """Project symbols that the KiCad 9 libraries do not have.
 
-Pin numbers of BTT60x0-2ERA follow the Infineon PG-TSDSO-14 PROFET pattern (as in the
-library symbol BTS7004-1EPP); BTT6200-4ESA, TLA2528 and TCA4307 pin numbers were written
-without the datasheet at hand and carry VERIFY in their description.
+Pin numbers checked against the datasheets: BTT6030-2ERA (Infineon Rev 1.00, table 2),
+TCA6416A (SCPS194), TCA4307 (DGK, figure 4-1), TLA2528 (SBAS961A, RTE pin functions),
+AQY212GS (Panasonic GU SOP4: 1 LED anode, 2 LED cathode, 3/4 output).
 """
 
 import os
@@ -110,28 +110,12 @@ def profet_dual(name):
     return box_symbol(
         name, 'U', 'Package_SO:Infineon_PG-TSDSO-14-22',
         'PROFET+ 24V smart high-side switch, dual channel, PG-TSDSO-14, exposed pad = VS. '
-        'Pin numbers per the Infineon TSDSO-14 PROFET pattern; VERIFY against the datasheet.',
+        'Pinout per the datasheet table 2: 1 GND, 2 IN0, 3 DEN, 4 IS, 5 DSEL, 6 IN1, 7/11 NC, 8-10 OUT1, 12-14 OUT0.',
         left=[(2, 'IN0', PIN_IN), (6, 'IN1', PIN_IN), None, (3, 'DEN', PIN_IN), (5, 'DSEL', PIN_IN), None,
               (4, 'IS', PIN_OUT), (7, 'NC', PIN_NC)],
         right=[(12, 'OUT0', PIN_PAS), (13, 'OUT0', PIN_PAS), (14, 'OUT0', PIN_PAS), None,
                (8, 'OUT1', PIN_PAS), (9, 'OUT1', PIN_PAS), (10, 'OUT1', PIN_PAS), (11, 'NC', PIN_NC)],
         top=[(15, 'VS', PIN_PWR)], bottom=[(1, 'GND', PIN_PWR)], width=15.24,
-        datasheet='https://www.infineon.com/')
-
-
-def profet_quad(name):
-    return box_symbol(
-        name, 'U', 'kf2:Infineon_PG-TSDSO-24_EP',
-        'PROFET+ 24V smart high-side switch, quad channel, PG-TSDSO-24, exposed pad = VS. '
-        'Pin numbers and pad geometry written without the datasheet: VERIFY before ordering.',
-        left=[(2, 'IN0', PIN_IN), (3, 'IN1', PIN_IN), (8, 'IN2', PIN_IN), (9, 'IN3', PIN_IN), None,
-              (4, 'DEN', PIN_IN), (6, 'DSEL0', PIN_IN), (7, 'DSEL1', PIN_IN), None, (5, 'IS', PIN_OUT),
-              (10, 'NC', PIN_NC), (11, 'NC', PIN_NC), (12, 'NC', PIN_NC)],
-        right=[(22, 'OUT0', PIN_PAS), (23, 'OUT0', PIN_PAS), (24, 'OUT0', PIN_PAS),
-               (19, 'OUT1', PIN_PAS), (20, 'OUT1', PIN_PAS), (21, 'OUT1', PIN_PAS),
-               (16, 'OUT2', PIN_PAS), (17, 'OUT2', PIN_PAS), (18, 'OUT2', PIN_PAS),
-               (13, 'OUT3', PIN_PAS), (14, 'OUT3', PIN_PAS), (15, 'OUT3', PIN_PAS)],
-        top=[(25, 'VS', PIN_PWR)], bottom=[(1, 'GND', PIN_PWR)], width=15.24,
         datasheet='https://www.infineon.com/')
 
 
@@ -152,7 +136,7 @@ def tca6416a():
 def tca4307():
     return box_symbol(
         'TCA4307DGKR', 'U', 'Package_SO:VSSOP-8_3x3mm_P0.65mm',
-        'TI TCA4307 hot-swappable I2C buffer with stuck-bus recovery, VSSOP-8. Pin numbers as LTC4307; VERIFY.',
+        'TI TCA4307 hot-swappable I2C buffer with stuck-bus recovery, VSSOP-8 (DGK pinout checked).',
         left=[(6, 'SDAIN', PIN_BI), (3, 'SCLIN', PIN_BI), None, (1, 'EN', PIN_IN)],
         right=[(7, 'SDAOUT', PIN_BI), (2, 'SCLOUT', PIN_BI), None, (5, 'READY', PIN_OC)],
         top=[(8, 'VCC', PIN_PWR)], bottom=[(4, 'GND', PIN_PWR)], width=22.86,
@@ -162,38 +146,49 @@ def tca4307():
 def tla2528():
     return box_symbol(
         'TLA2528IRTER', 'U', 'Package_DFN_QFN:WQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm',
-        'TI TLA2528 8-channel 12-bit I2C ADC, WQFN-16. PIN NUMBERS ARE A PLACEHOLDER: '
-        'no datasheet was available when drawn; VERIFY before ordering.',
-        left=[(1, 'AIN0', PIN_IN), (2, 'AIN1', PIN_IN), (3, 'AIN2', PIN_IN), (4, 'AIN3', PIN_IN),
-              (5, 'AIN4', PIN_IN), (6, 'AIN5', PIN_IN), (7, 'AIN6', PIN_IN), (8, 'AIN7', PIN_IN)],
-        right=[(11, 'SDA', PIN_BI), (10, 'SCL', PIN_IN), (9, 'ADDR', PIN_IN), None, (14, 'DECAP', PIN_PAS),
-               (16, 'NC', PIN_NC)],
-        top=[(15, 'AVDD', PIN_PWR), (12, 'DVDD', PIN_PWR)], bottom=[(13, 'GND', PIN_PWR), (17, 'EP', PIN_PAS)],
+        'TI TLA2528 8-channel 12-bit I2C ADC/GPIO, WQFN-16 (RTE). Pinout per SBAS961A; ADDR: resistor from '
+        'DECAP (R1) or to GND (R2), open = 0x10; NC must stay open; thermal pad to GND.',
+        left=[(15, 'AIN0', PIN_IN), (16, 'AIN1', PIN_IN), (1, 'AIN2', PIN_IN), (2, 'AIN3', PIN_IN),
+              (3, 'AIN4', PIN_IN), (4, 'AIN5', PIN_IN), (5, 'AIN6', PIN_IN), (6, 'AIN7', PIN_IN)],
+        right=[(14, 'SDA', PIN_BI), (13, 'SCL', PIN_IN), (11, 'ADDR', PIN_IN), None, (8, 'DECAP', PIN_PAS),
+               (12, 'NC', PIN_NC)],
+        top=[(7, 'AVDD', PIN_PWR), (10, 'DVDD', PIN_PWR)], bottom=[(9, 'GND', PIN_PWR), (17, 'EP', PIN_PAS)],
         width=15.24, datasheet='https://www.ti.com/lit/ds/symlink/tla2528.pdf')
+
+
+def lvc1g123():
+    return box_symbol(
+        '74LVC1G123', 'U', 'Package_SO:SSOP-8_2.95x2.8mm_P0.65mm',
+        'TI SN74LVC1G123 retriggerable monostable, single unit with supply pins (DCT/DCU pinout: 1 ~A, 2 B, '
+        '3 ~CLR, 4 GND, 5 Q, 6 Cext, 7 Rext/Cext, 8 VCC). t_w = R x C; R from Rext/Cext to VCC, C between pins 7 and 6.',
+        left=[(2, 'B', PIN_IN), (1, '~{A}', PIN_IN), (3, '~{CLR}', PIN_IN)],
+        right=[(5, 'Q', PIN_OUT), (7, 'Rext/Cext', PIN_PAS), (6, 'Cext', PIN_PAS)],
+        top=[(8, 'VCC', PIN_PWR)], bottom=[(4, 'GND', PIN_PWR)], width=27.94,
+        datasheet='https://www.ti.com/lit/ds/symlink/sn74lvc1g123.pdf')
 
 
 def aqy212gs():
     return box_symbol(
-        'AQY212GS', 'K', 'Package_SO:SOP-4_3.8x4.1mm_P2.54mm',
-        'Panasonic PhotoMOS AQY212GS, 60 V 1 A, SOP-4 (GS). Pinout 1 LED+, 2 LED-, 3/4 output.',
+        'AQY212GS', 'K', 'kf2:Panasonic_SOP-4_GS',
+        'Panasonic PhotoMOS AQY212GS, 60 V 1 A, SOP4 (GS). Pinout 1 LED+, 2 LED-, 3/4 output.',
         left=[(1, 'LED+', PIN_PAS), None, (2, 'LED-', PIN_PAS)],
         right=[(4, 'OUT', PIN_PAS), None, (3, 'OUT', PIN_PAS)], width=10.16,
         datasheet='https://industrial.panasonic.com/')
 
 
-POWER_NETS = ['3V3_SYS', '5V_SYS', '3V3_UP', 'VLOG']
+POWER_NETS = ['3V3_SYS', '5V_SYS', '3V3_UP', 'VLOG', '3V3_PRB']
 GROUND_NETS = ['AGND']
 
 
 # KiCad library symbols whose descriptions carry non-ASCII signs: kept here as ASCII copies
-STD_COPIES = ('Transistor_FET:NTMFS016N06CT1G', 'Sensor_Humidity:SHT4x', 'Interface_UART:THVD1450DR')
+STD_COPIES = ('Transistor_FET:NTMFS016N06CT1G', 'Sensor_Humidity:SHT4x', 'Interface_UART:THVD1450DR',
+              '74xx:74HC4060')
 
 
 def build_library(path):
     from .schematic import ascii_text
     from .symlib import flat_symbol
-    syms = [profet_dual('BTT6030-2ERA'), profet_dual('BTT6050-2ERA'), profet_quad('BTT6200-4ESA'),
-            tca6416a(), tca4307(), tla2528(), aqy212gs()]
+    syms = [profet_dual('BTT6030-2ERA'), tca6416a(), tca4307(), tla2528(), lvc1g123(), aqy212gs()]
     syms += [flat_symbol(lib_id) for lib_id in STD_COPIES]
     syms += [power_symbol(n) for n in POWER_NETS]
     syms += [power_symbol(n, ground=True) for n in GROUND_NETS]

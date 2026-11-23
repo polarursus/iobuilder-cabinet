@@ -7,16 +7,16 @@ from .geom import to_k
 
 MM = pcbnew.FromMM
 
-PIN_SHORT = {'+24V_IN': '+24V', '+12V_IN': '+12V', 'GND': '0V', 'AGND': '0V', '+12V_UP': '+12V',
-             '+24V_S1': 'S1+', '+24V_S2': 'S2+', '+24V_IEP': '+24V', '+24V_SP': '+24V', '+24V_MODEM': '+24V',
-             '+24V_ETH': '+24V', '+12V_CAM1': '+12V', '+12V_CAM2': '+12V', '+24V_DI': '+24V', '+24V_FAN1': '+24V',
-             '+24V_FAN2': '+24V', '+24V_FAN3': '+24V', '+24V_BUS1': '+24V', '+24V_BUS2': '+24V',
-             '+24V_BUS3': '+24V'}
+PIN_SHORT = {'+24V_IN': '+24V', 'GND': '0V', '+12V_UP': '+12V', '+24V_S1': 'S1+', '+24V_S2': 'S2+',
+             '+24V_IEP': '+24V', '+24V_SP': '+24V', '+24V_NET': '+24V', '+24V_SENS': '+24V', '+12V_CAM1': '+12V',
+             '+12V_CAM2': '+12V', '+24V_DI': '+24V', '+24V_FAN1': '+24V', '+24V_FAN2': '+24V', '+24V_FAN3': '+24V',
+             '+24V_HEAT': 'HEAT+', '+24V_QA1': 'QA1+', '3V3_PRB': '3V3', 'PRB1_SDA': 'SDA', 'PRB1_SCL': 'SCL',
+             'PRB2_SDA': 'SDA', 'PRB2_SCL': 'SCL'}
 
-LED_LABEL = {'LED1': 'S1', 'LED2': 'S2', 'LED3': 'KF5', 'LED4': 'MODEM', 'LED5': 'ETH', 'LED6': 'FAN1',
-             'LED7': 'FAN2', 'LED8': 'TWR', 'LED9': 'BUS1', 'LED10': 'BUS2', 'LED11': 'SP24', 'LED12': 'DI',
-             'LED13': 'UP', 'LED14': 'CAM1', 'LED15': 'CAM2', 'LED16': 'BUS3', 'LED17': '24V', 'LED18': '12V',
-             'LED19': '5V', 'LED20': '3V3', 'LED21': 'RUN'}
+LED_LABEL = {'LED1': 'S1', 'LED2': 'S2', 'LED3': 'KF5', 'LED4': 'NET', 'LED5': 'SENS', 'LED6': 'FAN1',
+             'LED7': 'FAN2', 'LED8': 'TWR', 'LED9': 'HEAT', 'LED10': 'QA1', 'LED11': 'SP24', 'LED12': 'DI',
+             'LED13': 'UP', 'LED14': 'CAM1', 'LED15': 'CAM2', 'LED17': '24V', 'LED18': '12V', 'LED19': '5V',
+             'LED20': '3V3', 'LED21': 'RUN', 'LED22': '12VA', 'LED23': 'WD OK'}
 
 
 def text(board, s, x, y, size=1.0, angle=0, layer=pcbnew.F_SilkS, bold=False, just='center', thick=None):
@@ -75,7 +75,7 @@ def connectors(board, design, P):
             text(board, name + ':  ' + pins, cx, y + back + 1.0, 0.8)
         elif r == 180:
             cx = x - span / 2
-            if cid in ('J2', 'J3', 'J4'):
+            if cid == 'J4':
                 text(board, name, cx, y + DEPTH[c['family']] + 1.6, 1.0)
                 text(board, pins, cx, y + DEPTH[c['family']] + 3.2, 0.8)
             else:
@@ -123,7 +123,7 @@ def test_points(board, design, P):
 
 
 def switches(board, P):
-    notes = {'SW1': 'BUS1 set 0110', 'SW2': 'BUS2 set 1110', 'SW3': 'BUS3 set 1110'}
+    notes = {'SW3': 'BUS3 set 1110'}
     for sw, note in notes.items():
         x, y, r = P.pos[sw]
         text(board, note, x - 5.2, y, 0.8, angle=90)
@@ -143,15 +143,16 @@ def up_outline(board, design):
 def logo(board):
     text(board, 'IO Builder', 121.5, 86.0, 4.0, bold=True, thick=0.7)
     text(board, 'Digitize R MVP  -KF2 control board', 124.0, 81.2, 1.4)
-    text(board, 'IOB-DR-MVP-KF2  rev 0.1 draft  2026-11-22', 124.0, 78.7, 1.1)
-    text(board, 'PELV 24 V / 12 V only', 124.0, 76.5, 0.9)
-    text(board, 'IO Builder  IOB-DR-MVP-KF2  rev 0.1', 135.0, 90.0, 2.0, layer=pcbnew.B_SilkS)
+    text(board, 'IOB-DR-MVP-KF2  rev 0.2 draft  2026-11-23', 124.0, 78.7, 1.1)
+    text(board, 'PELV 24 V only (12 V made on board)', 124.0, 76.5, 0.9)
+    text(board, 'IO Builder  IOB-DR-MVP-KF2  rev 0.2', 135.0, 90.0, 2.0, layer=pcbnew.B_SilkS)
 
 
 FAB_NOTES = [
-    'FAB: JLCPCB, 4 layers, 1.6 mm, FR-4 TG155 (UL 94 V-0), outer 2 oz, inner 1 oz, ENIG, green mask, white silk.',
-    'Stack-up L1 signals/pours, L2 GND plane, L3 +24V/+12V split plane, L4 signals/GND pour. Min track/space 0.2/0.2 mm.',
-    'Milled slots around U43 (SHT40). Conformal coating after test: keep out connectors, fuses, SW1-SW3, U43, J1, TPs.',
+    'FAB: JLCPCB, 6 layers, 1.6 mm, FR-4 TG155 (UL 94 V-0), outer 2 oz, inner 1 oz, ENIG, green mask, white silk.',
+    'Stack-up L1 signals, L2 GND, L3 signals, L4 +24V/+12V/3V3 split, L5 GND, L6 signals. Min track/space 0.2/0.2 mm.',
+    'Via-in-pad only in the U6/U7 exposed pads (TPS54560B DDA): JLC epoxy filled and capped (plugged), else tented.',
+    'Milled slots around U43 (SHT40). Conformal coating after test: keep out connectors, fuses, SW3, U43, J1, TPs.',
     'Assembly: SMT on top only (JLC); THT connectors, fuse holders and J1 by hand or JLC THT.',
 ]
 

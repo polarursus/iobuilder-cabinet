@@ -241,3 +241,38 @@ footprints). Outputs (PDF, renders, STEP, JLC set) are written to
 |---|---|---|
 | `kf2-k-verify-symbols` | Symbols drawn without the datasheet: BTT6030/6050-2ERA (PG-TSDSO-14 PROFET pattern), BTT6200-4ESA and its PG-TSDSO-24 land pattern, TCA6416A, TCA4307, AQY212GS; TLA2528 pin numbers are a placeholder. Verify every one before ordering. | lib/kf2.kicad_sym, lib/kf2.pretty |
 | `kf2-k-verify-values` | LM5164 ripple injection and FB values, PROFET R_GND/R_IS, EMC2305 ADDR_SEL strap, LCSC numbers of the passives (taken from the JLC basic list without a lookup). | schematic |
+
+## Control board -KF2 rev 0.2 phase 1 (2026-11-23): spec, datasheet checks, schematic, 6-layer placement
+
+User decisions of 2026-11-23 (via the coordinating agent) applied to `pcb/kf2-board.json`, the generator
+and the schematic; the board is placed on 6 layers and NOT routed. Review set (schematic PDF, placement
+PDF and renders, placement STEP) in `~/Documents/LH/Engineering/MVP/PCB/rev0.2-placement/`; the rev 0.1
+outputs one folder up stay as they were.
+
+### Decisions
+
+| Id | Decision | Why | Where | Source |
+|---|---|---|---|---|
+| `kf2-r2-layers` | 6 layers: L1 signals, L2 GND, L3 signals, L4 power split (+24V, +12V camera rail, +12V_A UP rail, 3V3_SYS island), L5 GND, L6 signals; outer 2 oz, inner 1 oz, 1.6 mm. | Two solid GND references and a power plane; the 10 A input stays on L4. | fabrication, planes.py | user (layers), Claude (copper) |
+| `kf2-r2-12v-onboard` | 12 V made on the board from +24V by two TPS54560B (5 A, about 440 kHz, B560C, 10 uH SRP1265A): U6 feeds only the UP (F13, X14), U7 the cameras (U24). 5 A SMD fuses at the buck inputs and SMBJ15CA on the outputs crowbar a failed-short high-side switch. -TB2, X02, U2, Q2, D2 and the diode OR (D4) are gone. | -TB2 removed; a camera fault cannot pull the UP supply down; 24 V must never reach the UP. | buck12 sheet | user (12 V on board), Claude (circuit) |
+| `kf2-r2-x01` | X01 becomes MSTB 2,5/4-GF-5,08 with two contacts per pole; no board input fuse. | About 10.6 A peak; -TB1 limits the current, every branch and both bucks are fused. | X01, power_in sheet | Claude, to confirm |
+| `kf2-r2-watchdog` | Hardware watchdog without MCU: SN74LVC1G123 one-shot on the GPIO15 heartbeat (about 3 s, 2-4.5 s over tolerance), starts tripped. Tripped: -QA1 coil off (AND gate), heater on (OR gate), fan PWM forced to 100 % (2N7002 clamps), expanders and every other output hold; a 74HC4060 then pulses the UP reset (J4) about 85 s after the trip and every about 170 s. | User fail-safe concept: wire break or a dead server = safe state, independent of the expanders. | watchdog sheet | user (behaviour), Claude (circuit) |
+| `kf2-r2-outputs` | Switched (8, four BTT6030-2ERA): iEP, network (modem + Ethernet switch on one output, X11 and X15), sensor supply, window heater, -QA1 coil, spare 24 V, camera 1, camera 2. Fuse only: S1, S2, fans (one fuse each, F06-F08), DI supply, UP 12 V. | User list; one fuse per fan keeps the other fans running when one fails short. | branches, sw24, sw24safe, sw12 | user (list), Claude (per-fan fuses) |
+| `kf2-r2-failsafe-inputs` | DI1 climate alarm (closed = normal), DI2 door NC, DI3 leak NC, DI4 -QA1 NC mirror contact, DI5 spare; F12_OK on U31 tells a blown DI supply fuse from open contacts. | Wire break = alarm state. | inputs, U31 | user |
+| `kf2-r2-sensors` | T/RH: two SHT45-AD1F probes on I2C at 1-4 m (X46 tower, X47 outside in a radiation shield) and the board SHT40 at the bottom edge on a slotted tongue, each on its own TCA9546A channel (all at 0x44); probe supply 3V3_PRB switched with the sensor supply. NTC: six inputs on a second TLA2528 (0x11) replacing the ADS1115, X45 box (NTC1, NTC2), X48 tower (NTC3-NTC6, shared returns). RS-485 probe buses 1 and 2, J2, J3, X40, X41, X44 removed; bus 3 stays. | Cost: about 15-25 EUR per I2C probe against 40-100 EUR per Modbus probe; PCA9615 differential I2C if a cable gets longer than about 4 m. | sensors, monitoring, rs485 sheets | user (sensor plan), Claude (interface) |
+| `kf2-r2-connectors` | X17 (heater + -QA1, MSTB 4-pole) at the bottom left with F09/F10 and U22; the right edge holds X42, X46, X47, X45, X48; J4 is always fitted and moved up 1 mm. | Right edge for sensors, bottom edge for power outputs. | connectors, pcb_place*.py | Claude, to check |
+| `kf2-r2-datasheet-fixes` | Answers `kf2-k-verify-symbols` and `kf2-k-verify-values`: TLA2528 pinout replaced (the rev 0.1 placeholder was wrong; ADDR open = 0x10, 11k to GND = 0x11); EMC2305 ADDR_SEL and CLK now 22k pull-ups (0x4C, 100 % default; rev 0.1 had 4.7k to GND); LM5164 C_A 3.3 nF (2.2 nF was below the minimum); PROFET R_IN/R_DEN/R_DSEL 10k per the datasheet BOM; AQY212GS on the Panasonic pad (1.2 x 0.8 mm, 6.0 mm across); BTT6030-2ERA, TCA6416A and TCA4307 pinouts confirmed; BTT6200-4ESA and its TSDSO-24 pattern dropped. | Datasheet reading. | lib/kf2.kicad_sym, lib/kf2.pretty | Claude, to check |
+| `kf2-r2-via-in-pad` | The TPS54560B DDA land pattern keeps its 0.2 mm thermal vias in the exposed pad: order JLC epoxy filled and capped (or tent them); a DRC rule allows 0.2 mm holes only in U6/U7. | 5 A bucks need the thermal path. | kf2.kicad_dru, fabrication | Claude, to check |
+| `kf2-r2-spec-sync` | `nets` and `circuit_blocks` in kf2-board.json are written from the design by `generate.py spec`. | The spec lists what the schematic contains. | kicad/kf2gen/spec_sync.py | Claude |
+
+### Open items
+
+| Id | Open item | Where |
+|---|---|---|
+| `kf2-r2-open-boot-time` | The first watchdog reset comes about 85 s after the trip, then every about 170 s. Is that long enough for the UP and the server to start the heartbeat? | watchdog |
+| `kf2-r2-open-maintenance` | Should a jumper or DIP disable the periodic UP reset during maintenance? | watchdog |
+| `kf2-r2-open-tb1` | -TB1 240 W / 10 A against an about 230 W peak (255 W with the spare at 1 A): a 320 W class supply is recommended. | power_budget |
+| `kf2-r2-open-input-fuse` | No board input fuse; add an upstream MCB if the cabinet standard asks for one. | X01 |
+| `kf2-r2-open-loads` | Confirm the heater (24 V 10-20 W PTC with bimetal), the -QA1 coil (TeSys D 24 V DC, 2.4-5 W) and fans that stop at 0 % PWM. | B09, B10, X20-X22 |
+| `kf2-r2-open-router` | The grid router still targets the 4-layer rev 0.1 layout; phase 2 has to teach it L3/L6 and the L4 split before routing. | kicad/kf2gen/pcb_route.py |
+| `kf2-r2-open-datajs` | data.js and the M12 wall list still show X02, J2, J3, X40, X41, X44 and lack X17, X46, X47, X48 (W-X46, W-X47, W-X48, W-X17). | datajs_mapping |
