@@ -66,12 +66,12 @@ void Solver::run(const std::string& logPath) {
     const Monitor& a = history[history.size() - 4];
     auto close = [&](double x, double y) { return !(std::isfinite(x) && std::isfinite(y)) || std::fabs(x - y) <= C.tempTol; };
     auto flowClose = [&](double x, double y) { return std::fabs(x - y) <= 2e-3 * std::max(C.Qin, 1e-9); };
-    // Links with a law or a unit (not the fixed-flow fans, whose intakes sit in the moving
-    // box air): the end temperature within 3 times the temperature tolerance, a law link's flow
-    // (it answers a fraction of a pascal at its ends) within 1 %.
+    // Links with a law and the climate unit (not the fixed-flow fans or a heater, whose intakes
+    // sit in the moving box air): the end temperature within 3 times the temperature
+    // tolerance, a law link's flow (it answers a fraction of a pascal at its ends) within 1 %.
     bool linksOk = m.tLinks.size() == a.tLinks.size();
     for (size_t k = 0; linksOk && k < m.tLinks.size(); k++)
-      if (links[k].mode != 1)
+      if (links[k].mode == 0 || (links[k].mode == 2 && links[k].coolP35 > 0))
         linksOk = std::fabs(m.tLinks[k] - a.tLinks[k]) <= 3 * C.tempTol && std::fabs(m.qLinks[k] - a.qLinks[k]) <= 0.01 * std::fabs(m.qLinks[k]) + 1e-9;
     const bool ok = m.mass <= C.massTol && close(m.tPane, a.tPane) && close(m.tCamera, a.tCamera) && close(m.tMotor, a.tMotor) &&
                     close(m.tHead, a.tHead) && flowClose(m.Qn, a.Qn) && flowClose(m.Ql, a.Ql) && linksOk && std::fabs(m.balance) <= C.balanceTol;
