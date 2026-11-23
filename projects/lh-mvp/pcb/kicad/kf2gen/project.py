@@ -5,15 +5,15 @@ import os
 
 # name: (track mm, clearance mm, via dia, via drill, nets or patterns, description)
 NETCLASSES = [
-    ('PWR_IN', 0.5, 0.2, 1.0, 0.5, ['+24V_IN', '+24V', '+12V', 'U6_VIN', 'U7_VIN', 'U6_SW', 'U7_SW'],
-     'input rail up to 10.6 A and the 12 V rails: carried by pours and the L4 split plane; tracks as stubs'),
-    ('BR_5A', 1.5, 0.2, 1.0, 0.5, ['+24V_IEP_SW', '+24V_IEP', '+12V_UP', '+12V_A', '+24V_HEAT_SW', '+24V_HEAT'],
+    ('PWR_IN', 0.5, 0.2, 1.0, 0.5, ['+24V_IN', '+24V_F', '+24V', 'GND_X01', '+12V_IN', '+12V_F', '+12V', 'GND_X02'],
+     'input rails up to 10.6 A (24 V) and 10 A (12 V): carried by pours and the L4 split plane; tracks as stubs'),
+    ('BR_5A', 1.5, 0.2, 1.0, 0.5, ['+24V_IEP_SW', '+24V_IEP', '+12V_UP', '+24V_HEAT_SW', '+24V_HEAT'],
      'T5A / T4A branches: 1.5 mm = 7.5 A (1.5 x 5 A) at 20 C rise on 2 oz outer'),
     ('BR_3A', 1.0, 0.2, 1.0, 0.5, ['+12V_CAM1_SW', '+12V_CAM1', '+12V_CAM2_SW', '+12V_CAM2'],
      'T3.15A branches: 1.0 mm = 4.7 A at 20 C rise on 2 oz outer'),
     ('BR_2A', 0.6, 0.2, 0.8, 0.4, ['+24V_S1', '+24V_NET_SW', '+24V_NET', '+24V_SP_SW', '+24V_SP'],
      'T2A branches: 0.6 mm = 3 A at 20 C rise on 2 oz outer'),
-    ('BR_1A', 0.4, 0.2, 0.6, 0.3, ['+24V_SENS_SW', '+24V_SENS', '+24V_FAN?', '+24V_QA1_SW', '+24V_QA1'],
+    ('BR_1A', 0.4, 0.2, 0.6, 0.3, ['+24V_SENS_SW', '+24V_SENS', '+12V_FAN?', '+24V_QA1_SW', '+24V_QA1'],
      'T1A branches'),
     ('BR_05A', 0.3, 0.2, 0.6, 0.3, ['+24V_S2', '+24V_DI'],
      'T0.5A branches'),
@@ -31,13 +31,14 @@ LOGIC_PATTERNS = ['I2C_*', 'IN_*', 'DEN', 'DSEL?', 'U2?_IN?', 'U2?_DEN', 'U2?_DS
                   'WD_*', 'MAINT', 'CNT_HOLD', 'U6?_*', 'QA1_CMD', 'HEAT_CMD', 'RST_*', 'MUX_*', 'PRB?_S??_M', 'PRB_EN_N', 'SHT_*',
                   'RS485_3_TXD', 'RS485_3_RXD', 'RS485_3_DE', 'NTC?_ADC', 'U4?_DECAP', 'U42_A*', 'U5_READY', 'UP_*',
                   'F02_OK', 'F12_OK', 'F13_OK', 'V24_SENSE', 'V12_SENSE', 'V12A_SENSE', 'S1_SENSE', 'LED*_A',
-                  'LED21_K', 'U3_FB', 'U3_PGOOD']
+                  'LED21_K', 'LED23_K', 'U3_FB', 'U3_PGOOD', 'MCU_*', 'SWDIO', 'SWCLK_BOOT0', 'FAN?_PWM_G', 'FAN?_PWM_GG',
+                  'MODEM_OK_*', 'HEARTBEAT_M', 'VREF_2V5', 'NTC?']
 
 
 STD_SYMBOL_LIBS = ['power', 'Device', 'Connector', 'Connector_Generic', 'Diode', 'Transistor_FET', 'Power_Management',
                    'Regulator_Switching', 'Regulator_Linear', 'Driver_Motor', 'Analog_ADC', 'Sensor_Humidity',
                    'Isolator', 'Interface_UART', 'Switch', 'Jumper', 'Mechanical', '74xGxx', 'Interface_Expansion',
-                   'Power_Protection']
+                   'Power_Protection', 'Filter', 'MCU_ST_STM32G0']
 
 
 def write_lib_tables(out_dir):
@@ -78,7 +79,7 @@ def write_project(out_dir, name='kf2', sheets=()):
                              'silk_line_width': 0.15, 'silk_text_size_h': 1.0, 'silk_text_size_v': 1.0,
                              'silk_text_thickness': 0.15},
                 'rules': {'min_clearance': 0.2, 'min_track_width': 0.2, 'min_via_annular_width': 0.15,
-                          'min_via_diameter': 0.6, 'min_through_hole_diameter': 0.2, 'min_hole_to_hole': 0.25,
+                          'min_via_diameter': 0.6, 'min_through_hole_diameter': 0.3, 'min_hole_to_hole': 0.25,
                           'min_hole_clearance': 0.3, 'min_copper_edge_clearance': 0.5, 'min_silk_clearance': 0.0,
                           'min_text_height': 0.8, 'min_text_thickness': 0.12, 'solder_mask_to_copper_clearance': 0.0,
                           'min_microvia_diameter': 0.2, 'min_microvia_drill': 0.1, 'min_resolved_spokes': 2,
@@ -120,12 +121,9 @@ DRU = """(version 1)
 (rule "PhotoMOS K1 contacts to everything else"
   (constraint clearance (min 2.0mm))
   (condition "(A.NetName == 'KF5_PB_A' || A.NetName == 'KF5_PB_B') && A.NetName != B.NetName && !(A.memberOfFootprint('K1') && B.memberOfFootprint('K1')) && !(A.memberOfFootprint('X36') && B.memberOfFootprint('X36'))"))
-(rule "Holes 0.3 mm minimum, except the thermal vias in the U6/U7 exposed pads (0.2 mm, JLC plugged and capped)"
-  (constraint hole_size (min 0.3mm))
-  (condition "!A.memberOfFootprint('U6') && !A.memberOfFootprint('U7')"))
-(rule "VSSOP-8 land patterns (0.15 mm between their own pads)"
-  (constraint clearance (min 0.15mm))
-  (condition "A.Type == 'Pad' && B.Type == 'Pad' && ((A.memberOfFootprint('U5') && B.memberOfFootprint('U5')) || (A.memberOfFootprint('U65') && B.memberOfFootprint('U65')))"))
+(rule "CHASSIS (mounting holes, shields, Y capacitors) to everything else"
+  (constraint clearance (min 1.0mm))
+  (condition "A.NetName == 'CHASSIS' && B.NetName != 'CHASSIS'"))
 """
 
 

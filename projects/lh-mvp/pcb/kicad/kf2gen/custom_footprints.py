@@ -50,9 +50,54 @@ def sop4_gs():
     return name, items
 
 
+def _head(name, descr, tags, ref_y, attr):
+    return ['footprint', Q(name), ['version', 20241229], ['generator', Q('kf2gen')], ['generator_version', Q('9.0')],
+            ['layer', Q('F.Cu')], ['descr', Q(descr)], ['tags', Q(tags)],
+            ['property', Q('Reference'), Q('REF**'), ['at', 0, -ref_y, 0], ['layer', Q('F.SilkS')], _font()],
+            ['property', Q('Value'), Q(name), ['at', 0, ref_y, 0], ['layer', Q('F.Fab')], _font()],
+            ['property', Q('Datasheet'), Q(''), ['at', 0, 0, 0], ['layer', Q('F.Fab')], ['hide', 'yes'], _font()],
+            ['property', Q('Description'), Q(''), ['at', 0, 0, 0], ['layer', Q('F.Fab')], ['hide', 'yes'], _font()],
+            ['attr', attr]]
+
+
+def acm12v():
+    """TDK ACM12V common mode choke, 12.0 x 11.0 x 6.0 mm, recommended land pattern of the TDK datasheet:
+    pads 3.3 x 2.5 mm, 7.4 mm gap between the pad columns (14.0 overall), rows 5.4 mm apart (7.9 overall).
+    Pins 1 and 2 on the left, 4 and 3 on the right; windings 1-4 and 2-3."""
+    name = 'L_CommonModeChoke_TDK_ACM12V'
+    items = _head(name, 'TDK ACM12V common mode choke 12x11 mm, land pattern per the TDK datasheet',
+                  'TDK ACM12V common mode choke', 7.2, 'smd')
+    bx, by = 6.0, 5.5
+    items.append(_rect(-bx, -by, bx, by, 'F.Fab', 0.1))
+    items += [_line(-3.2, -by - 0.1, 3.2, -by - 0.1, 'F.SilkS', 0.12), _line(-3.2, by + 0.1, 3.2, by + 0.1, 'F.SilkS', 0.12),
+              _line(-7.4, -4.2, -7.4, -1.2, 'F.SilkS', 0.12)]
+    items.append(_rect(-7.3, -6.0, 7.3, 6.0, 'F.CrtYd', 0.05))
+    for num, x, y in (('1', -5.35, -2.7), ('2', -5.35, 2.7), ('3', 5.35, 2.7), ('4', 5.35, -2.7)):
+        items.append(['pad', Q(num), 'smd', 'roundrect', ['at', x, y], ['size', 3.3, 2.5],
+                      ['layers', Q('F.Cu'), Q('F.Mask'), Q('F.Paste')], ['roundrect_rratio', 0.1]])
+    return name, items
+
+
+def fuse_646():
+    """Littelfuse 646 fuse block for 5x20 mm fuses (64600001003), recommended hole pattern of the
+    datasheet: two 1.5 mm holes 22.6 mm apart; body 26.6 x 9 mm, 14.5 mm high; the optional 3 mm
+    screw hole in the middle is left out. Pad 1 at the origin."""
+    name = 'Fuseholder_Cylinder-5x20mm_Littelfuse_646_Horizontal'
+    items = _head(name, 'Littelfuse 646 fuse block for 5x20 mm fuses, hole pattern per the datasheet',
+                  'fuse holder 5x20 Littelfuse 646', 6.0, 'through_hole')
+    x0, x1, h = -2.0, 24.6, 4.5
+    items.append(_rect(x0, -h, x1, h, 'F.Fab', 0.1))
+    items.append(_rect(x0 - 0.12, -h - 0.12, x1 + 0.12, h + 0.12, 'F.SilkS', 0.12))
+    items.append(_rect(x0 - 0.5, -h - 0.5, x1 + 0.5, h + 0.5, 'F.CrtYd', 0.05))
+    for num, x in (('1', 0.0), ('2', 22.6)):
+        items.append(['pad', Q(num), 'thru_hole', 'circle', ['at', x, 0], ['size', 2.8, 2.8], ['drill', 1.5],
+                      ['layers', Q('*.Cu'), Q('*.Mask')]])
+    return name, items
+
+
 def build_library(pretty_dir):
     os.makedirs(pretty_dir, exist_ok=True)
-    for fn in (sop4_gs,):
+    for fn in (sop4_gs, acm12v, fuse_646):
         name, tree = fn()
         with open(os.path.join(pretty_dir, name + '.kicad_mod'), 'w', encoding='utf-8') as f:
             f.write(dump(tree) + '\n')

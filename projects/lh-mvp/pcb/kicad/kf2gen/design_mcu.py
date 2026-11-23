@@ -1,0 +1,172 @@
+"""Sheets: the STM32G0B1 board controller, its link to the UP (J1 socket on CN8) and the analog inputs."""
+
+from .model import Part
+from .design_common import connector
+
+MCU_REF = 'U10'
+# pin -> net; the full map with functions and defaults goes to kf2-board.json "mcu" (spec_sync)
+MCU_PINS = {
+    'PA0': 'NTC1_ADC', 'PA1': 'NTC2_ADC', 'PA2': 'MCU_UART_TX', 'PA3': 'MCU_UART_RX', 'PA4': 'NTC3_ADC',
+    'PA5': 'NTC4_ADC', 'PA6': 'NTC5_ADC', 'PA7': 'NTC6_ADC', 'PA8': 'FAN1_TACH_L', 'PA9/UCPD1_DBCC1': 'IN_IEP',
+    'PA10/UCPD1_DBCC2': 'IN_SP24', 'PA9/PA11': 'LED21_K', 'PA10/PA12': 'LED23_K', 'PA13': 'SWDIO',
+    'PA14': 'SWCLK_BOOT0', 'PA15': 'HEARTBEAT_M',
+    'PB0': 'IS_U20_ADC', 'PB1': 'IS_U21_ADC', 'PB2': 'IS_U22_ADC', 'PB3': 'IN_NET', 'PB4': 'IN_SENS',
+    'PB5': 'IN_HEAT', 'PB6': 'IN_QA1', 'PB7': 'DEN', 'PB8': 'SHT_SCL', 'PB9': 'SHT_SDA', 'PB10': 'IS_U24_ADC',
+    'PB11': 'V24_SENSE', 'PB12': 'V12_SENSE', 'PB13': 'PRB1_SCL_M', 'PB14': 'PRB1_SDA_M', 'PB15': 'IN_CAM1',
+    'PC0': 'PRB2_SCL_M', 'PC1': 'PRB2_SDA_M', 'PC2': 'F02_OK', 'PC3': 'F12_OK', 'PC4': 'UP_3V3_SENSE',
+    'PC5': 'MAINT', 'PC6': 'FAN1_PWM_G', 'PC7': 'FAN2_PWM_G', 'PC8': 'FAN3_PWM_G', 'PC9': 'FAN2_TACH_L',
+    'PC10': 'FAN3_TACH_L', 'PC11': 'F13_OK', 'PC12': 'KF5_RSTREQ_L', 'PC13': 'DI1_L', 'PC14': 'DI2_L',
+    'PC15': 'DI3_L', 'PF0': 'DI4_L', 'PF1': 'DI5_L', 'PF2': 'MCU_NRST',
+    'PD0': 'IN_CAM2', 'PD1': 'DSEL0', 'PD2': 'RS485_3_DE', 'PD3': 'KF5_PB_DRV', 'PD4': 'UP_RESET_DRV',
+    'PD5': 'UP_PWRBTN_DRV', 'PD6': 'MODEM_OK_DRV', 'PD8': 'RS485_3_TXD', 'PD9': 'RS485_3_RXD',
+    'VBAT': '3V3_SYS', 'VREF+': 'VREF_2V5', 'VDD': '3V3_SYS', 'VSS': 'GND',
+}
+# peripheral of each used pin, for the firmware pin map in the spec
+MCU_AF = {
+    'PA0': 'ADC1_IN0', 'PA1': 'ADC1_IN1', 'PA2': 'USART2_TX (bootloader)', 'PA3': 'USART2_RX (bootloader)',
+    'PA4': 'ADC1_IN4', 'PA5': 'ADC1_IN5', 'PA6': 'ADC1_IN6', 'PA7': 'ADC1_IN7', 'PA8': 'TIM1_CH1 input capture',
+    'PA9/UCPD1_DBCC1': 'GPIO out', 'PA10/UCPD1_DBCC2': 'GPIO out', 'PA9/PA11': 'GPIO out (LED sink)',
+    'PA10/PA12': 'GPIO out (LED sink)', 'PA13': 'SWDIO', 'PA14': 'SWCLK / BOOT0', 'PA15': 'GPIO in (EXTI)',
+    'PB0': 'ADC1_IN8', 'PB1': 'ADC1_IN9', 'PB2': 'ADC1_IN10', 'PB3': 'GPIO out', 'PB4': 'GPIO out', 'PB5': 'GPIO out',
+    'PB6': 'GPIO out', 'PB7': 'GPIO out', 'PB8': 'I2C1_SCL', 'PB9': 'I2C1_SDA', 'PB10': 'ADC1_IN11',
+    'PB11': 'ADC1_IN15', 'PB12': 'ADC1_IN16', 'PB13': 'I2C2_SCL', 'PB14': 'I2C2_SDA', 'PB15': 'GPIO out',
+    'PC0': 'I2C3_SCL', 'PC1': 'I2C3_SDA', 'PC2': 'GPIO in', 'PC3': 'GPIO in', 'PC4': 'ADC1_IN17 or GPIO in',
+    'PC5': 'GPIO in', 'PC6': 'TIM3_CH1 PWM 25 kHz', 'PC7': 'TIM3_CH2 PWM 25 kHz', 'PC8': 'TIM3_CH3 PWM 25 kHz',
+    'PC9': 'TIM1_CH2 input capture', 'PC10': 'TIM1_CH3 input capture', 'PC11': 'GPIO in', 'PC12': 'GPIO in (EXTI)',
+    'PC13': 'GPIO in', 'PC14': 'GPIO in', 'PC15': 'GPIO in', 'PF0': 'GPIO in', 'PF1': 'GPIO in', 'PF2': 'NRST',
+    'PD0': 'GPIO out', 'PD1': 'GPIO out', 'PD2': 'USART3_DE', 'PD3': 'GPIO out', 'PD4': 'GPIO out', 'PD5': 'GPIO out',
+    'PD6': 'GPIO out', 'PD8': 'USART3_TX', 'PD9': 'USART3_RX',
+}
+
+# reset defaults of the MCU outputs: the pins are inputs while the MCU is in reset, unprogrammed or dead
+PULL_UP = ('IN_NET', 'IN_SENS', 'IN_HEAT')
+PULL_DOWN = ('IN_IEP', 'IN_SP24', 'IN_QA1', 'IN_CAM1', 'IN_CAM2', 'DEN', 'DSEL0', 'FAN1_PWM_G', 'FAN2_PWM_G',
+             'FAN3_PWM_G', 'KF5_PB_DRV', 'UP_RESET_DRV', 'UP_PWRBTN_DRV', 'MODEM_OK_DRV', 'MAINT')
+
+# UP CN8 pin -> board net (UP side of the series resistors)
+CN8 = {1: '3V3_UP', 17: '3V3_UP', 8: 'UP_TXD', 10: 'UP_RXD', 29: 'MCU_BOOT0_REQ', 31: 'MCU_RST_REQ',
+       37: 'HEARTBEAT', 6: 'GND', 9: 'GND', 14: 'GND', 20: 'GND', 25: 'GND', 30: 'GND', 34: 'GND', 39: 'GND'}
+
+
+def socket_pad(up_pin):
+    """The UP sits upside down on the socket, so its CN8 is mirrored: UP odd pins land on the even row."""
+    return up_pin + 1 if up_pin % 2 else up_pin - 1
+
+
+def mcu(d):
+    d.begin_sheet('mcu', 'Board controller STM32G0B1RET6', notes=[
+        'STM32G0B1RET6 (LQFP-64) replaces the I2C expanders, both TLA2528, the TCA9546A mux, the TCA4307 and the',
+        'watchdog chain of rev 0.2. Firmware from the pin map in kf2-board.json "mcu".',
+        'USART2 PA2/PA3 to the UP (CN8 pins 10/8) is served by the ROM bootloader (AN2606: G0B1 USART1 PA9/PA10,',
+        'USART2 PA2/PA3, USART3 PC10/PC11; 8E1). PA14-BOOT0 needs nBOOT_SEL = 0 for the UP to force the',
+        'bootloader; a blank part boots to it anyway (empty check). SWD (PA13/PA14) stays usable: 1k from the UP.',
+        'NRST (PF2-NRST): only a pulse from the UP through 100 nF into Q27, so a stuck UP GPIO cannot hold the',
+        'MCU in reset. VREFBUF 2.5 V on VREF+ feeds the NTC dividers (ratiometric) and is the ADC reference.',
+        'Reset defaults by pull resistors: -QA1 OFF, heater ON, network and sensor supply ON, cameras, -KF5 and',
+        'spare OFF, fans 100 % (PWM released), modem alarm open (= alarm). The PC (UP) is never switched.',
+    ])
+    d.group('MCU')
+    pins = dict(MCU_PINS)
+    d.add(Part(MCU_REF, 'MCU_ST_STM32G0:STM32G0B1R_B-C-E_Tx', 'STM32G0B1RET6', 'Package_QFP:LQFP-64_10x10mm_P0.5mm',
+               pins, d.sheet.key, lcsc='C2829307', mpn='STM32G0B1RET6', mfr='STMicroelectronics'))
+    d.C('4.7uF', '3V3_SYS', 'GND', size='0805', desc='VDD bulk')
+    d.C('100nF', '3V3_SYS', 'GND', desc='VDD/VDDA')
+    d.C('100nF', '3V3_SYS', 'GND', desc='VBAT')
+    d.C('1uF', 'VREF_2V5', 'GND', size='1206', desc='VREFBUF output')
+    d.C('100nF', 'VREF_2V5', 'GND', desc='VREFBUF output')
+    d.flag('VREF_2V5')
+    d.group('Reset and boot')
+    d.C('100nF', 'MCU_NRST', 'GND', desc='NRST filter')
+    d.C('100nF', 'MCU_RST_REQ', 'MCU_RST_G', desc='UP reset pulse: AC coupled, about 10 ms')
+    d.R('100k', 'MCU_RST_G', 'GND')
+    d.NMOS('Q27', 'MCU_RST_G', 'MCU_NRST')
+    d.R('1k', 'MCU_BOOT0_REQ', 'SWCLK_BOOT0', desc='UP drives BOOT0; an SWD probe overrides it')
+    d.R('10k', 'SWCLK_BOOT0', 'GND', desc='BOOT0 low by default')
+    d.add(Part('J5', 'Connector:Conn_ARM_JTAG_SWD_10', 'SWD', 'Connector_PinHeader_1.27mm:PinHeader_2x05_P1.27mm_Vertical_SMD',
+               {'VTref': '3V3_SYS', 'SWDIO/TMS': 'SWDIO', 'SWCLK/TCK': 'SWCLK_BOOT0', 'SWO/TDO': None,
+                'NC/TDI': None, '~{RESET}': 'MCU_NRST', 'GND': 'GND', 'GNDDetect': 'GND', 'KEY': None},
+               d.sheet.key, lcsc='C59983', mpn='1.27-2*5PLTM', desc='SWD, Cortex 10-pin'))
+    d.TP('TP14', 'MCU_NRST')
+    d.group('Reset defaults')
+    for net in PULL_UP:
+        d.R('10k', net, '3V3_SYS', desc='MCU reset default ON')
+    for net in PULL_DOWN:
+        d.R('100k' if net.endswith(('_G', '_DRV')) else '10k', net, 'GND', desc='MCU reset default OFF')
+    d.group('Status LEDs and maintenance switch')
+    d.R('330', '3V3_SYS', 'LED21_A')
+    d.LED('LED21', 'LED21_A', 'LED21_K', desc='RUN (MCU)')
+    d.R('330', '3V3_SYS', 'LED23_A')
+    d.LED('LED23', 'LED23_A', 'LED23_K', desc='ALARM (MCU)')
+    d.add(Part('SW4', 'Switch:SW_DIP_x02', 'DSHP02TSGET', 'Button_Switch_SMD:SW_DIP_SPSTx02_Slide_KingTek_DSHP02TS_W7.62mm_P1.27mm',
+               {'1': '3V3_SYS', '4': 'MAINT', '2': None, '3': None}, d.sheet.key, lcsc='C40735', mpn='DSHP02TSGET',
+               mfr='KINGTEK', desc='1 = maintenance: no periodic UP reset'))
+
+
+def up_link(d):
+    d.begin_sheet('up_link', 'Link to -KF1 UP Squared 7100: J1 socket on CN8, UART, reset and boot requests', notes=[
+        'The UP is mounted upside down; CN8 plugs straight into the J1 socket. The flip mirrors CN8, so socket pad',
+        'k carries UP pin k with odd and even swapped (pad 2 = UP pin 1 = 3V3_UP). 3V3_UP only feeds the UP sense.',
+        'UART at 3.3 V: 1k series both ways (no back-feed while one side is off), 100k idle pull-up on the MCU RX.',
+        'CN8 pin 31 (GPIO12) pulses the MCU reset, pin 29 (GPIO11) holds BOOT0, pin 37 (GPIO15) is the OS heartbeat.',
+    ])
+    d.group('J1 socket')
+    pads = {str(socket_pad(p)): n for p, n in CN8.items()}
+    for k in range(1, 41):
+        pads.setdefault(str(k), None)
+    connector(d, 'J1', nets=pads)
+    d.group('Signals to the MCU')
+    d.R('1k', 'UP_TXD', 'MCU_UART_RX')
+    d.R('100k', 'MCU_UART_RX', '3V3_SYS')
+    d.R('1k', 'MCU_UART_TX', 'UP_RXD')
+    d.R('1k', 'HEARTBEAT', 'HEARTBEAT_M')
+    d.R('100k', 'HEARTBEAT_M', 'GND')
+    d.R('10k', '3V3_UP', 'UP_3V3_SENSE', desc='UP alive')
+    d.R('100k', 'UP_3V3_SENSE', 'GND')
+    d.R('100k', 'MCU_RST_REQ', 'GND')
+    d.R('100k', 'MCU_BOOT0_REQ', 'GND')
+    d.C('100nF', '3V3_UP', 'GND')
+    d.flag('3V3_UP')
+    d.TP('TP8', '3V3_UP')
+    d.TP('TP10', 'UP_TXD')
+    d.TP('TP11', 'UP_RXD')
+    d.TP('TP12', 'HEARTBEAT')
+
+
+def analog(d):
+    d.begin_sheet('analog', 'Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses', notes=[
+        'ADC reference VREFBUF 2.5 V. Rails: +24V 100k/10k (full scale 27.5 V), +12V 47k/10k (14.3 V).',
+        'PROFET IS: 1.2k R_IS, 4.7k + 10 nF on the switch sheets, BAT54S clamp at the MCU pin.',
+        'NTC 10k (B3435) from VREF_2V5 through 10k 0.1 %: ratiometric. 1k + 100 nF + BAT54S per input, SRV05-4 at the',
+        'connectors. NTC1 box hot zone, NTC2 climate unit outlet (X45); NTC3 motor/gearbox, NTC4 camera, NTC5 inner',
+        'window glass, NTC6 optional sun-exposed surface (X48 to the tower). Fuse senses to digital inputs.',
+    ])
+    d.group('Rail dividers')
+    for top, mid, r in (('+24V', 'V24_SENSE', '100k'), ('+12V', 'V12_SENSE', '47k')):
+        d.R(r, top, mid)
+        d.R('10k', mid, 'GND')
+        d.C('100nF', mid, 'GND')
+    d.group('Current sense clamps')
+    for k, ic in enumerate(('U20', 'U21', 'U22', 'U24')):
+        d.add(Part('D%d' % (60 + k), 'Diode:BAT54S', 'BAT54S', 'Package_TO_SOT_SMD:SOT-23',
+                   {'A': 'GND', 'K': '3V3_SYS', 'COM': 'IS_%s_ADC' % ic}, d.sheet.key, lcsc='C47546',
+                   mpn='BAT54S,215', mfr='Nexperia'))
+    d.group('Fuse senses')
+    d.R('100k', '+24V_S2', 'F02_OK', desc='F02 sense')
+    d.R('12k', 'F02_OK', 'GND')
+    d.R('100k', '+24V_DI', 'F12_OK', desc='F12 sense')
+    d.R('12k', 'F12_OK', 'GND')
+    d.R('33k', '+12V_UP', 'F13_OK', desc='F13 sense')
+    d.R('10k', 'F13_OK', 'GND')
+    for k in range(1, 7):
+        d.group('NTC%d' % k)
+        d.R('10k 0.1%', 'VREF_2V5', 'NTC%d' % k, desc='NTC reference')
+        d.R('1k', 'NTC%d' % k, 'NTC%d_ADC' % k)
+        d.C('100nF', 'NTC%d_ADC' % k, 'GND')
+        d.add(Part('D%d' % (52 + k), 'Diode:BAT54S', 'BAT54S', 'Package_TO_SOT_SMD:SOT-23',
+                   {'A': 'GND', 'K': '3V3_SYS', 'COM': 'NTC%d_ADC' % k}, d.sheet.key, lcsc='C47546',
+                   mpn='BAT54S,215', mfr='Nexperia'))
+    d.group('NTC connectors and ESD')
+    connector(d, 'X45')
+    connector(d, 'X48')
+    d.ESD4('U46', ['NTC1', 'NTC2'], '3V3_SYS')
+    d.ESD4('U47', ['NTC3', 'NTC4', 'NTC5', 'NTC6'], '3V3_SYS')

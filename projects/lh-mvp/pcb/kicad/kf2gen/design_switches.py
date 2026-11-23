@@ -7,7 +7,7 @@ from .design_common import branch, connector, fuse
 SWITCHES = {
     'U20': ('BTT6030-2ERA', '+24V', [('IN_SP24', '+24V_SP_SW'), ('IN_IEP', '+24V_IEP_SW')]),
     'U21': ('BTT6030-2ERA', '+24V', [('IN_SENS', '+24V_SENS_SW'), ('IN_NET', '+24V_NET_SW')]),
-    'U22': ('BTT6030-2ERA', '+24V', [('HEAT_CMD', '+24V_HEAT_SW'), ('QA1_CMD', '+24V_QA1_SW')]),
+    'U22': ('BTT6030-2ERA', '+24V', [('IN_HEAT', '+24V_HEAT_SW'), ('IN_QA1', '+24V_QA1_SW')]),
     'U24': ('BTT6030-2ERA', '+12V', [('IN_CAM1', '+12V_CAM1_SW'), ('IN_CAM2', '+12V_CAM2_SW')]),
 }
 LCSC = {'BTT6030-2ERA': 'C534865'}
@@ -47,26 +47,27 @@ SW_NOTES = [
 def switches_24(d):
     d.begin_sheet('sw24', '24 V switches: -KF5, spare, network, sensor supply', notes=SW_NOTES + [
         'Channels against the fuses: U20 ch0 = spare 24 V (F11), ch1 = -KF5 (F03); U21 ch0 = sensor supply (F05),',
-        'ch1 = network, modem and Ethernet switch on one output (F04). Board-reset defaults: U30 pull resistors.',
+        'ch1 = network, modem and Ethernet switch on one output (F04). MCU in reset or dead: the 10k pulls on the',
+        'MCU side set the defaults (network and sensor supply ON, -KF5 and spare OFF).',
     ])
     profet(d, 'U20')
     profet(d, 'U21')
 
 
 def switches_safe(d):
-    d.begin_sheet('sw24safe', '24 V switches gated by the watchdog: window heater, servo contactor -QA1', notes=SW_NOTES + [
-        'U22 ch0 = window-frame PTC heater (F09 T4A, X17): HEAT_CMD = IN_HEAT OR WD_TRIP, forced ON in fail-safe;',
-        'self-regulating PTC 15-20 W with a bimetal in the field; cold inrush up to about 8 A for seconds, so T4A.',
-        'U22 ch1 = -QA1 coil (F10 T1A, X18): Finder 22.74, 24 V AC/DC coil about 2.6 W (0.11 A), QA1_CMD =',
-        'IN_QA1 AND WD_OK, dropped in hardware when the watchdog trips. The coil has its own varistor; the output',
-        'clamp (VS - 70 V, EAS 85 mJ) covers it anyway. Gates on the watchdog sheet.',
+    d.begin_sheet('sw24safe', '24 V switches with fail-safe defaults: window heater, servo contactor -QA1', notes=SW_NOTES + [
+        'U22 ch0 = window-frame PTC heater (F09 T4A, X17): IN_HEAT pulled up, so the heater is ON while the MCU is in',
+        'reset or dead; self-regulating PTC 15-20 W with a bimetal in the field; cold inrush up to about 8 A, so T4A.',
+        'U22 ch1 = -QA1 coil (F10 T1A, X18): Finder 22.74, 24 V AC/DC coil about 2.6 W (0.11 A); IN_QA1 pulled down,',
+        'so the coil is OFF while the MCU is in reset or dead. The coil has its own varistor; the output clamp',
+        '(VS - 70 V, EAS 85 mJ) covers it anyway.',
     ])
     profet(d, 'U22')
 
 
 def switches_12(d):
     d.begin_sheet('sw12', '12 V switch: cameras', notes=SW_NOTES + [
-        'U24 on the camera rail +12V (buck U7): ch0 = camera 1 (F14, X10), ch1 = camera 2 / spare 12 V (F15, X13).',
+        'U24 on +12V from X02 (-TB2): ch0 = camera 1 (F14, X10), ch1 = camera 2 / spare 12 V (F15, X13).',
         'Both default OFF.',
     ])
     profet(d, 'U24')
@@ -79,14 +80,14 @@ OUTPUTS = [
     ('B03', 'F03', '+24V_IEP_SW', '+24V_IEP', 'D12'),
     ('B04', 'F04', '+24V_NET_SW', '+24V_NET', 'D13'),
     ('B05', 'F05', '+24V_SENS_SW', '+24V_SENS', 'D14'),
-    ('B06', 'F06', '+24V', '+24V_FAN1', 'D15'),
-    ('B07', 'F07', '+24V', '+24V_FAN2', 'D16'),
-    ('B08', 'F08', '+24V', '+24V_FAN3', 'D17'),
+    ('B06', 'F06', '+12V', '+12V_FAN1', 'D15'),
+    ('B07', 'F07', '+12V', '+12V_FAN2', 'D16'),
+    ('B08', 'F08', '+12V', '+12V_FAN3', 'D17'),
     ('B09', 'F09', '+24V_HEAT_SW', '+24V_HEAT', 'D18'),
     ('B10', 'F10', '+24V_QA1_SW', '+24V_QA1', 'D19'),
     ('B11', 'F11', '+24V_SP_SW', '+24V_SP', 'D20'),
     ('B12', 'F12', '+24V', '+24V_DI', 'D21'),
-    ('B13', 'F13', '+12V_A', '+12V_UP', 'D30'),
+    ('B13', 'F13', '+12V', '+12V_UP', 'D30'),
     ('B14', 'F14', '+12V_CAM1_SW', '+12V_CAM1', 'D31'),
     ('B15', 'F15', '+12V_CAM2_SW', '+12V_CAM2', 'D32'),
 ]
@@ -94,10 +95,11 @@ OUTPUTS = [
 
 def outputs(d):
     d.begin_sheet('outputs', 'Branch fuses, status LEDs and power outputs', notes=[
-        'Every outgoing branch: switch channel (where switched), 5x20 mm time-lag fuse in a Schurter OGN holder,',
+        'Every outgoing branch: switch channel (where switched), 5x20 mm time-lag fuse (Littelfuse 218) in a',
+        'Littelfuse 646 block with the 648 clear cover,',
         'TVS at the connector (SMBJ33CA on 24 V, SMBJ15CA on 12 V), green LED after the fuse (lit = powered).',
         'Fuse only (not switched): S1 safety chain and brake, S2 limit switches and drive DO, fans 1-3,',
-        'DI supply, UP 12 V. Black covers on F03, F13, F14 and F15; transparent on the others.',
+        'DI supply, UP 12 V. Fans 1-3 and the UP run on +12V from X02.',
         'Fan, sensor and input connectors that these branches feed are on their own sheets.',
     ])
     for bid, fref, nin, nout, tvs in OUTPUTS:

@@ -7,7 +7,7 @@
 	(title_block
 		(title "IO Builder Digitize R MVP control board -KF2")
 		(date "2026-11-23")
-		(rev "0.2 draft")
+		(rev "0.3 draft")
 		(company "IO Builder")
 		(comment 1 "IOB-DR-MVP-KF2 - Digital inputs DI1-DI5 (IEC 61131-2 type 1/3)")
 		(comment 2 "")
@@ -565,11 +565,11 @@
 		(effects (font (size 1.27 1.27)) (justify left bottom))
 		(uuid "c84fcad0-ef2a-5af7-bec5-21ba32a34ec5")
 	)
-	(text "F12_OK on U31 tells the two apart."
+	(text "F12_OK on the MCU tells the two apart. The isolator outputs go straight to MCU inputs."
 		(exclude_from_sim no)
 		(at 15.24 44.6 0)
 		(effects (font (size 1.27 1.27)) (justify left bottom))
-		(uuid "0b847e3d-bbfe-58b1-a8d7-a5dafd0eaf48")
+		(uuid "7c242810-7443-5289-83d9-ebbce98ab0f9")
 	)
 	(wire
 		(pts (xy 27.94 68.58) (xy 25.4 68.58))
@@ -617,17 +617,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "e06509e1-abc0-5c40-8f26-3f8c676c79a0")
-		(property "Reference" "#PWR0438"
+		(uuid "6006d59a-7ab2-5ec0-88a4-137390e1f8bd")
+		(property "Reference" "#PWR0309"
 			(at 25.4 76.2 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 20.7807 76.2 270) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "df30f8b4-4e4c-599f-9894-dfe018efe7d5"))
+		(pin "1" (uuid "d288ee7a-47f2-5b27-9d48-c8863604a496"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "#PWR0438")
+					(reference "#PWR0309")
 					(unit 1)
 				)
 			)
@@ -679,17 +679,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "915c420f-eaf4-538a-aecb-b0ce0a963e9c")
-		(property "Reference" "#PWR0439"
+		(uuid "af65a0bf-725f-5289-a283-de62f113dcbb")
+		(property "Reference" "#PWR0310"
 			(at 25.4 88.9 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 20.7807 88.9 270) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "5c58ceed-c4c2-5265-9319-3be865a84425"))
+		(pin "1" (uuid "91f07d26-3110-5038-8688-0d9a5481e89c"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "#PWR0439")
+					(reference "#PWR0310")
 					(unit 1)
 				)
 			)
@@ -708,17 +708,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "b886a230-5bbe-5b0f-9c27-ae4e86c68d7b")
-		(property "Reference" "#PWR0440"
+		(uuid "7021d240-c93f-58c7-89bb-7737595a532e")
+		(property "Reference" "#PWR0311"
 			(at 43.18 60.96 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "3V3_SYS" (at 43.18 57.15 0) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "f40fd53e-e9ea-5353-8fe6-0957daa2a5b3"))
+		(pin "1" (uuid "f62cd471-8d69-5a3a-a36f-e26971f54267"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "#PWR0440")
+					(reference "#PWR0311")
 					(unit 1)
 				)
 			)
@@ -737,17 +737,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "82add111-ddec-594f-bc3c-0c3692f16700")
-		(property "Reference" "#PWR0441"
+		(uuid "ba5e686a-c78a-5858-9501-7a3da4d3a257")
+		(property "Reference" "#PWR0312"
 			(at 43.18 96.52 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 43.18 100.33 0) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "2e8fdcbc-7266-5f6b-b827-ced067008b9c"))
+		(pin "1" (uuid "9cf23f29-bc3a-57d5-ac75-6c1895a730fc"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "#PWR0441")
+					(reference "#PWR0312")
 					(unit 1)
 				)
 			)
@@ -798,17 +798,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "bd028fa2-222e-546b-a4d5-3a9e2fc35f2a")
-		(property "Reference" "#PWR0442"
+		(uuid "25c64ae5-f524-5f13-8db4-a1ba18f1a84a")
+		(property "Reference" "#PWR0313"
 			(at 55.88 88.9 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "3V3_SYS" (at 62.8583 88.9 270) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "c1d7ed5f-227b-5264-85fc-766ac643717d"))
+		(pin "1" (uuid "d844c7da-c050-565b-b611-a6786aa18de0"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "#PWR0442")
+					(reference "#PWR0313")
 					(unit 1)
 				)
 			)
@@ -878,17 +878,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "4d6b0a58-41fd-59bb-942a-cab82af239a3")
-		(property "Reference" "#PWR0443"
+		(uuid "77f94723-ff9b-5958-81c3-b76076c162b2")
+		(property "Reference" "#PWR0314"
 			(at 82.55 60.96 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "3V3_SYS" (at 75.5717 60.96 90) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "3dc39484-4c2d-5bf0-894d-6d9556c405e7"))
+		(pin "1" (uuid "13a602dd-93a1-5f6c-ab37-33f58fd2d226"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "#PWR0443")
+					(reference "#PWR0314")
 					(unit 1)
 				)
 			)
@@ -907,17 +907,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "78b52847-f5d7-53f3-aaf5-e136e1d2e755")
-		(property "Reference" "#PWR0444"
+		(uuid "ff135574-7b31-51f2-b79a-175760976cd3")
+		(property "Reference" "#PWR0315"
 			(at 95.25 60.96 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 99.8692 60.96 90) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "2bc129bb-d53c-5b57-b21e-f41f53189e48"))
+		(pin "1" (uuid "a273f7c9-a5e6-5758-aeae-1efc2e05e176"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "#PWR0444")
+					(reference "#PWR0315")
 					(unit 1)
 				)
 			)
@@ -931,8 +931,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "188b75f4-31f8-544f-acdb-523ae3c60775")
-		(property "Reference" "C1501" (at 88.9 57.528 90) (effects (font (size 1.27 1.27))))
+		(uuid "740f5bf4-458f-5234-9a4e-b213bb91430a")
+		(property "Reference" "C1301" (at 88.9 57.528 90) (effects (font (size 1.27 1.27))))
 		(property "Value" "100nF 50V" (at 88.9 64.392 90) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 88.9 60.96 0)
@@ -942,12 +942,12 @@
 		(property "MPN" "CC0603KRX7R9BB104" (at 88.9 60.96 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "LCSC" "C14663" (at 88.9 60.96 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Assembly" "JLC SMT" (at 88.9 60.96 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(pin "1" (uuid "86d739de-0f1e-5ab1-bd6d-7c2885a2c6a1"))
-		(pin "2" (uuid "755b1707-bdb1-544b-9ab1-7b4d81523ff9"))
+		(pin "1" (uuid "cf5e80a6-41ce-566e-9b5f-e37ed2c4d7c0"))
+		(pin "2" (uuid "bdad1c00-b5c9-5cea-8c63-05267049910c"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "C1501")
+					(reference "C1301")
 					(unit 1)
 				)
 			)
@@ -982,17 +982,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "fa69e63b-a399-597e-bf36-dd8f6e96fb46")
-		(property "Reference" "#PWR0445"
+		(uuid "15a9abe6-450d-5e33-a30a-86b72879a9b9")
+		(property "Reference" "#PWR0316"
 			(at 90.17 68.58 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 94.7892 68.58 90) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "5d24ed7d-6032-543b-a6d1-caee3fdd89bd"))
+		(pin "1" (uuid "37c147ba-1310-5e93-9797-d28b4a4bbba8"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "#PWR0445")
+					(reference "#PWR0316")
 					(unit 1)
 				)
 			)
@@ -1072,8 +1072,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "a64cb240-e24b-56e6-8790-eaf373aa70a5")
-		(property "Reference" "R1501" (at 83.82 73.5 90) (effects (font (size 1.27 1.27))))
+		(uuid "09651cfd-5efd-51b0-b861-ad6b6e8c3c71")
+		(property "Reference" "R1301" (at 83.82 73.5 90) (effects (font (size 1.27 1.27))))
 		(property "Value" "1k" (at 83.82 78.9 90) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
 			(at 83.82 76.2 0)
@@ -1084,12 +1084,12 @@
 		(property "LCSC" "C4410" (at 83.82 76.2 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Assembly" "JLC SMT" (at 83.82 76.2 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Description" "R_THR" (at 83.82 76.2 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(pin "1" (uuid "933931c2-70f8-5418-80f3-57ab60587b41"))
-		(pin "2" (uuid "5a2c6188-03e8-5fa8-9037-8399687a4db3"))
+		(pin "1" (uuid "29919e3b-f458-5ba6-8565-b63f469b3051"))
+		(pin "2" (uuid "64b30ff2-65f8-5117-bd52-6c423166fb7c"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "R1501")
+					(reference "R1301")
 					(unit 1)
 				)
 			)
@@ -1135,8 +1135,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "e0e3b3e5-9c12-54c8-a3dc-2d0416e56cf7")
-		(property "Reference" "R1502" (at 86.36 81.12 90) (effects (font (size 1.27 1.27))))
+		(uuid "45cadb59-b507-5b56-bb04-bd7da8359777")
+		(property "Reference" "R1302" (at 86.36 81.12 90) (effects (font (size 1.27 1.27))))
 		(property "Value" "560" (at 86.36 86.52 90) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 86.36 83.82 0)
@@ -1147,12 +1147,12 @@
 		(property "LCSC" "C23204" (at 86.36 83.82 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Assembly" "JLC SMT" (at 86.36 83.82 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Description" "R_SENSE" (at 86.36 83.82 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(pin "1" (uuid "b3521e8f-e9f2-5515-bfd3-529117e1dcab"))
-		(pin "2" (uuid "7070f5d5-0c12-5c68-9f91-3b3f9e6d4aa8"))
+		(pin "1" (uuid "deda82d3-f414-576f-9fc6-a4d319fd82bc"))
+		(pin "2" (uuid "4936df8a-0350-56ad-823c-31ff38770a24"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "R1502")
+					(reference "R1302")
 					(unit 1)
 				)
 			)
@@ -1187,17 +1187,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "dcb79651-a7e9-5a8b-a304-e049ff3e7226")
-		(property "Reference" "#PWR0446"
+		(uuid "de636efc-8e04-5c94-ad8b-ba4cb6ebb67e")
+		(property "Reference" "#PWR0317"
 			(at 90.17 91.44 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 94.7892 91.44 90) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "48b7eeae-c9f6-5c15-9ff0-071a8d1143ba"))
+		(pin "1" (uuid "10cbd108-9801-598f-80d7-94a1fe6e2e6d"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "#PWR0446")
+					(reference "#PWR0317")
 					(unit 1)
 				)
 			)
@@ -1277,8 +1277,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "eb944eab-73d2-5226-bb01-ec906d7ab747")
-		(property "Reference" "R1503" (at 83.82 96.36 90) (effects (font (size 1.27 1.27))))
+		(uuid "7bd6dd2b-b194-5405-8a0c-c8d450a3df5f")
+		(property "Reference" "R1303" (at 83.82 96.36 90) (effects (font (size 1.27 1.27))))
 		(property "Value" "1k" (at 83.82 101.76 90) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
 			(at 83.82 99.06 0)
@@ -1289,12 +1289,12 @@
 		(property "LCSC" "C4410" (at 83.82 99.06 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Assembly" "JLC SMT" (at 83.82 99.06 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Description" "R_THR" (at 83.82 99.06 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(pin "1" (uuid "f65afa58-71fb-53f8-bc8d-c13c3f503182"))
-		(pin "2" (uuid "6cf68dff-c421-53c2-bae6-8b1259a424e4"))
+		(pin "1" (uuid "0cec5ee7-17e6-505b-9f25-278899ad0541"))
+		(pin "2" (uuid "eb948c8b-cd26-5b91-af5a-a5cb58472b45"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "R1503")
+					(reference "R1303")
 					(unit 1)
 				)
 			)
@@ -1340,8 +1340,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "aca4e282-f77d-5151-9102-dc5d8a471254")
-		(property "Reference" "R1504" (at 86.36 103.98 90) (effects (font (size 1.27 1.27))))
+		(uuid "6bb7d365-f340-5206-9de0-8202058eaaea")
+		(property "Reference" "R1304" (at 86.36 103.98 90) (effects (font (size 1.27 1.27))))
 		(property "Value" "560" (at 86.36 109.38 90) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 86.36 106.68 0)
@@ -1352,12 +1352,12 @@
 		(property "LCSC" "C23204" (at 86.36 106.68 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Assembly" "JLC SMT" (at 86.36 106.68 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Description" "R_SENSE" (at 86.36 106.68 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(pin "1" (uuid "a9ffdd66-646e-5996-a0c8-63fed50d13c3"))
-		(pin "2" (uuid "24334f3b-e157-5b13-b2f5-2098f4f8ebe9"))
+		(pin "1" (uuid "25915f10-a6d7-5844-8ab9-e48449c39d37"))
+		(pin "2" (uuid "39e82bfc-c816-59cf-929a-6986b3085dc3"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "R1504")
+					(reference "R1304")
 					(unit 1)
 				)
 			)
@@ -1415,17 +1415,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "b1c44653-80c8-5a67-9a32-68aa8ce9c8bf")
-		(property "Reference" "#PWR0447"
+		(uuid "fc058c8c-f80c-569d-8b74-997ab87a573e")
+		(property "Reference" "#PWR0318"
 			(at 124.46 76.2 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 119.8407 76.2 270) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "4724ab8b-4c97-5e72-9325-30c9dc2e53ac"))
+		(pin "1" (uuid "c399e148-4681-5ef5-ae81-9b939ce6b2f0"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "#PWR0447")
+					(reference "#PWR0318")
 					(unit 1)
 				)
 			)
@@ -1477,17 +1477,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "ad66c076-8315-5645-8d87-3adc2a8f9d23")
-		(property "Reference" "#PWR0448"
+		(uuid "d76a3796-16e6-539f-aca9-2bb99a54b93d")
+		(property "Reference" "#PWR0319"
 			(at 124.46 88.9 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 119.8407 88.9 270) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "5f46b8fd-6397-52da-966f-10569a21ac3a"))
+		(pin "1" (uuid "bc645b2b-6b8a-54cb-acca-82b2eca8233a"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "#PWR0448")
+					(reference "#PWR0319")
 					(unit 1)
 				)
 			)
@@ -1506,17 +1506,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "50e31a91-7cfa-56a0-83cb-eb380b86142d")
-		(property "Reference" "#PWR0449"
+		(uuid "cd8b5259-0c28-5567-830f-ec5daa7bedb6")
+		(property "Reference" "#PWR0320"
 			(at 142.24 60.96 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "3V3_SYS" (at 142.24 57.15 0) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "c54368d8-453c-5b77-a8b0-b95c0c91768a"))
+		(pin "1" (uuid "ca0ba5ee-dc6a-506f-9c97-3d7dff8f3ebf"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "#PWR0449")
+					(reference "#PWR0320")
 					(unit 1)
 				)
 			)
@@ -1535,17 +1535,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "86288840-e11c-5f08-9272-a0009aaebfe5")
-		(property "Reference" "#PWR0450"
+		(uuid "71da694b-4df6-54fb-a1aa-74001a6c1ec5")
+		(property "Reference" "#PWR0321"
 			(at 142.24 96.52 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 142.24 100.33 0) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "bb9b8027-3be1-5b13-92d5-6cade1fef382"))
+		(pin "1" (uuid "bdc105b0-c5aa-592e-9c34-73436e083bbc"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "#PWR0450")
+					(reference "#PWR0321")
 					(unit 1)
 				)
 			)
@@ -1596,17 +1596,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "df264e98-a92d-54ba-8e4b-411256b46e7d")
-		(property "Reference" "#PWR0451"
+		(uuid "5501af8f-6ac6-578a-9e71-d8809e764e18")
+		(property "Reference" "#PWR0322"
 			(at 154.94 88.9 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "3V3_SYS" (at 161.9183 88.9 270) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "0875b3b3-d1f9-56bc-b495-9589fdc1f479"))
+		(pin "1" (uuid "a8567554-31ae-54c4-a087-ed1f3302dc48"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "#PWR0451")
+					(reference "#PWR0322")
 					(unit 1)
 				)
 			)
@@ -1673,17 +1673,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "677fb7c5-7abd-5288-89f2-c3ebbbedf470")
-		(property "Reference" "#PWR0452"
+		(uuid "811d19ea-8365-5016-ad30-83932ef91d83")
+		(property "Reference" "#PWR0323"
 			(at 184.15 60.96 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "3V3_SYS" (at 177.1718 60.96 90) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "5f997286-2318-57af-af56-fee32b434894"))
+		(pin "1" (uuid "4c7ad959-e312-5594-a177-a82b52d1ed9e"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "#PWR0452")
+					(reference "#PWR0323")
 					(unit 1)
 				)
 			)
@@ -1702,17 +1702,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "c11ddac9-2ada-5c9f-89de-417f7379d694")
-		(property "Reference" "#PWR0453"
+		(uuid "0bb19987-68b6-559d-b669-822497578cc0")
+		(property "Reference" "#PWR0324"
 			(at 196.85 60.96 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 201.4692 60.96 90) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "28fcfd98-33fa-5282-879e-42e5bc26e6d9"))
+		(pin "1" (uuid "476766dd-da42-5cb9-9e11-7f7337eb1b2c"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "#PWR0453")
+					(reference "#PWR0324")
 					(unit 1)
 				)
 			)
@@ -1726,8 +1726,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "094d777b-43b1-5f85-af15-997ffad372ec")
-		(property "Reference" "C1502" (at 190.5 57.528 90) (effects (font (size 1.27 1.27))))
+		(uuid "1f91cbec-cbe7-55e7-bce1-c37cf84e847b")
+		(property "Reference" "C1302" (at 190.5 57.528 90) (effects (font (size 1.27 1.27))))
 		(property "Value" "100nF 50V" (at 190.5 64.392 90) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 190.5 60.96 0)
@@ -1737,12 +1737,12 @@
 		(property "MPN" "CC0603KRX7R9BB104" (at 190.5 60.96 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "LCSC" "C14663" (at 190.5 60.96 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Assembly" "JLC SMT" (at 190.5 60.96 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(pin "1" (uuid "fc77f626-5207-52d3-b997-8d37d7dbfd4b"))
-		(pin "2" (uuid "a97daccd-3225-5b3c-874f-c9cd938cb62f"))
+		(pin "1" (uuid "de90cab0-be34-5d78-9572-4c544be98e72"))
+		(pin "2" (uuid "b0bcb434-85d1-5856-b4fc-b476153ceaa9"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "C1502")
+					(reference "C1302")
 					(unit 1)
 				)
 			)
@@ -1777,17 +1777,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "258d4566-7da4-5338-bc8b-094bd9b3b25a")
-		(property "Reference" "#PWR0454"
+		(uuid "eebff1e8-fcae-5705-8246-73063691c6a9")
+		(property "Reference" "#PWR0325"
 			(at 191.77 68.58 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 196.3893 68.58 90) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "838cf780-079b-55cf-877e-aaeb6669fc59"))
+		(pin "1" (uuid "780fe04f-e9a0-5ab7-a7dd-f1f7aa80acf5"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "#PWR0454")
+					(reference "#PWR0325")
 					(unit 1)
 				)
 			)
@@ -1867,8 +1867,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "2536b53c-784b-544e-959f-7269a14a5f16")
-		(property "Reference" "R1505" (at 185.42 73.5 90) (effects (font (size 1.27 1.27))))
+		(uuid "fbc1f94b-3102-59d5-a517-f77fa7dde2ef")
+		(property "Reference" "R1305" (at 185.42 73.5 90) (effects (font (size 1.27 1.27))))
 		(property "Value" "1k" (at 185.42 78.9 90) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
 			(at 185.42 76.2 0)
@@ -1879,12 +1879,12 @@
 		(property "LCSC" "C4410" (at 185.42 76.2 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Assembly" "JLC SMT" (at 185.42 76.2 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Description" "R_THR" (at 185.42 76.2 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(pin "1" (uuid "dc73bd63-747e-5243-99f7-9a5abad37b8b"))
-		(pin "2" (uuid "a3b34e86-4917-5245-99b4-aea0283604dc"))
+		(pin "1" (uuid "af493236-26ce-5120-9c9e-5d3d24e81d01"))
+		(pin "2" (uuid "1bd33513-a8fb-5d05-a833-33a564a98985"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "R1505")
+					(reference "R1305")
 					(unit 1)
 				)
 			)
@@ -1930,8 +1930,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d1974ed9-0167-5107-b6a6-e8997e0601cb")
-		(property "Reference" "R1506" (at 187.96 81.12 90) (effects (font (size 1.27 1.27))))
+		(uuid "1a8b724f-35b6-5de3-8032-69a3f1e3f8a1")
+		(property "Reference" "R1306" (at 187.96 81.12 90) (effects (font (size 1.27 1.27))))
 		(property "Value" "560" (at 187.96 86.52 90) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 187.96 83.82 0)
@@ -1942,12 +1942,12 @@
 		(property "LCSC" "C23204" (at 187.96 83.82 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Assembly" "JLC SMT" (at 187.96 83.82 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Description" "R_SENSE" (at 187.96 83.82 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(pin "1" (uuid "9be90e97-deff-5124-8417-c56783dc67eb"))
-		(pin "2" (uuid "da8c94d1-f975-56a6-bdfb-588182d4ca85"))
+		(pin "1" (uuid "5c619e67-408b-518e-b5e5-1965b3678505"))
+		(pin "2" (uuid "c0286bd2-d367-5478-8329-02d1ee655ecd"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "R1506")
+					(reference "R1306")
 					(unit 1)
 				)
 			)
@@ -1982,17 +1982,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "b353079b-0265-5e46-b4e7-998a2da50162")
-		(property "Reference" "#PWR0455"
+		(uuid "f7c234ae-9fde-5fc1-86f7-3e5f083e6fa8")
+		(property "Reference" "#PWR0326"
 			(at 191.77 91.44 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 196.3893 91.44 90) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "f402e687-2f71-574e-868a-3ca61d3e9594"))
+		(pin "1" (uuid "941b9e14-5997-54f1-8f88-b94ccc365369"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "#PWR0455")
+					(reference "#PWR0326")
 					(unit 1)
 				)
 			)
@@ -2072,8 +2072,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "e254cefb-b379-5e0b-8aa0-19fd80dae02c")
-		(property "Reference" "R1507" (at 185.42 96.36 90) (effects (font (size 1.27 1.27))))
+		(uuid "54a6eafe-dc94-580b-8b4d-efa6dbe67a60")
+		(property "Reference" "R1307" (at 185.42 96.36 90) (effects (font (size 1.27 1.27))))
 		(property "Value" "1k" (at 185.42 101.76 90) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
 			(at 185.42 99.06 0)
@@ -2084,12 +2084,12 @@
 		(property "LCSC" "C4410" (at 185.42 99.06 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Assembly" "JLC SMT" (at 185.42 99.06 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Description" "R_THR" (at 185.42 99.06 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(pin "1" (uuid "7d7c1f71-fd29-5576-9b79-f29c3a1bdb75"))
-		(pin "2" (uuid "9e54b3ae-c40e-52d5-a4ed-7012b5f28ed6"))
+		(pin "1" (uuid "e41f785c-3ad5-550a-a6c8-2de11c8dbc57"))
+		(pin "2" (uuid "488fe779-0e4c-5136-8193-f4f203a636c8"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "R1507")
+					(reference "R1307")
 					(unit 1)
 				)
 			)
@@ -2135,8 +2135,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "6049ec78-fbe3-5b7f-b056-12c463daafe1")
-		(property "Reference" "R1508" (at 187.96 103.98 90) (effects (font (size 1.27 1.27))))
+		(uuid "f842f848-6657-5ae1-96d8-0602364d5729")
+		(property "Reference" "R1308" (at 187.96 103.98 90) (effects (font (size 1.27 1.27))))
 		(property "Value" "560" (at 187.96 109.38 90) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 187.96 106.68 0)
@@ -2147,12 +2147,12 @@
 		(property "LCSC" "C23204" (at 187.96 106.68 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Assembly" "JLC SMT" (at 187.96 106.68 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Description" "R_SENSE" (at 187.96 106.68 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(pin "1" (uuid "3d55aaf6-876e-58f8-9b4c-d8a242c7ac0e"))
-		(pin "2" (uuid "1fedcc49-a93e-57f5-a1d4-6178dff7a0a8"))
+		(pin "1" (uuid "2269bed4-f58d-5fc3-9eb6-27185254fa0d"))
+		(pin "2" (uuid "636eb7ad-b8bc-53d1-98a1-51fc6716e093"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "R1508")
+					(reference "R1308")
 					(unit 1)
 				)
 			)
@@ -2210,17 +2210,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "24bafeeb-1e3f-5b9b-8d64-cd58f7ec303a")
-		(property "Reference" "#PWR0456"
+		(uuid "180902e7-a5ad-5326-be10-1d5f90f38389")
+		(property "Reference" "#PWR0327"
 			(at 226.06 76.2 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 221.4408 76.2 270) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "975023a6-fd40-59a4-9fa0-d8fa951af1f9"))
+		(pin "1" (uuid "ab243733-e2a2-5ac4-87e0-3b8c6c1e303c"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "#PWR0456")
+					(reference "#PWR0327")
 					(unit 1)
 				)
 			)
@@ -2239,17 +2239,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "435e2bde-c873-5a02-b91e-ba50efacbdbe")
-		(property "Reference" "#PWR0457"
+		(uuid "9bd6f2b8-24a8-5e16-8690-ea7e4ac3566b")
+		(property "Reference" "#PWR0328"
 			(at 243.84 60.96 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "3V3_SYS" (at 243.84 57.15 0) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "e71027b8-e964-55c2-a687-a1441c2dc11b"))
+		(pin "1" (uuid "2c6b1534-c702-5d5e-8bab-b23f4d359e3a"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "#PWR0457")
+					(reference "#PWR0328")
 					(unit 1)
 				)
 			)
@@ -2268,17 +2268,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "ef5a0209-b285-509b-9a55-7c6efce97d87")
-		(property "Reference" "#PWR0458"
+		(uuid "7ea9443a-07a0-5633-9dbc-9e078a376149")
+		(property "Reference" "#PWR0329"
 			(at 243.84 83.82 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 243.84 87.63 0) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "b96bb34f-61aa-5aae-9776-6ccf72ea778c"))
+		(pin "1" (uuid "bed20188-35e5-583c-82a3-12bcb6bfe28c"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "#PWR0458")
+					(reference "#PWR0329")
 					(unit 1)
 				)
 			)
@@ -2313,17 +2313,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "1fc04868-f539-5be7-93a3-7db63941b35b")
-		(property "Reference" "#PWR0459"
+		(uuid "d81814b7-3997-5a40-a578-76efd9d6189c")
+		(property "Reference" "#PWR0330"
 			(at 256.54 76.2 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "3V3_SYS" (at 263.5183 76.2 270) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "08137a1b-d2e5-5c78-8a22-1811645adec6"))
+		(pin "1" (uuid "56d3d3fb-52a4-5d09-babc-ef46b64bbda9"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "#PWR0459")
+					(reference "#PWR0330")
 					(unit 1)
 				)
 			)
@@ -2385,17 +2385,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "5675c870-f622-516c-9945-3ccabf4b0c3a")
-		(property "Reference" "#PWR0460"
+		(uuid "4add8502-2421-5320-bd60-b43b5e17ee6a")
+		(property "Reference" "#PWR0331"
 			(at 283.21 60.96 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "3V3_SYS" (at 276.2317 60.96 90) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "cd11c96d-9994-5965-967f-0d847097735d"))
+		(pin "1" (uuid "77c1c99a-0571-5566-8a7a-cd0be2f293e7"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "#PWR0460")
+					(reference "#PWR0331")
 					(unit 1)
 				)
 			)
@@ -2414,17 +2414,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "d3a1b1a6-71ed-51ac-b9cc-8dec23655943")
-		(property "Reference" "#PWR0461"
+		(uuid "08cc0a6b-3449-5c6a-8838-0856edf1d28d")
+		(property "Reference" "#PWR0332"
 			(at 295.91 60.96 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 300.5293 60.96 90) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "19a014d8-83f0-5348-9e70-46d5855557d0"))
+		(pin "1" (uuid "8d529c05-08ca-559b-994c-ec07c6eda58b"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "#PWR0461")
+					(reference "#PWR0332")
 					(unit 1)
 				)
 			)
@@ -2438,8 +2438,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "2d0ddcba-c6d4-598a-8fb3-497751962763")
-		(property "Reference" "C1503" (at 289.56 57.528 90) (effects (font (size 1.27 1.27))))
+		(uuid "bc1b970d-9a73-520d-bc7c-de3aea0881b2")
+		(property "Reference" "C1303" (at 289.56 57.528 90) (effects (font (size 1.27 1.27))))
 		(property "Value" "100nF 50V" (at 289.56 64.392 90) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 289.56 60.96 0)
@@ -2452,12 +2452,12 @@
 		)
 		(property "LCSC" "C14663" (at 289.56 60.96 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Assembly" "JLC SMT" (at 289.56 60.96 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(pin "1" (uuid "51c88458-8381-5b8a-b05d-3c33e3f47dd2"))
-		(pin "2" (uuid "12f8c7ab-b507-5ed7-a14b-c4cbea9cb84e"))
+		(pin "1" (uuid "ae9c790e-b1ad-5488-80c4-659c05d54dcc"))
+		(pin "2" (uuid "645f6ae2-33f7-5c48-927c-b525e884c7e3"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "C1503")
+					(reference "C1303")
 					(unit 1)
 				)
 			)
@@ -2492,17 +2492,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "c5613397-7a75-55b3-8fcd-9a640e4f2a6a")
-		(property "Reference" "#PWR0462"
+		(uuid "e430a4f6-cded-5ad6-ac15-589db37973af")
+		(property "Reference" "#PWR0333"
 			(at 293.37 68.58 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 297.9893 68.58 90) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "0e91d9f6-6e17-5b5a-854e-ec65908afd7d"))
+		(pin "1" (uuid "d252e2f3-91f4-5eb2-a870-4484531548f3"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "#PWR0462")
+					(reference "#PWR0333")
 					(unit 1)
 				)
 			)
@@ -2582,8 +2582,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "94a37aca-b1e5-50f2-8792-c818650d62f2")
-		(property "Reference" "R1509" (at 287.02 73.5 90) (effects (font (size 1.27 1.27))))
+		(uuid "149083fb-cd72-5944-b5bb-28b49bd787a9")
+		(property "Reference" "R1309" (at 287.02 73.5 90) (effects (font (size 1.27 1.27))))
 		(property "Value" "1k" (at 287.02 78.9 90) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
 			(at 287.02 76.2 0)
@@ -2594,12 +2594,12 @@
 		(property "LCSC" "C4410" (at 287.02 76.2 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Assembly" "JLC SMT" (at 287.02 76.2 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Description" "R_THR" (at 287.02 76.2 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(pin "1" (uuid "b45ef2f6-9f75-5e0f-bd61-aefb1e4d5b9e"))
-		(pin "2" (uuid "77f8f64c-1fdf-5912-8d0b-66c99185f0ac"))
+		(pin "1" (uuid "c5a1bc2d-f71b-5efe-a1d5-2e47b90144d2"))
+		(pin "2" (uuid "f6c70057-2489-5aab-a5e5-7977d6135991"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "R1509")
+					(reference "R1309")
 					(unit 1)
 				)
 			)
@@ -2645,8 +2645,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "8e85aa9c-0266-518a-81e2-42ef7cbc682b")
-		(property "Reference" "R1510" (at 287.02 81.12 90) (effects (font (size 1.27 1.27))))
+		(uuid "32c413e6-acc2-5fce-98aa-f2a27dde7716")
+		(property "Reference" "R1310" (at 287.02 81.12 90) (effects (font (size 1.27 1.27))))
 		(property "Value" "560" (at 287.02 86.52 90) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 287.02 83.82 0)
@@ -2657,12 +2657,12 @@
 		(property "LCSC" "C23204" (at 287.02 83.82 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Assembly" "JLC SMT" (at 287.02 83.82 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Description" "R_SENSE" (at 287.02 83.82 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(pin "1" (uuid "0384ba2f-3a71-5efe-ab3e-ff217399f394"))
-		(pin "2" (uuid "0efbc6b2-4c5d-5eb7-bf1b-6eaeb9a697c0"))
+		(pin "1" (uuid "fdeb337d-b300-5e42-8009-223038ec85c5"))
+		(pin "2" (uuid "1bb483f8-eefe-5a58-8f8b-5cc1337cf1aa"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "R1510")
+					(reference "R1310")
 					(unit 1)
 				)
 			)
@@ -2719,17 +2719,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "c9fe886e-9003-5afa-af80-8cfef0f550f8")
-		(property "Reference" "#PWR0463"
+		(uuid "43117821-8962-5789-86e8-914cd37e15bc")
+		(property "Reference" "#PWR0334"
 			(at 25.4 139.7 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 20.7807 139.7 270) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "9474946a-621e-5ec8-a4b2-d5be696e6e0d"))
+		(pin "1" (uuid "18837e72-1b8b-5d0f-ae01-a1ffbd2c4985"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "#PWR0463")
+					(reference "#PWR0334")
 					(unit 1)
 				)
 			)
@@ -2765,11 +2765,9 @@
 			(at 33.02 137.16 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Order" "farnell 2493737"
-			(at 33.02 137.16 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Assembly" "hand (certified part)"
+		(property "LCSC" "C3579819" (at 33.02 137.16 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Order" "jlc C3579819" (at 33.02 137.16 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Assembly" "JLC THT or hand"
 			(at 33.02 137.16 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -2834,17 +2832,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "78844783-7715-5957-ab62-d632e9f3e1b7")
-		(property "Reference" "#PWR0464"
+		(uuid "72489dfd-3bb2-5b7c-8c58-56f64d6b3b4a")
+		(property "Reference" "#PWR0335"
 			(at 55.88 139.7 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 51.2608 139.7 270) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "46e4875d-2a74-5c16-9e6b-7495b428f319"))
+		(pin "1" (uuid "c67111ab-6626-5cd3-aff8-ada2a029d001"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "#PWR0464")
+					(reference "#PWR0335")
 					(unit 1)
 				)
 			)
@@ -2877,8 +2875,9 @@
 			(at 63.5 137.16 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Order" "farnell 2493737" (at 63.5 137.16 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "Assembly" "hand (certified part)"
+		(property "LCSC" "C3579819" (at 63.5 137.16 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Order" "jlc C3579819" (at 63.5 137.16 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Assembly" "JLC THT or hand"
 			(at 63.5 137.16 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -2943,17 +2942,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "6f1b23fa-7b82-556f-bfd3-54db701ce2df")
-		(property "Reference" "#PWR0465"
+		(uuid "0e579de9-683e-535a-a977-ef8b6069add3")
+		(property "Reference" "#PWR0336"
 			(at 88.9 139.7 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 84.2808 139.7 270) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "86b38548-ca3f-565a-95d1-5ca6ae58d642"))
+		(pin "1" (uuid "d3d473e7-2b6c-5d40-92bf-edc09ce0988b"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "#PWR0465")
+					(reference "#PWR0336")
 					(unit 1)
 				)
 			)
@@ -2989,11 +2988,9 @@
 			(at 96.52 137.16 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Order" "farnell 2493737"
-			(at 96.52 137.16 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Assembly" "hand (certified part)"
+		(property "LCSC" "C3579819" (at 96.52 137.16 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Order" "jlc C3579819" (at 96.52 137.16 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Assembly" "JLC THT or hand"
 			(at 96.52 137.16 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -3058,17 +3055,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "f7051990-067b-5e57-9309-b876254192c9")
-		(property "Reference" "#PWR0466"
+		(uuid "e77c99e9-594e-5fdb-8899-2f0ea0331a32")
+		(property "Reference" "#PWR0337"
 			(at 119.38 139.7 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 114.7608 139.7 270) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "714a2810-3478-5ec9-b5d8-005cef24d7f7"))
+		(pin "1" (uuid "fddd1213-85e5-51f6-a2b4-47244b4e5e01"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "#PWR0466")
+					(reference "#PWR0337")
 					(unit 1)
 				)
 			)
@@ -3101,8 +3098,9 @@
 			(at 127 137.16 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Order" "farnell 2493737" (at 127 137.16 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "Assembly" "hand (certified part)"
+		(property "LCSC" "C3579819" (at 127 137.16 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Order" "jlc C3579819" (at 127 137.16 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Assembly" "JLC THT or hand"
 			(at 127 137.16 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -3167,17 +3165,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "7ee4c11a-863f-56cf-92db-94cbb30fd7a5")
-		(property "Reference" "#PWR0467"
+		(uuid "bfd93e5e-10f7-5f1c-bbef-703161c69fca")
+		(property "Reference" "#PWR0338"
 			(at 149.86 139.7 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 145.2408 139.7 270) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "3b59b532-442c-5488-95bd-e116bd64f065"))
+		(pin "1" (uuid "bb6b3f16-c2ce-58da-b7b1-d42f7094a580"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/d9b8d558-096c-5446-b998-93bc849ae27e"
-					(reference "#PWR0467")
+					(reference "#PWR0338")
 					(unit 1)
 				)
 			)
@@ -3213,11 +3211,9 @@
 			(at 157.48 137.16 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Order" "farnell 2493737"
-			(at 157.48 137.16 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Assembly" "hand (certified part)"
+		(property "LCSC" "C3579819" (at 157.48 137.16 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Order" "jlc C3579819" (at 157.48 137.16 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Assembly" "JLC THT or hand"
 			(at 157.48 137.16 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)

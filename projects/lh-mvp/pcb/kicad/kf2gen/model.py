@@ -44,6 +44,7 @@ PASSIVES = {
     ('C', '100nF', '0603'): ('C14663', 'CC0603KRX7R9BB104'),
     ('C', '1uF', '1206'): ('C1848', 'CL31B105KBHNNNE'),
     ('C', '22uF', '0805'): ('C45783', 'CL21A226MAQNNNE'),
+    ('C', '4.7uF', '0805'): ('C1779', 'CL21A475KAQNNNE'),
     ('C', '10uF', '1210'): ('C77102', 'GRM32ER71H106KA12L'),
     ('C', '4.7nF 1kV', '1206'): ('C107198', 'CC1206KKX7RCBB472'),  # seen
 }
@@ -53,7 +54,7 @@ FP_C = {'0603': 'Capacitor_SMD:C_0603_1608Metric', '0805': 'Capacitor_SMD:C_0805
         '1206': 'Capacitor_SMD:C_1206_3216Metric', '1210': 'Capacitor_SMD:C_1210_3225Metric'}
 
 VOLT = {'C': {'100pF': '50V', '1nF': '50V', '2.2nF': '50V', '10nF': '50V', '100nF': '50V', '1uF': '50V',
-              '22uF': '25V', '10uF': '50V', '4.7nF 1kV': '1kV', '3.3nF': '50V'}}
+              '22uF': '25V', '10uF': '50V', '4.7nF 1kV': '1kV', '3.3nF': '50V', '4.7uF': '25V'}}
 
 
 class Part:
@@ -160,7 +161,7 @@ class Design:
 
     def TVS(self, ref, kind, net, gnd='GND', fit=''):
         info = {'SMBJ33CA': ('C83325', 'Diode_SMD:D_SMB'), 'SMBJ15CA': ('C78809', 'Diode_SMD:D_SMB'),
-                'SMCJ33CA': ('C224050', 'Diode_SMD:D_SMC')}[kind]
+                'SMCJ33CA': ('C224050', 'Diode_SMD:D_SMC'), 'SMCJ15CA': ('C310017', 'Diode_SMD:D_SMC')}[kind]
         return self.add(Part(ref, 'Device:D_TVS', kind, info[1], {'1': net, '2': gnd}, self.sheet.key,
                              lcsc=info[0], mpn=kind, mfr='Littelfuse', fit=fit))
 
@@ -168,6 +169,20 @@ class Design:
         return self.add(Part(ref, 'Transistor_FET:2N7002', '2N7002', 'Package_TO_SOT_SMD:SOT-23',
                              {'1': g, '3': d, '2': s}, self.sheet.key, lcsc='C8545', mpn='2N7002', mfr='CJ',
                              fit=fit))
+
+    def FB(self, n1, n2, ref=None, desc=''):
+        return self.add(Part(ref or self.next_ref('FB'), 'Device:FerriteBead_Small', '600R@100MHz',
+                             'Inductor_SMD:L_0603_1608Metric', {'1': n1, '2': n2}, self.sheet.key, lcsc='C1002',
+                             mpn='GZ1608D601TF', mfr='Sunlord', desc=desc))
+
+    def ESD4(self, ref, lines, vp, fit=''):
+        """SRV05-4 four-line ESD array; vp is the clamp rail of the lines."""
+        pins = {'IO%d' % (k + 1): n for k, n in enumerate(lines)}
+        for k in range(len(lines), 4):
+            pins['IO%d' % (k + 1)] = None
+        pins.update({'VP': vp, 'VN': 'GND'})
+        return self.add(Part(ref, 'Power_Protection:SRV05-4', 'SRV05-4', 'Package_TO_SOT_SMD:SOT-23-6', pins,
+                             self.sheet.key, lcsc='C85364', mpn='SRV05-4', fit=fit))
 
     def TP(self, ref, net, desc=''):
         return self.add(Part(ref, 'Connector:TestPoint', net if not desc else desc,

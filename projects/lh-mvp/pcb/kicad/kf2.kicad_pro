@@ -1,185 +1,48 @@
 {
   "board": {
-    "3dviewports": [],
     "design_settings": {
       "defaults": {
-        "apply_defaults_to_fp_fields": false,
-        "apply_defaults_to_fp_shapes": false,
-        "apply_defaults_to_fp_text": false,
         "board_outline_line_width": 0.1,
         "copper_line_width": 0.2,
-        "copper_text_italic": false,
         "copper_text_size_h": 1.5,
         "copper_text_size_v": 1.5,
         "copper_text_thickness": 0.3,
-        "copper_text_upright": false,
-        "courtyard_line_width": 0.05,
-        "dimension_precision": 4,
-        "dimension_units": 3,
-        "dimensions": {
-          "arrow_length": 1270000,
-          "extension_offset": 500000,
-          "keep_text_aligned": true,
-          "suppress_zeroes": true,
-          "text_position": 0,
-          "units_format": 0
-        },
-        "fab_line_width": 0.1,
-        "fab_text_italic": false,
-        "fab_text_size_h": 1.0,
-        "fab_text_size_v": 1.0,
-        "fab_text_thickness": 0.15,
-        "fab_text_upright": false,
         "other_line_width": 0.15,
-        "other_text_italic": false,
-        "other_text_size_h": 1.0,
-        "other_text_size_v": 1.0,
-        "other_text_thickness": 0.15,
-        "other_text_upright": false,
-        "pads": {
-          "drill": 0.8,
-          "height": 1.27,
-          "width": 2.54
-        },
         "silk_line_width": 0.15,
-        "silk_text_italic": false,
         "silk_text_size_h": 1.0,
         "silk_text_size_v": 1.0,
-        "silk_text_thickness": 0.15,
-        "silk_text_upright": false,
-        "zones": {
-          "min_clearance": 0.5
-        }
-      },
-      "diff_pair_dimensions": [],
-      "drc_exclusions": [],
-      "meta": {
-        "version": 2
-      },
-      "rule_severities": {
-        "annular_width": "error",
-        "clearance": "error",
-        "connection_width": "warning",
-        "copper_edge_clearance": "error",
-        "copper_sliver": "warning",
-        "courtyards_overlap": "error",
-        "creepage": "error",
-        "diff_pair_gap_out_of_range": "error",
-        "diff_pair_uncoupled_length_too_long": "error",
-        "drill_out_of_range": "error",
-        "duplicate_footprints": "warning",
-        "extra_footprint": "warning",
-        "footprint": "error",
-        "footprint_filters_mismatch": "ignore",
-        "footprint_symbol_mismatch": "warning",
-        "footprint_type_mismatch": "ignore",
-        "hole_clearance": "error",
-        "hole_to_hole": "warning",
-        "holes_co_located": "warning",
-        "invalid_outline": "error",
-        "isolated_copper": "warning",
-        "item_on_disabled_layer": "error",
-        "items_not_allowed": "error",
-        "length_out_of_range": "error",
-        "lib_footprint_issues": "ignore",
-        "lib_footprint_mismatch": "ignore",
-        "malformed_courtyard": "error",
-        "microvia_drill_out_of_range": "error",
-        "mirrored_text_on_front_layer": "warning",
-        "missing_courtyard": "ignore",
-        "missing_footprint": "warning",
-        "net_conflict": "warning",
-        "nonmirrored_text_on_back_layer": "warning",
-        "npth_inside_courtyard": "ignore",
-        "padstack": "warning",
-        "pth_inside_courtyard": "ignore",
-        "shorting_items": "error",
-        "silk_edge_clearance": "warning",
-        "silk_over_copper": "warning",
-        "silk_overlap": "warning",
-        "skew_out_of_range": "error",
-        "solder_mask_bridge": "error",
-        "starved_thermal": "error",
-        "text_height": "warning",
-        "text_on_edge_cuts": "error",
-        "text_thickness": "warning",
-        "through_hole_pad_without_hole": "error",
-        "too_many_vias": "error",
-        "track_angle": "error",
-        "track_dangling": "warning",
-        "track_segment_length": "error",
-        "track_width": "error",
-        "tracks_crossing": "error",
-        "unconnected_items": "error",
-        "unresolved_variable": "error",
-        "via_dangling": "warning",
-        "zones_intersect": "error"
+        "silk_text_thickness": 0.15
       },
       "rules": {
-        "max_error": 0.005,
         "min_clearance": 0.2,
-        "min_connection": 0.0,
-        "min_copper_edge_clearance": 0.5,
-        "min_groove_width": 0.0,
-        "min_hole_clearance": 0.3,
-        "min_hole_to_hole": 0.25,
-        "min_microvia_diameter": 0.2,
-        "min_microvia_drill": 0.1,
-        "min_resolved_spokes": 2,
-        "min_silk_clearance": 0.0,
-        "min_text_height": 0.8,
-        "min_text_thickness": 0.12,
-        "min_through_hole_diameter": 0.2,
         "min_track_width": 0.2,
         "min_via_annular_width": 0.15,
         "min_via_diameter": 0.6,
+        "min_through_hole_diameter": 0.3,
+        "min_hole_to_hole": 0.25,
+        "min_hole_clearance": 0.3,
+        "min_copper_edge_clearance": 0.5,
+        "min_silk_clearance": 0.0,
+        "min_text_height": 0.8,
+        "min_text_thickness": 0.12,
         "solder_mask_to_copper_clearance": 0.0,
+        "min_microvia_diameter": 0.2,
+        "min_microvia_drill": 0.1,
+        "min_resolved_spokes": 2,
         "use_height_for_length_calcs": true
       },
-      "teardrop_options": [
-        {
-          "td_onpthpad": true,
-          "td_onroundshapesonly": false,
-          "td_onsmdpad": true,
-          "td_ontrackend": false,
-          "td_onvia": true
-        }
-      ],
-      "teardrop_parameters": [
-        {
-          "td_allow_use_two_tracks": true,
-          "td_curve_segcount": 0,
-          "td_height_ratio": 1.0,
-          "td_length_ratio": 0.5,
-          "td_maxheight": 2.0,
-          "td_maxlen": 1.0,
-          "td_on_pad_in_zone": false,
-          "td_target_name": "td_round_shape",
-          "td_width_to_size_filter_ratio": 0.9
-        },
-        {
-          "td_allow_use_two_tracks": true,
-          "td_curve_segcount": 0,
-          "td_height_ratio": 1.0,
-          "td_length_ratio": 0.5,
-          "td_maxheight": 2.0,
-          "td_maxlen": 1.0,
-          "td_on_pad_in_zone": false,
-          "td_target_name": "td_rect_shape",
-          "td_width_to_size_filter_ratio": 0.9
-        },
-        {
-          "td_allow_use_two_tracks": true,
-          "td_curve_segcount": 0,
-          "td_height_ratio": 1.0,
-          "td_length_ratio": 0.5,
-          "td_maxheight": 2.0,
-          "td_maxlen": 1.0,
-          "td_on_pad_in_zone": false,
-          "td_target_name": "td_track_end",
-          "td_width_to_size_filter_ratio": 0.9
-        }
-      ],
+      "rule_severities": {
+        "silk_overlap": "warning",
+        "silk_over_copper": "warning",
+        "silk_edge_clearance": "warning",
+        "lib_footprint_issues": "ignore",
+        "lib_footprint_mismatch": "ignore",
+        "footprint_type_mismatch": "ignore",
+        "text_height": "warning",
+        "text_thickness": "warning",
+        "courtyards_overlap": "error",
+        "missing_courtyard": "ignore"
+      },
       "track_widths": [
         0.0,
         0.2,
@@ -192,32 +55,6 @@
         2.0,
         3.0
       ],
-      "tuning_pattern_settings": {
-        "diff_pair_defaults": {
-          "corner_radius_percentage": 80,
-          "corner_style": 1,
-          "max_amplitude": 1.0,
-          "min_amplitude": 0.2,
-          "single_sided": false,
-          "spacing": 1.0
-        },
-        "diff_pair_skew_defaults": {
-          "corner_radius_percentage": 80,
-          "corner_style": 1,
-          "max_amplitude": 1.0,
-          "min_amplitude": 0.2,
-          "single_sided": false,
-          "spacing": 0.6
-        },
-        "single_track_defaults": {
-          "corner_radius_percentage": 80,
-          "corner_style": 1,
-          "max_amplitude": 1.0,
-          "min_amplitude": 0.2,
-          "single_sided": false,
-          "spacing": 0.6
-        }
-      },
       "via_dimensions": [
         {
           "diameter": 0.0,
@@ -237,25 +74,7 @@
         }
       ],
       "zones_allow_external_fillets": false
-    },
-    "ipc2581": {
-      "dist": "",
-      "distpn": "",
-      "internal_id": "",
-      "mfg": "",
-      "mpn": ""
-    },
-    "layer_pairs": [],
-    "layer_presets": [],
-    "viewports": []
-  },
-  "boards": [],
-  "cvpcb": {
-    "equivalence_files": []
-  },
-  "libraries": {
-    "pinned_footprint_libs": [],
-    "pinned_symbol_libs": []
+    }
   },
   "meta": {
     "filename": "kf2.kicad_pro",
@@ -264,6 +83,7 @@
   "net_settings": {
     "classes": [
       {
+        "name": "Default",
         "bus_width": 12,
         "clearance": 0.2,
         "diff_pair_gap": 0.25,
@@ -272,160 +92,36 @@
         "line_style": 0,
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
-        "name": "Default",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 2147483647,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 0.2,
         "via_diameter": 0.6,
         "via_drill": 0.3,
-        "wire_width": 6
+        "wire_width": 6,
+        "tuning_profile": ""
       },
       {
-        "bus_width": 12,
-        "clearance": 0.2,
-        "diff_pair_gap": 0.25,
-        "diff_pair_via_gap": 0.25,
-        "diff_pair_width": 0.2,
-        "line_style": 0,
-        "microvia_diameter": 0.3,
-        "microvia_drill": 0.1,
-        "name": "BR_05A",
-        "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 5,
-        "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.3,
-        "via_diameter": 0.6,
-        "via_drill": 0.3,
-        "wire_width": 6
-      },
-      {
-        "bus_width": 12,
-        "clearance": 0.2,
-        "diff_pair_gap": 0.25,
-        "diff_pair_via_gap": 0.25,
-        "diff_pair_width": 0.2,
-        "line_style": 0,
-        "microvia_diameter": 0.3,
-        "microvia_drill": 0.1,
-        "name": "BR_1A",
-        "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 4,
-        "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.4,
-        "via_diameter": 0.6,
-        "via_drill": 0.3,
-        "wire_width": 6
-      },
-      {
-        "bus_width": 12,
-        "clearance": 0.2,
-        "diff_pair_gap": 0.25,
-        "diff_pair_via_gap": 0.25,
-        "diff_pair_width": 0.2,
-        "line_style": 0,
-        "microvia_diameter": 0.3,
-        "microvia_drill": 0.1,
-        "name": "BR_2A",
-        "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 3,
-        "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.6,
-        "via_diameter": 0.8,
-        "via_drill": 0.4,
-        "wire_width": 6
-      },
-      {
-        "bus_width": 12,
-        "clearance": 0.2,
-        "diff_pair_gap": 0.25,
-        "diff_pair_via_gap": 0.25,
-        "diff_pair_width": 0.2,
-        "line_style": 0,
-        "microvia_diameter": 0.3,
-        "microvia_drill": 0.1,
-        "name": "BR_3A",
-        "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 2,
-        "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 1.0,
-        "via_diameter": 1.0,
-        "via_drill": 0.5,
-        "wire_width": 6
-      },
-      {
-        "bus_width": 12,
-        "clearance": 0.2,
-        "diff_pair_gap": 0.25,
-        "diff_pair_via_gap": 0.25,
-        "diff_pair_width": 0.2,
-        "line_style": 0,
-        "microvia_diameter": 0.3,
-        "microvia_drill": 0.1,
-        "name": "BR_5A",
-        "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 1,
-        "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 1.5,
-        "via_diameter": 1.0,
-        "via_drill": 0.5,
-        "wire_width": 6
-      },
-      {
-        "bus_width": 12,
-        "clearance": 0.2,
-        "diff_pair_gap": 0.25,
-        "diff_pair_via_gap": 0.25,
-        "diff_pair_width": 0.2,
-        "line_style": 0,
-        "microvia_diameter": 0.3,
-        "microvia_drill": 0.1,
-        "name": "FIELD",
-        "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 7,
-        "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.25,
-        "via_diameter": 0.6,
-        "via_drill": 0.3,
-        "wire_width": 6
-      },
-      {
-        "bus_width": 12,
-        "clearance": 0.2,
-        "diff_pair_gap": 0.25,
-        "diff_pair_via_gap": 0.25,
-        "diff_pair_width": 0.2,
-        "line_style": 0,
-        "microvia_diameter": 0.3,
-        "microvia_drill": 0.1,
-        "name": "LOGIC",
-        "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 8,
-        "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.2,
-        "via_diameter": 0.6,
-        "via_drill": 0.3,
-        "wire_width": 6
-      },
-      {
-        "bus_width": 12,
-        "clearance": 0.2,
-        "diff_pair_gap": 0.25,
-        "diff_pair_via_gap": 0.25,
-        "diff_pair_width": 0.2,
-        "line_style": 0,
-        "microvia_diameter": 0.3,
-        "microvia_drill": 0.1,
         "name": "PWR_IN",
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 0,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 0.5,
         "via_diameter": 1.0,
         "via_drill": 0.5,
-        "wire_width": 6
+        "wire_width": 6,
+        "tuning_profile": ""
       },
       {
+        "name": "BR_5A",
         "bus_width": 12,
         "clearance": 0.2,
         "diff_pair_gap": 0.25,
@@ -434,14 +130,147 @@
         "line_style": 0,
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 1.5,
+        "via_diameter": 1.0,
+        "via_drill": 0.5,
+        "wire_width": 6,
+        "tuning_profile": ""
+      },
+      {
+        "name": "BR_3A",
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 2,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 1.0,
+        "via_diameter": 1.0,
+        "via_drill": 0.5,
+        "wire_width": 6,
+        "tuning_profile": ""
+      },
+      {
+        "name": "BR_2A",
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 3,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.6,
+        "via_diameter": 0.8,
+        "via_drill": 0.4,
+        "wire_width": 6,
+        "tuning_profile": ""
+      },
+      {
+        "name": "BR_1A",
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 4,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.4,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6,
+        "tuning_profile": ""
+      },
+      {
+        "name": "BR_05A",
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 5,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.3,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6,
+        "tuning_profile": ""
+      },
+      {
         "name": "SUPPLY",
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 6,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 0.4,
         "via_diameter": 0.6,
         "via_drill": 0.3,
-        "wire_width": 6
+        "wire_width": 6,
+        "tuning_profile": ""
+      },
+      {
+        "name": "FIELD",
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 7,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.25,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6,
+        "tuning_profile": ""
+      },
+      {
+        "name": "LOGIC",
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 8,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.2,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6,
+        "tuning_profile": ""
       }
     ],
     "meta": {
@@ -456,7 +285,23 @@
       },
       {
         "netclass": "PWR_IN",
+        "pattern": "+24V_F"
+      },
+      {
+        "netclass": "PWR_IN",
         "pattern": "+24V"
+      },
+      {
+        "netclass": "PWR_IN",
+        "pattern": "GND_X01"
+      },
+      {
+        "netclass": "PWR_IN",
+        "pattern": "+12V_IN"
+      },
+      {
+        "netclass": "PWR_IN",
+        "pattern": "+12V_F"
       },
       {
         "netclass": "PWR_IN",
@@ -464,19 +309,7 @@
       },
       {
         "netclass": "PWR_IN",
-        "pattern": "U6_VIN"
-      },
-      {
-        "netclass": "PWR_IN",
-        "pattern": "U7_VIN"
-      },
-      {
-        "netclass": "PWR_IN",
-        "pattern": "U6_SW"
-      },
-      {
-        "netclass": "PWR_IN",
-        "pattern": "U7_SW"
+        "pattern": "GND_X02"
       },
       {
         "netclass": "BR_5A",
@@ -489,10 +322,6 @@
       {
         "netclass": "BR_5A",
         "pattern": "+12V_UP"
-      },
-      {
-        "netclass": "BR_5A",
-        "pattern": "+12V_A"
       },
       {
         "netclass": "BR_5A",
@@ -548,7 +377,7 @@
       },
       {
         "netclass": "BR_1A",
-        "pattern": "+24V_FAN?"
+        "pattern": "+12V_FAN?"
       },
       {
         "netclass": "BR_1A",
@@ -848,40 +677,67 @@
       },
       {
         "netclass": "LOGIC",
+        "pattern": "LED23_K"
+      },
+      {
+        "netclass": "LOGIC",
         "pattern": "U3_FB"
       },
       {
         "netclass": "LOGIC",
         "pattern": "U3_PGOOD"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "MCU_*"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "SWDIO"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "SWCLK_BOOT0"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "FAN?_PWM_G"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "FAN?_PWM_GG"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "MODEM_OK_*"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "HEARTBEAT_M"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "VREF_2V5"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "NTC?"
       }
     ]
   },
   "pcbnew": {
-    "last_paths": {
-      "gencad": "",
-      "idf": "",
-      "netlist": "",
-      "plot": "",
-      "pos_files": "",
-      "specctra_dsn": "",
-      "step": "",
-      "svg": "",
-      "vrml": ""
-    },
     "page_layout_descr_file": ""
   },
   "schematic": {
     "drawing": {
       "default_line_thickness": 6.0,
       "default_text_size": 50.0,
-      "intersheets_ref_prefix": "",
-      "intersheets_ref_short": true,
       "intersheets_ref_show": true,
+      "intersheets_ref_short": true,
+      "intersheets_ref_prefix": "",
       "intersheets_ref_suffix": ""
     },
     "erc_exclusions": [],
-    "legacy_lib_dir": "",
-    "legacy_lib_list": [],
     "meta": {
       "version": 1
     }
@@ -893,11 +749,7 @@
     ],
     [
       "7e38fa6a-a1aa-5cc1-94ce-58cf0695f731",
-      "Power input 24 V"
-    ],
-    [
-      "821a7831-6e15-5642-bd2e-3ea6c2741741",
-      "12 V supplies from 24 V: UP rail and camera rail"
+      "Power inputs 24 V (X01) and 12 V (X02)"
     ],
     [
       "0392e399-d94a-5094-b31f-8d821cedeb5d",
@@ -909,7 +761,7 @@
     ],
     [
       "9baf6a4c-0384-5e74-a18e-08dae26757db",
-      "24 V switches gated by the watchdog: window heater, servo contactor -QA1"
+      "24 V switches with fail-safe defaults: window heater, servo contactor -QA1"
     ],
     [
       "35fddead-1a6e-57a8-bb93-9d008c7bd73e",
@@ -920,28 +772,24 @@
       "Branch fuses, status LEDs and power outputs"
     ],
     [
+      "df1b343f-8d95-522d-bbf7-f008876c8217",
+      "Board controller STM32G0B1RET6"
+    ],
+    [
       "f9bf31f0-0b42-5082-abed-a0f885ad7d17",
-      "Link to -KF1 UP Squared 7100: 40-pin header, I2C buffer, reset, RUN LED"
+      "Link to -KF1 UP Squared 7100: J1 socket on CN8, UART, reset and boot requests"
     ],
     [
-      "3b652884-288b-5e7d-8116-22a7df47a41c",
-      "Hardware watchdog: heartbeat, fail-safe gates, periodic UP reset"
-    ],
-    [
-      "36bd8b76-9ea3-5573-a4ab-99c110fdad81",
-      "I/O expanders U30 (outputs, 0x20) and U31 (inputs, 0x21)"
-    ],
-    [
-      "a909cc9f-a111-59bc-a4f5-a75b8035feef",
-      "Monitoring: rail and current ADC U41, NTC ADC U42"
+      "be7116a6-c5db-5f24-af76-db00852eb6af",
+      "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses"
     ],
     [
       "2b3f147b-675b-5603-9a9a-ba576f836165",
-      "T/RH sensors: I2C mux U44, probes X46/X47, board SHT40 U43"
+      "T/RH sensors: probes X46/X47 and the board SHT40 U43, each on its own MCU I2C"
     ],
     [
       "31683e08-b857-5b20-b261-21349dc723ce",
-      "Fan control: EMC2305, 4-wire fans X20, X22, X21"
+      "12 V PC fans X20, X22, X21 (Intel 4-wire)"
     ],
     [
       "79b998a0-00bd-5d9f-8e8c-568bb843a638",
@@ -956,8 +804,12 @@
       "Cross-link to -KF5 (optional) and J4 to the UP reset header"
     ],
     [
+      "01b1ef39-a75c-50c0-9b68-2c14db94159f",
+      "Modem alarm output X19"
+    ],
+    [
       "9efed89b-112b-5d21-b370-f7d1b60de57e",
-      "Mechanical: mounting holes, UP standoffs, fiducials"
+      "Mechanical: mounting holes to CHASSIS, UP standoffs, fiducials"
     ]
   ],
   "text_variables": {}
