@@ -61,13 +61,17 @@ Wiring.cabinet = (function () {
 
     // Wire ducts 40 x 60 (size to confirm with the conductor count): D1 along the top, V1 down the
     // left side, V2 between the board column and the -KF5 / drive column, D4 under -KF2, D6 above
-    // the mains rail. The cables from the gland plate rise straight to R3.
+    // the mains rail. The cables from the gland plate rise straight to R3. carries: the circuits
+    // each duct takes (EMC segregation; not read by the engine). 230 V and the motor cable stay in
+    // D6; the 24 V, 12 V and signal wiring in D1, V1, V2 and D4. The conduit enters at the level of
+    // R3 on the right wall, so the braided signal bundle from the conduit shares the right end of
+    // D6 with 230 V and the motor cable for about 140 mm before it turns up into V2 (open item).
     ducts: [
-      { id: 'D1', x: 0, y: 0, w: 550, h: 40, size: '40 x 60' },
-      { id: 'V1', x: 0, y: 40, w: 40, h: 710, size: '40 x 60' },
-      { id: 'V2', x: 390, y: 40, w: 40, h: 510, size: '40 x 60' },
-      { id: 'D4', x: 40, y: 270, w: 350, h: 40, size: '40 x 60' },
-      { id: 'D6', x: 40, y: 550, w: 510, h: 40, size: '40 x 60' }
+      { id: 'D1', x: 0, y: 0, w: 550, h: 40, size: '40 x 60', carries: 'signals: -KF2, -KF1, -KF5, network, 24 V of the fans' },
+      { id: 'V1', x: 0, y: 40, w: 40, h: 710, size: '40 x 60', carries: '24 V and 12 V DC, bus 3 (-WG35), safety chain; no 230 V' },
+      { id: 'V2', x: 390, y: 40, w: 40, h: 510, size: '40 x 60', carries: 'tower signal bundle in its braid sleeve, -KF5 and drive I/O, EtherCAT; no 230 V, no motor cable' },
+      { id: 'D4', x: 40, y: 270, w: 350, h: 40, size: '40 x 60', carries: '24 V and 12 V DC from R2 to -KF2, signals to -KF2' },
+      { id: 'D6', x: 40, y: 550, w: 510, h: 40, size: '40 x 60', carries: '230 V of R3 and the drive feed, the motor cable from -TA1 to the conduit; the braided signal bundle crosses its right end (open)' }
     ],
 
     // y = rail centre line; zone = free height between the ducts (or parts) above and below.
@@ -138,6 +142,7 @@ Wiring.cabinet = (function () {
     free: [
       {
         ref: 'KF2', label: 'KF2 control board', x: 80, y: 60, w: 240, h: 152, d: 13.1, raise: 10,
+        note: 'Phoenix SKS 8-D shield clamps on the bare plate beside the board: -WG4 at the right edge (X46), the tower NTC leads -WG30 to -WG33 at the left edge (X48); their shields are earthed at this end only (placement proposal)',
         standoffs: { d: 8.1, at: [[5.5, 146.5], [234.5, 146.5], [234.5, 5.5], [5.5, 5.5], [50, 44], [151, 103], [100, 92]] }
       },
       {
@@ -147,7 +152,8 @@ Wiring.cabinet = (function () {
         standoffs: { d: 5.8, from: 11.6, to: 36.6, on: 'KF2', at: [[3.5, 4.1], [3.5, 80.1], [37.5, 4.1], [86.5, 4.1], [86.5, 62.1]] }
       },
       {
-        ref: 'TA1', label: 'TA1 servo drive', x: 480, y: 330, w: 40, h: 170, d: 150, clearance: { t: 50, b: 50, l: 20, r: 20 }, cableBend: true
+        ref: 'TA1', label: 'TA1 servo drive', x: 480, y: 330, w: 40, h: 170, d: 150, clearance: { t: 50, b: 50, l: 20, r: 20 }, cableBend: true,
+        note: 'whole conductive bottom on the bare galvanised plate (A6 manual 3.4.3); two Phoenix SKS 8-D shield clamps on the bare plate under it, in its bottom clearance, for the motor cable -WD2 and the encoder cable -WG1 (placement proposal)'
       },
       {
         ref: 'GQ2', label: 'GQ2 box fan 1', group: 'cooling', x: 447, y: 232, w: 92, h: 25, d: 92, raise: 25,
@@ -189,6 +195,11 @@ Wiring.cabinet = (function () {
       { ref: 'GQ3', group: 'cooling', label: 'GQ3 box fan 2', tag: 'X22', wall: 'left', inside: true, z: 40, y: 50, w: 92, h: 92, in: 25, out: 0, note: 'placeholder, 92 x 92 x 25 mm 4-wire fan assumed: -KF2 X22, box circulation of the hot top zone' },
       stub('hose-flange', hose, 'air hose stub', 'cold air to the tower', 2),
       stub('conduit-flange', conduit, 'conduit stub', 'cables and return air', 46),
+      // EMC bond of the tower cables at the conduit entry: the tinned copper braid sleeve over the
+      // signal bundle is clamped 360 deg on bare wall metal beside the stub, and the earth stud
+      // -XE2 takes PE from -XE1 and the 6 mm2 bonding conductor to the tower frame.
+      { ref: 'braid-bond', label: 'braid sleeve bond', tag: 'SK 35-D', wall: 'right', inside: true, z: S.encZ(0) + conduit.stubOut + 15, y: S.encY(conduit.boxY) - 15, w: 35, h: 30, in: 20, out: 0, fill: '#c9a227', note: 'Phoenix SK 35-D shield clamp on bare metal of the right wall (paint removed): 360 deg contact of the braid sleeve over the tower signal bundle at the box wall (placement proposal)' },
+      { ref: 'XE2', tag: 'M6, tower bond', wall: 'right', inside: true, round: true, z: S.encZ(0) + conduit.stubOut + 60, y: S.encY(conduit.boxY) - 10, w: 20, h: 20, in: 25, out: 0, note: 'M6 earth stud on bare metal next to the conduit stub: PE from -XE1 (wire 77) and the 6 mm2 bonding conductor to the tower frame (wire 78) (placement proposal)' },
       // Booster fan -GQ1 against the hose stub (-KF2 X21): it takes the cold air through the duct
       // from in front of the unit's outlet into the hose. Inline fan about D100 assumed.
       { ref: 'GQ1', wall: 'right', inside: true, round: true, z: S.encZ(0) - S.booster.d / 2, y: S.encY(hose.boxY) - S.booster.d / 2, w: S.booster.d, h: S.booster.d, in: S.booster.l, out: 0, tag: 'booster, X21', note: `placeholder, inline fan D${S.booster.d} x ${S.booster.l} mm assumed, at the hose stub` },
@@ -200,7 +211,15 @@ Wiring.cabinet = (function () {
       // tower lines plug straight onto -KF2 through the conduit (user 2026-11-23).
       m12('XF1', 'bottom', { x: 200, z: 270, in: 35, out: 20 }, 'W-X47, outside probe A1'),
       { ref: 'vent', label: 'membrane vent', tag: 'IP66, M12 placeholder', wall: 'bottom', x: 480, z: 270, w: 24, h: 24, round: true, in: 10, out: 15, note: 'pressure compensation: keeps the box at ambient, so the tower runs at slight overpressure' },
-      { ref: 'BL1', tag: 'X32', wall: 'bottom', inside: true, x: 420, z: 330, w: 40, h: 40, in: 15, out: 0, note: 'water leak sensor on the floor, -KF2 X32 (placeholder size)' }
+      { ref: 'BL1', tag: 'X32', wall: 'bottom', inside: true, x: 420, z: 330, w: 40, h: 40, in: 15, out: 0, note: 'water leak sensor on the floor, -KF2 X32 (placeholder size)' },
+      // Mains EMC filter -RF1 on the inner face of the gland plate beside the -WD1 gland, its metal
+      // case screwed on bare metal (Schaffner FN2090-16-06: 113.5 x 57.5 x 45.4 mm).
+      { ref: 'RF1', tag: 'EMC filter 16 A', wall: 'bottom', inside: true, x: 120, z: 150, w: 113.5, h: 57.5, in: 45.4, out: 0, note: 'Schaffner FN2090-16-06 on the gland plate next to the mains gland, case on bare metal; line wires from -QB1 and load wires to -PG1/-FB1 leave on opposite sides (placement proposal)' },
+      // Earth braids of the enclosure parts (Schneider Spacial accessories): door to body on the hinge
+      // side at the factory M6 studs, gland plate to body, mounting plate to body.
+      { ref: 'braid-door', label: 'door earth braid', tag: 'NSYEB156D6', wall: 'left', inside: true, z: 345, y: 90, w: 30, h: 27, in: 10, out: 0, fill: '#c9a227', note: 'Schneider NSYEB156D6 earth braid 6 mm2, 150 mm, M6 eyelets: door to body at the factory M6 studs on the hinge side (placement proposal)' },
+      { ref: 'braid-plate', label: 'mounting plate earth braid', tag: 'NSYEB2025D8', wall: 'back', x: 562, y: 770, w: 27, h: 20, in: 15, out: 0, fill: '#c9a227', note: 'Schneider NSYEB2025D8 earth braid 25 mm2, 200 mm, M8 eyelets: mounting plate to body at the lower right backstud (placement proposal)' },
+      { ref: 'braid-gland', label: 'gland plate earth braid', tag: 'NSYEB156D6', wall: 'bottom', inside: true, x: 560, z: 120, w: 27, h: 30, in: 10, out: 0, fill: '#c9a227', note: 'Schneider NSYEB156D6 earth braid 6 mm2, 150 mm: gland plate to body (placement proposal)' }
     ],
 
     // Suction duct of the booster on the hose axis (site.js duct): its mouth faces the -EC1 cold

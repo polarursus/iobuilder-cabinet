@@ -4,7 +4,7 @@ window.Wiring = window.Wiring || {};
 // Everything is planned: no part is chosen or ordered. The enclosure and the parts are placed
 // (cabinet.js, placement layout) but no conductor is routed, so no conductor has a length. Device designations follow IEC 81346-2:2019 (FA overvoltage, FB residual
 // current, FC overcurrent protection, QB switching, PG measuring, TA/TB/TF converters, KF
-// signal processing, EB heating, EC cooling, GQ fan, SF manual control, BG position, BT
+// signal processing, EB heating, EC cooling, GQ fan, RF filter, SF manual control, BG position, BT
 // temperature, BL level, BR camera, MA motor, RA diode, XD power and XE earth terminals, XF signal
 // sockets, WD power and WG signal cables); terminal markings follow EN 60445 (L, N, PE, L+, M).
 // The -KF2 pins are the headers of kf2-board.json rev 0.2. The structure is the one of
@@ -63,6 +63,19 @@ Wiring.data = {
         { id: 'L', side: 'l', at: 90, label: 'L' },
         { id: 'N', side: 'l', at: 115, label: 'N' },
         { id: 'PE', side: 'r', at: 90, label: 'PE' }
+      ]
+    },
+    {
+      id: 'RF1', name: 'Mains EMC filter', type: 'single-phase two-stage EMC filter 250 V 16 A for the whole box, after the main switch and the SPD, before the energy meter and the RCCB; metal case screwed on bare metal of the gland plate next to the -WD1 gland', group: 'protection', location: 'wall',
+      x: 470, y: 520, w: 190, h: 190,
+      part: 'Schaffner FN2090-16-06 (proposal; 57.5 x 113.5 x 45.4 mm, 6.3 mm fast-on terminals, leakage current 0.93 mA)', source: 'box loads at 230 V: drive 4 A rated input (A6 manual table 3-2), -TB1 up to 2.4 A, -TB2 about 0.4 A, -EC1 3.3 A max (5.3 A start), -EB1 about 1.7 A: about 10-12 A worst case; the A6 manual lists an EMC filter on the drive input as a peripheral (chapter 13) without naming one; before the RCCB, so its leakage current does not load -FB1', state: 'planned',
+      note: 'Unfiltered wires (79, 80 from -QB1) and filtered wires (6, 9) leave the filter on opposite sides and do not share a duct.',
+      pins: [
+        { id: 'L', side: 'l', at: 90, label: 'L line', kind: 'conn' },
+        { id: 'N', side: 'l', at: 115, label: 'N line', kind: 'conn' },
+        { id: 'PE', side: 'l', at: 140, label: 'PE', kind: 'conn' },
+        { id: 'Lo', side: 'r', at: 90, label: 'L load', kind: 'conn' },
+        { id: 'No', side: 'r', at: 115, label: 'N load', kind: 'conn' }
       ]
     },
     {
@@ -174,6 +187,22 @@ Wiring.data = {
       ]
     },
     {
+      id: 'XE2', name: 'Earth stud at the conduit entry', type: 'M6 earth stud through the right side wall next to the conduit stub, on bare metal (paint removed around it, serrated washers)', group: 'terminal', location: 'wall',
+      x: 260, y: 800, w: 190, h: 140,
+      part: 'M6 bolt, nut and serrated washers (type open)', source: 'bonds the enclosure body at the tower cable entry: PE from -XE1 (wire 77) and the 6 mm2 bonding conductor to the tower frame (wire 78); the braid sleeve of the conduit is clamped beside it', state: 'planned',
+      pins: [
+        { id: 'stud', side: 'r', at: 90, label: 'M6 stud', kind: 'stud', lug: 'M6' }
+      ]
+    },
+    {
+      id: 'XE3', name: 'Earth point, tower frame', type: 'earth screw on the tower frame (base tube or plinth), on bare metal', group: 'terminal', location: 'outside',
+      x: 2900, y: 1540, w: 190, h: 140,
+      part: 'type open (M6 assumed)', source: 'end of the 6 mm2 bonding conductor from the box (wire 78); the tower side bonds its tubes and the rotating head to it', state: 'planned',
+      pins: [
+        { id: 'stud', side: 'l', at: 90, label: 'earth screw', kind: 'stud', lug: 'M6' }
+      ]
+    },
+    {
       id: 'XD2', name: 'Outgoing 230 V terminals', type: 'terminals for the climate unit and the heater', group: 'terminal',
       x: 1330, y: 520, w: 190, h: 265,
       part: 'type open', source: 'one L, N, PE group per load', state: 'planned',
@@ -219,7 +248,7 @@ Wiring.data = {
     {
       id: 'TA1', name: 'Servo drive', type: 'StepperOnline A6-EC 400 W with STO, as in lh-poc (placeholder, size open)', group: 'drive',
       x: 1580, y: 60, w: 190, h: 290,
-      part: 'StepperOnline A6-EC400H2B1-M17-STO (placeholder)', source: 'size open: to be chosen for the MVP axis; EtherCAT, STO', state: 'planned',
+      part: 'StepperOnline A6-EC400H2B1-M17-STO (placeholder)', source: 'size open: to be chosen for the MVP axis; EtherCAT, STO; mounted with its whole conductive bottom on the bare galvanised mounting plate (A6 manual 3.4.3); motor and encoder cable shields clamped on the plate under it', state: 'planned',
       pins: [
         { id: 'L1', side: 'l', at: 90, label: 'L1' },
         { id: 'L2', side: 'l', at: 115, label: 'L2' },
@@ -465,7 +494,7 @@ Wiring.data = {
     {
       id: 'TF1', name: '5G modem', type: 'dual-SIM 5G router with outdoor antennas; supplier open, may be LH', group: 'controller',
       x: 2330, y: 1180, w: 190, h: 165,
-      part: 'supplier open, may be LH', source: 'fed at 24 V from -KF2 X11 (pins 1/2, switched network output); antenna cables to outdoor antennas on the box (count and mounting open)', state: 'planned',
+      part: 'supplier open, may be LH', source: 'fed at 24 V from -KF2 X11 (pins 1/2, switched network output); antenna cables to outdoor antennas on the box (count and mounting open), kept away from the motor cable, the drive and duct D6', state: 'planned',
       pins: [
         { id: 'PWR', side: 'l', at: 90, label: '24 V in', kind: 'conn' },
         { id: 'LAN', side: 'r', at: 90, label: 'LAN', kind: 'conn' },
@@ -491,7 +520,7 @@ Wiring.data = {
     {
       id: 'XF1', name: 'M12 wall socket, outside probe', type: 'M12 A-coded 4-pole socket W-X47, front mounting, M16 thread, 0.5 m leads to -KF2 X47', group: 'connector', location: 'wall',
       x: 2330, y: 1400, w: 190, h: 140,
-      part: 'Phoenix Contact SACC-E-M12FS-4P-M16XL/0,5 (1411568), type and price from search snippets (kf2-board.json)', source: 'in the gland plate; the only M12 socket at the box wall (user 2026-11-23); pins 1 3V3, 2 GND, 3 SDA, 4 SCL', state: 'planned',
+      part: 'Phoenix Contact SACC-E-M12FS-4P-M16XL/0,5 (1411568), type and price from search snippets (kf2-board.json); with the optional EMC nut that Phoenix names for the shield contact to the housing (order number open)', source: 'in the gland plate; the only M12 socket at the box wall (user 2026-11-23); pins 1 3V3, 2 GND, 3 SDA, 4 SCL; the shield of the outside cable -WG13 ends 360 deg on the gland plate through the EMC nut', state: 'planned',
       pins: [
         { id: 'IN', side: 'l', at: 90, label: 'to -KF2 X47', kind: 'conn' },
         { id: 'OUT', side: 'r', at: 90, label: 'M12', kind: 'conn' }
@@ -649,10 +678,13 @@ Wiring.data = {
     { id: '3', sheet: '2', kind: 'ac', from: 'QB1.2', to: 'FA1.L', fn: 'L to the SPD', mm2: 2.5, color: 'BN', status: 'to verify' },
     { id: '4', sheet: '2', kind: 'ac', from: 'QB1.4', to: 'FA1.N', fn: 'N to the SPD', mm2: 2.5, color: 'BU', status: 'to verify' },
     { id: '5', sheet: '2', kind: 'pe', from: 'FA1.PE', to: 'XE1.p1', fn: 'PE of the SPD', mm2: 4, color: 'GNYE', status: 'to verify' },
-    { id: '6', sheet: '2', kind: 'ac', from: 'QB1.2', to: 'PG1.Lin', fn: 'L to the energy meter', mm2: 2.5, color: 'BN', status: 'to verify' },
+    { id: '79', sheet: '2', kind: 'ac', from: 'QB1.2', to: 'RF1.L', fn: 'L to the mains EMC filter (unfiltered)', mm2: 2.5, color: 'BN', status: 'to verify' },
+    { id: '80', sheet: '2', kind: 'ac', from: 'QB1.4', to: 'RF1.N', fn: 'N to the mains EMC filter (unfiltered)', mm2: 2.5, color: 'BU', status: 'to verify' },
+    { id: '81', sheet: '2', kind: 'pe', from: 'XE1.p10', to: 'RF1.PE', fn: 'PE of the mains EMC filter', mm2: 2.5, color: 'GNYE', status: 'to verify' },
+    { id: '6', sheet: '2', kind: 'ac', from: 'RF1.Lo', to: 'PG1.Lin', fn: 'L from the EMC filter to the energy meter', mm2: 2.5, color: 'BN', status: 'to verify' },
     { id: '7', sheet: '2', kind: 'ac', from: 'QB1.4', to: 'PG1.N', fn: 'N to the energy meter', mm2: 2.5, color: 'BU', status: 'to verify' },
     { id: '8', sheet: '2', kind: 'ac', from: 'PG1.Lout', to: 'FB1.1', fn: 'L to the RCCB', mm2: 2.5, color: 'BN', status: 'to verify' },
-    { id: '9', sheet: '2', kind: 'ac', from: 'QB1.4', to: 'FB1.N', fn: 'N to the RCCB', mm2: 2.5, color: 'BU', status: 'to verify' },
+    { id: '9', sheet: '2', kind: 'ac', from: 'RF1.No', to: 'FB1.N', fn: 'N from the EMC filter to the RCCB', mm2: 2.5, color: 'BU', status: 'to verify' },
     { id: '10', sheet: '2', kind: 'ac', from: 'FB1.2', to: 'FC1.1', fn: 'L to the MCBs', mm2: 2.5, color: 'BN', status: 'to verify' },
     { id: '11', sheet: '2', kind: 'ac', from: 'FC1.1', to: 'FC2.1', fn: 'L bridge FC1 to FC2', mm2: 2.5, color: 'BN', status: 'to verify' },
     { id: '12', sheet: '2', kind: 'ac', from: 'FC2.1', to: 'FC3.1', fn: 'L bridge FC2 to FC3', mm2: 2.5, color: 'BN', status: 'to verify' },
@@ -684,6 +716,8 @@ Wiring.data = {
     { id: '69', sheet: '3', kind: 'dc', from: 'TB1.VM', to: 'KF2.VM24B', fn: 'M 24 V to the control board X01.4 (second contact of the pole)', mm2: 1.5, color: 'BU', status: 'to verify' },
     { id: '75', sheet: '3', kind: 'dc', from: 'TB2.VP', to: 'KF2.VP12', fn: 'L+ 12 V to the control board X02.1 (about 6 A peak)', mm2: 1.5, color: 'WH', status: 'to verify' },
     { id: '76', sheet: '3', kind: 'dc', from: 'TB2.VM', to: 'KF2.VM12', fn: 'M 12 V to the control board X02.2, joined with the 24 V M on the board', mm2: 1.5, color: 'BU', status: 'to verify' },
+    { id: '77', sheet: '2', kind: 'pe', from: 'XE1.p9', to: 'XE2.stud', fn: 'PE bar to the earth stud at the conduit entry', mm2: 2.5, color: 'GNYE', status: 'to verify' },
+    { id: '78', sheet: '6', kind: 'pe', from: 'XE2.stud', to: 'XE3.stud', fn: 'Equipotential bonding of the box body and the tower frame (H07V-K 6 mm2)', mm2: 6, color: 'GNYE', status: 'to verify', note: 'Runs in the conduit beside the braid sleeve of the tower cables; length open.' },
     { id: '37', sheet: '3', kind: 'dc', from: 'KF2.S+', to: 'XD3.P1', fn: 'L+ S1 24 V safety chain and brake (X03.1, fuse F01 T2A on the board)', mm2: 1.5, color: 'RD', status: 'to verify' },
     { id: '38', sheet: '3', kind: 'dc', from: 'KF2.S-', to: 'XD3.M1', fn: 'M S1 (X03.2)', mm2: 1.5, color: 'BU', status: 'to verify' },
     { id: '70', sheet: '3', kind: 'dc', from: 'KF2.S2+', to: 'XD3.P7', fn: 'L+ S2 24 V limit switches and drive DO (X03.3, fuse F02 T0.5A on the board)', mm2: 0.75, color: 'RD', status: 'to verify' },
@@ -708,9 +742,6 @@ Wiring.data = {
     { id: '56', sheet: '4', kind: 'ctl', from: 'XD5.P1', to: 'XD5.P2', fn: 'L+ bridge to limit switch 2', mm2: 0.75, color: 'RD', status: 'to verify' },
     { id: '57', sheet: '4', kind: 'ctl', from: 'XD3.M6', to: 'XD5.M1', fn: 'M limit switch 1', mm2: 0.75, color: 'BU', status: 'to verify' },
     { id: '58', sheet: '4', kind: 'ctl', from: 'XD5.M1', to: 'XD5.M2', fn: 'M bridge to limit switch 2', mm2: 0.75, color: 'BU', status: 'to verify' },
-    { id: '59', sheet: '5', kind: 'ctl', from: 'PG1.A', to: 'KF2.X42', fn: 'RS-485 bus 3 A (D0-) energy meter, X42.3', mm2: 0.5, color: 'WH', status: 'to verify' },
-    { id: '60', sheet: '5', kind: 'ctl', from: 'PG1.B', to: 'KF2.X42', fn: 'RS-485 bus 3 B (D1+) energy meter, X42.4', mm2: 0.5, color: 'BN', status: 'to verify' },
-    { id: '61', sheet: '5', kind: 'ctl', from: 'PG1.GND', to: 'KF2.X42', fn: 'RS-485 bus 3 common energy meter, X42.2', mm2: 0.5, color: 'GY', status: 'to verify' },
     { id: '64', sheet: '3', kind: 'ctl', from: 'KF2.X18', to: 'QA1.A1', fn: 'contactor coil + from X18.1 (switched, fuse F10 T1A, dropped when the watchdog trips)', mm2: 0.75, color: 'RD', status: 'to verify' },
     { id: '65', sheet: '3', kind: 'ctl', from: 'QA1.A2', to: 'KF2.X18', fn: 'contactor coil M to X18.2', mm2: 0.75, color: 'BU', status: 'to verify' },
     { id: '66', sheet: '3', kind: 'ctl', from: 'KF2.X33', to: 'QA1.21', fn: '24 V from X33.1 to the contactor NC mirror contact', mm2: 0.5, color: 'RD', status: 'to verify' },
@@ -751,9 +782,9 @@ Wiring.data = {
       ]
     },
     {
-      id: 'WD2', name: 'Motor power and brake cable', spec: 'servo motor cable with brake cores, shielded (type follows the drive)', mode: 'cores', sheet: '6',
+      id: 'WD2', name: 'Motor power and brake cable', spec: 'shielded servo motor cable with brake cores (StepperOnline kit cable as in lh-poc, AS7-C-PWB075 for the 400 W placeholder; type follows the drive)', mode: 'cores', sheet: '6',
       sold: 'm', status: 'to verify', state: 'planned', shielded: true,
-      note: 'Interconnect between the box and the rotary housing: the 180 degree pan needs a cable loop, not a slip ring; length open.',
+      note: 'Interconnect between the box and the rotary housing through the conduit, outside the braid sleeve of the signal cables; the cable loop in the tower takes the travel; length open. Shield: 360 deg on a Phoenix SKS 8-D clamp on the bare plate under -TA1 and to the drive output PE as the A6 manual shows (3.4.3); at the motor end 360 deg on the bonded tower frame next to the motor connector. Ferrite ring on U, V and W at the drive, 2-4 turns (A6 manual 15.3).',
       cores: [
         { core: 'U', fn: 'motor U', from: 'TA1.U', to: 'MA1.U', mm2: 0.75, color: 'CORE', kind: 'ac', sheet: '6' },
         { core: 'V', fn: 'motor V', from: 'TA1.V', to: 'MA1.V', mm2: 0.75, color: 'CORE', kind: 'ac', sheet: '6' },
@@ -764,9 +795,9 @@ Wiring.data = {
       ]
     },
     {
-      id: 'WG1', name: 'Encoder cable', spec: 'servo encoder cable (type follows the drive)', mode: 'bundle', sheet: '6', from: 'TA1.CN2', to: 'MA1.ENC',
+      id: 'WG1', name: 'Encoder cable', spec: 'shielded servo encoder cable (StepperOnline kit cable as in lh-poc, AS7-C-ENC076-BAT; type follows the drive)', mode: 'bundle', sheet: '6', from: 'TA1.CN2', to: 'MA1.ENC',
       sold: 'factory', status: 'to verify', state: 'planned', shielded: true,
-      note: 'Interconnect between the box and the rotary housing: the 180 degree pan needs a cable loop, not a slip ring; length open.'
+      note: 'Interconnect between the box and the rotary housing through the conduit, inside the braid sleeve; the cable loop in the tower takes the travel; at most 10 m (A6 manual); length open. Shield on the CN2 connector housing (A6 manual), 360 deg on a Phoenix SKS 8-D clamp on the bare plate under -TA1, and at the motor end on the bonded tower frame.'
     },
     {
       id: 'WG2', name: 'Drive I/O cable', spec: 'CN1 I/O cable with flying leads (type follows the drive)', mode: 'cores', sheet: '4',
@@ -846,34 +877,34 @@ Wiring.data = {
       note: 'Inside the box, to the fan on the left wall.'
     },
     {
-      id: 'WG4', name: 'Tower T/RH probe cable', spec: '4-core I2C probe cable, M12 A-coded at the probe, MC 1,5/4-STF plug for -KF2 X46 (1 3V3, 2 GND, 3 SDA, 4 SCL)', mode: 'bundle', sheet: '6', from: 'KF2.X46', to: 'BT3.IN',
-      sold: 'm', status: 'to verify', state: 'planned', shielded: false,
-      note: 'Through the conduit to the probe in the motor space of the tower, plugged straight onto the -KF2 header (no M12 socket at the box wall, user 2026-11-23). I2C: the run from -KF2 should stay under about 4 m (kf2-board.json); length open.'
+      id: 'WG4', name: 'Tower T/RH probe cable', spec: 'LiYCY 4 x 0.25 mm2 shielded, M12 A-coded at the probe, MC 1,5/4-STF plug for -KF2 X46 (1 3V3, 2 GND, 3 SDA, 4 SCL)', mode: 'bundle', sheet: '6', from: 'KF2.X46', to: 'BT3.IN',
+      sold: 'm', status: 'to verify', state: 'planned', shielded: true,
+      note: 'Through the conduit inside the braid sleeve to the probe in the motor space of the tower, plugged straight onto the -KF2 header (no M12 socket at the box wall, user 2026-11-23). Shield at the box end only, on a Phoenix SKS 8-D clamp on the plate beside -KF2; open at the probe. I2C: the run from -KF2 should stay under about 4 m (kf2-board.json); length open.'
     },
     {
-      id: 'WG30', name: 'NTC3 lead, motor / gearbox', spec: '2-core NTC lead to -KF2 X48.1 (NTC3) and X48.3 (return shared with NTC4), MC 1,5/6-STF plug', mode: 'bundle', sheet: '6', from: 'KF2.X48', to: 'BT8.T',
-      sold: 'm', status: 'to verify', state: 'planned', shielded: false,
-      note: 'Through the conduit to the motor in the tower, plugged straight onto -KF2 (user 2026-11-23); length open.'
+      id: 'WG30', name: 'NTC3 lead, motor / gearbox', spec: 'LiYCY 2 x 0.25 mm2 shielded NTC lead to -KF2 X48.1 (NTC3) and X48.3 (return shared with NTC4), MC 1,5/6-STF plug', mode: 'bundle', sheet: '6', from: 'KF2.X48', to: 'BT8.T',
+      sold: 'm', status: 'to verify', state: 'planned', shielded: true,
+      note: 'Through the conduit inside the braid sleeve to the motor in the tower, plugged straight onto -KF2 (user 2026-11-23); length open. Shield at the box end only (clamp beside -KF2), open at the sensor.'
     },
     {
-      id: 'WG31', name: 'NTC4 lead, camera body', spec: '2-core NTC lead to -KF2 X48.2 (NTC4) and X48.3 (return shared with NTC3), MC 1,5/6-STF plug', mode: 'bundle', sheet: '6', from: 'KF2.X48', to: 'BT9.T',
-      sold: 'm', status: 'to verify', state: 'planned', shielded: false,
-      note: 'Through the conduit and the cable loop to the camera on the rotating part, plugged straight onto -KF2 (user 2026-11-23); length open.'
+      id: 'WG31', name: 'NTC4 lead, camera body', spec: 'LiYCY 2 x 0.25 mm2 shielded NTC lead to -KF2 X48.2 (NTC4) and X48.3 (return shared with NTC3), MC 1,5/6-STF plug', mode: 'bundle', sheet: '6', from: 'KF2.X48', to: 'BT9.T',
+      sold: 'm', status: 'to verify', state: 'planned', shielded: true,
+      note: 'Through the conduit inside the braid sleeve and through the cable loop to the camera on the rotating part, plugged straight onto -KF2 (user 2026-11-23); length open. Shield at the box end only (clamp beside -KF2), open at the sensor.'
     },
     {
-      id: 'WG32', name: 'NTC5 lead, inner window pane', spec: '2-core NTC lead to -KF2 X48.4 (NTC5) and X48.6 (return shared with NTC6), MC 1,5/6-STF plug', mode: 'bundle', sheet: '6', from: 'KF2.X48', to: 'BT10.T',
-      sold: 'm', status: 'to verify', state: 'planned', shielded: false,
-      note: 'Through the conduit and the cable loop to the pane in the rotating head, plugged straight onto -KF2 (user 2026-11-23); the plug at the head floor is open; length open.'
+      id: 'WG32', name: 'NTC5 lead, inner window pane', spec: 'LiYCY 2 x 0.25 mm2 shielded NTC lead to -KF2 X48.4 (NTC5) and X48.6 (return shared with NTC6), MC 1,5/6-STF plug', mode: 'bundle', sheet: '6', from: 'KF2.X48', to: 'BT10.T',
+      sold: 'm', status: 'to verify', state: 'planned', shielded: true,
+      note: 'Through the conduit inside the braid sleeve and through the cable loop to the pane in the rotating head, plugged straight onto -KF2 (user 2026-11-23); the plug at the head floor is open; length open. Shield at the box end only (clamp beside -KF2), open at the sensor.'
     },
     {
-      id: 'WG33', name: 'NTC6 lead, sun-exposed surface (optional)', spec: '2-core NTC lead to -KF2 X48.5 (NTC6) and X48.6 (return shared with NTC5), MC 1,5/6-STF plug', mode: 'bundle', sheet: '6', from: 'KF2.X48', to: 'BT11.T',
-      sold: 'm', status: 'to verify', state: 'planned', shielded: false,
-      note: 'Only if NTC6 is fitted (open); length open.'
+      id: 'WG33', name: 'NTC6 lead, sun-exposed surface (optional)', spec: 'LiYCY 2 x 0.25 mm2 shielded NTC lead to -KF2 X48.5 (NTC6) and X48.6 (return shared with NTC5), MC 1,5/6-STF plug', mode: 'bundle', sheet: '6', from: 'KF2.X48', to: 'BT11.T',
+      sold: 'm', status: 'to verify', state: 'planned', shielded: true,
+      note: 'Only if NTC6 is fitted (open); length open. Shield at the box end only (clamp beside -KF2), open at the sensor.'
     },
     {
-      id: 'WG13', name: 'Outside T/RH probe cable', spec: 'M12 A-coded 4-pin cable from the wall socket -XF1 to the probe (product open)', mode: 'bundle', sheet: '5', from: 'XF1.OUT', to: 'BT5.IN',
-      sold: 'factory', status: 'to verify', state: 'planned', shielded: false,
-      note: 'Outside the box, from the gland plate to the probe in its radiation shield on the shaded side. I2C: the run from -KF2 should stay under about 4 m (kf2-board.json); length open.'
+      id: 'WG13', name: 'Outside T/RH probe cable', spec: 'shielded M12 A-coded 4-pin cable from the wall socket -XF1 to the probe, shield on the coupling nut (product open)', mode: 'bundle', sheet: '5', from: 'XF1.OUT', to: 'BT5.IN',
+      sold: 'factory', status: 'to verify', state: 'planned', shielded: true,
+      note: 'Outside the box, from the gland plate to the probe in its radiation shield on the shaded side. Shield 360 deg at the box wall through the EMC nut of -XF1, open at the probe. I2C: the run from -KF2 should stay under about 4 m (kf2-board.json); length open.'
     },
     {
       id: 'WG24', name: 'Outside probe socket leads', spec: '0.5 m leads of the M12 socket -XF1 with an MC 1,5/4-STF plug fitted for -KF2 X47 (1 3V3, 2 GND, 3 SDA, 4 SCL)', mode: 'bundle', sheet: '5', from: 'KF2.X47', to: 'XF1.IN',
@@ -891,13 +922,23 @@ Wiring.data = {
       note: 'Inside the box, to the cold air at the climate unit outlet.'
     },
     {
-      id: 'WG34', name: 'Climate unit Modbus cable', spec: 'RS-485 cable (type open), from the energy meter terminals to the 3-pole Modbus connector of -EC1; -KF2 bus 3 continues -PG1 to -EC1', mode: 'cores', sheet: '5',
-      sold: 'm', status: 'to verify', state: 'planned', shielded: false,
-      note: 'The board is at one end of bus 3, -EC1 at the other: termination, address, baud rate and parity of -EC1 are open.',
+      id: 'WG35', name: 'Energy meter Modbus cable', spec: 'Lapp UNITRONIC BUS LD 2 x 2 x 0.22 mm2, shielded twisted pairs: pair 1 A/B, pair 2 common and a spare; MC 1,5/5-STF plug for -KF2 X42', mode: 'cores', sheet: '5',
+      sold: 'm', status: 'to verify', state: 'planned', shielded: true,
+      note: 'Inside the box from -KF2 X42 to -PG1, in the signal ducts. Shield on X42.5 (RC to M on the board) only; at -PG1 it is joined to the shield of -WG34 and insulated, not earthed. X42.1 (+24 V sensor supply) stays unused.',
       cores: [
-        { core: 'A', fn: 'RS-485 bus 3 A (D0-)', from: 'PG1.A', to: 'EC1.BUS', mm2: 0.5, color: 'CORE', kind: 'ctl', sheet: '5' },
-        { core: 'B', fn: 'RS-485 bus 3 B (D1+)', from: 'PG1.B', to: 'EC1.BUS', mm2: 0.5, color: 'CORE', kind: 'ctl', sheet: '5' },
-        { core: 'GND', fn: 'RS-485 bus 3 common', from: 'PG1.GND', to: 'EC1.BUS', mm2: 0.5, color: 'CORE', kind: 'ctl', sheet: '5' }
+        { core: 'A', fn: 'RS-485 bus 3 A (D0-), X42.3', from: 'KF2.X42', to: 'PG1.A', mm2: 0.22, color: 'CORE', kind: 'ctl', sheet: '5' },
+        { core: 'B', fn: 'RS-485 bus 3 B (D1+), X42.4', from: 'KF2.X42', to: 'PG1.B', mm2: 0.22, color: 'CORE', kind: 'ctl', sheet: '5' },
+        { core: 'GND', fn: 'RS-485 bus 3 common, X42.2', from: 'KF2.X42', to: 'PG1.GND', mm2: 0.22, color: 'CORE', kind: 'ctl', sheet: '5' }
+      ]
+    },
+    {
+      id: 'WG34', name: 'Climate unit Modbus cable', spec: 'Lapp UNITRONIC BUS LD 2 x 2 x 0.22 mm2 shielded, from the energy meter terminals to the 3-pole Modbus connector of -EC1; -KF2 bus 3 continues -PG1 to -EC1', mode: 'cores', sheet: '5',
+      sold: 'm', status: 'to verify', state: 'planned', shielded: true,
+      note: 'The board is at one end of bus 3, -EC1 at the other: termination, address, baud rate and parity of -EC1 are open. Shield joined to that of -WG35 at -PG1 (earthed only at -KF2 X42.5), open at -EC1; if the -EC1 connector sits outside the box, the cable passes the wall through an EMC gland.',
+      cores: [
+        { core: 'A', fn: 'RS-485 bus 3 A (D0-)', from: 'PG1.A', to: 'EC1.BUS', mm2: 0.22, color: 'CORE', kind: 'ctl', sheet: '5' },
+        { core: 'B', fn: 'RS-485 bus 3 B (D1+)', from: 'PG1.B', to: 'EC1.BUS', mm2: 0.22, color: 'CORE', kind: 'ctl', sheet: '5' },
+        { core: 'GND', fn: 'RS-485 bus 3 common', from: 'PG1.GND', to: 'EC1.BUS', mm2: 0.22, color: 'CORE', kind: 'ctl', sheet: '5' }
       ]
     },
     {
@@ -980,6 +1021,7 @@ Wiring.data = {
     { topic: 'Climate unit bus and alarm', text: '-EC1 is the far end of RS-485 bus 3 after -PG1 (cable -WG34): its Modbus terminal, address, baud rate, parity and termination are open; X42 pin 5 (shield, RC to M on the board) is unused with the single wires 59-61. DI1 (X30) expects the -EC1 alarm contact closed in normal operation: confirm the contact and whether it is still wanted. The -BG3 signal contact must be NC for DI2 (closed = door closed).' },
     { topic: 'Safety chain', text: 'Emergency stop, the box door switch and the tower closed sensor remove both STO channels, as in lh-poc; the tower has no door (tubes screwed on), so -BG4 is an inductive sensor that sees the head tube on (user 2026-11-23); with an OSSD sensor the chain needs a safety relay or a series input. To be confirmed by the risk assessment of the MVP (unfenced operation).' },
     { topic: 'Power supplies', text: '-TB2 Mean Well XDR-120E-12 (12 V 10 A) feeds -KF2 X02 (user 2026-11-23: 12 V off the board, as in lh-poc); X02 pinout 1 +12 V, 2 GND as on the rev 0.1 board until kf2-board.json lists it. Confirm the XDR-120E-12 temperature range against the -20 C design target, and that its overload current (constant current 10.5-13 A, 2.1-2.6 x the rating of F13 T5A) opens the board fuses in time. -TB1 XDR-480-24 was sized for the about 255 W peak with the 12 V made on the board; the 24 V peak is now about 180 W at most: whether -TB1 stays in the 480 W class is open.' },
+    { topic: 'EMC', text: 'User 2026-11-23: take every EMC measure. Drawn: mains filter -RF1 (16 A) after -QB1/-FA1; shielded motor and encoder cables clamped 360 deg on the bare plate under the drive and at the motor; the tower signal cables (encoder, limit switches, tower closed sensor, camera supply and data, heater, tower probe, NTC leads) in one tinned copper braid sleeve inside the conduit, bonded 360 deg at the box wall (clamp beside the conduit stub) and at the tower stub; the motor cable runs outside that sleeve; a 6 mm2 bonding conductor (wire 78) from the earth stud -XE2 at the conduit entry to the tower frame -XE3; earth braids door-body, gland plate-body and mounting plate-body; the drive on the bare plate; shielded I2C, NTC and RS-485 cables with the shield at the box end only, the outside probe 360 deg through the EMC nut of -XF1. Open: the conduit enters at the level of the mains rail R3, so the signal bundle shares the right end of duct D6 with 230 V and the motor cable for about 120 mm (divider in D6, or the conduit above D6); the A6 manual asks 30 cm between the motor cable and signal or encoder cables, which one conduit cannot give (second conduit for the motor cable?); the A6 manual asks a type B RCD of at least 100 mA, -FB1 is 30 mA type F; the 5G antenna cables and bulkheads (antennas not placed) away from the motor cable and the drive; the EMC nut of -XF1 (order number not found); whether the -EC1 Modbus connector is outside the box (then an EMC gland).' },
     { topic: 'Ratings', text: 'MCB, fuse and conductor ratings are open until the loads are known.' }
   ]
 };

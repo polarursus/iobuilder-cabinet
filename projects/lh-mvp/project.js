@@ -14,9 +14,9 @@ Wiring.project = {
   // Engine settings (engine/settings.js): the 3D view opens without component labels.
   settings: { view3d: { labels: false } },
 
-  // Wire ids of earlier versions of this draft, never given again: 24-26, 35 and 36 fed the 12 V
-  // supply -TB2, dropped on 2026-11-23.
-  retiredWireIds: [24, 25, 26, 35, 36],
+  // Wire ids of earlier versions of this draft, never given again (old saved states may still
+  // name them).
+  retiredWireIds: [24, 25, 26, 35, 36, 59, 60, 61],
   // Cable and device ids of earlier versions of this draft, never given again (old saved states
   // may still name them): the RS-485 probe bus cables and probes and the PC COM wafer cables.
   retiredCableIds: ['WG10', 'WG11', 'WG12', 'WG18', 'WG19'],
