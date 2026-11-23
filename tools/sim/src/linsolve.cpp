@@ -222,7 +222,10 @@ void Multigrid::factorCoarse(const Stencil& A) {
         const int a = cPos_[L.idx[p]], b = cPos_[L.idx[q]];
         if (a >= 0 && b >= 0) lu_[size_t(a) * m + b] += L.c * L.w[p] * L.w[q];
       }
-  // A singular coarsest matrix (a closed box without a pinned cell) gets a tiny diagonal.
+  // A row without any coupling stands alone; a singular coarsest matrix (a closed box
+  // without a pinned cell) gets a tiny diagonal.
+  for (int r = 0; r < m; r++)
+    if (lu_[size_t(r) * m + r] == 0) lu_[size_t(r) * m + r] = 1;
   std::vector<double> keep = lu_;
   if (!luFactor(lu_, piv_, m)) {
     lu_ = keep;

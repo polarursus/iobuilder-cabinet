@@ -37,6 +37,7 @@ struct Case {
   Curve leak;                            // Q (m3/s) of the rotating joint at a pressure (Pa)
   double gapH = 0;
   double R1 = 0, R2 = 0;                 // transfer: dp = R1 Q + R2 Q |Q|
+  double Rch = 0;                        // the channel part of R2 (its mean pressure drives the leak)
   double slotArea = 0;                   // m2, the drawn slot
   int transferDir = 1;
   std::map<std::string, double> loads;   // part id -> W

@@ -201,14 +201,13 @@ void Solver::writeSummary(const std::string& path, double seconds) const {
     if (cnt) { pin /= cnt; yin /= cnt; }
   }
   const double stackIn = F.rho * F.beta * (C.Tamb - F.T0) * F.g * (yin - yOut);
-  (void)stackIn;
   double pTake = 0, pSlot = 0;
   for (size_t c : takeCells) pTake += p[c] / takeCells.size();
   for (size_t c : slotCells) pSlot += p[c] / slotCells.size();
   w.begin("flow")
       .num("supplyM3h", C.Qin * 3600, 5).num("outletM3h", Qout * 3600, 5).num("leakM3h", Ql * 3600, 5).num("transferM3h", Qn * 3600, 5)
       .num("leakShare", C.Qin > 0 ? Ql / C.Qin : 0, 4).num("outletShare", C.Qin > 0 ? Qout / C.Qin : 0, 4)
-      .num("outletPa", pOut, 5).num("channelPa", pTake - stackIn * 0, 5).num("slotPa", pSlot, 5)
+      .num("supplyPa", pin - stackIn, 5).num("outletPa", pOut, 5).num("channelPa", channelPressure(), 5).num("channelInletPa", pTake, 5).num("slotPa", pSlot, 5)
       .num("slotVelocity", C.slotArea > 0 ? Qn / C.slotArea : 0, 4).num("gapH", C.gapH, 3)
       .num("massResidual", massResidual(nullptr) / std::max(rho * std::max(C.Qin, 1e-6), 1e-12), 3)
       .str("supplyPort", C.supplyPort).str("outletPort", C.outletPort).end();
@@ -487,7 +486,7 @@ bool Solver::readState(const std::string& path) {
   // Face velocities only from a state of the same grid: velocities carried over from another
   // grid are far from mass conserving next to the walls; the flow restarts from rest there.
   const bool sameGrid = d[0] == nx && d[1] == ny && d[2] == nz && std::fabs(h2 - h) < 1e-9;
-  if (!sameGrid) warmup = 80;
+  if (!sameGrid) warmup = 50;
   for (int a = 0; a < 3 && sameGrid; a++) {
 #pragma omp parallel for schedule(static)
     for (int k = 0; k < fdim[a][2]; k++)

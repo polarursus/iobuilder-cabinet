@@ -277,16 +277,18 @@ function addPatches(res, cfg) {
   }
   if (!leak.length) throw new Error(`sim grid: no leak cell; ${log.join("; ")}`);
 
-  // Transfer: the channel cells (leak layer) within reach of each hole, at least the nearest.
+  // Transfer: the air cells of the leak zone in the take region (an arc of the channel).
   const T = cfg.patches.transfer;
+  const tk = T.take;
   const take = [];
-  T.holes.forEach(([hx, hz]) => {
-    let near = leak.filter((c) => { const q = centre(c); return Math.hypot(q[0] - hx, q[2] - hz) <= T.holeR + h / 2; });
-    if (!near.length) {
-      near = [leak.reduce((a, c) => { const q = centre(c); const qa = centre(a); return Math.hypot(q[0] - hx, q[2] - hz) < Math.hypot(qa[0] - hx, qa[2] - hz) ? c : a; })];
-    }
-    near.forEach((c) => { if (!take.includes(c)) take.push(c); });
-  });
+  for (let c = 0; c < n; c++) {
+    if (zone[c] !== lz) continue;
+    const q = centre(c);
+    const r = Math.hypot(q[0], q[2]);
+    const phi = Math.atan2(q[0], q[2]) * 180 / Math.PI;
+    if (q[1] >= tk.y0 && q[1] <= tk.y1 && r >= tk.rIn && r <= tk.rOut && phi >= tk.phi[0] && phi <= tk.phi[1]) take.push(c);
+  }
+  if (!take.length) throw new Error('sim grid: no transfer cell');
   const sl = T.slot;
   const slot = [];
   const dirFace = 2 * sl.axis + (sl.dir > 0 ? 1 : 0);

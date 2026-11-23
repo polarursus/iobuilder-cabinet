@@ -50,11 +50,18 @@ void Solver::assembleEnergy(Stencil& S, std::vector<double>& b) {
   const double nE = std::max<size_t>(takeCells.size(), 1);
   const double ql = leakCells.empty() ? 0.0 : Ql;
   std::vector<double> lumpA(n, 0.0), lumpB(n, 0.0);
+  // Convection in the form with the continuity equation taken out: an inflow brings its
+  // temperature against the cell's (aP and b), an outflow takes the cell's own and drops out.
+  // Bounded while the mass is not yet conserved, the same once it is.
   for (size_t c : takeCells) {
-    if (Qn > 0) lumpA[c] += rcp * Qn / nE;
-    else lumpB[c] += rcp * (-Qn) / nE * (tSlot + dTduct);
-    if (ql > 0) lumpA[c] += rcp * ql / nE;
-    else lumpB[c] += rcp * (-ql) / nE * C.Tamb;
+    if (Qn < 0) {
+      lumpA[c] += rcp * (-Qn) / nE;
+      lumpB[c] += rcp * (-Qn) / nE * (tSlot + dTduct);
+    }
+    if (ql < 0) {
+      lumpA[c] += rcp * (-ql) / nE;
+      lumpB[c] += rcp * (-ql) / nE * C.Tamb;
+    }
   }
   std::vector<double> hrZone(zoneMrt.size());
   for (size_t z = 0; z < zoneMrt.size(); z++) hrZone[z] = 4 * SIGMA * std::pow(zoneMrt[z] + 273.15, 3);
@@ -86,11 +93,11 @@ void Solver::assembleEnergy(Stencil& S, std::vector<double>& b) {
             if (kn == FLUID) {
               const double kt = rcp / F.prT * 0.5 * (nut[c] + nut[size_t(nb)]);
               const double G = (F.k + kt) * h;
-              aP += G + std::max(Fout, 0.0);
+              aP += G + std::max(-Fout, 0.0);
               nbA[dir] = G + std::max(-Fout, 0.0);
             } else if (kn == SOLID) {
               if (fs == F_FIXED) {  // slot face: the transfer air comes in from the duct
-                aP += std::max(Fout, 0.0);
+                aP += std::max(-Fout, 0.0);
                 bb += std::max(-Fout, 0.0) * (tTake + dTduct);
                 continue;
               }
@@ -113,11 +120,8 @@ void Solver::assembleEnergy(Stencil& S, std::vector<double>& b) {
             } else {
               // Port faces: inflow at the supply temperature, outflow at the cell's.
               if (fs == F_FIXED) {
-                aP += std::max(Fout, 0.0);
+                aP += std::max(-Fout, 0.0);
                 bb += std::max(-Fout, 0.0) * C.Tsupply;
-              } else if (fs == F_OUTLET) {
-                aP += std::max(Fout, 0.0);
-                bb += std::max(-Fout, 0.0) * T[c];
               }
             }
           } else {  // solid
@@ -182,6 +186,13 @@ void Solver::assembleEnergy(Stencil& S, std::vector<double>& b) {
         } else if (mc.stream && mc.streamG > 0 && std::fabs(Qn) > 0) {
           aP += mc.streamG;
           bb += mc.streamG * (Qn >= 0 ? tTake : tSlot);
+        }
+        // A cell coupled to nothing (an adiabatic solid) keeps its temperature.
+        if (aP <= 0) {
+          S.active[c] = 0;
+          S.aP[c] = 1;
+          b[c] = T[c];
+          continue;
         }
         // Only the air is under-relaxed (buoyancy coupling); the solids are solved as they are.
         const double aPr = kc == FLUID ? aP / alpha : aP;

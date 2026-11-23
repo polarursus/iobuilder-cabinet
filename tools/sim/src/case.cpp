@@ -100,6 +100,14 @@ Case readCase(const json::Value& r, double Tref) {
   c.slotArea = t["slotArea"].number();
   const double rho = Fluid::air(c.Tsupply).rho;
   c.R2 = 0.5 * rho * (kHole / (aHoles * aHoles) + t["kSlot"].number() / (c.slotArea * c.slotArea));
+  if (t.has("channel")) {
+    // Each of the ways round carries the flow divided by their number.
+    const json::Value& ch = t["channel"];
+    const double a = ch["area"].number() * ch.number("ways", 1);
+    const double k = ch["f"].number() * ch["length"].number() / ch["dh"].number() + ch["k"].number();
+    c.Rch = 0.5 * rho * k / (a * a);
+    c.R2 += c.Rch;
+  }
   c.R1 = c.R2 * 0.02 * std::max(c.Qin, 1e-4);
   for (const auto& kv : *r["loads"].obj) c.loads[kv.first] = kv.second.number();
   c.dewIn = r["dew"]["in"].number();

@@ -95,7 +95,9 @@ async function runOne(ctx, id, threads) {
   if (ctx.cell === ctx.coarse) {
     ['json', 'slices.json', 'slices.bin', 'log'].forEach((ext) => fs.copyFileSync(path.join(coarseDir, `${id}.${ext}`), path.join(ctx.dir, `${id}.${ext}`)));
   } else {
-    const fs2 = settingsFile(ctx, `fine-${id}`, { threads, maxIter: 1500, minIter: 200, report: 25, initFrom: path.join(coarseDir, `${id}.state`), writeState: false });
+    // The fine grid starts from the coarse temperatures (the flow restarts there) and solves
+    // the energy every second iteration.
+    const fs2 = settingsFile(ctx, `fine-${id}`, { threads, maxIter: 1500, minIter: 150, report: 25, energyEvery: 2, pMaxIt: 30, initFrom: path.join(coarseDir, `${id}.state`), writeState: false });
     const c2 = await solve(['run', grid(ctx.cell), runs, id, path.join(ctx.dir, id), fs2], `${id} ${ctx.cell} mm`);
     if (c2 === 1) return { id, ok: false };
   }

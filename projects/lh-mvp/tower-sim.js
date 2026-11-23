@@ -173,10 +173,13 @@ Wiring.siteSim = (function () {
   ];
 
   // Patches. Ports: the stub end faces (+z) between the stub air and the port cells. Leak: the
-  // top layer of the 360 deg channel under the closed joint gap. Transfer: the channel cells
-  // under the three head floor holes and the faces on the top of the nozzle block in the column
-  // against the pane, where the slot blows up across the pane.
-  const holes = [170, 180, 190].map((phi) => [178 * Math.sin(phi * Math.PI / 180), 178 * Math.cos(phi * Math.PI / 180)]);
+  // top layer of the 360 deg channel under the closed joint gap (its height for the stack
+  // pressure). Transfer: from the channel cells over the riser top (where the riser enters the
+  // channel) to the faces on the top of the nozzle block in the column against the pane, where
+  // the slot blows up across the pane. The way round the channel (half a turn to the head floor
+  // holes at home), the holes and the feed are lumped (transfer below): a 20 x 20 mm channel
+  // on a few cells would give a grid-made pressure drop.
+  const take = { phi: [-R.half, R.half], y0: C.chBottom - 2, y1: H.floorY, rIn: C.chIn - 6, rOut: C.chOut + 6 };
   const patches = {
     ports: {
       hose: { at: [0, sp.y, P.base.rOut], r: sp.rIn, axis: 2, title: 'hose stub' },
@@ -184,7 +187,7 @@ Wiring.siteSim = (function () {
     },
     leak: { zone: 'riser', y0: C.chBottom, y1: H.floorY, rIn: C.chIn - 6, rOut: C.chOut + 6, title: 'rotating joint (top cap to head floor, then down the skirt gap)' },
     transfer: {
-      holes, holeR: 7, title: 'head floor holes, plenum, riser, nozzle',
+      take, title: 'channel half way round, head floor holes, plenum, riser, nozzle',
       slot: { x0: -85, x1: 85, y: W.yc - W.sleeveIn + 8, z0: paneIn, z1: paneIn + 6, axis: 1, dir: 1 }
     }
   };
@@ -197,9 +200,14 @@ Wiring.siteSim = (function () {
     ['head-window-frame', 'head-window-pane', 0.015]
   ];
 
-  // Lumped hydraulics of the transfer path as drawn: 3 x D14 sharp holes in the 4 mm head
-  // floor (discharge coefficient 0.61), 170 x 4 mm slot (exit and contraction K 1.5).
-  const transfer = { holes: 3, holeD: 14, cd: 0.61, slotW: 170, slotT: 4, kSlot: 1.5 };
+  // Lumped hydraulics of the transfer path as drawn: the 20 x 20 mm channel, half a turn each
+  // way at r 178 (friction factor 0.027, entry and exit K 2 on its velocity, half the flow each
+  // way), 3 x D14 sharp holes in the 4 mm head floor (discharge coefficient 0.61), 170 x 4 mm
+  // slot (exit and contraction K 1.5).
+  const transfer = {
+    holes: 3, holeD: 14, cd: 0.61, slotW: 170, slotT: 4, kSlot: 1.5,
+    channel: { area: (C.chOut - C.chIn) * (C.y1 - C.chBottom) * 1e-6, length: Math.PI * 0.178, dh: 0.02, f: 0.027, k: 2.0, ways: 2 }
+  };
 
   // Grid: the tower within its outer surface plus a margin; planes kept on cell faces: the
   // tower axis (x 0), the inner face of the pane and the slot exit.
@@ -262,7 +270,7 @@ Wiring.siteSim = (function () {
             supply: { port: arr.id === 'top-down' ? 'hose' : 'conduit', T: c.tSupply, m3h: N.FLOW.m3h },
             outlet: { port: arr.id === 'top-down' ? 'conduit' : 'hose', curve: curve((p) => N.returnFlow(p, hyd), 0.01, 3000, 64) },
             leak: { curve: curve((p) => N.leakFlow(p, hyd), 0.01, 3000, 64), gapH: hyd.gapH },
-            transfer: { dir: arr.id === 'top-down' ? 1 : -1, holes: transfer.holes, holeD: transfer.holeD, cd: transfer.cd, slotArea: transfer.slotW * transfer.slotT * 1e-6, kSlot: transfer.kSlot },
+            transfer: { dir: arr.id === 'top-down' ? 1 : -1, holes: transfer.holes, holeD: transfer.holeD, cd: transfer.cd, slotArea: transfer.slotW * transfer.slotT * 1e-6, kSlot: transfer.kSlot, channel: transfer.channel },
             loads: { 'poc-motor-a6m60': N.LOADS.motor, 'poc-camera': N.LOADS.camera, 'tower-tb3': N.LOADS.tb3, 'head-ptc-heater': 0 },
             dew: { in: c.dpIn, out: N.dewPoint(c.tAmb, c.rh) }
           });

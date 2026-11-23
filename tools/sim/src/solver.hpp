@@ -94,6 +94,9 @@ class Solver {
   void solveMomentum();
   double solvePressure();
   double massResidual(std::vector<double>* res) const;
+ public:
+  double channelPressure() const;
+ private:
 
   // Energy (energy.cpp).
   void assembleEnergy(Stencil& S, std::vector<double>& b);

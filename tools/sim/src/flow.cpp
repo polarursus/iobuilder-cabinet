@@ -67,6 +67,12 @@ static double stack(const Fluid& F, const Case& C, double dy) {
   return F.rho * F.beta * (C.Tamb - F.T0) * F.g * dy;
 }
 
+// Mean pressure of the 360 deg channel: the take cells sit where the riser enters it, the
+// lumped way round to the holes loses Rch Q |Q|; the joint all round sees about half of it.
+double Solver::channelPressure() const {
+  return meanOver(p, takeCells) - 0.5 * C.Rch * Qn * std::fabs(Qn);
+}
+
 void Solver::predictLumped() {
   const double aL = C.alphaLump;
   Qout = 0;
@@ -81,7 +87,7 @@ void Solver::predictLumped() {
   // channel pressure there (the resolved riser and channel cells are too coarse for their own
   // pressure drop; the booster pressure is reported from the channel pressure).
   if (!leakCells.empty() && !takeCells.empty()) {
-    const double dp = meanOver(p, takeCells) - stack(F, C, yLeak - yOut);
+    const double dp = channelPressure() - stack(F, C, yLeak - yOut);
     const double q = dp >= 0 ? C.leak.at(dp) : -C.leak.at(-dp);
     Ql = std::clamp((1 - aL) * Ql + aL * q, -2 * C.Qin, 2 * C.Qin);
   }
@@ -291,7 +297,7 @@ double Solver::solvePressure() {
   pS_.lr.clear();
   double dQl = 0, dQn = 0;
   if (!leakCells.empty() && !takeCells.empty()) {
-    const double dp = std::fabs(meanOver(p, takeCells) - stack(F, C, yLeak - yOut));
+    const double dp = std::fabs(channelPressure() - stack(F, C, yLeak - yOut));
     dQl = C.leak.slope(std::max(dp, 1e-3));
     LowRank L;
     L.c = rho * dQl;
