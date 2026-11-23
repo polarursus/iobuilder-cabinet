@@ -59,6 +59,28 @@ Wiring.partsLibrary.devices = {
   'stego-kts-011': {
     size: { w: 33, h: 60, d: 43, railAt: 30 }
   },
+  // Mean Well XDR-240-24: 40 x 125.2 x 116 mm (W x H x D) from the XDR-240 datasheet; the clip
+  // position is taken from the XDR-120E of the same housing height (not measured).
+  'meanwell-xdr-240': {
+    size: { w: 40, h: 125.2, d: 116, railAt: 60 }
+  },
+  // Finder 22.74 modular contactor (4 pole, 32 A, 35 mm wide): 35 x 85 x 64.4 mm from the outline
+  // drawing of the 22 series datasheet (60.4 mm housing + 4 mm clip); the clip is taken as centred.
+  'finder-22-74-0-024-1717': {
+    size: { w: 35, h: 85, d: 64.4, railAt: 42.5 }
+  },
+  // ASRock Industrial iEP-6020E, 5G SKU: 72 x 170 x 134 mm and 1.7 kg from the ASRock catalogue;
+  // which edge stands along the rail and which is the depth is assumed (narrow side along the
+  // rail, 170 mm tall), the clip centred. Placeholder until the drawing is read.
+  'asrock-iep-6020e-5g': {
+    size: { w: 72, h: 170, d: 134, railAt: 85 }
+  },
+  // IO Builder -KF2 control board, rev 0.1 STEP from KiCad: board 270 x 180 x 1.6 mm, model x, y
+  // = the board outline from its bottom left corner (y up), z = 0 on the board underside, so the
+  // underside lands on the standoffs; the stacked UP Squared is not in the model.
+  'iobuilder-kf2-rev01': {
+    models: [{ file: 'KF2_kf2-rev0.1/kf2.glb', plane: 0 }]
+  },
   // A6 400 W drive: power plug with front wire entries (L1, L2, spare, U, V, W, PE from the top
   // down), CN5 STO plug on the top with entries from above, CN1 I/O, CN2 encoder and CN3
   // EtherCAT on the front panel, PE stud under the housing. Model y 79.7..-90.3 = the 170 mm

@@ -18,7 +18,7 @@ Wiring.projectRegistry = {
     {
       "id": "lh-mvp",
       "title": "Digitize R MVP electrical box (draft)",
-      "files": ["project.js", "data.js", "sheets.js", "cabinet.js", "schematic-pages.js"],
+      "files": ["project.js", "parts.js", "data.js", "sheets.js", "cabinet.js", "schematic-pages.js"],
       "checks": ["schematic"]
     }
   ]

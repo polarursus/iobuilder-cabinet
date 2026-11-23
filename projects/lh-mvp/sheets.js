@@ -14,15 +14,15 @@ Wiring.sheets = [
     positions: {
       XD0: [40, 60], XD1: [40, 300], QB1: [40, 540], FA1: [40, 755], PG1: [370, 60], FB1: [370, 325],
       FC1: [370, 540], FC2: [370, 730], FC3: [700, 60], FC4: [700, 250], FC5: [700, 440], FC6: [700, 630],
-      XD9: [1030, 60], XE1: [1030, 375], XD2: [1360, 60], TB1: [1360, 375], TB2: [1360, 615], TA1: [1690, 60],
+      XD9: [1030, 60], XE1: [1030, 375], XD2: [1360, 60], TB1: [1360, 375], QA1: [1360, 615], TA1: [1690, 60],
       EC1: [1690, 400], EB1: [1690, 640]
     }
   },
   {
-    id: '3', kind: 'wiring', short: '24 V, 12 V & PCs',
-    title: '24 V and 12 V supplies, control board and computers', width: 1600, height: 1130,
+    id: '3', kind: 'wiring', short: '24 V & PCs',
+    title: '24 V supply, control board, computers and the drive contactor', width: 1600, height: 1130,
     positions: {
-      XE1: [40, 60], TB1: [40, 475], TB2: [40, 715], KF2: [370, 60], XD3: [370, 550], KF1: [700, 60],
+      XE1: [40, 60], TB1: [40, 475], QA1: [40, 715], KF2: [370, 60], XD3: [370, 550], KF1: [700, 60],
       KF5: [700, 325]
     }
   },

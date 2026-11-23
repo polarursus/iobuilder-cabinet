@@ -1,0 +1,29 @@
+window.Wiring = window.Wiring || {};
+
+// Library parts (parts/devices.js) of the devices and rails of the MVP box. Where data.js names
+// no part yet, the lh-poc part of the same role stands in for its size (the Acti9 iC60N frame for
+// the MCBs, the A6 drive, the Finder 38.51 relay, the type F RCCB); devices not listed are drawn
+// from the sizes in cabinet.js.
+Wiring.projectParts = {
+  devices: {
+    FC1: 'schneider-acti9-ic60n-1p',
+    FC2: 'schneider-acti9-ic60n-1p',
+    FC3: 'schneider-acti9-ic60n-1p',
+    FC4: 'schneider-acti9-ic60n-1p',
+    FC5: 'schneider-acti9-ic60n-1p',
+    FC6: 'schneider-acti9-ic60n-1p',
+    FB1: 'siemens-5sv3314-3',
+    QA1: 'finder-22-74-0-024-1717',
+    TB1: 'meanwell-xdr-240',
+    TA1: 'stepperonline-a6-ec400h2b1-m17-sto',
+    KF3: 'finder-38-51-7-024-0050',
+    KF5: 'asrock-iep-6020e-5g',
+    KF2: 'iobuilder-kf2-rev01'
+  },
+  rails: {
+    R1: 'schneider-nsyamrd40357sb',
+    R2: 'schneider-nsyamrd40357sb',
+    R3: 'schneider-nsyamrd40357sb',
+    R4: 'schneider-nsyamrd40357sb'
+  }
+};

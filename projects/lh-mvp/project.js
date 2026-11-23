@@ -1,19 +1,27 @@
 window.Wiring = window.Wiring || {};
 
-// Project settings of the Digitize R MVP draft. layout: false: the enclosure (a double-walled
-// outdoor cabinet built by IO Builder) is to be sized from its content, so the page shows no 3D
-// view, routes, lengths, dimensioning, thermal model or purchasing quantities yet.
+// Project settings of the Digitize R MVP draft. layout: 'placement': the enclosure (working
+// assumption: Schneider Spacial S3D, see DECISIONS.md) and the parts are placed, no conductor is
+// routed yet, so the page shows the 3D view and the dimensioning but no lengths, thermal model
+// or purchasing quantities.
 Wiring.project = {
   id: 'lh-mvp',
   title: 'Digitize R MVP electrical box (draft)',
   pageTitle: 'Digitize R MVP (draft)',
   eyebrow: 'IO Builder \u00b7 Digitize R \u00b7 MVP draft',
-  layout: false,
+  layout: 'placement',
+
+  // Wire ids of earlier versions of this draft, never given again: 24-26, 35 and 36 fed the 12 V
+  // supply -TB2, dropped on 2026-11-23.
+  retiredWireIds: [24, 25, 26, 35, 36],
+
+  // Dimensioning sheet: title of the plate-height stack.
+  dimensioning: { heightTitle: 'Plate height, rail column of R3 and R4' },
 
   // Element types of the devices: colour of the device header in the sheets and the grouping of
   // the device list.
   deviceGroups: [
-    { key: 'protection', title: 'Main switch, protection and metering', classes: 'QB, FA, FB, FC, PG' },
+    { key: 'protection', title: 'Main switch, protection, metering and the drive contactor', classes: 'QB, FA, FB, FC, PG, QA' },
     { key: 'supply', title: 'Power supplies', classes: 'TB' },
     { key: 'drive', title: 'Servo drive', classes: 'TA' },
     { key: 'controller', title: 'Computers, control board and network', classes: 'KF, TF' },

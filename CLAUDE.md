@@ -10,7 +10,7 @@ Cabinet design tool grown from the LH PoC wiring app. The first commit, tagged
 |---|---|
 | `engine/` | the program: lists, BOM, 3D, routing, lengths, schematic, map, thermal, CFD, UI. No device names (`node tools/check-engine-names.js`). Project values come through `Wiring.settings` (engine/settings.js) with engine defaults. |
 | `parts/` | part knowledge by part: terminal types (`terminals.js`), device sizes, conductor entries and models (`devices.js`), marker products (`markers.js`). |
-| `projects/<id>/` | one cabinet: `data.js`, `cabinet.js`, `sheets.js`, `schematic-pages.js`, `bom-defaults.js`, `meter-devices.js`, `project.js` (settings the engine reads), `parts.js` (ref to library part), `thermal.js`, `DECISIONS.md`; a project lists the files it has in the registry. `lh-poc` is the handed-over PoC; `lh-mvp` is the Digitize R MVP draft without an enclosure layout (`layout: false`). |
+| `projects/<id>/` | one cabinet: `data.js`, `cabinet.js`, `sheets.js`, `schematic-pages.js`, `bom-defaults.js`, `meter-devices.js`, `project.js` (settings the engine reads), `parts.js` (ref to library part), `thermal.js`, `DECISIONS.md`; a project lists the files it has in the registry. `lh-poc` is the handed-over PoC; `lh-mvp` is the Digitize R MVP draft with a placement layout (`layout: 'placement'`: enclosure and parts placed, no conductor routes). |
 | `projects/registry.js` | the project list (id, title, state folder, files, checks), strict JSON read by the page, `serve.py`, `wiring.sh` and the Node tools. |
 | `tools/` | checks and the STEP converter; `tools/lib/modules.js` loads the modules in Node (project from `CABINET_PROJECT`, default `projects/lh-poc`). |
 | `projects/lh-mvp/pcb/` | the -KF2 control board: `kf2-board.json` (spec), `kf2-placement.svg`, and `kicad/` = the KiCad 9 project generated from the spec by `kicad/generate.py` (system python3 with pcbnew; routing by its own grid router, no autorouter needed). Steps: libs, sch, pcb, route, repair, finish, check, outputs; repair, finish and check can run again on a routed board until KiCad reports no open net. Generated deliverables go to `~/Documents/LH/Engineering/MVP/PCB/` and are not versioned. |
@@ -54,7 +54,10 @@ Cabinet design tool grown from the LH PoC wiring app. The first commit, tagged
    entries whose Source says accepted by the user are accepted. A new decision goes into the log of
    its kind; ask when unsure.
 10. **No invented geometry.** A project without an enclosure layout keeps `layout: false`: no
-   dimensions, routes, lengths or order quantities until the enclosure is sized.
+   dimensions, routes, lengths or order quantities until the enclosure is sized. A placement
+   layout (`layout: 'placement'`) places the enclosure and the parts but routes no conductor:
+   the page and the tools give no lengths, thermal model or order quantities until routes exist.
+   Every assumed size is listed as a placeholder in the project's `DECISIONS.md`.
 
 ## Checks
 

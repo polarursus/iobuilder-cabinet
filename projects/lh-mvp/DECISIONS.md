@@ -1,8 +1,9 @@
 # Decision log: Digitize R MVP (DRAFT)
 
 > **DRAFT: no entry in this log is approved unless its Source says accepted by the user.** The
-> project is a first draft of 2026-11-22: every device is planned, nothing is chosen or ordered,
-> and the enclosure is not sized. The rules every cabinet inherits are in the engine log,
+> project is a first draft of 2026-11-22: every device is planned, nothing is chosen or ordered.
+> Since 2026-11-23 the parts are placed in a working-assumption enclosure (placement layout, no
+> conductor routes). The rules every cabinet inherits are in the engine log,
 > `DECISIONS.md` at the repository root; the LH PoC facts in `projects/lh-poc/DECISIONS.md` do not
 > apply here unless this log repeats them.
 
@@ -19,23 +20,23 @@
 |---|---|---|---|---|
 | `mvp-scope-two-units` | Two units. Each has a separate rotary housing (a double-walled cylinder) and an outdoor electrical box, designed to last years outdoors. | MVP scope. | data.js | user |
 | `mvp-design-targets` | Design targets: IP65 and -20 to +45 C ambient. | IP65 is in the signed Annex 1; -20 to +45 C only in the pre-contract proposal (contract-pre-contract-only). | project | user |
-| `mvp-enclosure-own-double-walled` | The electrical box is a double-walled outdoor cabinet built by IO Builder (this reading is being confirmed with the user). Its size is derived from the content; until then it is "to be sized" and the project has no layout (project.js layout: false): no dimensions are invented. | No enclosure size or plate layout yet; invented geometry would produce lengths and order quantities. | project.js; cabinet.js | user |
+| `mvp-enclosure-own-double-walled` | The electrical box is a double-walled outdoor cabinet built by IO Builder (this reading is being confirmed with the user). Its size is derived from the content; until then it is "to be sized" and the project has no layout (project.js layout: false): no dimensions are invented. | No enclosure size or plate layout yet; invented geometry would produce lengths and order quantities. | project.js; cabinet.js | user; superseded on 2026-11-23 for the layout by `cab-enclosure-s3d` |
 | `mvp-pelv-only-on-pcb` | Only 24 V and 12 V PELV go on the control board (PCB). 230 V and PE stay on DIN rail with certified parts, and the safety chain stays wired. | Certification of the mains side; the safety chain must not depend on the board. | data.js -KF2 | user |
 | `mvp-fixed-installation` | The supply enters through a cable gland onto incoming supply terminals (-XD1); it is a fixed installation, so there is no plug. A lockable main switch (-QB1, EN 60204-1 5.3) follows. | Outdoor unit installed for years. | data.js -XD0, -XD1, -QB1, -WD1 | user |
-| `mvp-mains-protection` | 230 V on DIN rail: type 2 SPD 1+N (-FA1), RCCB type F (-FB1), MCBs for the drive, the 24 V supply, the 12 V supply, the climate unit, the heater and a spare (-FC1 to -FC6), a Modbus energy meter (-PG1, the power part of the sensor suite), a 24 V and a 12 V DIN-rail supply rated to start at -25 C (-TB1, -TB2). | User brief; the 12 V MCB and supply follow from the 12 V rail (mvp-12v-rail). | data.js | user |
+| `mvp-mains-protection` | 230 V on DIN rail: type 2 SPD 1+N (-FA1), RCCB type F (-FB1), MCBs for the drive, the 24 V supply, the 12 V supply, the climate unit, the heater and a spare (-FC1 to -FC6), a Modbus energy meter (-PG1, the power part of the sensor suite), a 24 V and a 12 V DIN-rail supply rated to start at -25 C (-TB1, -TB2). | User brief; the 12 V MCB and supply follow from the 12 V rail (mvp-12v-rail). | data.js | user; -TB2 dropped on 2026-11-23 (`cab-tb2-dropped`) |
 | `mvp-drive-placeholder` | The servo drive -TA1 is a placeholder: StepperOnline A6-EC 400 W with STO as in lh-poc; size open. | The MVP axis is not sized yet. | data.js -TA1 | user |
 | `mvp-control-board` | The industrial control board -KF2 is one device with its field connectors: per-branch fusing, switchable outputs for the camera, the 5G modem, the image processing computer and the fans (remote restart), fan outputs with tach feedback, inputs for the climate unit alarm, the box door signal and the water leak sensor, RS-485 sensor buses and M12 field connectors. | User brief. | data.js -KF2 | user |
 | `mvp-board-is-pc-companion` | The control board is the carrier and companion board of the motion and cabinet control PC: the PC 40-pin header drives the switchable outputs and reads the inputs, with isolation and protection to the 24 V field side on the board. The safety chain does not go through GPIO. | The user wants the PC I/O header used. | data.js -KF1, -KF2, -WG17 | user |
 | `mvp-gpio-off-realtime` | IO Builder accesses the GPIO header off the realtime threads. | GPIO access must not stall the fieldbus and motion cycles of the IO Builder server. | IO Builder integration | user |
 | `mvp-safety-chain-wired` | Safety chain, wired: emergency stop -SF1, door switches on the box (-BG3) and on the rotary housing service door (-BG4) remove both STO channels of the drive directly; brake relay -KF3 with freewheeling diode -RA1 as in lh-poc. | User brief; the same scheme as lh-poc. To be confirmed by the risk assessment of the MVP. | data.js sheet 4 | user |
-| `mvp-climate-unit` | Climate unit Seifert OC 5708-230V (-EC1) on the box, on its own MCB, with its alarm contact to the control board, a condensate drain, a flexible watertight hose that ventilates the camera tower, and the optional 400 W heater (-EB1). OPEN pending the F-gas check (mvp-open-climate-fgas). | User brief. | data.js -EC1, -EB1 | user |
-| `mvp-12v-rail` | The 12 V rail stays: it feeds the motion and cabinet control PC (12 V DC input) and the camera, through the control board. | The UP Squared 7100 takes 12 V DC. | data.js -TB2, -KF2 | user |
+| `mvp-climate-unit` | Climate unit Seifert OC 5708-230V (-EC1) on the box, on its own MCB, with its alarm contact to the control board, a condensate drain, a flexible watertight hose that ventilates the camera tower, and the optional 400 W heater (-EB1). OPEN pending the F-gas check (mvp-open-climate-fgas). | User brief. | data.js -EC1, -EB1 | user; unit replaced on 2026-11-23 by `cab-climate-oc8708` |
+| `mvp-12v-rail` | The 12 V rail stays: it feeds the motion and cabinet control PC (12 V DC input) and the camera, through the control board. | The UP Squared 7100 takes 12 V DC. | data.js -TB2, -KF2 | user; since 2026-11-23 the 12 V is made on -KF2 (`cab-tb2-dropped`) |
 | `mvp-motion-cabinet-pc` | The motion and cabinet control PC -KF1 is an UP Squared 7100, preferably the wide-temperature N97 SKU (-20 to 70 C; the standard N100 is only 0 to 60 C). It runs IO Builder as EtherCAT master and does motor control and cabinet control: climate, sensors, power switching over the 40-pin header and the control board. Facts from the shop page: 12 V DC input, 2x GbE (controller not stated), 2x RS-232/422/485 on a wafer, board 85.6 x 90 mm, fanless, 40-pin GPIO header (signals and logic level not stated: 3.3 V assumed until confirmed). | Roles confirmed by the user. | data.js -KF1 | user |
 | `mvp-pc-alternative-set-aside` | Alternative considered and set aside: INTELLI TWL01 (N150), 0 to 50 C and only a 10-pin GPIO. | Temperature range and GPIO. | none | user |
 | `mvp-image-processing-computer` | The image processing computer -KF5 is an ASRock Industrial iEP-6020E (NVIDIA Jetson Orin NX edge AI controller): camera images and computer vision. Datasheet facts: 12-36 V DC on a Phoenix connector with 80 V surge protection, so it runs straight from the 24 V rail; power draw not stated; DIN rail bracket, vertical; the 5G SKU measures 72 x 170 x 134 mm and weighs 1.7 kg; -25 to 50 C for the Orin NX, only with 0.5-0.8 m/s airflow; 2x GbE (I210AT), 1x RS-232, 1x RS-232/422/485, a DB15 with 4 DI / 4 DO and a DB15 with I2C/SPI/CAN. | Roles confirmed by the user. | data.js -KF5 | user |
 | `mvp-airflow-across-image-computer` | Requirement: the box circulation must blow across the image processing computer at 0.5-0.8 m/s. | The Orin NX is rated -25 to 50 C only with that airflow. | box layout (to come) | user |
 | `mvp-communication` | Communication: EtherCAT from the control PC to the drive; a small industrial Ethernet switch (-KF4) for the control PC, the image processing computer and the modem; a dual-SIM 5G modem with outdoor antennas (-TF1). | User brief. | data.js sheet 5 | user |
-| `mvp-sensors` | Temperature and humidity sensors on RS-485 at five points: box interior (-BT1), climate unit outlet (-BT2), camera tower (-BT3), behind the protective window for the dew point (-BT4), outside ambient (-BT5); a water leak sensor (-BL1) on a board input. | User brief (sensor suite of Annex 1). | data.js | user |
+| `mvp-sensors` | Temperature and humidity sensors on RS-485 at five points: box interior (-BT1), climate unit outlet (-BT2), camera tower (-BT3), behind the protective window for the dew point (-BT4), outside ambient (-BT5); a water leak sensor (-BL1) on a board input. | User brief (sensor suite of Annex 1). | data.js | user; box points changed on 2026-11-23 (`cab-temperature-points`) |
 | `mvp-rotary-housing` | Rotary housing: servo motor with brake and encoder, 2 inductive limit switches, the Sony camera (LH supplied) with its supply, the tower fan and the tower sensors. The 180 degree pan uses a cable loop, not a slip ring; the interconnect cables between the box and the housing are listed in data.js. | User brief. | data.js sheet 6 | user |
 | `mvp-designations` | Designations follow IEC 81346-2:2019 and terminal markings EN 60445, as in lh-poc. Classes chosen for new kinds of device are to be checked: FA (SPD), PG (energy meter), EC and EB (climate unit, heater), TF (5G modem), BL (leak sensor). | Consistency with lh-poc. | data.js | Claude, to check |
 
@@ -43,22 +44,106 @@
 
 | Id | Open item | Where |
 |---|---|---|
-| `mvp-open-climate-fgas` | Climate unit OPEN pending an F-gas check: the Seifert OC 5708-230V datasheet gives R134a (GWP 1430). Vendor summaries of EU 2024/573 say new self-contained units up to 12 kW need GWP below 150 from 2027-01-01, or at most 750 on safety grounds. The pre-contract proposal promised a thermoelectric unit with no refrigerant. | -EC1 |
+| `mvp-open-climate-fgas` | (2026-11-23: the working assumption OC 8708YF uses R1234yf, `cab-climate-oc8708`.) Climate unit OPEN pending an F-gas check: the Seifert OC 5708-230V datasheet gives R134a (GWP 1430). Vendor summaries of EU 2024/573 say new self-contained units up to 12 kW need GWP below 150 from 2027-01-01, or at most 750 on safety grounds. The pre-contract proposal promised a thermoelectric unit with no refrigerant. | -EC1 |
 | `mvp-open-5g-modem` | 5G modem supplier open, may be LH; antennas and their mounting open. Option: the 5G SKU of the image processing computer (iEP-6020E-003, M.2 B-key 5G module) could replace the separate modem, but with ONE nano SIM, not the dual-SIM failover of the pre-contract proposal. | -TF1, -KF5 |
 | `mvp-open-image-computer` | iEP-6020E SKU open; supplier open (IO Builder or LH); power draw not stated. | -KF5 |
 | `mvp-open-ethercat-nic` | UP Squared 7100: the GbE controller is not stated; OPEN whether it is suitable for the IO Builder EtherCAT master. | -KF1 |
 | `mvp-open-gpio-level` | UP Squared 7100 40-pin header: signals and logic level not stated; 3.3 V assumed until confirmed. | -KF1, -KF2 |
 | `mvp-open-camera-count` | Camera count per unit open (Sony, LH supplied); camera model, supply and image interface follow from it. | -BR1, -TB3, -WG9 |
 | `mvp-open-drive-size` | Servo drive and motor size open; -TA1 is a placeholder. | -TA1, -MA1 |
-| `mvp-open-enclosure-size` | Enclosure size open: derived from the content of the box. Until then no layout, no lengths and no order quantities. | cabinet.js |
+| `mvp-open-enclosure-size` | Enclosure size open: derived from the content of the box. Until then no layout, no lengths and no order quantities. (2026-11-23: working assumption `cab-enclosure-s3d`; parts placed, still no lengths or order quantities.) | cabinet.js |
 | `mvp-open-ratings` | MCB, fuse and conductor ratings open until the loads are known. | data.js |
+
+## Cabinet placement of 2026-11-23
+
+Files: `projects/lh-mvp/cabinet.js` (layout), `projects/lh-mvp/parts.js` (library parts),
+`project.js` (`layout: 'placement'`). Renders: `~/Documents/LH/Engineering/MVP/Cabinet/`
+(not versioned). DRAFT: the enclosure and most parts are working assumptions; nothing is ordered.
+The page shows the 3D view and the dimensioning; no conductor is routed, so it shows no lengths,
+no thermal model and no purchasing quantities (rule 10).
+
+### Facts used
+
+| Id | Fact | Where | Source |
+|---|---|---|---|
+| `cab-fact-s3d` | Spacial S3D wall enclosures (600 x 600 x 400 sibling NSYS3D6640): single-piece steel body, gutter-shaped front rail of double sheet thickness, plain door reversible to 120 deg, 3-point lock with a 3 mm double bar, one bottom cable gland plate for 600 mm width, IP66, IK10, RAL 7035; overall depth with the door 409 mm for the 400 mm body. The "P" suffix of NSYS3D12640P (with mounting plate) is not confirmed: se.com refuses automated reads. | cabinet.js enclosure | Schneider datasheet NSYS3D6640 (2024-11-27, supplyhouse.com copy) |
+| `cab-fact-nsymm126` | NSYMM126: plain plate 1150 x 550 x 1.8 mm, galvanised, 12 mm folded edges, screwed on the backstuds (M8), 180 kg; in the S3D the plate is B-50 x A-50, centred. The plate offset from the back wall is not stated. | cabinet.js plate | Schneider datasheet NSYMM126 (2024-11-27); S3D catalogue p. 75 (2015) |
+| `cab-fact-s3d-cutouts` | S3D "areas without cut-outs": the side panels are flat over C-23 mm of the depth (377 mm at 400 deep); 4 backstuds M8 x 25 near the back corners (23 / 38 mm from the edges); earthing studs M6 x 17.5 on both side walls 90-120 mm from the top, 50 mm from the front. | cabinet.js walls | S3D catalogue p. 75 (UE15MK03, 2015) |
+| `cab-fact-lugs` | NSYAEFPFSC: set of 4 steel rear lugs for S3D, 74 x 42 mm, 12 mm off the wall, M8 / M6, 250 kg, sealing gaskets included. | cabinet.js outside | Schneider datasheet NSYAEFPFSC (2024-11-27) |
+| `cab-fact-oc8708` | Seifert OC 8708 (230 V order number 87080...): 780/830 W at L35L35, 600/700 W at L35L50, 400 W heater option, R1234yf, rotary piston, -40 to 60 C, set 20-50 C, system air flow 280/300 m3/h, unimpeded 550/670 m3/h, wall mounted, 585 x 305 x 305 mm (H x W x D), 27 kg, IP56 / Type 12, 3, 3R, 4X, fuse 15 A (T), 4-pole power, 5-pole signal and 3-pole RS-485 Modbus connectors. The datasheet has no outline drawing: no cut-out and no air opening positions. | -EC1 | Seifert OC 87XX datasheet (07/2026), `~/Documents/LH/Engineering/MVP/OC 87XX DataSheet.pdf` |
+| `cab-fact-xdr240` | Mean Well XDR-240: 240 W DIN-rail supply, 40 x 125.2 x 116 mm (W x H x D), -40 to +85 C with derating, Modbus interface. The clip position is not read; taken as on the XDR-120E. | -TB1 | Mean Well XDR-240 datasheet |
+| `cab-fact-finder-22` | Finder 22.74: 4-pole modular contactor, 32 A AC-1, 8.5 A AC-7b per pole at 400 V, 35 x 85 x 64.4 mm (60.4 mm housing + 4 mm clip), AC/DC coil 24 V; contact code 1717 = 3 NO + 1 NC as mirror contact to EN 60947-4-1 (variant 7, only on 22.44/22.64/22.72/22.74). | -QA1 | Finder 22 series datasheet (VII-2026) |
+
+### Decisions
+
+| Id | Decision | Why | Where | Source |
+|---|---|---|---|---|
+| `cab-enclosure-s3d` | Enclosure: Schneider Spacial S3D NSYS3D12640P, 1200 x 600 x 400 mm, IP66, with mounting plate NSYMM126 (550 x 1150), plate offset 15 mm and door clearance 25 mm assumed (usable depth 360 mm). | Catalogue enclosure that is modified and reinforced; 400 mm depth to be checked against the climate unit (fits: 305 mm unit width on the 377 mm flat side panel). | cabinet.js | working assumption of 2026-11-22, PROPOSED BY CLAUDE, not explicitly confirmed by the user |
+| `cab-placement-layout` | The project has a placement layout (`layout: 'placement'`): parts placed, no conductor routes. The wire layout returns no stubs in this mode, so neither the page nor a tool derives a route or a length from it. | The task is placement, not wiring; rule 10 (no lengths before routes). | project.js; engine/settings.js hasRoutes | coordinating agent (task of 2026-11-23) |
+| `cab-outside-context` | Outside the box, drawn as context only: an own galvanised base frame with a cradle under the climate unit, and an own white aluminium sun shield 40 mm (30-50 mm) off the top, back and tower side, fixed to the four factory rear lugs NSYAEFPFSC, no new holes in the box. Frame height and shield details are open. | Outdoor unit for years in sun and heat. | cabinet.js outside | working assumption of 2026-11-22 |
+| `cab-climate-oc8708` | Climate unit -EC1: Seifert OC 8708YF-230V (R1234yf, 585 x 305 x 305 mm, 27 kg, IP56) outside on the LEFT side wall, the wall facing away from the tower (tower on the right), centred on the flat 377 mm of the side panel (z 36-341 mm), standing on the cradle 40 mm above the box bottom (y 575-1160 mm). | The user put the unit on the wall away from the tower; low on the wall so the cold air leaves near the duct and the cradle stays short. | data.js -EC1; cabinet.js walls | working assumption of 2026-11-22 (user, via the coordinating agent); position by Claude |
+| `cab-climate-openings` | PLACEHOLDER: the unit's return-air opening is drawn near its top (y 600-700) and its cold-air outlet near its bottom (y 1040-1140), 200 x 100 mm each, centred in its width. | Usual layout of side-mounted units; the OC 8708 cut-out drawing is not available. | cabinet.js EC1-ret, EC1-cold | Claude, placeholder |
+| `cab-cold-duct` | OPEN: a duct carries the cold air from the outlet to the hose flange on the tower side: a hood over the outlet, a 102 x 120 mm run along the plate bottom behind the cables that rise from the gland plate, and a transition to the hose flange. Open: the path, the section, and whether all the cold air goes to the tower (tower first, then the box through the conduit) or part of it stays in the box. | The unit is on the wall away from the tower; the hose leaves on the tower side. | cabinet.js airDucts | Claude, flagged open |
+| `cab-hose-conduit` | Hose flange low and conduit flange high on the right (tower) wall, both DN100 placeholders (flanges 130 and 140 mm); the tower stands about 200 mm to the right. The conduit brings the tower cables in next to the drive and the -KF5 column. | User air loop: cold air out through the hose, back through the conduit; diameters open (tower heat load and air flow not known). | cabinet.js walls, outside | user concept; sizes by Claude, placeholder |
+| `cab-vent` | Membrane vent (IP66, M12 placeholder) in the bottom gland plate. | Keeps the box at ambient, so the tower runs at slight overpressure; the bottom is out of the rain. | cabinet.js walls | user concept; place by Claude |
+| `cab-rows` | Plate rows from the top: D1; -KF2 with -KF1 stacked (left) and -KF5 on R1 with box fan 1 under it (right), the hot zone at the top next to the conduit; drive -TA1 in the right column under -KF5; R2: -TB1, -XD3, -XD4, -RA1, -KF3, -XD5, -XD6, -KF4, -TF1; R3: -QB1, -FA1, -PG1, -FB1, -FC1 to -FC6, -XD9, -QA1; R4: -XD1, -XE1, -XD2 and the reserve; at the bottom the cold-air duct. Wire ducts 40 x 60 mm, size to confirm with the conductor count. | Mains near the bottom entry, the computers and the drive near the conduit to the tower, the return air from the tower across -KF5 first. | cabinet.js | Claude, proposal |
+| `cab-kf2-stack` | -KF2 on 10 x M4 x 10 mm standoffs at its holes; -KF1 per kf2-board.json stack: heatsink underside 18.35 mm, top 65.98 mm above the plate, 5 standoffs from the -KF2 top (11.6 mm) to the UP board (36.6 mm). The -KF2 model is the rev 0.1 STEP (`cad/KF2_kf2-rev0.1/`); rev 0.2 is expected to keep the 270 x 180 mm outline and the 10 holes. | Board spec; another work stream revises the board. | cabinet.js free; parts/devices.js | kf2-board.json; coordinating agent (2026-11-23) |
+| `cab-qa1-contactor` | New -QA1 between -FC1 and -TA1: Finder 22.74.0.024.1717 (3 NO + 1 NC mirror contact, 24 V AC/DC coil, 35 x 85 x 64.4 mm): L and N through two NO contacts, the third NO spare, the NC mirror contact to -KF2 X33 (spare DI4). The coil is fed by -KF2 through an output in series with a hardware watchdog, still being designed: coil wires 64 and 65 are planned only. | The user wants the drive de-energized by a contactor with feedback. | data.js -QA1, wires 18, 19, 62-67 | user request of 2026-11-23; type proposed by Claude |
+| `cab-tb2-dropped` | -TB2 dropped: the 12 V is made on -KF2 from 24 V. Its wires 24-26, 35 and 36 are retired, -KF2 loses its 12 V input pins, -FC3 stays as a spare MCB. | Fewer parts; the board revision makes the 12 V. | data.js; project.js retiredWireIds | user decision of 2026-11-23 (via the coordinating agent) |
+| `cab-tb1-240w` | -TB1 about 240 W / 10 A at 24 V: Mean Well XDR-240-24 proposed (40 x 125.2 x 116 mm, -40 to +85 C). The lh-poc supplies as built are Mean Well XDR-120E (projects/lh-poc/DECISIONS.md `power-supplies-meanwell-xdr120e`); the Schneider ABL units were only an earlier lh-poc choice, so the same family is the XDR. | It now feeds everything on 24 V. | data.js -TB1; parts.js | user decision of 2026-11-23 (240 W); type by Claude |
+| `cab-temperature-points` | Box temperature points are NTC 10k: C1 in the cold air at the hose take-off, C2 in the hot zone at the top near -KF5 and -KF1. The box T/RH is the SHT40 on -KF2 (C4). The bottom point at the cable entries (old C3) is dropped. The outside probe A1 (T/RH in a radiation shield) stays, outside the box. data.js still lists -BT1, -BT2 and -BT5 as RS-485 probes: the data.js integration replaces them. | User decision on the sensor zones. | cabinet.js C1, C2, outside A1 | user decision of 2026-11-23 (via the coordinating agent) |
+| `cab-box-fans` | Box fan 1 (-KF2 X20) on a bracket under -KF5, blowing up along it; box fan 2 (X22) on the inner face of the left wall in the top zone. GQ2 and GQ3 are proposed designations (not in data.js yet); 92 mm 4-wire fans assumed. The 0.5-0.8 m/s across -KF5 is to be verified. | -KF5 is rated to 50 C only with that air flow. | cabinet.js | Claude, proposal |
+| `cab-m12-sockets` | The tower M12 sockets (W-X10, W-X13, W-X21, W-X41, W-X45) sit on an inner bracket of the right wall under the conduit flange; the outside ones (W-X44, W-X46) in the gland plate. | kf2-m12-wall; the conduit brings the tower cables into the box. | cabinet.js walls | Claude, proposal; see `cab-open-m12-conduit` |
+| `cab-door` | Emergency stop -SF1 on the door, upper right; door switch -BG3 at the top of the frame on the lock side; door hinged on the left (assumed). | Reachable from the front; the right side faces the tower at 200 mm. | cabinet.js door, walls | Claude, proposal |
+
+### Placeholders (no reliable geometry yet)
+
+| Part | Drawn as | Source of the assumption |
+|---|---|---|
+| -QB1, -FA1, -PG1 | 36 x 90 x 70 mm rail boxes | 2-module DIN devices, types open |
+| -KF4 | 25 x 100 x 90 mm | small DIN switch, type open |
+| -TF1 | 50 x 120 x 100 mm | 5G router on a DIN bracket, supplier open |
+| -KF5 | 72 wide x 170 tall x 134 deep | catalogue size, axis assignment assumed |
+| -FB1, -FC1 to -FC6, -TA1, -KF3 | lh-poc library parts (Siemens 5SV3314-3, Acti9 iC60N 1P, A6-EC 400 W, Finder 38.51) | same roles, data.js types open (-TA1 is a placeholder already) |
+| GQ2, GQ3 | 92 x 92 x 25 mm | fan type open |
+| C1, C2 | 10 x 10 / 8 x 8 mm markers | NTC on a holder |
+| -BL1 | 40 x 40 x 15 mm | type open |
+| -EC1 openings | 200 x 100 mm each | cut-out drawing missing |
+| cold-air duct | hood 67 x 140 x 285, run 102 x 120, transition 40 x 125 x 160 mm | path open |
+| hose and conduit | DN100, flanges 130 and 140 mm, stubs 60 mm | diameters open |
+| gland plate | 495 x 220 mm | S3D plate size for 600 x 400 not confirmed |
+| -WD1 gland, membrane vent | M20, M12 | cable size and vent type open |
+| M12 sockets | 20 mm round, 35 mm deep | Phoenix SACC-E-M12FS body not read |
+| plate offset, door clearance | 15 mm, 25 mm | to measure on a delivered S3D or its DXF |
+| base frame, cradle, sun shield, A1 shield, tower plane | context boxes | own designs not drawn yet |
+
+### Open items
+
+| Id | Open item | Where |
+|---|---|---|
+| `cab-open-cutout` | OC 8708 cut-out drawing from Seifert: opening positions and sizes, fixing holes, sealing and the cabinet-side rating. | -EC1 |
+| `cab-open-duct` | Cold-air duct: path, section, material, and the split between tower and box. | airDucts |
+| `cab-open-hose` | Hose and conduit diameters from the tower heat load and the air flow (the unit moves 280-300 m3/h in the system). | walls |
+| `cab-open-m12-conduit` | With the tower cables inside the sealed conduit loop, are the M12 wall sockets of kf2-m12-wall still wanted for the tower, or do the cables plug onto the board directly? | W-X10 ... W-X45 |
+| `cab-open-s3d-checks` | Confirm NSYS3D12640P includes the NSYMM126 plate; measure the plate offset and the door clearance (or read the Schneider DXF); door hinge side. | enclosure |
+| `cab-open-antennas` | 5G antennas not placed: not under the aluminium sun shield. | -TF1 |
+
+### Space reserve (2026-11-23)
+
+Rails: R1 22 mm free of 106 (21 %), R2 77.4 of 340 (23 %), R3 181.8 of 500 (36 %), R4 423.2 of
+500 (85 %); 704 mm of 1446 mm rail free. Plate footprint not covered by a part, duct, clearance or
+the cold-air duct: about 256 000 of 632 500 mm2 (40 %, gaps between parts included). Depth: the
+deepest item needs 210 mm (-TA1 with its cable bend) of 360 mm usable.
 
 ## Check outputs
 
-The schematic check of 2026-11-22 is recorded in `tools/golden/lh-mvp/` as a baseline for later
-changes, not as an accepted result: no circuit page is drawn yet, so 114 conductor ends are
-unplaced (wires 0/61, cable cores 0/29, bundle cables 0/24) and the set holds 8 generated pages.
-The other checks need the enclosure layout and do not run for this project.
+The schematic check is recorded in `tools/golden/lh-mvp/` as a baseline for later changes, not
+as an accepted result: no circuit page is drawn yet, so every conductor end is unplaced and the
+set holds 8 generated pages. 2026-11-22: 114 conductors (wires 0/61, cable cores 0/29, bundle
+cables 0/24). 2026-11-23: 115 (wires 0/62): wires 18 and 19 now end on -QA1, wires 62-67 are new
+(-QA1 to -TA1, coil, mirror contact), wires 24-26, 35 and 36 left with -TB2, and the device list
+shows -QA1 instead of -TB2. The other checks need conductor routes and do not run for this
+project.
 
 ## Control board -KF2 draft of 2026-11-22
 

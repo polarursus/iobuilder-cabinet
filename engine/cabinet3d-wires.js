@@ -295,12 +295,15 @@ Wiring.cabinet3dWires = (function () {
     });
   }
 
-  // Returns { stubs, missing, ends }: missing lists the ends that got no stub, with a reason.
+  // Returns { stubs, missing, ends }: missing lists the ends that got no stub, with a reason. A
+  // project without conductor routes (placement layout) gets no stubs, so no tool derives a route
+  // or a length from it.
   function layout(model, data, extras) {
     const ends = E.collectEnds(data);
     const byPin = E.byPin(ends);
     const stubs = [];
     const missing = [];
+    if (!Wiring.settings.hasRoutes()) return { stubs, missing, ends };
     terminalStubs(model, byPin, extras, stubs);
     deviceStubs(model, data, byPin, stubs, missing);
     trimAtDucts(model, stubs);

@@ -1,8 +1,8 @@
 window.Wiring = window.Wiring || {};
 
 // Digitize R MVP (draft, 2 units): the outdoor electrical box and the rotary housing of one unit.
-// Everything is planned: no part is chosen or ordered, and the enclosure is not sized, so no
-// conductor has a length. Device designations follow IEC 81346-2:2019 (FA overvoltage, FB residual
+// Everything is planned: no part is chosen or ordered. The enclosure and the parts are placed
+// (cabinet.js, placement layout) but no conductor is routed, so no conductor has a length. Device designations follow IEC 81346-2:2019 (FA overvoltage, FB residual
 // current, FC overcurrent protection, QB switching, PG measuring, TA/TB/TF converters, KF
 // signal processing, EB heating, EC cooling, GQ fan, SF manual control, BG position, BT
 // temperature, BL level, BR camera, MA motor, RA diode, XD power and XE earth terminals, WD power
@@ -14,7 +14,7 @@ Wiring.data = {
     project: 'Digitize R MVP, 2 units',
     drawingNo: 'IOB-DR-MVP-E01',
     revision: 'draft',
-    date: '2026-11-22',
+    date: '2026-11-23',
     company: 'IO Builder Kft.',
     state: 'DRAFT'
   },
@@ -107,9 +107,9 @@ Wiring.data = {
       ]
     },
     {
-      id: 'FC3', name: 'MCB, 12 V supply', type: '1-pole MCB, rating open', group: 'protection',
+      id: 'FC3', name: 'MCB, spare', type: '1-pole MCB, rating open', group: 'protection',
       x: 1100, y: 360, w: 190, h: 140,
-      part: 'type open', source: 'feeds the 12 V supply -TB2', state: 'planned',
+      part: 'type open', source: 'spare: fed the 12 V supply -TB2, dropped on 2026-11-23 (12 V is made on -KF2)', state: 'planned',
       pins: [
         { id: '1', side: 'l', at: 90, label: '1' },
         { id: '2', side: 'r', at: 90, label: '2' }
@@ -192,21 +192,9 @@ Wiring.data = {
       ]
     },
     {
-      id: 'TB1', name: 'Power supply 24 V DC', type: '24 V DIN-rail supply, start-up rated at -25 C', group: 'supply',
+      id: 'TB1', name: 'Power supply 24 V DC', type: '24 V DIN-rail supply, about 240 W / 10 A, start-up rated at -25 C', group: 'supply',
       x: 1330, y: 60, w: 190, h: 190,
-      part: 'type open', source: 'feeds the 24 V side of the control board -KF2', state: 'planned',
-      pins: [
-        { id: 'L', side: 'l', at: 90, label: 'L' },
-        { id: 'N', side: 'l', at: 115, label: 'N' },
-        { id: 'PE', side: 'l', at: 140, label: 'PE' },
-        { id: 'VP', side: 'r', at: 90, label: '+V' },
-        { id: 'VM', side: 'r', at: 115, label: '-V' }
-      ]
-    },
-    {
-      id: 'TB2', name: 'Power supply 12 V DC', type: '12 V DIN-rail supply, start-up rated at -25 C', group: 'supply',
-      x: 1330, y: 290, w: 190, h: 190,
-      part: 'type open', source: 'the 12 V rail for the motion and cabinet control PC and the camera, through the control board -KF2', state: 'planned',
+      part: 'Mean Well XDR-240-24 (proposal, same family as the lh-poc supplies)', source: 'feeds the control board -KF2, which also makes the 12 V from it (the 12 V supply -TB2 was dropped on 2026-11-23); datasheet: 40 x 125.2 x 116 mm, -40 to +85 C', state: 'planned',
       pins: [
         { id: 'L', side: 'l', at: 90, label: 'L' },
         { id: 'N', side: 'l', at: 115, label: 'N' },
@@ -236,10 +224,26 @@ Wiring.data = {
       ]
     },
     {
-      id: 'EC1', name: 'Climate unit', type: 'Seifert OC 5708-230V roof/side unit on the box; OPEN: F-gas check (datasheet: R134a, GWP 1430)', group: 'cooling', location: 'wall',
+      id: 'QA1', name: 'Drive contactor', type: 'modular contactor between -FC1 and -TA1: 230 V AC main contacts (L and N), 24 V DC coil, NC mirror contact (EN 60947-4-1 Annex F) to a -KF2 input', group: 'protection',
+      x: 1330, y: 290, w: 190, h: 265,
+      part: 'Finder 22.74.0.024.1717 (proposal)', source: '4-pole 32 A AC-1, 3 NO + 1 NC mirror contact, 24 V AC/DC coil, 35 x 85 x 64.4 mm (Finder 22 series datasheet); coil control still being designed: a -KF2 output in series with a hardware watchdog', state: 'planned',
+      note: 'De-energizes the servo drive -TA1. Third NO contact spare. The coil wiring is planned only.',
+      pins: [
+        { id: '1', side: 'l', at: 90, label: '1 (L in)' },
+        { id: '3', side: 'l', at: 115, label: '3 (N in)' },
+        { id: 'A1', side: 'l', at: 140, label: 'A1 coil +' },
+        { id: 'A2', side: 'l', at: 165, label: 'A2 coil' },
+        { id: '2', side: 'r', at: 90, label: '2 (L out)' },
+        { id: '4', side: 'r', at: 115, label: '4 (N out)' },
+        { id: '21', side: 'r', at: 140, label: '21 NC mirror' },
+        { id: '22', side: 'r', at: 165, label: '22 NC mirror' }
+      ]
+    },
+    {
+      id: 'EC1', name: 'Climate unit', type: 'Seifert OC 8708YF-230V wall-mounted unit on the side wall facing away from the tower; R1234yf (GWP below 1); working assumption', group: 'cooling', location: 'wall',
       x: 1580, y: 640, w: 190, h: 190,
-      part: 'Seifert OC 5708-230V (OPEN)', source: 'own MCB -FC4; alarm contact to the control board; condensate drain; hose to the camera tower', state: 'planned',
-      note: 'Flexible watertight hose from the unit to the camera tower ventilates the tower. Condensate drain led out of the box. OPEN pending the F-gas check: see projects/lh-mvp/DECISIONS.md.',
+      part: 'Seifert OC 8708YF-230V (order number 87080..., working assumption)', source: 'datasheet OC 87XX: 780/830 W at L35L35, 585 x 305 x 305 mm (H x W x D), 27 kg, IP56, wall mounted, RS-485 Modbus; own MCB -FC4; alarm contact to the control board; condensate drain; cold air to the camera tower through a duct and a hose', state: 'planned',
+      note: 'The cut-out drawing is not available yet: the openings drawn in the box wall are placeholders. Its cold air goes through a duct inside the box to the hose to the camera tower (path OPEN); the air comes back through the cable conduit.',
       pins: [
         { id: 'L', side: 'l', at: 90, label: 'L' },
         { id: 'N', side: 'l', at: 115, label: 'N' },
@@ -248,7 +252,7 @@ Wiring.data = {
       ]
     },
     {
-      id: 'EB1', name: 'Heater', type: '400 W heater, option of the climate unit (optional)', group: 'cooling', location: 'wall',
+      id: 'EB1', name: 'Heater', type: '400 W heater, option of the climate unit (optional; OC 8708 order option "with heater", built into the unit)', group: 'cooling', location: 'wall',
       x: 1580, y: 900, w: 190, h: 190,
       part: 'option of the climate unit (OPEN)', source: 'own MCB -FC5', state: 'planned',
       pins: [
@@ -265,8 +269,7 @@ Wiring.data = {
       pins: [
         { id: 'VP24', side: 'l', at: 90, label: '24 V in +' },
         { id: 'VM24', side: 'l', at: 115, label: '24 V in -' },
-        { id: 'VP12', side: 'l', at: 140, label: '12 V in +' },
-        { id: 'VM12', side: 'l', at: 165, label: '12 V in -' },
+        { id: 'QA', side: 'l', at: 140, label: 'contactor -QA1 coil out (watchdog, being designed)', kind: 'conn' },
         { id: 'GPIO', side: 'l', at: 190, label: '40-pin header to the PC', kind: 'conn' },
         { id: 'COM1', side: 'l', at: 215, label: 'RS-485 1 from the PC', kind: 'conn' },
         { id: 'COM2', side: 'l', at: 240, label: 'RS-485 2 from the PC', kind: 'conn' },
@@ -282,6 +285,7 @@ Wiring.data = {
         { id: 'X30', side: 'r', at: 265, label: 'X30 climate alarm in', kind: 'conn' },
         { id: 'X31', side: 'r', at: 290, label: 'X31 box door in', kind: 'conn' },
         { id: 'X32', side: 'r', at: 315, label: 'X32 water leak in', kind: 'conn' },
+        { id: 'X33', side: 'r', at: 415, label: 'X33 contactor -QA1 feedback in (spare DI4)', kind: 'conn' },
         { id: 'X40', side: 'r', at: 340, label: 'X40 RS-485 box sensors', kind: 'conn' },
         { id: 'X41', side: 'r', at: 365, label: 'X41 RS-485 tower sensors', kind: 'conn' },
         { id: 'X42', side: 'r', at: 390, label: 'X42 RS-485 energy meter', kind: 'conn' }
@@ -559,7 +563,7 @@ Wiring.data = {
     }
   ],
 
-  // Single wires inside the box. No length: the enclosure is not laid out yet.
+  // Single wires inside the box. No length: no conductor is routed yet.
   wires: [
     { id: '1', sheet: '2', kind: 'ac', from: 'XD1.Lo', to: 'QB1.1', fn: 'L to the main switch', mm2: 2.5, color: 'BN', status: 'to verify' },
     { id: '2', sheet: '2', kind: 'ac', from: 'XD1.No', to: 'QB1.3', fn: 'N to the main switch', mm2: 2.5, color: 'BU', status: 'to verify' },
@@ -578,15 +582,14 @@ Wiring.data = {
     { id: '15', sheet: '2', kind: 'ac', from: 'FC5.1', to: 'FC6.1', fn: 'L bridge FC5 to FC6', mm2: 2.5, color: 'BN', status: 'to verify' },
     { id: '16', sheet: '2', kind: 'ac', from: 'FB1.N2', to: 'XD9.N1', fn: 'N to the N distribution', mm2: 2.5, color: 'BU', status: 'to verify' },
     { id: '17', sheet: '2', kind: 'pe', from: 'XD1.PEo', to: 'XE1.p2', fn: 'PE from the supply', mm2: 4, color: 'GNYE', status: 'to verify' },
-    { id: '18', sheet: '2', kind: 'ac', from: 'FC1.2', to: 'TA1.L1', fn: 'L servo drive', mm2: 1.5, color: 'BN', status: 'to verify' },
-    { id: '19', sheet: '2', kind: 'ac', from: 'XD9.N2', to: 'TA1.L2', fn: 'N servo drive', mm2: 1.5, color: 'BU', status: 'to verify' },
+    { id: '18', sheet: '2', kind: 'ac', from: 'FC1.2', to: 'QA1.1', fn: 'L servo drive to the contactor', mm2: 1.5, color: 'BN', status: 'to verify' },
+    { id: '19', sheet: '2', kind: 'ac', from: 'XD9.N2', to: 'QA1.3', fn: 'N servo drive to the contactor', mm2: 1.5, color: 'BU', status: 'to verify' },
+    { id: '62', sheet: '2', kind: 'ac', from: 'QA1.2', to: 'TA1.L1', fn: 'L servo drive after the contactor', mm2: 1.5, color: 'BN', status: 'to verify' },
+    { id: '63', sheet: '2', kind: 'ac', from: 'QA1.4', to: 'TA1.L2', fn: 'N servo drive after the contactor', mm2: 1.5, color: 'BU', status: 'to verify' },
     { id: '20', sheet: '2', kind: 'pe', from: 'XE1.p3', to: 'TA1.PE', fn: 'PE servo drive', mm2: 2.5, color: 'GNYE', status: 'to verify' },
     { id: '21', sheet: '2', kind: 'ac', from: 'FC2.2', to: 'TB1.L', fn: 'L 24 V supply', mm2: 1.5, color: 'BN', status: 'to verify' },
     { id: '22', sheet: '2', kind: 'ac', from: 'XD9.N3', to: 'TB1.N', fn: 'N 24 V supply', mm2: 1.5, color: 'BU', status: 'to verify' },
     { id: '23', sheet: '2', kind: 'pe', from: 'XE1.p4', to: 'TB1.PE', fn: 'PE 24 V supply', mm2: 1.5, color: 'GNYE', status: 'to verify' },
-    { id: '24', sheet: '2', kind: 'ac', from: 'FC3.2', to: 'TB2.L', fn: 'L 12 V supply', mm2: 1.5, color: 'BN', status: 'to verify' },
-    { id: '25', sheet: '2', kind: 'ac', from: 'XD9.N4', to: 'TB2.N', fn: 'N 12 V supply', mm2: 1.5, color: 'BU', status: 'to verify' },
-    { id: '26', sheet: '2', kind: 'pe', from: 'XE1.p5', to: 'TB2.PE', fn: 'PE 12 V supply', mm2: 1.5, color: 'GNYE', status: 'to verify' },
     { id: '27', sheet: '2', kind: 'ac', from: 'FC4.2', to: 'XD2.L1', fn: 'L climate unit', mm2: 1.5, color: 'BN', status: 'to verify' },
     { id: '28', sheet: '2', kind: 'ac', from: 'XD9.N5', to: 'XD2.N1', fn: 'N climate unit', mm2: 1.5, color: 'BU', status: 'to verify' },
     { id: '29', sheet: '2', kind: 'pe', from: 'XE1.p6', to: 'XD2.PE1', fn: 'PE climate unit', mm2: 1.5, color: 'GNYE', status: 'to verify' },
@@ -595,8 +598,6 @@ Wiring.data = {
     { id: '32', sheet: '2', kind: 'pe', from: 'XE1.p7', to: 'XD2.PE2', fn: 'PE heater', mm2: 1.5, color: 'GNYE', status: 'to verify' },
     { id: '33', sheet: '3', kind: 'dc', from: 'TB1.VP', to: 'KF2.VP24', fn: 'L+ 24 V to the control board', mm2: 1.5, color: 'RD', status: 'to verify' },
     { id: '34', sheet: '3', kind: 'dc', from: 'TB1.VM', to: 'KF2.VM24', fn: 'M 24 V to the control board', mm2: 1.5, color: 'BU', status: 'to verify' },
-    { id: '35', sheet: '3', kind: 'dc', from: 'TB2.VP', to: 'KF2.VP12', fn: 'L+ 12 V to the control board', mm2: 1.5, color: 'WH', status: 'to verify' },
-    { id: '36', sheet: '3', kind: 'dc', from: 'TB2.VM', to: 'KF2.VM12', fn: 'M 12 V to the control board', mm2: 1.5, color: 'BU', status: 'to verify' },
     { id: '37', sheet: '3', kind: 'dc', from: 'KF2.S+', to: 'XD3.P1', fn: 'L+ 24 V safety and drive I/O (fused on the board)', mm2: 1.5, color: 'RD', status: 'to verify' },
     { id: '38', sheet: '3', kind: 'dc', from: 'KF2.S-', to: 'XD3.M1', fn: 'M 24 V safety and drive I/O', mm2: 1.5, color: 'BU', status: 'to verify' },
     { id: '39', sheet: '3', kind: 'pe', from: 'XD3.M2', to: 'XE1.p8', fn: 'M of the PELV system earthed at one point', mm2: 1.5, color: 'GNYE', status: 'to verify' },
@@ -621,7 +622,11 @@ Wiring.data = {
     { id: '58', sheet: '4', kind: 'ctl', from: 'XD5.M1', to: 'XD5.M2', fn: 'M bridge to limit switch 2', mm2: 0.75, color: 'BU', status: 'to verify' },
     { id: '59', sheet: '5', kind: 'ctl', from: 'PG1.A', to: 'KF2.X42', fn: 'RS-485 A energy meter', mm2: 0.5, color: 'WH', status: 'to verify' },
     { id: '60', sheet: '5', kind: 'ctl', from: 'PG1.B', to: 'KF2.X42', fn: 'RS-485 B energy meter', mm2: 0.5, color: 'BN', status: 'to verify' },
-    { id: '61', sheet: '5', kind: 'ctl', from: 'PG1.GND', to: 'KF2.X42', fn: 'RS-485 GND energy meter', mm2: 0.5, color: 'GY', status: 'to verify' }
+    { id: '61', sheet: '5', kind: 'ctl', from: 'PG1.GND', to: 'KF2.X42', fn: 'RS-485 GND energy meter', mm2: 0.5, color: 'GY', status: 'to verify' },
+    { id: '64', sheet: '3', kind: 'ctl', from: 'KF2.QA', to: 'QA1.A1', fn: 'contactor coil + (planned only: -KF2 output in series with a hardware watchdog, being designed)', mm2: 0.75, color: 'RD', status: 'to verify', note: 'planned only' },
+    { id: '65', sheet: '3', kind: 'ctl', from: 'QA1.A2', to: 'KF2.QA', fn: 'contactor coil M (planned only)', mm2: 0.75, color: 'BU', status: 'to verify', note: 'planned only' },
+    { id: '66', sheet: '3', kind: 'ctl', from: 'KF2.X33', to: 'QA1.21', fn: '24 V to the contactor NC mirror contact (input supply of X33)', mm2: 0.5, color: 'RD', status: 'to verify' },
+    { id: '67', sheet: '3', kind: 'ctl', from: 'QA1.22', to: 'KF2.X33', fn: 'contactor NC mirror contact back to the -KF2 input (closed = drive de-energized)', mm2: 0.5, color: 'WH', status: 'to verify' }
   ],
 
   // Cables; the ones between the box and the rotary housing run in a cable loop for the 180
@@ -820,14 +825,15 @@ Wiring.data = {
 
   // Open questions of the draft; the decisions and contract facts are in projects/lh-mvp/DECISIONS.md.
   openItems: [
-    { topic: 'Enclosure', text: 'A double-walled outdoor cabinet built by IO Builder (reading being confirmed with the user). Its size is to be derived from the content; until then there is no layout, so no 3D view, routes, lengths or purchasing quantities.' },
-    { topic: 'Climate unit', text: 'OPEN, pending an F-gas check: the Seifert OC 5708-230V datasheet gives R134a (GWP 1430); vendor summaries of EU 2024/573 say new self-contained units up to 12 kW need GWP below 150 from 2027-01-01, or at most 750 on safety grounds.' },
+    { topic: 'Enclosure', text: 'Working assumption: Schneider Spacial S3D NSYS3D12640P, 1200 x 600 x 400 mm, IP66, mounting plate NSYMM126 (550 x 1150), on an own galvanised base frame with a cradle for the climate unit and an own white aluminium sun shield. Proposed by Claude, not confirmed by the user. Parts are placed (placement layout); no conductor is routed yet, so there are no lengths or purchasing quantities.' },
+    { topic: 'Climate unit', text: 'Working assumption: Seifert OC 8708YF-230V (R1234yf, 585 x 305 x 305 mm, 27 kg, IP56) on the side wall facing away from the tower. The cut-out drawing is missing: the wall openings and the cold-air duct to the tower hose are placeholders.' },
     { topic: 'Airflow for the image processing computer', text: 'The iEP-6020E (Orin NX) is rated -25 to 50 C only with 0.5-0.8 m/s airflow: the box circulation must blow across it.' },
     { topic: 'Motion and cabinet control PC', text: 'UP Squared 7100: the GbE controller is not stated; OPEN whether it suits the IO Builder EtherCAT master. GPIO logic level not stated, 3.3 V assumed until confirmed.' },
     { topic: 'Image processing computer', text: 'ASRock Industrial iEP-6020E: SKU open; supplier open (IO Builder or LH); power draw not stated. The 5G SKU (iEP-6020E-003) could replace the separate 5G modem, but with one nano SIM instead of the dual-SIM failover of the pre-contract proposal.' },
     { topic: '5G modem', text: 'Supplier open, may be LH; antennas and their mounting open.' },
     { topic: 'Camera', text: 'Sony, LH supplied; count per unit open; camera supply and image interface follow the camera model.' },
     { topic: 'Servo drive', text: 'StepperOnline A6-EC 400 W with STO is a placeholder from lh-poc; the size is open.' },
+    { topic: 'Drive contactor', text: '-QA1 (Finder 22.74.0.024.1717 proposed) de-energizes the drive; its coil control (a -KF2 output in series with a hardware watchdog) is still being designed, so the coil wires are planned only.' },
     { topic: 'Safety chain', text: 'Emergency stop and both door switches remove both STO channels directly, as in lh-poc; to be confirmed by the risk assessment of the MVP.' },
     { topic: 'Ratings', text: 'MCB, fuse and conductor ratings are open until the loads are known.' }
   ]
