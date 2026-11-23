@@ -82,7 +82,7 @@ async function runOne(ctx, id, threads) {
   const coarseDir = path.join(ctx.dir, 'coarse');
   fs.mkdirSync(coarseDir, { recursive: true });
   const t0 = Date.now();
-  const cs = settingsFile(ctx, `coarse-${id}`, { threads, maxIter: 3000, minIter: 250, report: 50 });
+  const cs = settingsFile(ctx, `coarse-${id}`, { threads, maxIter: 1200, minIter: 250, report: 50 });
   const grid = (h) => path.join(ctx.dir, `grid-${h}mm.json`);
   const runs = path.join(ctx.dir, 'runs.json');
   // A converged coarse pass newer than its grid and the runs is used again.
