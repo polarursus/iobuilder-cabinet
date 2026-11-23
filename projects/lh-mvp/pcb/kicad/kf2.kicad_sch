@@ -197,7 +197,7 @@
 		)
 		(instances (project "kf2" (path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17" (page "8"))))
 	)
-	(text "X03 X10 X11 X12 X13 X14 X15 X16 X17"
+	(text "X03 X10 X11 X12 X13 X14 X16 X17 X18"
 		(exclude_from_sim no)
 		(at 225.52 116.26 0)
 		(effects (font (size 1.27 1.27)) (justify left bottom))
@@ -251,7 +251,7 @@
 		)
 		(instances (project "kf2" (path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17" (page "10"))))
 	)
-	(text "U60 Q20 U61 U64 U62 U63 Q24"
+	(text "U60 Q20 U61 U64 U65 U66 U62 U63 Q24 SW4"
 		(exclude_from_sim no)
 		(at 27.4 151.82 0)
 		(effects (font (size 1.27 1.27)) (justify left bottom))
@@ -485,37 +485,37 @@
 		(effects (font (size 3 3) (bold yes)) (justify left bottom))
 		(uuid "795c8b29-f491-53ec-9beb-c978e104ce2d")
 	)
-	(text "Board 270 x 180 x 1.6 mm, 4 layers (L1 2 oz signals and pours, L2 GND plane, L3 +24V/+12V planes, L4 2 oz),"
+	(text "Board 240 x 152 x 1.6 mm, 6 layers (L1 signals, L2 GND, L3 signals, L4 +24V/+12V/3V3 split, L5 GND, L6 signals),"
 		(exclude_from_sim no)
 		(at 25.4 33.02 0)
 		(effects (font (size 1.5 1.5)) (justify left bottom))
 		(uuid "9584e0f1-07c6-503b-8064-fad24a0aed01")
 	)
-	(text "FR-4 TG155, ENIG, JLCPCB. PELV 24 V and 12 V distribution and control only: no 230 V and no PE on the board."
+	(text "FR-4 TG155, ENIG, JLCPCB. PELV 24 V only (12 V made on the board): no 230 V and no PE on the board."
 		(exclude_from_sim no)
 		(at 25.4 36.62 0)
 		(effects (font (size 1.5 1.5)) (justify left bottom))
 		(uuid "548f6512-a7c8-5aaa-8456-c603c769f62f")
 	)
-	(text "The -KF1 UP Squared 7100 sits above the board on 5 x M2.5 x 25 mm standoffs; J1 links to its CN8 with an 80 mm ribbon."
+	(text "The -KF1 UP Squared 7100 sits above the board on 5 x M2.5 x 25 mm standoffs; J1 links to its CN8 with an 80 mm"
 		(exclude_from_sim no)
 		(at 25.4 40.22 0)
 		(effects (font (size 1.5 1.5)) (justify left bottom))
 		(uuid "af967827-9dbf-502b-98de-d1f6760201eb")
 	)
-	(text "Draft decisions used: outputs keep their state through a UP reboot; at board power-up the modem, Ethernet switch,"
+	(text "ribbon. Only parts up to 3 mm high sit under the UP. Hardware watchdog on the GPIO15 heartbeat (watchdog sheet)."
 		(exclude_from_sim no)
 		(at 25.4 43.82 0)
 		(effects (font (size 1.5 1.5)) (justify left bottom))
 		(uuid "d8c95f66-a180-59fe-a3c0-8eefa31b517e")
 	)
-	(text "bus supplies, input supply and the fans come up ON; optional -KF5 cross-link footprints fitted (DNP-optional);"
+	(text "Outputs keep their state through a UP reboot and while the watchdog trips; network and sensor supply default ON."
 		(exclude_from_sim no)
 		(at 25.4 47.42 0)
 		(effects (font (size 1.5 1.5)) (justify left bottom))
 		(uuid "09bb4368-f62c-59db-9e97-59f982348fa4")
 	)
-	(text "5x20 fuses in Schurter OGN holders; second camera / spare 12 V output kept."
+	(text "Tower cables plug straight onto the board (MC 1,5); only the outside probe has an M12 wall socket."
 		(exclude_from_sim no)
 		(at 25.4 51.02 0)
 		(effects (font (size 1.5 1.5)) (justify left bottom))
@@ -527,17 +527,11 @@
 		(effects (font (size 1.5 1.5)) (justify left bottom))
 		(uuid "b7a198ef-e688-56ac-85bc-33ba97c79aa2")
 	)
-	(text "VERIFY before ordering: custom symbols BTT6030/6050-2ERA, BTT6200-4ESA (and its TSDSO-24 land pattern),"
+	(text "Custom symbols checked against the datasheets (BTT6030-2ERA, TCA6416A, TCA4307, TLA2528, AQY212GS, 74LVC1G123/74)."
 		(exclude_from_sim no)
 		(at 25.4 58.22 0)
 		(effects (font (size 1.5 1.5)) (justify left bottom))
 		(uuid "27c20d1d-627f-55f4-989f-889d69279d6f")
-	)
-	(text "TCA6416A, TCA4307, TLA2528 (pin numbers are a placeholder), AQY212GS."
-		(exclude_from_sim no)
-		(at 25.4 61.82 0)
-		(effects (font (size 1.5 1.5)) (justify left bottom))
-		(uuid "009d1223-310a-51a5-98a7-1759e90b38c9")
 	)
 	(sheet_instances (path "/" (page "1")))
 	(embedded_fonts no)

@@ -6,11 +6,21 @@ import math
 import pcbnew
 
 from .gridgeom import Item, _anchors, _touch, mm
-from .gridroute import GRAVEYARD, PLANE_NETS, TRACK_W, WIDE_CLASSES, Router
+from .gridroute import GRAVEYARD, NL, PLANE_NETS, TRACK_W, WIDE_CLASSES, Router
+
+
+def local_nets(board, max_span=12.0, classes=('LOGIC', 'Default', 'FIELD')):
+    """Signal nets whose pads all lie within max_span mm: a pin and its resistor or capacitor. Routed
+    first, on L1, before long nets can wall the fine-pitch pins in."""
+    return _nets_by_span(board, classes, lambda span: span <= max_span)
 
 
 def long_nets(board, min_span=35.0, classes=('LOGIC', 'Default', 'FIELD', 'SUPPLY')):
     """Signal nets whose pads span more than min_span mm (the ones a local router struggles with)."""
+    return _nets_by_span(board, classes, lambda span: span > min_span)
+
+
+def _nets_by_span(board, classes, keep):
     spans = {}
     for fp in board.GetFootprints():
         for p in fp.Pads():
@@ -26,7 +36,7 @@ def long_nets(board, min_span=35.0, classes=('LOGIC', 'Default', 'FIELD', 'SUPPL
             continue
         xs = [p[0] for p in pts]
         ys = [p[1] for p in pts]
-        if math.hypot(max(xs) - min(xs), max(ys) - min(ys)) > min_span:
+        if keep(math.hypot(max(xs) - min(xs), max(ys) - min(ys))):
             out.append(net)
     return sorted(out)
 
@@ -110,12 +120,12 @@ def complete(board, width_of, log=print, max_rounds=5, max_ripups=120, windows=T
                 if not done:
                     if net in PLANE_NETS:
                         for comp in comps:
-                            if not any(len(it.layers) == 2 for it in comp):
+                            if not any(len(it.layers) == NL for it in comp):
                                 res = r.route(net, comp, [], width=wid(net))
                                 if res:
                                     r.commit(net, res, wid(net))
                         comps = r.components(net)
-                        if len([cm for cm in comps if not any(len(it.layers) == 2 for it in cm)]) == 0:
+                        if len([cm for cm in comps if not any(len(it.layers) == NL for it in cm)]) == 0:
                             break
                     open_nets.append(net)
                     break
@@ -141,9 +151,15 @@ def complete(board, width_of, log=print, max_rounds=5, max_ripups=120, windows=T
         comps = r.components(net)
         if len(comps) < 2:
             continue
-        # the smallest component is usually the stuck pin: clear a window around it
+        # the smallest component is usually the stuck pin: clear a window around it; a component
+        # that already spans the board gets the window at its item nearest to another component
         comp = min(comps, key=len)
         bx = [it.bbox() for it in comp]
+        span = max(max(b[2] for b in bx) - min(b[0] for b in bx), max(b[3] for b in bx) - min(b[1] for b in bx))
+        if span > 20.0:
+            others = [it for cm in comps if cm is not comp for it in cm]
+            near = min(comp, key=lambda it: _gap([it], others))
+            bx = [near.bbox()]
         x0, y0 = min(b[0] for b in bx) - 5.0, min(b[1] for b in bx) - 5.0
         x1, y1 = max(b[2] for b in bx) + 5.0, max(b[3] for b in bx) + 5.0
         cleared = set()
@@ -214,7 +230,7 @@ def cleanup_dangling(board, log=print):
                 for o in touching:
                     layers |= set(o.layers)
                 need = 1 if it.net in PLANE_NETS else 2
-                if len(layers) < need and not any(len(o.layers) == 2 and o.kind != 'circle' for o in touching):
+                if len(layers) < need and not any(len(o.layers) == NL and o.kind != 'circle' for o in touching):
                     remove.append(obj)
                 continue
             if it.kind != 'seg':

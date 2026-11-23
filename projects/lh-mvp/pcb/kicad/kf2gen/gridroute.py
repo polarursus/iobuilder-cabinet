@@ -1,5 +1,6 @@
-"""Grid router: A* on a 0.2 mm grid over L1 (horizontal) and L4 (vertical) for every connection the
-scripted copper leaves open.
+"""Grid router: A* on a 0.2 mm grid over the signal layers L1 (horizontal), L3 (vertical) and L6
+(horizontal) for every connection the scripted copper leaves open. Vias are through vias; a layer
+change costs VIA_COST, so a net stays on L1 unless a long run or a crossing pays for the via.
 
 It works in KiCad millimetres (y down). Obstacles are inflated per net-class pair: 0.2 mm
 default clearance, 0.5 mm between 24/12 V power copper and 3.3 V logic (PELV rule), 2 mm between
@@ -16,12 +17,13 @@ from . import planes
 
 G = 0.2
 GRAVEYARD = []   # removed board items stay referenced: their garbage collection breaks the SWIG type table
-X0, Y0, WB, HB = 20.0, 20.0, 270.0, 180.0
+from .geom import OX as X0, OY as Y0, W as WB, H as HB  # noqa: E402
 NX, NY = int(WB / G) + 1, int(HB / G) + 1
-LAYERS = (pcbnew.F_Cu, pcbnew.B_Cu)
+LAYERS = (pcbnew.F_Cu, pcbnew.In2_Cu, pcbnew.B_Cu)
+NL = len(LAYERS)
 POWER = ('PWR_IN', 'BR_5A', 'BR_3A', 'BR_2A', 'BR_1A', 'BR_05A')
 WIDE_CLASSES = POWER + ('SUPPLY',)
-PLANE_NETS = {'GND': pcbnew.In1_Cu, '+24V': pcbnew.In2_Cu, '+12V': pcbnew.In2_Cu, '3V3_SYS': pcbnew.In2_Cu}
+PLANE_NETS = {'GND': pcbnew.In1_Cu, '+24V': pcbnew.In3_Cu, '+12V': pcbnew.In3_Cu, '3V3_SYS': pcbnew.In3_Cu}
 PHOTOMOS = ('KF5_PB_A', 'KF5_PB_B')
 TRACK_W = 0.25
 MARGIN = 0.1           # grid discretisation and diagonal steps
@@ -29,13 +31,16 @@ VIA_CELLS = ((-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 0), (0, 1), (1, -1), (1, 0
              (0, 2))
 VIA_D, VIA_DRILL = 0.6, 0.3
 CLR = 0.2
-# preferred directions: L1 horizontal, L4 vertical; moves against them cost more, so each layer keeps
-# mostly parallel tracks and a net that meets a wall changes layer instead of being enclosed
-ANTI, DIAG, VIA_COST = 2.0, 1.6, 10.0
+# preferred directions: L1 and L6 horizontal, L3 vertical; moves against them cost more (less on L1, so
+# short local connections stay on the part layer without a via), and a via costs VIA_COST cells
+ANTI, ANTI_L1, DIAG, VIA_COST = 2.0, 1.4, 1.6, 24.0
+# nets routed on L3 by preference (the I2C bus): moves on L1/L6 cost this factor more
+L3_NETS = ('I2C_SDA', 'I2C_SCL', 'I2C_UP_SDA', 'I2C_UP_SCL')
+L3_BIAS = 2.5
 RESV_LEN, RESV_HALF, RESV_COST = 8.0, 0.4, 4.0
 
 
-def _move_costs(horizontal):
+def _move_costs(horizontal, anti):
     out = {}
     for di in (-1, 0, 1):
         for dj in (-1, 0, 1):
@@ -45,11 +50,11 @@ def _move_costs(horizontal):
                 elif (dj == 0) == horizontal:
                     out[(di, dj)] = 1.0
                 else:
-                    out[(di, dj)] = ANTI
+                    out[(di, dj)] = anti
     return out
 
 
-MOVE_COST = (_move_costs(True), _move_costs(False))
+MOVE_COST = (_move_costs(True, ANTI_L1), _move_costs(False, ANTI), _move_costs(True, ANTI))
 ESC_OUT = (0.45, 0.85, 1.25, 1.65)   # escape points beyond the end of a fine-pitch pad, along its axis
 CORE = 0.11                          # cells this close to a pad's own lane axis stay open for its net
 SPATIAL = 1.0                        # mm per cell of the item index used for exact clearance checks
@@ -410,18 +415,20 @@ class Router:
                 if _touch(A, B):
                     parent[find(a)] = find(c)
         if net in PLANE_NETS:
-            anchor = None
+            anchor = {}
             for a, it in enumerate(its):
-                if len(it.layers) != 2:
+                if len(it.layers) != NL:
                     continue
                 bx = it.bbox()
-                if not planes.covers_k(net, (bx[0] + bx[2]) / 2, (bx[1] + bx[3]) / 2, 0.5):
+                cx, cy = (bx[0] + bx[2]) / 2, (bx[1] + bx[3]) / 2
+                if not planes.covers_k(net, cx, cy, 0.5):
                     continue
-                # vias and through-hole pads on the plane are joined through it
-                if anchor is None:
-                    anchor = a
+                # vias and through-hole pads on the same plane area are joined through it
+                key = planes.region_k(net, cx, cy)
+                if key not in anchor:
+                    anchor[key] = a
                 else:
-                    parent[find(a)] = find(anchor)
+                    parent[find(a)] = find(anchor[key])
         groups = {}
         for a, it in enumerate(its):
             groups.setdefault(find(a), []).append(it)
@@ -508,7 +515,7 @@ class Router:
         if net in PHOTOMOS:
             return self._free_map_slow(nid, cls, net)
         base = self.base[self._key_of(cls)]
-        out = [bytearray(base[0]), bytearray(base[1])]
+        out = [bytearray(m) for m in base]
         infl = CLR + TRACK_W / 2 + MARGIN
         for it in self.by_net.get(net, []):
             for L in it.layers:
@@ -556,7 +563,7 @@ class Router:
             out.append(m)
         return out
 
-    def route(self, net, src, dst, max_nodes=800000, window=None, soft=False, via_goal=False, width=TRACK_W):
+    def route(self, net, src, dst, max_nodes=3000000, window=None, soft=False, via_goal=False, width=TRACK_W):
         """A* from src to dst; with dst empty, a plane net (or any net with via_goal) ends on a new via."""
         nid = self.net_id[net]
         cls = self.cls.get(net, '')
@@ -575,11 +582,12 @@ class Router:
         gx = [g % NX for g in goals] or [starts[0][0]]
         gy = [(g // NX) % NY for g in goals] or [starts[0][1]]
         tx0, tx1, ty0, ty1 = min(gx), max(gx), min(gy), max(gy)
-        via_cost = VIA_COST * (4.0 if cls in POWER else 1.0)
+        via_cost = VIA_COST * (2.0 if cls in POWER else 1.0)
+        bias = (L3_BIAS, 1.0, L3_BIAS) if net in L3_NETS else (1.0, 1.0, 1.0)
         hist = getattr(self, 'hist', {})
         resv = self.resv
         own_resv = self.resv_own.get(net, ())
-        own_l = (self.own[LAYERS[0]], self.own[LAYERS[1]])
+        own_l = tuple(self.own[L] for L in LAYERS)
         best = {}
         prev = {}
         openl = []
@@ -621,6 +629,7 @@ class Router:
                 pj, pi = divmod(p % NN, NX)
                 pdi, pdj = i - pi, j - pj
             mcost = MOVE_COST[li]
+            lb = bias[li]
             for di, dj, c in dirs:
                 ii, jj = i + di, j + dj
                 if ii < 0 or jj < 0 or ii >= NX or jj >= NY:
@@ -630,7 +639,7 @@ class Router:
                     continue
                 if di and dj and not (fm[j * NX + ii] and fm[jj * NX + i]):
                     continue
-                ng = gcost + mcost[(di, dj)]
+                ng = gcost + mcost[(di, dj)] * lb
                 if fm[k] == 2:
                     ng += 8.0 + 10.0 * hist.get(own_l[li][k], 0)
                 if resv is not None and resv[k] and k not in own_resv:
@@ -645,15 +654,23 @@ class Router:
                     dy = max(ty0 - jj, 0, jj - ty1)
                     hh = 0 if plane_goal else max(dx, dy) + 0.414 * min(dx, dy)
                     heapq.heappush(openl, (ng + hh, ng, t))
-            t = (1 - li) * NN + rest
             ng = gcost + via_cost
-            if ng < best.get(t, 1e18) and self._via_free(free, i, j):
-                best[t] = ng
-                prev[t] = sidx
-                dx = max(tx0 - i, 0, i - tx1)
-                dy = max(ty0 - j, 0, j - ty1)
-                hh = 0 if plane_goal else max(dx, dy) + 0.414 * min(dx, dy)
-                heapq.heappush(openl, (ng + hh, ng, t))
+            vfree = None
+            for lj in range(NL):
+                if lj == li:
+                    continue
+                t = lj * NN + rest
+                if ng < best.get(t, 1e18):
+                    if vfree is None:
+                        vfree = self._via_free(free, i, j)
+                    if not vfree:
+                        break
+                    best[t] = ng
+                    prev[t] = sidx
+                    dx = max(tx0 - i, 0, i - tx1)
+                    dy = max(ty0 - j, 0, j - ty1)
+                    hh = 0 if plane_goal else max(dx, dy) + 0.414 * min(dx, dy)
+                    heapq.heappush(openl, (ng + hh, ng, t))
         if end is None:
             return None
         path = []
@@ -675,8 +692,9 @@ class Router:
             if ii < 0 or jj < 0 or ii >= NX or jj >= NY:
                 return False
             k = jj * NX + ii
-            if free[0][k] != 1 or free[1][k] != 1:
-                return False
+            for m in free:
+                if m[k] != 1:
+                    return False
         return True
 
     def _soft_map(self, nid, cls, net):

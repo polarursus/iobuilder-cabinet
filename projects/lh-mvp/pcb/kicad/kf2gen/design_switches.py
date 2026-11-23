@@ -8,7 +8,7 @@ SWITCHES = {
     'U20': ('BTT6030-2ERA', '+24V', [('IN_SP24', '+24V_SP_SW'), ('IN_IEP', '+24V_IEP_SW')]),
     'U21': ('BTT6030-2ERA', '+24V', [('IN_SENS', '+24V_SENS_SW'), ('IN_NET', '+24V_NET_SW')]),
     'U22': ('BTT6030-2ERA', '+24V', [('HEAT_CMD', '+24V_HEAT_SW'), ('QA1_CMD', '+24V_QA1_SW')]),
-    'U24': ('BTT6030-2ERA', '+12V', [('IN_CAM2', '+12V_CAM2_SW'), ('IN_CAM1', '+12V_CAM1_SW')]),
+    'U24': ('BTT6030-2ERA', '+12V', [('IN_CAM1', '+12V_CAM1_SW'), ('IN_CAM2', '+12V_CAM2_SW')]),
 }
 LCSC = {'BTT6030-2ERA': 'C534865'}
 
@@ -55,17 +55,18 @@ def switches_24(d):
 
 def switches_safe(d):
     d.begin_sheet('sw24safe', '24 V switches gated by the watchdog: window heater, servo contactor -QA1', notes=SW_NOTES + [
-        'U22 ch0 = window-frame PTC heater (F09): HEAT_CMD = IN_HEAT OR WD_TRIP, forced ON in fail-safe;',
-        'its bimetal thermostat limits the temperature. U22 ch1 = -QA1 coil (F10): QA1_CMD = IN_QA1 AND WD_OK,',
-        'dropped in hardware when the watchdog trips. The output clamp (VS - 70 V) demagnetises the coil fast;',
-        'EAS 85 mJ against about 20 mJ of a TeSys D 24 V DC coil. Gates on the watchdog sheet.',
+        'U22 ch0 = window-frame PTC heater (F09 T4A, X17): HEAT_CMD = IN_HEAT OR WD_TRIP, forced ON in fail-safe;',
+        'self-regulating PTC 15-20 W with a bimetal in the field; cold inrush up to about 8 A for seconds, so T4A.',
+        'U22 ch1 = -QA1 coil (F10 T1A, X18): Finder 22.74, 24 V AC/DC coil about 2.6 W (0.11 A), QA1_CMD =',
+        'IN_QA1 AND WD_OK, dropped in hardware when the watchdog trips. The coil has its own varistor; the output',
+        'clamp (VS - 70 V, EAS 85 mJ) covers it anyway. Gates on the watchdog sheet.',
     ])
     profet(d, 'U22')
 
 
 def switches_12(d):
     d.begin_sheet('sw12', '12 V switch: cameras', notes=SW_NOTES + [
-        'U24 on the camera rail +12V (buck U7): ch0 = camera 2 / spare 12 V (F15, X13), ch1 = camera 1 (F14, X10).',
+        'U24 on the camera rail +12V (buck U7): ch0 = camera 1 (F14, X10), ch1 = camera 2 / spare 12 V (F15, X13).',
         'Both default OFF.',
     ])
     profet(d, 'U24')
@@ -109,5 +110,5 @@ def outputs(d):
         d.R('4.7k' if is12 else '10k', nout, led + '_A')
         d.LED(led, led + '_A', 'GND', desc='%s %s' % (bid, nout))
     d.group('Power output connectors')
-    for cid in ('X03', 'X10', 'X11', 'X12', 'X13', 'X14', 'X15', 'X16', 'X17'):
+    for cid in ('X03', 'X10', 'X11', 'X12', 'X13', 'X14', 'X16', 'X17', 'X18'):
         connector(d, cid)

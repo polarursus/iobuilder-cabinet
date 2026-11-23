@@ -5,7 +5,7 @@ import math
 
 import pcbnew
 
-LAYERS = (pcbnew.F_Cu, pcbnew.B_Cu)
+LAYERS = (pcbnew.F_Cu, pcbnew.In2_Cu, pcbnew.B_Cu)    # signal layers L1, L3, L6
 
 
 def mm(v):

@@ -11,10 +11,19 @@ import os
 import pcbnew
 
 OX, OY = 20.0, 20.0          # KiCad position of the spec origin's x and of the board top edge
-W, H = 270.0, 180.0
 STD_FP = '/usr/share/kicad/footprints'
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOCAL_FP = {'kf2': os.path.join(HERE, 'lib', 'kf2.pretty')}
+
+
+def _outline():
+    import json
+    spec = json.load(open(os.path.join(HERE, '..', 'kf2-board.json'), encoding='utf-8'))
+    o = spec['board']['outline']
+    return float(o['w']), float(o['h'])
+
+
+W, H = _outline()                # board size from the spec outline
 
 
 def to_k(x, y):

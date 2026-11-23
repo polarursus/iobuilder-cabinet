@@ -384,10 +384,45 @@ outputs one folder up stay as they were.
 
 | Id | Open item | Where |
 |---|---|---|
-| `kf2-r2-open-boot-time` | The first watchdog reset comes about 85 s after the trip, then every about 170 s. Is that long enough for the UP and the server to start the heartbeat? | watchdog |
-| `kf2-r2-open-maintenance` | Should a jumper or DIP disable the periodic UP reset during maintenance? | watchdog |
-| `kf2-r2-open-tb1` | -TB1 240 W / 10 A against an about 230 W peak (255 W with the spare at 1 A): a 320 W class supply is recommended. | power_budget |
-| `kf2-r2-open-input-fuse` | No board input fuse; add an upstream MCB if the cabinet standard asks for one. | X01 |
-| `kf2-r2-open-loads` | Confirm the heater (24 V 10-20 W PTC with bimetal), the -QA1 coil (TeSys D 24 V DC, 2.4-5 W) and fans that stop at 0 % PWM. | B09, B10, X20-X22 |
-| `kf2-r2-open-router` | The grid router still targets the 4-layer rev 0.1 layout; phase 2 has to teach it L3/L6 and the L4 split before routing. | kicad/kf2gen/pcb_route.py |
+| `kf2-r2-open-boot-time` | The first watchdog reset comes about 85 s after the trip, then every about 170 s. Is that long enough for the UP and the server to start the heartbeat? Answered in phase 2: the periodic reset arms only on the first heartbeat edge after power-up (`kf2-r2p2-arming`). | watchdog |
+| `kf2-r2-open-maintenance` | Should a jumper or DIP disable the periodic UP reset during maintenance? Answered in phase 2: SW4-1 blocks the periodic UP reset, SW4-2 sets the MAINT flag (`kf2-r2p2-arming`). | watchdog |
+| `kf2-r2-open-tb1` | -TB1 240 W / 10 A against an about 230 W peak (255 W with the spare at 1 A): a 320 W class supply is recommended. Answered in phase 2: the cabinet uses a Mean Well XDR-480-24 (cabinet agent); see `kf2-r2p2-open-fault-current`. | power_budget |
+| `kf2-r2-open-input-fuse` | No board input fuse; add an upstream MCB if the cabinet standard asks for one. Answered in phase 2: no board fuse, the cabinet sizes the X01 wiring for the supply maximum (`kf2-r2p2-input`). | X01 |
+| `kf2-r2-open-loads` | Confirm the heater (24 V 10-20 W PTC with bimetal), the -QA1 coil (TeSys D 24 V DC, 2.4-5 W) and fans that stop at 0 % PWM. Partly answered in phase 2: heater = self-regulating 24 V PTC 15-20 W with field bimetal, -QA1 = Finder 22.74 24 V AC/DC coil (`kf2-r2p2-loads`); the fans that stop at 0 % PWM are still to confirm. | B09, B10, X20-X22 |
+| `kf2-r2-open-router` | The grid router still targets the 4-layer rev 0.1 layout; phase 2 has to teach it L3/L6 and the L4 split before routing. Answered in phase 2: the router works on L1, L3 and L6 with the L4 split (`kf2-r2p2-routing`). | kicad/kf2gen/pcb_route.py |
 | `kf2-r2-open-datajs` | data.js and the M12 wall list still show X02, J2, J3, X40, X41, X44 and lack X17, X46, X47, X48 (W-X46, W-X47, W-X48, W-X17). | datajs_mapping |
+
+
+## Control board -KF2 rev 0.2 phase 2 (2026-11-23): smaller board, routed on 6 layers
+
+The user approved phase 2: shrink the board, then route it on six layers. Deliverables in
+`~/Documents/LH/Engineering/MVP/PCB/rev0.2/`; the phase 1 review set stays in `rev0.2-placement/`,
+the rev 0.1 outputs one folder up.
+
+### Decisions
+
+| Id | Decision | Why | Where | Source |
+|---|---|---|---|---|
+| `kf2-r2p2-outline` | Board 240 x 152 x 1.6 mm (was 270 x 180, -25 % area), 7 M4 holes: 4 corners, one under the UP (50, 108), (151, 49) and (100, 60). | The edge length of 25 locking headers sets the size: the UP moves 11.4 mm inboard so the left edge takes headers under its cables, and low logic sits under the UP. | board, mounting_holes | coordinating agent (user approved the shrink), size by Claude |
+| `kf2-r2p2-under-up` | Only parts up to 3 mm high and no heat source under the UP (placer.LOW_LIBS): expanders, rail and NTC ADCs, watchdog logic, U5, U55, DI isolators, passives. LEDs, DIPs, fuses, bucks and connectors stay outside. | The heatsink ends 6.75 mm above the board; the area was empty before. | pcb_place*.py, KO-UP | Claude, to check |
+| `kf2-r2p2-edges` | Left: X01, X42, X45, X48 (sensors under the UP cables). Bottom: X14, X03, X12, X16, X11, X18, X36 with their fuses behind. Right: X17, X13, X10 (tower power, fuses behind), X46, X47 (probes). Top: X30-X34 (DI), X20, X22, X21 (fans, fuses behind). | Fuse-backed headers never meet in a corner; tower power and probes share the right edge. | connectors | Claude, to check |
+| `kf2-r2p2-connectors` | X11 4-pole carries modem and Ethernet switch (X15 gone); X18 new for the -QA1 coil; X17 the heater only; X10, X13, X17 MC 1,5 2-pole (tower cables straight to the board); J4 a JST XH 3-pole vertical header next to the UP. | Tower lines without wall sockets (user); fewer header positions. | connectors | user (tower cables), Claude (headers) |
+| `kf2-r2p2-arming` | The periodic UP reset arms on the first heartbeat edge after board power-up (74LVC1G74 latch, cleared only by the power-on RC) and SW4-1 blocks it for maintenance (read on U31 P17); the coil, heater and fan fail-safe actions follow WD_OK alone. | User decision: a slow first boot is never interrupted. | watchdog sheet | user |
+| `kf2-r2p2-loads` | F09 T4A for the self-regulating PTC heater (cold inrush up to about 8 A, STEGO CSK 060 class); -QA1 = Finder 22.74 24 V AC/DC coil, about 2.6 W, on F10 T1A and BTT6030 ch1. | A T2A would open at cold start; the coil is far inside the channel and fuse ratings. | B09, B10 | user (loads), Claude (fuse) |
+| `kf2-r2p2-routing` | Router on three signal layers (L1, L3, L6; L3 vertical, L1/L6 horizontal), via cost 24 cells, the I2C bus on L3 by preference; buck power nodes and the input stage as L1 pours; fine-pitch pins get a fanout via only when their net leaves a 12 mm neighbourhood; no ground pours or stitching on L1/L6 (L2 and L5 are solid GND). | Fewer vias than the rev 0.1 approach (every logic pin on a via); short loops for the bucks. | kicad/kf2gen | Claude, to check |
+| `kf2-r2p2-buck-feedback` | Each buck's feedback divider stands in two columns under pin 5 with both FB pads level, the compensation parts sit below the catch diode, and a 0.3 mm sense trace runs from the top resistor to the output pour between the first two output capacitors; FB, COMP and the sense are scripted on L1 without a via. | The router had closed the FB node in a ring around the +12V_A tap; a fixed layout keeps the high-impedance nodes short and away from the switch node. | pcb_place_power._buck, pcb_route.feedback | Claude, to check |
+| `kf2-r2p2-plane-escapes` | Plane pins of fine-pitch parts get a 0.2 mm stub (straight or along the pad axis, then turning) after the signal fanout has taken its escapes; U65 pin 2 (D, tied high) joins pin 7 under the body; U42 GND and VDD have hand-placed escapes beside the ADDR strap. | These pads were trapped between neighbour escapes on the 0.2 mm grid. | pcb_route.plane_fanout, TIE_OFFS, ESCAPES | Claude |
+| `kf2-r2p2-tower-direct` | Tower cables (camera 1 and 2, tower probe, tower NTCs, heater, tower fan) land directly on the board's MC 1,5 class pluggable headers; only the outside probe X47 keeps an M12 socket at the box wall (W-X47). X21 stays the booster fan output; the fan sits in the box at the hose stub. | User decision: fewer wall sockets; the climate unit blows freely into the box. | kf2-board.json wall_feedthroughs, datajs_mapping | user |
+| `kf2-r2p2-input` | No fuse on the board input; -TB1 is current limited and the cabinet sizes the X01 wiring for its maximum current. | User decision. | X01, power_in | user |
+| `kf2-r2p2-3v3-islands` | The two 3V3_SYS islands on L4 (under the UP and under the fan control) are separate copper; a track on the signal layers joins them, and the router counts vias on each island separately. | The router had treated both islands as one plane and left them unjoined. | planes.region, gridroute.components | Claude |
+| `kf2-r2p2-silk` | Header outlines are cut 0.5 mm inside the board edge; the UP gets corner marks on the silk (full outline on F.Fab); test points carry their number above and a short net name below; labels and designators move to the nearest spot clear of pads and other silk, designators without room go to F.Fab. | 342 silk warnings in the first routed board; the full UP outline crossed the parts under the UP. | silk.py, silk_tidy.py | Claude |
+| `kf2-r2p2-route-result` | Routed: 0 unconnected, DRC 0 errors, ERC 0. 764 vias: 402 plane drops (a via beside each SMD pad of GND, +24V, +12V and 3V3_SYS, EP via grids, the Q1 drain array) and 362 signal vias (60 fanout vias of fine-pitch ICs, 302 by the router); 153 of 261 routed signal nets have no via. Tracks 11.5 m: L1 4.81 m, L3 3.37 m, L6 3.32 m; I2C 85 % on L3. Longest nets: +24V_DI 316 mm (five DI headers), KF5_RSTREQ_L 295, I2C_SCL 282, I2C_SDA 277, KF5_PB_DRV 255, WD_TRIP 252, DSEL0 248 (15 vias, the most). | For the layer review. | kf2.kicad_pcb | Claude |
+
+### Open items
+
+| Id | Open item | Where |
+|---|---|---|
+| `kf2-r2p2-open-review` | The user's layer review of the routed board (L1, L3, L6, L4 split). | kf2.kicad_pcb, rev0.2/layers |
+| `kf2-r2p2-open-fault-current` | With -TB1 = Mean Well XDR-480-24 (20 A) and no board fuse, X01, the +24V_IN pour and the 3 x 3 via array from the Q1 drain to the L4 +24V plane see the supply's limit current (about 20-25 A) during a branch short until that branch fuse opens. Check against the XDR-480 overload curve. | X01, power_in |
+| `kf2-r2p2-open-silk` | About ten long connector labels (side headers X10, X13, X17, X42, X46, X48, the bottom X36, J4, F02) still touch their header outline; shorter pin texts would clear them. | silk.py |
+| `kf2-r2p2-open-reproduce` | The committed board comes from a stage-wise run of the same generator code; a fresh `generate.py pcb route` takes a different rip-up path and can need extra repair passes. | kicad/kf2gen |

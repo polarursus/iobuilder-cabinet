@@ -6,6 +6,16 @@ from . import geom
 
 GAP = 0.2499        # extra space between courtyards (0.25 with a rounding margin)
 MIN_EDGE = 1.0      # courtyard to board edge (connectors excepted)
+# footprint libraries low enough (3 mm) and cool enough for the area under the stacked UP
+LOW_LIBS = ('Resistor_SMD:', 'Capacitor_SMD:C_0', 'Capacitor_SMD:C_1206', 'Capacitor_SMD:C_1210', 'LED_SMD:',
+            'Package_TO_SOT_SMD:', 'Package_DFN_QFN:', 'Diode_SMD:D_SMB', 'Diode_SMD:D_SMA', 'TestPoint:',
+            'Jumper:', 'NetTie:', 'kf2:Panasonic_SOP-4_GS', 'Package_SO:SOIC-8_', 'Package_SO:SOIC-16_',
+            'Package_SO:TSSOP', 'Package_SO:SSOP', 'Package_SO:VSSOP', 'Sensor_Humidity:', 'MountingHole:',
+            'Fiducial:')
+
+
+def is_low(fpid):
+    return fpid.startswith(LOW_LIBS)
 
 
 class Placer:
@@ -14,6 +24,8 @@ class Placer:
         self.pos = {}          # ref -> (x, y, rot)
         self.boxes = []        # (x0, y0, x1, y1, ref)
         self.keepouts = []     # (x0, y0, x1, y1, name)
+        self.low_zones = []    # (x0, y0, x1, y1): only low parts (is_low) may sit here
+        self._low = True
 
     # lookup --------------------------------------------------------------------
     def find(self, prefix, *nets, sheet=None, placed=False):
@@ -43,6 +55,10 @@ class Placer:
             for k in self.keepouts:
                 if b[0] < k[2] and b[2] > k[0] and b[1] < k[3] and b[3] > k[1]:
                     return False
+            if not self._low:
+                for k in self.low_zones:
+                    if b[0] < k[2] and b[2] > k[0] and b[1] < k[3] and b[3] > k[1]:
+                        return False
         for o in self.boxes:
             if b[0] < o[2] + GAP and b[2] + GAP > o[0] and b[1] < o[3] + GAP and b[3] + GAP > o[1]:
                 return False
@@ -62,6 +78,7 @@ class Placer:
     def near(self, ref, x, y, deg=0, radius=14.0, step=0.25, prefer=None):
         """Place at (x, y) or the closest free spot; prefer = (dx, dy) biases the search direction."""
         fpid = self.fp(ref)
+        self._low = is_low(fpid)
         best = None
         n = int(radius / step)
         cands = []
@@ -86,3 +103,14 @@ class Placer:
 
     def unplaced(self):
         return [p.ref for p in self.d.parts if p.ref not in self.pos]
+
+    def tall_in_low_zones(self):
+        """Refs of parts that are not low but overlap a low zone (must stay empty)."""
+        bad = []
+        for b in self.boxes:
+            if is_low(self.fp(b[4])):
+                continue
+            for k in self.low_zones:
+                if b[0] < k[2] - 0.01 and b[2] > k[0] + 0.01 and b[1] < k[3] - 0.01 and b[3] > k[1] + 0.01:
+                    bad.append(b[4])
+        return bad

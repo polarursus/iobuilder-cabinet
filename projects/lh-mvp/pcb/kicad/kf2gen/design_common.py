@@ -5,11 +5,12 @@ from .model import Part
 FP_MSTB = 'Connector_Phoenix_MSTB:PhoenixContact_MSTB_2,5_%d-GF-5,08_1x%02d_P5.08mm_Horizontal_ThreadedFlange'
 FP_MC = 'Connector_Phoenix_MC:PhoenixContact_MC_1,5_%d-GF-3.81_1x%02d_P3.81mm_Horizontal_ThreadedFlange'
 FP_IDC40 = 'Connector_IDC:IDC-Header_2x20_P2.54mm_Vertical'
+FP_XH = 'Connector_JST:JST_XH_B%dB-XH-A_1x%02d_P2.50mm_Vertical'
 FP_FUSE = 'Fuse:Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_Open'
 
 FUSE_ORDER = {'T0.5A': '0001.2501', 'T1A': '0001.2504', 'T2A': '0001.2507', 'T3.15A': '0001.2509',
-              'T5A': '0001.2511'}
-BLACK_COVER = ('F03', 'F13', 'F14', 'F15')
+              'T4A': '0001.2510', 'T5A': '0001.2511'}
+BLACK_COVER = ('F03', 'F09', 'F13', 'F14', 'F15')
 
 
 def connector(d, cid, nets=None, fit=''):
@@ -20,6 +21,8 @@ def connector(d, cid, nets=None, fit=''):
         fp = FP_MSTB % (n, n)
     elif c['family'] == 'MC-GF':
         fp = FP_MC % (n, n)
+    elif c['family'] == 'JST-XH':
+        fp = FP_XH % (n, n)
     else:
         fp = FP_IDC40
     pins = {str(p['pin']): p['net'] for p in c['pins']}
@@ -33,7 +36,7 @@ def connector(d, cid, nets=None, fit=''):
             order = '%s %s' % (off['source'], off['order_no'])
             break
     asm = 'tht' if hdr.get('jlc_class') not in (None, 'none') else 'hand'
-    lcsc = 'C9138' if n == 40 else ''
+    lcsc = 'C9138' if n == 40 else hdr.get('lcsc') or ''
     value = '%s %s' % (cid, c['short_label'])
     return d.add(Part(cid, lib, value, fp, pins, d.sheet.key, lcsc=lcsc, mpn=hdr.get('mpn', ''),
                       mfr=hdr.get('mfr', ''), assembly=asm, order=order, fit=fit,

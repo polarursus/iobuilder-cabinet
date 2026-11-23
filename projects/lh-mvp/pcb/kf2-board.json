@@ -128,8 +128,8 @@
    "type": "rectangle",
    "x": 0,
    "y": 0,
-   "w": 270.0,
-   "h": 180.0,
+   "w": 240.0,
+   "h": 152.0,
    "corner_radius": 3.0,
    "thickness": 1.6
   },
@@ -137,8 +137,8 @@
    {
     "id": "H1",
     "xy": [
-     7.0,
-     7.0
+     5.5,
+     5.5
     ],
     "drill": 4.3,
     "plated": false,
@@ -148,8 +148,8 @@
    {
     "id": "H2",
     "xy": [
-     263.0,
-     7.0
+     234.5,
+     5.5
     ],
     "drill": 4.3,
     "plated": false,
@@ -159,8 +159,8 @@
    {
     "id": "H3",
     "xy": [
-     263.0,
-     173.0
+     234.5,
+     146.5
     ],
     "drill": 4.3,
     "plated": false,
@@ -170,8 +170,8 @@
    {
     "id": "H4",
     "xy": [
-     7.0,
-     163.0
+     5.5,
+     146.5
     ],
     "drill": 4.3,
     "plated": false,
@@ -181,8 +181,8 @@
    {
     "id": "H5",
     "xy": [
-     119.81,
-     7.0
+     50.0,
+     108.0
     ],
     "drill": 4.3,
     "plated": false,
@@ -192,8 +192,8 @@
    {
     "id": "H6",
     "xy": [
-     158.04,
-     173.0
+     151.0,
+     49.0
     ],
     "drill": 4.3,
     "plated": false,
@@ -203,41 +203,8 @@
    {
     "id": "H7",
     "xy": [
-     222.0,
-     100.0
-    ],
-    "drill": 4.3,
-    "plated": false,
-    "copper_keepout_dia": 10.0,
-    "standoff": "M4 x 10 mm hex, female-female, to the mounting plate"
-   },
-   {
-    "id": "H8",
-    "xy": [
-     7.0,
-     64.0
-    ],
-    "drill": 4.3,
-    "plated": false,
-    "copper_keepout_dia": 10.0,
-    "standoff": "M4 x 10 mm hex, female-female, to the mounting plate"
-   },
-   {
-    "id": "H9",
-    "xy": [
-     114.0,
-     66.0
-    ],
-    "drill": 4.3,
-    "plated": false,
-    "copper_keepout_dia": 10.0,
-    "standoff": "M4 x 10 mm hex, female-female, to the mounting plate"
-   },
-   {
-    "id": "H10",
-    "xy": [
-     172.0,
-     106.0
+     100.0,
+     60.0
     ],
     "drill": 4.3,
     "plated": false,
@@ -250,12 +217,12 @@
    {
     "id": "KO-UP",
     "rect": {
-     "x": 2.0,
-     "y": 70.0,
+     "x": 11.4,
+     "y": 55.0,
      "w": 90.0,
      "h": 85.6
     },
-    "rule": "under the stacked UP: no part taller than 3 mm, no heat source; UP heatsink fins end 6.75 mm above the board top; air must pass along x through the fins"
+    "rule": "under the stacked UP: only parts up to 3 mm high and no heat source (logic, passives, TVS); UP heatsink fins end 6.75 mm above the board top; air must pass along x through the fins; test points here are reachable with the UP removed"
    }
   ],
   "conformal_coating": "acrylic or polyurethane (IPC-CC-830), both sides; keep-outs: every connector header and its mating area, fuse holders and fuses, DIP switches SW1-SW3, SHT40 U43 (or mask its opening), J1, test points, mounting holes and UP standoff pads"
@@ -269,19 +236,19 @@
     85.6,
     90.0
    ],
-   "placement": "rotated 90 deg clockwise: the UP I/O edge (DC jack, USB, HDMI/DP, 2x GbE) faces the left board edge; the UP 40-pin header CN8 faces J1; CN17 faces J4 (COM wafers CN24/CN26 unused in rev 0.2)",
+   "placement": "rotated 90 deg clockwise: the UP I/O edge (DC jack, USB, HDMI/DP, 2x GbE) faces the left board edge, 11.4 mm inboard, so the left-edge headers sit under the UP cables; the UP 40-pin header CN8 faces J1; CN17 is cabled to J4",
    "outline_on_board": {
-    "x": 2.0,
-    "y": 70.0,
+    "x": 11.4,
+    "y": 55.0,
     "w": 90.0,
     "h": 85.6
    },
-   "mapping": "board x = 2.0 + v, board y = 70.0 + (85.6 - u); u along the UP I/O edge from the DC jack corner, v from the I/O edge",
+   "mapping": "board x = 11.4 + v, board y = 55.0 + (85.6 - u); u along the UP I/O edge from the DC-jack corner, v from the I/O edge",
    "standoffs": [
     {
      "xy": [
-      5.5,
-      151.5
+      14.9,
+      136.5
      ],
      "drill": 2.7,
      "plated": true,
@@ -290,8 +257,8 @@
     },
     {
      "xy": [
-      5.5,
-      75.5
+      14.9,
+      60.5
      ],
      "drill": 2.7,
      "plated": true,
@@ -300,8 +267,8 @@
     },
     {
      "xy": [
-      39.5,
-      151.5
+      48.9,
+      136.5
      ],
      "drill": 2.7,
      "plated": true,
@@ -310,8 +277,8 @@
     },
     {
      "xy": [
-      88.5,
-      151.5
+      97.9,
+      136.5
      ],
      "drill": 2.7,
      "plated": true,
@@ -320,8 +287,8 @@
     },
     {
      "xy": [
-      88.5,
-      93.5
+      97.9,
+      78.5
      ],
      "drill": 2.7,
      "plated": true,
@@ -336,64 +303,64 @@
    "connectors_on_board": {
     "CN8": {
      "xy": [
-      88.5,
-      122.5
+      97.9,
+      107.5
      ],
      "what": "40-pin HAT header (to J1 by ribbon)"
     },
     "CN20": {
      "xy": [
-      6.0,
-      147.6
+      15.4,
+      132.6
      ],
      "what": "12 V DC jack 5.5/2.5 lock type (from X14)"
     },
     "CN29": {
      "xy": [
-      8.0,
-      125.6
+      17.4,
+      110.6
      ],
      "what": "USB 3.2 Type-A x2"
     },
     "CN9": {
      "xy": [
-      8.0,
-      107.6
+      17.4,
+      92.6
      ],
      "what": "HDMI / DP"
     },
     "CN12": {
      "xy": [
-      10.0,
-      84.6
+      19.4,
+      69.6
      ],
      "what": "2x GbE RJ-45 (EtherCAT, network)"
     },
     "CN17": {
      "xy": [
-      11.0,
-      71.0
+      20.4,
+      56.0
      ],
      "what": "front panel wafer: reset, power button (to J4)"
     },
     "CN24": {
      "xy": [
-      25.0,
-      71.0
+      34.4,
+      56.0
      ],
      "what": "COM wafer RS-232/422/485 (unused in rev 0.2)"
     },
     "CN26": {
      "xy": [
-      39.0,
-      71.0
+      48.4,
+      56.0
      ],
      "what": "COM wafer RS-232/422/485 (unused in rev 0.2)"
     },
     "CN3": {
      "xy": [
-      78.0,
-      154.6
+      87.4,
+      139.6
      ],
      "what": "USB 2.0 / UART wafer (not used)"
     }
@@ -475,22 +442,14 @@
    "position": {
     "face_centre_xy": [
      0.0,
-     40.82
+     26.79
     ],
     "body": {
      "x": 0.0,
-     "y": 25.6,
+     "y": 11.57,
      "w": 12.0,
      "h": 30.43
-    },
-    "pin1_xy": [
-     7.8,
-     33.19
-    ],
-    "pin_step_xy": [
-     0.0,
-     5.08
-    ]
+    }
    },
    "orientation": {
     "facing": "left",
@@ -596,23 +555,15 @@
    "rating": "IEC 12 A / 320 V (III/2); cULus 10 A / 300 V (use group D); VDE 12 A / 250 V; -40..+105 C",
    "position": {
     "face_centre_xy": [
-     60.13,
+     50.71,
      0.0
     ],
     "body": {
-     "x": 50.0,
+     "x": 40.58,
      "y": 0.0,
      "w": 20.27,
      "h": 12.0
-    },
-    "pin1_xy": [
-     57.59,
-     7.8
-    ],
-    "pin_step_xy": [
-     5.08,
-     0.0
-    ]
+    }
    },
    "orientation": {
     "facing": "bottom",
@@ -647,87 +598,51 @@
   },
   {
    "id": "X10",
-   "function": "12 V camera 1 (switched) to wall M12 W-X10",
+   "function": "camera 1 12 V, tower cable straight to the board (no wall socket)",
    "short_label": "CAM1 12V",
    "group": "power",
-   "edge": "bottom",
-   "family": "MSTB-GF",
+   "edge": "right",
+   "family": "MC-GF",
    "poles": 2,
-   "pitch_mm": 5.08,
+   "pitch_mm": 3.81,
    "header": {
     "mfr": "Phoenix Contact",
-    "mpn": "MSTB 2,5/ 2-GF-5,08",
-    "article": "1776508",
+    "mpn": "MC 1,5/ 2-GF-3,81",
+    "article": "1827868",
     "assembly": "hand",
     "jlc_class": "none",
-    "offers": [
-     {
-      "source": "farnell",
-      "order_no": "2671279",
-      "unit_price_eur_qty10": 1.59,
-      "stock_seen": "FR 1967 (snippet)",
-      "note": "DE price, offer data dated 2023"
-     },
-     {
-      "source": "mouser",
-      "order_no": "651-1776508",
-      "unit_price_eur_qty10": null,
-      "stock_seen": "about 6900-9400 (snippet)",
-      "note": ""
-     }
-    ]
+    "offers": [],
+    "note": "article from the series numbering, to confirm; price to look up"
    },
    "mating_plug": {
     "mfr": "Phoenix Contact",
-    "mpn": "MSTB 2,5/ 2-STF-5,08",
-    "article": "1777989",
-    "offers": [
-     {
-      "source": "mouser",
-      "order_no": "651-1777989",
-      "unit_price_eur_qty10": 2.14,
-      "stock_seen": "US 7175, UK 10987, EU 987 (snippet)",
-      "note": ""
-     },
-     {
-      "source": "farnell",
-      "order_no": "1792832",
-      "unit_price_eur_qty10": 1.75,
-      "stock_seen": "UK about 1677 (snippet)",
-      "note": "one Farnell page flags no longer stocked"
-     }
-    ]
+    "mpn": "MC 1,5/ 2-STF-3,81",
+    "article": "1827703",
+    "offers": [],
+    "note": "article from the series numbering, to confirm; price to look up"
    },
-   "rating": "IEC 12 A / 320 V (III/2); cULus 10 A / 300 V (use group D); VDE 12 A / 250 V; -40..+105 C",
+   "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
    "position": {
     "face_centre_xy": [
-     81.91,
-     0.0
+     240.0,
+     75.83
     ],
     "body": {
-     "x": 71.77,
-     "y": 0.0,
-     "w": 20.27,
-     "h": 12.0
-    },
-    "pin1_xy": [
-     79.36,
-     7.8
-    ],
-    "pin_step_xy": [
-     5.08,
-     0.0
-    ]
+     "x": 230.8,
+     "y": 66.82,
+     "w": 9.2,
+     "h": 18.01
+    }
    },
    "orientation": {
-    "facing": "bottom",
-    "rotation_deg": 0,
+    "facing": "right",
+    "rotation_deg": 90,
     "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
    },
    "height_mm": {
-    "header_above_board": 8.57,
-    "mated_above_board": 15.0,
-    "plug_beyond_face": 11.0
+    "header_above_board": 6.9,
+    "mated_above_board": 11.1,
+    "plug_beyond_face": 9.5
    },
    "branch": "B14",
    "datajs_pins": [
@@ -752,87 +667,51 @@
   },
   {
    "id": "X13",
-   "function": "12 V camera 2 or spare (switched) to wall M12 W-X13 (optional)",
+   "function": "camera 2 12 V, tower cable straight to the board (no wall socket)",
    "short_label": "CAM2 12V",
    "group": "power",
-   "edge": "bottom",
-   "family": "MSTB-GF",
+   "edge": "right",
+   "family": "MC-GF",
    "poles": 2,
-   "pitch_mm": 5.08,
+   "pitch_mm": 3.81,
    "header": {
     "mfr": "Phoenix Contact",
-    "mpn": "MSTB 2,5/ 2-GF-5,08",
-    "article": "1776508",
+    "mpn": "MC 1,5/ 2-GF-3,81",
+    "article": "1827868",
     "assembly": "hand",
     "jlc_class": "none",
-    "offers": [
-     {
-      "source": "farnell",
-      "order_no": "2671279",
-      "unit_price_eur_qty10": 1.59,
-      "stock_seen": "FR 1967 (snippet)",
-      "note": "DE price, offer data dated 2023"
-     },
-     {
-      "source": "mouser",
-      "order_no": "651-1776508",
-      "unit_price_eur_qty10": null,
-      "stock_seen": "about 6900-9400 (snippet)",
-      "note": ""
-     }
-    ]
+    "offers": [],
+    "note": "article from the series numbering, to confirm; price to look up"
    },
    "mating_plug": {
     "mfr": "Phoenix Contact",
-    "mpn": "MSTB 2,5/ 2-STF-5,08",
-    "article": "1777989",
-    "offers": [
-     {
-      "source": "mouser",
-      "order_no": "651-1777989",
-      "unit_price_eur_qty10": 2.14,
-      "stock_seen": "US 7175, UK 10987, EU 987 (snippet)",
-      "note": ""
-     },
-     {
-      "source": "farnell",
-      "order_no": "1792832",
-      "unit_price_eur_qty10": 1.75,
-      "stock_seen": "UK about 1677 (snippet)",
-      "note": "one Farnell page flags no longer stocked"
-     }
-    ]
+    "mpn": "MC 1,5/ 2-STF-3,81",
+    "article": "1827703",
+    "offers": [],
+    "note": "article from the series numbering, to confirm; price to look up"
    },
-   "rating": "IEC 12 A / 320 V (III/2); cULus 10 A / 300 V (use group D); VDE 12 A / 250 V; -40..+105 C",
+   "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
    "position": {
     "face_centre_xy": [
-     103.67,
-     0.0
+     240.0,
+     55.72
     ],
     "body": {
-     "x": 93.54,
-     "y": 0.0,
-     "w": 20.27,
-     "h": 12.0
-    },
-    "pin1_xy": [
-     101.13,
-     7.8
-    ],
-    "pin_step_xy": [
-     5.08,
-     0.0
-    ]
+     "x": 230.8,
+     "y": 46.71,
+     "w": 9.2,
+     "h": 18.01
+    }
    },
    "orientation": {
-    "facing": "bottom",
-    "rotation_deg": 0,
+    "facing": "right",
+    "rotation_deg": 90,
     "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
    },
    "height_mm": {
-    "header_above_board": 8.57,
-    "mated_above_board": 15.0,
-    "plug_beyond_face": 11.0
+    "header_above_board": 6.9,
+    "mated_above_board": 11.1,
+    "plug_beyond_face": 9.5
    },
    "branch": "B15",
    "datajs_pins": [],
@@ -909,23 +788,15 @@
    "rating": "IEC 12 A / 320 V (III/2); cULus 10 A / 300 V (use group D); VDE 12 A / 250 V; -40..+105 C",
    "position": {
     "face_centre_xy": [
-     141.02,
+     78.21,
      0.0
     ],
     "body": {
-     "x": 125.81,
+     "x": 63.0,
      "y": 0.0,
      "w": 30.43,
      "h": 12.0
-    },
-    "pin1_xy": [
-     133.4,
-     7.8
-    ],
-    "pin_step_xy": [
-     5.08,
-     0.0
-    ]
+    }
    },
    "orientation": {
     "facing": "bottom",
@@ -1029,23 +900,15 @@
    "rating": "IEC 12 A / 320 V (III/2); cULus 10 A / 300 V (use group D); VDE 12 A / 250 V; -40..+105 C",
    "position": {
     "face_centre_xy": [
-     167.87,
+     105.71,
      0.0
     ],
     "body": {
-     "x": 157.74,
+     "x": 95.58,
      "y": 0.0,
      "w": 20.27,
      "h": 12.0
-    },
-    "pin1_xy": [
-     165.33,
-     7.8
-    ],
-    "pin_step_xy": [
-     5.08,
-     0.0
-    ]
+    }
    },
    "orientation": {
     "facing": "bottom",
@@ -1080,218 +943,8 @@
   },
   {
    "id": "X11",
-   "function": "network: 5G modem -TF1 (shares B04 with X15)",
-   "short_label": "NET MODEM",
-   "group": "power",
-   "edge": "bottom",
-   "family": "MSTB-GF",
-   "poles": 2,
-   "pitch_mm": 5.08,
-   "header": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MSTB 2,5/ 2-GF-5,08",
-    "article": "1776508",
-    "assembly": "hand",
-    "jlc_class": "none",
-    "offers": [
-     {
-      "source": "farnell",
-      "order_no": "2671279",
-      "unit_price_eur_qty10": 1.59,
-      "stock_seen": "FR 1967 (snippet)",
-      "note": "DE price, offer data dated 2023"
-     },
-     {
-      "source": "mouser",
-      "order_no": "651-1776508",
-      "unit_price_eur_qty10": null,
-      "stock_seen": "about 6900-9400 (snippet)",
-      "note": ""
-     }
-    ]
-   },
-   "mating_plug": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MSTB 2,5/ 2-STF-5,08",
-    "article": "1777989",
-    "offers": [
-     {
-      "source": "mouser",
-      "order_no": "651-1777989",
-      "unit_price_eur_qty10": 2.14,
-      "stock_seen": "US 7175, UK 10987, EU 987 (snippet)",
-      "note": ""
-     },
-     {
-      "source": "farnell",
-      "order_no": "1792832",
-      "unit_price_eur_qty10": 1.75,
-      "stock_seen": "UK about 1677 (snippet)",
-      "note": "one Farnell page flags no longer stocked"
-     }
-    ]
-   },
-   "rating": "IEC 12 A / 320 V (III/2); cULus 10 A / 300 V (use group D); VDE 12 A / 250 V; -40..+105 C",
-   "position": {
-    "face_centre_xy": [
-     211.41,
-     0.0
-    ],
-    "body": {
-     "x": 201.28,
-     "y": 0.0,
-     "w": 20.27,
-     "h": 12.0
-    },
-    "pin1_xy": [
-     208.88,
-     7.8
-    ],
-    "pin_step_xy": [
-     5.08,
-     0.0
-    ]
-   },
-   "orientation": {
-    "facing": "bottom",
-    "rotation_deg": 0,
-    "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
-   },
-   "height_mm": {
-    "header_above_board": 8.57,
-    "mated_above_board": 15.0,
-    "plug_beyond_face": 11.0
-   },
-   "branch": "B04",
-   "datajs_pins": [
-    "X11"
-   ],
-   "pins": [
-    {
-     "pin": 1,
-     "net": "+24V_NET",
-     "kind": "power",
-     "max_current_a": 2.0,
-     "note": "U21 ch1, F04 T2A"
-    },
-    {
-     "pin": 2,
-     "net": "GND",
-     "kind": "power",
-     "max_current_a": 2.0,
-     "note": ""
-    }
-   ]
-  },
-  {
-   "id": "X15",
-   "function": "network: Ethernet switch -KF4 (shares B04 with X11)",
-   "short_label": "NET SWITCH",
-   "group": "power",
-   "edge": "bottom",
-   "family": "MSTB-GF",
-   "poles": 2,
-   "pitch_mm": 5.08,
-   "header": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MSTB 2,5/ 2-GF-5,08",
-    "article": "1776508",
-    "assembly": "hand",
-    "jlc_class": "none",
-    "offers": [
-     {
-      "source": "farnell",
-      "order_no": "2671279",
-      "unit_price_eur_qty10": 1.59,
-      "stock_seen": "FR 1967 (snippet)",
-      "note": "DE price, offer data dated 2023"
-     },
-     {
-      "source": "mouser",
-      "order_no": "651-1776508",
-      "unit_price_eur_qty10": null,
-      "stock_seen": "about 6900-9400 (snippet)",
-      "note": ""
-     }
-    ]
-   },
-   "mating_plug": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MSTB 2,5/ 2-STF-5,08",
-    "article": "1777989",
-    "offers": [
-     {
-      "source": "mouser",
-      "order_no": "651-1777989",
-      "unit_price_eur_qty10": 2.14,
-      "stock_seen": "US 7175, UK 10987, EU 987 (snippet)",
-      "note": ""
-     },
-     {
-      "source": "farnell",
-      "order_no": "1792832",
-      "unit_price_eur_qty10": 1.75,
-      "stock_seen": "UK about 1677 (snippet)",
-      "note": "one Farnell page flags no longer stocked"
-     }
-    ]
-   },
-   "rating": "IEC 12 A / 320 V (III/2); cULus 10 A / 300 V (use group D); VDE 12 A / 250 V; -40..+105 C",
-   "position": {
-    "face_centre_xy": [
-     233.19,
-     0.0
-    ],
-    "body": {
-     "x": 223.05,
-     "y": 0.0,
-     "w": 20.27,
-     "h": 12.0
-    },
-    "pin1_xy": [
-     230.65,
-     7.8
-    ],
-    "pin_step_xy": [
-     5.08,
-     0.0
-    ]
-   },
-   "orientation": {
-    "facing": "bottom",
-    "rotation_deg": 0,
-    "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
-   },
-   "height_mm": {
-    "header_above_board": 8.57,
-    "mated_above_board": 15.0,
-    "plug_beyond_face": 11.0
-   },
-   "branch": "B04",
-   "datajs_pins": [
-    "X15"
-   ],
-   "pins": [
-    {
-     "pin": 1,
-     "net": "+24V_NET",
-     "kind": "power",
-     "max_current_a": 1.0,
-     "note": "U21 ch1, F04 T2A"
-    },
-    {
-     "pin": 2,
-     "net": "GND",
-     "kind": "power",
-     "max_current_a": 1.0,
-     "note": ""
-    }
-   ]
-  },
-  {
-   "id": "X17",
-   "function": "window-frame PTC heater (tower) and servo contactor -QA1 coil",
-   "short_label": "HEAT/QA1",
+   "function": "network: 5G modem -TF1 (pins 1/2) and Ethernet switch -KF4 (pins 3/4), one switched output",
+   "short_label": "NET",
    "group": "power",
    "edge": "bottom",
    "family": "MSTB-GF",
@@ -1344,23 +997,15 @@
    "rating": "IEC 12 A / 320 V (III/2); cULus 10 A / 300 V (use group D); VDE 12 A / 250 V; -40..+105 C",
    "position": {
     "face_centre_xy": [
-     29.22,
+     155.63,
      0.0
     ],
     "body": {
-     "x": 14.0,
+     "x": 140.41,
      "y": 0.0,
      "w": 30.43,
      "h": 12.0
-    },
-    "pin1_xy": [
-     21.59,
-     7.8
-    ],
-    "pin_step_xy": [
-     5.08,
-     0.0
-    ]
+    }
    },
    "orientation": {
     "facing": "bottom",
@@ -1372,17 +1017,18 @@
     "mated_above_board": 15.0,
     "plug_beyond_face": 11.0
    },
-   "branch": "B09+B10",
+   "branch": "B04",
    "datajs_pins": [
-    "X17"
+    "X11",
+    "X15"
    ],
    "pins": [
     {
      "pin": 1,
-     "net": "+24V_HEAT",
+     "net": "+24V_NET",
      "kind": "power",
      "max_current_a": 2.0,
-     "note": "U22 ch0, F09 T2A; forced on when the watchdog trips"
+     "note": "modem; U21 ch1, F04 T2A"
     },
     {
      "pin": 2,
@@ -1393,16 +1039,85 @@
     },
     {
      "pin": 3,
-     "net": "+24V_QA1",
+     "net": "+24V_NET",
      "kind": "power",
-     "max_current_a": 1.0,
-     "note": "U22 ch1, F10 T1A; dropped in hardware when the watchdog trips"
+     "max_current_a": 2.0,
+     "note": "Ethernet switch"
     },
     {
      "pin": 4,
      "net": "GND",
      "kind": "power",
-     "max_current_a": 1.0,
+     "max_current_a": 2.0,
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "X17",
+   "function": "window-frame PTC heater in the tower (self-regulating, 15-20 W, bimetal in the field), tower cable straight to the board",
+   "short_label": "HEAT",
+   "group": "power",
+   "edge": "right",
+   "family": "MC-GF",
+   "poles": 2,
+   "pitch_mm": 3.81,
+   "header": {
+    "mfr": "Phoenix Contact",
+    "mpn": "MC 1,5/ 2-GF-3,81",
+    "article": "1827868",
+    "assembly": "hand",
+    "jlc_class": "none",
+    "offers": [],
+    "note": "article from the series numbering, to confirm; price to look up"
+   },
+   "mating_plug": {
+    "mfr": "Phoenix Contact",
+    "mpn": "MC 1,5/ 2-STF-3,81",
+    "article": "1827703",
+    "offers": [],
+    "note": "article from the series numbering, to confirm; price to look up"
+   },
+   "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
+   "position": {
+    "face_centre_xy": [
+     240.0,
+     35.61
+    ],
+    "body": {
+     "x": 230.8,
+     "y": 26.6,
+     "w": 9.2,
+     "h": 18.01
+    }
+   },
+   "orientation": {
+    "facing": "right",
+    "rotation_deg": 90,
+    "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
+   },
+   "height_mm": {
+    "header_above_board": 6.9,
+    "mated_above_board": 11.1,
+    "plug_beyond_face": 9.5
+   },
+   "branch": "B09",
+   "datajs_pins": [
+    "X17"
+   ],
+   "pins": [
+    {
+     "pin": 1,
+     "net": "+24V_HEAT",
+     "kind": "power",
+     "max_current_a": 4.0,
+     "note": "U22 ch0, F09 T4A; forced on when the watchdog trips"
+    },
+    {
+     "pin": 2,
+     "net": "GND",
+     "kind": "power",
+     "max_current_a": 4.0,
      "note": ""
     }
    ]
@@ -1463,23 +1178,15 @@
    "rating": "IEC 12 A / 320 V (III/2); cULus 10 A / 300 V (use group D); VDE 12 A / 250 V; -40..+105 C",
    "position": {
     "face_centre_xy": [
-     189.64,
+     128.13,
      0.0
     ],
     "body": {
-     "x": 179.51,
+     "x": 117.99,
      "y": 0.0,
      "w": 20.27,
      "h": 12.0
-    },
-    "pin1_xy": [
-     187.1,
-     7.8
-    ],
-    "pin_step_xy": [
-     5.08,
-     0.0
-    ]
+    }
    },
    "orientation": {
     "facing": "bottom",
@@ -1566,23 +1273,15 @@
    "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
    "position": {
     "face_centre_xy": [
-     16.91,
-     180.0
+     22.51,
+     152.0
     ],
     "body": {
-     "x": 6.0,
-     "y": 170.8,
+     "x": 11.6,
+     "y": 142.8,
      "w": 21.82,
      "h": 9.2
-    },
-    "pin1_xy": [
-     13.1,
-     174.02
-    ],
-    "pin_step_xy": [
-     3.81,
-     0.0
-    ]
+    }
    },
    "orientation": {
     "facing": "top",
@@ -1678,23 +1377,15 @@
    "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
    "position": {
     "face_centre_xy": [
-     40.23,
-     180.0
+     46.53,
+     152.0
     ],
     "body": {
-     "x": 29.32,
-     "y": 170.8,
+     "x": 35.62,
+     "y": 142.8,
      "w": 21.82,
      "h": 9.2
-    },
-    "pin1_xy": [
-     36.42,
-     174.02
-    ],
-    "pin_step_xy": [
-     3.81,
-     0.0
-    ]
+    }
    },
    "orientation": {
     "facing": "top",
@@ -1790,23 +1481,15 @@
    "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
    "position": {
     "face_centre_xy": [
-     63.55,
-     180.0
+     70.55,
+     152.0
     ],
     "body": {
-     "x": 52.64,
-     "y": 170.8,
+     "x": 59.64,
+     "y": 142.8,
      "w": 21.82,
      "h": 9.2
-    },
-    "pin1_xy": [
-     59.74,
-     174.02
-    ],
-    "pin_step_xy": [
-     3.81,
-     0.0
-    ]
+    }
    },
    "orientation": {
     "facing": "top",
@@ -1902,23 +1585,15 @@
    "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
    "position": {
     "face_centre_xy": [
-     86.87,
-     180.0
+     94.57,
+     152.0
     ],
     "body": {
-     "x": 75.96,
-     "y": 170.8,
+     "x": 83.66,
+     "y": 142.8,
      "w": 21.82,
      "h": 9.2
-    },
-    "pin1_xy": [
-     83.06,
-     174.02
-    ],
-    "pin_step_xy": [
-     3.81,
-     0.0
-    ]
+    }
    },
    "orientation": {
     "facing": "top",
@@ -2012,23 +1687,15 @@
    "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
    "position": {
     "face_centre_xy": [
-     110.19,
-     180.0
+     118.59,
+     152.0
     ],
     "body": {
-     "x": 99.28,
-     "y": 170.8,
+     "x": 107.68,
+     "y": 142.8,
      "w": 21.82,
      "h": 9.2
-    },
-    "pin1_xy": [
-     106.38,
-     174.02
-    ],
-    "pin_step_xy": [
-     3.81,
-     0.0
-    ]
+    }
    },
    "orientation": {
     "facing": "top",
@@ -2071,7 +1738,7 @@
    "function": "Cross-link to -KF5 DB15 DPR: UP reset request in, KF5 power button out (optional) (optional)",
    "short_label": "KF5 LINK",
    "group": "signal",
-   "edge": "top",
+   "edge": "bottom",
    "family": "MC-GF",
    "poles": 5,
    "pitch_mm": 3.81,
@@ -2122,27 +1789,19 @@
    "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
    "position": {
     "face_centre_xy": [
-     137.32,
-     180.0
+     210.16,
+     0.0
     ],
     "body": {
-     "x": 122.6,
-     "y": 170.8,
+     "x": 195.44,
+     "y": 0.0,
      "w": 29.44,
      "h": 9.2
-    },
-    "pin1_xy": [
-     129.7,
-     174.02
-    ],
-    "pin_step_xy": [
-     3.81,
-     0.0
-    ]
+    }
    },
    "orientation": {
-    "facing": "top",
-    "rotation_deg": 180,
+    "facing": "bottom",
+    "rotation_deg": 0,
     "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
    },
    "height_mm": {
@@ -2246,23 +1905,15 @@
    "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
    "position": {
     "face_centre_xy": [
-     176.85,
-     180.0
+     144.51,
+     152.0
     ],
     "body": {
-     "x": 164.04,
-     "y": 170.8,
+     "x": 131.7,
+     "y": 142.8,
      "w": 25.63,
      "h": 9.2
-    },
-    "pin1_xy": [
-     171.14,
-     174.02
-    ],
-    "pin_step_xy": [
-     3.81,
-     0.0
-    ]
+    }
    },
    "orientation": {
     "facing": "top",
@@ -2365,23 +2016,15 @@
    "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
    "position": {
     "face_centre_xy": [
-     203.98,
-     180.0
+     172.34,
+     152.0
     ],
     "body": {
-     "x": 191.17,
-     "y": 170.8,
+     "x": 159.53,
+     "y": 142.8,
      "w": 25.63,
      "h": 9.2
-    },
-    "pin1_xy": [
-     198.27,
-     174.02
-    ],
-    "pin_step_xy": [
-     3.81,
-     0.0
-    ]
+    }
    },
    "orientation": {
     "facing": "top",
@@ -2428,8 +2071,8 @@
   },
   {
    "id": "X21",
-   "function": "Tower fan -GQ1 (4-wire, always powered) to wall M12 W-X21",
-   "short_label": "TWR FAN",
+   "function": "booster fan in the box at the hose stub: carries the cold air into the tower",
+   "short_label": "BOOST FAN",
    "group": "signal",
    "edge": "top",
    "family": "MC-GF",
@@ -2482,23 +2125,15 @@
    "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
    "position": {
     "face_centre_xy": [
-     231.11,
-     180.0
+     200.17,
+     152.0
     ],
     "body": {
-     "x": 218.3,
-     "y": 170.8,
+     "x": 187.36,
+     "y": 142.8,
      "w": 25.63,
      "h": 9.2
-    },
-    "pin1_xy": [
-     225.4,
-     174.02
-    ],
-    "pin_step_xy": [
-     3.81,
-     0.0
-    ]
+    }
    },
    "orientation": {
     "facing": "top",
@@ -2550,7 +2185,7 @@
    "function": "RS-485 bus 3: -PG1 energy meter, then -EC1 OC 8708 Modbus (board at one end)",
    "short_label": "BUS3 PG1/EC1",
    "group": "signal",
-   "edge": "right",
+   "edge": "left",
    "family": "MC-GF",
    "poles": 5,
    "pitch_mm": 3.81,
@@ -2601,27 +2236,19 @@
    "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
    "position": {
     "face_centre_xy": [
-     270.0,
-     32.72
+     0.0,
+     58.9
     ],
     "body": {
-     "x": 260.8,
-     "y": 18.0,
+     "x": 0.0,
+     "y": 44.18,
      "w": 9.2,
      "h": 29.44
-    },
-    "pin1_xy": [
-     264.02,
-     25.1
-    ],
-    "pin_step_xy": [
-     0.0,
-     3.81
-    ]
+    }
    },
    "orientation": {
-    "facing": "right",
-    "rotation_deg": 90,
+    "facing": "left",
+    "rotation_deg": 270,
     "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
    },
    "height_mm": {
@@ -2673,7 +2300,7 @@
   },
   {
    "id": "X46",
-   "function": "T/RH probe 1 (tower, motor space air), SHT45 on I2C via M12",
+   "function": "T/RH probe 1 (tower, motor space air), SHT45 on I2C, tower cable straight to the board",
    "short_label": "PROBE1 TWR",
    "group": "signal",
    "edge": "right",
@@ -2727,23 +2354,15 @@
    "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
    "position": {
     "face_centre_xy": [
-     270.0,
-     61.75
+     240.0,
+     99.75
     ],
     "body": {
-     "x": 260.8,
-     "y": 48.94,
+     "x": 230.8,
+     "y": 86.93,
      "w": 9.2,
      "h": 25.63
-    },
-    "pin1_xy": [
-     264.02,
-     56.04
-    ],
-    "pin_step_xy": [
-     0.0,
-     3.81
-    ]
+    }
    },
    "orientation": {
     "facing": "right",
@@ -2792,7 +2411,7 @@
   },
   {
    "id": "X47",
-   "function": "T/RH probe 2 (outside ambient, radiation shield), SHT45 on I2C via M12",
+   "function": "T/RH probe 2 (outside ambient, radiation shield), SHT45 on I2C via the M12 wall socket W-X47",
    "short_label": "PROBE2 OUT",
    "group": "signal",
    "edge": "right",
@@ -2846,23 +2465,15 @@
    "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
    "position": {
     "face_centre_xy": [
-     270.0,
-     88.88
+     240.0,
+     127.47
     ],
     "body": {
-     "x": 260.8,
-     "y": 76.07,
+     "x": 230.8,
+     "y": 114.66,
      "w": 9.2,
      "h": 25.63
-    },
-    "pin1_xy": [
-     264.02,
-     83.17
-    ],
-    "pin_step_xy": [
-     0.0,
-     3.81
-    ]
+    }
    },
    "orientation": {
     "facing": "right",
@@ -2914,7 +2525,7 @@
    "function": "NTC 10k, box: NTC1 hot zone near -KF5/-KF1, NTC2 climate unit cold outlet",
    "short_label": "NTC BOX",
    "group": "signal",
-   "edge": "right",
+   "edge": "left",
    "family": "MC-GF",
    "poles": 4,
    "pitch_mm": 3.81,
@@ -2965,27 +2576,19 @@
    "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
    "position": {
     "face_centre_xy": [
-     270.0,
-     116.02
+     0.0,
+     88.63
     ],
     "body": {
-     "x": 260.8,
-     "y": 103.2,
+     "x": 0.0,
+     "y": 75.82,
      "w": 9.2,
      "h": 25.63
-    },
-    "pin1_xy": [
-     264.02,
-     110.3
-    ],
-    "pin_step_xy": [
-     0.0,
-     3.81
-    ]
+    }
    },
    "orientation": {
-    "facing": "right",
-    "rotation_deg": 90,
+    "facing": "left",
+    "rotation_deg": 270,
     "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
    },
    "height_mm": {
@@ -3030,10 +2633,10 @@
   },
   {
    "id": "X48",
-   "function": "NTC 10k, tower via one M12 8-pin: NTC3 motor/gearbox, NTC4 camera, NTC5 inner window glass, NTC6 sun-exposed surface (optional)",
+   "function": "NTC 10k, tower, cable straight to the board: NTC3 motor/gearbox, NTC4 camera, NTC5 inner window glass, NTC6 sun-exposed surface (optional)",
    "short_label": "NTC TWR",
    "group": "signal",
-   "edge": "right",
+   "edge": "left",
    "family": "MC-GF",
    "poles": 6,
    "pitch_mm": 3.81,
@@ -3056,27 +2659,19 @@
    "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
    "position": {
     "face_centre_xy": [
-     270.0,
-     146.96
+     0.0,
+     120.28
     ],
     "body": {
-     "x": 260.8,
-     "y": 130.33,
+     "x": 0.0,
+     "y": 103.65,
      "w": 9.2,
      "h": 33.25
-    },
-    "pin1_xy": [
-     264.02,
-     137.43
-    ],
-    "pin_step_xy": [
-     0.0,
-     3.81
-    ]
+    }
    },
    "orientation": {
-    "facing": "right",
-    "rotation_deg": 90,
+    "facing": "left",
+    "rotation_deg": 270,
     "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
    },
    "height_mm": {
@@ -3135,87 +2730,66 @@
   },
   {
    "id": "J4",
-   "function": "UP CN17 reset and power button header (watchdog reset; -KF5 cross-link optional)",
+   "function": "UP CN17 reset / power button (watchdog reset; -KF5 cross-link optional); vertical header next to the UP, plugged from above",
    "short_label": "UP RST",
    "group": "internal",
    "edge": "inner",
-   "family": "MC-GF",
+   "family": "JST-XH",
    "poles": 3,
-   "pitch_mm": 3.81,
+   "pitch_mm": 2.5,
    "header": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MC 1,5/ 3-GF-3,81",
-    "article": "1827871",
-    "assembly": "hand",
-    "jlc_class": "none",
+    "mfr": "JST",
+    "mpn": "B3B-XH-A(LF)(SN)",
+    "article": null,
+    "lcsc": "C144394",
+    "assembly": "tht",
+    "jlc_class": "extended",
     "offers": [
      {
-      "source": "farnell",
-      "order_no": "2493737",
-      "unit_price_eur_qty10": 2.82,
-      "stock_seen": "DE 724 (snippet)",
+      "source": "lcsc",
+      "order_no": "C144394",
+      "unit_price_eur_qty10": null,
+      "stock_seen": "listed",
       "note": ""
-     },
-     {
-      "source": "mouser",
-      "order_no": "651-1827871",
-      "unit_price_eur_qty10": 2.62,
-      "stock_seen": "US 72 + 1000 on order (snippet)",
-      "note": "USD 2.85 at qty 1"
      }
     ]
    },
    "mating_plug": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MC 1,5/ 3-STF-3,81",
-    "article": "1827716",
-    "offers": [
-     {
-      "source": "mouser",
-      "order_no": "651-1827716",
-      "unit_price_eur_qty10": 4.76,
-      "stock_seen": "UK 11695 (snippet)",
-      "note": "GBP 4.07 at qty 1; qty 10 tier not seen"
-     },
-     {
-      "source": "farnell",
-      "order_no": "1792848",
-      "unit_price_eur_qty10": 4.18,
-      "stock_seen": "SE 903 (snippet)",
-      "note": "qty 1 price; DE page flags no longer stocked"
-     }
-    ]
+    "mfr": "JST",
+    "mpn": "XHP-3 + SXH-001T-P0.6 crimps",
+    "article": null,
+    "offers": []
    },
-   "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
+   "rating": "3 A, 250 V",
    "position": {
     "face_centre_xy": [
-     23.0,
-     60.5
+     68.5,
+     47.5
     ],
     "body": {
-     "x": 12.09,
-     "y": 51.3,
-     "w": 21.82,
-     "h": 9.2
+     "x": 63.5,
+     "y": 44.6,
+     "w": 9.9,
+     "h": 5.75
     },
     "pin1_xy": [
-     19.19,
-     54.52
+     66.0,
+     47.5
     ],
     "pin_step_xy": [
-     3.81,
+     2.5,
      0.0
     ]
    },
    "orientation": {
-    "facing": "top (toward the UP edge)",
-    "rotation_deg": 180,
-    "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
+    "facing": "up (vertical header)",
+    "rotation_deg": 0,
+    "note": "plugged from above"
    },
    "height_mm": {
-    "header_above_board": 6.9,
-    "mated_above_board": 11.1,
-    "plug_beyond_face": 9.5
+    "header_above_board": 7.0,
+    "mated_above_board": 12.0,
+    "plug_beyond_face": 0.0
    },
    "branch": null,
    "datajs_pins": [],
@@ -3276,18 +2850,18 @@
    "rating": "signal, 1 A per pin",
    "position": {
     "face_centre_xy": [
-     101.45,
-     122.6
+     107.5,
+     99.6
     ],
     "body": {
-     "x": 97.0,
-     "y": 93.4,
+     "x": 103.05,
+     "y": 70.4,
      "w": 8.9,
      "h": 58.4
     },
     "pin1_xy": [
-     100.18,
-     146.73
+     106.23,
+     124.0
     ],
     "pin_step_xy": [
      0.0,
@@ -3295,9 +2869,9 @@
     ]
    },
    "orientation": {
-    "facing": "up (IDC socket from above)",
-    "rotation_deg": 90,
-    "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
+    "facing": "up (vertical box header)",
+    "rotation_deg": 0,
+    "note": "pin 1 at the top"
    },
    "height_mm": {
     "header_above_board": 9.0,
@@ -3309,6 +2883,103 @@
     "GPIO"
    ],
    "pins": []
+  },
+  {
+   "id": "X18",
+   "function": "servo drive contactor -QA1 coil (Finder 22.74, 24 V AC/DC, about 2.6 W)",
+   "short_label": "QA1 COIL",
+   "group": "power",
+   "edge": "bottom",
+   "family": "MSTB-GF",
+   "poles": 2,
+   "pitch_mm": 5.08,
+   "header": {
+    "mfr": "Phoenix Contact",
+    "mpn": "MSTB 2,5/ 2-GF-5,08",
+    "article": "1776508",
+    "assembly": "hand",
+    "jlc_class": "none",
+    "offers": [
+     {
+      "source": "farnell",
+      "order_no": "2671279",
+      "unit_price_eur_qty10": 1.59,
+      "stock_seen": "FR 1967 (snippet)",
+      "note": "DE price, offer data dated 2023"
+     },
+     {
+      "source": "mouser",
+      "order_no": "651-1776508",
+      "unit_price_eur_qty10": null,
+      "stock_seen": "about 6900-9400 (snippet)",
+      "note": ""
+     }
+    ]
+   },
+   "mating_plug": {
+    "mfr": "Phoenix Contact",
+    "mpn": "MSTB 2,5/ 2-STF-5,08",
+    "article": "1777989",
+    "offers": [
+     {
+      "source": "mouser",
+      "order_no": "651-1777989",
+      "unit_price_eur_qty10": 2.14,
+      "stock_seen": "US 7175, UK 10987, EU 987 (snippet)",
+      "note": ""
+     },
+     {
+      "source": "farnell",
+      "order_no": "1792832",
+      "unit_price_eur_qty10": 1.75,
+      "stock_seen": "UK about 1677 (snippet)",
+      "note": "one Farnell page flags no longer stocked"
+     }
+    ]
+   },
+   "rating": "IEC 12 A / 320 V (III/2); cULus 10 A / 300 V (use group D); VDE 12 A / 250 V; -40..+105 C",
+   "position": {
+    "face_centre_xy": [
+     183.13,
+     0.0
+    ],
+    "body": {
+     "x": 173.0,
+     "y": 0.0,
+     "w": 20.27,
+     "h": 12.0
+    }
+   },
+   "orientation": {
+    "facing": "bottom",
+    "rotation_deg": 0,
+    "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
+   },
+   "height_mm": {
+    "header_above_board": 8.57,
+    "mated_above_board": 15.0,
+    "plug_beyond_face": 11.0
+   },
+   "branch": "B10",
+   "datajs_pins": [
+    "X18"
+   ],
+   "pins": [
+    {
+     "pin": 1,
+     "net": "+24V_QA1",
+     "kind": "power",
+     "max_current_a": 1.0,
+     "note": "U22 ch1, F10 T1A; dropped in hardware when the watchdog trips"
+    },
+    {
+     "pin": 2,
+     "net": "GND",
+     "kind": "power",
+     "max_current_a": 1.0,
+     "note": ""
+    }
+   ]
   }
  ],
  "nets": [
@@ -3339,7 +3010,7 @@
   },
   {
    "net": "+12V_A",
-   "class": "PWR_IN",
+   "class": "BR_5A",
    "pins": 11,
    "sheets": [
     "12 V supplies from 24 V: UP rail and camera rail",
@@ -3384,10 +3055,10 @@
     "12 V switch: cameras"
    ],
    "connects": [
-    "U24.8",
-    "U24.9",
-    "U24.10",
-    "C604.1",
+    "U24.12",
+    "U24.13",
+    "U24.14",
+    "C603.1",
     "F14.1"
    ]
   },
@@ -3414,10 +3085,10 @@
     "12 V switch: cameras"
    ],
    "connects": [
-    "U24.12",
-    "U24.13",
-    "U24.14",
-    "C603.1",
+    "U24.8",
+    "U24.9",
+    "U24.10",
+    "C604.1",
     "F15.1"
    ]
   },
@@ -3434,7 +3105,7 @@
     "D30.1",
     "R713.1",
     "X14.1",
-    "R1027.1"
+    "R1025.1"
    ]
   },
   {
@@ -3481,7 +3152,7 @@
     "F12.2",
     "D21.1",
     "R712.1",
-    "R1025.1",
+    "R1023.1",
     "X30.1",
     "X31.1",
     "X32.1",
@@ -3537,7 +3208,7 @@
   },
   {
    "net": "+24V_HEAT",
-   "class": "BR_2A",
+   "class": "BR_5A",
    "pins": 4,
    "sheets": [
     "Branch fuses, status LEDs and power outputs"
@@ -3551,7 +3222,7 @@
   },
   {
    "net": "+24V_HEAT_SW",
-   "class": "BR_2A",
+   "class": "BR_5A",
    "pins": 5,
    "sheets": [
     "Branch fuses, status LEDs and power outputs",
@@ -3628,7 +3299,7 @@
     "D13.1",
     "R704.1",
     "X11.1",
-    "X15.1"
+    "X11.3"
    ]
   },
   {
@@ -3658,7 +3329,7 @@
     "F10.2",
     "D19.1",
     "R710.1",
-    "X17.3"
+    "X18.1"
    ]
   },
   {
@@ -3706,7 +3377,7 @@
     "D11.1",
     "R702.1",
     "X03.3",
-    "R1023.1"
+    "R1021.1"
    ]
   },
   {
@@ -3795,7 +3466,7 @@
   {
    "net": "3V3_SYS",
    "class": "SUPPLY",
-   "pins": 103,
+   "pins": 113,
    "sheets": [
     "Cross-link to -KF5 (optional) and J4 to the UP reset header",
     "I/O expanders U30 (outputs, 0x20) and U31 (inputs, 0x21)",
@@ -3820,7 +3491,7 @@
     "R805.2",
     "R812.2",
     "U60.3",
-    "... 91 more"
+    "... 101 more"
    ],
    "description": "XC6206 output: expanders, ADCs, fan controller, watchdog, mux, isolator logic side"
   },
@@ -3908,6 +3579,18 @@
     "R806.1",
     "TP20.1",
     "U31.1"
+   ]
+  },
+  {
+   "net": "CNT_HOLD",
+   "class": "LOGIC",
+   "pins": 2,
+   "sheets": [
+    "Hardware watchdog: heartbeat, fail-safe gates, periodic UP reset"
+   ],
+   "connects": [
+    "U66.4",
+    "U62.12"
    ]
   },
   {
@@ -4254,8 +3937,8 @@
    ],
    "connects": [
     "U31.11",
-    "R1023.2",
-    "R1024.1"
+    "R1021.2",
+    "R1022.1"
    ]
   },
   {
@@ -4267,8 +3950,8 @@
    ],
    "connects": [
     "U31.19",
-    "R1025.2",
-    "R1026.1"
+    "R1023.2",
+    "R1024.1"
    ]
   },
   {
@@ -4280,8 +3963,8 @@
    ],
    "connects": [
     "U31.13",
-    "R1027.2",
-    "R1028.1"
+    "R1025.2",
+    "R1026.1"
    ]
   },
   {
@@ -4532,7 +4215,7 @@
   {
    "net": "GND",
    "class": "SUPPLY",
-   "pins": 296,
+   "pins": 300,
    "sheets": [
     "12 V supplies from 24 V: UP rail and camera rail",
     "Cross-link to -KF5 (optional) and J4 to the UP reset header",
@@ -4565,14 +4248,14 @@
     "C201.2",
     "C202.2",
     "C203.2",
-    "... 284 more"
+    "... 288 more"
    ],
    "description": "single PELV 0 V (= M in data.js) of 24 V, 12 V and logic; earthed once off the board at -XD3"
   },
   {
    "net": "HB_IN",
    "class": "LOGIC",
-   "pins": 4,
+   "pins": 5,
    "sheets": [
     "Hardware watchdog: heartbeat, fail-safe gates, periodic UP reset"
    ],
@@ -4580,7 +4263,8 @@
     "R901.2",
     "R902.1",
     "U60.2",
-    "TP27.1"
+    "TP27.1",
+    "U65.1"
    ]
   },
   {
@@ -4692,7 +4376,7 @@
     "12 V switch: cameras"
    ],
    "connects": [
-    "R603.1",
+    "R602.1",
     "U30.10",
     "R1008.1"
    ]
@@ -4706,7 +4390,7 @@
     "12 V switch: cameras"
    ],
    "connects": [
-    "R602.1",
+    "R603.1",
     "U30.11",
     "R1009.1"
    ]
@@ -4987,7 +4671,7 @@
    ],
    "connects": [
     "U31.18",
-    "R1022.1",
+    "R1020.1",
     "Q16.1"
    ]
   },
@@ -5307,6 +4991,20 @@
    "connects": [
     "R709.2",
     "LED9.2"
+   ]
+  },
+  {
+   "net": "MAINT",
+   "class": "LOGIC",
+   "pins": 3,
+   "sheets": [
+    "I/O expanders U30 (outputs, 0x20) and U31 (inputs, 0x21)",
+    "Hardware watchdog: heartbeat, fail-safe gates, periodic UP reset"
+   ],
+   "connects": [
+    "SW4.3",
+    "U30.16",
+    "R1013.1"
    ]
   },
   {
@@ -5662,7 +5360,7 @@
    ],
    "connects": [
     "U31.15",
-    "R1018.1"
+    "R1017.1"
    ]
   },
   {
@@ -5674,7 +5372,7 @@
    ],
    "connects": [
     "U31.16",
-    "R1019.1"
+    "R1018.1"
    ]
   },
   {
@@ -5686,7 +5384,7 @@
    ],
    "connects": [
     "U31.17",
-    "R1020.1"
+    "R1019.1"
    ]
   },
   {
@@ -5811,6 +5509,22 @@
    ]
   },
   {
+   "net": "RST_DIS",
+   "class": "LOGIC",
+   "pins": 5,
+   "sheets": [
+    "I/O expanders U30 (outputs, 0x20) and U31 (inputs, 0x21)",
+    "Hardware watchdog: heartbeat, fail-safe gates, periodic UP reset"
+   ],
+   "connects": [
+    "U63.1",
+    "SW4.4",
+    "R911.1",
+    "U31.20",
+    "TP16.1"
+   ]
+  },
+  {
    "net": "RST_PULSE",
    "class": "LOGIC",
    "pins": 3,
@@ -5819,7 +5533,7 @@
    ],
    "connects": [
     "U63.5",
-    "R909.1",
+    "R910.1",
     "Q24.1"
    ]
   },
@@ -6181,31 +5895,6 @@
    ]
   },
   {
-   "net": "U30_P13",
-   "class": "LOGIC",
-   "pins": 3,
-   "sheets": [
-    "I/O expanders U30 (outputs, 0x20) and U31 (inputs, 0x21)"
-   ],
-   "connects": [
-    "U30.16",
-    "R1013.1",
-    "TP15.1"
-   ]
-  },
-  {
-   "net": "U30_P14",
-   "class": "LOGIC",
-   "pins": 2,
-   "sheets": [
-    "I/O expanders U30 (outputs, 0x20) and U31 (inputs, 0x21)"
-   ],
-   "connects": [
-    "U30.17",
-    "R1014.1"
-   ]
-  },
-  {
    "net": "U30_P15",
    "class": "LOGIC",
    "pins": 2,
@@ -6214,7 +5903,7 @@
    ],
    "connects": [
     "U30.18",
-    "R1015.1"
+    "R1014.1"
    ]
   },
   {
@@ -6226,7 +5915,7 @@
    ],
    "connects": [
     "U30.19",
-    "R1016.1"
+    "R1015.1"
    ]
   },
   {
@@ -6238,20 +5927,7 @@
    ],
    "connects": [
     "U30.20",
-    "R1017.1"
-   ]
-  },
-  {
-   "net": "U31_P17",
-   "class": "LOGIC",
-   "pins": 3,
-   "sheets": [
-    "I/O expanders U30 (outputs, 0x20) and U31 (inputs, 0x21)"
-   ],
-   "connects": [
-    "U31.20",
-    "R1021.1",
-    "TP16.1"
+    "R1016.1"
    ]
   },
   {
@@ -6418,30 +6094,6 @@
    ]
   },
   {
-   "net": "U42_AIN6",
-   "class": "LOGIC",
-   "pins": 2,
-   "sheets": [
-    "Monitoring: rail and current ADC U41, NTC ADC U42"
-   ],
-   "connects": [
-    "U42.5",
-    "TP18.1"
-   ]
-  },
-  {
-   "net": "U42_AIN7",
-   "class": "LOGIC",
-   "pins": 2,
-   "sheets": [
-    "Monitoring: rail and current ADC U41, NTC ADC U42"
-   ],
-   "connects": [
-    "U42.6",
-    "TP19.1"
-   ]
-  },
-  {
    "net": "U42_DECAP",
    "class": "LOGIC",
    "pins": 2,
@@ -6500,7 +6152,7 @@
    ],
    "connects": [
     "U62.9",
-    "C906.1"
+    "C909.1"
    ]
   },
   {
@@ -6511,9 +6163,9 @@
     "Hardware watchdog: heartbeat, fail-safe gates, periodic UP reset"
    ],
    "connects": [
-    "R906.2",
     "R907.2",
-    "C906.2"
+    "R908.2",
+    "C909.2"
    ]
   },
   {
@@ -6525,7 +6177,7 @@
    ],
    "connects": [
     "U62.11",
-    "R906.1"
+    "R907.1"
    ]
   },
   {
@@ -6537,7 +6189,7 @@
    ],
    "connects": [
     "U62.10",
-    "R907.1"
+    "R908.1"
    ]
   },
   {
@@ -6549,7 +6201,7 @@
    ],
    "connects": [
     "U63.6",
-    "C908.2"
+    "C911.2"
    ]
   },
   {
@@ -6561,8 +6213,8 @@
    ],
    "connects": [
     "U63.7",
-    "R908.2",
-    "C908.1"
+    "R909.2",
+    "C911.1"
    ]
   },
   {
@@ -6922,6 +6574,32 @@
    ]
   },
   {
+   "net": "WD_ARMED",
+   "class": "LOGIC",
+   "pins": 3,
+   "sheets": [
+    "I/O expanders U30 (outputs, 0x20) and U31 (inputs, 0x21)",
+    "Hardware watchdog: heartbeat, fail-safe gates, periodic UP reset"
+   ],
+   "connects": [
+    "U65.5",
+    "U30.17",
+    "TP15.1"
+   ]
+  },
+  {
+   "net": "WD_ARMED_N",
+   "class": "LOGIC",
+   "pins": 2,
+   "sheets": [
+    "Hardware watchdog: heartbeat, fail-safe gates, periodic UP reset"
+   ],
+   "connects": [
+    "U65.3",
+    "U66.2"
+   ]
+  },
+  {
    "net": "WD_OK",
    "class": "LOGIC",
    "pins": 7,
@@ -6934,11 +6612,25 @@
     "Q20.1",
     "R905.1",
     "U61.2",
-    "U62.12",
+    "U66.1",
     "U31.10",
     "TP17.1"
    ],
    "description": "watchdog state, high = heartbeat present (U60 Q)"
+  },
+  {
+   "net": "WD_POR_N",
+   "class": "LOGIC",
+   "pins": 4,
+   "sheets": [
+    "Hardware watchdog: heartbeat, fail-safe gates, periodic UP reset"
+   ],
+   "connects": [
+    "U65.6",
+    "R906.2",
+    "C906.1",
+    "D59.3"
+   ]
   },
   {
    "net": "WD_TRIP",
@@ -7644,27 +7336,27 @@
     },
     {
      "pin": "8",
-     "net": "+12V_CAM1_SW"
+     "net": "+12V_CAM2_SW"
     },
     {
      "pin": "9",
-     "net": "+12V_CAM1_SW"
+     "net": "+12V_CAM2_SW"
     },
     {
      "pin": "10",
-     "net": "+12V_CAM1_SW"
+     "net": "+12V_CAM2_SW"
     },
     {
      "pin": "12",
-     "net": "+12V_CAM2_SW"
+     "net": "+12V_CAM1_SW"
     },
     {
      "pin": "13",
-     "net": "+12V_CAM2_SW"
+     "net": "+12V_CAM1_SW"
     },
     {
      "pin": "14",
-     "net": "+12V_CAM2_SW"
+     "net": "+12V_CAM1_SW"
     },
     {
      "pin": "15",
@@ -7792,7 +7484,7 @@
    "lcsc": "",
    "footprint": "Fuse:Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_Open",
    "sheet": "Branch fuses, status LEDs and power outputs",
-   "function": "B04 F04 T2A to X11, X15",
+   "function": "B04 F04 T2A to X11 (pins 1/2 modem, 3/4 Ethernet switch)",
    "fit": "standard",
    "pins": [
     {
@@ -7811,7 +7503,7 @@
    "lcsc": "C83325",
    "footprint": "Diode_SMD:D_SMB",
    "sheet": "Branch fuses, status LEDs and power outputs",
-   "function": "B04 F04 T2A to X11, X15",
+   "function": "B04 F04 T2A to X11 (pins 1/2 modem, 3/4 Ethernet switch)",
    "fit": "standard",
    "pins": [
     {
@@ -7830,7 +7522,7 @@
    "lcsc": "",
    "footprint": "Fuse:Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_Open",
    "sheet": "Branch fuses, status LEDs and power outputs",
-   "function": "B05 F05 T1A to X42.1 (+ 3V3_PRB of the probes, same control)",
+   "function": "B05 F05 T1A to X42.1 (F05 on the left, below the UP)",
    "fit": "standard",
    "pins": [
     {
@@ -7849,7 +7541,7 @@
    "lcsc": "C83325",
    "footprint": "Diode_SMD:D_SMB",
    "sheet": "Branch fuses, status LEDs and power outputs",
-   "function": "B05 F05 T1A to X42.1 (+ 3V3_PRB of the probes, same control)",
+   "function": "B05 F05 T1A to X42.1 (F05 on the left, below the UP)",
    "fit": "standard",
    "pins": [
     {
@@ -7978,11 +7670,11 @@
   },
   {
    "ref": "F09",
-   "mpn": "OGN 0031.8201 + cover 0853.0551 transparent; fuse SPT 0001.2507 T2A",
+   "mpn": "OGN 0031.8201 + cover 0853.0575 black; fuse SPT 0001.2510 T4A",
    "lcsc": "",
    "footprint": "Fuse:Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_Open",
    "sheet": "Branch fuses, status LEDs and power outputs",
-   "function": "B09 F09 T2A to X17.1",
+   "function": "B09 F09 T4A to X17",
    "fit": "standard",
    "pins": [
     {
@@ -8001,7 +7693,7 @@
    "lcsc": "C83325",
    "footprint": "Diode_SMD:D_SMB",
    "sheet": "Branch fuses, status LEDs and power outputs",
-   "function": "B09 F09 T2A to X17.1",
+   "function": "B09 F09 T4A to X17",
    "fit": "standard",
    "pins": [
     {
@@ -8020,7 +7712,7 @@
    "lcsc": "",
    "footprint": "Fuse:Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_Open",
    "sheet": "Branch fuses, status LEDs and power outputs",
-   "function": "B10 F10 T1A to X17.3",
+   "function": "B10 F10 T1A to X18",
    "fit": "standard",
    "pins": [
     {
@@ -8039,7 +7731,7 @@
    "lcsc": "C83325",
    "footprint": "Diode_SMD:D_SMB",
    "sheet": "Branch fuses, status LEDs and power outputs",
-   "function": "B10 F10 T1A to X17.3",
+   "function": "B10 F10 T1A to X18",
    "fit": "standard",
    "pins": [
     {
@@ -8460,6 +8152,103 @@
    ]
   },
   {
+   "ref": "U65",
+   "mpn": "SN74LVC1G74DCUR",
+   "lcsc": "C70285",
+   "footprint": "Package_SO:VSSOP-8_2.3x2mm_P0.5mm",
+   "sheet": "Hardware watchdog: heartbeat, fail-safe gates, periodic UP reset",
+   "function": "arming latch: set by the first heartbeat edge, cleared only at board power-on",
+   "fit": "standard",
+   "pins": [
+    {
+     "pin": "1",
+     "net": "HB_IN"
+    },
+    {
+     "pin": "2",
+     "net": "3V3_SYS"
+    },
+    {
+     "pin": "3",
+     "net": "WD_ARMED_N"
+    },
+    {
+     "pin": "4",
+     "net": "GND"
+    },
+    {
+     "pin": "5",
+     "net": "WD_ARMED"
+    },
+    {
+     "pin": "6",
+     "net": "WD_POR_N"
+    },
+    {
+     "pin": "7",
+     "net": "3V3_SYS"
+    },
+    {
+     "pin": "8",
+     "net": "3V3_SYS"
+    }
+   ]
+  },
+  {
+   "ref": "D59",
+   "mpn": "BAT54S,215",
+   "lcsc": "C47546",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "sheet": "Hardware watchdog: heartbeat, fail-safe gates, periodic UP reset",
+   "function": "discharges the power-on RC when 3V3_SYS drops",
+   "fit": "standard",
+   "pins": [
+    {
+     "pin": "1",
+     "net": "GND"
+    },
+    {
+     "pin": "2",
+     "net": "3V3_SYS"
+    },
+    {
+     "pin": "3",
+     "net": "WD_POR_N"
+    }
+   ]
+  },
+  {
+   "ref": "U66",
+   "mpn": "74LVC1G32GW,125",
+   "lcsc": "C12516",
+   "footprint": "Package_TO_SOT_SMD:SOT-353_SC-70-5",
+   "sheet": "Hardware watchdog: heartbeat, fail-safe gates, periodic UP reset",
+   "function": "counter held while OK or not armed",
+   "fit": "standard",
+   "pins": [
+    {
+     "pin": "1",
+     "net": "WD_OK"
+    },
+    {
+     "pin": "2",
+     "net": "WD_ARMED_N"
+    },
+    {
+     "pin": "3",
+     "net": "GND"
+    },
+    {
+     "pin": "4",
+     "net": "CNT_HOLD"
+    },
+    {
+     "pin": "5",
+     "net": "3V3_SYS"
+    }
+   ]
+  },
+  {
    "ref": "U62",
    "mpn": "74HC4060D,653",
    "lcsc": "C5649",
@@ -8490,7 +8279,7 @@
     },
     {
      "pin": "12",
-     "net": "WD_OK"
+     "net": "CNT_HOLD"
     },
     {
      "pin": "16",
@@ -8509,7 +8298,7 @@
    "pins": [
     {
      "pin": "1",
-     "net": "GND"
+     "net": "RST_DIS"
     },
     {
      "pin": "2",
@@ -8561,6 +8350,33 @@
     {
      "pin": "3",
      "net": "UP_RESET"
+    }
+   ]
+  },
+  {
+   "ref": "SW4",
+   "mpn": "DSHP02TSGET",
+   "lcsc": "C40735",
+   "footprint": "Button_Switch_SMD:SW_DIP_SPSTx02_Slide_KingTek_DSHP02TS_W7.62mm_P1.27mm",
+   "sheet": "Hardware watchdog: heartbeat, fail-safe gates, periodic UP reset",
+   "function": "1 = no periodic UP reset, 2 = MAINT flag",
+   "fit": "standard",
+   "pins": [
+    {
+     "pin": "1",
+     "net": "3V3_SYS"
+    },
+    {
+     "pin": "2",
+     "net": "3V3_SYS"
+    },
+    {
+     "pin": "3",
+     "net": "MAINT"
+    },
+    {
+     "pin": "4",
+     "net": "RST_DIS"
     }
    ]
   },
@@ -8635,11 +8451,11 @@
     },
     {
      "pin": "16",
-     "net": "U30_P13"
+     "net": "MAINT"
     },
     {
      "pin": "17",
-     "net": "U30_P14"
+     "net": "WD_ARMED"
     },
     {
      "pin": "18",
@@ -8758,7 +8574,7 @@
     },
     {
      "pin": "20",
-     "net": "U31_P17"
+     "net": "RST_DIS"
     },
     {
      "pin": "21",
@@ -8873,14 +8689,6 @@
     {
      "pin": "4",
      "net": "NTC6_ADC"
-    },
-    {
-     "pin": "5",
-     "net": "U42_AIN6"
-    },
-    {
-     "pin": "6",
-     "net": "U42_AIN7"
     },
     {
      "pin": "7",
@@ -10772,7 +10580,7 @@
    "rail": "24V",
    "kind": "switched_default_on",
    "default_at_board_reset": "on",
-   "connector": "X11, X15",
+   "connector": "X11 (pins 1/2 modem, 3/4 Ethernet switch)",
    "load": "network: -TF1 5G modem and -KF4 Ethernet switch",
    "fuse": {
     "ref": "F04",
@@ -10814,7 +10622,7 @@
    "rail": "24V",
    "kind": "switched_default_on",
    "default_at_board_reset": "on",
-   "connector": "X42.1 (+ 3V3_PRB of the probes, same control)",
+   "connector": "X42.1 (F05 on the left, below the UP)",
    "load": "sensor supply: bus 3 reserve; the probe 3.3 V is switched with it",
    "fuse": {
     "ref": "F05",
@@ -10998,11 +10806,11 @@
    "rail": "24V",
    "kind": "switched_default_off",
    "default_at_board_reset": "off; forced ON when the watchdog trips",
-   "connector": "X17.1",
-   "load": "window-frame PTC heater 24 V 10-20 W in the tower, bimetal thermostat in series",
+   "connector": "X17",
+   "load": "window-frame PTC heater 24 V, self-regulating, 15-20 W, bimetal thermostat in the field; tower cable straight to X17",
    "fuse": {
     "ref": "F09",
-    "rating": "T2A",
+    "rating": "T4A",
     "type": "5x20 mm time-lag (T), IEC 60127-2",
     "part": {
      "mfr": "Schurter",
@@ -11039,7 +10847,7 @@
     "max": 20
    },
    "est_current_max_a": 0.83,
-   "basis": "heater 20 W max; PTC inrush about 2-3x for a few seconds (T fuse)",
+   "basis": "20 W at 24 V = 0.83 A; PTC inrush up to about 8 A at +20 C (STEGO CSK 060 20 W, 24 V class), more when cold: T2A would open at cold start, so T4A (5x the rated current)",
    "status_led": "green LED after the fuse: lit = branch powered"
   },
   {
@@ -11047,8 +10855,8 @@
    "rail": "24V",
    "kind": "switched_default_off",
    "default_at_board_reset": "off; gated by the watchdog (drops when tripped)",
-   "connector": "X17.3",
-   "load": "servo drive contactor -QA1 coil, TeSys D class 24 V DC, NC mirror contact back to DI4",
+   "connector": "X18",
+   "load": "servo drive contactor -QA1: Finder 22.74 (32 A) with 24 V AC/DC coil, rated about 2.6 W (0.11 A; 22.74.0.024.1710 data, AC/DC coil with varistor); NC mirror contact to DI4",
    "fuse": {
     "ref": "F10",
     "rating": "T1A",
@@ -11084,11 +10892,11 @@
    },
    "conductor": "0.75 mm2",
    "est_power_w": {
-    "typ": 3,
-    "max": 5
+    "typ": 2.6,
+    "max": 3.5
    },
-   "est_current_max_a": 0.21,
-   "basis": "coil 3-5 W (assumed TeSys D low-consumption DC coil; to confirm)",
+   "est_current_max_a": 0.15,
+   "basis": "Finder 22.74 24 V AC/DC coil 2.6 VA/W (distributor data of 22.74.0.024.1710)",
    "status_led": "green LED after the fuse: lit = branch powered"
   },
   {
@@ -11240,7 +11048,7 @@
    "switch": {
     "ic": "U24",
     "mpn": "BTT6030-2ERA",
-    "channel": 1
+    "channel": 0
    },
    "conductor": "0.75 mm2",
    "est_power_w": {
@@ -11282,7 +11090,7 @@
    "switch": {
     "ic": "U24",
     "mpn": "BTT6030-2ERA",
-    "channel": 0
+    "channel": 1
    },
    "conductor": "0.75 mm2",
    "est_power_w": {
@@ -11327,8 +11135,8 @@
    "mpn": "BTT6030-2ERA",
    "rail": "12V (camera buck U7)",
    "channels": [
-    "ch0 B15 camera 2",
-    "ch1 B14 camera 1"
+    "ch0 B14 camera 1",
+    "ch1 B15 camera 2"
    ]
   }
  ],
@@ -11354,147 +11162,11 @@
  ],
  "wall_feedthroughs": [
   {
-   "id": "W-X10",
-   "function": "camera 1, 12 V",
-   "pins": 4,
-   "board_plug": "X10",
-   "pinout": "1+2: +12V_CAM1, 3+4: M (cores paralleled)",
-   "part": {
-    "mfr": "Phoenix Contact",
-    "mpn": "SACC-E-M12FS-4P-M16XL/0,5",
-    "article": "1411568",
-    "type": "M12 A-coded socket, 4-pos, front mounting, M16 thread, 0.5 m leads",
-    "offers": [
-     {
-      "source": "mouser",
-      "order_no": "651-1411568",
-      "unit_price_eur_qty10": 14.61,
-      "stock_seen": "0 (old snapshot, backorder)",
-      "note": "USD 15.88 at qty 1; stale"
-     }
-    ],
-    "assembly": "hand (wall)",
-    "verified": "type and price from snippets only"
-   }
-  },
-  {
-   "id": "W-X13",
-   "function": "camera 2 / spare 12 V (optional)",
-   "pins": 4,
-   "board_plug": "X13",
-   "pinout": "1+2: +12V_CAM2, 3+4: M",
-   "part": {
-    "mfr": "Phoenix Contact",
-    "mpn": "SACC-E-M12FS-4P-M16XL/0,5",
-    "article": "1411568",
-    "type": "M12 A-coded socket, 4-pos, front mounting, M16 thread, 0.5 m leads",
-    "offers": [
-     {
-      "source": "mouser",
-      "order_no": "651-1411568",
-      "unit_price_eur_qty10": 14.61,
-      "stock_seen": "0 (old snapshot, backorder)",
-      "note": "USD 15.88 at qty 1; stale"
-     }
-    ],
-    "assembly": "hand (wall)",
-    "verified": "type and price from snippets only"
-   }
-  },
-  {
-   "id": "W-X21",
-   "function": "tower fan",
-   "pins": 4,
-   "board_plug": "X21",
-   "pinout": "1: +24V_FAN3, 2: FAN3_TACH, 3: M, 4: FAN3_PWM",
-   "part": {
-    "mfr": "Phoenix Contact",
-    "mpn": "SACC-E-M12FS-4P-M16XL/0,5",
-    "article": "1411568",
-    "type": "M12 A-coded socket, 4-pos, front mounting, M16 thread, 0.5 m leads",
-    "offers": [
-     {
-      "source": "mouser",
-      "order_no": "651-1411568",
-      "unit_price_eur_qty10": 14.61,
-      "stock_seen": "0 (old snapshot, backorder)",
-      "note": "USD 15.88 at qty 1; stale"
-     }
-    ],
-    "assembly": "hand (wall)",
-    "verified": "type and price from snippets only"
-   }
-  },
-  {
-   "id": "W-X46",
-   "function": "T/RH probe 1 (tower)",
-   "pins": 4,
-   "board_plug": "X46",
-   "pinout": "1 3V3_PRB, 2 GND, 3 SDA, 4 SCL",
-   "part": {
-    "mfr": "Phoenix Contact",
-    "mpn": "SACC-E-M12FS-4P-M16XL/0,5",
-    "article": "1411568",
-    "type": "M12 A-coded socket, 4-pos, front mounting, M16 thread, 0.5 m leads",
-    "offers": [
-     {
-      "source": "mouser",
-      "order_no": "651-1411568",
-      "unit_price_eur_qty10": 14.61,
-      "stock_seen": "0 (old snapshot, backorder)",
-      "note": "USD 15.88 at qty 1; stale"
-     }
-    ],
-    "assembly": "hand (wall)",
-    "verified": "type and price from snippets only"
-   }
-  },
-  {
    "id": "W-X47",
    "function": "T/RH probe 2 (outside)",
    "pins": 4,
    "board_plug": "X47",
    "pinout": "1 3V3_PRB, 2 GND, 3 SDA, 4 SCL",
-   "part": {
-    "mfr": "Phoenix Contact",
-    "mpn": "SACC-E-M12FS-4P-M16XL/0,5",
-    "article": "1411568",
-    "type": "M12 A-coded socket, 4-pos, front mounting, M16 thread, 0.5 m leads",
-    "offers": [
-     {
-      "source": "mouser",
-      "order_no": "651-1411568",
-      "unit_price_eur_qty10": 14.61,
-      "stock_seen": "0 (old snapshot, backorder)",
-      "note": "USD 15.88 at qty 1; stale"
-     }
-    ],
-    "assembly": "hand (wall)",
-    "verified": "type and price from snippets only"
-   }
-  },
-  {
-   "id": "W-X48",
-   "function": "tower NTC3-NTC6",
-   "pins": 8,
-   "board_plug": "X48",
-   "pinout": "1 NTC3, 2 NTC4, 3 GND, 4 NTC5, 5 NTC6, 6 GND, 7/8 spare",
-   "part": {
-    "mfr": "Phoenix Contact",
-    "mpn": "SACC-E-M12FS-8CON-M16/0,5 (to confirm)",
-    "article": null,
-    "type": "M12 A-coded socket, 8-pos, front mounting, 0.5 m leads",
-    "offers": [],
-    "assembly": "hand (wall)",
-    "verified": "not looked up"
-   }
-  },
-  {
-   "id": "W-X17",
-   "function": "window heater (tower)",
-   "pins": 4,
-   "board_plug": "X17.1/2",
-   "pinout": "1+2 +24V_HEAT, 3+4 GND (cores paralleled)",
    "part": {
     "mfr": "Phoenix Contact",
     "mpn": "SACC-E-M12FS-4P-M16XL/0,5",
@@ -11628,7 +11300,7 @@
  "protection": [
   {
    "where": "X01 24 V input",
-   "parts": "D1 SMCJ33CA across the input, U1 LM74700-Q1 + Q1 NTMFS5C628NL ideal diode (reverse polarity, 0.24 W at 10 A), 47 uF + 10 uF bulk; no board input fuse (-TB1 current limit, all branches fused, buck inputs fused)"
+   "parts": "D1 SMCJ33CA across the input, U1 LM74700-Q1 + Q1 NTMFS5C628NL ideal diode (reverse polarity, 0.24 W at 10 A), 47 uF + 10 uF bulk; no board input fuse (user decision 2026-11-23: current-limited -TB1, X01 wiring sized for its maximum)"
   },
   {
    "where": "12 V bucks U6, U7",
@@ -11669,335 +11341,325 @@
  ],
  "placement_groups": [
   {
-   "ref": "U1 Q1 D1 C1 C2",
+   "ref": "UP stack",
+   "rect": {
+    "x": 11.4,
+    "y": 55.0,
+    "w": 90.0,
+    "h": 85.6
+   },
+   "what": "under the -KF1 UP: only low parts: expanders U30/U31, rail ADC U41, U5, watchdog logic U60-U66, NTC ADC U42 and conditioning, bus 3 transceiver U55, DI isolators U50-U52"
+  },
+  {
+   "ref": "X01 U1 Q1 D1 C1",
    "rect": {
     "x": 12.0,
-    "y": 39.5,
-    "w": 34.0,
-    "h": 11.0
+    "y": 12.0,
+    "w": 28.0,
+    "h": 30.0
    },
    "what": "24 V input stage"
   },
   {
-   "ref": "U22 F09 F10 X17",
+   "ref": "F05 SW3 SW4 J4 LED21 LED23",
    "rect": {
-    "x": 14.0,
-    "y": 0.0,
-    "w": 40.0,
-    "h": 39.0
+    "x": 12.0,
+    "y": 43.0,
+    "w": 76.0,
+    "h": 12.0
    },
-   "what": "window heater and -QA1 coil: BTT6030-2ERA, fuses, 4-pole output"
+   "what": "below the UP: sensor supply fuse, bus 3 DIP, maintenance DIP, UP reset header, RUN and WD OK LEDs"
   },
   {
-   "ref": "U6 L2 D5 F18",
+   "ref": "F13 F01 F02 F03 F11 F04 F10",
    "rect": {
-    "x": 46.0,
-    "y": 52.0,
-    "w": 30.0,
-    "h": 17.0
+    "x": 40.0,
+    "y": 13.0,
+    "w": 152.0,
+    "h": 27.0
+   },
+   "what": "fuse row behind the bottom power headers"
+  },
+  {
+   "ref": "U20 U21 U22",
+   "rect": {
+    "x": 105.0,
+    "y": 42.0,
+    "w": 92.0,
+    "h": 16.0
+   },
+   "what": "BTT6030-2ERA switches above their fuses (outputs down)"
+  },
+  {
+   "ref": "U6 L2 D5",
+   "rect": {
+    "x": 112.0,
+    "y": 50.0,
+    "w": 36.0,
+    "h": 33.0
    },
    "what": "UP 12 V buck"
   },
   {
-   "ref": "U7 L3 D6 F19",
+   "ref": "U7 L3 D6 U24",
    "rect": {
-    "x": 76.0,
-    "y": 52.0,
-    "w": 32.0,
-    "h": 17.0
-   },
-   "what": "camera 12 V buck"
-  },
-  {
-   "ref": "U24",
-   "rect": {
-    "x": 87.8,
-    "y": 41.0,
-    "w": 10.0,
-    "h": 7.0
-   },
-   "what": "BTT6030-2ERA: camera 2, camera 1"
-  },
-  {
-   "ref": "U20",
-   "rect": {
-    "x": 173.8,
-    "y": 41.0,
-    "w": 10.0,
-    "h": 7.0
-   },
-   "what": "BTT6030-2ERA: spare 24 V, iEP"
-  },
-  {
-   "ref": "U21",
-   "rect": {
-    "x": 217.3,
-    "y": 41.0,
-    "w": 10.0,
-    "h": 7.0
-   },
-   "what": "BTT6030-2ERA: sensor supply, network"
-  },
-  {
-   "ref": "U3 L1 U4 D3 F17",
-   "rect": {
-    "x": 150.0,
+    "x": 149.0,
     "y": 57.0,
+    "w": 48.0,
+    "h": 29.0
+   },
+   "what": "camera 12 V buck and the camera switch U24 (+12V island on L4)"
+  },
+  {
+   "ref": "F09 F15 F14",
+   "rect": {
+    "x": 203.0,
+    "y": 26.0,
+    "w": 27.0,
+    "h": 60.0
+   },
+   "what": "tower power fuses behind X17, X13, X10 (horizontal)"
+  },
+  {
+   "ref": "U3 L1 U4",
+   "rect": {
+    "x": 113.0,
+    "y": 87.0,
     "w": 40.0,
-    "h": 17.0
+    "h": 16.0
    },
-   "what": "logic supply"
-  },
-  {
-   "ref": "U60-U64 Q20 Q24",
-   "rect": {
-    "x": 186.0,
-    "y": 64.0,
-    "w": 30.0,
-    "h": 30.0
-   },
-   "what": "hardware watchdog"
-  },
-  {
-   "ref": "U5",
-   "rect": {
-    "x": 110.0,
-    "y": 128.0,
-    "w": 8.0,
-    "h": 6.0
-   },
-   "what": "TCA4307 I2C buffer to UP CN8"
-  },
-  {
-   "ref": "U30 U31 U41",
-   "rect": {
-    "x": 118.0,
-    "y": 92.0,
-    "w": 42.0,
-    "h": 32.0
-   },
-   "what": "expanders, rail ADC"
+   "what": "logic supply 5 V / 3.3 V"
   },
   {
    "ref": "U40 Q10-Q12 Q17-Q19 Q21-Q23",
    "rect": {
-    "x": 155.0,
-    "y": 115.0,
-    "w": 40.0,
-    "h": 28.0
+    "x": 150.0,
+    "y": 99.0,
+    "w": 52.0,
+    "h": 15.0
    },
-   "what": "fan control"
+   "what": "fan control (3V3 island on L4)"
+  },
+  {
+   "ref": "F12 F06 F07 F08",
+   "rect": {
+    "x": 126.0,
+    "y": 114.0,
+    "w": 76.0,
+    "h": 27.0
+   },
+   "what": "DI supply and fan fuses behind the top headers"
   },
   {
    "ref": "U44 U45 Q25 Q26",
    "rect": {
-    "x": 236.0,
-    "y": 48.0,
-    "w": 22.0,
-    "h": 54.0
+    "x": 204.0,
+    "y": 84.0,
+    "w": 25.0,
+    "h": 55.0
    },
-   "what": "I2C mux and probe interface"
-  },
-  {
-   "ref": "U42 NTC",
-   "rect": {
-    "x": 236.0,
-    "y": 103.0,
-    "w": 22.0,
-    "h": 62.0
-   },
-   "what": "NTC ADC and conditioning"
+   "what": "I2C mux and probe interface behind X46, X47"
   },
   {
    "ref": "U43",
    "rect": {
-    "x": 245.0,
-    "y": 1.0,
-    "w": 11.0,
+    "x": 216.0,
+    "y": 140.0,
+    "w": 12.0,
     "h": 12.0
    },
-   "what": "SHT40 on a slotted tongue at the bottom edge"
-  },
-  {
-   "ref": "SW3 D40 U55",
-   "rect": {
-    "x": 239.0,
-    "y": 18.0,
-    "w": 20.0,
-    "h": 28.0
-   },
-   "what": "bus 3 DIP, SM712, THVD1450"
-  },
-  {
-   "ref": "U50 U51 U52 + TVS",
-   "rect": {
-    "x": 14.0,
-    "y": 158.0,
-    "w": 104.0,
-    "h": 10.5
-   },
-   "what": "field inputs: ISO1212 x2, ISO1211, SMBJ33CA (isolation barrier along the long side)"
+   "what": "SHT40 on a slotted tongue in the top-right corner"
   },
   {
    "ref": "U53 K1 K2",
    "rect": {
-    "x": 122.0,
-    "y": 158.0,
-    "w": 30.0,
-    "h": 10.5
+    "x": 196.0,
+    "y": 11.0,
+    "w": 32.0,
+    "h": 16.0
    },
-   "what": "cross-link (optional)"
+   "what": "-KF5 cross-link behind X36"
   }
  ],
  "fuse_holders_placed": [
   {
    "ref": "F13",
    "rect": {
-    "x": 54.73,
+    "x": 41.6,
     "y": 14.0,
     "w": 10.8,
     "h": 25.0
    },
-   "height_mm": 12.7
-  },
-  {
-   "ref": "F14",
-   "rect": {
-    "x": 76.5,
-    "y": 14.0,
-    "w": 10.8,
-    "h": 25.0
-   },
-   "height_mm": 12.7
-  },
-  {
-   "ref": "F15",
-   "rect": {
-    "x": 98.27,
-    "y": 14.0,
-    "w": 10.8,
-    "h": 25.0
-   },
+   "out": "down",
+   "side": 8.0,
    "height_mm": 12.7
   },
   {
    "ref": "F01",
    "rect": {
-    "x": 129.92,
+    "x": 67.5,
     "y": 14.0,
     "w": 10.8,
     "h": 25.0
    },
+   "out": "down",
+   "side": -8.0,
    "height_mm": 12.7
   },
   {
    "ref": "F02",
    "rect": {
-    "x": 141.32,
+    "x": 78.9,
     "y": 14.0,
     "w": 10.8,
     "h": 25.0
    },
+   "out": "down",
+   "side": 8.0,
    "height_mm": 12.7
   },
   {
    "ref": "F03",
    "rect": {
-    "x": 162.47,
+    "x": 97.0,
     "y": 14.0,
     "w": 10.8,
     "h": 25.0
    },
+   "out": "down",
+   "side": 8.0,
    "height_mm": 12.7
   },
   {
    "ref": "F11",
    "rect": {
-    "x": 184.24,
+    "x": 119.4,
     "y": 14.0,
     "w": 10.8,
     "h": 25.0
    },
+   "out": "down",
+   "side": 8.0,
    "height_mm": 12.7
   },
   {
    "ref": "F04",
    "rect": {
-    "x": 206.01,
+    "x": 146.9,
     "y": 14.0,
     "w": 10.8,
     "h": 25.0
    },
-   "height_mm": 12.7
-  },
-  {
-   "ref": "F05",
-   "rect": {
-    "x": 227.78,
-    "y": 14.0,
-    "w": 10.8,
-    "h": 25.0
-   },
-   "height_mm": 12.7
-  },
-  {
-   "ref": "F06",
-   "rect": {
-    "x": 171.45,
-    "y": 144.0,
-    "w": 10.8,
-    "h": 25.0
-   },
-   "height_mm": 12.7
-  },
-  {
-   "ref": "F07",
-   "rect": {
-    "x": 198.58,
-    "y": 144.0,
-    "w": 10.8,
-    "h": 25.0
-   },
-   "height_mm": 12.7
-  },
-  {
-   "ref": "F08",
-   "rect": {
-    "x": 225.71,
-    "y": 144.0,
-    "w": 10.8,
-    "h": 25.0
-   },
-   "height_mm": 12.7
-  },
-  {
-   "ref": "F12",
-   "rect": {
-    "x": 124.0,
-    "y": 145.0,
-    "w": 25.0,
-    "h": 10.8
-   },
-   "height_mm": 12.7
-  },
-  {
-   "ref": "F09",
-   "rect": {
-    "x": 14.5,
-    "y": 14.0,
-    "w": 10.8,
-    "h": 25.0
-   },
+   "out": "down",
+   "side": 8.0,
    "height_mm": 12.7
   },
   {
    "ref": "F10",
    "rect": {
-    "x": 27.0,
+    "x": 174.4,
     "y": 14.0,
     "w": 10.8,
     "h": 25.0
    },
+   "out": "down",
+   "side": 8.0,
+   "height_mm": 12.7
+  },
+  {
+   "ref": "F09",
+   "rect": {
+    "x": 203.75,
+    "y": 27.7,
+    "w": 25.0,
+    "h": 10.8
+   },
+   "out": "right",
+   "side": null,
+   "height_mm": 12.7
+  },
+  {
+   "ref": "F15",
+   "rect": {
+    "x": 203.75,
+    "y": 47.9,
+    "w": 25.0,
+    "h": 10.8
+   },
+   "out": "right",
+   "side": null,
+   "height_mm": 12.7
+  },
+  {
+   "ref": "F14",
+   "rect": {
+    "x": 203.75,
+    "y": 68.1,
+    "w": 25.0,
+    "h": 10.8
+   },
+   "out": "right",
+   "side": null,
+   "height_mm": 12.7
+  },
+  {
+   "ref": "F06",
+   "rect": {
+    "x": 144.6,
+    "y": 115.5,
+    "w": 10.8,
+    "h": 25.0
+   },
+   "out": "up",
+   "side": 8.0,
+   "height_mm": 12.7
+  },
+  {
+   "ref": "F07",
+   "rect": {
+    "x": 166.6,
+    "y": 115.5,
+    "w": 10.8,
+    "h": 25.0
+   },
+   "out": "up",
+   "side": 8.0,
+   "height_mm": 12.7
+  },
+  {
+   "ref": "F08",
+   "rect": {
+    "x": 191.3,
+    "y": 115.5,
+    "w": 10.8,
+    "h": 25.0
+   },
+   "out": "up",
+   "side": -8.0,
+   "height_mm": 12.7
+  },
+  {
+   "ref": "F12",
+   "rect": {
+    "x": 126.1,
+    "y": 115.5,
+    "w": 10.8,
+    "h": 25.0
+   },
+   "out": "up",
+   "side": 8.0,
+   "height_mm": 12.7
+  },
+  {
+   "ref": "F05",
+   "rect": {
+    "x": 13.0,
+    "y": 43.2,
+    "w": 25.0,
+    "h": 10.8
+   },
+   "out": "left",
+   "side": null,
    "height_mm": 12.7
   }
  ],
@@ -13002,7 +12664,7 @@
    "max_a": 10.6,
    "realistic_peak_w": "about 230 (heater and cameras and iEP peak together, spare unused)"
   },
-  "supply_recommendation": "-TB1 240 W / 10 A has no margin at the 230 W peak and is exceeded if the spare 24 V output is used at 1 A: choose a 320 W / 13 A class 24 V supply (or limit the spare). X01 carries up to about 10.6 A on two contacts per pole.",
+  "supply_recommendation": "-TB1 moves to a larger class (cabinet decision): the about 230 W peak (255 W with the spare 24 V output at 1 A) needs a 320 W / 13 A class 24 V supply. No board input fuse: the supply is current limited and the cabinet sizes the X01 wiring for its maximum current.",
   "flags": [
    "-KF5 iEP-6020E draw is an ESTIMATE (ASRock does not state it)",
    "5G modem, fans, cameras, heater and -QA1 coil are ESTIMATES until chosen"
@@ -13075,6 +12737,14 @@
    "X45 now box NTC1/NTC2 (right edge, moved)",
    "X11 + X15 both on the network output +24V_NET",
    "X42 pin 1 = sensor supply +24V_SENS"
+  ],
+  "rev02_phase2": [
+   "board outline 240 x 152 mm (was 270 x 180), 7 M4 holes, UP stack moved (stack.up_board)",
+   "X11 4-pole carries modem (1/2) and Ethernet switch (3/4); X15 removed",
+   "X18 new: -QA1 coil; X17 now the heater only (MC 2-pole, tower)",
+   "X10, X13 cameras now MC 2-pole (tower cables straight to the board)",
+   "J4 is a JST XH 3-pole header next to the UP",
+   "wall sockets: only W-X47 (outside probe) stays"
   ]
  },
  "unverified": [
@@ -13094,15 +12764,13 @@
   "SRP1265A-100M land pattern taken from the SRP1245A library footprint (same 13.5 x 12.5 base); check the Bourns SRP1265A drawing.",
   "LCSC numbers of the JLC basic passives not marked seen in kf2gen/model.py (to confirm at the BOM upload).",
   "74LVC1G123 timing with a 22 uF X5R capacitor: the TI curves stop at 1 s; t_w = R x C extrapolated. Measure on the first board.",
-  "UP Squared 7100 CN17 reset input level and pull-up (the reset is an open-drain pull to M)."
+  "UP Squared 7100 CN17 reset input level and pull-up (the reset is an open-drain pull to M).",
+  "Finder 22.74 coil power (2.6 W) from distributor data of 22.74.0.024.1710, not the Finder datasheet.",
+  "SN74LVC1G74DCUR (C70285) and DSHP02TSGET (C40735) stock at order time."
  ],
  "open_questions": [
-  "UP boot time: the first watchdog reset comes about 85 s after the trip and then every about 170 s. If the UP plus the IO Builder server need longer than about 170 s to start toggling GPIO15, the period must grow (R_T or Q14 -> a later stage) or the server must start the heartbeat early (systemd unit before the main service).",
-  "Maintenance: should a jumper or DIP disable the periodic UP reset while someone works on the UP without the server?",
-  "-TB1 size: 240 W / 10 A is at the limit of the about 230 W peak; 320 W class recommended.",
-  "Board input fuse: none planned (PSU current limit, every branch fused). Add an upstream MCB or a fuse in the -TB1 feed if the cabinet standard asks for it.",
-  "Heater forced ON in fail-safe relies on its bimetal thermostat for over-temperature; confirm the heater and thermostat rating (24 V DC, 10-20 W, inrush).",
-  "-QA1: confirm the coil (TeSys D low-consumption 24 V DC, about 2.4-5 W) and that its NC mirror contact is wired to DI4.",
+  "Heater forced ON in fail-safe relies on its bimetal; confirm the PTC type (STEGO CSK 060 class: 20 W, inrush up to about 8 A at +20 C) against F09 T4A.",
+  "Finder 22.74 24 V AC/DC coil: 2.6 W taken from the 22.74.0.024.1710 distributor data; confirm the exact order code and its NC mirror contact (DI4).",
   "Fans: confirm 4-wire fans that stop at 0 % PWM (many run at a minimum speed at 0 %).",
   "Probes: I2C (SHT45) chosen for cost; above about 4 m or in a noisy cable path use PCA9615 differential I2C (footprint not on rev 0.2) or Modbus probes.",
   "X48 tower NTCs share two returns (3 + 3); confirm one M12 8-pin feedthrough for the tower NTCs.",
@@ -13118,7 +12786,8 @@
   "T/RH: two SHT45 probes on I2C behind a TCA9546A mux (X46, X47) and the board SHT40 at the bottom edge; RS-485 probe buses 1 and 2 removed, bus 3 (-PG1, -EC1) kept.",
   "NTC: six inputs on a second TLA2528 (U42, 0x11) replacing the ADS1115; X45 box, X48 tower.",
   "Fail-safe inputs: DI1 climate alarm (closed = normal), DI2 door NC, DI3 leak NC, DI4 -QA1 NC mirror contact.",
-  "Datasheet checks: TLA2528 pinout fixed (rev 0.1 placeholder was wrong), EMC2305 straps fixed, LM5164 C_A 3.3 nF, PROFET values to the datasheet BOM, AQY212GS footprint to the Panasonic pad, TSDSO-24 parts dropped."
+  "Datasheet checks: TLA2528 pinout fixed (rev 0.1 placeholder was wrong), EMC2305 straps fixed, LM5164 C_A 3.3 nF, PROFET values to the datasheet BOM, AQY212GS footprint to the Panasonic pad, TSDSO-24 parts dropped.",
+  "Phase 2: board 240 x 152 mm, low-profile logic under the UP, X11 merged, X18 added, tower lines on MC headers without wall sockets, watchdog arming latch and SW4, F09 T4A."
  ],
  "watchdog": {
   "heartbeat": "GPIO15 (CN8 pin 37) HEARTBEAT, toggled by the IO Builder server; 1k series, 100k pull-down",
@@ -13127,10 +12796,12 @@
    "-QA1 coil off: U61 AND (IN_QA1, WD_OK) into U22 IN1",
    "window heater on: U64 OR (IN_HEAT, WD_TRIP) into U22 IN0",
    "fans 100 %: Q21-Q23 pull FANx_PWM_N low",
-   "UP reset: U62 74HC4060 counts while tripped (about 97 Hz), Q14 first after about 85 s, then every about 170 s; U63 one-shot about 0.2 s drives Q24 onto UP_RESET (J4)"
+   "UP reset (only when armed and SW4-1 off): U62 74HC4060 counts while tripped, Q14 first after about 85 s, then every about 170 s; U63 one-shot about 0.2 s drives Q24 onto UP_RESET (J4)"
   ],
   "unchanged_when_tripped": "network, sensor supply, DI supply, iEP, cameras, spare: the expanders hold their state",
-  "readback": "WD_OK on U31 P06, LED23 WD OK"
+  "readback": "WD_OK on U31 P06, LED23 WD OK",
+  "arming": "the periodic UP reset arms only after the first HB_IN edge since board power-up: U65 74LVC1G74 latch (D high, clock HB_IN), cleared only by the power-on RC (100k x 1 uF, BAT54S discharge); counter MR = WD_OK OR NOT ARMED (U66); armed state on U30 P14",
+  "maintenance": "SW4-1 ON blocks the U63 trigger (no periodic reset), read back on U31 P17; SW4-2 = MAINT flag on U30 P13"
  },
  "sensor_cost_estimate_eur_per_unit": {
   "probes_2x": "30-50",
@@ -13140,5 +12811,6 @@
   "board_side (SHT40, mux, ADC, ESD, passives)": "about 6",
   "total": "about 85-160 (rev 0.1 Modbus probe concept: 8 probes at 40-100 EUR each plus T-splitters)",
   "status": "estimates, no supplier chosen"
- }
+ },
+ "wall_feedthroughs_note": "Tower cables (cameras X10/X13, heater X17, tower probe X46, tower NTC X48) run from the tower straight to the board plugs (MC 1,5): no M12 wall sockets for tower lines. Only the outside probe keeps an M12 socket at the box wall (W-X47). The booster fan (X21) sits in the box at the hose stub."
 }

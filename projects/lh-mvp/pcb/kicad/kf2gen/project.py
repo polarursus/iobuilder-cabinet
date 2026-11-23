@@ -5,14 +5,13 @@ import os
 
 # name: (track mm, clearance mm, via dia, via drill, nets or patterns, description)
 NETCLASSES = [
-    ('PWR_IN', 0.5, 0.2, 1.0, 0.5, ['+24V_IN', '+24V', '+12V', '+12V_A', 'U6_VIN', 'U7_VIN', 'U6_SW', 'U7_SW'],
+    ('PWR_IN', 0.5, 0.2, 1.0, 0.5, ['+24V_IN', '+24V', '+12V', 'U6_VIN', 'U7_VIN', 'U6_SW', 'U7_SW'],
      'input rail up to 10.6 A and the 12 V rails: carried by pours and the L4 split plane; tracks as stubs'),
-    ('BR_5A', 1.5, 0.2, 1.0, 0.5, ['+24V_IEP_SW', '+24V_IEP', '+12V_UP'],
-     'T5A branches: 1.5 mm = 7.5 A (1.5 x fuse) at 20 C rise on 2 oz outer'),
+    ('BR_5A', 1.5, 0.2, 1.0, 0.5, ['+24V_IEP_SW', '+24V_IEP', '+12V_UP', '+12V_A', '+24V_HEAT_SW', '+24V_HEAT'],
+     'T5A / T4A branches: 1.5 mm = 7.5 A (1.5 x 5 A) at 20 C rise on 2 oz outer'),
     ('BR_3A', 1.0, 0.2, 1.0, 0.5, ['+12V_CAM1_SW', '+12V_CAM1', '+12V_CAM2_SW', '+12V_CAM2'],
      'T3.15A branches: 1.0 mm = 4.7 A at 20 C rise on 2 oz outer'),
-    ('BR_2A', 0.6, 0.2, 0.8, 0.4, ['+24V_S1', '+24V_NET_SW', '+24V_NET', '+24V_SP_SW', '+24V_SP', '+24V_HEAT_SW',
-                                   '+24V_HEAT'],
+    ('BR_2A', 0.6, 0.2, 0.8, 0.4, ['+24V_S1', '+24V_NET_SW', '+24V_NET', '+24V_SP_SW', '+24V_SP'],
      'T2A branches: 0.6 mm = 3 A at 20 C rise on 2 oz outer'),
     ('BR_1A', 0.4, 0.2, 0.6, 0.3, ['+24V_SENS_SW', '+24V_SENS', '+24V_FAN?', '+24V_QA1_SW', '+24V_QA1'],
      'T1A branches'),
@@ -29,7 +28,7 @@ NETCLASSES = [
 LOGIC_PATTERNS = ['I2C_*', 'IN_*', 'DEN', 'DSEL?', 'U2?_IN?', 'U2?_DEN', 'U2?_DSEL*', 'IS_U2?*', 'DI?_L',
                   'FAN?_PWM_L', 'FAN?_PWM_N', 'FAN?_TACH_L', 'FAN_ALERT_N', 'U40_*', 'U30_*', 'U31_P*', 'REV?',
                   'KF5_RSTREQ_L', 'KF5_PB_DRV', 'K?_LED_?', 'BOARD_INT_N', 'EXP_*', 'RUN_LED*', 'HEARTBEAT', 'HB_IN',
-                  'WD_*', 'U6?_*', 'QA1_CMD', 'HEAT_CMD', 'RST_*', 'MUX_*', 'PRB?_S??_M', 'PRB_EN_N', 'SHT_*',
+                  'WD_*', 'MAINT', 'CNT_HOLD', 'U6?_*', 'QA1_CMD', 'HEAT_CMD', 'RST_*', 'MUX_*', 'PRB?_S??_M', 'PRB_EN_N', 'SHT_*',
                   'RS485_3_TXD', 'RS485_3_RXD', 'RS485_3_DE', 'NTC?_ADC', 'U4?_DECAP', 'U42_A*', 'U5_READY', 'UP_*',
                   'F02_OK', 'F12_OK', 'F13_OK', 'V24_SENSE', 'V12_SENSE', 'V12A_SENSE', 'S1_SENSE', 'LED*_A',
                   'LED21_K', 'U3_FB', 'U3_PGOOD']
@@ -124,9 +123,9 @@ DRU = """(version 1)
 (rule "Holes 0.3 mm minimum, except the thermal vias in the U6/U7 exposed pads (0.2 mm, JLC plugged and capped)"
   (constraint hole_size (min 0.3mm))
   (condition "!A.memberOfFootprint('U6') && !A.memberOfFootprint('U7')"))
-(rule "VSSOP-8 land pattern (0.15 mm between its own pads)"
+(rule "VSSOP-8 land patterns (0.15 mm between their own pads)"
   (constraint clearance (min 0.15mm))
-  (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.memberOfFootprint('U5') && B.memberOfFootprint('U5')"))
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && ((A.memberOfFootprint('U5') && B.memberOfFootprint('U5')) || (A.memberOfFootprint('U65') && B.memberOfFootprint('U65')))"))
 """
 
 

@@ -346,11 +346,11 @@
 		(effects (font (size 1.27 1.27)) (justify left bottom))
 		(uuid "e74d061f-cce5-5d43-8318-151db2ae2ee6")
 	)
-	(text "U24 on the camera rail +12V (buck U7): ch0 = camera 2 / spare 12 V (F15, X13), ch1 = camera 1 (F14, X10)."
+	(text "U24 on the camera rail +12V (buck U7): ch0 = camera 1 (F14, X10), ch1 = camera 2 / spare 12 V (F15, X13)."
 		(exclude_from_sim no)
 		(at 15.24 38.2 0)
 		(effects (font (size 1.27 1.27)) (justify left bottom))
-		(uuid "2aff020e-135e-58a3-8ae3-615559fff4e3")
+		(uuid "47ebacd0-44c0-53fa-842b-3602a1a16b80")
 	)
 	(text "Both default OFF."
 		(exclude_from_sim no)
@@ -443,12 +443,12 @@
 		(stroke (width 0) (type default))
 		(uuid "bc97ddfc-53ac-5983-a4cb-0390fd000739")
 	)
-	(global_label "+12V_CAM2_SW"
+	(global_label "+12V_CAM1_SW"
 		(shape passive)
 		(at 53.34 66.04 0)
 		(fields_autoplaced yes)
 		(effects (font (size 1.27 1.27)) (justify left))
-		(uuid "a415bea3-475c-55c9-ba31-bc01af60485d")
+		(uuid "5278dd8f-3493-5478-b2ec-47f8c6f88ffa")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 53.34 66.04 0)
 			(effects (font (size 1.27 1.27)) (justify left) (hide yes))
@@ -459,12 +459,12 @@
 		(stroke (width 0) (type default))
 		(uuid "5979f802-e71a-52cb-8dcd-9c71737eeaf7")
 	)
-	(global_label "+12V_CAM2_SW"
+	(global_label "+12V_CAM1_SW"
 		(shape passive)
 		(at 53.34 68.58 0)
 		(fields_autoplaced yes)
 		(effects (font (size 1.27 1.27)) (justify left))
-		(uuid "b5e0ea37-343f-5a36-8f6c-5673a3a256f1")
+		(uuid "818c5703-31ad-5f4d-bcb4-c394f031083b")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 53.34 68.58 0)
 			(effects (font (size 1.27 1.27)) (justify left) (hide yes))
@@ -475,12 +475,12 @@
 		(stroke (width 0) (type default))
 		(uuid "2060cc40-7f84-527b-b0d6-4f6d6bbc903e")
 	)
-	(global_label "+12V_CAM2_SW"
+	(global_label "+12V_CAM1_SW"
 		(shape passive)
 		(at 53.34 71.12 0)
 		(fields_autoplaced yes)
 		(effects (font (size 1.27 1.27)) (justify left))
-		(uuid "836e3a6f-8aa4-5f66-84bc-a15ee86e6dfa")
+		(uuid "823271d3-79ce-5b99-8df4-e031661f6c0d")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 53.34 71.12 0)
 			(effects (font (size 1.27 1.27)) (justify left) (hide yes))
@@ -491,12 +491,12 @@
 		(stroke (width 0) (type default))
 		(uuid "2d8a5b20-c068-5726-a9de-e5c12843fe01")
 	)
-	(global_label "+12V_CAM1_SW"
+	(global_label "+12V_CAM2_SW"
 		(shape passive)
 		(at 53.34 76.2 0)
 		(fields_autoplaced yes)
 		(effects (font (size 1.27 1.27)) (justify left))
-		(uuid "085fb765-64dc-52bf-a1c8-c0d9de88b16c")
+		(uuid "07b3f633-ca63-5993-b432-c53343030f77")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 53.34 76.2 0)
 			(effects (font (size 1.27 1.27)) (justify left) (hide yes))
@@ -507,12 +507,12 @@
 		(stroke (width 0) (type default))
 		(uuid "a6bac52c-89d8-5e90-b040-5db33064d56a")
 	)
-	(global_label "+12V_CAM1_SW"
+	(global_label "+12V_CAM2_SW"
 		(shape passive)
 		(at 53.34 78.74 0)
 		(fields_autoplaced yes)
 		(effects (font (size 1.27 1.27)) (justify left))
-		(uuid "6f991bbf-9cf8-5888-9594-85adcbac7ebe")
+		(uuid "d6153ca9-840d-50f3-b891-a46a02758a75")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 53.34 78.74 0)
 			(effects (font (size 1.27 1.27)) (justify left) (hide yes))
@@ -523,12 +523,12 @@
 		(stroke (width 0) (type default))
 		(uuid "2c19ce1b-f45d-5b89-ac02-5f81fe15b3a6")
 	)
-	(global_label "+12V_CAM1_SW"
+	(global_label "+12V_CAM2_SW"
 		(shape passive)
 		(at 53.34 81.28 0)
 		(fields_autoplaced yes)
 		(effects (font (size 1.27 1.27)) (justify left))
-		(uuid "2177964e-1d65-529c-8f5c-f35bc50c10db")
+		(uuid "9b831b78-9247-56d3-899b-a732d9607195")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 53.34 81.28 0)
 			(effects (font (size 1.27 1.27)) (justify left) (hide yes))
@@ -799,12 +799,12 @@
 		(stroke (width 0) (type default))
 		(uuid "d530b4f7-0c13-5792-bcea-8ad8dfcd198f")
 	)
-	(global_label "IN_CAM2"
+	(global_label "IN_CAM1"
 		(shape passive)
 		(at 85.09 73.66 180)
 		(fields_autoplaced yes)
 		(effects (font (size 1.27 1.27)) (justify right))
-		(uuid "a629d76a-d4c4-57bf-b5b9-43a36fd4b65e")
+		(uuid "45c1f2e4-f424-550d-8ab1-597cf98c8a03")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 85.09 73.66 0)
 			(effects (font (size 1.27 1.27)) (justify right) (hide yes))
@@ -862,12 +862,12 @@
 		(stroke (width 0) (type default))
 		(uuid "90a1ff5a-faaa-5e93-a69e-ca9a3435dbc4")
 	)
-	(global_label "IN_CAM1"
+	(global_label "IN_CAM2"
 		(shape passive)
 		(at 85.09 81.28 180)
 		(fields_autoplaced yes)
 		(effects (font (size 1.27 1.27)) (justify right))
-		(uuid "19b7c2a7-4cc0-5455-96b4-5bfe435f0ea5")
+		(uuid "c423c5c2-a963-5216-b1cc-62cf491492a7")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 85.09 81.28 0)
 			(effects (font (size 1.27 1.27)) (justify right) (hide yes))
@@ -1269,12 +1269,12 @@
 		(stroke (width 0) (type default))
 		(uuid "d8cc9cf1-802e-5e90-817b-f0e2a45d52df")
 	)
-	(global_label "+12V_CAM2_SW"
+	(global_label "+12V_CAM1_SW"
 		(shape passive)
 		(at 130.81 73.66 180)
 		(fields_autoplaced yes)
 		(effects (font (size 1.27 1.27)) (justify right))
-		(uuid "1b3fbdeb-ee8a-5aa2-b39a-85e7fcd3249e")
+		(uuid "5dd1068f-7db0-5ce4-a980-39bd9b263d67")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 130.81 73.66 0)
 			(effects (font (size 1.27 1.27)) (justify right) (hide yes))
@@ -1348,12 +1348,12 @@
 		(stroke (width 0) (type default))
 		(uuid "08c4a320-902b-598e-99cd-28ba8e3e5186")
 	)
-	(global_label "+12V_CAM1_SW"
+	(global_label "+12V_CAM2_SW"
 		(shape passive)
 		(at 130.81 83.82 180)
 		(fields_autoplaced yes)
 		(effects (font (size 1.27 1.27)) (justify right))
-		(uuid "94e75764-62c4-5061-9a66-5a725a04c9c1")
+		(uuid "9b05bf1c-fbc8-528b-8329-459e6bb2f5b9")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 130.81 83.82 0)
 			(effects (font (size 1.27 1.27)) (justify right) (hide yes))

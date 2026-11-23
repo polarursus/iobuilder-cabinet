@@ -12,6 +12,6 @@
 (rule "Holes 0.3 mm minimum, except the thermal vias in the U6/U7 exposed pads (0.2 mm, JLC plugged and capped)"
   (constraint hole_size (min 0.3mm))
   (condition "!A.memberOfFootprint('U6') && !A.memberOfFootprint('U7')"))
-(rule "VSSOP-8 land pattern (0.15 mm between its own pads)"
+(rule "VSSOP-8 land patterns (0.15 mm between their own pads)"
   (constraint clearance (min 0.15mm))
-  (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.memberOfFootprint('U5') && B.memberOfFootprint('U5')"))
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && ((A.memberOfFootprint('U5') && B.memberOfFootprint('U5')) || (A.memberOfFootprint('U65') && B.memberOfFootprint('U65')))"))

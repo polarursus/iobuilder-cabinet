@@ -12,9 +12,12 @@ import pcbnew
 from .geom import from_k
 
 OUT = '/home/bear/Documents/LH/Engineering/MVP/PCB'
-LAYERS = [('L1-F.Cu', 'F.Cu'), ('L2-In1.Cu-GND', 'In1.Cu'), ('L3-In2.Cu-24V-12V', 'In2.Cu'), ('L4-B.Cu', 'B.Cu'),
+REV = 'rev0.2'
+LAYERS = [('L1-F.Cu', 'F.Cu'), ('L2-In1.Cu-GND', 'In1.Cu'), ('L3-In2.Cu-signal', 'In2.Cu'),
+          ('L4-In3.Cu-24V-12V-3V3', 'In3.Cu'), ('L5-In4.Cu-GND', 'In4.Cu'), ('L6-B.Cu', 'B.Cu'),
           ('silk-top', 'F.SilkS'), ('silk-bottom', 'B.SilkS')]
-GERBER_LAYERS = 'F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts'
+GERBER_LAYERS = ('F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,'
+                 'Edge.Cuts')
 
 
 def cli(*args):
@@ -117,7 +120,7 @@ def _refkey(ref):
     return (ref[:i], int(ref[i:] or 0))
 
 
-def preview(here, out=OUT + '/rev0.2-placement'):
+def preview(here, out=OUT + '/' + REV + '-placement'):
     """Placement review set before routing: schematic PDF, top and iso renders, assembly drawing, STEP."""
     os.makedirs(out, exist_ok=True)
     pcb = os.path.join(here, 'kf2.kicad_pcb')
@@ -134,7 +137,7 @@ def preview(here, out=OUT + '/rev0.2-placement'):
     print('placement preview written to ' + out)
 
 
-def run(design, here, out=OUT):
+def run(design, here, out=OUT + '/' + REV):
     os.makedirs(out, exist_ok=True)
     documents(here, out)
     jlc(design, here, out)

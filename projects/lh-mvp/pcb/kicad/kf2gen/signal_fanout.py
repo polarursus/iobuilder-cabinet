@@ -10,7 +10,9 @@ import pcbnew
 
 from . import gridgeom, gridroute as g
 
-FANOUT_REFS = ('U30', 'U31', 'U40', 'U41', 'U42', 'U5', 'U50', 'U51')
+FANOUT_REFS = ('U30', 'U31', 'U40', 'U41', 'U42', 'U5', 'U44', 'U62')
+LOCAL = 12.0                      # mm: a net whose pads all lie this close to the pin is routed on L1
+FANOUT_ALL = ('U30', 'U31')       # expanders: their pull resistors sit in staggered columns, every pin takes a via
 STUB_W = 0.2
 COLUMNS = (0.95, 2.05, 3.15)      # via centre beyond the pad tip, straight fanout
 SPLAY_PITCH = 1.1
@@ -48,12 +50,17 @@ def _sides(items):
     return sides
 
 
-def _wants(r, pad, it, pads_of):
-    """Every connected logic pin without copper yet: a pin left out would sit between two vias."""
+def _wants(r, pad, it, pads_of, local_ok=False):
+    """Logic pins whose net leaves the neighbourhood and has no copper yet; local nets stay on L1."""
     net = pad.GetNetname()
     if not net or net.startswith('unconnected-') or net in g.PLANE_NETS or r.cls.get(net) not in CLASSES:
         return False
-    if len(pads_of.get(net, [])) < 2:
+    others = [q for q in pads_of.get(net, []) if q is not pad]
+    if not others:
+        return False
+    c = pad.GetPosition()
+    if not local_ok and all(math.hypot(g.mm(q.GetPosition().x - c.x), g.mm(q.GetPosition().y - c.y)) < LOCAL
+                            for q in others):
         return False
     return not any(o is not it and o.kind in ('seg', 'circle') and gridgeom._touch(o, it) for o in r.by_net.get(net, []))
 
@@ -125,7 +132,10 @@ def fanout(board, log=print, refs=FANOUT_REFS):
             lats = [it.tip[1] if d[0] else it.tip[0] for _, it in row]
             pitch = min((b - a for a, b in zip(lats, lats[1:])), default=1.0)
             gen = _straight if pitch >= 0.6 else _splay
-            for net, pts in gen(r, row, d, lambda pad, it: _wants(r, pad, it, pads_of)):
+            # fine-pitch splayed rows: every connected pin takes a via, a local pin would be walled in
+            every = pitch < 0.6 or ref in FANOUT_ALL
+            want = (lambda pad, it: _wants(r, pad, it, pads_of, local_ok=every))
+            for net, pts in gen(r, row, d, want):
                 if net == 'FAIL':
                     failed.append((ref, pts))
                     continue
@@ -139,8 +149,44 @@ def fanout(board, log=print, refs=FANOUT_REFS):
             added += r.commit(it.net, res, STUB_W)
         else:
             left.append('%s.%s' % (ref, pad.GetNumber()))
+    stubs = escape_stubs(r, board, pads_of)
+    added += stubs
     for obj in added:
         obj.SetLocked(True)
-    log('signal fanout: %d stubs and vias (%d pins by search), no spot for %s' % (
-        len(added), len(failed) - len(left), left or 'none'))
+    log('signal fanout: %d stubs and vias (%d pins by search), no spot for %s; %d escape stubs without via' % (
+        len(added) - len(stubs), len(failed) - len(left), left or 'none', len(stubs)))
     return added
+
+
+ESCAPE = (3.75, 3.3, 2.8, 2.3, 1.8, 1.3)     # stub lengths beyond the pad tip, longest first
+
+
+def escape_stubs(r, board, pads_of):
+    """An exact L1 stub out of every fine-pitch signal pin that has no copper yet. The neighbours'
+    fanout and plane vias sit 0.65 mm to the side; on the 0.2 mm grid the router can miss that
+    channel, so the stub carries the pin past them on its exact axis and the router starts there."""
+    out = []
+    for fp in board.GetFootprints():
+        items = _pad_items(r, fp)
+        if len(items) < 4:
+            continue
+        for d, row in _sides(items).items():
+            lats = [it.tip[1] if d[0] else it.tip[0] for _, it in row]
+            pitch = min((b - a for a, b in zip(lats, lats[1:])), default=9.0)
+            if pitch > 1.0:
+                continue
+            for pad, it in row:
+                net = pad.GetNetname()
+                if not net or net.startswith('unconnected-') or net in g.PLANE_NETS:
+                    continue
+                if len(pads_of.get(net, [])) < 2:
+                    continue
+                if any(o is not it and o.kind in ('seg', 'circle') and gridgeom._touch(o, it)
+                       for o in r.by_net.get(net, [])):
+                    continue
+                for ln in ESCAPE:
+                    end = (it.tip[0] + d[0] * ln, it.tip[1] + d[1] * ln)
+                    if r.seg_clear(net, it.cls, it.tip, end, STUB_W):
+                        out.append(r._track(board.FindNet(net), it.tip, end, pcbnew.F_Cu, STUB_W))
+                        break
+    return out

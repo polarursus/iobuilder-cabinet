@@ -11,12 +11,12 @@ from .pcb_place import place
 MM = pcbnew.FromMM
 EXCLUDE = pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES
 
-from .planes import ISLAND_3V3, PLANE_12V, PLANE_12VA, PLANE_24V  # noqa: E402
+from .planes import ISLAND_3V3, ISLAND_3V3_B, PLANE_12V, PLANE_24V  # noqa: E402
 from .pcb_place_sense import SHT40_XY  # noqa: E402
-# milled 1.0 mm slots around U43: left, bottom (toward the board edge) and right; the tongue opens upward
+# milled 1.0 mm slots around U43: left, top (toward the board edge) and right; the tongue opens downward
 _SX, _SY = SHT40_XY
-SLOT_SHT40 = [((_SX - 4.4, _SY + 3.7), (_SX - 4.4, _SY - 3.6)), ((_SX - 3.3, _SY - 4.7), (_SX + 3.3, _SY - 4.7)),
-              ((_SX + 4.4, _SY - 3.6), (_SX + 4.4, _SY + 3.7))]
+SLOT_SHT40 = [((_SX - 4.4, _SY - 3.7), (_SX - 4.4, _SY + 3.6)), ((_SX - 3.3, _SY + 4.7), (_SX + 3.3, _SY + 4.7)),
+              ((_SX + 4.4, _SY + 3.6), (_SX + 4.4, _SY - 3.7))]
 
 
 STACKUP = """		(stackup
@@ -279,8 +279,8 @@ def build(design, out_dir):
     zone(board, nets['GND'], pcbnew.In4_Cu, rect(*BOARD_W), priority=0, name='GND plane L5')
     zone(board, nets['+24V'], pcbnew.In3_Cu, PLANE_24V, priority=0, clearance=0.5, name='+24V plane')
     zone(board, nets['+12V'], pcbnew.In3_Cu, PLANE_12V, priority=1, clearance=0.5, name='+12V camera rail')
-    zone(board, nets['+12V_A'], pcbnew.In3_Cu, PLANE_12VA, priority=1, clearance=0.5, name='+12V_A UP rail')
-    zone(board, nets['3V3_SYS'], pcbnew.In3_Cu, rect(*ISLAND_3V3), priority=2, clearance=0.5, name='3V3_SYS island')
+    zone(board, nets['3V3_SYS'], pcbnew.In3_Cu, rect(*ISLAND_3V3), priority=2, clearance=0.5, name='3V3_SYS under the UP')
+    zone(board, nets['3V3_SYS'], pcbnew.In3_Cu, rect(*ISLAND_3V3_B), priority=2, clearance=0.5, name='3V3_SYS fans')
     for h in design.spec['board']['mounting_holes']:
         keepout_circle(board, h['xy'][0], h['xy'][1], h['copper_keepout_dia'], 'keepout ' + h['id'])
     for (x0, y0), (x1, y1) in SLOT_SHT40:

@@ -1,5 +1,6 @@
 """Silkscreen: connector names and pin functions, fuse ratings, LED and test point labels,
-the UP outline, board name, revision and the IO Builder logo text."""
+the UP corners, board name, revision and the IO Builder logo text. silk_tidy.py moves them clear
+of pads and outlines after routing."""
 
 import pcbnew
 
@@ -62,8 +63,11 @@ def connectors(board, design, P):
         cid = c['id']
         x, y, r = P.pos[cid]
         if cid == 'J1':
-            text(board, 'J1  UP CN8 40-pin', 104.0, 154.2, 1.0)
-            text(board, '1', 98.3, 146.7, 1.0)
+            text(board, 'J1 UP CN8', x + 1.27, y + 7.4, 1.0)
+            text(board, '1', x - 2.6, y, 1.0)
+            continue
+        if cid == 'J4':
+            text(board, 'J4 UP CN17: 1 RST 2 0V 3 PWR', x + 2.5, y + 4.3, 0.8)
             continue
         n, p = c['poles'], c['pitch_mm']
         span = (n - 1) * p
@@ -114,42 +118,57 @@ def leds(board, design, P):
             text(board, lab, x, y + 1.5, 0.8)
 
 
+TP_SHORT = {'+24V': '24V', '+12V': '12V', '5V_SYS': '5V', '3V3_SYS': '3V3', 'UP_GPIO3_ADC': 'ADC3',
+            '3V3_UP': '3V3UP', 'I2C_SDA': 'SDA', 'I2C_SCL': 'SCL', 'U5_READY': 'RDY', 'U3_PGOOD': 'PGOOD',
+            'U30_INT': 'INT30', 'WD_ARMED': 'ARM', 'RST_DIS': 'RDIS', 'WD_OK': 'WDOK', 'BOARD_INT_N': 'INT',
+            'EXP_RESET_N': 'XRST', 'UP_GPIO21': 'IO21', 'UP_PWRBTN': 'PWRBTN', '+12V_A': '12VA',
+            'WD_TRIP': 'TRIP', 'HB_IN': 'HB', 'RST_TICK': 'TICK', 'MUX_SD3': 'SD3', 'MUX_SC3': 'SC3',
+            '3V3_PRB': '3V3P', 'UP_PWM0': 'PWM0', 'UP_PWM1': 'PWM1'}
+
+
 def test_points(board, design, P):
+    """The designator above the test point and a short net name below: test points sit 3 mm apart."""
     for p in design.parts:
         if p.ref.startswith('TP'):
             x, y, r = P.pos[p.ref]
             net = p.resolved['1']
-            text(board, '%s %s' % (p.ref, net), x, y - 1.9, 0.8)
+            text(board, p.ref, x, y + 1.8, 0.8)
+            text(board, TP_SHORT.get(net, net), x, y - 1.8, 0.8)
 
 
 def switches(board, P):
-    notes = {'SW3': 'BUS3 set 1110'}
-    for sw, note in notes.items():
+    notes = {'SW3': ('BUS3 set 1110', '1 TERM 2 B+ 3 A- 4 SHLD'), 'SW4': ('ON 1: no UP reset', '2: MAINT flag')}
+    for sw, (a, b) in notes.items():
         x, y, r = P.pos[sw]
-        text(board, note, x - 5.2, y, 0.8, angle=90)
-        text(board, '1 TERM 2 B+ 3 A- 4 SHLD', x + 5.2, y, 0.8, angle=90)
+        text(board, a, x, y - 4.0, 0.8)
+        text(board, b, x, y - 5.2, 0.8)
 
 
 def up_outline(board, design):
+    """UP corners on the silkscreen (a full outline would cross the parts below the UP); the whole
+    outline and its note on the fab layer."""
     o = design.spec['stack']['up_board']['outline_on_board']
     x0, y0, x1, y1 = o['x'], o['y'], o['x'] + o['w'], o['y'] + o['h']
     for a, b in (((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0))):
-        line(board, a, b)
-    text(board, '-KF1 UP Squared 7100 sits above this area', (x0 + x1) / 2, (y0 + y1) / 2 + 2.5, 1.5)
-    text(board, 'on 5 x M2.5 x 25 mm standoffs; parts here max 3 mm high', (x0 + x1) / 2, (y0 + y1) / 2 - 0.5, 1.0)
-    text(board, 'UP I/O edge (DC jack, USB, HDMI/DP, 2x GbE) faces left', (x0 + x1) / 2, (y0 + y1) / 2 - 2.5, 1.0)
+        line(board, a, b, layer=pcbnew.F_Fab, width=0.1)
+    leg = 4.0
+    for cx, cy, dx, dy in ((x0, y0, 1, 1), (x1, y0, -1, 1), (x1, y1, -1, -1), (x0, y1, 1, -1)):
+        line(board, (cx + dx * leg, cy), (cx, cy))
+        line(board, (cx, cy), (cx, cy + dy * leg))
+    text(board, '-KF1 UP Squared 7100 above this outline on 5 x M2.5 x 25 mm standoffs; parts below max 3 mm',
+         (x0 + x1) / 2, y0 + 1.5, 1.0, layer=pcbnew.F_Fab)
 
 
 def logo(board):
-    text(board, 'IO Builder', 121.5, 86.0, 4.0, bold=True, thick=0.7)
-    text(board, 'Digitize R MVP  -KF2 control board', 124.0, 81.2, 1.4)
-    text(board, 'IOB-DR-MVP-KF2  rev 0.2 draft  2026-11-23', 124.0, 78.7, 1.1)
-    text(board, 'PELV 24 V only (12 V made on board)', 124.0, 76.5, 0.9)
-    text(board, 'IO Builder  IOB-DR-MVP-KF2  rev 0.2', 135.0, 90.0, 2.0, layer=pcbnew.B_SilkS)
+    text(board, 'IO Builder  -KF2  rev 0.2', 25.0, 9.0, 1.2, bold=True, thick=0.2)
+    # bottom: in the free field right of J1, above the U7 thermal pad
+    text(board, 'IO Builder', 158.0, 100.0, 5.0, bold=True, thick=0.8, layer=pcbnew.B_SilkS)
+    text(board, 'Digitize R MVP  -KF2 control board', 158.0, 92.0, 2.0, layer=pcbnew.B_SilkS)
+    text(board, 'IOB-DR-MVP-KF2  rev 0.2 draft  2026-11-23  PELV 24 V', 158.0, 88.0, 1.5, layer=pcbnew.B_SilkS)
 
 
 FAB_NOTES = [
-    'FAB: JLCPCB, 6 layers, 1.6 mm, FR-4 TG155 (UL 94 V-0), outer 2 oz, inner 1 oz, ENIG, green mask, white silk.',
+    'FAB: JLCPCB, 6 layers, 240 x 152 x 1.6 mm, FR-4 TG155 (UL 94 V-0), outer 2 oz, inner 1 oz, ENIG, green mask.',
     'Stack-up L1 signals, L2 GND, L3 signals, L4 +24V/+12V/3V3 split, L5 GND, L6 signals. Min track/space 0.2/0.2 mm.',
     'Via-in-pad only in the U6/U7 exposed pads (TPS54560B DDA): JLC epoxy filled and capped (plugged), else tented.',
     'Milled slots around U43 (SHT40). Conformal coating after test: keep out connectors, fuses, SW3, U43, J1, TPs.',

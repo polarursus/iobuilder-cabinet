@@ -1,4 +1,4 @@
-"""After routing: ground pours on L1/L4, stitching vias, thermal relief settings, silkscreen tidy."""
+"""After routing: thermal relief settings, via tidy-up, silkscreen tidy, dangling copper removal."""
 
 import math
 import os
@@ -283,67 +283,6 @@ def thermals(board):
                 p.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
 
 
-def _bbox_mm(bb):
-    x0, y1 = from_k(pcbnew.VECTOR2I(bb.GetLeft(), bb.GetTop()))
-    x1, y0 = from_k(pcbnew.VECTOR2I(bb.GetRight(), bb.GetBottom()))
-    return (x0, y0, x1, y1)
-
-
-def _hit(b, boxes, gap=0.15):
-    for o in boxes:
-        if b[0] < o[2] + gap and b[2] + gap > o[0] and b[1] < o[3] + gap and b[3] + gap > o[1]:
-            return True
-    return False
-
-
-def tidy_silk(board):
-    """Hide designators the silk labels already carry; put the others where they clear pads and text."""
-    pads = []
-    for fp in board.GetFootprints():
-        for p in fp.Pads():
-            pads.append(_bbox_mm(p.GetBoundingBox()))
-    texts = [_bbox_mm(d.GetBoundingBox()) for d in board.GetDrawings()
-             if d.GetClass() == 'PCB_TEXT' and d.GetLayer() == pcbnew.F_SilkS]
-    edge = (0.6, 0.6, W - 0.6, H - 0.6)
-    moved = hidden = 0
-    for fp in sorted(board.GetFootprints(), key=lambda f: f.GetReference()):
-        ref = fp.GetReference()
-        f = fp.Reference()
-        if ref.startswith(('X', 'J', 'H', 'FID')) or (ref.startswith('F') and ref != 'F17'):
-            f.SetVisible(False)
-            continue
-        small = len(fp.Pads()) <= 4
-        size = 0.8 if small else 1.0
-        f.SetTextSize(pcbnew.VECTOR2I(MM(size), MM(size)))
-        f.SetTextThickness(MM(0.15))
-        f.SetTextAngleDegrees(0)
-        f.SetKeepUpright(True)
-        fp.BuildCourtyardCaches()
-        cy = fp.GetCourtyard(pcbnew.F_CrtYd)
-        cb = _bbox_mm(cy.BBox()) if cy.OutlineCount() else _bbox_mm(fp.GetBoundingBox(False))
-        cx, cyy = (cb[0] + cb[2]) / 2, (cb[1] + cb[3]) / 2
-        w = len(ref) * size * 0.72 + 0.2
-        h = size + 0.2
-        cands = [(cx, cb[3] + h / 2 + 0.1), (cx, cb[1] - h / 2 - 0.1), (cb[2] + w / 2 + 0.15, cyy),
-                 (cb[0] - w / 2 - 0.15, cyy), (cx, cb[3] + h * 1.5 + 0.2), (cx, cb[1] - h * 1.5 - 0.2)]
-        placed = False
-        for x, y in cands:
-            b = (x - w / 2, y - h / 2, x + w / 2, y + h / 2)
-            if b[0] < edge[0] or b[1] < edge[1] or b[2] > edge[2] or b[3] > edge[3]:
-                continue
-            if _hit(b, pads) or _hit(b, texts):
-                continue
-            f.SetPosition(to_k(x, y))
-            texts.append(b)
-            placed = True
-            moved += 1
-            break
-        if not placed:
-            f.SetLayer(pcbnew.F_Fab)
-            hidden += 1
-    print('silk: %d designators placed, %d moved to the fab layer (no room)' % (moved, hidden))
-
-
 class _Pos:
     def __init__(self, board):
         self.pos = {fp.GetReference(): from_k(fp.GetPosition()) + (fp.GetOrientationDegrees(),)
@@ -354,7 +293,8 @@ def refresh_silk(board, design):
     from . import silk
     pos = _Pos(board)
     old = [d for d in board.GetDrawings()
-           if d.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS, pcbnew.Cmts_User) and d.GetClass() in ('PCB_TEXT', 'PCB_SHAPE')]
+           if d.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS, pcbnew.F_Fab, pcbnew.Cmts_User)
+           and d.GetClass() in ('PCB_TEXT', 'PCB_SHAPE')]
     for d in old:
         board.Remove(d)
         GRAVEYARD.append(d)
@@ -372,7 +312,7 @@ def fanout_l(board, log=print):
     added = 0
     for net in PLANE_NETS:
         for comp in r.components(net):
-            if any(len(it.layers) == 2 for it in comp) or len(comp) != 1 or comp[0].kind != 'rect':
+            if any(len(it.layers) == gridroute.NL for it in comp) or len(comp) != 1 or comp[0].kind != 'rect':
                 continue
             it = comp[0]
             x0, y0, x1, y1 = it.geo
@@ -472,12 +412,7 @@ def finish(here, design=None):
         sync_meta(board, design, here)
         board.Save(pcb)
         board = pcbnew.LoadBoard(pcb)
-    names = {z.GetZoneName() for z in board.Zones()}
-    gnd = board.FindNet('GND')
-    first = 'GND top' not in names
-    if first:
-        zone(board, gnd, pcbnew.F_Cu, rect(0.5, 0.5, W - 0.5, H - 0.5), priority=0, clearance=0.3, name='GND top')
-        zone(board, gnd, pcbnew.B_Cu, rect(0.5, 0.5, W - 0.5, H - 0.5), priority=0, clearance=0.3, name='GND bottom')
+    # six layers: L2 and L5 are solid GND planes, so L1 and L6 carry no ground pour and no stitching vias
     for z in board.Zones():
         if not z.GetIsRuleArea():
             z.SetThermalReliefSpokeWidth(MM(0.6))
@@ -487,13 +422,12 @@ def finish(here, design=None):
                 z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
     thermals(board)
     tidy_vias(board, print)
-    tidy_silk(board)
+    from .silk_tidy import tidy
+    tidy(board)
     filler = pcbnew.ZONE_FILLER(board)
     filler.Fill(board.Zones())
-    n = stitching(board)
-    filler.Fill(board.Zones())
     board.Save(pcb)
-    print('finish: GND pours, %d stitching vias' % n)
+    print('finish: zones filled, thermals set, silkscreen tidied')
     drop_dangling(pcb)
 
 

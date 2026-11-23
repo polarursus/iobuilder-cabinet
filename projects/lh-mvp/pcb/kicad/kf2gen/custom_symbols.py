@@ -167,6 +167,17 @@ def lvc1g123():
         datasheet='https://www.ti.com/lit/ds/symlink/sn74lvc1g123.pdf')
 
 
+def lvc1g74():
+    return box_symbol(
+        '74LVC1G74', 'U', 'Package_SO:VSSOP-8_2.3x2mm_P0.5mm',
+        'TI SN74LVC1G74 D flip-flop with clear and preset, single unit with supply pins (DCT/DCU pinout: '
+        '1 CLK, 2 D, 3 ~Q, 4 GND, 5 Q, 6 ~CLR, 7 ~PRE, 8 VCC).',
+        left=[(2, 'D', PIN_IN), (1, 'CLK', PIN_IN), (7, '~{PRE}', PIN_IN), (6, '~{CLR}', PIN_IN)],
+        right=[(5, 'Q', PIN_OUT), None, (3, '~{Q}', PIN_OUT)],
+        top=[(8, 'VCC', PIN_PWR)], bottom=[(4, 'GND', PIN_PWR)], width=15.24,
+        datasheet='https://www.ti.com/lit/ds/symlink/sn74lvc1g74.pdf')
+
+
 def aqy212gs():
     return box_symbol(
         'AQY212GS', 'K', 'kf2:Panasonic_SOP-4_GS',
@@ -188,7 +199,7 @@ STD_COPIES = ('Transistor_FET:NTMFS016N06CT1G', 'Sensor_Humidity:SHT4x', 'Interf
 def build_library(path):
     from .schematic import ascii_text
     from .symlib import flat_symbol
-    syms = [profet_dual('BTT6030-2ERA'), tca6416a(), tca4307(), tla2528(), lvc1g123(), aqy212gs()]
+    syms = [profet_dual('BTT6030-2ERA'), tca6416a(), tca4307(), tla2528(), lvc1g123(), lvc1g74(), aqy212gs()]
     syms += [flat_symbol(lib_id) for lib_id in STD_COPIES]
     syms += [power_symbol(n) for n in POWER_NETS]
     syms += [power_symbol(n, ground=True) for n in GROUND_NETS]

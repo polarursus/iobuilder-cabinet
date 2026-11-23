@@ -464,10 +464,6 @@
       },
       {
         "netclass": "PWR_IN",
-        "pattern": "+12V_A"
-      },
-      {
-        "netclass": "PWR_IN",
         "pattern": "U6_VIN"
       },
       {
@@ -493,6 +489,18 @@
       {
         "netclass": "BR_5A",
         "pattern": "+12V_UP"
+      },
+      {
+        "netclass": "BR_5A",
+        "pattern": "+12V_A"
+      },
+      {
+        "netclass": "BR_5A",
+        "pattern": "+24V_HEAT_SW"
+      },
+      {
+        "netclass": "BR_5A",
+        "pattern": "+24V_HEAT"
       },
       {
         "netclass": "BR_3A",
@@ -529,14 +537,6 @@
       {
         "netclass": "BR_2A",
         "pattern": "+24V_SP"
-      },
-      {
-        "netclass": "BR_2A",
-        "pattern": "+24V_HEAT_SW"
-      },
-      {
-        "netclass": "BR_2A",
-        "pattern": "+24V_HEAT"
       },
       {
         "netclass": "BR_1A",
@@ -737,6 +737,14 @@
       {
         "netclass": "LOGIC",
         "pattern": "WD_*"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "MAINT"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "CNT_HOLD"
       },
       {
         "netclass": "LOGIC",
