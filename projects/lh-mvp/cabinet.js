@@ -15,6 +15,16 @@ Wiring.cabinet = (function () {
   const A = S.ac;
   const hose = S.ports.hose;
   const conduit = S.ports.conduit;
+  // Booster -GQ1: Delta AFC0912D-AF00, 92 x 92 x 25.4 mm (Delta specification AFC0912D-AF00
+  // rev 00, dimension drawing).
+  const booster = { size: 92, depth: 25.4 };
+  // Box lining (user 2026-11-23): closed-cell elastomeric foam, 20 mm on the side walls, the top,
+  // the bottom and the door, 10 mm on the back wall behind the mounting plate. The side walls are
+  // flat over the first 377 mm of the depth (the front frame beyond carries the door seal); the
+  // door piece stays inside the door's folded rim and clear of the lock bar on the lock side.
+  const LINING = 20;
+  const LINING_BACK = 10;
+  const FLAT = 377;
 
   // Terminal blocks of one designation in a row, closed by its end plate.
   const block = (ref, types, end) => types.map((part) => ({ ref, part })).concat(end ? [{ ref, part: end }] : []);
@@ -211,8 +221,9 @@ Wiring.cabinet = (function () {
       { ref: 'braid-bond', label: 'braid sleeve bond', tag: 'SK 35-D', wall: 'right', inside: true, z: S.encZ(0) + conduit.stubOut + 15, y: S.encY(conduit.boxY) - 15, w: 35, h: 30, in: 20, out: 0, fill: '#c9a227', note: 'Phoenix SK 35-D shield clamp on bare metal of the right wall (paint removed): 360 deg contact of the braid sleeve over the tower signal bundle at the box wall (placement proposal)' },
       { ref: 'XE2', tag: 'M6, tower bond', wall: 'right', inside: true, round: true, z: S.encZ(0) + conduit.stubOut + 60, y: S.encY(conduit.boxY) - 10, w: 20, h: 20, in: 25, out: 0, note: 'M6 earth stud on bare metal next to the conduit stub: PE from -XE1 (wire 77) and the 6 mm2 bonding conductor to the tower frame (wire 78) (placement proposal)' },
       // Booster fan -GQ1 against the hose stub (-KF2 X21): it takes the cold air through the duct
-      // from in front of the unit's outlet into the hose. Drawn with the site.js booster size.
-      { ref: 'GQ1', wall: 'right', inside: true, round: true, z: S.encZ(0) - S.booster.d / 2, y: S.encY(hose.boxY) - S.booster.d / 2, w: S.booster.d, h: S.booster.d, in: S.booster.l, out: 0, tag: 'booster, X21', note: `placeholder, drawn as D${S.booster.d} x ${S.booster.l} mm (site.js), at the hose stub; -KF2 X21 is a 12 V 4-wire PC fan header (Arctic P9 Max class), the fan choice is open` },
+      // from in front of the unit's outlet into the hose. On the bare wall through a cut-out in the
+      // lining, centred on the hose axis.
+      { ref: 'GQ1', wall: 'right', inside: true, z: S.encZ(0) - booster.size / 2, y: S.encY(hose.boxY) - booster.size / 2, w: booster.size, h: booster.size, in: booster.depth, out: 0, tag: 'booster, X21', note: 'Delta AFC0912D-AF00 (user 2026-11-23), 92 x 92 x 25.4 mm, 12 V 0.75 A, 131 Pa, 174 m3/h, on the hose stub; the 120 x 70 mm suction duct meets its 92 mm frame through a transition (open)' },
       { ref: 'BT7', group: 'field', label: 'BT7 NTC2', tag: 'NTC2, cold outlet', wall: 'left', inside: true, z: S.encZ(70), y: S.encY(hose.boxY + 30), w: 10, h: 10, in: 25, out: 0, note: 'NTC2, 10k temperature point at the climate unit cold outlet (-KF2 X45.3/4)' },
       { ref: 'BG3', tag: 'X31', wall: 'top', inside: true, x: 545, z: 355, w: 30, h: 40, in: 60, out: 0, note: 'door contact at the top of the frame, lock side: intrusion signal only, NC to -KF2 DI2 (placement proposal; size from the former safety switch)' },
       { ref: 'glands', label: 'cable gland plate', tag: 'S3D standard, size assumed', wall: 'bottom', x: 300, z: 200, w: 495, h: 220, in: 2, out: 2, note: 'factory gland plate in the bottom; 495 x 220 mm assumed; the box bottom is the top of the flood gap' },
@@ -228,11 +239,12 @@ Wiring.cabinet = (function () {
       { ref: 'vent-2', label: 'breather 2', tag: 'STEGO DA 084', wall: 'bottom', x: 350, z: 240, w: 65.5, h: 65.5, round: true, in: 15, out: 15.5, note: 'second STEGO DA 084 of the pack, beside the first: doubles the free area' },
       { ref: 'BL1', tag: 'X32', wall: 'bottom', inside: true, x: 370, z: 330, w: 40, h: 40, in: 15, out: 0, note: 'water leak sensor on the floor, -KF2 X32 (placeholder size)' },
       // Cabinet heater -EB3 (user 2026-11-23): STEGO CR 027 (165 x 128 x 100 mm) on a short TS 35
-      // rail on an angle bracket fixed to the box bottom in front of the gland plate, airflow
-      // upwards; the box is its envelope from the floor (40 mm air inlet gap under the heater, its
-      // body 165 mm). Front right: the main switch and the MCBs stay free to reach, the outlet
-      // blows up along the drive and the -KF5 column, nothing stands above it below the roof.
-      { ref: 'EB3', label: 'EB3 cabinet heater', tag: 'CR 027, 475-550 W', wall: 'bottom', inside: true, x: 494, z: 325, w: 128, h: 100, in: 205, out: 0, fill: '#e8a87c', note: 'STEGO CR 027 PTC fan heater with its own thermostat, on -FC6; body x 430-558, z 275-375, 40-205 mm above the box bottom; 10 mm in front of the booster suction duct, 17 mm from -XE2' },
+      // rail on an angle bracket fixed through the floor lining to the box bottom in front of the
+      // gland plate, airflow upwards; the box is its envelope from the bare floor: bracket and
+      // rail z 265-275, body z 275-375 and 60-225 mm above the box bottom (a 40 mm air inlet gap
+      // over the 20 mm floor lining). Front right: the main switch and the MCBs stay free to
+      // reach, the outlet blows up along the drive and the -KF5 column.
+      { ref: 'EB3', label: 'EB3 cabinet heater', tag: 'CR 027, reserve at 12 C', wall: 'bottom', inside: true, x: 494, z: 320, w: 128, h: 110, in: 225, out: 0, fill: '#e8a87c', note: 'STEGO CR 027 PTC fan heater with its own thermostat (dial at +12 C: a reserve below the 20 C of the climate unit), on -FC6; body x 430-558, z 275-375, 60-225 mm above the box bottom; 5 mm from the booster suction duct behind its bracket and 5 mm from the door lining in front' },
       // Mains EMC filter -RF1 on the inner face of the gland plate beside the -WD1 gland, its metal
       // case screwed on bare metal (Schaffner FN2090-16-06: 113.5 x 57.5 x 45.4 mm).
       { ref: 'RF1', tag: 'EMC filter 16 A', wall: 'bottom', inside: true, x: 120, z: 150, w: 113.5, h: 57.5, in: 45.4, out: 0, note: 'Schaffner FN2090-16-06 on the gland plate next to the mains gland, case on bare metal; line wires from -QB1 and load wires to -PG1/-FB1 leave on opposite sides (placement proposal)' },
@@ -247,7 +259,21 @@ Wiring.cabinet = (function () {
     // outlet with an open gap, so the unit blows freely into the box; it ends at the booster.
     // Path OPEN: the outlet position comes with the cut-out drawing.
     airDucts: [
-      { ref: 'cold-duct', title: 'booster suction duct (path OPEN)', x: S.duct.gap, y: S.encY(hose.boxY + S.duct.h / 2), w: B.w - S.duct.gap - S.booster.l, h: S.duct.h, z: S.encZ(-S.duct.w / 2), d: S.duct.w, note: `${S.duct.w} x ${S.duct.h} mm on the hose axis; mouth ${S.duct.gap} mm from the unit outlet (open gap, assumed), into the booster -GQ1` }
+      { ref: 'cold-duct', title: 'booster suction duct (path OPEN)', x: S.duct.gap, y: S.encY(hose.boxY + S.duct.h / 2), w: B.w - S.duct.gap - booster.depth, h: S.duct.h, z: S.encZ(-S.duct.w / 2), d: S.duct.w, note: `${S.duct.w} x ${S.duct.h} mm on the hose axis; mouth ${S.duct.gap} mm from the unit outlet (open gap, assumed), into the booster -GQ1` }
+    ],
+
+    // Lining pieces (engine/cabinet3d.js layoutAir), enclosure coordinates. Cut-outs, not drawn:
+    // the climate unit's return and outlet openings, -GQ3, -BT7 and the door braid stud (left
+    // wall); the hose and conduit stubs, -GQ1, the braid sleeve bond and -XE2 (right wall); -BG3
+    // (top); the glands, the breathers (open through the lining), -RF1, -BL1, the gland plate
+    // braid and the -EB3 bracket (bottom); the backstuds and the plate braid (back); -SF1 (door).
+    lining: [
+      { ref: 'lining', title: 'box lining 20 mm', fill: '#5b6168', x: 0, y: 0, w: LINING, h: B.h, z: LINING_BACK, d: FLAT - LINING_BACK, note: 'K-Flex ST self-adhesive 19 mm (EN 13501-1 B-s3,d0), left wall' },
+      { ref: 'lining', label: false, fill: '#5b6168', x: B.w - LINING, y: 0, w: LINING, h: B.h, z: LINING_BACK, d: FLAT - LINING_BACK, note: 'right wall' },
+      { ref: 'lining', label: false, fill: '#5b6168', x: LINING, y: 0, w: B.w - 2 * LINING, h: LINING, z: LINING_BACK, d: FLAT - LINING_BACK, note: 'top' },
+      { ref: 'lining', label: false, fill: '#5b6168', x: LINING, y: B.h - LINING, w: B.w - 2 * LINING, h: LINING, z: LINING_BACK, d: FLAT - LINING_BACK, note: 'bottom, over the gland plate' },
+      { ref: 'lining', label: false, fill: '#5b6168', x: 0, y: 0, w: B.w, h: B.h, z: 0, d: LINING_BACK, note: 'back wall, 10 mm behind the mounting plate (plate offset 15 mm assumed)' },
+      { ref: 'lining', label: false, fill: '#5b6168', on: 'door', x: 40, y: 40, w: 480, h: 720, z: B.d - LINING, d: LINING, note: 'door, inside its folded rim, clear of the lock bar' }
     ],
 
     panels: [],

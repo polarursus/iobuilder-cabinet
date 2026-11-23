@@ -17,14 +17,14 @@ Wiring.project = {
     view3d: {
       labels: false,
       display: 'step',
-      // The box fans (92 x 92 x 25 mm 12 V PC fans, Arctic P9 Max class) drawn as fans
-      // (engine/cabinet3d-fans.js); blow: where the air goes in the 3D frame (x towards the
-      // tower wall, y up, z towards the door), from cabinet.js and the air study links
-      // (tower-sim.js): -GQ1 against the hose stub blows into the hose (its 62 mm placeholder
-      // depth: fan at the stub, the rest a see-through sleeve to the duct), -GQ2 under -KF5 blows
-      // up along it, -GQ3 on the left wall blows across the box. link: the study's link of the fan.
+      // The box fans drawn as fans (engine/cabinet3d-fans.js): -GQ2 and -GQ3 92 x 92 x 25 mm 12 V
+      // PC fans (Arctic P9 Max class), -GQ1 the Delta AFC0912D-AF00 (92 x 92 x 25.4 mm); blow:
+      // where the air goes in the 3D frame (x towards the tower wall, y up, z towards the door),
+      // from cabinet.js and the air study links (tower-sim.js): -GQ1 on the hose stub blows into
+      // the hose, -GQ2 under -KF5 blows up along it, -GQ3 on the left wall blows across the box.
+      // link: the study's link of the fan.
       fans: [
-        { ref: 'GQ1', blow: '+x', size: 92, depth: 25, at: 'outlet', sleeve: true, link: 'hose' },
+        { ref: 'GQ1', blow: '+x', size: 92, depth: 25.4, link: 'hose' },
         { ref: 'GQ2', blow: '+y', size: 92, depth: 25, link: '-GQ2' },
         { ref: 'GQ3', blow: '+x', size: 92, depth: 25, link: '-GQ3' }
       ],

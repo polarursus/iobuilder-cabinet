@@ -268,19 +268,23 @@ Wiring.cabinet3d = (function () {
     });
   }
 
-  // Air ducts inside the enclosure (not wire ducts): boxes in enclosure coordinates (x, y of the
-  // top left corner seen from the front, z from the back wall, w, h, d), drawn translucent; the
-  // pieces of one duct share its ref and one label.
+  // Air ducts inside the enclosure (not wire ducts) and the lining of its walls and door: boxes
+  // in enclosure coordinates (x, y of the top left corner seen from the front, z from the back
+  // wall, w, h, d), drawn translucent; the pieces of one duct or lining share its ref and one
+  // label. A lining piece with on: 'door' belongs to the door (hidden and swung with it).
+  const INNER_BOXES = [['airDucts', 'Air duct', 'air', FILL.air], ['lining', 'Lining', 'enclosure', FILL.context]];
+
   function layoutAir(ctx) {
     const { cab, F } = ctx;
-    (cab.airDucts || []).forEach((a) => {
+    INNER_BOXES.forEach(([list, kicker, listGroup, fill]) => (cab[list] || []).forEach((a) => {
+      const section = a.on === 'door' ? 'door' : 'walls';
       const box = F.enc(a.x, a.y, a.w, a.h, a.z, a.z + a.d);
       ctx.items.push({
-        section: 'walls', kind: 'entry', ref: a.ref, fill: FILL.air, style: 'ghost', box,
-        meta: { kind: 'entry', ref: a.ref, label: a.title || a.ref, where: a.where || 'inside the enclosure', size: [a.w, a.h, a.d], note: a.note, kicker: 'Air duct', listGroup: 'air' }
+        section, kind: 'entry', ref: a.ref, fill: a.fill || fill, style: 'ghost', box,
+        meta: { kind: 'entry', ref: a.ref, label: a.title || a.ref, where: a.where || 'inside the enclosure', size: [a.w, a.h, a.d], note: a.note, kicker, listGroup }
       });
-      if (a.label !== false) ctx.labels.push({ section: 'walls', kind: 'device', lines: [a.title || a.ref], at: centre(box) });
-    });
+      if (a.label !== false) ctx.labels.push({ section, kind: 'device', lines: [a.title || a.ref], at: centre(box) });
+    }));
   }
 
   // Wall items: side walls reach from outside (out) through the wall into the enclosure (in);
