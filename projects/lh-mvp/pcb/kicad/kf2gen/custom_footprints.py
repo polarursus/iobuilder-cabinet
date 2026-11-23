@@ -116,7 +116,11 @@ def _degson(pitch, n):
     name = name_t % n
     text = open(os.path.join(KICAD_FP, src_t % (n, n) + '.kicad_mod'), encoding='utf-8').read()
     old_name = re.search(r'\(footprint "([^"]+)"', text).group(1)
-    text = text.replace(old_name, name)
+    head, sep, model = text.partition('\n\t(model ')
+    text = head.replace(old_name, name) + sep + model
+    if front:
+        # the Phoenix body stands in for the Degson one; its mating face moves out with the pins' depth
+        text = re.sub(r'(\(model [^\n]*\n\t\t\(offset\n\t\t\t)\(xyz 0 0 0\)', r'\1(xyz 0 %s 0)' % -front, text)
     text = re.sub(r'\(descr "[^"]*"\)', '(descr "Degson %s, %d poles, pitch %.2f mm, right angle, screw flange; '
                   'pads of the Phoenix footprint, drill per the Degson PCB layout")'
                   % ('2EDGRM' if pitch == 5.08 else '15EDGRM', n, pitch), text)

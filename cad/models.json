@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-23T20:12:30.336Z",
+ "generated": "2026-11-23T23:11:49.021Z",
  "files": {
   "BG3_XCSZ13/XCSZ13_MCADID0003704_3D-CAD.glb": {
    "source": "BG3_XCSZ13/XCSZ13_MCADID0003704_3D-CAD.stp",
@@ -163,12 +163,12 @@
   },
   "KF2_kf2-rev0.3/kf2.glb": {
    "source": "KF2_kf2-rev0.3/kf2.step",
-   "hash": "343b909d3ead765a4ee265a614516ee8b2ec7aafad2dac41358aa1c73ea6a0dc",
-   "bytes": 6482824,
-   "triangles": 160110,
+   "hash": "6d532ba7a46918bad3f2c2a5106201a12e42051ea33223837e056ece16d35e31",
+   "bytes": 6154344,
+   "triangles": 151316,
    "min": [
-    -6.217248937900877e-15,
-    -3.774758283725532e-15,
+    -0.5,
+    -0.5,
     -2.4200000762939453
    ],
    "max": [

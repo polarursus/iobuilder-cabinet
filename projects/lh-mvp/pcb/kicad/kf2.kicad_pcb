@@ -2849,9 +2849,9 @@
 			(uuid "99900660-3d17-44e7-ba1c-ec78be30b29e")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MSTB.3dshapes/Degson_2EDGRM-5.08_1x02_P5.08mm_Horizontal.step"
+		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MSTB.3dshapes/PhoenixContact_MSTB_2,5_2-GF-5,08_1x02_P5.08mm_Horizontal_ThreadedFlange.step"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 -0.5 0)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -6169,7 +6169,7 @@
 			(uuid "473d16ac-8bab-4f2d-836f-4a7694eeda93")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MC.3dshapes/Degson_15EDGRM-3.81_1x04_P3.81mm_Horizontal.step"
+		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MC.3dshapes/PhoenixContact_MC_1,5_4-GF-3.81_1x04_P3.81mm_Horizontal_ThreadedFlange.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -7412,7 +7412,7 @@
 			(uuid "42949657-3c1a-445e-8bdf-2e55ccac2ebb")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MC.3dshapes/Degson_15EDGRM-3.81_1x02_P3.81mm_Horizontal.step"
+		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MC.3dshapes/PhoenixContact_MC_1,5_2-GF-3.81_1x02_P3.81mm_Horizontal_ThreadedFlange.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -12200,7 +12200,7 @@
 			(uuid "7864d42d-61c2-472a-95db-89d43eec30c2")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MC.3dshapes/Degson_15EDGRM-3.81_1x04_P3.81mm_Horizontal.step"
+		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MC.3dshapes/PhoenixContact_MC_1,5_4-GF-3.81_1x04_P3.81mm_Horizontal_ThreadedFlange.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -13307,9 +13307,9 @@
 			(uuid "5005dd42-4ea0-432e-831e-2d91fed97d2b")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MSTB.3dshapes/Degson_2EDGRM-5.08_1x04_P5.08mm_Horizontal.step"
+		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MSTB.3dshapes/PhoenixContact_MSTB_2,5_4-GF-5,08_1x04_P5.08mm_Horizontal_ThreadedFlange.step"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 -0.5 0)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -19995,7 +19995,7 @@
 			(uuid "621ded94-5ae6-4c84-b9a0-93aa28ef5610")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MC.3dshapes/Degson_15EDGRM-3.81_1x02_P3.81mm_Horizontal.step"
+		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MC.3dshapes/PhoenixContact_MC_1,5_2-GF-3.81_1x02_P3.81mm_Horizontal_ThreadedFlange.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -21497,7 +21497,7 @@
 			(uuid "74cb7027-e4d5-49ab-a54b-5472addd444c")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MC.3dshapes/Degson_15EDGRM-3.81_1x03_P3.81mm_Horizontal.step"
+		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MC.3dshapes/PhoenixContact_MC_1,5_3-GF-3.81_1x03_P3.81mm_Horizontal_ThreadedFlange.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -23015,7 +23015,7 @@
 			(uuid "61fb96c6-b161-4b2d-978c-106d20095119")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MC.3dshapes/Degson_15EDGRM-3.81_1x02_P3.81mm_Horizontal.step"
+		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MC.3dshapes/PhoenixContact_MC_1,5_2-GF-3.81_1x02_P3.81mm_Horizontal_ThreadedFlange.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -30898,9 +30898,9 @@
 			(uuid "1b9f116c-8006-43db-ac30-71facceb000b")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MSTB.3dshapes/Degson_2EDGRM-5.08_1x04_P5.08mm_Horizontal.step"
+		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MSTB.3dshapes/PhoenixContact_MSTB_2,5_4-GF-5,08_1x04_P5.08mm_Horizontal_ThreadedFlange.step"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 -0.5 0)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -40759,7 +40759,7 @@
 			(uuid "8500da52-29f9-4f38-a0ac-8f516312342a")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MC.3dshapes/Degson_15EDGRM-3.81_1x05_P3.81mm_Horizontal.step"
+		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MC.3dshapes/PhoenixContact_MC_1,5_5-GF-3.81_1x05_P3.81mm_Horizontal_ThreadedFlange.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -43936,9 +43936,9 @@
 			(uuid "63564ae5-01a8-47c1-9d6a-a0fe09cd492d")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MSTB.3dshapes/Degson_2EDGRM-5.08_1x02_P5.08mm_Horizontal.step"
+		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MSTB.3dshapes/PhoenixContact_MSTB_2,5_2-GF-5,08_1x02_P5.08mm_Horizontal_ThreadedFlange.step"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 -0.5 0)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -50588,9 +50588,9 @@
 			(uuid "035ad6c6-08aa-4b09-9019-5ef6220a7ec4")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MSTB.3dshapes/Degson_2EDGRM-5.08_1x02_P5.08mm_Horizontal.step"
+		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MSTB.3dshapes/PhoenixContact_MSTB_2,5_2-GF-5,08_1x02_P5.08mm_Horizontal_ThreadedFlange.step"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 -0.5 0)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -54821,7 +54821,7 @@
 			(uuid "d4701f6a-57a7-4eee-87c0-f38f24b6cbe5")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MC.3dshapes/Degson_15EDGRM-3.81_1x03_P3.81mm_Horizontal.step"
+		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MC.3dshapes/PhoenixContact_MC_1,5_3-GF-3.81_1x03_P3.81mm_Horizontal_ThreadedFlange.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -56532,7 +56532,7 @@
 			(uuid "ea35c72f-b55f-4c20-82b6-e21240970673")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MC.3dshapes/Degson_15EDGRM-3.81_1x06_P3.81mm_Horizontal.step"
+		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MC.3dshapes/PhoenixContact_MC_1,5_6-GF-3.81_1x06_P3.81mm_Horizontal_ThreadedFlange.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -61898,7 +61898,7 @@
 			(uuid "e5996741-7238-4afd-bbbf-919184459796")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MC.3dshapes/Degson_15EDGRM-3.81_1x02_P3.81mm_Horizontal.step"
+		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MC.3dshapes/PhoenixContact_MC_1,5_2-GF-3.81_1x02_P3.81mm_Horizontal_ThreadedFlange.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -64953,7 +64953,7 @@
 			(uuid "a04d4827-21c8-40dd-8ecb-8fe5bc0c8d37")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MC.3dshapes/Degson_15EDGRM-3.81_1x03_P3.81mm_Horizontal.step"
+		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MC.3dshapes/PhoenixContact_MC_1,5_3-GF-3.81_1x03_P3.81mm_Horizontal_ThreadedFlange.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -71636,7 +71636,7 @@
 			(uuid "b4094711-45be-4fef-9184-6648758a23f8")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MC.3dshapes/Degson_15EDGRM-3.81_1x03_P3.81mm_Horizontal.step"
+		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MC.3dshapes/PhoenixContact_MC_1,5_3-GF-3.81_1x03_P3.81mm_Horizontal_ThreadedFlange.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -75120,9 +75120,9 @@
 			(uuid "3e92f674-533d-495c-9a58-fd1383fcf4c7")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MSTB.3dshapes/Degson_2EDGRM-5.08_1x02_P5.08mm_Horizontal.step"
+		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MSTB.3dshapes/PhoenixContact_MSTB_2,5_2-GF-5,08_1x02_P5.08mm_Horizontal_ThreadedFlange.step"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 -0.5 0)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -75920,9 +75920,9 @@
 			(uuid "0f2d1870-41d8-4a97-9ef0-2d75c2cf5774")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MSTB.3dshapes/Degson_2EDGRM-5.08_1x02_P5.08mm_Horizontal.step"
+		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MSTB.3dshapes/PhoenixContact_MSTB_2,5_2-GF-5,08_1x02_P5.08mm_Horizontal_ThreadedFlange.step"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 -0.5 0)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -77031,7 +77031,7 @@
 			(uuid "cad283d6-5825-4e4c-9b5b-c5e4d92efda2")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MC.3dshapes/Degson_15EDGRM-3.81_1x04_P3.81mm_Horizontal.step"
+		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MC.3dshapes/PhoenixContact_MC_1,5_4-GF-3.81_1x04_P3.81mm_Horizontal_ThreadedFlange.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -82660,7 +82660,7 @@
 			(uuid "e3b6a78e-701c-41cb-be61-e419783f2908")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MC.3dshapes/Degson_15EDGRM-3.81_1x05_P3.81mm_Horizontal.step"
+		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MC.3dshapes/PhoenixContact_MC_1,5_5-GF-3.81_1x05_P3.81mm_Horizontal_ThreadedFlange.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -84202,7 +84202,7 @@
 			(uuid "dadb9768-1cf9-4504-aedc-232c7410bdb0")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MC.3dshapes/Degson_15EDGRM-3.81_1x03_P3.81mm_Horizontal.step"
+		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MC.3dshapes/PhoenixContact_MC_1,5_3-GF-3.81_1x03_P3.81mm_Horizontal_ThreadedFlange.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -95604,9 +95604,9 @@
 			(uuid "7ace218a-4874-471c-a62c-4e9a97dd6fd1")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MSTB.3dshapes/Degson_2EDGRM-5.08_1x04_P5.08mm_Horizontal.step"
+		(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MSTB.3dshapes/PhoenixContact_MSTB_2,5_4-GF-5,08_1x04_P5.08mm_Horizontal_ThreadedFlange.step"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 -0.5 0)
 			)
 			(scale
 				(xyz 1 1 1)

@@ -229,7 +229,7 @@
 		(remove_unused_layers no)
 	)
 	(embedded_fonts no)
-	(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MC.3dshapes/Degson_15EDGRM-3.81_1x04_P3.81mm_Horizontal.step"
+	(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MC.3dshapes/PhoenixContact_MC_1,5_4-GF-3.81_1x04_P3.81mm_Horizontal_ThreadedFlange.step"
 		(offset
 			(xyz 0 0 0)
 		)
