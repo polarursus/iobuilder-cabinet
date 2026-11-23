@@ -1512,7 +1512,7 @@
   },
   {
    "id": "X30",
-   "function": "DI1 climate unit alarm contact (-EC1)",
+   "function": "DI1: climate unit alarm contact (closed in normal operation)",
    "short_label": "DI1 ALM",
    "group": "signal",
    "edge": "top",
@@ -1624,7 +1624,7 @@
   },
   {
    "id": "X31",
-   "function": "DI2 box door aux contact (-BG3 NO)",
+   "function": "DI2: door contact(s) NC in series (closed = doors closed)",
    "short_label": "DI2 DOOR",
    "group": "signal",
    "edge": "top",
@@ -1736,7 +1736,7 @@
   },
   {
    "id": "X32",
-   "function": "DI3 water leak sensor (-BL1)",
+   "function": "DI3: water leak sensor NC (closed = dry)",
    "short_label": "DI3 LEAK",
    "group": "signal",
    "edge": "top",
@@ -1848,8 +1848,8 @@
   },
   {
    "id": "X33",
-   "function": "DI4 spare input",
-   "short_label": "DI4",
+   "function": "DI4: -QA1 NC mirror contact (closed = contactor released)",
+   "short_label": "DI4 QA1",
    "group": "signal",
    "edge": "top",
    "family": "MC-GF",
@@ -1958,7 +1958,7 @@
   },
   {
    "id": "X34",
-   "function": "DI5 spare input",
+   "function": "DI5: spare input",
    "short_label": "DI5",
    "group": "signal",
    "edge": "top",

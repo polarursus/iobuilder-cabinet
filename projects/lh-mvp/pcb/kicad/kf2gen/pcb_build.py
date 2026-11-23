@@ -172,6 +172,22 @@ def keepout_rect(board, x0, y0, x1, y1, name):
 
 BOARD_W = (0.5, 0.5, geom.W - 0.5, geom.H - 0.5)
 
+# KiCad 9 ships no 3D model for these footprints: a body of about the same size stands in (renders, STEP)
+MODEL_STAND_IN = {
+    'Inductor_SMD:L_Bourns_SRP1245A': '${KICAD9_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_Bourns_SRR1260.step',
+}
+
+
+def _stand_in_model(fp, fpid):
+    path = MODEL_STAND_IN.get(fpid)
+    if not path:
+        return
+    m = pcbnew.FP_3DMODEL()
+    m.m_Filename = path
+    models = fp.Models()
+    models.clear()
+    models.push_back(m)
+
 
 def rect(x0, y0, x1, y1):
     return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
@@ -231,6 +247,7 @@ def build(design, out_dir):
     sheet_of = {s.key: s for s in design.sheets}
     for part in design.parts:
         fp = geom.load_footprint(part.footprint)
+        _stand_in_model(fp, part.footprint)
         fp.SetParent(board)
         fp.SetReference(part.ref)
         fp.SetValue(part.value)
