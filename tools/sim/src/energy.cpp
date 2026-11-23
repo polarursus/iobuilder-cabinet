@@ -23,6 +23,12 @@ static double hNatural(int orient, double dT, double L) {
   return (warmUp ? 1.32 : 0.59) * std::pow(x, 0.25);
 }
 
+// Film of a duct block against its air: forced convection, to the power 0.8 of the flow.
+double Solver::streamScale(const Material& m) const {
+  if (m.qRef <= 0) return 1.0;
+  return std::pow(std::fabs(Qn) / m.qRef, 0.8);
+}
+
 double Solver::filmCoefficient(size_t s, size_t f, int dirFromSolid) const {
   if (!C.filmCorrelation) return 2.0 * (F.k + F.rho * F.cp * nut[f] / F.prT) / h;
   // Orientation of the surface: facing up (air above the solid), down, or a side.
@@ -184,8 +190,9 @@ void Solver::assembleEnergy(Stencil& S, std::vector<double>& b) {
           aP += lumpA[c];
           bb += lumpB[c];
         } else if (mc.stream && mc.streamG > 0 && std::fabs(Qn) > 0) {
-          aP += mc.streamG;
-          bb += mc.streamG * (Qn >= 0 ? tTake : tSlot);
+          const double g = mc.streamG * streamScale(mc);
+          aP += g;
+          bb += g * (Qn >= 0 ? tTake : tSlot);
         }
         // A cell coupled to nothing (an adiabatic solid) keeps its temperature.
         if (aP <= 0) {
@@ -273,7 +280,7 @@ void Solver::solveEnergy() {
   const double tin = Qn >= 0 ? tTake : tSlot;
   for (size_t c = 0; c < n; c++) {
     const Material& m = M.m(c);
-    if (m.stream && M.kind[c] == SOLID) q += m.streamG * (T[c] - tin);
+    if (m.stream && M.kind[c] == SOLID) q += m.streamG * streamScale(m) * (T[c] - tin);
   }
   ductHeat = q;
   dTduct = std::fabs(Qn) > 1e-9 ? q / (F.rho * F.cp * std::fabs(Qn)) : 0.0;

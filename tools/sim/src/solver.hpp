@@ -105,6 +105,7 @@ class Solver {
   void solveEnergy();
   void updateMrt();
   double filmCoefficient(size_t solid, size_t fluid, int dirFromSolid) const;
+  double streamScale(const Material& m) const;
   void solarBeam();
 
  public:

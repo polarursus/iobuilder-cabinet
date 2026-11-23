@@ -45,8 +45,9 @@ Wiring.siteSim = (function () {
     glass: { k: 1.0, eps: 0.84 },
     plastic: { k: 0.2, eps: 0.9 },
     // Air-curtain feed as a block: its cells give their heat to the transfer air inside (2 mm
-    // walls, about 0.06 m2 inside, forced film 30 W/m2K: assumptions).
-    duct: { k: 0.2, eps: 0.9, stream: 'transfer', hIn: 30, areaIn: 0.06 },
+    // walls, about 0.06 m2 inside, forced film 30 W/m2K at 30 m3/h, with the flow to the power
+    // 0.8: assumptions).
+    duct: { k: 0.2, eps: 0.9, stream: 'transfer', hIn: 30, areaIn: 0.06, qRefM3h: 30 },
     cable: { k: 0.4, eps: 0.9 },
     sensor: { k: 5, eps: 0.9 },
     electronics: { k: 2, eps: 0.9 },

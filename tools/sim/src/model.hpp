@@ -25,8 +25,9 @@ struct Material {
   // A solid block that stands for a duct carrying the transfer air (the air-curtain feed):
   // its cells exchange heat with that air, hIn (W/m2K) over areaIn (m2) of inner duct wall,
   // shared by the cells of the material (streamG W/K each).
+  // The film scales with the flow to the power 0.8 from hIn at qRef (m3/s).
   bool stream = false;
-  double hIn = 0, areaIn = 0, streamG = 0;
+  double hIn = 0, areaIn = 0, streamG = 0, qRef = 0;
 };
 
 struct Model {

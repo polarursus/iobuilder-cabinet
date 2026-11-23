@@ -80,6 +80,7 @@ Model loadModel(const std::string& jsonPath) {
     m.stream = mv.string("stream", "") == "transfer";
     m.hIn = mv.number("hIn", 0);
     m.areaIn = mv.number("areaIn", 0);
+    m.qRef = mv.number("qRefM3h", 0) / 3600.0;
     M.materials.push_back(m);
   }
   for (size_t i = 0; i < d["parts"].size(); i++) M.partIds.push_back(d["parts"][i]["id"].string());
