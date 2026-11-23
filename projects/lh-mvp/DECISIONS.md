@@ -811,3 +811,16 @@ bottom).
 |---|---|---|
 | `box-open-frame-measure` | Measure on a delivered S3D: the front frame's clear opening and land, the lock bar path and its hook points, so the rim strips and the door lining fit with their 5 mm play. | lining, door |
 | `box-open-duct-gap-source` | site.js `duct.gap` and the tower notes text still read 40 mm; the air study's files carry them. | site.js, tower-notes.js |
+
+### Board connectors, fuses and leads in the cabinet data (2026-11-24)
+
+Follows the board commits 321528d and 5f3b4df; cabinet data commit 1ca30ba. DRAFT.
+
+| Id | Decision | Why | Where | Source |
+|---|---|---|---|---|
+| `cab-r3-degson` | Every -KF2 cable names its Degson plug (2EDGKM 5.08 mm: X01, X03, X11 4-pole, X02, X12, X14, X16, X18 2-pole; 15EDGKM 3.81 mm: X10, X13, X17, X19 2-pole, X30-X34 3-pole, X45-X47 4-pole, X36, X42 5-pole, X48 6-pole). Wire check: all wires and power cores fit (0.75-1.5 mm2 on the 5.08 mm plugs, 0.5-0.75 mm2 on the 3.81 mm plugs); ferrules on the 0.22-0.34 mm2 cores (-WG4, -WG30 to -WG33, -WG35 and its shield pigtail, the -XF1 socket leads, the NTC leads); none is too big or below 0.14 mm2. X48 pins 3 and 6 take two 0.25 mm2 cores each (twin ferrule open). Sizes proposed where none was set: 0.5 mm2 for -WG14 to -WG16, 0.75 mm2 for -WD9. | Header and plug of one maker (board cost review). | data.js cables, -KF2 | DRAFT; board agent (plugs), check by Claude |
+| `cab-r3-fuse-list` | Glass fuses remain only in F03 T5A, F09 T4A, F11 T2A, F13 T5A, F14 and F15 T3.15A; cabinet.js `fuses` lists them, so the material list carries one spare per rating (T5A, T4A, T2A, T3.15A). The fuse texts of -QA1, -XD3, wires 37, 64, 70 and -WD9 name the PTCs (F01 1.5 A, F02 0.5 A, F04 1.5 A, F10 0.5 A). | The other branches have resettable PTCs (`kf2-r3-fuses`). | cabinet.js fuses; data.js | DRAFT; board agent |
+| `cab-r3-wg36-single` | -WG36 is a single 0.5 mm2 core from X19.1 to the router DI (pin 3); the router's pin 2 takes only the -WD9 ground; X19.2 stays free. The 10k pull-up R1502 to +24V_NET is on the board, which closes `cab-r3-open-modem-pullup` and `cab-r3-open-router-plug`. | Board change `kf2-r3-modem-alarm`. | data.js WG36, TF1 | DRAFT; board agent and coordinator |
+| `cab-r3-booster-lead` | -GQ1 is fixed through its four 4.5 mm holes on 82.5 mm. -WG3: the fan's AWG 26 leads joined to a 4 x 0.5 mm2 extension of about 0.8 m, its board end in a Molex 47054-1000 housing with 08-50-0114 terminals. Those terminals take 0.05-0.35 mm2 (AWG 30-22) only, so the 0.5 mm2 cores end in short AWG 22 tails at the housing; an AWG 22 extension (about 65 mV drop at 0.75 A over 0.8 m) would crimp directly. | Coordinator: extension in 0.5 mm2 or more. | data.js GQ1, WG3; cabinet.js GQ1 | DRAFT; coordinator, terminal limit by Claude |
+
+CN8 pin 29 (now MCU_RECOVERY_REQ) is not named in the cabinet data; only the board rows above name it.
