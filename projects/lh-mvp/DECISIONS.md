@@ -460,7 +460,7 @@ open questions. This answers `kf2-r2-open-datajs`. No conductor has a length (no
 | Id | Open item | Where |
 |---|---|---|
 | `kf2-wd-open-x01` | X01 conductor size (two 1.5 mm2 wires per pole drawn) against the XDR-480 limit current with no board fuse (`kf2-r2p2-input`, `kf2-r2p2-open-fault-current`). | wires 33, 34, 68, 69 |
-| `kf2-wd-open-trh` | Where -BT3 (T1) sits: kf2-board.json says motor space air (X46) and air behind the window (sensor T1); the tower sketch draws it in the head. | -BT3 |
+| `kf2-wd-open-trh` | Closed on 2026-11-23: -BT3 (T1) sits in the motor space air, by the user's rule of one RH point per unit (box and motor space, 2026-11-22); the 3D tower draws it there. | -BT3 |
 | `kf2-wd-open-i2c` | Each I2C probe run should stay under about 4 m: check the tower probe (conduit and cable loop) and the outside probe (socket leads and cable) once routed; else PCA9615 (not on rev 0.2) or Modbus probes. | WG4, WG13, WG24 |
 | `kf2-wd-open-ntc` | X48 cabling: one lead per NTC (drawn) or one multi-core cable split in the tower; the plug at the head floor for NTC4, NTC5 and the heater; is NTC6 fitted? | WG30 to WG33, WD11 |
 | `kf2-wd-open-modem` | -TF1 must take 24 V from X11. | WD9, -TF1 |

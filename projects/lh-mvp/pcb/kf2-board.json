@@ -11197,7 +11197,7 @@
   },
   {
    "id": "T1",
-   "location": "tower / motor space, air behind the window",
+   "location": "tower motor space air (one RH point per unit: box and motor space, user 2026-11-22)",
    "measures": "T, RH",
    "part": "SHT45-AD1F probe, M12 4-pin",
    "interface": "I2C mux ch0",

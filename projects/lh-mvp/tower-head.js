@@ -121,7 +121,6 @@ Wiring.siteParts.head = (function () {
     ]
   });
   add({ id: 'head-ptc-heater', label: 'PTC heater 24 V 10-20 W + bimetal thermostat', colour: '#a8432a', dims: '60 x 12 x 12 element, D14 thermostat', prims: [{ box: [W.paneHalf - 12, W.paneHalf, yc - 55, yc + 5, W.frameZ1 - 14, W.frameZ1 - 2] }, { cyl: { r: 7, a: [W.paneHalf - 8, yc + 22, W.frameZ1 - 8], b: [W.paneHalf, yc + 22, W.frameZ1 - 8] } }] });
-  add({ id: 'head-trh-window', label: 'T/RH probe, air behind the window', colour: '#ff9b1f', dims: 'D12 x 40 probe', prims: [{ cyl: { r: 6, a: [85, yc + 85, W.sleeveZ0], b: [85, yc + 85, W.sleeveZ1 - 10] } }] });
   add({ id: 'head-ntc-glass', label: 'NTC bonded to the inner pane, outside the field of view', colour: '#ff9b1f', dims: 'D6 bead', prims: [{ cyl: { r: 3.5, a: [97, yc + 97, W.paneZ + W.paneT], b: [97, yc + 97, W.paneZ + W.paneT + 3] } }] });
   return parts;
 })();
