@@ -567,6 +567,7 @@
     model = buildModel();
     D.attach({ model: () => model, state: () => state, cab, calc, onLayoutChange, setRowsHot, revealRow, onMapDrawn: loadMapWarnings });
     Wiring.sectionSchematic.attach();
+    if (Wiring.sectionBoard) Wiring.sectionBoard.attach();
     Wiring.section3d.attach($('section-3d'), {
       meter: {
         get: () => state.meter,

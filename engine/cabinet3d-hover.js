@@ -97,6 +97,7 @@ Wiring.cabinet3dHover = (function () {
         add('Part', dev && dev.part);
         add('Note', [dev && dev.source, meta.note].filter(Boolean).join('; '));
         add('Status', dev && dev.state);
+        if (Wiring.sectionBoard && Wiring.sectionBoard.boardOf(meta.ref)) add('Board', 'double click: open its board view (Boards)');
         add('Where', meta.where);
         add('Size W × H × D', size(meta.size));
         return { title: `-${meta.ref} ${dev ? dev.name : meta.label || ''}`, kicker: groupTitle(dev && dev.group), rows };

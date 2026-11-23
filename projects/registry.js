@@ -21,6 +21,13 @@ Wiring.projectRegistry = {
       "files": ["project.js", "parts.js", "site.js", "data.js", "sheets.js", "cabinet.js", "schematic-pages.js",
         "tower-params.js", "tower-shell.js", "tower-head.js", "tower-inside.js", "tower-poc.js", "site-context.js",
         "tower-sight.js", "tower-air.js", "tower-notes.js", "surroundings.js"],
+      "boards": [
+        {
+          "id": "KF2", "ref": "KF2", "title": "-KF2 industrial control board",
+          "kicad": "projects/lh-mvp/pcb/kicad/kf2.kicad_pro", "spec": "projects/lh-mvp/pcb/kf2-board.json",
+          "view": "projects/lh-mvp/pcb/view/kf2"
+        }
+      ],
       "checks": ["schematic"]
     }
   ]

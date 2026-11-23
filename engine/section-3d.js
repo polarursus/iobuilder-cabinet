@@ -129,5 +129,5 @@ Wiring.section3d = (function () {
     });
   }
 
-  return { attach, stage: () => (view && view.stage) || null };
+  return { attach, stage: () => (view && view.stage) || null, loadThree };
 })();

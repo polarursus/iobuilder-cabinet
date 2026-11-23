@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="css/cabinet3d.css">
   <link rel="stylesheet" href="css/thermal.css">
   <link rel="stylesheet" href="css/cfd.css">
+  <link rel="stylesheet" href="css/board.css">
 </head>
 <body>
   <a class="skip-link" href="#main" data-skip>Skip to the section</a>
@@ -348,6 +349,34 @@
       </section>
 
       <section class="section block th" id="section-thermal" data-section="thermal" aria-labelledby="thermal-title" tabindex="-1" hidden></section>
+
+      <section class="section block bv" id="section-board" data-section="board" aria-labelledby="board-title" tabindex="-1" hidden>
+        <div class="block-head">
+          <h2 id="board-title">Boards</h2>
+          <p class="bv-meta"></p>
+        </div>
+        <div class="toolbar bv-toolbar" role="toolbar" aria-label="Board view">
+          <select class="bv-pick" aria-label="Board" hidden></select>
+          <div class="tool-group" role="group" aria-label="View">
+            <button type="button" data-bv-tab="layers" aria-pressed="true">Layers and BOM</button>
+            <button type="button" data-bv-tab="3d" aria-pressed="false">3D board</button>
+            <button type="button" data-bv-tab="schematic" aria-pressed="false">Schematic</button>
+          </div>
+          <p class="bv-status" aria-live="polite"></p>
+        </div>
+        <div class="bv-empty" hidden></div>
+        <div class="bv-pane" data-bv-pane="layers" hidden>
+          <div class="bv-workspace">
+            <div class="bv-view" aria-label="Layers of the board"></div>
+            <aside class="bv-side" aria-label="Layers"><p class="c3d-parts-label">Layers</p><ul class="bv-layer-list"></ul></aside>
+          </div>
+          <p class="bv-bom-sum"></p>
+          <div class="bv-bom"></div>
+        </div>
+        <div class="bv-pane" data-bv-pane="3d" hidden><div class="bv-3d"></div></div>
+        <div class="bv-pane" data-bv-pane="schematic" hidden><div class="bv-sch"></div></div>
+        <p class="hint">The board files come from its KiCad project through tools/pcb-view-export.py (generated, not versioned). Layers: wheel zooms at the pointer, drag pans, double click fits the board, a click on a part selects its BOM row; tick, colour and fade each layer on the right. A click on a BOM row outlines its parts (cyan on the top side, magenta on the bottom side). In the cabinet 3D view, a double click on a device that has a board opens it here.</p>
+      </section>
 
       <section class="section block" id="section-open" data-section="open" aria-labelledby="open-title" tabindex="-1" hidden>
         <div class="block-head">

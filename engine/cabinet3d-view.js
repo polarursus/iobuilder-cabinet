@@ -315,6 +315,14 @@ Wiring.cabinet3dView = (function () {
       const btn = container.querySelector('[data-measure]');
       if (btn) btn.hidden = true;
     }
+    // Double click on a device that has a board (registry boards) opens the board view.
+    if (Wiring.sectionBoard && hover) {
+      host.addEventListener('dblclick', () => {
+        const t = hover.pinned();
+        const board = t && t.meta && Wiring.sectionBoard.boardOf(t.meta.ref);
+        if (board) Wiring.shell.go('board');
+      });
+    }
     if (Wiring.cabinet3dStep) {
       Wiring.cabinet3dStep.attach(stage, {
         root: container,

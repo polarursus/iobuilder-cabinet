@@ -78,3 +78,17 @@ The registry says which checks apply to a project: lh-poc runs all nine, lh-mvp 
 
 Outside the golden runner: `node tools/check-engine-names.js` (no designation of the project in
 `CABINET_PROJECT` in `engine/`).
+
+## Board view
+
+The Boards section (`wiring.html?project=<id>#board`) shows the printed circuit boards a project
+lists in the registry (`"boards"`: id, ref, title, `kicad` .kicad_pro, `spec` JSON with a `parts`
+list, `view` folder): layers, BOM, 3D board and schematic pages. Its files are generated, not
+versioned (`projects/*/pcb/view/`); after every routing or schematic change run
+
+    python3 tools/pcb-view-export.py --project lh-mvp --board KF2
+
+It copies the KiCad project to a temporary folder (the source stays untouched) and runs kicad-cli:
+GLB, one SVG per layer on the page frame, schematic SVGs, BOM (joined with the spec's parts),
+footprint positions, DRC summary and `manifest.json`. In the cabinet 3D view a double click on the
+board's device (`ref`) opens it.

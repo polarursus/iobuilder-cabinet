@@ -17,6 +17,7 @@ Wiring.shellSections = (function () {
   const FIXED = [
     { route: 'schematic', group: 'views', code: 'SCH', title: 'Schematic (A4)', el: 'section-schematic', kind: 'schematic' },
     { route: '3d', group: 'views', code: '3D', title: 'Cabinet 3D', el: 'section-3d', kind: '3d' },
+    { route: 'board', group: 'views', code: 'PCB', title: 'Boards', el: 'section-board', kind: 'board' },
     { route: 'checklist', group: 'lists', code: 'CHK', title: 'Assembly checklist', el: 'section-checklist', kind: 'table' },
     { route: 'wires', group: 'lists', code: 'WIR', title: 'Wire list', el: 'section-wires', kind: 'table' },
     { route: 'cables', group: 'lists', code: 'CBL', title: 'Cable list', el: 'section-cables', kind: 'table' },
@@ -61,8 +62,10 @@ Wiring.shellSections = (function () {
       kind: 'drawing',
       sheet: s.id
     }));
+    // The Boards section only for a project that lists boards in the registry.
+    const boards = ((Wiring.projectLoader && Wiring.projectLoader.entry.boards) || []).length;
     const fixed = FIXED.filter((f) => (Wiring.settings.hasLayout() || !LAYOUT_ROUTES.has(f.route))
-      && (Wiring.settings.hasRoutes() || !ROUTED_ROUTES.has(f.route)));
+      && (Wiring.settings.hasRoutes() || !ROUTED_ROUTES.has(f.route)) && (boards || f.route !== 'board'));
     cached = sheets.concat(fixed.map((f) => Object.assign({ aliases: [] }, f)));
     return cached;
   }
