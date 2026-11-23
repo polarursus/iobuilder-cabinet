@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-23T07:04:27.079Z",
+ "generated": "2026-11-23T07:44:53.310Z",
  "files": {
   "BG3_XCSZ13/XCSZ13_MCADID0003704_3D-CAD.glb": {
    "source": "BG3_XCSZ13/XCSZ13_MCADID0003704_3D-CAD.stp",
@@ -415,6 +415,176 @@
     36,
     131.93943786621094,
     122.9000015258789
+   ]
+  },
+  "TOWER_LH-POC-ASSY3/poc-bearing-housing.glb": {
+   "source": "TOWER_LH-POC-ASSY3/assy3-2026-10-12.step",
+   "split": "poc-bearing-housing",
+   "hash": "be4caad678ae78df7ccc790d3102a4fd5e4a95c3109afbb6468dd7868ce1f4b6",
+   "bytes": 632092,
+   "triangles": 24268,
+   "min": [
+    -151.1610565185547,
+    835.6782836914062,
+    -151.97547912597656
+   ],
+   "max": [
+    151.17359924316406,
+    873.6782836914062,
+    152.02452087402344
+   ]
+  },
+  "TOWER_LH-POC-ASSY3/poc-camera.glb": {
+   "source": "TOWER_LH-POC-ASSY3/assy3-2026-10-12.step",
+   "split": "poc-camera",
+   "hash": "3472c0f4a34e34b8692e07ebffa2ba82550cd5b3dbba2846d512182e1f458b25",
+   "bytes": 4953852,
+   "triangles": 124182,
+   "min": [
+    -82.654541015625,
+    401.6783142089844,
+    -59.08494186401367
+   ],
+   "max": [
+    63.4649772644043,
+    588.7354125976562,
+    45.65802001953125
+   ]
+  },
+  "TOWER_LH-POC-ASSY3/poc-frame-ghost.glb": {
+   "source": "TOWER_LH-POC-ASSY3/assy3-2026-11-14.step",
+   "split": "poc-frame-ghost",
+   "hash": "7461fe7d323396d6e0983c17f7200e3e0b471dbc3610acb004ad692db47e8d52",
+   "bytes": 3372652,
+   "triangles": 89850,
+   "min": [
+    -349.99371337890625,
+    57.67831039428711,
+    -349.9754638671875
+   ],
+   "max": [
+    350.00628662109375,
+    850.6782836914062,
+    350.0245361328125
+   ]
+  },
+  "TOWER_LH-POC-ASSY3/poc-lens.glb": {
+   "source": "TOWER_LH-POC-ASSY3/assy3-2026-10-12.step",
+   "split": "poc-lens",
+   "hash": "3abec9f6cc6083fc46ce7428a5e72156bfdee59abf02c9273af38c53ebf5a1ef",
+   "bytes": 104252,
+   "triangles": 3388,
+   "min": [
+    -81.7937240600586,
+    567.2252807617188,
+    -81.17906188964844
+   ],
+   "max": [
+    81.8062744140625,
+    1019.6782836914062,
+    105.02452087402344
+   ]
+  },
+  "TOWER_LH-POC-ASSY3/poc-mirror-mount.glb": {
+   "source": "TOWER_LH-POC-ASSY3/assy3-2026-11-14.step",
+   "split": "poc-mirror-mount",
+   "hash": "d5a701d29de602f39c9be5a4c5b9f384a367502aa030ef43ccab96b1e2b43977",
+   "bytes": 159712,
+   "triangles": 5500,
+   "min": [
+    -104.21713256835938,
+    889.6782836914062,
+    13.24389934539795
+   ],
+   "max": [
+    104.22969055175781,
+    1139.6783447265625,
+    142.52452087402344
+   ]
+  },
+  "TOWER_LH-POC-ASSY3/poc-mirror.glb": {
+   "source": "TOWER_LH-POC-ASSY3/assy3-2026-10-12.step",
+   "split": "poc-mirror",
+   "hash": "b0b7b0c9f0598998d1b33d5f8e846dfbd553f4715a25f1c1d60ce82d587f9635",
+   "bytes": 48476,
+   "triangles": 1780,
+   "min": [
+    -68.82351684570312,
+    1026.2745361328125,
+    -68.44912719726562
+   ],
+   "max": [
+    67.38027954101562,
+    1164.005859375,
+    96.52452087402344
+   ]
+  },
+  "TOWER_LH-POC-ASSY3/poc-motor-a6m60.glb": {
+   "source": "TOWER_LH-POC-ASSY3/a6m60-400h2b1-m17.step",
+   "split": "poc-motor-a6m60",
+   "hash": "5284816b8da78518fe9793499aa146492e9007fabfce2dae61a59e37a01589ac",
+   "bytes": 1975632,
+   "triangles": 72474,
+   "min": [
+    -30,
+    202.5,
+    -30
+   ],
+   "max": [
+    30,
+    349.70001220703125,
+    37.900001525878906
+   ]
+  },
+  "TOWER_LH-POC-ASSY3/poc-motor-frame.glb": {
+   "source": "TOWER_LH-POC-ASSY3/assy3-2026-11-14.step",
+   "split": "poc-motor-frame",
+   "hash": "1257641f9df6ce5da410e9ec7d3cf6bc32288dbe230b028fd5ccc2d167a4bcc1",
+   "bytes": 490312,
+   "triangles": 14992,
+   "min": [
+    -84.99372100830078,
+    152.67831420898438,
+    -84.97547912597656
+   ],
+   "max": [
+    85.00627899169922,
+    352.6783142089844,
+    85.02452087402344
+   ]
+  },
+  "TOWER_LH-POC-ASSY3/poc-platform.glb": {
+   "source": "TOWER_LH-POC-ASSY3/assy3-2026-10-12.step",
+   "split": "poc-platform",
+   "hash": "e5c4cdb28cc680d0225046c38f5fe69eefafb42b9460468e5a552c07483ae1f8",
+   "bytes": 671748,
+   "triangles": 24544,
+   "min": [
+    -162.9937286376953,
+    842.6782836914062,
+    -162.97547912597656
+   ],
+   "max": [
+    163.0062713623047,
+    889.6783447265625,
+    163.02452087402344
+   ]
+  },
+  "TOWER_LH-POC-ASSY3/poc-spacer.glb": {
+   "source": "TOWER_LH-POC-ASSY3/assy3-2026-11-14.step",
+   "split": "poc-spacer",
+   "hash": "12dd5cbfa648d90df2167cda9c442f572f12876c53564905a06eff7e2d0792ac",
+   "bytes": 141816,
+   "triangles": 6272,
+   "min": [
+    -35.73124313354492,
+    380.6783142089844,
+    -35.97547912597656
+   ],
+   "max": [
+    35.743797302246094,
+    406.1783142089844,
+    36.02452087402344
    ]
   },
   "WAGO_2002-1201/2002-1201_HI.glb": {

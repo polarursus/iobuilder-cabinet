@@ -1,0 +1,24 @@
+{
+  "note": "LH PoC rotary platform cut into the parts of the Digitize R MVP tower sketch, in the site frame of projects/lh-mvp (Y up, ground at Y 0, tower axis at x = z = 0). new = ASSY_3.SLDASM (1).step of 2026-11-14; old = Drawer/ASSY_3.step of 2026-10-12 (it has the tube, camera, lens, bearing and mirror the newer export lacks); motor = A6M60-400H2B1-M17.STEP. Mesh lists and the PoC to site mapping from the tower sketch (Tower/src/poc-map.js): PoC axis at x 75.7, z 689, lifted by 375 mm; the motor shaft turned up, flange 30 mm below the bottom plate, connector side towards +Z (assumed).",
+  "sources": {
+    "new": "assy3-2026-11-14.step",
+    "old": "assy3-2026-10-12.step",
+    "motor": "a6m60-400h2b1-m17.step"
+  },
+  "transforms": {
+    "poc": { "axes": ["x", "y", "z"], "offset": [-75.7, 375, -689] },
+    "motor": { "axes": ["-x", "z", "y"], "offset": [0, 322.7, 0] }
+  },
+  "parts": [
+    { "id": "poc-motor-a6m60", "source": "motor", "meshes": "all", "transform": "motor", "colour": [0.24, 0.26, 0.29] },
+    { "id": "poc-motor-frame", "source": "new", "meshes": [[56, 71]], "transform": "poc", "colour": [0.72, 0.75, 0.78] },
+    { "id": "poc-spacer", "source": "new", "meshes": [101], "transform": "poc", "colour": [0.2, 0.22, 0.24] },
+    { "id": "poc-camera", "source": "old", "meshes": [3, 57, 58, 59, 60, 61], "transform": "poc", "colour": [0.16, 0.17, 0.19] },
+    { "id": "poc-lens", "source": "old", "meshes": [4, 56], "transform": "poc", "colour": [0.9, 0.89, 0.85] },
+    { "id": "poc-bearing-housing", "source": "old", "meshes": [5, 7, 8, [44, 55]], "transform": "poc", "colour": [0.6, 0.63, 0.67] },
+    { "id": "poc-platform", "source": "old", "meshes": [6, 21, 22, 23, [24, 43]], "transform": "poc", "colour": [0.5, 0.6, 0.72] },
+    { "id": "poc-mirror-mount", "source": "new", "meshes": [102, 103], "transform": "poc", "colour": [0.42, 0.5, 0.6] },
+    { "id": "poc-mirror", "source": "old", "meshes": [80, 81], "transform": "poc", "colour": [0.8, 0.9, 0.97] },
+    { "id": "poc-frame-ghost", "source": "new", "meshes": [[0, 55], [76, 100], [104, 109]], "transform": "poc", "colour": [0.55, 0.62, 0.75] }
+  ]
+}
