@@ -11,6 +11,9 @@ Wiring.project = {
   eyebrow: 'IO Builder \u00b7 Digitize R \u00b7 MVP draft',
   layout: 'placement',
 
+  // Engine settings (engine/settings.js): the 3D view opens without component labels.
+  settings: { view3d: { labels: false } },
+
   // Wire ids of earlier versions of this draft, never given again: 24-26, 35 and 36 fed the 12 V
   // supply -TB2, dropped on 2026-11-23.
   retiredWireIds: [24, 25, 26, 35, 36],

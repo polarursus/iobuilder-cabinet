@@ -7,8 +7,12 @@ window.Wiring = window.Wiring || {};
 //   box   [x0, x1, y0, y1, z0, z1]
 //   cyl   { r, a: [x, y, z], b: [x, y, z] }              solid cylinder from a to b
 //   pipe  { rIn, rOut, a, b }                            hollow cylinder from a to b
-//   ring  { rIn, rOut, y0, y1, phi: [start, length], cuts: [{ y0, y1, gap: [from, to] }] }
-//         annulus about the Y axis (rIn 0 = disc), an arc when phi is given, with openings
+//   ring  { rIn, rOut, y0, y1, phi: [start, length], cuts: [{ y0, y1, gap: [from, to] }],
+//           slope: { deg, phi, at, whole } }
+//         annulus about the Y axis (rIn 0 = disc), an arc when phi is given, with openings; with
+//         a slope the top is the plane through y1 at distance at (default rOut) from the axis
+//         towards slope.phi, falling at deg away from it: the ring stretches from y0, or moves
+//         down as a whole (whole: true, a sloped slab of the same thickness)
 //   plate { outline: [[u, v], ...], holes: [[[u, v], ...]], axis: 'x' | 'y' | 'z', at, t }
 //         flat outline with holes, t thick from at along the axis; (u, v) = (x, z) for 'y',
 //         (x, y) for 'z', (z, y) for 'x'
@@ -41,6 +45,25 @@ Wiring.assemblyGeom = (function () {
     return ranges;
   }
 
+  // Moves the vertices of a ring piece under the sloped top plane (ring slope).
+  function slopeTop(g, s) {
+    const sl = s.slope;
+    const t = Math.tan(sl.deg * D2R);
+    const ux = Math.sin(sl.phi * D2R);
+    const uz = Math.cos(sl.phi * D2R);
+    const at = sl.at === undefined ? s.rOut : sl.at;
+    const pos = g.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const y = pos.getY(i);
+      const drop = (at - (pos.getX(i) * ux + pos.getZ(i) * uz)) * t;
+      const f = sl.whole ? 1 : Math.min(1, Math.max(0, (y - s.y0) / (s.y1 - s.y0)));
+      pos.setY(i, y - drop * f);
+    }
+    pos.needsUpdate = true;
+    g.computeVertexNormals();
+    return g;
+  }
+
   function ring(s) {
     const [start, length] = s.phi || [0, 360];
     const cuts = s.cuts || [];
@@ -55,7 +78,7 @@ Wiring.assemblyGeom = (function () {
       const gaps = cuts.filter((c) => c.y0 <= mid && c.y1 >= mid).map((c) => c.gap);
       freeRanges(start, length, gaps).forEach(([a, b]) => parts.push(lathe(s.rIn, s.rOut, ya, yb, a, b - a)));
     }
-    return parts;
+    return s.slope ? parts.map((g) => slopeTop(g, s)) : parts;
   }
 
   // Cylinder of radius r (hollow from rIn) from a to b.

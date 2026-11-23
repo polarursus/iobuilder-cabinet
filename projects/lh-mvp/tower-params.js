@@ -52,10 +52,13 @@ Wiring.towerParams = (function () {
     },
     // Head: floor ring with an upturned rim on the PoC platform; the head tube is screwed to the
     // rim and hangs over the shell tube top as a skirt (skirtY0); a lid is pressed on its top.
+    // The tube is cut at the roof slope, high over the window (phi 180), so rain runs off at the
+    // back; top, tubeTop, lidRim and innerTop are the heights at the window edge of the lid.
     head: {
       floorY: up(885.7), floorT: 4, floorRin: 166, floorRout: headTube.rIn - 1, rimT: 2, rimTop: up(905),
       rIn: headTube.rIn, rOut: headTube.rOut, lin: headTube.lin, skirtY0: up(781),
-      wallY0: up(889.7), innerTop: up(1225), tubeTop: up(1257), top: up(1259), lidRim: up(1239), screwY: up(897)
+      wallY0: up(889.7), innerTop: up(1225), tubeTop: up(1257), top: up(1259), lidRim: up(1239), screwY: up(897),
+      roof: { deg: 7, phi: 180 }
     },
     win: {
       yc: S.lensHeight, clearHalf: 90, paneHalf: 105, paneT: 8, paneZ: -228,

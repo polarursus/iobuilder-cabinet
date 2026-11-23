@@ -97,6 +97,7 @@ Wiring.pageScripts = [
   'engine/assembly-geom.js',
   'engine/cabinet3d-air.js',
   'engine/cabinet3d-site.js',
+  'engine/cabinet3d-cut.js',
   'engine/cabinet3d.js',
   'engine/cabinet3d-zoom.js',
   'engine/cabinet3d-stage.js',

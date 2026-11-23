@@ -197,6 +197,16 @@ component list. DRAFT: a sketch for discussion, nothing is designed or ordered.
 | `site-no-door-switch` | The service door switch -BG4 is taken out of the 3D tower (no door). data.js, sheets.js and cabinet.js still carry -BG4, its terminals -XD6 and cable -WG5 in the STO chain until the user decides. | A fixed guard needs no interlock. | tower-inside.js; data.js open | Claude; data.js change open |
 
 
+### Decisions of 2026-11-23, fourth round
+
+| Id | Decision | Why | Where | Source |
+|---|---|---|---|---|
+| `site-head-roof` | The head top is sloped so rain runs off: the head tube is cut at 7 deg with the lid on that plane, high over the window, 59 mm lower at the back, so the water runs off away from the window. 7 deg keeps about 20 mm between the lid lining and the top of the PoC mirror. | User: the tube top must slope so water runs off; direction and angle by Claude. | tower-params.js head.roof, tower-head.js | user; 7 deg and direction by Claude |
+| `site-footprint` | The plan outline of the whole unit is marked on the ground (layer Footprint, on): 652 x 1685 mm = 1.10 m2 with the window lip, the sun shield, the climate unit and the outside probe; on the ground stand the tower plinth 520 x 520 and the base frame feet. The swing of the box door is not in it. | User. | site-context.js site-footprint, tower-notes.js | user |
+| `site-labels-off` | The 3D view of this project opens with the component labels off. | User. | project.js settings.view3d.labels | user |
+| `site-section-plane` | The section is a plane the user moves (engine `3d-section-plane`); the first plane is the one through the tower axis (surroundings.js section). | User. | engine/cabinet3d-cut.js | user |
+
+
 ### Facts used
 
 | Id | Fact | Where | Source |

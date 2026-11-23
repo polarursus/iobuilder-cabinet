@@ -1,9 +1,9 @@
 window.Wiring = window.Wiring || {};
 
 // Toggles of the 3D view for a project with a site assembly (cabinet3d-assembly.js) or a door
-// swing (cabinet.js doorSwing { hinge: 'left' | 'right', angle }): Section (cut along the
-// assembly's plane), Air (air paths), Motion (rotating / stationary / flexible colours), one
-// toggle per layer, Open door, and the notes panel. attach() runs after populate and before the
+// swing (cabinet.js doorSwing { hinge: 'left' | 'right', angle }): Air (air paths), Motion
+// (rotating / stationary / flexible colours), one toggle per layer, Open door, and the notes
+// panel; the section plane is cabinet3d-cut.js. attach() runs after populate and before the
 // toolbar binds, so the layer buttons it adds are bound with the others; apply(state) follows
 // the toolbar state.
 Wiring.cabinet3dSite = (function () {
@@ -58,21 +58,8 @@ Wiring.cabinet3dSite = (function () {
       fillNotes(container, site);
       if (Wiring.cabinet3dAir) Wiring.cabinet3dAir.build(stage.sections.air, site.air, site.frame);
     }
-    const plane = site && site.section ? new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(...site.section.normal).normalize(), new THREE.Vector3(...site.section.point)) : null;
     const motionCache = new Map();
-    let cut = false;
     let coloured = false;
-
-    function setSides(on) {
-      stage.scene.traverse((o) => {
-        if (!o.isMesh) return;
-        [].concat(o.material).forEach((m) => {
-          if (!m) return;
-          if (m.userData.baseSide === undefined) m.userData.baseSide = m.side;
-          m.side = on ? THREE.DoubleSide : m.userData.baseSide;
-        });
-      });
-    }
 
     function setMotion(on) {
       stage.sections.site.traverse((o) => {
@@ -93,12 +80,6 @@ Wiring.cabinet3dSite = (function () {
     function apply(state) {
       if (turnDoor) turnDoor(!!state.dooropen);
       if (!site) return;
-      const wantCut = !!(state.section && plane);
-      if (wantCut !== cut) {
-        cut = wantCut;
-        stage.renderer.clippingPlanes = cut ? [plane] : [];
-        setSides(cut);
-      }
       stage.sections.air.visible = !!state.air;
       // Models load later; colouring runs again on every apply so they follow.
       if (state.motion || coloured) setMotion(!!state.motion);

@@ -91,7 +91,7 @@ Wiring.cabinet3dView = (function () {
   // Returns { state, set(key, value), refresh() } for toggles switched and the wire visibility
   // applied again from elsewhere. Picking a cabling filter ends a wire search.
   function bindToolbar(stage, root, onView) {
-    const state = { labels: true, door: true, shell: true, wires: true, marks: true, ontop: false, scope: 'all', section: false, air: false, motion: false, dooropen: false };
+    const state = { labels: Wiring.settings.get('view3d.labels', true), door: true, shell: true, wires: true, marks: true, ontop: false, scope: 'all', air: false, motion: false, dooropen: false };
     // Toggles added at run time (the layers of a site assembly) bring their default in data-on.
     root.querySelectorAll('[data-toggle]').forEach((btn) => {
       if (!(btn.dataset.toggle in state)) state[btn.dataset.toggle] = btn.dataset.on === 'true';
@@ -265,6 +265,7 @@ Wiring.cabinet3dView = (function () {
     stage.applyWireLayer = () => applyWireLayer(stage);
     C3().populate(stage, model);
     if (Wiring.cabinet3dSite) stage.site = Wiring.cabinet3dSite.attach(stage, container, model, cab);
+    if (Wiring.cabinet3dCut) stage.cut = Wiring.cabinet3dCut.attach(stage, container, model);
     // The first view is framed once the host has a size; the camera aspect enters the fit.
     // stage.initialView: a preset asked for before that (the flow result opens on its plane).
     let framed = false;
@@ -329,6 +330,7 @@ Wiring.cabinet3dView = (function () {
         onChange: () => {
           if (hover) hover.refresh();
           if (stage.site) stage.site.apply(toggles.state);
+          if (stage.cut) stage.cut.refresh();
         }
       });
     }

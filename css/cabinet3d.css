@@ -313,3 +313,9 @@
   .c3d .mz-list-wrap { flex: none; }
   .c3d .mz-list-wrap { max-height: 50vh; }
 }
+
+/* Section plane group (cabinet3d-cut.js). */
+.c3d .tool-group > button[data-cut-axis][aria-pressed="false"] { text-decoration: none; }
+.c3d .tool-group > button[data-cut-axis][aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
+.c3d .c3d-cut input[type="range"] { width: 130px; margin: 0 6px; vertical-align: middle; }
+.c3d .c3d-cut-at { display: inline-block; min-width: 9ch; font-family: var(--font-mono); font-size: 11px; font-variant-numeric: tabular-nums; color: var(--muted); }

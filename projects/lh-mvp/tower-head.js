@@ -19,6 +19,10 @@ Wiring.siteParts.head = (function () {
   const half = (r) => P.halfAngle(W.cutHalf, r);
   const cut = (r) => [{ y0: W.cutY0, y1: W.cutY1, gap: [180 - half(r), 180 + half(r)] }];
   const rimIn = H.floorRout - H.rimT;
+  // Roof plane through the lid's window edge; the same plane for every part under it.
+  const lidR = H.rOut + 1 + sheet;
+  const slope = (whole) => Object.assign({ at: lidR, whole: !!whole }, H.roof);
+  const drop = 2 * lidR * Math.tan(H.roof.deg * Math.PI / 180);
 
   add({
     id: 'head-floor', label: 'Head floor ring with upturned rim', colour: '#9fb7cf',
@@ -27,18 +31,22 @@ Wiring.siteParts.head = (function () {
   });
   add({
     id: 'head-tube', edges: false, label: 'Head tube: hangs over the shell tube as a skirt', colour: '#e4edf6',
-    dims: `D${H.rOut * 2} x ${sheet} Al, Y ${Math.round(H.skirtY0)}..${Math.round(H.tubeTop)}; skirt ${Math.round(T.y1 - H.skirtY0)} mm below the shell top, ${P.gap} mm gap`,
-    prims: [{ ring: { rIn: H.rIn, rOut: H.rOut, y0: H.skirtY0, y1: H.tubeTop, cuts: cut((H.rIn + H.rOut) / 2) } }]
+    dims: `D${H.rOut * 2} x ${sheet} Al, Y ${Math.round(H.skirtY0)}..${Math.round(H.tubeTop)} over the window, cut at ${H.roof.deg} deg; skirt ${Math.round(T.y1 - H.skirtY0)} mm below the shell top, ${P.gap} mm gap`,
+    prims: [{ ring: { rIn: H.rIn, rOut: H.rOut, y0: H.skirtY0, y1: H.tubeTop, cuts: cut((H.rIn + H.rOut) / 2), slope: slope() } }]
   });
   add({
     id: 'head-lining', edges: false, label: 'Head lining', colour: '#ead889', dims: `${insul} mm closed-cell foam, wall and under the lid`,
     prims: [
       { ring: { rIn: H.lin, rOut: rimIn, y0: H.wallY0, y1: H.rimTop, cuts: cut((H.lin + rimIn) / 2) } },
-      { ring: { rIn: H.lin, rOut: H.rIn, y0: H.rimTop, y1: H.innerTop, cuts: cut((H.lin + H.rIn) / 2) } },
-      { ring: { rIn: 0, rOut: H.rIn, y0: H.innerTop, y1: H.tubeTop } }
+      { ring: { rIn: H.lin, rOut: H.rIn, y0: H.rimTop, y1: H.innerTop, cuts: cut((H.lin + H.rIn) / 2), slope: slope() } },
+      { ring: { rIn: 0, rOut: H.rIn, y0: H.innerTop, y1: H.tubeTop, slope: slope(true) } }
     ]
   });
-  add({ id: 'head-lid', label: 'Head lid, pressed on from above', colour: '#e4edf6', dims: `D${(H.rOut + 1 + sheet) * 2}, rim ${Math.round(H.top - H.lidRim)} mm over the tube`, prims: [{ ring: { rIn: 0, rOut: H.rOut + 1 + sheet, y0: H.tubeTop, y1: H.top } }, { ring: { rIn: H.rOut + 1, rOut: H.rOut + 1 + sheet, y0: H.lidRim, y1: H.tubeTop } }] });
+  add({
+    id: 'head-lid', label: 'Sloped head lid, pressed on from above', colour: '#e4edf6',
+    dims: `D${lidR * 2}, ${H.roof.deg} deg, high over the window: ${Math.round(drop)} mm lower at the back, where the rain runs off; rim ${Math.round(H.top - H.lidRim)} mm over the tube`,
+    prims: [{ ring: { rIn: 0, rOut: lidR, y0: H.tubeTop, y1: H.top, slope: slope(true) } }, { ring: { rIn: H.rOut + 1, rOut: lidR, y0: H.lidRim, y1: H.tubeTop, slope: slope(true) } }]
+  });
   const Q = P.screws;
   add({
     id: 'head-screws', label: 'Captive screws, head tube to the floor rim', colour: '#3b3f44', dims: `${Q.n} x M${Q.d} at Y ${Math.round(H.screwY)}`,

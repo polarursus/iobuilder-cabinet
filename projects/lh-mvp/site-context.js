@@ -69,6 +69,29 @@ Wiring.siteParts.context = (function () {
     prims: [{ cyl: { r: 15, a: [mx, B.base - 90, mz], b: [mx, top - 100, mz] } }, { box: [mx, -hx + 30, B.base - 90, B.base - 60, mz - 15, mz + 15] }, ...discs, { cyl: { r: 6, a: [mx, top - 140, mz], b: [mx, top - 100, mz] } }]
   });
 
+  // Footprint: the plan outline of the whole unit (tower with its window lip, box with the sun
+  // shield, climate unit and cradle, outside probe) on the ground, as a band and a faint fill.
+  const T = Wiring.towerParams;
+  const lidR = T.head.rOut + 1 + T.sheet;
+  const fx0 = Math.min(-T.plinth.plate / 2, -lidR, -T.win.lip.half, -hx - so - over, mx - 60);
+  const fx1 = Math.max(T.plinth.plate / 2, lidR, T.win.lip.half, hx + so + over);
+  const fz0 = Math.min(-T.plinth.plate / 2, -lidR, T.win.lip.z0);
+  const fz1 = Math.max(T.plinth.plate / 2, acZ1 + over, acZ1 + 20);
+  const band = 8;
+  const fw = Math.round(fx1 - fx0);
+  const fl = Math.round(fz1 - fz0);
+  const footprint = { x0: fx0, x1: fx1, z0: fz0, z1: fz1, w: fw, l: fl, area: (fw * fl) / 1e6 };
+  add({
+    id: 'site-footprint', label: 'Footprint of the unit (plan outline)', colour: '#2f78b7', layer: 'footprint', edges: false, kicker: 'Site',
+    dims: `${fw} x ${fl} mm = ${footprint.area.toFixed(2)} m2 (tower with the window lip, box with the sun shield, climate unit, outside probe); on the ground: tower plinth ${T.plinth.plate} x ${T.plinth.plate}, base frame feet 120 x 120`,
+    prims: [
+      { box: [fx0, fx1, 0, 1, fz0, fz0 + band] }, { box: [fx0, fx1, 0, 1, fz1 - band, fz1] },
+      { box: [fx0, fx0 + band, 0, 1, fz0, fz1] }, { box: [fx1 - band, fx1, 0, 1, fz0, fz1] },
+      { box: [fx0, fx1, 0, 0.5, fz0, fz1], alpha: 0.1 }
+    ]
+  });
+  Wiring.siteFootprint = footprint;
+
   // Hose and conduit between the box stubs and the tower stubs (site.js run).
   const conduitRun = S.run('conduit');
   parts.push({ id: 'link-supply-hose', label: 'Supply hose, flexible, insulated', group: 'link', moves: 'stationary', kicker: 'Box to tower', colour: '#30405a', dims: `ID ${hp.id}, OD ${hp.od}, box Y ${hp.boxY} to tower Y ${hp.towerY}`, prims: [{ tube: { r: hp.od / 2, curve: true, points: S.run('hose') } }] });

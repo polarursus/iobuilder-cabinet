@@ -218,6 +218,7 @@ Wiring.cabinet3dHover = (function () {
         let o = hit.object;
         while (o && !o.userData.meta) o = o.parent;
         if (!o || !visible(shown(o))) continue;
+        if (stage.cutPlane && stage.cutPlane.distanceToPoint(hit.point) < 0) continue;
         if (!o.userData.meta.ghost) return o;
         if (!ghost) ghost = o;
       }

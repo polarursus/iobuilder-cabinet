@@ -23,6 +23,7 @@ Wiring.surroundings = (function () {
     air: Wiring.towerAir,
     section: { point: [0, 0, 0], normal: [1, 0, 0], title: 'through the tower axis' },
     layers: [
+      { key: 'footprint', title: 'Footprint', on: true },
       { key: 'sight', title: 'Sight line', on: true },
       { key: 'reserve', title: 'Reserve', on: false },
       { key: 'poc-frame', title: 'PoC frame', on: false }

@@ -84,9 +84,10 @@ Wiring.cabinet3dStage = (function () {
     stage.dirty = false;
   }
 
+  // name: a preset of VIEWS, or the direction [x, y, z] from the target to the camera.
   function setView(stage, name) {
     const { camera, controls, bounds } = stage;
-    const dir = new THREE.Vector3().fromArray(VIEWS[name]).normalize();
+    const dir = new THREE.Vector3().fromArray(Array.isArray(name) ? name : VIEWS[name]).normalize();
     const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), dir).normalize();
     const up = new THREE.Vector3().crossVectors(dir, right);
     const c = bounds.getCenter(new THREE.Vector3());

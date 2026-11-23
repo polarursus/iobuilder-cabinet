@@ -9,6 +9,7 @@ Wiring.towerNotes = (function () {
   const P = Wiring.towerParams;
   const V = Wiring.towerSight;
   const dz = P.dz;
+  const F = Wiring.siteFootprint;
   const f0 = (v) => String(Math.round(v));
   const f1 = (v) => String(Math.round(v * 10) / 10);
 
@@ -53,7 +54,7 @@ Wiring.towerNotes = (function () {
   const notes = [
     { title: 'What is drawn', items: [`The camera tower sketch of 2026-11-23 beside this box, at its real place: the box ${S.box.gap} mm from the tower shell, hose and conduit between their stubs. PoC parts come from the PoC STEP (cad/TOWER_LH-POC-ASSY3), lifted ${P.chainLift} mm; new parts are simple solids. The PoC 400 x 400 frame is replaced by a stack of lined metal tubes and an inner frame with two decks at the PoC plate heights (layer PoC frame).`] },
     { title: 'Tube stack and service', items: [
-      `Built from below, every tube slid on from above, each upper tube outside the lower one, so no joint faces up: plinth spigot, base tube D${P.base.rOut * 2} (fixed, hose and conduit stubs), shell tube D${P.shellTube.rOut * 2} over the base tube top (${P.base.y1 - P.shellTube.y0} mm overlap), head tube D${H.rOut * 2} with its lid.`,
+      `Built from below, every tube slid on from above, each upper tube outside the lower one, so no joint faces up: plinth spigot, base tube D${P.base.rOut * 2} (fixed, hose and conduit stubs), shell tube D${P.shellTube.rOut * 2} over the base tube top (${P.base.y1 - P.shellTube.y0} mm overlap), head tube D${H.rOut * 2} with its lid. The head top is cut at ${H.roof.deg} deg, high over the window, so rain runs off at the back, away from the window.`,
       `Static joints: an EPDM band in the ${P.fit} mm fit and ${P.screws.n} captive M${P.screws.d} screws (fixed guard: the screws stay on the tube when it is off). No door and no door switch.`,
       `The head tube hangs ${Math.round(P.shellTube.y1 - H.skirtY0)} mm over the shell tube top with an ${P.gap} mm gap: rain runs off the skirt edge outside the shell, and the overpressure air leaks out through this gap, which keeps it dry and free of ice.`,
       'Service: drive off and locked out, unscrew the head and lift it off (window, mirror, camera, PTC); unscrew the shell tube and lift it off (cable loop, limit switches, decks, drive). The base tube with the hose and conduit stays.',
@@ -77,6 +78,7 @@ Wiring.towerNotes = (function () {
       `Window: one pane ${P.win.paneHalf * 2} x ${P.win.paneHalf * 2} x ${P.win.paneT}, clear ${P.win.clearHalf * 2} x ${P.win.clearHalf * 2}, centre at Y ${S.lensHeight}.`,
       `Hose ID ${S.ports.hose.id} / OD ${S.ports.hose.od}: box Y ${S.ports.hose.boxY}, tower Y ${S.ports.hose.towerY}. Conduit ID ${S.ports.conduit.id} / OD ${S.ports.conduit.od}: box Y ${S.ports.conduit.boxY}, tower Y ${S.ports.conduit.towerY}.`,
       `Box bottom at Y ${S.box.base} (flood gap), top at Y ${S.box.y1}, sun shield roof at Y ${S.box.y1 + 42}.`,
+      `Footprint (plan outline of the whole unit, layer Footprint): ${F.w} x ${F.l} mm = ${F.area.toFixed(2)} m2; on the ground stand the tower plinth ${P.plinth.plate} x ${P.plinth.plate} and the base frame feet.`,
       `Head about ${f1(head.m)} kg, J about ${f1(head.J)} kgm2 (sketch mesh estimate with the tube stack: the single wall at the larger radius weighs about what the double wall did); metal tube about ${f1(tube.m)} kg, J about ${(Math.round(tube.J * 1000) / 1000)} kgm2 (aluminium, ${U.wall} mm wall, ${U.base} mm base disc, assumed); the PoC printed tube was about 0.03 kgm2. Camera, lens, mirror and platform are not included.`
     ] },
     { title: 'Lens height and the drive chain', items: [
@@ -104,7 +106,7 @@ Wiring.towerNotes = (function () {
   const hoseMid = S.run('hose')[2];
   const conduitMid = S.run('conduit')[2];
   const labels = [
-    { text: 'Rotating head tube', sub: 'lid on top, skirt over the shell', at: [2, 1170 + dz, 221] },
+    { text: 'Rotating head tube', sub: `sloped lid ${H.roof.deg} deg, skirt over the shell`, at: [2, 1150 + dz, 221] },
     { text: 'Skirt', sub: `${Math.round(P.shellTube.y1 - H.skirtY0)} mm over the shell, ${P.gap} mm gap`, at: [2, H.skirtY0 + 30, -240] },
     { text: 'Window: one pane + air curtain', sub: `lens height ${S.lensHeight}`, at: [2, S.lensHeight - 35, -226] },
     { text: '45 deg mirror (PoC)', at: [2, 1110 + dz, -12] },
@@ -118,7 +120,8 @@ Wiring.towerNotes = (function () {
     { text: 'Supply hose', sub: `ID ${S.ports.hose.id}, OD ${S.ports.hose.od}`, at: [0, hoseMid[1] + 60, hoseMid[2]] },
     { text: 'Return conduit', sub: `ID ${S.ports.conduit.id}, OD ${S.ports.conduit.od}`, at: [0, conduitMid[1] - 50, conduitMid[2]] },
     { text: `Bottom reserve ${S.reserve} mm`, sub: 'no openings or electrics below', at: [0, S.reserve, -260] },
-    { text: 'Base frame + cradle', at: [S.box.d / 2, S.box.base - 30, S.box.z1 + 150] }
+    { text: 'Base frame + cradle', at: [S.box.d / 2, S.box.base - 30, S.box.z1 + 150] },
+    { text: 'Footprint', sub: `${F.w} x ${F.l} mm, ${F.area.toFixed(2)} m2`, at: [F.x1, 0, F.z0] }
   ];
 
   const openItems = notes.find((n) => n.kind === 'question').items.map((text) => ({ topic: 'Camera tower', text }));
