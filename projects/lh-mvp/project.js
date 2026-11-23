@@ -29,7 +29,7 @@ Wiring.project = {
     { key: 'drive', title: 'Servo drive', classes: 'TA' },
     { key: 'controller', title: 'Computers, control board and network', classes: 'KF, TF' },
     { key: 'relay', title: 'Relays and diodes', classes: 'KF, RA' },
-    { key: 'operator', title: 'Emergency stop and door switches', classes: 'SF, BG' },
+    { key: 'operator', title: 'Emergency stop, door switch and tower closed sensor', classes: 'SF, BG' },
     { key: 'terminal', title: 'Terminals and earthing', classes: 'XD, XE' },
     { key: 'connector', title: 'Supply point', classes: 'XD' },
     { key: 'cooling', title: 'Climate unit, heater and fan', classes: 'EC, EB, GQ' },

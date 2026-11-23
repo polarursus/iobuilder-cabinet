@@ -55,7 +55,7 @@ Wiring.towerNotes = (function () {
     { title: 'What is drawn', items: [`The camera tower sketch of 2026-11-23 beside this box, at its real place: the box ${S.box.gap} mm from the tower shell, hose and conduit between their stubs. PoC parts come from the PoC STEP (cad/TOWER_LH-POC-ASSY3), lifted ${P.chainLift} mm; new parts are simple solids. The PoC 400 x 400 frame is replaced by a stack of lined metal tubes and an inner frame with two decks at the PoC plate heights (layer PoC frame).`] },
     { title: 'Tube stack and service', items: [
       `Built from below, every tube slid on from above, each upper tube outside the lower one, so no joint faces up: plinth spigot, base tube D${P.base.rOut * 2} (fixed, hose and conduit stubs), shell tube D${P.shellTube.rOut * 2} over the base tube top (${P.base.y1 - P.shellTube.y0} mm overlap), head tube D${H.rOut * 2} with its lid. The head top is cut at ${H.roof.deg} deg, high over the window, so rain runs off at the back, away from the window.`,
-      `Static joints: an EPDM band in the ${P.fit} mm fit and ${P.screws.n} captive M${P.screws.d} screws (fixed guard: the screws stay on the tube when it is off). No door and no door switch.`,
+      `Static joints: an EPDM band in the ${P.fit} mm fit and ${P.screws.n} captive M${P.screws.d} screws (fixed guard: the screws stay on the tube when it is off). No door; the inductive sensor BG4 sees the head tube on and is in the STO chain; the shell tube cannot come off while the head is on. No door switch.`,
       `The head tube hangs ${Math.round(P.shellTube.y1 - H.skirtY0)} mm over the shell tube top with an ${P.gap} mm gap: rain runs off the skirt edge outside the shell, and the overpressure air leaks out through this gap, which keeps it dry and free of ice.`,
       'Service: drive off and locked out, unscrew the head and lift it off (window, mirror, camera, PTC); unscrew the shell tube and lift it off (cable loop, limit switches, decks, drive). The base tube with the hose and conduit stays.',
       'The inner frame (floor, posts, decks, top cap, riser) stands on the plinth on its own; everything inside stays within the shell lining, so the tubes slide over it.'
@@ -63,7 +63,7 @@ Wiring.towerNotes = (function () {
     { title: 'User decisions of 2026-11-23', items: [
       'Stationary shell, rotating head: the head tube itself hangs over the shell tube as a skirt below the rotating platform (no separate ring).',
       'No service door: the tower is a stack of tubes slid on from above and screwed; service by lifting the tubes off.',
-      `Travel +-${P.travel} deg: limit switches at the end of travel, cable loop for 360 deg (${P.loop.turns} turns).`,
+      `Travel +-${P.travel} deg (user 2026-11-23; ${P.sector} deg working sector): limit switches ${P.limits.over} deg beyond each end, cable loop of ${P.loop.turns} turn.`,
       'Rotating tube and structure in metal (thermal expansion): aluminium drawn, material open.',
       `Lens height (optical axis at the window) 800-1200 mm, the lower the better: drawn at ${S.lensHeight} mm.`,
       `Bottom reserve against water from below: nothing open, no entry and no electrical part below ${S.reserve} mm (working assumption, to confirm).`,
@@ -71,6 +71,12 @@ Wiring.towerNotes = (function () {
       'The tower faces away from the box; the sight line is shown for information only.',
       'Tower cables go straight to the -KF2 board through the conduit; only the outside probe A1 has an M12 socket at the box wall.',
       'The climate unit blows freely into the box; a booster fan (-KF2 X21) at the hose stub carries the cold air into the tower and keeps it at overpressure.'
+    ] },
+    { title: 'Rotating head without fencing (user 2026-11-23)', items: [
+      'Nothing that stabs, cuts or pinches on the rotating part: the window sits in a pocket inside the tube (its top wall is the rain hood, no lip), the screws are countersunk and flush, the skirt and lid edges are hemmed, corners are rounded.',
+      `No closing gap within reach: the skirt runs ${Math.round(P.shellTube.y1 - P.head.skirtY0)} mm over the shell tube with a constant ${P.gap} mm gap; the one shear point (head floor over the shell top) is ${Math.round(P.shellTube.y1 - P.head.skirtY0)} mm deep inside that slot, where EN ISO 13857 asks 20 mm for a slot of 6-8 mm (to confirm).`,
+      'The head turns within its own cylinder: no part of it sweeps past a fixed object. Keep any other fixed object at head height either away from the head or at least 500 mm from it (EN ISO 13854, body).',
+      'Drive measures to settle in the risk assessment: limited speed and torque (force at the head surface, ISO/TS 15066 as a reference), stop on a following error, mechanical end stops beyond the limit switches; STO from the emergency stop, the box door and BG4.'
     ] },
     { title: 'Air loop', items: [`The climate unit blows freely into the box. The booster fan -GQ1 at the hose stub draws through a duct whose mouth faces the unit's cold outlet with an open gap (${S.duct.gap} mm assumed) and pushes the air through the insulated hose into the tower: riser, 360 deg channel in the stationary top cap, head floor, plenum, flat nozzle, the air curtain up the inner surface of the pane. Back down the tube past lens and camera, out at the tube base, past the bottom deck into the motor space, through the cable conduit (open inside at both ends) into the box and up to the unit intake.`] },
     { title: 'Main dimensions', items: [
@@ -108,7 +114,7 @@ Wiring.towerNotes = (function () {
   const labels = [
     { text: 'Rotating head tube', sub: `sloped lid ${H.roof.deg} deg, skirt over the shell`, at: [2, 1150 + dz, 221] },
     { text: 'Skirt', sub: `${Math.round(P.shellTube.y1 - H.skirtY0)} mm over the shell, ${P.gap} mm gap`, at: [2, H.skirtY0 + 30, -240] },
-    { text: 'Window: one pane + air curtain', sub: `lens height ${S.lensHeight}`, at: [2, S.lensHeight - 35, -226] },
+    { text: 'Window in a pocket: one pane + air curtain', sub: `lens height ${S.lensHeight}`, at: [2, S.lensHeight - 35, -200] },
     { text: '45 deg mirror (PoC)', at: [2, 1110 + dz, -12] },
     { text: 'FE 600 mm lens (PoC)', at: [2, 950 + dz, 60] },
     { text: 'Metal tube, rotating', sub: 'aluminium assumed', at: [2, 790 + dz, 104] },

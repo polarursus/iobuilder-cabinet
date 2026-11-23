@@ -35,9 +35,9 @@ Wiring.towerAir = (function () {
       { pts: [[X, sY, 230], [X, sY, 178], [X, sY + 30, 178], [X, 600 + dz, 178], [X, 870 + dz, 178]] }
     ] },
     { kind: 'supply', thin: true, heads: [0.5, 1], legs: [{ pts: channel }] },
-    { kind: 'supply', heads: [0.25, 0.75, 1], legs: [{ pts: [[X, 872 + dz, -178], [X, 900 + dz, -176], [X, 905 + dz, -154], [X, 930 + dz, -142], [X, nozzleY - 8, -142], [X, nozzleY, -154], [X, nozzleY, -210], [X, nozzleY + 14, -217], [X, yc + 90, -217]] }] },
+    { kind: 'supply', heads: [0.25, 0.75, 1], legs: [{ pts: [[X, 872 + dz, -178], [X, 900 + dz, -176], [X, 905 + dz, -154], [X, 930 + dz, -142], [X, nozzleY - 8, -142], [X, nozzleY, -150], [X, nozzleY, -168], [X, nozzleY + 14, -175], [X, yc + 90, -175]] }] },
     { kind: 'return', heads: [0.2, 0.45, 0.62, 0.8, 1], legs: [{ pts: [
-      [X, yc + 92, -199], [X, yc + 80, -160], [X, 1080 + dz, -110], [X, 1000 + dz, -93], [X, 700 + dz, -93], [X, 470 + dz, -93], [X, 430 + dz, -130], [X, 420 + dz, -150],
+      [X, yc + 92, -157], [X, yc + 80, -135], [X, 1080 + dz, -110], [X, 1000 + dz, -93], [X, 700 + dz, -93], [X, 470 + dz, -93], [X, 430 + dz, -130], [X, 420 + dz, -150],
       [X, 330 + dz, -150], [X, 260 + dz, -140], [X, rY - 15, -80], [X, rY - 18, 60], [X, rY - 8, 150], [X, rY, 186], [X, rY, 240]
     ] }] },
     { kind: 'return', heads: [0.6, 1], legs: [{ curve: S.run('conduit').map((p) => [X, p[1], p[2]]), samples: 10, reverse: true, dy: 12 }, { pts: [[X, cY + 12, B.z0 + 46]] }] },

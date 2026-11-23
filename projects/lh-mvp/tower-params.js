@@ -2,7 +2,7 @@ window.Wiring = window.Wiring || {};
 
 // Main dimensions of the MVP camera tower sketch (mm, site frame of site.js), after the tower
 // sketch of 2026-11-23 (LH/Engineering/MVP/Tower/src/tower-params.js) with the user decisions of
-// the same day: stationary shell with a rotating head, +-180 deg of travel, metal, the optical
+// the same day: stationary shell with a rotating head, +-90 deg of travel, metal, the optical
 // axis at the window at site.lensHeight, nothing open or electrical below site.reserve; no
 // service door: the tower is a stack of metal tubes slid on from above, each upper tube over the
 // lower one, the head tube hanging over the shell tube as a skirt.
@@ -41,6 +41,9 @@ Wiring.towerParams = (function () {
     shell: { rIn, rOut, y0: base.y0, y1: shellTube.y1 },
     base, shellTube,
     screws: { n: 6, phi0: 30, d: 6 },
+    // Tower closed sensor -BG4: M30 inductive, flush in the shell tube top under the skirt,
+    // facing a steel band inside the skirt (all round, so the head is seen at any angle).
+    closed: { phi: 90, y: up(812), r: 15, band: { t: 1.5, y0: up(787), y1: up(837) } },
     floorTop: 134,
     topCap: { rIn: 166, rOut: shellTube.lin - 1, y0: up(851), y1: up(881), chIn: 168, chOut: 188, chBottom: up(861) },
     // Decks at the PoC plate heights.
@@ -60,24 +63,26 @@ Wiring.towerParams = (function () {
       wallY0: up(889.7), innerTop: up(1225), tubeTop: up(1257), top: up(1259), lidRim: up(1239), screwY: up(897),
       roof: { deg: 7, phi: 180 }
     },
+    // Window recessed into the head tube: nothing on the rotating head stands out of the tube
+    // (unfenced operation). The pocket (pocketHalf) runs from the tube surface back to the
+    // bezel plane frameZ0; its top wall is the rain hood, its sill drains outwards.
     win: {
-      yc: S.lensHeight, clearHalf: 90, paneHalf: 105, paneT: 8, paneZ: -228,
-      frameHalf: 125, frameZ0: -242, frameZ1: -204, seatZ: -228,
-      sleeveIn: 100, sleeveOut: 122, sleeveZ0: -204, sleeveZ1: -154,
-      cutY0: up(966), cutY1: up(1222), cutHalf: 127,
-      lip: { half: 145, y: up(1224), t: 4, z0: -306, z1: -214, drip: 18 }
+      yc: S.lensHeight, clearHalf: 90, paneHalf: 105, paneT: 8, paneZ: -186,
+      frameHalf: 125, frameZ0: -200, frameZ1: -172, seatZ: -186,
+      sleeveIn: 100, sleeveOut: 122, sleeveZ0: -172, sleeveZ1: -122,
+      cutY0: up(966), cutY1: up(1222), cutHalf: 127, pocketHalf: 110
     },
     // Metal tube (replaces the printed PoC tube): aluminium assumed, the PoC tube's outside and
     // height, wall and base disc thickness assumed.
     tube: { rOut: 111.5, wall: 3, y0: up(383.3), y1: up(883.7), base: 6 },
-    // Travel +-180 deg: the cable loop takes a full turn plus margin; the limit switches sit
-    // side by side opposite the cam's home position.
-    travel: 180,
+    // Travel +-90 deg (user 2026-11-23): the cable loop takes a full turn, plenty for half a
+    // turn of travel; the limit switches trip 5 deg beyond each end of travel.
+    travel: 90,
     // Working sector of the camera: 180 deg centred on home, facing away from the box (user
     // 2026-11-23); the sight display and the Motion sweep cover it.
     sector: 180,
-    loop: { y: up(700), rIn: 118, rOut: 155, turns: 1.5, fixedPhi: -38 },
-    limits: { camPhi: -70, gap: 8 },
+    loop: { y: up(700), rIn: 118, rOut: 155, turns: 1, fixedPhi: -38 },
+    limits: { camPhi: -70, over: 5 },
     // Supply riser from just under the supply port into the top cap channel.
     riser: { rIn: 168, rOut: 188, half: 18, y0: S.ports.hose.towerY - 50, y1: up(861) },
     // Lowest point of the drive chain: the A6M60 motor hangs below the gearbox.

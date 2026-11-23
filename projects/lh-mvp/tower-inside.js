@@ -57,11 +57,11 @@ Wiring.siteParts.inside = (function () {
   }
   add({ id: 'tower-cable-loop', label: 'Cable loop to the rotating part (camera data, 12 V, T/RH, NTCs, PTC)', colour: '#d0782b', moves: 'flexible', dims: `spiral r ${L.rIn}..${L.rOut}, ${L.turns} turns for +-${P.travel} deg travel, at Y ${L.y}`, prims: [{ tube: { r: 5, curve: true, points: loop } }] });
 
-  // Limit switches side by side opposite the cam's home angle (end of travel at about +-180).
+  // Limit switches where the cam stands at each end of travel plus the overtravel.
   const deckTop = P.deck.bottomY + P.deck.t;
   const C = P.limits;
-  const ends = [C.camPhi + 180 - C.gap, C.camPhi + 180 + C.gap];
-  add({ id: 'tower-limit-switches', label: 'Limit switches BG1 / BG2 (+-180 deg)', colour: '#f0c22c', dims: `at ${ends.join(' and ')} deg, the cam at ${C.camPhi} deg at home; exact positions follow the cam and the switch travel`, prims: ends.map((phi) => ({ box: [-9, 9, deckTop, deckTop + 40, 113, 143], rotY: phi })) });
+  const ends = [C.camPhi - P.travel - C.over, C.camPhi + P.travel + C.over];
+  add({ id: 'tower-limit-switches', label: `Limit switches BG1 / BG2 (+-${P.travel + C.over} deg)`, colour: '#f0c22c', dims: `at ${ends.join(' and ')} deg, the cam at ${C.camPhi} deg at home; exact positions follow the cam and the switch travel`, prims: ends.map((phi) => ({ box: [-9, 9, deckTop, deckTop + 40, 113, 143], rotY: phi })) });
   add({ id: 'tower-limit-cam', label: 'Limit cam on the tube base disc', colour: '#f0c22c', moves: 'rotating', prims: [{ box: [-8, 8, P.tube.y0 + P.tube.base, P.tube.y0 + P.tube.base + 12, 101, 112], rotY: C.camPhi }] });
 
   // 12 V converter TB3 on a short DIN rail under the bottom deck (above the bottom reserve).

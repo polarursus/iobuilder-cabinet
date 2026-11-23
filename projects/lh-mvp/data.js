@@ -334,9 +334,9 @@ Wiring.data = {
       ]
     },
     {
-      id: 'XD6', name: 'Safety chain terminals', type: 'terminals of the service door switch cable -WG5', group: 'terminal',
+      id: 'XD6', name: 'Safety chain terminals', type: 'terminals of the tower closed sensor cable -WG5', group: 'terminal',
       x: 2330, y: 520, w: 190, h: 165,
-      part: 'type open', source: 'two STO channels through the rotary housing service door switch', state: 'planned',
+      part: 'type open', source: 'two STO channels through the tower closed sensor', state: 'planned',
       pins: [
         { id: 'C1', side: 'l', at: 90, label: 'ch 1 out' },
         { id: 'C3', side: 'l', at: 115, label: 'ch 2 out' },
@@ -525,7 +525,7 @@ Wiring.data = {
       ]
     },
     {
-      id: 'BG4', name: 'Service door switch', type: 'safety switch on the rotary housing service door, 2 NC', group: 'operator', location: 'outside',
+      id: 'BG4', name: 'Tower closed sensor', type: 'inductive safety sensor, type open: head tube on (senses a steel band inside the head skirt; the shell tube cannot come off while the head is on); drawn as 2 NC channels until the safety circuit is set with the risk assessment (an OSSD sensor needs a safety relay or a series input)', group: 'operator', location: 'outside',
       x: 2900, y: 1000, w: 190, h: 215,
       part: 'type open', source: 'in the rotary housing', state: 'planned',
       pins: [
@@ -603,11 +603,11 @@ Wiring.data = {
     { id: '39', sheet: '3', kind: 'pe', from: 'XD3.M2', to: 'XE1.p8', fn: 'M of the PELV system earthed at one point', mm2: 1.5, color: 'GNYE', status: 'to verify' },
     { id: '40', sheet: '4', kind: 'ctl', from: 'XD3.P2', to: 'SF1.11', fn: 'STO channel 1 to the emergency stop', mm2: 0.75, color: 'RD', status: 'to verify' },
     { id: '41', sheet: '4', kind: 'ctl', from: 'SF1.12', to: 'BG3.11', fn: 'STO channel 1 to the box door switch', mm2: 0.75, color: 'RD', status: 'to verify' },
-    { id: '42', sheet: '4', kind: 'ctl', from: 'BG3.12', to: 'XD6.C1', fn: 'STO channel 1 to the service door switch', mm2: 0.75, color: 'RD', status: 'to verify' },
+    { id: '42', sheet: '4', kind: 'ctl', from: 'BG3.12', to: 'XD6.C1', fn: 'STO channel 1 to the tower closed sensor', mm2: 0.75, color: 'RD', status: 'to verify' },
     { id: '43', sheet: '4', kind: 'ctl', from: 'XD6.C2', to: 'TA1.STO1', fn: 'STO channel 1 to the drive', mm2: 0.75, color: 'RD', status: 'to verify' },
     { id: '44', sheet: '4', kind: 'ctl', from: 'XD3.P3', to: 'SF1.21', fn: 'STO channel 2 to the emergency stop', mm2: 0.75, color: 'RD', status: 'to verify' },
     { id: '45', sheet: '4', kind: 'ctl', from: 'SF1.22', to: 'BG3.21', fn: 'STO channel 2 to the box door switch', mm2: 0.75, color: 'RD', status: 'to verify' },
-    { id: '46', sheet: '4', kind: 'ctl', from: 'BG3.22', to: 'XD6.C3', fn: 'STO channel 2 to the service door switch', mm2: 0.75, color: 'RD', status: 'to verify' },
+    { id: '46', sheet: '4', kind: 'ctl', from: 'BG3.22', to: 'XD6.C3', fn: 'STO channel 2 to the tower closed sensor', mm2: 0.75, color: 'RD', status: 'to verify' },
     { id: '47', sheet: '4', kind: 'ctl', from: 'XD6.C4', to: 'TA1.STO2', fn: 'STO channel 2 to the drive', mm2: 0.75, color: 'RD', status: 'to verify' },
     { id: '48', sheet: '4', kind: 'ctl', from: 'XD3.M3', to: 'TA1.COM', fn: 'STO COM', mm2: 0.75, color: 'BU', status: 'to verify' },
     { id: '49', sheet: '4', kind: 'ctl', from: 'XD3.P4', to: 'KF3.11', fn: 'L+ brake through the relay contact', mm2: 0.75, color: 'RD', status: 'to verify' },
@@ -712,7 +712,7 @@ Wiring.data = {
       ]
     },
     {
-      id: 'WG5', name: 'Service door switch cable', spec: '4-core control cable', mode: 'cores', sheet: '6',
+      id: 'WG5', name: 'Tower closed sensor cable', spec: '4-core control cable', mode: 'cores', sheet: '6',
       sold: 'm', status: 'to verify', state: 'planned', shielded: false,
       note: 'Interconnect between the box and the rotary housing: the 180 degree pan needs a cable loop, not a slip ring; length open.',
       cores: [
@@ -834,7 +834,7 @@ Wiring.data = {
     { topic: 'Camera', text: 'Sony, LH supplied; count per unit open; camera supply and image interface follow the camera model.' },
     { topic: 'Servo drive', text: 'StepperOnline A6-EC 400 W with STO is a placeholder from lh-poc; the size is open.' },
     { topic: 'Drive contactor', text: '-QA1 (Finder 22.74.0.024.1717 proposed) de-energizes the drive; its coil control (a -KF2 output in series with a hardware watchdog) is still being designed, so the coil wires are planned only.' },
-    { topic: 'Safety chain', text: 'Emergency stop and both door switches remove both STO channels directly, as in lh-poc; to be confirmed by the risk assessment of the MVP.' },
+    { topic: 'Safety chain', text: 'Emergency stop, the box door switch and the tower closed sensor remove both STO channels, as in lh-poc; the tower has no door (tubes screwed on), so -BG4 is an inductive sensor that sees the head tube on (user 2026-11-23); with an OSSD sensor the chain needs a safety relay or a series input. To be confirmed by the risk assessment of the MVP (unfenced operation).' },
     { topic: 'Ratings', text: 'MCB, fuse and conductor ratings are open until the loads are known.' }
   ]
 };
