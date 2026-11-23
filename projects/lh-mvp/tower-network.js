@@ -84,6 +84,31 @@ Wiring.towerNetwork = (function () {
     const leak = leakFlow(lo, h);
     return { p: lo, leak: leak / q, ret: 1 - leak / q };
   }
+  // Air-curtain feed (towerParams.feed), from the channel over the riser top into the head:
+  // the head floor arc slot where it lies over the riser (rounded edges, discharge coefficient
+  // 0.75), then two branches into the head: the ring plenum both ways round (K 2.5 on its
+  // velocity), the riser box (K 1) and the nozzle slot (contraction and exit, K 1.2) to the
+  // curtain; the bypass holes (sharp, 0.61). Both branches end in the head air, so the flow
+  // splits by their resistances. dp = R Q |Q| (Pa, Q in m3/s).
+  const FEED = { floorCd: 0.75, ringK: 2.5, riseK: 1.0, slotK: 1.2, bypassCd: 0.61 };
+  function feed() {
+    const F = P.feed;
+    const W = P.win;
+    const mm2 = (v) => v * 1e-6;
+    const FS = F.floorSlot;
+    const floor = mm2((FS.rOut - FS.rIn) * 2 * Math.PI * (FS.rIn + FS.rOut) / 2 * (2 * P.riser.half) / 360);
+    const ring = mm2((F.ring.rOut - F.ring.rIn - 2 * F.ring.t) * (F.ring.h - F.ring.t));
+    const rise = mm2(2 * F.rise.half * (F.rise.z1 - F.rise.z0));
+    const slot = mm2(2 * (W.clearHalf + 2) * F.slotT);
+    const bypass = mm2(F.bypass.holes * Math.PI * F.bypass.d * F.bypass.d / 4);
+    const r = (k, a) => 0.5 * RHO * k / (a * a);
+    const Rfloor = r(1 / (FEED.floorCd * FEED.floorCd), floor);
+    const Rcurtain = r(FEED.ringK, 2 * ring) + r(FEED.riseK, rise) + r(FEED.slotK, slot);
+    const Rbypass = r(1 / (FEED.bypassCd * FEED.bypassCd), bypass);
+    const share = Math.sqrt(Rbypass) / (Math.sqrt(Rbypass) + Math.sqrt(Rcurtain));
+    const R = Rfloor + Rcurtain * share * share;
+    return { R, share, areas: { floor, ring, rise, slot, bypass }, Rfloor, Rcurtain, Rbypass, dp: (m3h) => R * (m3h / 3600) ** 2, slotV: (m3h) => share * m3h / 3600 / slot };
+  }
   const ALPHA = 0.35;
   const EPS = 0.9;
   const ARRANGEMENTS = [
@@ -235,5 +260,5 @@ Wiring.towerNetwork = (function () {
     return CASES.map((c) => ({ case: c, results: ARRANGEMENTS.map((a) => run(c, a, opts)) }));
   }
 
-  return { CASES, ARRANGEMENTS, LOADS, FLOW, HYD, run, study, supplyFloor, pressure, leakFlow, returnFlow, dewPoint, geometry };
+  return { CASES, ARRANGEMENTS, LOADS, FLOW, HYD, run, study, supplyFloor, pressure, leakFlow, returnFlow, feed, dewPoint, geometry };
 })();

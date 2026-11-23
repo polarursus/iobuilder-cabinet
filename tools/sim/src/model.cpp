@@ -100,6 +100,7 @@ Model loadModel(const std::string& jsonPath) {
   M.leakCells = int64s(pt["leak"]["cells"]);
   M.takeCells = int64s(pt["transfer"]["take"]);
   M.slotFaces = int64s(pt["transfer"]["slot"]);
+  if (pt["transfer"].has("bypass")) M.bypassFaces = int64s(pt["transfer"]["bypass"]);
 
   std::string bin = jsonPath.substr(0, jsonPath.find_last_of('/') + 1) + d["bin"].string();
   std::ifstream f(bin, std::ios::binary);

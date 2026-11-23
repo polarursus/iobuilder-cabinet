@@ -39,6 +39,7 @@ struct Case {
   double R1 = 0, R2 = 0;                 // transfer: dp = R1 Q + R2 Q |Q|
   double Rch = 0;                        // the channel part of R2 (its mean pressure drives the leak)
   double slotArea = 0;                   // m2, the drawn slot
+  double slotShare = 1;                  // share of the transfer flow through the slot (rest: bypass)
   int transferDir = 1;
   std::map<std::string, double> loads;   // part id -> W
   double dewIn = 0, dewOut = 0;

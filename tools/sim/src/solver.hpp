@@ -56,17 +56,25 @@ class Solver {
   std::array<std::vector<double>, 3> dcoef;   // SIMPLEC d (m2 s / kg * m2)
   std::vector<double> p, pc, T;
   std::vector<double> speed, nut, muWall, wallDist, qVol;
-  std::vector<uint8_t> isTake, isSlotCell;
+  std::vector<uint8_t> isTake;
 
   // Lumped patches.
   std::vector<size_t> inletFaces, outletFaces;  // face indices on their axis grid
   int inletAxis = 2, outletAxis = 2, outletSign = 1;
   double inletVel = 0;                          // signed velocity of the inlet faces
-  std::vector<size_t> leakCells, takeCells, slotCells, slotFaceIdx;
-  int slotAxis = 1, slotSign = 1;
+  std::vector<size_t> leakCells, takeCells;
+  // Where the transfer air enters the air of the grid (the curtain slot first, then a bypass):
+  // prescribed faces on one axis, the air cells behind them, the share of the transfer flow.
+  struct Outlet {
+    std::vector<size_t> faces, cells;
+    int axis = 1, sign = 1;
+    double gridArea = 0, share = 1;
+  };
+  std::vector<Outlet> outlets;
+  void setOutletVelocities();
+  double outletMean(const std::vector<double>& f) const;
   double Qn = 0, Ql = 0, pOut = 0, Qout = 0;
   double yLeak = 0, yOut = 0;
-  double slotGridArea = 0;
   double tTake = 0, tSlot = 0, dTduct = 0, ductHeat = 0;
 
   // Energy bookkeeping (filled by assembleEnergy).

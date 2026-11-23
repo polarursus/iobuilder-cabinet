@@ -25,6 +25,21 @@ Wiring.towerParams = (function () {
   const fit = 2;
   const gap = 8;
   const tube = (rIn) => ({ rIn, rOut: rIn + sheet, lin: rIn - insul });
+  // Window of a square pane of the side (mm) at the lens height yc: clear aperture inside the
+  // 4 mm bezel lip, a 20 mm frame border, the pocket 12 mm beyond the clear aperture (the beam
+  // widens about 1 mm to the tube skin), the insulated sleeve just inside the pane edge.
+  function winOf(yc, side) {
+    const paneHalf = side / 2;
+    const lip = 4;
+    const clearHalf = paneHalf - lip;
+    const frameHalf = paneHalf + 20;
+    return {
+      yc, side, lip, clearHalf, paneHalf, paneT: 8, paneZ: -186,
+      frameHalf, frameZ0: -200, frameZ1: -172, seatZ: -186,
+      sleeveIn: clearHalf + 2, sleeveOut: clearHalf + 22, sleeveZ0: -172, sleeveZ1: -122,
+      cutY0: yc - frameHalf - 4, cutY1: yc + frameHalf + 2, cutHalf: frameHalf + 2, pocketHalf: clearHalf + 12
+    };
+  }
 
   // Base tube: fixed on the plinth spigot, carries the hose and conduit stubs. Shell tube: slid
   // over the base tube top, removable after the head. Head tube: rotating, over the shell tube.
@@ -45,7 +60,9 @@ Wiring.towerParams = (function () {
     // facing a steel band inside the skirt (all round, so the head is seen at any angle).
     closed: { phi: 90, y: up(812), r: 15, band: { t: 1.5, y0: up(787), y1: up(837) } },
     floorTop: 134,
-    topCap: { rIn: 166, rOut: shellTube.lin - 1, y0: up(851), y1: up(881), chIn: 168, chOut: 188, chBottom: up(861) },
+    // The 360 deg channel uses the whole top cap: 23 mm wide, 28 mm deep (a 2 mm floor and an
+    // outer wall of 2 mm); the platform inside and the shell lining outside leave no more.
+    topCap: { rIn: 166, rOut: shellTube.lin - 1, y0: up(851), y1: up(881), chIn: 168, chOut: shellTube.lin - 3, chBottom: up(853) },
     // Decks at the PoC plate heights.
     deck: { r: 188, t: 10, bottomY: up(352.7), topY: up(840.7), bottomHole: 37.5, topHole: 114 },
     posts: { r: 172, d: 25, phis: [45, -45, 135, -135] },
@@ -66,12 +83,9 @@ Wiring.towerParams = (function () {
     // Window recessed into the head tube: nothing on the rotating head stands out of the tube
     // (unfenced operation). The pocket (pocketHalf) runs from the tube surface back to the
     // bezel plane frameZ0; its top wall is the rain hood, its sill drains outwards.
-    win: {
-      yc: S.lensHeight, clearHalf: 90, paneHalf: 105, paneT: 8, paneZ: -186,
-      frameHalf: 125, frameZ0: -200, frameZ1: -172, seatZ: -186,
-      sleeveIn: 100, sleeveOut: 122, sleeveZ0: -172, sleeveZ1: -122,
-      cutY0: up(966), cutY1: up(1222), cutHalf: 127, pocketHalf: 110
-    },
+    // The pane is a 6.6 x 6.6 in square camera filter glass (user 2026-11-23) held by a 4 mm
+    // bezel lip per side; frame, pocket, sleeve and the lining cut follow its size.
+    win: winOf(S.lensHeight, 6.6 * 25.4),
     // Metal tube (replaces the printed PoC tube): aluminium assumed, the PoC tube's outside and
     // height, wall and base disc thickness assumed.
     tube: { rOut: 111.5, wall: 3, y0: up(383.3), y1: up(883.7), base: 6 },
@@ -83,8 +97,26 @@ Wiring.towerParams = (function () {
     sector: 180,
     loop: { y: up(700), rIn: 118, rOut: 155, turns: 1, fixedPhi: -38 },
     limits: { camPhi: -70, over: 5 },
-    // Supply riser from just under the supply port into the top cap channel.
-    riser: { rIn: 168, rOut: 188, half: 18, y0: S.ports.hose.towerY - 50, y1: up(861) },
+    // Supply riser from just under the supply port into the top cap channel, 56 deg wide.
+    riser: { rIn: 168, rOut: 188, half: 28, y0: S.ports.hose.towerY - 50, y1: up(853) },
+    // Air-curtain feed (2026-11-23, sized for a 92 mm high-pressure booster): an arc slot in the
+    // head floor over the channel, centred on the back of the head and 200 deg long, so it lies
+    // over the riser top at every head angle of the +-90 deg travel (about 2000 mm2 over the
+    // riser); above it a ring plenum on the head floor along the lining takes the air round to
+    // the front, where a riser box feeds the nozzle under the clear aperture; holes in the
+    // plenum top at the back let the rest of the flow into the head (bypass). Head frame: phi 0
+    // is the back of the head, 180 the window.
+    feed: {
+      floorSlot: { rIn: 179, rOut: 190, phi: [-100, 200], spokes: [-75, -25, 25, 75], spokeW: 10 },
+      ring: { rIn: 178, rOut: 203, h: 80, t: 2 },
+      bypass: { phi: [-40, 80], holes: 26, d: 8 },
+      rise: { half: 50, z0: -172, z1: -152 },
+      slotT: 8, nozzleH: 14
+    },
+    // Bonding (EMC, user 2026-11-23): braids across the screwed joints of the tubes, a braid from
+    // the head along the cable loop to a 6 mm2 bond point at the tower base for the conductor
+    // to the cabinet.
+    bond: { joints: [120, 240], headJoints: [60, 300], point: { phi: -22, y: 255 }, braidR: 3, wallR: 160, tubeR: 104, loopDy: 12, headPhi: -100 },
     // Lowest point of the drive chain: the A6M60 motor hangs below the gearbox.
     motorBottom: up(202.5)
   };

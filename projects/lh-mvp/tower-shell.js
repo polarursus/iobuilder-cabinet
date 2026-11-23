@@ -69,6 +69,26 @@ Wiring.siteParts.shell = (function () {
     ]
   });
 
+  // Bonding braids across the screwed overlap of the base and the shell tube, outside between
+  // the screws, flat on the stationary tubes, and the 6 mm2 bond point at the tower base for
+  // the conductor to the cabinet: an M8 stud welded to the base tube, through the lining.
+  const BD = P.bond;
+  const pt = (r, phi, y) => { const [x, z] = P.at(r, phi); return [x, y, z]; };
+  add({
+    id: 'tower-bond-braids', label: 'Bonding braids across the base to shell tube joint', colour: '#b87333',
+    dims: `${BD.joints.length} flat tinned copper braids, 16 mm2, from a stud on the base tube below the overlap to a stud on the shell tube, at phi ${BD.joints.join(' and ')} deg`,
+    prims: BD.joints.map((phi) => ({ tube: { r: BD.braidR, points: [pt(B.rOut + BD.braidR, phi, T.y0 - 20), pt(B.rOut + BD.braidR, phi, T.y0 - 6), pt(T.rOut + BD.braidR, phi, T.y0 + 2), pt(T.rOut + BD.braidR, phi, T.y0 + 18)] } }))
+  });
+  const BPt = BD.point;
+  add({
+    id: 'tower-bond-point', label: 'Bond point 6 mm2 at the tower base (conductor to the cabinet)', colour: '#b87333',
+    dims: `M8 stud welded to the base tube at phi ${BPt.phi} deg, Y ${BPt.y}, through the lining, with a ring-lug plate; the 6 mm2 green-yellow conductor runs through the conduit to the cabinet`,
+    prims: [
+      { cyl: { r: 6, a: pt(B.lin - 4, BPt.phi, BPt.y), b: pt(B.rIn, BPt.phi, BPt.y) } },
+      { box: [-12, 12, BPt.y - 10, BPt.y + 10, B.lin - 10, B.lin - 4], rotY: BPt.phi }
+    ]
+  });
+
   const K = P.closed;
   const [kx0, kz0] = P.at(T.lin - 20, K.phi);
   const [kx1, kz1] = P.at(T.rOut, K.phi);

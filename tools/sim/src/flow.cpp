@@ -78,10 +78,10 @@ void Solver::predictLumped() {
   Qout = 0;
   for (size_t f : outletFaces) Qout += outletSign * vel[outletAxis][f] * h * h;
   if (!outletFaces.empty()) pOut = (1 - aL) * pOut + aL * C.outlet.inverse(std::max(Qout, 1e-9));
-  if (!slotFaceIdx.empty()) {
-    const double dp = meanOver(p, takeCells) - meanOver(p, slotCells);
+  if (!outlets.empty()) {
+    const double dp = meanOver(p, takeCells) - outletMean(p);
     Qn = std::clamp((1 - aL) * Qn + aL * transferFlow(C, dp), -2 * C.Qin, 2 * C.Qin);
-    for (size_t f : slotFaceIdx) vel[slotAxis][f] = slotSign * Qn / slotGridArea;
+    setOutletVelocities();
   }
   // The joint leak leaves the channel where the channel feeds the transfer holes: it sees the
   // channel pressure there (the resolved riser and channel cells are too coarse for their own
@@ -217,14 +217,15 @@ void Solver::solveMomentum() {
   for (int a = 0; a < 3; a++) assembleMomentum(a, mom_[a], momB_[a]);
   // The slot jet keeps its momentum on a coarse grid: the faces above the slot get the
   // difference between the drawn slot and the grid slot.
-  if (!slotFaceIdx.empty() && C.slotArea > 0 && slotGridArea > C.slotArea) {
-    const double q = std::fabs(Qn);
-    const double extra = F.rho * q * (q / C.slotArea - q / slotGridArea) / slotFaceIdx.size();
-    const int a = slotAxis;
+  if (!outlets.empty() && C.slotArea > 0 && outlets[0].gridArea > C.slotArea) {
+    const Outlet& o = outlets[0];
+    const double q = std::fabs(Qn) * o.share;
+    const double extra = F.rho * q * (q / C.slotArea - q / o.gridArea) / o.faces.size();
+    const int a = o.axis;
     const size_t sa = (a == 0) ? 1 : (a == 1) ? size_t(fdim[a][0]) : size_t(fdim[a][0]) * fdim[a][1];
-    const double sign = Qn >= 0 ? slotSign : -slotSign;
-    for (size_t fs : slotFaceIdx) {
-      const size_t fa = slotSign > 0 ? fs + sa : fs - sa;
+    const double sign = Qn >= 0 ? o.sign : -o.sign;
+    for (size_t fs : o.faces) {
+      const size_t fa = o.sign > 0 ? fs + sa : fs - sa;
       if (fstat[a][fa] == F_ACTIVE) momB_[a][fa] += sign * extra;
     }
   }
@@ -314,12 +315,13 @@ double Solver::solvePressure(bool projectOnly) {
     for (size_t c : takeCells) { L.idx.push_back(c); L.w.push_back(1.0 / takeCells.size()); }
     pS_.lr.push_back(L);
   }
-  if (!projectOnly && !slotFaceIdx.empty() && !takeCells.empty()) {
+  if (!projectOnly && !outlets.empty() && !takeCells.empty()) {
     dQn = 1.0 / (C.R1 + 2 * C.R2 * std::fabs(Qn));
     LowRank L;
     L.c = rho * dQn;
     for (size_t c : takeCells) { L.idx.push_back(c); L.w.push_back(1.0 / takeCells.size()); }
-    for (size_t c : slotCells) { L.idx.push_back(c); L.w.push_back(-1.0 / slotCells.size()); }
+    for (const auto& o : outlets)
+      for (size_t c : o.cells) { L.idx.push_back(c); L.w.push_back(-o.share / o.cells.size()); }
     pS_.lr.push_back(L);
   }
   // A closed box (the cavity) has no outlet: one cell holds the pressure level.
@@ -360,8 +362,8 @@ double Solver::solvePressure(bool projectOnly) {
   const double lim = 0.2 * std::max(C.Qin, 1e-6);
   auto clampFlow = [&](double v) { return std::clamp(v, -2 * C.Qin, 2 * C.Qin); };
   if (dQn > 0) {
-    Qn = clampFlow(Qn + std::clamp(dQn * (meanOver(pc, takeCells) - meanOver(pc, slotCells)), -lim, lim));
-    for (size_t f : slotFaceIdx) vel[slotAxis][f] = slotSign * Qn / slotGridArea;
+    Qn = clampFlow(Qn + std::clamp(dQn * (meanOver(pc, takeCells) - outletMean(pc)), -lim, lim));
+    setOutletVelocities();
   }
   if (dQl > 0) Ql = clampFlow(Ql + std::clamp(dQl * meanOver(pc, takeCells), -lim, lim));
   return total / std::max(F.rho * std::max(C.Qin, 1e-6), 1e-12);

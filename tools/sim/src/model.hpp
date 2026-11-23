@@ -43,7 +43,7 @@ struct Model {
   std::vector<Contact> contacts;
   struct Port { std::string key, title; std::vector<int64_t> faces; };
   std::vector<Port> ports;
-  std::vector<int64_t> leakCells, takeCells, slotFaces;
+  std::vector<int64_t> leakCells, takeCells, slotFaces, bypassFaces;
   json::Value desc;             // the grid description (report items, slices)
 
   std::vector<uint8_t> kind;    // CellKind per cell, from the material

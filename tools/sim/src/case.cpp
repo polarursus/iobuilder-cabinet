@@ -95,18 +95,26 @@ Case readCase(const json::Value& r, double Tref) {
   c.gapH = r["leak"].number("gapH", 0);
   const json::Value& t = r["transfer"];
   c.transferDir = int(t["dir"].number());
-  const double aHoles = t["holes"].number() * M_PI * std::pow(t["holeD"].number() * 1e-3, 2) / 4;
-  const double kHole = 1.0 / std::pow(t["cd"].number(), 2);
-  c.slotArea = t["slotArea"].number();
-  const double rho = Fluid::air(c.Tsupply).rho;
-  c.R2 = 0.5 * rho * (kHole / (aHoles * aHoles) + t["kSlot"].number() / (c.slotArea * c.slotArea));
-  if (t.has("channel")) {
-    // Each of the ways round carries the flow divided by their number.
-    const json::Value& ch = t["channel"];
-    const double a = ch["area"].number() * ch.number("ways", 1);
-    const double k = ch["f"].number() * ch["length"].number() / ch["dh"].number() + ch["k"].number();
-    c.Rch = 0.5 * rho * k / (a * a);
-    c.R2 += c.Rch;
+  if (t.has("R2")) {
+    // Lumped law given by the project (dp = R2 Q |Q|), the slot area and the slot share.
+    c.R2 = t["R2"].number();
+    c.Rch = t.number("Rch", 0);
+    c.slotArea = t["slotArea"].number();
+    c.slotShare = t.number("slotShare", 1);
+  } else {
+    const double aHoles = t["holes"].number() * M_PI * std::pow(t["holeD"].number() * 1e-3, 2) / 4;
+    const double kHole = 1.0 / std::pow(t["cd"].number(), 2);
+    c.slotArea = t["slotArea"].number();
+    const double rho = Fluid::air(c.Tsupply).rho;
+    c.R2 = 0.5 * rho * (kHole / (aHoles * aHoles) + t["kSlot"].number() / (c.slotArea * c.slotArea));
+    if (t.has("channel")) {
+      // Each of the ways round carries the flow divided by their number.
+      const json::Value& ch = t["channel"];
+      const double a = ch["area"].number() * ch.number("ways", 1);
+      const double k = ch["f"].number() * ch["length"].number() / ch["dh"].number() + ch["k"].number();
+      c.Rch = 0.5 * rho * k / (a * a);
+      c.R2 += c.Rch;
+    }
   }
   c.R1 = c.R2 * 0.02 * std::max(c.Qin, 1e-4);
   for (const auto& kv : *r["loads"].obj) c.loads[kv.first] = kv.second.number();

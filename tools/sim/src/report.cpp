@@ -203,12 +203,14 @@ void Solver::writeSummary(const std::string& path, double seconds) const {
   const double stackIn = F.rho * F.beta * (C.Tamb - F.T0) * F.g * (yin - yOut);
   double pTake = 0, pSlot = 0;
   for (size_t c : takeCells) pTake += p[c] / takeCells.size();
-  for (size_t c : slotCells) pSlot += p[c] / slotCells.size();
+  if (!outlets.empty()) pSlot = outletMean(p);
   w.begin("flow")
       .num("supplyM3h", C.Qin * 3600, 5).num("outletM3h", Qout * 3600, 5).num("leakM3h", Ql * 3600, 5).num("transferM3h", Qn * 3600, 5)
       .num("leakShare", C.Qin > 0 ? Ql / C.Qin : 0, 4).num("outletShare", C.Qin > 0 ? Qout / C.Qin : 0, 4)
       .num("supplyPa", pin - stackIn, 5).num("outletPa", pOut, 5).num("channelPa", channelPressure(), 5).num("channelInletPa", pTake, 5).num("slotPa", pSlot, 5)
-      .num("slotVelocity", C.slotArea > 0 ? Qn / C.slotArea : 0, 4).num("gapH", C.gapH, 3)
+      .num("slotVelocity", C.slotArea > 0 && !outlets.empty() ? outlets[0].share * Qn / C.slotArea : 0, 4)
+      .num("curtainM3h", outlets.empty() ? 0 : outlets[0].share * Qn * 3600, 5).num("bypassM3h", outlets.size() > 1 ? outlets[1].share * Qn * 3600 : 0, 5)
+      .num("gapH", C.gapH, 3)
       .num("massResidual", massResidual(nullptr) / std::max(rho * std::max(C.Qin, 1e-6), 1e-12), 3)
       .str("supplyPort", C.supplyPort).str("outletPort", C.outletPort).end();
   // Energy balance.
@@ -340,7 +342,7 @@ void Solver::writeSummary(const std::string& path, double seconds) const {
         }
       }
       w.begin().num("y", y * 1e3, 5).num("upM3h", qUp * 3600, 4).num("netM3h", qNet * 3600, 4)
-          .num("share", std::fabs(Qn) > 0 ? qNet / std::fabs(Qn) : 0, 3)
+          .num("share", std::fabs(Qn) > 0 && !outlets.empty() ? qNet / (std::fabs(Qn) * outlets[0].share) : 0, 3)
           .num("vFirst", nFirst ? vFirst / nFirst : 0, 4).num("airT", nNear ? tNear / nNear : NAN, 5).end();
     }
     w.endArray();
@@ -508,7 +510,7 @@ bool Solver::readState(const std::string& path) {
           vel[a][fi] = f2 < fm[a] ? v2[a][f2] : 0.0;
         }
   }
-  for (size_t f : slotFaceIdx) vel[slotAxis][f] = slotSign * Qn / std::max(slotGridArea, 1e-12);
+  setOutletVelocities();
   if (!sameGrid) solvePressure(true);
   return true;
 }

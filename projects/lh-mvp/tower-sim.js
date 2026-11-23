@@ -29,6 +29,10 @@ Wiring.siteSim = (function () {
   const lidR = H.rOut + 1 + P.sheet;
   const roof = { deg: H.roof.deg, phi: H.roof.phi, at: lidR };
   const paneIn = W.paneZ + W.paneT;
+  const FD = P.feed;
+  const ringTop = H.wallY0 + FD.ring.h;
+  const frameBottom = W.yc - W.frameHalf;
+  const nozzle = { half: W.clearHalf + 2, y1: W.yc - W.clearHalf - 2, y0: W.yc - W.clearHalf - 2 - FD.nozzleH };
 
   const materials = {
     outside: { kind: 'outside', exposure: 'open' },
@@ -45,9 +49,10 @@ Wiring.siteSim = (function () {
     glass: { k: 1.0, eps: 0.84 },
     plastic: { k: 0.2, eps: 0.9 },
     // Air-curtain feed as a block: its cells give their heat to the transfer air inside (2 mm
-    // walls, about 0.06 m2 inside, forced film 30 W/m2K at 30 m3/h, with the flow to the power
-    // 0.8: assumptions).
-    duct: { k: 0.2, eps: 0.9, stream: 'transfer', hIn: 30, areaIn: 0.06, qRefM3h: 30 },
+    // walls; ring plenum, riser box and nozzle about 0.27 m2 inside; film 10 W/m2K at 38 m3/h,
+    // with the flow to the power 0.8: assumptions).
+    duct: { k: 0.2, eps: 0.9, stream: 'transfer', hIn: 10, areaIn: 0.27, qRefM3h: 38 },
+    copper: { k: 380, eps: 0.3 },
     cable: { k: 0.4, eps: 0.9 },
     sensor: { k: 5, eps: 0.9 },
     electronics: { k: 2, eps: 0.9 },
@@ -123,12 +128,15 @@ Wiring.siteSim = (function () {
     // The heater box of the drawing overlaps the pane edge: the pane is painted over it.
     part('head-ptc-heater', 'heater'),
     part('head-window-pane', 'glass'),
-    // Air-curtain feed (plenum, riser, nozzle): a solid block, its air is the lumped transfer.
+    // Air-curtain feed (ring plenum, riser box, nozzle): a solid block, its air is the lumped
+    // transfer; the bypass holes and the slot are patches on its top faces.
     { paint: [
-      { box: [-50, 50, H.wallY0, H.wallY0 + 22, -196, -132] },
-      { box: [-50, 50, H.wallY0 + 22, W.yc - W.sleeveIn, -152, -132] },
-      { box: [-85, 85, W.yc - W.sleeveIn, W.yc - W.sleeveIn + 8, W.paneZ + W.paneT + 1, -132] }
-    ], material: 'duct', label: 'Air-curtain feed (plenum, riser, nozzle)', part: 'head-nozzle' },
+      ring(FD.ring.rIn, FD.ring.rOut, H.wallY0, ringTop),
+      { box: [-FD.rise.half, FD.rise.half, ringTop, frameBottom, -FD.ring.rIn - 22, FD.rise.z1] },
+      { box: [-FD.rise.half, FD.rise.half, frameBottom, nozzle.y0, FD.rise.z0, FD.rise.z1] },
+      { box: [-nozzle.half, nozzle.half, nozzle.y0, nozzle.y1, paneIn + 1, FD.rise.z1] }
+    ], material: 'duct', label: 'Air-curtain feed (ring plenum, riser box, nozzle)', part: 'head-nozzle' },
+    part('head-bond-braids', 'copper'),
     part('head-ntc-glass', 'sensor'),
     part('tower-tube-metal', 'aluminium'),
     // Openings of the rotating tube near its base (not drawn; placeholder): 4 windows 60 x 50 mm.
@@ -139,6 +147,11 @@ Wiring.siteSim = (function () {
     part('tower-limit-switches', 'plastic'),
     part('tower-limit-cam', 'plastic'),
     part('tower-tb3', 'electronics'),
+    part('tower-bond-braids', 'copper'),
+    part('tower-bond-point', 'steel'),
+    part('tower-bond-braid-still', 'copper'),
+    part('tower-bond-braid-loop', 'copper'),
+    part('tower-bond-braid-head', 'copper'),
     part('tower-ntc-motor', 'sensor'),
     part('tower-trh-motor', 'sensor'),
     part('tower-ntc-camera', 'sensor'),
@@ -175,11 +188,11 @@ Wiring.siteSim = (function () {
 
   // Patches. Ports: the stub end faces (+z) between the stub air and the port cells. Leak: the
   // top layer of the 360 deg channel under the closed joint gap (its height for the stack
-  // pressure). Transfer: from the channel cells over the riser top (where the riser enters the
-  // channel) to the faces on the top of the nozzle block in the column against the pane, where
-  // the slot blows up across the pane. The way round the channel (half a turn to the head floor
-  // holes at home), the holes and the feed are lumped (transfer below): a 20 x 20 mm channel
-  // on a few cells would give a grid-made pressure drop.
+  // pressure). Transfer: from the channel cells over the riser top, where the head floor arc
+  // slot lies, to the faces on the top of the nozzle block in the column against the pane
+  // (where the slot blows up across the pane) and to the top faces of the ring plenum at the
+  // back (the bypass holes); the arc slot, the ring plenum and the nozzle are lumped
+  // (towerNetwork.feed).
   const take = { phi: [-R.half, R.half], y0: C.chBottom - 2, y1: H.floorY, rIn: C.chIn - 6, rOut: C.chOut + 6 };
   const patches = {
     ports: {
@@ -188,8 +201,9 @@ Wiring.siteSim = (function () {
     },
     leak: { zone: 'riser', y0: C.chBottom, y1: H.floorY, rIn: C.chIn - 6, rOut: C.chOut + 6, title: 'rotating joint (top cap to head floor, then down the skirt gap)' },
     transfer: {
-      take, title: 'channel half way round, head floor holes, plenum, riser, nozzle',
-      slot: { x0: -85, x1: 85, y: W.yc - W.sleeveIn + 8, z0: paneIn, z1: paneIn + 6, axis: 1, dir: 1 }
+      take, title: 'head floor arc slot, ring plenum, riser box, nozzle and bypass',
+      slot: { x0: -nozzle.half, x1: nozzle.half, y: nozzle.y1, z0: paneIn, z1: paneIn + FD.slotT, axis: 1, dir: 1 },
+      bypass: { phi: FD.bypass.phi, y: ringTop, rIn: FD.ring.rIn, rOut: FD.ring.rOut }
     }
   };
 
@@ -201,21 +215,13 @@ Wiring.siteSim = (function () {
     ['head-window-frame', 'head-window-pane', 0.015]
   ];
 
-  // Lumped hydraulics of the transfer path as drawn: the 20 x 20 mm channel, half a turn each
-  // way at r 178 (friction factor 0.027, entry and exit K 2 on its velocity, half the flow each
-  // way), 3 x D14 sharp holes in the 4 mm head floor (discharge coefficient 0.61), 170 x 4 mm
-  // slot (exit and contraction K 1.5).
-  const transfer = {
-    holes: 3, holeD: 14, cd: 0.61, slotW: 170, slotT: 4, kSlot: 1.5,
-    channel: { area: (C.chOut - C.chIn) * (C.y1 - C.chBottom) * 1e-6, length: Math.PI * 0.178, dh: 0.02, f: 0.027, k: 2.0, ways: 2 }
-  };
 
   // Grid: the tower within its outer surface plus a margin; planes kept on cell faces: the
   // tower axis (x 0), the inner face of the pane and the slot exit.
   const grid = {
     min: [-lidR - 6, P.plinth.top - 12, -lidR - 6],
     max: [lidR + 6, H.top + 6, lidR + 6],
-    align: [0, W.yc - W.sleeveIn + 8, paneIn]
+    align: [0, nozzle.y1, paneIn]
   };
 
   // What the summary reports: parts by id, the pane faces, the curtain lines.
@@ -243,6 +249,7 @@ Wiring.siteSim = (function () {
   const OPEN_JOINT = ['summer-peak', 'winter-night'];
   function runs() {
     const N = Wiring.towerNetwork;
+    const feed = N.feed();
     const list = [];
     const curve = (f, lo, hi, count) => Array.from({ length: count }, (_, i) => {
       const x = lo * Math.pow(hi / lo, i / (count - 1));
@@ -271,7 +278,7 @@ Wiring.siteSim = (function () {
             supply: { port: arr.id === 'top-down' ? 'hose' : 'conduit', T: c.tSupply, m3h: N.FLOW.m3h },
             outlet: { port: arr.id === 'top-down' ? 'conduit' : 'hose', curve: curve((p) => N.returnFlow(p, hyd), 0.01, 3000, 64) },
             leak: { curve: curve((p) => N.leakFlow(p, hyd), 0.01, 3000, 64), gapH: hyd.gapH },
-            transfer: { dir: arr.id === 'top-down' ? 1 : -1, holes: transfer.holes, holeD: transfer.holeD, cd: transfer.cd, slotArea: transfer.slotW * transfer.slotT * 1e-6, kSlot: transfer.kSlot, channel: transfer.channel },
+            transfer: { dir: arr.id === 'top-down' ? 1 : -1, R2: feed.R, slotArea: feed.areas.slot, slotShare: feed.share },
             loads: { 'poc-motor-a6m60': N.LOADS.motor, 'poc-camera': N.LOADS.camera, 'tower-tb3': N.LOADS.tb3, 'head-ptc-heater': 0 },
             dew: { in: c.dpIn, out: N.dewPoint(c.tAmb, c.rh) }
           });
@@ -323,8 +330,8 @@ Wiring.siteSim = (function () {
     const s1 = stage1(run, fl.leakShare);
     const st2 = { head: z.head && z.head.mean, tube: z.tube && z.tube.mean, annulus: z.annulus && z.annulus.mean, motorAir: z.motor && z.motor.mean, riser: z.riser && z.riser.mean, camera: pt.camera && pt.camera.mean, motor: pt.motor && pt.motor.mean, paneIn: pane.innerMean, paneOut: pane.outerMean, leak: fl.leakShare };
     const curtain = run.arrangement === 'top-down'
-      ? `curtain ${f1(fl.transferM3h)} m3/h out of the slot at ${f1(fl.slotVelocity)} m/s; within 20 mm of the pane at mid-height ${f1(mid.netM3h)} m3/h rise (slot air and the head air it takes along)`
-      : `no curtain: ${f1(-fl.transferM3h)} m3/h leave the head through the slot into the channel; air rising within 20 mm of the pane at mid-height ${f1(mid.upM3h)} m3/h`;
+      ? `curtain ${f1(fl.curtainM3h)} m3/h out of the slot at ${f1(fl.slotVelocity)} m/s (bypass ${f1(fl.bypassM3h)} m3/h); within 20 mm of the pane at mid-height ${f1(mid.netM3h)} m3/h rise (slot air and the head air it takes along)`
+      : `no curtain: ${f1(-fl.transferM3h)} m3/h leave the head through the slot and the bypass into the channel; air rising within 20 mm of the pane at mid-height ${f1(mid.upM3h)} m3/h`;
     const line = `pane inside ${f1(pane.innerMean)} C (coldest ${f1(pane.innerMin)}, ${sign(pane.innerMargin)} K over the loop dew point ${f1(pane.dewIn)}), outside ${f1(pane.outerMean)} C (${sign(pane.outerMargin)} K over the outside dew point ${f1(pane.dewOut)}); `
       + `camera ${f1(st2.camera)} C, motor ${f1(st2.motor)} C, head air ${f1(st2.head)} C, tube air ${f1(st2.tube)} C; leak ${f0(100 * fl.leakShare)} % of ${f0(fl.supplyM3h)} m3/h, channel at ${f0(fl.channelPa)} Pa; ${curtain}; `
       + `T/RH probe in the motor space ${f1(probe)} C, ${f0(rhAt(probe, pane.dewIn))} % RH at the loop dew point, pane NTC ${f1(ntc)} C (${sign(ntc - pane.dewIn)} K over it)`
@@ -339,7 +346,7 @@ Wiring.siteSim = (function () {
   function index(items, validation, summaries) {
     const notes = [
       'Native 3D solver (tools/sim/): steady incompressible flow with Boussinesq buoyancy on a voxel grid of the drawn tower, conjugate heat transfer through tubes, lining, glass and the PoC parts, Chen-Xu zero-equation turbulence with a log-law wall shear, wall films from the natural/forced correlations of the cabinet CFD, inside long-wave exchange with the mean radiant temperature of each zone, outer faces with wind, sky, ground and sun as in stage 1. Same cases, loads and 40 m3/h booster flow as stage 1.',
-      'Lumped parts of the model: the hose and conduit (the return curve of stage 1 at the conduit stub), the rotating joint (stage 1 gap model, driven by the channel pressure), the head floor holes and the air-curtain feed (3 x D14 holes and the 170 x 4 mm slot as drawn), and the openings the drawing leaves out (tube windows near its base, return-air holes in the bottom deck: placeholders).'
+      'Lumped parts of the model: the hose and conduit (the return curve of stage 1 at the conduit stub), the rotating joint (stage 1 gap model, driven by the channel pressure), the air-curtain feed (head floor arc slot over the riser, ring plenum, riser box, 8 mm nozzle slot and the bypass holes, split by their resistances), and the openings the drawing leaves out (tube windows near its base, return-air holes in the bottom deck: placeholders).'
     ];
     if (validation && validation.rows) {
       const best = {};
@@ -363,8 +370,8 @@ Wiring.siteSim = (function () {
     const ref = summaries && summaries.get('summer-peak.top-down.sealed');
     if (ref) {
       const cu = ref.curtain || [];
-      notes.push(`Curtain (drawn arrangement, sealed joint; the same in every case): ${f1(ref.flow.transferM3h)} m3/h leave the slot at ${f1(ref.flow.slotVelocity)} m/s; within 20 mm of the pane ${cu.map((x) => f0(x.netM3h)).join(', ')} m3/h rise at the bottom, middle and top of the clear aperture (the jet takes head air with it), ${cu.map((x) => f1(x.vFirst)).join(', ')} m/s next to the glass; the film on the inner pane is about ${f0(ref.pane.innerFilm)} W/m2K. It stays on the pane in summer and winter.`);
-      notes.push(`The drawn feed (channel half a turn, 3 x D14 holes, 4 mm slot) needs about ${f0(ref.flow.channelPa - ref.flow.slotPa)} Pa: the channel stands at ${f0(ref.flow.channelPa)} Pa, the booster would have to give about ${f0(ref.flow.supplyPa)} Pa at the tower stub, and even the brush seal leaks ${f0(100 * ref.flow.leakShare)} %. The feed needs much larger openings.`);
+      notes.push(`Curtain (drawn arrangement, sealed joint; the same in every case): ${f1(ref.flow.curtainM3h)} m3/h leave the slot at ${f1(ref.flow.slotVelocity)} m/s; within 20 mm of the pane ${cu.map((x) => f0(x.netM3h)).join(', ')} m3/h rise at the bottom, middle and top of the clear aperture (the jet takes head air with it), ${cu.map((x) => f1(x.vFirst)).join(', ')} m/s next to the glass; the film on the inner pane is about ${f0(ref.pane.innerFilm)} W/m2K. It stays on the pane in summer and winter.`);
+      notes.push(`Feed (arc slot over the riser, ring plenum, ${P.feed.slotT} mm slot, bypass): ${f1(ref.flow.curtainM3h)} m3/h to the curtain and ${f1(ref.flow.bypassM3h)} m3/h through the bypass; it needs about ${f0(ref.flow.channelPa - ref.flow.slotPa)} Pa, the channel stands at ${f0(ref.flow.channelPa)} Pa, the tower stub at ${f0(ref.flow.supplyPa)} Pa (the hose not included), and the brush seal leaks ${f0(100 * ref.flow.leakShare)} %.`);
     }
     const cam8 = cmp('summer-peak.top-down.sealed.camera-8w');
     const cam5 = cmp('summer-peak.top-down.sealed');
@@ -372,5 +379,5 @@ Wiring.siteSim = (function () {
     return { title: 'Air arrangement study, stage 2: 3D flow', notes, default: 'summer-peak.top-down.sealed', section: { axis: 'x', at: 0 } };
   }
 
-  return { materials, envelope, steps, zones, patches, contacts, transfer, grid, report, slices, runs, describe, index, lensY: S.lensHeight };
+  return { materials, envelope, steps, zones, patches, contacts, grid, report, slices, runs, describe, index, lensY: S.lensHeight };
 })();

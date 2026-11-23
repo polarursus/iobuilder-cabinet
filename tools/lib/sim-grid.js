@@ -301,9 +301,27 @@ function addPatches(res, cfg) {
     if (nb >= 0 && kindOf(mat[nb]) === 'fluid') slot.push(c * 6 + dirFace);
   }
   if (!slot.length) throw new Error('sim grid: no slot face');
+  // Bypass: top faces of the feed block in the ring band and arc at the given height, air above.
+  const bypass = [];
+  if (T.bypass) {
+    const B = T.bypass;
+    for (let c = 0; c < n; c++) {
+      if (kindOf(mat[c]) !== 'solid' || res.materials[mat[c]].base !== 'duct') continue;
+      const q = centre(c);
+      if (Math.abs(q[1] + h / 2 - B.y) > h / 2) continue;
+      const r = Math.hypot(q[0], q[2]);
+      const phi = Math.atan2(q[0], q[2]) * 180 / Math.PI;
+      let d = (phi - B.phi[0]) % 360;
+      if (d < 0) d += 360;
+      if (r < B.rIn || r > B.rOut || d > B.phi[1]) continue;
+      const nb = neighbour(c, 3);
+      if (nb >= 0 && kindOf(mat[nb]) === 'fluid') bypass.push(c * 6 + 3);
+    }
+    if (!bypass.length) throw new Error('sim grid: no bypass face');
+  }
 
   res.patches.leak = { cells: leak, title: L.title };
-  res.patches.transfer = { take, slot, title: T.title, dir: sl.dir };
+  res.patches.transfer = { take, slot, bypass, title: T.title, dir: sl.dir };
   return res;
 }
 

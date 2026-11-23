@@ -139,7 +139,7 @@ function main() {
   const g = res.grid;
   console.log(`${stem}: ${g.nx} x ${g.ny} x ${g.nz} = ${g.n} cells, ${res.counts.air || 0} air; ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   Object.entries(res.patches.ports).forEach(([k, p]) => console.log(`  port ${k}: ${p.faces.length} faces, ${(p.area * 1e6).toFixed(0)} mm2`));
-  console.log(`  leak cells ${res.patches.leak.cells.length}, transfer cells ${res.patches.transfer.take.length}, slot faces ${res.patches.transfer.slot.length}`);
+  console.log(`  leak cells ${res.patches.leak.cells.length}, transfer cells ${res.patches.transfer.take.length}, slot faces ${res.patches.transfer.slot.length}, bypass faces ${(res.patches.transfer.bypass || []).length}`);
   const runs = cfg.runs();
   fs.writeFileSync(path.join(dir, 'runs.json'), JSON.stringify({ project: entry.id, runs }, null, 1));
   console.log(`runs.json: ${runs.length} runs`);

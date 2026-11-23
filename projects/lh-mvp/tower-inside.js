@@ -57,6 +57,36 @@ Wiring.siteParts.inside = (function () {
   }
   add({ id: 'tower-cable-loop', label: 'Cable loop to the rotating part (camera data, 12 V, T/RH, NTCs, PTC)', colour: '#d0782b', moves: 'flexible', dims: `spiral r ${L.rIn}..${L.rOut}, ${L.turns} turns for +-${P.travel} deg travel, at Y ${L.y}`, prims: [{ tube: { r: 5, curve: true, points: loop } }] });
 
+  // Bonding braid from the head to the tower base bond point: up the wall beside the cables
+  // (stationary), along the cable loop (flexible, the loop takes the travel), then inside the
+  // rotating tube along its wall and over the platform to the head floor (rotating), clear of
+  // the lens and the mirror mount; nothing of it crosses between a turning and a still part.
+  const BD = P.bond;
+  const q = (r, phi, y) => { const [x, z] = P.at(r, phi); return [x, y, z]; };
+  const bp = BD.point;
+  const wallPhi = bp.phi + 2;
+  add({
+    id: 'tower-bond-braid-still', label: 'Bonding braid, tower base to the cable loop', colour: '#b87333',
+    dims: '16 mm2 tinned copper braid beside the cable run, from the bond point to the fixed end of the cable loop',
+    prims: [{ tube: { r: BD.braidR, curve: true, points: [q(P.base.lin - 12, bp.phi, bp.y), q(BD.wallR, wallPhi, bp.y + 10), q(BD.wallR, wallPhi, L.y - 40), q(L.rOut, L.fixedPhi, L.y + BD.loopDy)] } }]
+  });
+  const braidLoop = [];
+  for (let i = 0; i <= 96; i++) {
+    const u = 1 - i / 96;
+    braidLoop.push(q(L.rIn + (L.rOut - L.rIn) * u, L.fixedPhi - 360 * L.turns * (1 - u), L.y + BD.loopDy));
+  }
+  add({ id: 'tower-bond-braid-loop', label: 'Bonding braid in the cable loop', colour: '#b87333', moves: 'flexible', dims: 'rides on the cable loop, so the loop takes the +-90 deg travel for it too', prims: [{ tube: { r: BD.braidR, curve: true, points: braidLoop } }] });
+  const up1 = [];
+  for (let i = 0; i <= 12; i++) {
+    const u = i / 12;
+    up1.push(q(BD.tubeR, L.fixedPhi + (BD.headPhi - L.fixedPhi) * u, L.y + BD.loopDy + (U.y1 - 4 - L.y - BD.loopDy) * u));
+  }
+  add({
+    id: 'tower-bond-braid-head', label: 'Bonding braid inside the rotating tube to the head floor', colour: '#b87333', moves: 'rotating',
+    dims: `through the tube wall at the loop's inner end, up along the inside of the tube wall (r ${BD.tubeR}, clear of the lens), over the platform to the head floor at phi ${BD.headPhi} deg`,
+    prims: [{ tube: { r: BD.braidR, curve: true, points: [q(L.rIn, L.fixedPhi, L.y + BD.loopDy), ...up1, q(BD.tubeR, BD.headPhi, P.head.wallY0 + 3), q(P.head.floorRin + 6, BD.headPhi, P.head.wallY0 + 3)] } }]
+  });
+
   // Limit switches where the cam stands at each end of travel plus the overtravel.
   const deckTop = P.deck.bottomY + P.deck.t;
   const C = P.limits;

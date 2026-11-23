@@ -69,6 +69,23 @@ Wiring.towerNotes = (function () {
     return lines;
   }
 
+  // Pressure budget of the air loop at the design flow: the curtain feed (towerNetwork.feed), the
+  // return conduit with its cables (stage 1 curve); the riser and the hose come on top.
+  function feedNote() {
+    const N = Wiring.towerNetwork;
+    const f = N.feed();
+    const q = N.FLOW.m3h;
+    let lo = 0;
+    let hi = 1000;
+    for (let i = 0; i < 60; i++) {
+      const m = (lo + hi) / 2;
+      if (N.returnFlow(m, N.HYD) * 3600 > q) hi = m; else lo = m;
+    }
+    const F = P.feed;
+    const area = (k) => Math.round(f.areas[k] * 1e6);
+    return `Feed for a 92 mm booster: the head floor arc slot (${F.floorSlot.rOut - F.floorSlot.rIn} mm wide, ${F.floorSlot.phi[1]} deg; about ${area('floor')} mm2 over the riser top), the ring plenum (${area('ring')} mm2 each way round), the riser box (${area('rise')} mm2), the ${F.slotT} mm nozzle slot (${area('slot')} mm2) and the bypass (${F.bypass.holes} x D${F.bypass.d}, ${area('bypass')} mm2): at ${q} m3/h about ${f0(f.dp(q))} Pa, ${f0(100 * f.share)} % of the flow to the curtain at ${f1(f.slotV(q))} m/s, the rest through the bypass. The return conduit with its cables needs about ${f0(lo)} Pa; with the riser and the hose the booster has to give about 140-150 Pa at ${q} m3/h. A 92 x 25 mm 24 V high-pressure fan (San Ace 92HV class: 190-280 Pa at zero flow, 165-200 m3/h free) gives about that near a quarter of its free flow; a standard 92 mm fan (40-60 Pa at zero flow) does not. The drawn 3 x D14 holes and 4 mm slot needed about 740 Pa (stage 2).`;
+  }
+
   // Lowest lens height of the on-axis PoC chain with the motor above the reserve.
   const onAxis = S.reserve + (S.lensHeight - P.motorBottom);
 
@@ -104,7 +121,10 @@ Wiring.towerNotes = (function () {
       'Drive measures to settle in the risk assessment: limited speed and torque (force at the head surface, ISO/TS 15066 as a reference), stop on a following error, mechanical end stops beyond the limit switches; STO from the emergency stop, the box door and BG4.'
     ] },
     { title: 'Air arrangement study, stage 1: thermal network', items: airStudy() },
-    { title: 'Air loop', items: [`The climate unit blows freely into the box. The booster fan -GQ1 at the hose stub draws through a duct whose mouth faces the unit's cold outlet with an open gap (${S.duct.gap} mm assumed) and pushes the air through the insulated hose into the tower: riser, 360 deg channel in the stationary top cap, head floor, plenum, flat nozzle, the air curtain up the inner surface of the pane. Back down the tube past lens and camera, out at the tube base, past the bottom deck into the motor space, through the cable conduit (open inside at both ends) into the box and up to the unit intake.`] },
+    { title: 'Air loop', items: [
+      `The climate unit blows freely into the box. The booster fan -GQ1 at the hose stub draws through a duct whose mouth faces the unit's cold outlet with an open gap (${S.duct.gap} mm assumed) and pushes the air through the insulated hose into the tower: riser, channel in the stationary top cap, up through the arc slot in the head floor (over the riser top at every head angle) into the ring plenum on the head floor, round it to the front, up the riser box to the flat nozzle, the air curtain up the inner surface of the pane; holes in the plenum top at the back let the rest into the head. Back down the tube past lens and camera, out at the tube base, past the bottom deck into the motor space, through the cable conduit (open inside at both ends) into the box and up to the unit intake.`,
+      feedNote()
+    ] },
     { title: 'Main dimensions', items: [
       `Tubes ${P.sheet} mm aluminium with ${P.insul} mm foam lining: base D${P.base.rOut * 2} (Y ${P.base.y0}..${P.base.y1}), shell D${P.shellTube.rOut * 2} (Y ${P.shellTube.y0}..${f0(P.shellTube.y1)}), head D${H.rOut * 2} (Y ${f0(H.skirtY0)}..${f0(H.top)}); D${P.shell.rIn * 2} clear inside at the decks.`,
       `Window: one pane ${P.win.paneHalf * 2} x ${P.win.paneHalf * 2} x ${P.win.paneT}, clear ${P.win.clearHalf * 2} x ${P.win.clearHalf * 2}, centre at Y ${S.lensHeight}.`,
@@ -128,14 +148,14 @@ Wiring.towerNotes = (function () {
           const a = g(167.64);
           const b = g(143.51);
           const pc = (v) => `${Math.round(v * 1000) / 10} %`;
-          return `Front glass (square camera filter glass, 4 mm seat per side): 6.6 in (167.6 mm, clear ${Math.round(a.clear)} mm) lets ${pc(a.centre)} of the tested light through in the centre and ${pc(a.corner)} in the corner, so only the mirror limits the beam; 5.65 in (143.5 mm, clear ${Math.round(b.clear)} mm) lets ${pc(b.centre)} / ${pc(b.corner)} through, so it becomes a second stop. A 4 x 5.65 in filter would pass about half. Chosen: 6.6 x 6.6 in (user 2026-11-23); the drawn pane (210 mm) follows with the next geometry change.`;
+          return `Front glass (square camera filter glass, 4 mm seat per side): 6.6 in (167.6 mm, clear ${Math.round(a.clear)} mm) lets ${pc(a.centre)} of the tested light through in the centre and ${pc(a.corner)} in the corner, so only the mirror limits the beam; 5.65 in (143.5 mm, clear ${Math.round(b.clear)} mm) lets ${pc(b.centre)} / ${pc(b.corner)} through, so it becomes a second stop. A 4 x 5.65 in filter would pass about half. Chosen: 6.6 x 6.6 in (user 2026-11-23), drawn with frame, pocket and sleeve to suit (clear ${Math.round(2 * P.win.clearHalf)} mm).`;
         })(),
         'Drive chain: the teleconverter is already in the PoC stack (user 2026-11-23), so the lens height stays. The a9 III body is about 9 mm deeper than the a7 III of the PoC model (part of it the grip); its back has about 12 mm to the tube base disc, to check on the real body.'
       ];
     })() },
     { title: 'Sight line', items: [sight] },
     { title: 'Open questions', kind: 'question', items: [
-      'Rotating joint: brush seal or lip seal in the head floor gap (stage 1: the open joint leaks most of the flow); booster type for about 60 Pa at 40 m3/h, or a wider return path.',
+      'Rotating joint: brush seal or lip seal in the head floor gap (stage 1: the open joint leaks most of the flow). Booster: a 92 mm high-pressure fan for about 145 Pa at 40 m3/h (check the chosen fan on its curve), or a wider return path (the cable conduit takes about a third of it).',
       'Loop air in winter: with the joint sealed the loop is not refreshed by dry outside air; keep its dew point low (desiccant in the box), else the pane needs about 40 W at -20 C, more than the 15-20 W PTC.',
       `Tube material and wall (aluminium 3 mm drawn); the head adds about ${f1(head.m)} kg and ${f1(head.J)} kgm2, which lowers the torsional resonance.`,
       `Shell tubes: rolled and welded aluminium, or a stock tube (spiral duct, pre-insulated double-wall chimney elements, which are also built from above); ${P.insul} mm elastomer lining against the earlier 30 mm PU double wall (about 20 % less insulation).`,

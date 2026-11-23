@@ -270,11 +270,10 @@ void Solver::solveEnergy() {
     auto d = [](auto a, auto b) { return std::chrono::duration<double>(b - a).count(); };
     std::printf("  T: %d its, %.3e -> %.3e; assemble %.3f build %.3f solve %.3f mrt %.3f s\n", ts.iterations, ts.r0, ts.r, d(t0, t1), d(t1, t2), d(t2, t3), d(t3, t4));
   }
-  double a = 0, b = 0;
+  double a = 0;
   for (size_t c : takeCells) a += T[c];
-  for (size_t c : slotCells) b += T[c];
   if (!takeCells.empty()) tTake = a / takeCells.size();
-  if (!slotCells.empty()) tSlot = b / slotCells.size();
+  if (!outlets.empty()) tSlot = outletMean(T);
   // Heat the transfer air takes up in the duct block, as a rise of its temperature.
   double q = 0;
   const double tin = Qn >= 0 ? tTake : tSlot;

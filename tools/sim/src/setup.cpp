@@ -32,7 +32,6 @@ Solver::Solver(const Model& model, const Case& c, const Fluid& f) : M(model), C(
   muWall.assign(n, F.mu);
   qVol.assign(n, 0.0);
   isTake.assign(n, 0);
-  isSlotCell.assign(n, 0);
   zoneMrt.assign(M.zoneIds.size(), C.Tsupply);
   buildFaces();
   buildPatches();
@@ -108,20 +107,28 @@ void Solver::buildPatches() {
     takeCells.push_back(size_t(c));
     isTake[size_t(c)] = 1;
   }
-  for (int64_t code : M.slotFaces) {
-    int a, i, j, k, s;
-    faceOf(M, code, a, i, j, k, s);
-    slotAxis = a;
-    slotSign = s;
-    const size_t f = faceIndex(a, i, j, k);
-    fstat[a][f] = F_FIXED;
-    slotFaceIdx.push_back(f);
-    const int64_t cell = M.nb(size_t(code / 6), int(code % 6));
-    if (cell < 0 || M.kind[size_t(cell)] != FLUID) throw std::runtime_error("slot face without air");
-    slotCells.push_back(size_t(cell));
-    isSlotCell[size_t(cell)] = 1;
-  }
-  slotGridArea = slotFaceIdx.size() * h * h;
+  auto addOutlet = [&](const std::vector<int64_t>& codes, double share) {
+    if (codes.empty()) return;
+    Outlet o;
+    o.share = share;
+    for (int64_t code : codes) {
+      int a, i, j, k, s;
+      faceOf(M, code, a, i, j, k, s);
+      o.axis = a;
+      o.sign = s;
+      const size_t f = faceIndex(a, i, j, k);
+      fstat[a][f] = F_FIXED;
+      o.faces.push_back(f);
+      const int64_t cell = M.nb(size_t(code / 6), int(code % 6));
+      if (cell < 0 || M.kind[size_t(cell)] != FLUID) throw std::runtime_error("transfer outlet face without air");
+      o.cells.push_back(size_t(cell));
+    }
+    o.gridArea = o.faces.size() * h * h;
+    outlets.push_back(o);
+  };
+  const double slotShare = M.bypassFaces.empty() ? 1.0 : C.slotShare;
+  addOutlet(M.slotFaces, slotShare);
+  addOutlet(M.bypassFaces, 1.0 - slotShare);
 }
 
 // Squared distance transform along one line (Felzenszwalb and Huttenlocher), in cell units;
@@ -214,6 +221,23 @@ void Solver::initFields() {
   pOut = C.Qin > 0 ? C.outlet.inverse(C.Qin) : 0;
   const double vOut = outletFaces.empty() ? 0 : C.Qin / (outletFaces.size() * h * h);
   for (size_t f : outletFaces) vel[outletAxis][f] = outletSign * vOut;
-  for (size_t f : slotFaceIdx) vel[slotAxis][f] = slotSign * Qn / std::max(slotGridArea, 1e-12);
+  setOutletVelocities();
   tTake = tSlot = C.Tsupply;
+}
+
+void Solver::setOutletVelocities() {
+  for (const auto& o : outlets)
+    for (size_t f : o.faces) vel[o.axis][f] = o.sign * o.share * Qn / std::max(o.gridArea, 1e-12);
+}
+
+// Flow-weighted mean of a cell field over the outlets' air cells.
+double Solver::outletMean(const std::vector<double>& fld) const {
+  double s = 0;
+  for (const auto& o : outlets) {
+    if (o.cells.empty()) continue;
+    double m = 0;
+    for (size_t c : o.cells) m += fld[c];
+    s += o.share * m / o.cells.size();
+  }
+  return s;
 }

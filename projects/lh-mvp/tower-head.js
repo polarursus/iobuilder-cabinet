@@ -5,8 +5,8 @@ Wiring.siteParts = Wiring.siteParts || {};
 // the rim with flush screws that hangs over the shell tube top as a skirt (labyrinth, hemmed
 // edge), lining inside, sloped lid pressed on its top; the window recessed in a pocket of the
 // tube (one optical pane, insulated sleeve through the lining), so nothing on the rotating head
-// stands out of the tube; air-curtain nozzle fed from the floor plenum, PTC heater and the
-// window sensors. After
+// stands out of the tube; the air-curtain feed (arc slot in the floor, ring plenum, riser box,
+// nozzle, bypass), PTC heater, the window sensors and the bonding braids. After
 // Tower/src/parts-head.js of the tower sketch (2026-11-23).
 Wiring.siteParts.head = (function () {
   'use strict';
@@ -28,10 +28,20 @@ Wiring.siteParts.head = (function () {
   const slope = (whole) => Object.assign({ at: lidR, whole: !!whole }, H.roof);
   const drop = 2 * lidR * Math.tan(H.roof.deg * Math.PI / 180);
 
+  // Head floor with the arc slot over the channel (feed), bridged by spokes.
+  const FD = P.feed;
+  const FS = FD.floorSlot;
+  const slotLen = 2 * Math.PI * (FS.rIn + FS.rOut) / 2 * FS.phi[1] / 360;
   add({
-    id: 'head-floor', label: 'Head floor ring with upturned rim', colour: '#9fb7cf',
-    dims: `r ${H.floorRin}..${H.floorRout} x ${H.floorT}, rim to Y ${Math.round(H.rimTop)}; the 3 x D14 transfer holes over the channel are not drawn`,
-    prims: [{ ring: { rIn: H.floorRin, rOut: H.floorRout, y0: H.floorY, y1: H.floorY + H.floorT } }, { ring: { rIn: rimIn, rOut: H.floorRout, y0: H.floorY + H.floorT, y1: H.rimTop } }]
+    id: 'head-floor', label: 'Head floor ring with upturned rim and the feed arc slot', colour: '#9fb7cf',
+    dims: `r ${H.floorRin}..${H.floorRout} x ${H.floorT}, rim to Y ${Math.round(H.rimTop)}; arc slot r ${FS.rIn}..${FS.rOut} over ${FS.phi[1]} deg at the back (${Math.round(slotLen)} mm long, ${FS.spokes.length} spokes of ${FS.spokeW} mm, rounded edges), over the riser top at every head angle of the travel`,
+    prims: [
+      { ring: { rIn: H.floorRin, rOut: FS.rIn, y0: H.floorY, y1: H.floorY + H.floorT } },
+      { ring: { rIn: FS.rOut, rOut: H.floorRout, y0: H.floorY, y1: H.floorY + H.floorT } },
+      { ring: { rIn: FS.rIn, rOut: FS.rOut, y0: H.floorY, y1: H.floorY + H.floorT, phi: [FS.phi[0] + FS.phi[1], 360 - FS.phi[1]] } },
+      ...FS.spokes.map((phi) => ({ box: [-FS.spokeW / 2, FS.spokeW / 2, H.floorY, H.floorY + H.floorT, FS.rIn - 1, FS.rOut + 1], rotY: phi })),
+      { ring: { rIn: rimIn, rOut: H.floorRout, y0: H.floorY + H.floorT, y1: H.rimTop } }
+    ]
   });
   add({
     id: 'head-tube', edges: false, label: 'Head tube: hangs over the shell tube as a skirt', colour: '#e4edf6',
@@ -99,28 +109,58 @@ Wiring.siteParts.head = (function () {
     prims: [lid(yc + ph), lid(yc - ph - sheet), side(ph), side(-ph - sheet)]
   });
 
-  // Air-curtain feed: plenum over the floor holes, riser, flat nozzle; the slot blows up across
-  // the inner pane surface. Open faces are left out of the hollow boxes.
+  // Air-curtain feed: ring plenum on the head floor over the arc slot, riser box at the front,
+  // flat nozzle under the clear aperture; the slot blows up across the inner pane surface; holes
+  // in the ring top at the back let the rest into the head. Open faces are left out of the
+  // hollow boxes.
   const t = 1.5;
   const hollow = (x0, x1, y0, y1, z0, z1, open) => [
     ['x0', [x0, x0 + t, y0, y1, z0, z1]], ['x1', [x1 - t, x1, y0, y1, z0, z1]],
     ['y0', [x0, x1, y0, y0 + t, z0, z1]], ['y1', [x0, x1, y1 - t, y1, z0, z1]],
     ['z0', [x0, x1, y0, y1, z0, z0 + t]], ['z1', [x0, x1, y0, y1, z1 - t, z1]]
   ].filter(([k]) => !open.includes(k)).map(([, b]) => ({ box: b }));
+  const RG = FD.ring;
+  const ringY1 = H.wallY0 + RG.h;
   const slotZ = W.paneZ + W.paneT + 1;
-  const ny0 = yc - W.sleeveIn;
-  const ny1 = ny0 + 8;
+  const nozzleHalf = W.clearHalf + 2;
+  const ny1 = yc - W.clearHalf - 2;
+  const ny0 = ny1 - FD.nozzleH;
+  const frameBottom = yc - W.frameHalf;
+  const RS = FD.rise;
+  const BP = FD.bypass;
   add({
-    id: 'head-nozzle', label: 'Air-curtain feed: plenum, riser and flat nozzle', colour: '#94c3ea',
-    dims: 'plenum 100 x 22 x 64, riser 100 x 20, nozzle 170 x 8 with a 4 mm slot; the nozzle sits on the window frame and plugs onto the riser',
+    id: 'head-nozzle', label: 'Air-curtain feed: ring plenum, riser box and flat nozzle', colour: '#94c3ea',
+    dims: `ring plenum r ${RG.rIn}..${RG.rOut} x ${RG.h} on the head floor, riser box ${2 * RS.half} x ${RS.z1 - RS.z0} at the front, nozzle ${Math.round(2 * nozzleHalf)} wide with a ${FD.slotT} mm slot (${Math.round(2 * nozzleHalf * FD.slotT)} mm2) under the clear aperture; bypass ${BP.holes} x D${BP.d} in the ring top at the back; the nozzle sits on the window frame and plugs onto the riser box`,
     prims: [
-      ...hollow(-50, 50, H.wallY0, H.wallY0 + 22, -196, -132, ['y0']),
-      ...hollow(-50, 50, H.wallY0 + 22, ny0, -152, -132, ['y0', 'y1']),
-      ...hollow(-85, 85, ny0, ny1, slotZ, -132, ['z0']),
-      { box: [-85, 85, ny1, ny1 + 7, slotZ + 5, slotZ + 6.5] }
+      { ring: { rIn: RG.rIn, rOut: RG.rIn + RG.t, y0: H.wallY0, y1: ringY1 } },
+      { ring: { rIn: RG.rOut - RG.t, rOut: RG.rOut, y0: H.wallY0, y1: ringY1 } },
+      { ring: { rIn: RG.rIn, rOut: RG.rOut, y0: ringY1 - RG.t, y1: ringY1 } },
+      ...hollow(-RS.half, RS.half, ringY1, frameBottom, -RG.rIn - 22, RS.z1, ['y0', 'y1']),
+      ...hollow(-RS.half, RS.half, frameBottom, ny0, RS.z0, RS.z1, ['y0', 'y1']),
+      ...hollow(-nozzleHalf, nozzleHalf, ny0, ny1, slotZ, RS.z1, ['z0']),
+      { box: [-nozzleHalf, nozzleHalf, ny1, ny1 + 7, slotZ + FD.slotT - 2.5, slotZ + FD.slotT - 1] }
     ]
   });
-  add({ id: 'head-ptc-heater', label: 'PTC heater 24 V 10-20 W + bimetal thermostat', colour: '#a8432a', dims: '60 x 12 x 12 element, D14 thermostat', prims: [{ box: [W.paneHalf - 12, W.paneHalf, yc - 55, yc + 5, W.frameZ1 - 14, W.frameZ1 - 2] }, { cyl: { r: 7, a: [W.paneHalf - 8, yc + 22, W.frameZ1 - 8], b: [W.paneHalf, yc + 22, W.frameZ1 - 8] } }] });
-  add({ id: 'head-ntc-glass', label: 'NTC bonded to the inner pane, outside the field of view', colour: '#ff9b1f', dims: 'D6 bead', prims: [{ cyl: { r: 3.5, a: [97, yc + 97, W.paneZ + W.paneT], b: [97, yc + 97, W.paneZ + W.paneT + 3] } }] });
+  add({
+    id: 'head-feed-bypass', label: 'Feed bypass: holes in the ring plenum top at the back', colour: '#5b8fbf',
+    dims: `${BP.holes} x D${BP.d} (${Math.round(BP.holes * Math.PI * BP.d * BP.d / 4)} mm2) over ${BP.phi[1]} deg at the back of the head; the holes are not drawn one by one`,
+    prims: [{ ring: { rIn: RG.rIn + RG.t, rOut: RG.rOut - RG.t, y0: ringY1 - 0.5, y1: ringY1 + 0.5, phi: BP.phi } }]
+  });
+  // PTC heater on the inner face of the frame seat beside the pane edge (in a notch of the
+  // sleeve), outside the beam; the pane NTC in a corner of the pane, outside the beam too.
+  add({ id: 'head-ptc-heater', label: 'PTC heater 24 V 10-20 W + bimetal thermostat', colour: '#a8432a', dims: '60 x 12 x 12 element on the frame seat beside the pane edge, D14 thermostat', prims: [{ box: [W.paneHalf - 2, W.paneHalf + 10, yc - 55, yc + 5, W.frameZ1, W.frameZ1 + 12] }, { cyl: { r: 7, a: [W.paneHalf + 4, yc + 22, W.frameZ1], b: [W.paneHalf + 4, yc + 22, W.frameZ1 + 10] } }] });
+  const nc = W.paneHalf - 8;
+  add({ id: 'head-ntc-glass', label: 'NTC bonded to the inner pane, outside the field of view', colour: '#ff9b1f', dims: 'D6 bead in a corner of the pane', prims: [{ cyl: { r: 3.5, a: [nc, yc + nc, W.paneZ + W.paneT], b: [nc, yc + nc, W.paneZ + W.paneT + 3] } }] });
+  // Bonding braids across the head's screwed joint (head tube to the floor rim), from the rim
+  // top to the tube under a notch of the lining, between the screws.
+  const BD = P.bond;
+  add({
+    id: 'head-bond-braids', label: 'Bonding braids: head tube to the head floor rim', colour: '#b87333',
+    dims: `${BD.headJoints.length} flat tinned copper braids, 16 mm2, under a lining notch at phi ${BD.headJoints.join(' and ')} deg; inside the head, nothing outside`,
+    prims: BD.headJoints.map((phi) => {
+      const p = (r, y) => { const [x, z] = P.at(r, phi); return [x, y, z]; };
+      return { tube: { r: BD.braidR, points: [p(rimIn - 1, H.rimTop - 6), p(rimIn + 1, H.rimTop + 2), p(H.rIn - BD.braidR, H.rimTop + 8)] } };
+    })
+  });
   return parts;
 })();
