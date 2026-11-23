@@ -22,16 +22,16 @@ def mcu(P):
     P.fix('U10', x, y, 0)
     # supply pins 6-9 and NRST (12) on the left side: a column of 100 nF right at the pins, the bulk
     # and the VREF+ 1 uF one column further out
-    P.fix('C703', x - 9.6, y + 3.8, 0)
-    P.fix('C705', x - 9.6, y + 1.9, 0)
-    P.fix('C702', x - 9.6, y + 0.0, 0)
-    P.fix('C706', x - 9.6, y - 1.9, 0)
-    P.near('C701', x - 13.0, y + 0.0, 90, radius=2)
-    P.near('C704', x - 13.0, y + 4.0, 90, radius=2)
-    P.near('Q27', x - 10.6, y - 6.0, 0, radius=3)
-    P.near('C707', x - 10.6, y - 9.4, 0, radius=3)
-    P.near(f('R', 'MCU_RST_G', 'GND'), x - 13.6, y - 8.0, 90, radius=3)
-    P.near('TP14', x - 6.0, y - 9.0, radius=3)
+    P.fix('C703', x - 14.4, y + 3.8, 0)
+    P.fix('C705', x - 14.4, y + 1.9, 0)
+    P.fix('C702', x - 14.4, y + 0.0, 0)
+    P.fix('C706', x - 14.4, y - 1.9, 0)
+    P.near('C701', x - 17.8, y + 0.0, 90, radius=2)
+    P.near('C704', x - 17.8, y + 4.0, 90, radius=2)
+    P.near('Q27', x - 13.4, y - 7.0, 0, radius=3)
+    P.near('C707', x - 13.4, y - 10.4, 0, radius=3)
+    P.near(f('R', 'MCU_RST_G', 'GND'), x - 16.6, y - 9.0, 90, radius=3)
+    P.near('TP14', x - 9.0, y - 13.0, radius=3)
     # SWD header beside PA13/PA14 (pins 45/46, right side top), BOOT0 parts at the pin
     P.near('J5', x + 14.5, y + 10.5, 0, radius=4)
     P.near(f('R', 'MCU_BOOT0_REQ', 'SWCLK_BOOT0'), x + 8.4, y + 9.0, 0, radius=3)
@@ -42,40 +42,63 @@ def mcu(P):
     P.near('LED23', x + 21.0, y - 1.6, 0, radius=4)
     P.near(f('R', '3V3_SYS', 'LED23_A'), x + 21.0, y - 3.4, 0, radius=4)
     P.near('SW4', x + 21.0, y - 12.0, 0, radius=4)
-    # reset-default pulls: outputs on the top side (pins 49-64) above the part, the right-side ones right
-    top = ['IN_CAM2', 'DSEL0', 'KF5_PB_DRV', 'UP_RESET_DRV', 'UP_PWRBTN_DRV', 'MODEM_OK_DRV', 'IN_NET', 'IN_SENS',
-           'IN_HEAT', 'IN_QA1', 'DEN']
-    for i, net in enumerate(top):
-        P.near(_pull(P, net), x + 5.0 - i * 1.8, y + 10.6 + (i % 2) * 2.6, 90, radius=4)
-    right = ['IN_CAM1', 'IN_IEP', 'FAN1_PWM_G', 'FAN2_PWM_G', 'IN_SP24', 'FAN3_PWM_G']
-    for i, net in enumerate(right):
-        P.near(_pull(P, net), x + 9.6, y - 5.5 + i * 1.9, 0, radius=4)
-    P.near(_pull(P, 'MAINT'), x + 8.0, y - 9.4, 0, radius=4)
+
+
+def far_pulls(P):
+    """The reset-default pull of each MCU output at the far end of its net (the PROFET input row,
+    the fan driver, the transistor it drives), which keeps the ring around the MCU free for the
+    escapes. Placed after everything else."""
+    import math
+    x0, y0 = MCU_XY
+    nets = ['IN_CAM1', 'IN_CAM2', 'IN_IEP', 'IN_SP24', 'IN_NET', 'IN_SENS', 'IN_HEAT', 'IN_QA1', 'DEN', 'DSEL0',
+            'FAN1_PWM_G', 'FAN2_PWM_G', 'FAN3_PWM_G', 'KF5_PB_DRV', 'UP_RESET_DRV', 'UP_PWRBTN_DRV', 'MODEM_OK_DRV',
+            'MAINT']
+    for net in nets:
+        ref = _pull(P, net)
+        ends = []
+        for p in P.d.parts:
+            if p.ref in (ref, 'U10') or p.ref not in P.pos or net not in p.resolved.values():
+                continue
+            for num, n in p.resolved.items():
+                if n == net:
+                    px, py = pin_xy(P, p.ref, num)
+                    ends.append((math.hypot(px - x0, py - y0), px, py))
+        # shared lines (DEN, DSEL0) take the nearest PROFET, single ones their far end
+        d, px, py = min(ends) if net in ('DEN', 'DSEL0') else max(ends)
+        ux, uy = (x0 - px) / d, (y0 - py) / d
+        for radius in (6, 10, 16):
+            try:
+                P.near(ref, px + ux * 3.0, py + uy * 3.0, 0 if abs(ux) > abs(uy) else 90, radius=radius)
+                break
+            except ValueError:
+                if radius == 16:
+                    raise
 
 
 def up_link(P):
-    """Series resistors and pulls right of J1 at their pins; J1 test points under the UP."""
+    """Series resistors, pulls and test points left of J1 under the UP, level with their pins: the
+    channel between J1 and the MCU stays free for the MCU escapes."""
     f = P.find
-    jx = 92.4
+    jx = 80.8
     for net, pin in (('UP_TXD', 8), ('UP_RXD', 10)):
         _, py = pin_xy(P, 'J1', pin)
         P.near(f('R', 'UP_TXD', 'MCU_UART_RX') if net == 'UP_TXD' else f('R', 'MCU_UART_TX', 'UP_RXD'),
                jx, py, 0, radius=3)
     _, py = pin_xy(P, 'J1', 8)
-    P.near(f('R', 'MCU_UART_RX', '3V3_SYS'), jx + 3.4, py, 0, radius=3)
+    P.near(f('R', 'MCU_UART_RX', '3V3_SYS'), jx - 3.4, py, 0, radius=3)
     _, py = pin_xy(P, 'J1', 37)
     P.near(f('R', 'HEARTBEAT', 'HEARTBEAT_M'), jx, py, 0, radius=3)
-    P.near(f('R', 'HEARTBEAT_M', 'GND'), jx + 3.4, py, 0, radius=3)
+    P.near(f('R', 'HEARTBEAT_M', 'GND'), jx - 3.4, py, 0, radius=3)
     _, py = pin_xy(P, 'J1', 31)
     P.near(f('R', 'MCU_RST_REQ', 'GND'), jx, py, 0, radius=3)
     _, py = pin_xy(P, 'J1', 29)
     P.near(f('R', 'MCU_BOOT0_REQ', 'GND'), jx, py, 0, radius=3)
     _, py = pin_xy(P, 'J1', 17)
     P.near(f('R', '3V3_UP', 'UP_3V3_SENSE'), jx, py, 0, radius=3)
-    P.near(f('R', 'UP_3V3_SENSE', 'GND'), jx + 3.4, py, 0, radius=3)
+    P.near(f('R', 'UP_3V3_SENSE', 'GND'), jx - 3.4, py, 0, radius=3)
     _, py = pin_xy(P, 'J1', 1)
-    P.near(f('C', '3V3_UP', 'GND'), jx - 0.4, py + 1.0, 90, radius=3)
-    for tp, x, y in (('TP8', 80.5, 66.0), ('TP10', 80.5, 72.0), ('TP11', 80.5, 76.0), ('TP12', 80.5, 108.0)):
+    P.near(f('C', '3V3_UP', 'GND'), jx + 0.6, py + 1.0, 90, radius=3)
+    for tp, x, y in (('TP8', 73.5, 66.0), ('TP10', 73.5, 72.0), ('TP11', 73.5, 76.0), ('TP12', 73.5, 108.0)):
         P.near(tp, x, y, radius=4)
 
 
@@ -84,12 +107,13 @@ def analog(P):
     x, y = MCU_XY
     # IS clamps under the ADC side (pins 27-30), rail dividers right of them (pins 31-32)
     for k, ic in enumerate(('U20', 'U21', 'U22', 'U24')):
-        P.near('D%d' % (60 + k), x - 4.0 + k * 4.3, y - 10.8, 0, radius=4)
-    for i, (top, mid) in enumerate((('+24V', 'V24_SENSE'), ('+12V', 'V12_SENSE'))):
-        xx = x + 13.0 + i * 4.4
-        P.near(f('R', top, mid), xx, y - 9.8, 90, radius=4)
-        P.near(f('R', mid, 'GND'), xx + 1.8, y - 9.8, 90, radius=4)
-        P.near(f('C', mid, 'GND'), xx + 0.9, y - 13.2, 0, radius=4)
+        P.near('D%d' % (60 + k), x - 4.0 + k * 4.3, y - 13.0, 0, radius=4)
+    # each rail divider on its own plane: +24V beside the MCU, +12V at the edge of the +12V band
+    for (top, mid), (xx, yy) in zip((('+24V', 'V24_SENSE'), ('+12V', 'V12_SENSE')),
+                                    ((x + 13.0, y - 9.8), (178.0, 56.0))):
+        P.near(f('R', top, mid), xx, yy, 90, radius=4)
+        P.near(f('R', mid, 'GND'), xx + 1.8, yy, 90, radius=4)
+        P.near(f('C', mid, 'GND'), xx + 0.9, yy - 3.4, 0, radius=4)
     # fuse senses at the fused side of F02, F12 and F13
     fx, fy = pin_xy(P, 'F02', 2)
     P.near(f('R', '+24V_S2', 'F02_OK'), fx + 6.6, fy + 6.0, 90, radius=4)

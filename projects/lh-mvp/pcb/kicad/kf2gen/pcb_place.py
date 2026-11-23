@@ -106,6 +106,7 @@ def place(d):
     sense.inputs(P)
     sense.crosslink(P)
     sense.modem(P)
+    logic.far_pulls(P)
     leftovers = P.unplaced()
     if leftovers:
         raise ValueError('unplaced parts: %s' % leftovers)

@@ -116,6 +116,38 @@ def _splay(r, row, d, wanted):
             yield ('FAIL', pad)
 
 
+SPREAD = 1.3            # two-row splay: lateral spread factor (0.5 mm pitch -> 0.65 mm between the rows)
+ROW_GAP = 1.25          # second via row this much beyond the first
+
+
+def _splay2(r, row, d, wanted):
+    """Long fine-pitch rows (LQFP sides): alternate pins go to two staggered via rows. Each stub runs
+    straight out, at a 1:2 slope to its spread position (SPREAD times its offset from the row centre;
+    neighbours stay 0.45 mm apart on the slope) and straight on to its via; the second-row stubs pass
+    midway between the first-row vias."""
+    lat_axis = (0, 1) if d[0] else (1, 0)
+    lats = [it.tip[1] if d[0] else it.tip[0] for _, it in row]
+    c = (lats[0] + lats[-1]) / 2
+    shift = [(l - c) * (SPREAD - 1.0) for l in lats]
+    run = 0.45 + SPLAY_SLOPE * max(abs(s) for s in shift)
+    reach = (run + 0.6, run + 0.6 + ROW_GAP)
+    for k, (pad, it) in enumerate(row):
+        if not wanted(pad, it):
+            continue
+        dl = shift[k]
+        tx, ty = it.tip
+        p1 = (tx + d[0] * 0.45, ty + d[1] * 0.45)
+        along = 0.45 + SPLAY_SLOPE * abs(dl)
+        p2 = (tx + d[0] * along + lat_axis[0] * dl, ty + d[1] * along + lat_axis[1] * dl)
+        far = reach[k % 2]
+        p3 = (tx + d[0] * far + lat_axis[0] * dl, ty + d[1] * far + lat_axis[1] * dl)
+        pts = [it.tip, p1] + ([p2] if abs(dl) > 0.01 else []) + [p3]
+        if _path_ok(r, it.net, it.cls, pts):
+            yield (it.net, pts)
+        else:
+            yield ('FAIL', pad)
+
+
 def fanout(board, log=print, refs=FANOUT_REFS):
     """Adds locked stubs and vias; returns the board objects added."""
     pads_of = {}
@@ -131,10 +163,13 @@ def fanout(board, log=print, refs=FANOUT_REFS):
         for d, row in _sides(_pad_items(r, fp)).items():
             lats = [it.tip[1] if d[0] else it.tip[0] for _, it in row]
             pitch = min((b - a for a, b in zip(lats, lats[1:])), default=1.0)
-            gen = _straight if pitch >= 0.6 else _splay
+            gen = _straight if pitch >= 0.6 else _splay2 if len(row) >= 10 else _splay
             # fine-pitch splayed rows: every connected pin takes a via, a local pin would be walled in
             every = pitch < 0.6 or ref in FANOUT_ALL
             want = (lambda pad, it: _wants(r, pad, it, pads_of, local_ok=every))
+            if gen is _splay2:
+                # the supply pins of a long row take their plane via in the same pattern
+                want = (lambda pad, it, w=want: w(pad, it) or pad.GetNetname() in g.PLANE_NETS)
             for net, pts in gen(r, row, d, want):
                 if net == 'FAIL':
                     failed.append((ref, pts))

@@ -84,27 +84,55 @@ def connectors(board, design, P):
             text(board, '1', x - 2.6, y, SIZE)
             continue
         for pin in c['pins']:
-            t = text(board, PIN_FUNC.get(pin['net'], pin['net']), x, y, PIN_SIZE, angle=angle, thick=0.18)
+            t = text(board, pin.get('silk') or PIN_FUNC.get(pin['net'], pin['net']), x, y, PIN_SIZE, angle=angle,
+                     thick=0.18)
             _role(t, 'pin', ref=cid, pin=str(pin['pin']), normal=normal)
+
+
+def _fuse_spots(f, label):
+    """Label spots around a fuse holder body (spec rect): beside its long sides first, then past
+    the end away from its header (the end at the header is the header label's room), each at
+    four distances; silk_tidy takes the first free one."""
+    r = f['rect']
+    x0, y0, x1, y1 = r['x'], r['y'], r['x'] + r['w'], r['y'] + r['h']
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    half = len(label) * LABEL * 0.36 + 0.3
+    out = f['out']
+    side, ends = [], []
+    for d in (1.2, 2.0, 2.8, 3.6):
+        if r['h'] > r['w']:                         # vertical holder: upright labels beside it
+            for sx in (x0 - d, x1 + d):
+                for oy in (0.0, -(cy - y0 - half), cy - y0 - half):
+                    side.append((sx, cy + oy, 90))
+            ends.append((cx, y1 + d, 0) if out == 'down' else (cx, y0 - d, 0))
+        else:                                       # horizontal holder: level labels above or below
+            for sy in (y0 - d, y1 + d):
+                for ox in (0.0, -(cx - x0 - half), cx - x0 - half):
+                    side.append((cx + ox, sy, 0))
+            ends.append((x0 - d, cy, 90) if out == 'right' else (x1 + d, cy, 90))
+    return side + ends
 
 
 def fuses(board, design, P):
     from .design_switches import OUTPUTS
-    side = {f['ref']: f.get('side') for f in design.spec['fuse_holders_placed']}
+    spec = {f['ref']: f for f in design.spec['fuse_holders_placed']}
     for bid, fref, nin, nout, tvs in OUTPUTS:
         part = design.by_ref[fref]
         x, y, r = P.pos[fref]
+        f = spec[fref]
         label = '%s %s' % (fref, part.value)
         kw = dict(bold=True, thick=LABEL_THICK)
-        dx = 6.6 if isinstance(side.get(fref), (int, float)) and side[fref] < 0 else -6.6
+        side = f.get('side')
+        dx = 6.6 if isinstance(side, (int, float)) and side < 0 else -6.6
         if r == 270:
-            text(board, label, x + dx, y - 11.3, LABEL, angle=90, **kw)
+            t = text(board, label, x + dx, y - 11.3, LABEL, angle=90, **kw)
         elif r == 90:
-            text(board, label, x + dx, y + 11.3, LABEL, angle=90, **kw)
+            t = text(board, label, x + dx, y + 11.3, LABEL, angle=90, **kw)
         elif r == 0:
-            text(board, label, x + 11.3, y - 6.6, LABEL, **kw)
+            t = text(board, label, x + 11.3, y - 6.6, LABEL, **kw)
         else:
-            text(board, label, x - 11.3, y - 6.6, LABEL, **kw)
+            t = text(board, label, x - 11.3, y - 6.6, LABEL, **kw)
+        _role(t, 'alts', spots=_fuse_spots(f, label))
 
 
 def leds(board, design, P):

@@ -317,8 +317,8 @@
    {
     "id": "H9",
     "xy": [
-     251.0,
-     36.0
+     217.0,
+     33.0
     ],
     "drill": 4.3,
     "plated": true,
@@ -436,8 +436,7 @@
    ],
    "pcb_bottom_z": 32.6,
    "pcb_top_z": 34.2,
-   "heatsink_bottom_z": 18.35,
-   "max_height_z": 50.85,
+   "max_height_z": 52.4,
    "connectors_on_board": {
     "CN8": {
      "xy": [
@@ -552,7 +551,7 @@
      "why": "heatsink screw under the M.2 2230 card"
     }
    ],
-   "heatsink_top_z": 50.85,
+   "heatsink_top_z": 52.4,
    "io_below_board_mm": 15.2,
    "height_zones": [
     {
@@ -841,7 +840,7 @@
    "id": "X10",
    "function": "camera 1 12 V, tower cable straight to the board (no wall socket)",
    "short_label": "CAM1 12V",
-   "silk_label": "CAM1 12V",
+   "silk_label": "CAM1",
    "group": "power",
    "edge": "right",
    "family": "MC-GF",
@@ -923,7 +922,7 @@
    "id": "X13",
    "function": "camera 2 12 V, tower cable straight to the board (no wall socket)",
    "short_label": "CAM2 12V",
-   "silk_label": "CAM2 12V",
+   "silk_label": "CAM2",
    "group": "power",
    "edge": "right",
    "family": "MC-GF",
@@ -1234,9 +1233,9 @@
   },
   {
    "id": "X11",
-   "function": "network: 5G modem -TF1 (pins 1/2) and Ethernet switch -KF4 (pins 3/4), one switched output",
-   "short_label": "NET",
-   "silk_label": "MODEM/SWITCH -TF1 -KF4",
+   "function": "network: router -TF1 (Teltonika RUTC50, 9-50 V DC, 15.7 W max) on pins 1/2, spare 24 V on pins 3/4; one switched output (U21 ch1, F04)",
+   "short_label": "ROUTER",
+   "silk_label": "ROUTER -TF1 / SPARE",
    "group": "power",
    "edge": "bottom",
    "family": "MSTB-GF",
@@ -1331,7 +1330,8 @@
      "net": "+24V_NET",
      "kind": "power",
      "max_current_a": 2.0,
-     "note": "modem; U21 ch1, F04 T2A"
+     "note": "router -TF1 Teltonika RUTC50; U21 ch1, F04 T2A",
+     "silk": "RTR+"
     },
     {
      "pin": 2,
@@ -1345,7 +1345,8 @@
      "net": "+24V_NET",
      "kind": "power",
      "max_current_a": 2.0,
-     "note": "Ethernet switch"
+     "note": "spare 24 V on the router switch and fuse (switched together with the router)",
+     "silk": "SP+"
     },
     {
      "pin": 4,
@@ -4291,7 +4292,7 @@
     "R311.1",
     "R404.1",
     "R504.1",
-    "U10.61",
+    "U10.2",
     "R712.1"
    ]
   },
@@ -4329,7 +4330,7 @@
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
-    "U10.3",
+    "U10.50",
     "U50.4"
    ]
   },
@@ -4380,7 +4381,7 @@
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
-    "U10.4",
+    "U10.51",
     "U50.5"
    ]
   },
@@ -4431,7 +4432,7 @@
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
-    "U10.5",
+    "U10.54",
     "U51.4"
    ]
   },
@@ -4482,7 +4483,7 @@
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
-    "U10.10",
+    "U10.55",
     "U51.5"
    ]
   },
@@ -4533,7 +4534,7 @@
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
-    "U10.11",
+    "U10.56",
     "U52.3"
    ]
   },
@@ -4565,7 +4566,7 @@
     "R312.1",
     "R405.1",
     "R505.1",
-    "U10.51",
+    "U10.14",
     "R713.1"
    ]
   },
@@ -4592,7 +4593,7 @@
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
-    "U10.16",
+    "U10.59",
     "R907.2",
     "R908.1"
    ]
@@ -4606,7 +4607,7 @@
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
-    "U10.1",
+    "U10.47",
     "R909.2",
     "R910.1"
    ]
@@ -4937,7 +4938,7 @@
     "Link to -KF1 UP Squared 7100: J1 socket on CN8, UART, reset and boot requests"
    ],
    "connects": [
-    "U10.47",
+    "U10.16",
     "R804.2",
     "R805.1"
    ]
@@ -4966,7 +4967,7 @@
    ],
    "connects": [
     "R503.1",
-    "U10.50",
+    "U10.13",
     "R711.1"
    ]
   },
@@ -4980,7 +4981,7 @@
    ],
    "connects": [
     "R402.1",
-    "U10.59",
+    "U10.5",
     "R706.1"
    ]
   },
@@ -5008,7 +5009,7 @@
    ],
    "connects": [
     "R310.1",
-    "U10.57",
+    "U10.3",
     "R704.1"
    ]
   },
@@ -5022,7 +5023,7 @@
    ],
    "connects": [
     "R403.1",
-    "U10.60",
+    "U10.1",
     "R709.1"
    ]
   },
@@ -5037,7 +5038,7 @@
    ],
    "connects": [
     "R309.1",
-    "U10.58",
+    "U10.4",
     "R705.1",
     "Q25.1"
    ]
@@ -5294,7 +5295,7 @@
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
-    "U10.2",
+    "U10.60",
     "U53.3",
     "R1403.1",
     "Q15.1"
@@ -5694,7 +5695,7 @@
     "Modem alarm output X19"
    ],
    "connects": [
-    "U10.56",
+    "U10.61",
     "R720.1",
     "R1501.1"
    ]
@@ -5961,7 +5962,7 @@
     "T/RH sensors: probes X46/X47 and the board SHT40 U43, each on its own MCU I2C"
    ],
    "connects": [
-    "U10.13",
+    "U10.57",
     "R1008.1",
     "R1009.1"
    ]
@@ -5988,7 +5989,7 @@
     "T/RH sensors: probes X46/X47 and the board SHT40 U43, each on its own MCU I2C"
    ],
    "connects": [
-    "U10.14",
+    "U10.58",
     "R1006.1",
     "R1007.1"
    ]
@@ -6608,7 +6609,7 @@
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
-    "U10.55",
+    "U10.11",
     "R719.1",
     "Q28.1"
    ]
@@ -6636,7 +6637,7 @@
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
-    "U10.54",
+    "U10.10",
     "R718.1",
     "Q24.1"
    ]
@@ -7473,7 +7474,7 @@
    "lcsc": "C206887",
    "footprint": "kf2:Fuseholder_Cylinder-5x20mm_Littelfuse_646_Horizontal",
    "sheet": "Branch fuses, status LEDs and power outputs",
-   "function": "B04 F04 T2A to X11 (pins 1/2 modem, 3/4 Ethernet switch)",
+   "function": "B04 F04 T2A to X11 (pins 1/2 router, 3/4 spare)",
    "fit": "standard",
    "pins": [
     {
@@ -7492,7 +7493,7 @@
    "lcsc": "C83325",
    "footprint": "Diode_SMD:D_SMB",
    "sheet": "Branch fuses, status LEDs and power outputs",
-   "function": "B04 F04 T2A to X11 (pins 1/2 modem, 3/4 Ethernet switch)",
+   "function": "B04 F04 T2A to X11 (pins 1/2 router, 3/4 spare)",
    "fit": "standard",
    "pins": [
     {
@@ -7934,23 +7935,23 @@
    "pins": [
     {
      "pin": "1",
-     "net": "F13_OK"
+     "net": "IN_QA1"
     },
     {
      "pin": "2",
-     "net": "KF5_RSTREQ_L"
+     "net": "DEN"
     },
     {
      "pin": "3",
-     "net": "DI1_L"
+     "net": "IN_NET"
     },
     {
      "pin": "4",
-     "net": "DI2_L"
+     "net": "IN_SENS"
     },
     {
      "pin": "5",
-     "net": "DI3_L"
+     "net": "IN_HEAT"
     },
     {
      "pin": "6",
@@ -7970,11 +7971,11 @@
     },
     {
      "pin": "10",
-     "net": "DI4_L"
+     "net": "UP_RESET_DRV"
     },
     {
      "pin": "11",
-     "net": "DI5_L"
+     "net": "UP_PWRBTN_DRV"
     },
     {
      "pin": "12",
@@ -7982,11 +7983,11 @@
     },
     {
      "pin": "13",
-     "net": "PRB2_SCL_M"
+     "net": "IN_CAM2"
     },
     {
      "pin": "14",
-     "net": "PRB2_SDA_M"
+     "net": "DSEL0"
     },
     {
      "pin": "15",
@@ -7994,7 +7995,7 @@
     },
     {
      "pin": "16",
-     "net": "F12_OK"
+     "net": "HEARTBEAT_M"
     },
     {
      "pin": "17",
@@ -8118,7 +8119,7 @@
     },
     {
      "pin": "47",
-     "net": "HEARTBEAT_M"
+     "net": "F13_OK"
     },
     {
      "pin": "48",
@@ -8130,11 +8131,11 @@
     },
     {
      "pin": "50",
-     "net": "IN_CAM2"
+     "net": "DI1_L"
     },
     {
      "pin": "51",
-     "net": "DSEL0"
+     "net": "DI2_L"
     },
     {
      "pin": "52",
@@ -8146,35 +8147,35 @@
     },
     {
      "pin": "54",
-     "net": "UP_RESET_DRV"
+     "net": "DI3_L"
     },
     {
      "pin": "55",
-     "net": "UP_PWRBTN_DRV"
+     "net": "DI4_L"
     },
     {
      "pin": "56",
-     "net": "MODEM_OK_DRV"
+     "net": "DI5_L"
     },
     {
      "pin": "57",
-     "net": "IN_NET"
+     "net": "PRB2_SCL_M"
     },
     {
      "pin": "58",
-     "net": "IN_SENS"
+     "net": "PRB2_SDA_M"
     },
     {
      "pin": "59",
-     "net": "IN_HEAT"
+     "net": "F12_OK"
     },
     {
      "pin": "60",
-     "net": "IN_QA1"
+     "net": "KF5_RSTREQ_L"
     },
     {
      "pin": "61",
-     "net": "DEN"
+     "net": "MODEM_OK_DRV"
     },
     {
      "pin": "62",
@@ -9901,8 +9902,8 @@
    "rail": "24V",
    "kind": "switched_default_on",
    "default_at_board_reset": "on",
-   "connector": "X11 (pins 1/2 modem, 3/4 Ethernet switch)",
-   "load": "network: -TF1 5G modem and -KF4 Ethernet switch",
+   "connector": "X11 (pins 1/2 router, 3/4 spare)",
+   "load": "network: -TF1 router Teltonika RUTC50 and a spare 24 V output",
    "fuse": {
     "ref": "F04",
     "rating": "T2A",
@@ -9935,11 +9936,11 @@
    },
    "conductor": "0.75 mm2",
    "est_power_w": {
-    "typ": 11,
-    "max": 20
+    "typ": 8,
+    "max": 16
    },
-   "est_current_max_a": 0.83,
-   "basis": "modem 8/15 W and switch 3/5 W (estimates)",
+   "est_current_max_a": 0.67,
+   "basis": "router RUTC50 15.7 W max (datasheet); the spare shares the T2A fuse and the switch channel",
    "status_led": "green LED after the fuse: lit = branch powered"
   },
   {
@@ -10670,142 +10671,182 @@
   {
    "ref": "UP stack",
    "rect": {
-    "x": 11.4,
+    "x": 0.0,
     "y": 55.0,
     "w": 90.0,
     "h": 85.6
    },
-   "what": "under the -KF1 UP: only low parts: expanders U30/U31, rail ADC U41, U5, watchdog logic U60-U66, NTC ADC U42 and conditioning, bus 3 transceiver U55, DI isolators U50-U52"
+   "what": "under the upside-down -KF1 UP: flat parts only (NTC conditioning, UP link resistors, reset drivers, test points); I/O notch and M.2 window cut out"
   },
   {
-   "ref": "X01 U1 Q1 D1 C1",
+   "ref": "X01 D1 L4 C101 C3 C4 Q1 U1 C1 C103",
    "rect": {
-    "x": 12.0,
-    "y": 12.0,
-    "w": 28.0,
-    "h": 30.0
+    "x": 11.4,
+    "y": -0.5,
+    "w": 31.6,
+    "h": 51.5
    },
-   "what": "24 V input stage"
+   "what": "24 V input: TVS, common mode choke, X/Y capacitors, ideal diode, bulk"
   },
   {
-   "ref": "F05 SW3 SW4 J4 LED21 LED23",
+   "ref": "X02 D2 L5 C104 C6 C7 Q2 U2 C5 C106",
    "rect": {
-    "x": 12.0,
-    "y": 43.0,
-    "w": 76.0,
-    "h": 12.0
+    "x": 222.8,
+    "y": -0.5,
+    "w": 27.2,
+    "h": 51.5
    },
-   "what": "below the UP: sensor supply fuse, bus 3 DIP, maintenance DIP, UP reset header, RUN and WD OK LEDs"
+   "what": "12 V input: TVS, common mode choke, X/Y capacitors, ideal diode, bulk"
   },
   {
-   "ref": "F13 F01 F02 F03 F11 F04 F10",
+   "ref": "F01 F02 F03 F11 F04 F10",
    "rect": {
-    "x": 40.0,
-    "y": 13.0,
-    "w": 152.0,
-    "h": 27.0
+    "x": 48.8,
+    "y": 13.5,
+    "w": 113.8,
+    "h": 27.7
    },
    "what": "fuse row behind the bottom power headers"
   },
   {
    "ref": "U20 U21 U22",
    "rect": {
-    "x": 105.0,
-    "y": 42.0,
-    "w": 92.0,
-    "h": 16.0
+    "x": 89.8,
+    "y": 42.2,
+    "w": 80.0,
+    "h": 7.6
    },
-   "what": "BTT6030-2ERA switches above their fuses (outputs down)"
+   "what": "BTT6030-2ERA 24 V switches above their fuses (outputs down)"
   },
   {
-   "ref": "U6 L2 D5",
+   "ref": "U24 F14 F15 F09",
    "rect": {
-    "x": 112.0,
-    "y": 50.0,
-    "w": 36.0,
-    "h": 33.0
+    "x": 218.2,
+    "y": 52.0,
+    "w": 39.4,
+    "h": 49.1
    },
-   "what": "UP 12 V buck"
+   "what": "camera switch U24 and the tower fuses behind X10, X13, X17"
   },
   {
-   "ref": "U7 L3 D6 U24",
+   "ref": "F13",
    "rect": {
-    "x": 149.0,
-    "y": 57.0,
-    "w": 48.0,
-    "h": 29.0
+    "x": 199.5,
+    "y": 48.5,
+    "w": 27.7,
+    "h": 10.1
    },
-   "what": "camera 12 V buck and the camera switch U24 (+12V island on L4)"
+   "what": "PC 12 V fuse; +12V_UP runs to X14 on the left edge"
   },
   {
-   "ref": "F09 F15 F14",
+   "ref": "U3 L1 U4 D3 F17",
    "rect": {
-    "x": 203.0,
-    "y": 26.0,
-    "w": 27.0,
-    "h": 60.0
-   },
-   "what": "tower power fuses behind X17, X13, X10 (horizontal)"
-  },
-  {
-   "ref": "U3 L1 U4",
-   "rect": {
-    "x": 113.0,
-    "y": 87.0,
-    "w": 40.0,
-    "h": 16.0
+    "x": 99.1,
+    "y": 59.3,
+    "w": 34.5,
+    "h": 12.5
    },
    "what": "logic supply 5 V / 3.3 V"
   },
   {
-   "ref": "U40 Q10-Q12 Q17-Q19 Q21-Q23",
+   "ref": "U10 J5 SW4 LED21 LED23",
    "rect": {
-    "x": 150.0,
-    "y": 99.0,
-    "w": 52.0,
-    "h": 15.0
+    "x": 106.3,
+    "y": 76.6,
+    "w": 32.5,
+    "h": 28.6
    },
-   "what": "fan control (3V3 island on L4)"
+   "what": "STM32G0B1 right of J1 with its SWD header, maintenance switch and LEDs"
   },
   {
-   "ref": "F12 F06 F07 F08",
+   "ref": "J1",
    "rect": {
-    "x": 126.0,
-    "y": 114.0,
-    "w": 76.0,
-    "h": 27.0
+    "x": 83.4,
+    "y": 62.2,
+    "w": 6.2,
+    "h": 51.9
    },
-   "what": "DI supply and fan fuses behind the top headers"
+   "what": "socket under UP CN8"
   },
   {
-   "ref": "U44 U45 Q25 Q26",
+   "ref": "F06 F07 F08 X20 X22 X21 Q10 Q11 Q12",
    "rect": {
-    "x": 204.0,
-    "y": 84.0,
-    "w": 25.0,
-    "h": 55.0
+    "x": 171.5,
+    "y": 63.5,
+    "w": 46.4,
+    "h": 48.0
    },
-   "what": "I2C mux and probe interface behind X46, X47"
+   "what": "fan fuses, PWM drive and the 4-pin PC fan headers"
   },
   {
-   "ref": "U43",
+   "ref": "U55 D40 SW3 F05",
    "rect": {
-    "x": 216.0,
-    "y": 140.0,
-    "w": 12.0,
-    "h": 12.0
+    "x": 96.4,
+    "y": 106.3,
+    "w": 33.3,
+    "h": 34.3
    },
-   "what": "SHT40 on a slotted tongue in the top-right corner"
+   "what": "RS-485 bus 3 behind X42 and its sensor supply fuse"
   },
   {
-   "ref": "U53 K1 K2",
+   "ref": "U50 U51 U52 F12",
    "rect": {
-    "x": 196.0,
-    "y": 11.0,
-    "w": 32.0,
-    "h": 16.0
+    "x": 136.2,
+    "y": 81.5,
+    "w": 83.2,
+    "h": 45.9
+   },
+   "what": "isolated inputs behind X30-X34 and the DI supply fuse"
+  },
+  {
+   "ref": "U47 U46 D53 D54 D55 D56 D57 D58",
+   "rect": {
+    "x": 29.6,
+    "y": 111.4,
+    "w": 47.6,
+    "h": 28.8
+   },
+   "what": "NTC inputs under the UP, beside the M.2 window"
+  },
+  {
+   "ref": "Q25 Q26 U45 U43",
+   "rect": {
+    "x": 234.0,
+    "y": 116.5,
+    "w": 19.7,
+    "h": 18.0
+   },
+   "what": "probe supply and I2C protection, SHT40 on its slotted island"
+  },
+  {
+   "ref": "U53 K1 D28",
+   "rect": {
+    "x": 182.1,
+    "y": 15.1,
+    "w": 17.2,
+    "h": 17.6
    },
    "what": "-KF5 cross-link behind X36"
+  },
+  {
+   "ref": "Q29 D29",
+   "rect": {
+    "x": 209.6,
+    "y": 15.1,
+    "w": 7.6,
+    "h": 9.0
+   },
+   "what": "modem alarm behind X19"
+  },
+  {
+   "ref": "J4 U54 Q24 Q28 K2",
+   "rect": {
+    "x": 11.0,
+    "y": 94.5,
+    "w": 29.0,
+    "h": 54.9
+   },
+   "what": "UP reset and power button: J4 at UP CN17, drivers under the UP"
   }
  ],
  "fuse_holders_placed": [
@@ -11011,8 +11052,8 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "C3,C4,C6,C7,C1201,C1601,C1602,C1603,C1604,C1605,C1606,C1607",
-   "qty_per_board": 12,
+   "refs": "C3,C4,C6,C7,C1201,C1601,C1602,C1603,C1604,C1605,C1606,C1607,C1608,C1609",
+   "qty_per_board": 14,
    "mpn": "CC1206KKX7RCBB472",
    "value": "4.7nF 1kV",
    "footprint": "C_1206_3216Metric",
@@ -11689,14 +11730,14 @@
   {
    "refs": "R1206",
    "qty_per_board": 1,
-   "mpn": "0603WAF1004T5E",
+   "mpn": "1206W4F1004T5E",
    "value": "1M",
-   "footprint": "R_0603_1608Metric",
-   "lcsc": "C22935",
+   "footprint": "R_1206_3216Metric",
+   "lcsc": "C17927",
    "jlc_class": "basic",
-   "jlc_stock": 5572960,
+   "jlc_stock": 2467609,
    "moq": 1,
-   "unit_price_usd_qty1": 0.0016,
+   "unit_price_usd_qty1": 0.0036,
    "checked": "2026-11-23"
   },
   {
@@ -12331,7 +12372,7 @@
   }
  },
  "cost_summary": {
-  "board_parts_usd_qty1": 104.8,
+  "board_parts_usd_qty1": 104.87,
   "basis": "JLC unit price at quantity 1 per part, without PCB, assembly and setup fees",
   "date": "2026-11-23"
  },
@@ -12449,51 +12490,51 @@
    {
     "pin": 1,
     "port": "PC11",
-    "net": "F13_OK",
-    "function": "GPIO in",
-    "reset_default": ""
+    "net": "IN_QA1",
+    "function": "GPIO out",
+    "reset_default": "pull-down: OFF / low while the MCU is in reset"
    },
    {
     "pin": 2,
     "port": "PC12",
-    "net": "KF5_RSTREQ_L",
-    "function": "GPIO in (EXTI)",
-    "reset_default": ""
+    "net": "DEN",
+    "function": "GPIO out",
+    "reset_default": "pull-down: OFF / low while the MCU is in reset"
    },
    {
     "pin": 3,
     "port": "PC13",
-    "net": "DI1_L",
-    "function": "GPIO in",
-    "reset_default": ""
+    "net": "IN_NET",
+    "function": "GPIO out (low drive, input of U21 only)",
+    "reset_default": "pull-up 10k: ON / high while the MCU is in reset"
    },
    {
     "pin": 4,
     "port": "PC14",
-    "net": "DI2_L",
-    "function": "GPIO in",
-    "reset_default": ""
+    "net": "IN_SENS",
+    "function": "GPIO out (low drive, input of U21 only)",
+    "reset_default": "pull-up 10k: ON / high while the MCU is in reset"
    },
    {
     "pin": 5,
     "port": "PC15",
-    "net": "DI3_L",
-    "function": "GPIO in",
-    "reset_default": ""
+    "net": "IN_HEAT",
+    "function": "GPIO out (low drive, input of U22 only)",
+    "reset_default": "pull-up 10k: ON / high while the MCU is in reset"
    },
    {
     "pin": 10,
     "port": "PF0",
-    "net": "DI4_L",
-    "function": "GPIO in",
-    "reset_default": ""
+    "net": "UP_RESET_DRV",
+    "function": "GPIO out",
+    "reset_default": "pull-down: OFF / low while the MCU is in reset"
    },
    {
     "pin": 11,
     "port": "PF1",
-    "net": "DI5_L",
-    "function": "GPIO in",
-    "reset_default": ""
+    "net": "UP_PWRBTN_DRV",
+    "function": "GPIO out",
+    "reset_default": "pull-down: OFF / low while the MCU is in reset"
    },
    {
     "pin": 12,
@@ -12505,16 +12546,16 @@
    {
     "pin": 13,
     "port": "PC0",
-    "net": "PRB2_SCL_M",
-    "function": "I2C3_SCL",
-    "reset_default": ""
+    "net": "IN_CAM2",
+    "function": "GPIO out",
+    "reset_default": "pull-down: OFF / low while the MCU is in reset"
    },
    {
     "pin": 14,
     "port": "PC1",
-    "net": "PRB2_SDA_M",
-    "function": "I2C3_SDA",
-    "reset_default": ""
+    "net": "DSEL0",
+    "function": "GPIO out",
+    "reset_default": "pull-down: OFF / low while the MCU is in reset"
    },
    {
     "pin": 15,
@@ -12526,8 +12567,8 @@
    {
     "pin": 16,
     "port": "PC3",
-    "net": "F12_OK",
-    "function": "GPIO in",
+    "net": "HEARTBEAT_M",
+    "function": "GPIO in (EXTI)",
     "reset_default": ""
    },
    {
@@ -12743,8 +12784,8 @@
    {
     "pin": 47,
     "port": "PA15",
-    "net": "HEARTBEAT_M",
-    "function": "GPIO in (EXTI)",
+    "net": "F13_OK",
+    "function": "GPIO in",
     "reset_default": ""
    },
    {
@@ -12764,16 +12805,16 @@
    {
     "pin": 50,
     "port": "PD0",
-    "net": "IN_CAM2",
-    "function": "GPIO out",
-    "reset_default": "pull-down: OFF / low while the MCU is in reset"
+    "net": "DI1_L",
+    "function": "GPIO in",
+    "reset_default": ""
    },
    {
     "pin": 51,
     "port": "PD1",
-    "net": "DSEL0",
-    "function": "GPIO out",
-    "reset_default": "pull-down: OFF / low while the MCU is in reset"
+    "net": "DI2_L",
+    "function": "GPIO in",
+    "reset_default": ""
    },
    {
     "pin": 52,
@@ -12792,56 +12833,56 @@
    {
     "pin": 54,
     "port": "PD4",
-    "net": "UP_RESET_DRV",
-    "function": "GPIO out",
-    "reset_default": "pull-down: OFF / low while the MCU is in reset"
+    "net": "DI3_L",
+    "function": "GPIO in",
+    "reset_default": ""
    },
    {
     "pin": 55,
     "port": "PD5",
-    "net": "UP_PWRBTN_DRV",
-    "function": "GPIO out",
-    "reset_default": "pull-down: OFF / low while the MCU is in reset"
+    "net": "DI4_L",
+    "function": "GPIO in",
+    "reset_default": ""
    },
    {
     "pin": 56,
     "port": "PD6",
-    "net": "MODEM_OK_DRV",
-    "function": "GPIO out",
-    "reset_default": "pull-down: OFF / low while the MCU is in reset"
+    "net": "DI5_L",
+    "function": "GPIO in",
+    "reset_default": ""
    },
    {
     "pin": 57,
     "port": "PB3",
-    "net": "IN_NET",
-    "function": "GPIO out",
-    "reset_default": "pull-up 10k: ON / high while the MCU is in reset"
+    "net": "PRB2_SCL_M",
+    "function": "I2C3_SCL",
+    "reset_default": ""
    },
    {
     "pin": 58,
     "port": "PB4",
-    "net": "IN_SENS",
-    "function": "GPIO out",
-    "reset_default": "pull-up 10k: ON / high while the MCU is in reset"
+    "net": "PRB2_SDA_M",
+    "function": "I2C3_SDA",
+    "reset_default": ""
    },
    {
     "pin": 59,
     "port": "PB5",
-    "net": "IN_HEAT",
-    "function": "GPIO out",
-    "reset_default": "pull-up 10k: ON / high while the MCU is in reset"
+    "net": "F12_OK",
+    "function": "GPIO in",
+    "reset_default": ""
    },
    {
     "pin": 60,
     "port": "PB6",
-    "net": "IN_QA1",
-    "function": "GPIO out",
-    "reset_default": "pull-down: OFF / low while the MCU is in reset"
+    "net": "KF5_RSTREQ_L",
+    "function": "GPIO in (EXTI)",
+    "reset_default": ""
    },
    {
     "pin": 61,
     "port": "PB7",
-    "net": "DEN",
+    "net": "MODEM_OK_DRV",
     "function": "GPIO out",
     "reset_default": "pull-down: OFF / low while the MCU is in reset"
    },

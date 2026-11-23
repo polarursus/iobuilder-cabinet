@@ -81,14 +81,14 @@ def _hull_rect(boxes):
     return (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
 
 
-INPUTS = (('X01', 'D1', 'L4', 'Q1'), ('X02', 'D2', 'L5', 'Q2'))
+INPUTS = (('X01', 'D1', 'L4', 'Q1', 'C3', 'U1'), ('X02', 'D2', 'L5', 'Q2', 'C6', 'U2'))
 
 
 def input_stage(c):
     """Per input (pcb_place_power geometry): the line and the 0 V of the connector, the TVS and the
     choke input as one pour each; the filtered line from the choke output down to the MOSFET
     sources; the drain tab with a via array to the L4 plane; a via grid under the choke's 0 V pad."""
-    for cid, tvs, cmc, fet in INPUTS:
+    for cid, tvs, cmc, fet, ycap, ctl in INPUTS:
         fp = c.fps[cid]
         raw = c.pad_obj(cmc, 1).GetNetname()
         gnd_in = c.pad_obj(cmc, 2).GetNetname()
@@ -101,32 +101,47 @@ def input_stage(c):
         src = [_pad_box(c, fet, n, grow=0.0) for n in (1, 2, 3)]
         gate = _pad_box(c, fet, 4, grow=0.0)
         x_right = gate[0] - 0.45
+        # the filtered line also runs under the choke body, between its pad rows, to the Y capacitor
+        yb = _pad_box(c, ycap, 1, grow=0.0)
+        band = (min(yb[0], p4[0]), yb[1] - 0.3, max(yb[2], x_right), yb[3] + 0.3)
         _zones(c, filt, [(min(b[0] for b in src) - 0.3, p4[1], x_right, max(b[3] for b in src) + 0.2),
-                         (p4[0], p4[1], x_right, p4[3])])
+                         (p4[0], p4[1], x_right, p4[3]), band])
         rail = c.pad_obj(fet, 5).GetNetname()
         x0, y0, x1, y1 = _pad_box(c, fet, 5, grow=0.4)
+        x1 -= 0.4                       # flush with the tab toward the controller: its 0 V pin takes a via there
         _zone(c, rail, _rect(x0, y0, x1, y1))
         for x in (x0 + 0.8, (x0 + x1) / 2, x1 - 0.8):
             for y in (y0 + 0.8, (y0 + y1) / 2, y1 - 0.8):
                 c.via(rail, x, y, 0.8, 0.4)
+        # the controller's anode (pin 3) takes the filtered line from a via in the pour over L6, under
+        # the MOSFET gate and its run to the controller; EN (pin 6) is tied to pin 3 under the body
+        ax, ay = x_right - 0.6, gate[1] - 0.6
+        u3, u6 = c.pad(ctl, 3), c.pad(ctl, 6)
+        u3b = _pad_box(c, ctl, 3, grow=0.0)
+        bx, by = u3[0], u3b[1] - 0.75
+        c.via(filt, ax, ay)
+        c.via(filt, bx, by)
+        c.track(filt, [(ax, ay), (bx, by)], 0.3, layer='B')
+        c.track(filt, [(bx, by), u3], 0.3)
+        ux = c.pos(ctl)[0]
+        c.track(filt, [u3, (ux, u3[1]), (ux, u6[1]), u6], 0.25)
         gx0, gy0, gx1, gy1 = _pad_box(c, cmc, 3, grow=0.0)
         for x in (gx0 + 0.6, gx1 - 0.6):
             for y in (gy0 + 0.6, gy1 - 0.6):
                 c.via('GND', x, y)
 
 
-def _bond_path(obs, a, b, net, width):
-    """A straight or L-shaped track from a to b that keeps 1 mm from other nets' copper."""
+def _bond_path(obs, a, b, net, width, layer):
+    """A straight or L-shaped track from a to b on one outer layer, 1 mm from other nets' copper."""
     import math
     half = width / 2
-    cands = [[a, b], [a, (b[0], a[1]), b], [a, (a[0], b[1]), b]]
-    for pts in cands:
+    for pts in ([a, b], [a, (b[0], a[1]), b], [a, (a[0], b[1]), b]):
         ok = True
         for p, q in zip(pts, pts[1:]):
             n = max(2, int(math.hypot(q[0] - p[0], q[1] - p[1]) / 0.1))
             for i in range(n + 1):
                 t = i / n
-                if not obs.free(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, half, net, 1.0):
+                if not obs.free(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, half, net, 1.0, layer):
                     ok = False
                     break
             if not ok:
@@ -137,8 +152,10 @@ def _bond_path(obs, a, b, net, width):
 
 
 def chassis_bonds(c, log=print):
-    """Each mounting hole (net CHASSIS_Hn) to the CHASSIS pads of its capacitors on L1 (1 mm track,
-    1 mm from other nets), X42 pin 5 to H5 on L6."""
+    """Each mounting hole (net CHASSIS_Hn) to the CHASSIS pads of its capacitors and shield pins:
+    1 mm tracks, 1 mm from other nets, nearest target first and each from the closest point already
+    joined; SMD pads on L1, through-hole pins on L6 where L1 is taken."""
+    import math
     from .pcb_finish import Obstacles
     obs = Obstacles(c.b)
     failed = []
@@ -149,24 +166,35 @@ def chassis_bonds(c, log=print):
         net = list(fp.Pads())[0].GetNetname()
         if not net.startswith('CHASSIS'):
             continue
-        hx, hy = from_k(fp.GetPosition())
-        for other in c.b.GetFootprints():
-            if other is fp:
-                continue
-            for p in other.Pads():
-                if p.GetNetname() != net:
-                    continue
-                tx, ty = from_k(p.GetPosition())
-                layer = 'F' if p.GetAttribute() == pcbnew.PAD_ATTRIB_SMD else 'B'
-                pts = _bond_path(obs, (hx, hy), (tx, ty), net, 1.0)
-                if pts is None:
-                    failed.append('%s-%s.%s' % (ref, other.GetReference(), p.GetNumber()))
-                    continue
-                c.track(net, pts, 1.0, layer=layer)
-                for a, b in zip(pts, pts[1:]):
-                    obs.items.append(('F' if layer == 'F' else 'B', 'seg', (a, b, 0.5), net))
-                    for key in obs._cells(obs.items[-1]):
-                        obs.grid.setdefault(key, []).append(obs.items[-1])
+        joined = [(from_k(fp.GetPosition()), True)]            # (point, through-hole)
+        targets = [(from_k(p.GetPosition()), p.GetAttribute() != pcbnew.PAD_ATTRIB_SMD, o.GetReference(), p.GetNumber())
+                   for o in c.b.GetFootprints() if o is not fp for p in o.Pads() if p.GetNetname() == net]
+        stuck = []
+        while targets:
+            targets.sort(key=lambda t: min(math.hypot(t[0][0] - j[0][0], t[0][1] - j[0][1]) for j in joined))
+            (tx, ty), tht, oref, num = item = targets.pop(0)
+            done = False
+            for (jx, jy), jtht in sorted(joined, key=lambda j: math.hypot(tx - j[0][0], ty - j[0][1])):
+                layers = ['F'] + (['B'] if tht and jtht else [])
+                for layer in layers:
+                    pts = _bond_path(obs, (jx, jy), (tx, ty), net, 1.0, layer)
+                    if pts:
+                        c.track(net, pts, 1.0, layer=layer)
+                        for a, b in zip(pts, pts[1:]):
+                            obs.items.append((layer, 'seg', (a, b, 0.5), net))
+                            for key in obs._cells(obs.items[-1]):
+                                obs.grid.setdefault(key, []).append(obs.items[-1])
+                        done = True
+                        break
+                if done:
+                    break
+            if done:
+                joined.append(((tx, ty), tht))
+                targets += stuck              # a new joined point may reach the ones that failed so far
+                stuck = []
+            else:
+                stuck.append(item)
+        failed += ['%s-%s.%s' % (ref, t[2], t[3]) for t in stuck]
     log('chassis bonds: %s' % ('all joined' if not failed else 'open ' + ', '.join(failed)))
 
 

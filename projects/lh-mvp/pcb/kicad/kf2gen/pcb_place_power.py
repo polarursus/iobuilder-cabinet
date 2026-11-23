@@ -8,7 +8,7 @@ from .pcb_place import pin_xy
 # line top left, pin 3 the 0 V top right), the X capacitor across its outputs, the ideal diode
 # MOSFET above with its sources down and the drain tab up; pcb_route.input_stage pours the nodes
 TVS_Y, CMC_Y, XCAP_Y, FET_Y = 17.4, 29.0, 38.6, 44.4
-FET_DX, CTRL_DX = -3.0, 2.6
+FET_DX, CTRL_DX = -3.0, 2.8
 
 
 def input_stage(P, cid, tvs, cmc, ic, fet, bulk, ychips, side, rail):
@@ -36,7 +36,7 @@ def input_stage(P, cid, tvs, cmc, ic, fet, bulk, ychips, side, rail):
 
 def inputs(P):
     input_stage(P, 'X01', 'D1', 'L4', 'U1', 'Q1', 'C1', ('C3', 'C4'), -1, '+24V')
-    input_stage(P, 'X02', 'D2', 'L5', 'U2', 'Q2', 'C5', ('C6', 'C7'), +1, '+12V')
+    input_stage(P, 'X02', 'D2', 'L5', 'U2', 'Q2', 'C5', ('C6', 'C7'), -1, '+12V')
     f = P.find
     # rail LEDs and test points beside their inputs
     P.near(f('R', '+24V', 'LED17_A'), 16.0, 52.0, 90, radius=4)

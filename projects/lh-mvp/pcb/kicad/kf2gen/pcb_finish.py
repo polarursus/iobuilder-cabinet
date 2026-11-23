@@ -55,10 +55,13 @@ class Obstacles:
             for j in range(int(y0 // 5) - 1, int(y1 // 5) + 2):
                 yield (i, j)
 
-    def free(self, x, y, r, net, clearance):
+    def free(self, x, y, r, net, clearance, layer=None):
+        """layer 'F' or 'B': only copper on that layer (and through-hole items) counts."""
         mine = net.startswith('CHASSIS_H')
         for it in self.grid.get((int(x // 5), int(y // 5)), []):
             if it[3] == net:
+                continue
+            if layer is not None and it[0] is not None and it[0] != layer:
                 continue
             need = max(clearance, 1.0) if mine or it[3].startswith('CHASSIS_H') else clearance
             kind, g = it[1], it[2]

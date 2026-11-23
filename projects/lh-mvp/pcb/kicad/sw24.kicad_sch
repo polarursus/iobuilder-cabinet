@@ -352,17 +352,17 @@
 		(effects (font (size 1.27 1.27)) (justify left bottom))
 		(uuid "2bd3fc85-999c-5083-83bd-22cc63178c68")
 	)
-	(text "ch1 = network, modem and Ethernet switch on one output (F04). MCU in reset or dead: the 10k pulls on the"
+	(text "ch1 = network: router -TF1 (X11.1/2) and a spare (X11.3/4) on one output (F04). MCU in reset or dead: the pulls"
 		(exclude_from_sim no)
 		(at 15.24 41.4 0)
 		(effects (font (size 1.27 1.27)) (justify left bottom))
-		(uuid "77a256fe-e75d-521f-9ce3-e7de234a2cc6")
+		(uuid "69b1f8ad-2e9e-5b2e-841e-392a10a97fa2")
 	)
-	(text "MCU side set the defaults (network and sensor supply ON, -KF5 and spare OFF)."
+	(text "set the defaults (network and sensor supply ON, -KF5 and spare OFF)."
 		(exclude_from_sim no)
 		(at 15.24 44.6 0)
 		(effects (font (size 1.27 1.27)) (justify left bottom))
-		(uuid "3c7eee25-a69d-58d0-95d3-e295e0425fa0")
+		(uuid "fa85fa32-f179-545e-a533-40677f6b1fa4")
 	)
 	(wire
 		(pts (xy 30.48 68.58) (xy 27.94 68.58))

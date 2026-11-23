@@ -135,6 +135,10 @@ class _Field:
                 b = _box(d.GetBoundingBox(), EDGE_GAP)
                 if b[0] > EDGE_GAP and b[1] > EDGE_GAP and b[2] < W - EDGE_GAP and b[3] < H - EDGE_GAP:
                     self.boxes.append(b)
+        from .pcb_build import NO_COPPER       # the notch and the cut-outs
+        for x0, y0, x1, y1 in NO_COPPER:
+            g = EDGE_GAP - 0.5
+            self.boxes.append((x0 - g, y0 - g, x1 + g, y1 + g))
         self.texts = []
         self.inner = (EDGE_GAP, EDGE_GAP, W - EDGE_GAP, H - EDGE_GAP)
         # part bodies: silk under a part is hidden after assembly (courtyard less its margin)
@@ -233,8 +237,8 @@ def _place_label(t, data, body, field):
     both further in, the number and first word last. True when one fits."""
     full = t.GetText()
     first = ' '.join(full.split()[:2])
-    for label, depth in ((full, 8.0), (data['short'], 8.0), (full, 30.0), (data['short'], 30.0),
-                         (first, 8.0), (first, 30.0)):
+    for label, depth in ((full, 8.0), (data['short'], 8.0), (full, 36.0), (data['short'], 36.0),
+                         (first, 8.0), (first, 36.0)):
         t.SetText(label)
         if _try(t, field, _label_behind(t, body, data['normal'], depth), reach=2.0, keep=False):
             return True
@@ -314,14 +318,17 @@ def _label_spots(t):
     return [s for _, s in sorted(spots, key=lambda s: s[0])]
 
 
-def place_labels(board, field, roles):
-    """The other board labels on the top silk, in the order they were written."""
+def place_labels(board, field, roles, alts=False):
+    """The other board labels on the top silk, in the order they were written; alts=True places only
+    the labels with their own spot list (fuse ratings), before the header labels take the room."""
     moved = stuck = 0
     for t in [d for d in board.GetDrawings() if d.GetClass() == 'PCB_TEXT' and d.GetLayer() == pcbnew.F_SilkS]:
-        if t.m_Uuid.AsString() in roles:
+        role = roles.get(t.m_Uuid.AsString())
+        if (role and role[0] != 'alts') or (role is not None) != alts:
             continue
         before = from_k(t.GetPosition())
-        if not _try(t, field, _label_spots(t)):
+        spots = [tuple(sp) for sp in role[1]['spots']] if role else []
+        if not _try(t, field, _label_spots(t)[:1] + spots + _label_spots(t)[1:]):
             stuck += 1
         elif from_k(t.GetPosition()) != before:
             moved += 1
@@ -376,8 +383,10 @@ def tidy(board):
         role = ROLES.get(t.m_Uuid.AsString()) if t.GetClass() == 'PCB_TEXT' else None
         if role and role[0] == 'fixed':
             field.texts.append(_tbox(t))
+    moved_f, stuck_f = place_labels(board, field, ROLES, alts=True)
     pins, dropped, stuck_c = place_connectors(board, field, ROLES)
     moved, stuck = place_labels(board, field, ROLES)
+    moved, stuck = moved + moved_f, stuck + stuck_f
     placed, hidden = place_designators(board, field)
     print('silk: %d outline pieces cut at the edge, %d removed; %d pin texts placed, %d dropped (no room), '
           '%d header labels without a free spot; %d labels moved, %d without a free spot; '

@@ -14,14 +14,15 @@ def rs485(P):
     xa, ya = pin_xy(P, 'X42', 3)                   # bus A
     xb, _ = pin_xy(P, 'X42', 4)                    # bus B
     P.near('D40', (xa + xb) / 2, ya - 5.2, 0, radius=3)
+    xs, ys = pin_xy(P, 'X42', 5)
+    # shield RC side by side under X42 pin 5, CHASSIS pads up toward the pin, 1 mm from the 0 V pads
+    P.near(f('C', 'CHASSIS_H5', 'GND', sheet='rs485'), xs - 1.2, ys - 9.0, 270, radius=2)
+    P.near(f('R', 'CHASSIS_H5', 'GND', sheet='rs485'), xs + 2.0, ys - 9.0, 270, radius=2)
     P.near(f('R', 'RS485_3_AU', 'RS485_3_A'), xa, ya - 10.0, 90, radius=3)
     P.near(f('R', 'RS485_3_BU', 'RS485_3_B'), xb, ya - 10.0, 90, radius=3)
     P.near('U55', (xa + xb) / 2, ya - 18.0, 90, radius=4)
     P.near(f('C', '3V3_SYS', 'GND', sheet='rs485'), xa + 3.4, ya - 18.0, 90, radius=6)
     P.near(f('R', 'RS485_3_RXD', '3V3_SYS'), xa + 3.4, ya - 21.0, 90, radius=6)
-    xs, ys = pin_xy(P, 'X42', 5)
-    P.near(f('C', 'CHASSIS_H5', 'GND', sheet='rs485'), xs + 0.4, ys - 9.0, 90, radius=3)
-    P.near(f('R', 'CHASSIS_H5', 'GND', sheet='rs485'), xs + 0.4, ys - 13.6, 270, radius=3)
     P.near('SW3', 125.0, 110.0, 0, radius=4)
     sx, sy, _ = P.pos['SW3']
     P.near(f('R', 'TERM_3', 'RS485_3_B'), sx - 6.6, sy, 90, radius=3)
@@ -91,7 +92,7 @@ def inputs(P):
     for ic, chans in (('U50', (('DI1', -1), ('DI2', 1))), ('U51', (('DI3', -1), ('DI4', 1))), ('U52', (('DI5', 1),))):
         x, y, r = P.pos[ic]
         for di, side in chans:
-            P.near(f('R', di + '_S', di + '_I'), x + side * 2.0, yr, 90, radius=2)
+            P.near(f('R', di + '_S', di + '_I'), x + side * 2.0, yr, 270 if ic in ('U50', 'U51') else 90, radius=2)
             P.near(f('R', di, di + '_S'), x + side * 5.4, yr, 90, radius=3)
 
 
