@@ -90,14 +90,31 @@ async function runOne(ctx, id, threads) {
   const cs = settingsFile(ctx, `coarse-${id}`, { threads, maxIter: 3000, minIter: 400, report: 50 });
   const grid = (h) => path.join(ctx.dir, `grid-${h}mm.json`);
   const runs = path.join(ctx.dir, 'runs.json');
-  const c1 = await solve(['run', grid(ctx.coarse), runs, id, path.join(coarseDir, id), cs], `${id} ${ctx.coarse} mm`);
-  if (c1 === 1) return { id, ok: false };
+  // A converged coarse pass newer than its grid and the runs is used again.
+  const stem = path.join(coarseDir, id);
+  const newer = (a, b) => fs.existsSync(a) && fs.existsSync(b) && fs.statSync(a).mtimeMs > fs.statSync(b).mtimeMs;
+  let reuse = false;
+  try {
+    reuse = newer(`${stem}.state`, grid(ctx.coarse)) && newer(`${stem}.state`, runs) && JSON.parse(fs.readFileSync(`${stem}.json`, 'utf8')).converged;
+  } catch (e) {
+    reuse = false;
+  }
+  if (reuse) {
+    console.log(`[${id} ${ctx.coarse} mm] converged pass of ${new Date(fs.statSync(`${stem}.state`).mtimeMs).toISOString()} used again`);
+  } else {
+    const c1 = await solve(['run', grid(ctx.coarse), runs, id, stem, cs], `${id} ${ctx.coarse} mm`);
+    if (c1 === 1) return { id, ok: false };
+  }
   if (ctx.cell === ctx.coarse) {
     ['json', 'slices.json', 'slices.bin', 'log'].forEach((ext) => fs.copyFileSync(path.join(coarseDir, `${id}.${ext}`), path.join(ctx.dir, `${id}.${ext}`)));
   } else {
     // The fine grid starts from the coarse temperatures (the flow restarts there) and solves
     // the energy every second iteration.
-    const fs2 = settingsFile(ctx, `fine-${id}`, { threads, maxIter: 1500, minIter: 150, report: 25, energyEvery: 2, pMaxIt: 30, initFrom: path.join(coarseDir, `${id}.state`), writeState: false });
+    // At most 450 iterations: the summary says whether the run met the tolerances.
+    const fs2 = settingsFile(ctx, `fine-${id}`, {
+      threads, maxIter: 450, minIter: 150, report: 25, energyEvery: 2, tMaxIt: 10, pMaxIt: 30,
+      tempTol: 0.03, massTol: 0.03, balanceTol: 0.03, initFrom: path.join(coarseDir, `${id}.state`), writeState: false
+    });
     const c2 = await solve(['run', grid(ctx.cell), runs, id, path.join(ctx.dir, id), fs2], `${id} ${ctx.cell} mm`);
     if (c2 === 1) return { id, ok: false };
   }

@@ -343,8 +343,25 @@ Wiring.siteSim = (function () {
     if (validation && validation.rows) {
       const best = {};
       validation.rows.forEach((r) => { if (!best[r.Ra] || r.cells > best[r.Ra].cells) best[r.Ra] = r; });
-      notes.push(`Validation, heated square cavity (de Vahl Davis): mean Nusselt ${Object.values(best).map((r) => `${f1(r.NuHot * 100 / 100)}`).length ? Object.values(best).map((r) => `Ra ${r.Ra.toExponential(0)} ${r.NuHot.toFixed(3)} against ${r.reference} (${sign(100 * r.error)} %, ${r.cells} cells)`).join(', ') : ''}.`);
+      notes.push(`Validation, heated square cavity (de Vahl Davis), same code path laminar: mean Nusselt ${Object.values(best).map((r) => `Ra ${r.Ra.toExponential(0)} ${r.NuHot.toFixed(3)} against ${r.reference} (${sign(100 * r.error)} %, ${r.cells} cells)`).join(', ')}.`);
     }
+    // Reading from the runs: the two arrangements side by side per case, the open joint, the
+    // camera load.
+    const byId = new Map(items.map((r) => [r.id, r]));
+    const cmp = (id) => (byId.get(id) || {}).compare;
+    const pair = [];
+    Wiring.towerNetwork.CASES.forEach((c) => {
+      const a = cmp(`${c.id}.top-down.sealed`);
+      const b = cmp(`${c.id}.bottom-up.sealed`);
+      if (!a || !b) return;
+      pair.push(`${c.title.split(':')[0]}: pane inside ${f1(a.stage2.paneIn)} / ${f1(b.stage2.paneIn)} C, camera ${f1(a.stage2.camera)} / ${f1(b.stage2.camera)} C, motor ${f1(a.stage2.motor)} / ${f1(b.stage2.motor)} C, head air ${f1(a.stage2.head)} / ${f1(b.stage2.head)} C`);
+    });
+    if (pair.length) notes.push(`Cold in at the top / at the bottom, joint with brush seal: ${pair.join('; ')}.`);
+    const open = ['summer-peak', 'winter-night'].map((id) => [cmp(`${id}.top-down.sealed`), cmp(`${id}.top-down.open`), id]).filter(([a, b]) => a && b);
+    if (open.length) notes.push(`Open rotating joint (drawn arrangement): ${open.map(([a, b, id]) => `${id.replace('-', ' ')}: leak ${f0(100 * b.stage2.leak)} % instead of ${f0(100 * a.stage2.leak)} %, camera ${f1(b.stage2.camera)} C instead of ${f1(a.stage2.camera)} C, motor ${f1(b.stage2.motor)} C instead of ${f1(a.stage2.motor)} C, pane inside ${f1(b.stage2.paneIn)} C instead of ${f1(a.stage2.paneIn)} C`).join('; ')}.`);
+    const cam8 = cmp('summer-peak.top-down.sealed.camera-8w');
+    const cam5 = cmp('summer-peak.top-down.sealed');
+    if (cam8 && cam5) notes.push(`Camera at 8 W instead of 5 W (summer peak, drawn arrangement): camera ${f1(cam8.stage2.camera)} C instead of ${f1(cam5.stage2.camera)} C (stage 1 ${f1(cam8.stage1.camera)} instead of ${f1(cam5.stage1.camera)} C).`);
     return { title: 'Air arrangement study, stage 2: 3D flow', notes, default: 'summer-peak.top-down.sealed', section: { axis: 'x', at: 0 } };
   }
 
