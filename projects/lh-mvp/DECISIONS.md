@@ -489,3 +489,38 @@ The user decided: "take the 12 V supply off the PCB and put it separately, as in
 | `tb2-open-fuses` | Confirm that -TB2's overload current (constant current 10.5-13 A, 2.1-2.6 x the T5A of F13) opens the board fuses in time. | -TB2, F13-F15 |
 | `tb1-open-class` | -TB1 XDR-480-24 was sized for the about 255 W peak with the 12 V made on the board; the 24 V peak is now about 180 W. Whether -TB1 stays in the 480 W class is open. | -TB1 |
 | `tb2-open-r3` | R3 is under the 20 % reserve target (15 %). | cabinet.js R3 |
+
+## EMC measures (2026-11-23)
+
+The user: "take every theoretical step" for EMC. Cabinet and wiring side committed as 956fba1; the board side is part of -KF2 rev 0.3. All prices are search snapshots, to confirm on the live pages before ordering.
+
+| Id | Decision | Why | Where | Source |
+|---|---|---|---|---|
+| `emc-go` | Take every EMC measure in the MVP design. | User. | project | user |
+| `emc-rf1` | -RF1 Schaffner FN2090-16-06 (16 A, two-stage, 0.93 mA leakage; DigiKey about 56 EUR, 513 in stock) for the whole box, after -QB1 and -FA1, before -PG1 and -FB1 (wires 79-81, 6, 9), on bare metal of the gland plate next to -WD1; line and load wires leave on opposite sides. Cheaper equivalent: DIT TB1-16A0D0 (about 27 EUR). | The A6 manual lists an EMC filter on the drive input; box worst case about 10-12 A; before the RCCB its leakage does not load -FB1. | data.js -RF1; cabinet.js walls | Claude |
+| `emc-motor-encoder` | Motor cable -WD2 and encoder cable -WG1 are the shielded kit cables (AS7-C-PWB075, AS7-C-ENC076-BAT), clamped 360 deg on Phoenix SKS 8-D clamps on the bare plate under -TA1 and on the bonded tower frame at the motor; ferrite ring Wuerth 74270097 on U/V/W at the drive. Cheaper clamp: icotek SKL 3-6. | A6 manual 3.4.3 and 15.3. | WD2, WG1; cabinet.js TA1 | Claude |
+| `emc-braid` | The tower signal cables run in one tinned copper braid sleeve (25 mm, about 5 EUR/m) inside the conduit, bonded 360 deg at the box wall (Phoenix SK 35-D) and at the tower stub; the motor cable runs outside the sleeve. | Far cheaper than a metal conduit with EMC fittings; separates the motor cable from the signals inside one conduit. | cabinet.js braid bond | Claude |
+| `emc-bond-tower` | 6 mm2 H07V-K green-yellow bonding conductor (wire 78) from the earth stud -XE2 at the conduit entry to the tower frame -XE3, through the conduit; -XE2 also takes PE from -XE1 (wire 77). | Short bonding loop at the cable entry. | wires 77, 78 | Claude, from the user's measure list |
+| `emc-braids` | Earth braids: door to body and gland plate to body (Schneider NSYEB156D6), mounting plate to body (NSYEB2025D8); -TA1 on the bare galvanised plate. | Spacial accessories; RF bonding needs short wide braids, not a PE wire. | cabinet.js walls, TA1 | Claude |
+| `emc-shields` | Shields earthed at the box end only, open at the sensor: tower probe -WG4 LiYCY 4 x 0.25, tower NTC leads -WG30..33 LiYCY 2 x 0.25 on SKS 8-D clamps beside -KF2; outside probe -WG13 360 deg through the EMC nut of -XF1; bus 3 (-WG35, -WG34) Lapp UNITRONIC BUS LD 2 x 2 x 0.22, shield on -KF2 X42.5 only. Wires 59-61 retired. | User measure list. | data.js cables | Claude |
+| `emc-ducts` | 230 V and the motor cable in D6; 24 V, 12 V and signals in D1, V1, V2 and D4. | Segregation. | cabinet.js ducts.carries | Claude |
+| `emc-tower` | Tower: every static tube joint (base, shell, head tube to floor rim) gets a bonding link across the EPDM band (short tinned braid, or a serrated contact screw on bare metal at one of the six M6 screws); a flexible tinned braid from the stationary frame to the rotating head inside the cable loop (+-90 deg); the braid sleeve bonded 360 deg at the tower conduit stub; -XE3 on bare metal of the base tube or plinth; the motor and encoder shields clamped at the bonded motor bracket. | The tube stack and the head as one bonded shield. | tower files (to draw after the stage 2 simulation) | Claude |
+
+| Id | Open item | Where |
+|---|---|---|
+| `emc-open-d6` | The conduit enters at the R3 level, so the braided signal bundle shares about 140 mm of D6 with 230 V and the motor cable: a divider in D6, or the conduit above D6. | cabinet.js D6, site.js conduit |
+| `emc-open-30cm` | The A6 manual asks 30 cm between the motor cable and the signal or encoder cables, which one conduit cannot give: a second conduit for the motor cable? | WD2, conduit |
+| `emc-open-rcd` | The A6 manual asks for a type B RCD of at least 100 mA; -FB1 is 30 mA type F. To settle with the risk assessment (Safecon). | -FB1 |
+| `emc-open-xf1-nut` | The M16 EMC nut order number for -XF1 is not found. | -XF1 |
+| `emc-open-antennas` | The 5G antenna cables and bulkheads stay away from the motor cable and the drive; antennas not placed. | -TF1 |
+| `emc-open-ec1-entry` | If the -EC1 Modbus connector is outside the box, WG34 enters through an EMC gland (SKINTOP MS-SC-M20). | WG34 |
+| `emc-open-s3d-door-lead` | Does the NSYS3D8640P ship with a door earth lead? | enclosure |
+| `emc-open-bundle` | Tower bundle diameter about 25 mm against the 25 mm sleeve: measure, else the next size. | braid |
+
+## -KF2 rev 0.2 silk and the UP model (2026-11-23)
+
+| Id | Decision | Why | Where | Source |
+|---|---|---|---|---|
+| `kf2-r2-silk-labels` | Header labels "Xnn FUNCTION -DEVICE" from `silk_label` (names as in data.js), reading from the edge the header faces, pin texts where they fit; the foundry manual's header logo (iobuilder-header.png, traced to silk polygons, 50 x 7.4 mm) with name, designation, revision, date, 24 V PELV and an S/N field on the top. Rev 0.3: labels of connectors and fuses at least 1.5 mm and bold (user). | User requests. | silk.py, silk_tidy.py, bitmap_silk.py | user (labels, logo), Claude (placement) |
+| `kf2-up-model` | The UP Squared 7100 model comes from AAEON's STEP (UP-Squared-7100-2D3D-Drawing.zip from the user), meshed through KiCad (occt-import-js gave no triangles), without its 32 mm case spacers: cad/KF1_up-squared-7100/. Measured: CN8 centre at the spec's (97.9, 107.5), 8.8 mm high; I/O band 28 mm high and 28 mm deep; heatsink 18.2 mm. Rev 0.3: the UP upside down (heatsink out), CN8 into a standard 8.5 mm socket (11 mm gap), all five holes on standoffs, the I/O band through a cut-out in the -KF2 left edge, -KF2 about 20 mm off the plate, board 270 x 152. | User: heatsink outwards, plugged directly; the raised sockets in stock give at most 16 mm, too little for the 28 mm I/O band, and an overhang leaves two UP holes unsupported. | registry boards[].attachments; rev 0.3 | user (mounting), Claude and the KiCad agent (geometry) |
+
