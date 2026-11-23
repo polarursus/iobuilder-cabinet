@@ -63,11 +63,43 @@ Wiring.towerSight = (function () {
   // The beam: half width and height at a path length s (mm) from the entrance pupil, which sits
   // at the lens front; the path runs up to the mirror at the lens height, then out through the
   // pane. The lens front and the mirror are the PoC model's.
+  // The mirror (136 mm wide, tested on the PoC) clips the pupil across; past it the beam keeps
+  // that width plus the field. The fold sits on the lens axis (the lens box centre in z).
   const lensTop = 1019.7 + P.dz;
-  const mirror = { x0: -68.8, x1: 67.4 };
-  const pupilToPane = (lens - lensTop) + winR;
-  const at = (s) => [camera.pupil / 2 + s * Math.tan(halfH * Math.PI / 180), camera.pupil / 2 + s * Math.tan(halfV * Math.PI / 180)];
-  const beam = { at: (d) => at(pupilToPane + d), atPane: at(pupilToPane), atMirror: at(lens - lensTop), mirrorWidth: mirror.x1 - mirror.x0, pupilToPane };
+  const mirror = { x0: -68.8, x1: 67.4, z0: -68.4, z1: 96.5 };
+  const foldZ = (-81.2 + 105) / 2;
+  const toMirror = lens - lensTop;
+  const pupilToPane = toMirror + winR + foldZ;
+  const tH = Math.tan(halfH * Math.PI / 180);
+  const tV = Math.tan(halfV * Math.PI / 180);
+  const mirrorHalf = (mirror.x1 - mirror.x0) / 2;
+  const at = (s) => [Math.min(camera.pupil / 2 + toMirror * tH, mirrorHalf) + Math.max(0, s - toMirror) * tH, camera.pupil / 2 + s * tV];
+  const beam = { at: (d) => at(pupilToPane + d), atPane: at(pupilToPane), atMirror: [camera.pupil / 2 + toMirror * tH, camera.pupil / 2 + toMirror * tV], mirrorWidth: 2 * mirrorHalf, pupilToPane };
+
+  // Share of the light a square front glass (side, seat lip per side, mm) lets through, against
+  // the tested set-up with the mirror alone, for the centre and a corner of the image: rays from
+  // the pupil disc, clipped by the mirror across and by the clear aperture at the pane.
+  function glassCheck(side, lip) {
+    const half = side / 2 - lip;
+    const share = (fx, fy, glass) => {
+      let n = 0;
+      let pass = 0;
+      const r = camera.pupil / 2;
+      for (let i = -r; i <= r; i += 1.5) {
+        for (let j = -r; j <= r; j += 1.5) {
+          if (i * i + j * j > r * r) continue;
+          n++;
+          const mx = i + toMirror * fx;
+          if (mx < mirror.x0 || mx > mirror.x1) continue;
+          if (glass && (Math.abs(i + pupilToPane * fx) > half || Math.abs(j + pupilToPane * fy) > half)) continue;
+          pass++;
+        }
+      }
+      return pass / n;
+    };
+    const ratio = (fx, fy) => share(fx, fy, true) / share(fx, fy, false);
+    return { side, clear: 2 * half, centre: ratio(0, 0), corner: ratio(tH, tV) };
+  }
   const ends = [0, camera.range].map((d) => {
     const [w, h] = beam.at(d);
     const z = -winR - d;
@@ -103,6 +135,6 @@ Wiring.towerSight = (function () {
     prims: [frustum, { cyl: { r: 2, a: [0, lens, -winR], b: [0, lens, -winR - camera.range] }, alpha: 1 }]
   }];
 
-  return { parts, blocked, blockedInSector, width, results, tallest, halfV, halfH, headAngle, camera, beam };
+  return { parts, blocked, blockedInSector, width, results, tallest, halfV, halfH, headAngle, camera, beam, glassCheck };
 })();
 Wiring.siteParts.sight = Wiring.towerSight.parts;
