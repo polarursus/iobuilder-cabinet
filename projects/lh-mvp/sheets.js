@@ -22,7 +22,7 @@ Wiring.sheets = [
     id: '3', kind: 'wiring', short: '24 V & PCs',
     title: '24 V supply, control board, computers and the drive contactor', width: 1600, height: 1130,
     positions: {
-      XE1: [40, 60], TB1: [40, 475], QA1: [40, 715], KF2: [370, 60], XD3: [370, 550], KF1: [700, 60],
+      XE1: [40, 60], TB1: [40, 475], QA1: [40, 715], KF2: [370, 60], XD3: [370, 600], KF1: [700, 60],
       KF5: [700, 325]
     }
   },
@@ -36,20 +36,26 @@ Wiring.sheets = [
   },
   {
     id: '5', kind: 'wiring', short: 'Buses & signals',
-    title: 'Sensor buses, energy meter, box signals and network', width: 1600, height: 1130,
+    title: 'Energy meter and climate unit bus, box signals, outside probe and network', width: 1600, height: 1130,
     positions: {
-      PG1: [40, 60], TA1: [40, 325], EC1: [40, 665], KF2: [370, 60], BG3: [370, 550], KF1: [370, 790],
-      KF5: [700, 60], KF4: [700, 275], TF1: [700, 540], BT1: [700, 755], BT2: [1030, 60], BT3: [1030, 250],
-      BT4: [1030, 440], BT5: [1030, 630], BL1: [1030, 820]
+      PG1: [40, 60], TA1: [40, 325], EC1: [40, 665], KF2: [370, 60], BG3: [370, 600], KF1: [370, 840],
+      KF5: [700, 60], KF4: [700, 275], TF1: [700, 540], BL1: [700, 755], XF1: [1030, 60], BT5: [1030, 250]
     }
   },
   {
     id: '6', kind: 'wiring', short: 'Rotary housing',
-    title: 'Interconnect to the rotary housing (cable loop, no slip ring)', width: 1600, height: 1130,
+    title: 'Interconnect to the rotary housing: drive, camera, tower sensors and window heater (cable loop, no slip ring)', width: 1600, height: 1130,
     positions: {
       TA1: [40, 60], KF2: [40, 400], XD6: [370, 60], XD4: [370, 275], XD5: [370, 490], KF5: [370, 730],
       MA1: [700, 60], BG1: [700, 375], BG2: [700, 615], BG4: [1030, 60], TB3: [1030, 325], BR1: [1030, 515],
-      GQ1: [1030, 730]
+      EB2: [1030, 730], BT3: [1360, 60], BT8: [1360, 250], BT9: [1360, 440], BT10: [1360, 630], BT11: [1360, 820]
+    }
+  },
+  {
+    id: '7', kind: 'wiring', short: 'Fans & box NTC',
+    title: 'Booster and box fans, box temperature points', width: 1600, height: 1130,
+    positions: {
+      KF2: [40, 60], GQ2: [520, 200], GQ3: [520, 400], GQ1: [520, 600], BT6: [850, 60], BT7: [850, 260]
     }
   }
 ];

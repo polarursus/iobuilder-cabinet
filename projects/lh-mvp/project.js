@@ -17,6 +17,10 @@ Wiring.project = {
   // Wire ids of earlier versions of this draft, never given again: 24-26, 35 and 36 fed the 12 V
   // supply -TB2, dropped on 2026-11-23.
   retiredWireIds: [24, 25, 26, 35, 36],
+  // Cable and device ids of earlier versions of this draft, never given again (old saved states
+  // may still name them): the RS-485 probe bus cables and probes and the PC COM wafer cables.
+  retiredCableIds: ['WG10', 'WG11', 'WG12', 'WG18', 'WG19'],
+  retiredDeviceIds: ['BT1', 'BT2', 'BT4'],
 
   // Dimensioning sheet: title of the plate-height stack.
   dimensioning: { heightTitle: 'Plate height, rail column of R3' },
@@ -31,8 +35,8 @@ Wiring.project = {
     { key: 'relay', title: 'Relays and diodes', classes: 'KF, RA' },
     { key: 'operator', title: 'Emergency stop, door switch and tower closed sensor', classes: 'SF, BG' },
     { key: 'terminal', title: 'Terminals and earthing', classes: 'XD, XE' },
-    { key: 'connector', title: 'Supply point', classes: 'XD' },
-    { key: 'cooling', title: 'Climate unit, heater and fan', classes: 'EC, EB, GQ' },
+    { key: 'connector', title: 'Supply point and wall socket', classes: 'XD, XF' },
+    { key: 'cooling', title: 'Climate unit, heaters and fans', classes: 'EC, EB, GQ' },
     { key: 'field', title: 'Sensors, motor and camera', classes: 'BT, BL, BG, MA, BR' }
   ],
 

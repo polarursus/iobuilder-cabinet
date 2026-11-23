@@ -23,7 +23,7 @@ Wiring.cabinet = (function () {
   const placeholder = (ref, label, w, h, d, railAt, what) => ({ ref, label, w, h, d, railAt, note: `placeholder, ${w} x ${h} x ${d} mm assumed: ${what}` });
   // NSYAEFPFSC wall lug (74 x 42 mm, 12 mm off the wall) on a corner of the back.
   const lug = (ref, x, y, label) => ({ ref, context: true, title: 'NSYAEFPFSC rear lug', x, y, w: 42, h: 74, z: -12, d: 12, label, note: 'factory rear lug of the S3D; the sun shield is fixed to the four lugs, no new holes in the box' });
-  // Front-mount M12 socket of the -KF2 field cables (Phoenix SACC-E-M12FS, M16 thread, 0.5 m leads).
+  // Front-mount M12 socket of a -KF2 field cable (Phoenix SACC-E-M12FS, M16 thread, 0.5 m leads).
   const m12 = (ref, wall, at, what) => Object.assign({ ref, group: 'connector', label: ref, tag: what, wall, w: 20, h: 20, round: true, note: `M12 A-coded socket, ${what}` }, at);
   // Round stub of a site.js port in the tower-facing wall (right wall), its axis on the box mid
   // depth: z = edge from the back wall, y = top edge in the drawing.
@@ -150,12 +150,12 @@ Wiring.cabinet = (function () {
       {
         ref: 'GQ2', label: 'GQ2 box fan 1', group: 'cooling', x: 447, y: 232, w: 92, h: 25, d: 92, raise: 25,
         where: 'on a bracket under -KF5, blowing up along it',
-        note: 'placeholder, 92 x 92 x 25 mm 4-wire fan assumed: -KF2 X20, box circulation across -KF5 (0.5-0.8 m/s needed; not in data.js yet)'
+        note: 'placeholder, 92 x 92 x 25 mm 4-wire fan assumed: -KF2 X20, box circulation across -KF5 (0.5-0.8 m/s needed)'
       },
       {
-        ref: 'C2', label: 'C2 NTC', group: 'field', x: 362, y: 70, w: 8, h: 8, d: 20, raise: 60,
+        ref: 'BT6', label: 'BT6 NTC1', group: 'field', x: 362, y: 70, w: 8, h: 8, d: 20, raise: 60,
         where: 'on a holder in the air of the hot zone near -KF5 and -KF1',
-        note: 'NTC 10k temperature point (2026-11-23); position to tune'
+        note: 'NTC1, 10k temperature point on -KF2 X45.1/2; position to tune'
       }
     ],
 
@@ -184,21 +184,21 @@ Wiring.cabinet = (function () {
       { ref: 'EC1', wall: 'left', z: A.zEnc, y: S.encY(B.base + A.bottom + A.h), w: A.w, h: A.h, in: 2, out: A.d, tag: 'OC 8708YF', note: `outside on the left wall, away from the tower, ${A.bottom} mm above the box bottom on the cradle; cut-outs from its drawing (missing)` },
       { ref: 'EC1-ret', label: 'EC1 return air in', tag: 'placeholder', wall: 'left', inside: true, z: S.encZ(-100), y: S.encY(B.base + A.bottom + A.h - 20), w: 200, h: 70, in: 3, out: 0, fill: '#e8a87c', note: 'placeholder: position and size from the cut-out drawing (missing)' },
       { ref: 'EC1-cold', label: 'EC1 cold air out', tag: 'placeholder', wall: 'left', inside: true, z: S.encZ(-S.duct.w / 2), y: S.encY(hose.boxY + S.duct.h / 2), w: S.duct.w, h: S.duct.h, in: 3, out: 0, fill: '#6fa8dc', note: 'placeholder: at the hose height so the duct runs straight; position and size from the cut-out drawing (missing)' },
-      { ref: 'GQ3', group: 'cooling', label: 'GQ3 box fan 2', tag: 'X22', wall: 'left', inside: true, z: 40, y: 50, w: 92, h: 92, in: 25, out: 0, note: 'placeholder, 92 x 92 x 25 mm 4-wire fan assumed: -KF2 X22, box circulation of the hot top zone (not in data.js yet)' },
+      { ref: 'GQ3', group: 'cooling', label: 'GQ3 box fan 2', tag: 'X22', wall: 'left', inside: true, z: 40, y: 50, w: 92, h: 92, in: 25, out: 0, note: 'placeholder, 92 x 92 x 25 mm 4-wire fan assumed: -KF2 X22, box circulation of the hot top zone' },
       stub('hose-flange', hose, 'air hose stub', 'cold air to the tower', 2),
       stub('conduit-flange', conduit, 'conduit stub', 'cables and return air', 46),
       // Booster fan -GQ1 against the hose stub (-KF2 X21): it takes the cold air through the duct
       // from in front of the unit's outlet into the hose. Inline fan about D100 assumed.
-      { ref: 'GQ1', wall: 'right', inside: true, round: true, z: S.encZ(0) - S.booster.d / 2, y: S.encY(hose.boxY) - S.booster.d / 2, w: S.booster.d, h: S.booster.d, in: S.booster.l, out: 0, tag: 'booster', note: `placeholder, inline fan D${S.booster.d} x ${S.booster.l} mm assumed, at the hose stub` },
-      { ref: 'C1', group: 'field', label: 'C1 NTC', tag: 'cold outlet', wall: 'left', inside: true, z: S.encZ(70), y: S.encY(hose.boxY + 30), w: 10, h: 10, in: 25, out: 0, note: 'NTC 10k temperature point at the climate unit cold outlet (-KF2 X45, NTC2)' },
+      { ref: 'GQ1', wall: 'right', inside: true, round: true, z: S.encZ(0) - S.booster.d / 2, y: S.encY(hose.boxY) - S.booster.d / 2, w: S.booster.d, h: S.booster.d, in: S.booster.l, out: 0, tag: 'booster, X21', note: `placeholder, inline fan D${S.booster.d} x ${S.booster.l} mm assumed, at the hose stub` },
+      { ref: 'BT7', group: 'field', label: 'BT7 NTC2', tag: 'NTC2, cold outlet', wall: 'left', inside: true, z: S.encZ(70), y: S.encY(hose.boxY + 30), w: 10, h: 10, in: 25, out: 0, note: 'NTC2, 10k temperature point at the climate unit cold outlet (-KF2 X45.3/4)' },
       { ref: 'BG3', tag: '', wall: 'top', inside: true, x: 545, z: 355, w: 30, h: 40, in: 60, out: 0, note: 'door switch at the top of the frame, lock side (placement proposal)' },
       { ref: 'glands', label: 'cable gland plate', tag: 'S3D standard, size assumed', wall: 'bottom', x: 300, z: 200, w: 495, h: 220, in: 2, out: 2, note: 'factory gland plate in the bottom; 495 x 220 mm assumed; the box bottom is the top of the flood gap' },
       { ref: 'WD1', label: '-WD1 gland', tag: 'M20', wall: 'bottom', x: 120, z: 270, w: 28, h: 28, round: true, in: 15, out: 25, note: 'supply cable gland, M20 placeholder (cable size open)' },
-      // The only M12 socket at the box wall: the outside probe A1 (-KF2 X47); tower lines plug
-      // straight onto -KF2 through the conduit (user 2026-11-23).
-      m12('W-X47', 'bottom', { x: 200, z: 270, in: 35, out: 20 }, 'outside probe A1'),
+      // The only M12 socket at the box wall: -XF1 (W-X47) of the outside probe A1 on -KF2 X47;
+      // tower lines plug straight onto -KF2 through the conduit (user 2026-11-23).
+      m12('XF1', 'bottom', { x: 200, z: 270, in: 35, out: 20 }, 'W-X47, outside probe A1'),
       { ref: 'vent', label: 'membrane vent', tag: 'IP66, M12 placeholder', wall: 'bottom', x: 480, z: 270, w: 24, h: 24, round: true, in: 10, out: 15, note: 'pressure compensation: keeps the box at ambient, so the tower runs at slight overpressure' },
-      { ref: 'BL1', tag: '', wall: 'bottom', inside: true, x: 420, z: 330, w: 40, h: 40, in: 15, out: 0, note: 'water leak sensor on the floor (placeholder size)' }
+      { ref: 'BL1', tag: 'X32', wall: 'bottom', inside: true, x: 420, z: 330, w: 40, h: 40, in: 15, out: 0, note: 'water leak sensor on the floor, -KF2 X32 (placeholder size)' }
     ],
 
     // Suction duct of the booster on the hose axis (site.js duct): its mouth faces the -EC1 cold

@@ -257,8 +257,12 @@ as an accepted result: no circuit page is drawn yet, so every conductor end is u
 set holds 8 generated pages. 2026-11-22: 114 conductors (wires 0/61, cable cores 0/29, bundle
 cables 0/24). 2026-11-23: 115 (wires 0/62): wires 18 and 19 now end on -QA1, wires 62-67 are new
 (-QA1 to -TA1, coil, mirror contact), wires 24-26, 35 and 36 left with -TB2, and the device list
-shows -QA1 instead of -TB2. The other checks need conductor routes and do not run for this
-project.
+shows -QA1 instead of -TB2. 2026-11-23, -KF2 rev 0.2 in the wiring data: 128 (wires 0/66,
+cable cores 0/32, bundle cables 0/30): wires 68-71 are new (second X01 contacts, the S2 feed),
+wires 64 and 65 end on X18, cables WG10-WG12, WG18 and WG19 are gone, WD10 starts at X11, WG13
+at -XF1, eleven bundle cables and the three cores of WG34 are new; the device list drops -BT1,
+-BT2 and -BT4 and adds -EB2, -XF1, -BT6 to -BT11, -GQ2 and -GQ3; still 8 pages. The other checks
+need conductor routes and do not run for this project.
 
 ## Control board -KF2 draft of 2026-11-22
 
@@ -426,3 +430,42 @@ the rev 0.1 outputs one folder up.
 | `kf2-r2p2-open-fault-current` | With -TB1 = Mean Well XDR-480-24 (20 A) and no board fuse, X01, the +24V_IN pour and the 3 x 3 via array from the Q1 drain to the L4 +24V plane see the supply's limit current (about 20-25 A) during a branch short until that branch fuse opens. Check against the XDR-480 overload curve. | X01, power_in |
 | `kf2-r2p2-open-silk` | About ten long connector labels (side headers X10, X13, X17, X42, X46, X48, the bottom X36, J4, F02) still touch their header outline; shorter pin texts would clear them. | silk.py |
 | `kf2-r2p2-open-reproduce` | The committed board comes from a stage-wise run of the same generator code; a fresh `generate.py pcb route` takes a different rip-up path and can need extra repair passes. | kicad/kf2gen |
+
+## -KF2 rev 0.2 in the wiring data (2026-11-23)
+
+`data.js`, `sheets.js`, `cabinet.js` and `project.js` follow `pcb/kf2-board.json` rev 0.2: its
+connectors, `wall_feedthroughs`, `datajs_mapping` with the phase notes, sensors, branches and
+open questions. This answers `kf2-r2-open-datajs`. No conductor has a length (no routes).
+`schematic-pages.js` names nothing of the board and is unchanged. DRAFT.
+
+### Decisions
+
+| Id | Decision | Why | Where | Source |
+|---|---|---|---|---|
+| `kf2-wd-pins` | The -KF2 pins are its rev 0.2 headers, one pin per header (kind conn), except X01 and X03, which get one pin per contact: VP24 / VP24B = X01.1 / X01.2, VM24 / VM24B = X01.3 / X01.4, S+ / S- = X03.1 / X03.2 (S1), S2+ / S2- = X03.3 / X03.4 (S2). Gone: QA (now X18), COM1, COM2 (J2, J3), X15 (in X11), X40 (bus 1). New: X13, X16, X17, X18, X22, X34, X36, X45, X47, X48, J4. -KF1 loses COM1 and COM2 and gets RST (CN17). | `datajs_mapping`; one pin per contact gives each wire its own ferrule instead of a false twin ferrule. | data.js -KF2, -KF1 | Claude, from kf2-board.json (to check) |
+| `kf2-wd-x01` | X01 takes two wires per pole: 33 and 68 (L+), 34 and 69 (M), 1.5 mm2 like 33 and 34 before. | X01 has two contacts per pole for the 9.6 A peak. | wires 33, 34, 68, 69 | Claude, from kf2-board.json |
+| `kf2-wd-xd3-s2` | -XD3 gets a second L+ group S2 (P7, M7) fed from X03.3 / X03.4 by wires 70 and 71 (0.75 mm2, branch B02) for the limit switches (P5) and the drive DO (P6); S1 from X03.1 / X03.2 keeps the STO channels and the brake. | `kf2-split-safety-feed`, `kf2-open-xd3-feed`: the 0.14-0.25 mm2 cores behind F02 T0.5A. | data.js -XD3, wires 70, 71 | Claude, from kf2-board.json (to confirm) |
+| `kf2-wd-qa1` | The -QA1 coil wires 64 and 65 keep their ids and end on X18 (switched, F10 T1A, dropped when the watchdog trips); they are no longer "planned only". The mirror contact stays on X33 (DI4). | X18 is on the finished board. | wires 64, 65; data.js -QA1 | Claude |
+| `kf2-wd-sensors` | The box T/RH is the SHT40 on -KF2 (no device of its own). -BT1, -BT2 and -BT4 (RS-485 probes) are retired. -BT3 stays as the tower T/RH probe T1 (SHT45 on I2C, X46), -BT5 as the outside probe A1 (SHT45 on I2C, X47). The NTC points are -BT6 to -BT11 = NTC1 to NTC6. | `cab-temperature-points` (user) replaces the RS-485 probes; probes that still exist keep their ids. | data.js; project.js retiredDeviceIds | user (sensor zones), ids by Claude |
+| `kf2-wd-cables` | Retired: WG10, WG11, WG12 (RS-485 probe bus) and WG18, WG19 (PC COM wafers), listed in project.js retiredCableIds. WG13 is now the outside probe cable from the M12 socket to -BT5; WD10 (switch supply) starts at X11 pins 3/4 beside WD9 (pins 1/2). New: WD11 window heater (X17), WG24 socket leads (X47), WG25 and WG26 box fans (X20, X22), WG27 PC reset (J4 to CN17), WG28 to WG33 NTC leads (X45, X48), WG34 bus 3 from -PG1 to the -EC1 Modbus. Every cable at a -KF2 header names its plug (MSTB 2,5, MC 1,5 STF or JST XHP-3) and the pin functions of the board. | kf2-board.json connectors and branches; `site-tower-cables-direct` (user). | data.js cables | Claude, from kf2-board.json |
+| `kf2-wd-xf1` | The M12 wall socket W-X47 is device -XF1 (signal socket, as the lh-poc wall sockets) in data.js and cabinet.js. | cabinet.js refs follow the data.js ids. | data.js -XF1; cabinet.js walls | Claude |
+| `kf2-wd-devices` | New devices: -EB2 window heater (X17, rotating head), -GQ2 and -GQ3 box fans (X20, X22; names of `cab-box-fans`), -XF1. cabinet.js C1 and C2 become -BT7 (NTC2, cold outlet) and -BT6 (NTC1, hot zone). | The board feeds them; cabinet.js placed GQ2, GQ3, C1 and C2 before data.js had them. | data.js; cabinet.js | Claude |
+| `kf2-wd-door-nc` | The -BG3 signal contact is NC (closed = door closed), as DI2 expects. | `kf2-r2-failsafe-inputs` (user): a wire break reads as the alarm state. | data.js -BG3, WG15 | user (fail-safe inputs) |
+| `kf2-wd-ntc-leads` | The tower NTCs on X48 are drawn as one 2-core lead per NTC, with two leads in each shared return pole (pin 3 for NTC3 / NTC4, pin 6 for NTC5 / NTC6). | The board leaves the tower NTC cabling open; this drawing adds no junction. | WG30 to WG33 | Claude, open (`kf2-wd-open-ntc`) |
+| `kf2-wd-unwired` | X13 (camera 2), X16 (spare 24 V), X34 (DI5) and X36 (-KF5 cross-link, optional) are pins without a cable. | The camera count and the cross-link are open; spares. | data.js -KF2 | Claude |
+| `kf2-wd-sheets` | New sheet 7 "Fans & box NTC" (-GQ1, -GQ2, -GQ3, -BT6, -BT7); sheet 6 takes the tower probe, the tower NTCs and the window heater; sheet 5 the outside probe and the -EC1 bus. -KF2 is drawn 300 wide so the pin labels of both sides fit. | Readable sheets. | sheets.js; data.js x, y, w, h | Claude |
+
+### Open items
+
+| Id | Open item | Where |
+|---|---|---|
+| `kf2-wd-open-x01` | X01 conductor size (two 1.5 mm2 wires per pole drawn) against the XDR-480 limit current with no board fuse (`kf2-r2p2-input`, `kf2-r2p2-open-fault-current`). | wires 33, 34, 68, 69 |
+| `kf2-wd-open-trh` | Where -BT3 (T1) sits: kf2-board.json says motor space air (X46) and air behind the window (sensor T1); the tower sketch draws it in the head. | -BT3 |
+| `kf2-wd-open-i2c` | Each I2C probe run should stay under about 4 m: check the tower probe (conduit and cable loop) and the outside probe (socket leads and cable) once routed; else PCA9615 (not on rev 0.2) or Modbus probes. | WG4, WG13, WG24 |
+| `kf2-wd-open-ntc` | X48 cabling: one lead per NTC (drawn) or one multi-core cable split in the tower; the plug at the head floor for NTC4, NTC5 and the heater; is NTC6 fitted? | WG30 to WG33, WD11 |
+| `kf2-wd-open-modem` | -TF1 must take 24 V from X11. | WD9, -TF1 |
+| `kf2-wd-open-bus3` | -EC1 Modbus terminal, address, baud rate, parity and termination; X42 pin 5 (shield) is unused with the single wires 59-61; is the -EC1 alarm contact closed in normal operation, and still wanted? | WG34, wires 59-61, WG14 |
+| `kf2-wd-open-j4` | UP CN17 plug type and reset input level (not stated in the UP manual). | WG27 |
+| `kf2-wd-open-qa1` | Confirm the -QA1 order code with the NC mirror contact and the coil power (2.6 W from the 22.74.0.024.1710 distributor data). | -QA1 |
+| `kf2-wd-open-fans-heater` | Fans that stop at 0 % PWM; the PTC of -EB2 and its cold inrush (up to about 8 A) against F09 T4A. | -GQ1 to -GQ3, -EB2 |
+| `kf2-wd-open-board-json` | Older texts in kf2-board.json still name removed wall sockets: sensors T1 and NTC3-NTC6 "via W-X46 / W-X48", branch B08 "tower fan -GQ1 via M12 W-X21", B14 and B15 "via M12 W-X10 / W-X13", open question 5 (one M12 8-pin feedthrough for the tower NTCs); open question 6 is answered here. Not changed: pcb/ belongs to the board work. | kf2-board.json |
