@@ -132,6 +132,8 @@ def modem(P):
     P.near('D29', (x1 + x2) / 2, 17.4, 0, radius=2)
     P.near('Q29', x1, 22.4, 0, radius=3)
     P.near(f('R', 'MODEM_OK_DRV', 'MODEM_OK_G'), x1, 25.8, 0, radius=3)
+    x4, _ = pin_xy(P, 'X11', 4)
+    P.near(f('R', '+24V_NET', 'MODEM_ALM'), x4 + 2.2, 21.5, 90, radius=3)
 
 
 def hole_caps(P):

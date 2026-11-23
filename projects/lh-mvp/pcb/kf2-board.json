@@ -608,65 +608,50 @@
    "silk_label": "24V IN -TB1",
    "group": "power",
    "edge": "bottom",
-   "family": "MSTB-GF",
+   "family": "TB508-GF",
    "poles": 4,
    "pitch_mm": 5.08,
    "header": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MSTB 2,5/ 4-GF-5,08",
-    "article": "1776524",
+    "mfr": "Degson",
+    "mpn": "2EDGRM-5.08-04P-14-100A(H)",
+    "lcsc": "C699485",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
+    "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
       "source": "jlc",
-      "order_no": "C480527",
+      "order_no": "C699485",
       "jlc_class": "expand",
-      "stock": 187,
+      "stock": 525,
       "moq": 1,
-      "unit_price_usd": 1.2617,
-      "unit_price_usd_qty10": 1.2617,
+      "unit_price_usd": 0.4844,
+      "unit_price_usd_qty10": 0.3813,
       "checked": "2026-11-23"
-     },
-     {
-      "source": "farnell",
-      "order_no": "2671281",
-      "unit_price_eur_qty10": 3.46,
-      "stock_seen": "UK 501 (snippet)",
-      "note": ""
-     },
-     {
-      "source": "mouser",
-      "order_no": "651-1776524",
-      "unit_price_eur_qty10": 4.14,
-      "stock_seen": "US 3217 (snippet)",
-      "note": "USD 4.50"
      }
     ],
-    "lcsc": "C480527"
+    "replaces": "Phoenix MSTB 2,5/ 4-GF-5,08 + MSTB 2,5/ 4-STF-5,08 (rev 0.3 cost review 2026-11-23)"
    },
    "mating_plug": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MSTB 2,5/ 4-STF-5,08",
-    "article": "1778001",
+    "mfr": "Degson",
+    "mpn": "2EDGKM-5.08-04P-14-00A(H)",
+    "lcsc": "C581336",
+    "kind": "pluggable screw terminal, screw flange (locks to the header)",
+    "wire": "28-12 AWG, up to 2.5 mm2; stranded cores with ferrules; M2.5 clamp screw 0.4 N m, strip 7-8 mm",
     "offers": [
      {
-      "source": "farnell",
-      "order_no": "1792834",
-      "unit_price_eur_qty10": 2.94,
-      "stock_seen": "FR/CH 960, IE 1841 (snippet)",
-      "note": ""
-     },
-     {
-      "source": "mouser",
-      "order_no": "651-1778001",
-      "unit_price_eur_qty10": null,
-      "stock_seen": "not seen",
-      "note": ""
+      "source": "lcsc",
+      "order_no": "C581336",
+      "jlc_class": "expand",
+      "stock": 167,
+      "moq": 1,
+      "unit_price_usd": 0.9,
+      "unit_price_usd_qty10": 0.7249,
+      "checked": "2026-11-23"
      }
     ]
    },
-   "rating": "IEC 12 A / 320 V (III/2); cULus 10 A / 300 V (use group D); VDE 12 A / 250 V; -40..+105 C; 9.6 A peak shared by two contacts per pole",
+   "rating": "cULus 15 A / 300 V, IEC 20 A / 320 V (III/2), VDE, CE; -40..+105 C (Degson drawing 2EDGRM / 2EDGKM)",
    "position": {
     "face_centre_xy": [
      27.215,
@@ -685,9 +670,10 @@
     "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
    },
    "height_mm": {
-    "header_above_board": 8.57,
-    "mated_above_board": 15.0,
-    "plug_beyond_face": 11.0
+    "header_above_board": 8.2,
+    "header_depth": 12.1,
+    "plug_depth": 15.1,
+    "note": "Degson drawings; the header front stands 0.5 mm beyond the board edge"
    },
    "branch": null,
    "datajs_pins": [
@@ -734,65 +720,50 @@
    "silk_label": "PC 12V",
    "group": "power",
    "edge": "left",
-   "family": "MSTB-GF",
+   "family": "TB508-GF",
    "poles": 2,
    "pitch_mm": 5.08,
    "header": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MSTB 2,5/ 2-GF-5,08",
-    "article": "1776508",
+    "mfr": "Degson",
+    "mpn": "2EDGRM-5.08-02P-14-100A(H)",
+    "lcsc": "C699484",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
+    "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
       "source": "jlc",
-      "order_no": "C480526",
+      "order_no": "C699484",
       "jlc_class": "expand",
-      "stock": 1839,
+      "stock": 977,
       "moq": 1,
-      "unit_price_usd": 1.1537,
-      "unit_price_usd_qty10": 1.1537,
+      "unit_price_usd": 0.2689,
+      "unit_price_usd_qty10": 0.2689,
       "checked": "2026-11-23"
-     },
-     {
-      "source": "farnell",
-      "order_no": "2671279",
-      "unit_price_eur_qty10": 1.59,
-      "stock_seen": "FR 1967 (snippet)",
-      "note": "DE price, offer data dated 2023"
-     },
-     {
-      "source": "mouser",
-      "order_no": "651-1776508",
-      "unit_price_eur_qty10": null,
-      "stock_seen": "about 6900-9400 (snippet)",
-      "note": ""
      }
     ],
-    "lcsc": "C480526"
+    "replaces": "Phoenix MSTB 2,5/ 2-GF-5,08 + MSTB 2,5/ 2-STF-5,08 (rev 0.3 cost review 2026-11-23)"
    },
    "mating_plug": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MSTB 2,5/ 2-STF-5,08",
-    "article": "1777989",
+    "mfr": "Degson",
+    "mpn": "2EDGKM-5.08-02P-14-00A(H)",
+    "lcsc": "C699500",
+    "kind": "pluggable screw terminal, screw flange (locks to the header)",
+    "wire": "28-12 AWG, up to 2.5 mm2; stranded cores with ferrules; M2.5 clamp screw 0.4 N m, strip 7-8 mm",
     "offers": [
      {
-      "source": "mouser",
-      "order_no": "651-1777989",
-      "unit_price_eur_qty10": 2.14,
-      "stock_seen": "US 7175, UK 10987, EU 987 (snippet)",
-      "note": ""
-     },
-     {
-      "source": "farnell",
-      "order_no": "1792832",
-      "unit_price_eur_qty10": 1.75,
-      "stock_seen": "UK about 1677 (snippet)",
-      "note": "one Farnell page flags no longer stocked"
+      "source": "lcsc",
+      "order_no": "C699500",
+      "jlc_class": "expand",
+      "stock": 324,
+      "moq": 1,
+      "unit_price_usd": 0.4811,
+      "unit_price_usd_qty10": 0.3813,
+      "checked": "2026-11-23"
      }
     ]
    },
-   "rating": "IEC 12 A / 320 V (III/2); cULus 10 A / 300 V (use group D); VDE 12 A / 250 V; -40..+105 C",
+   "rating": "cULus 15 A / 300 V, IEC 20 A / 320 V (III/2), VDE, CE; -40..+105 C (Degson drawing 2EDGRM / 2EDGKM)",
    "position": {
     "face_centre_xy": [
      0.0,
@@ -811,9 +782,10 @@
     "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
    },
    "height_mm": {
-    "header_above_board": 8.57,
-    "mated_above_board": 15.0,
-    "plug_beyond_face": 11.0
+    "header_above_board": 8.2,
+    "header_depth": 12.1,
+    "plug_depth": 15.1,
+    "note": "Degson drawings; the header front stands 0.5 mm beyond the board edge"
    },
    "branch": "B13",
    "datajs_pins": [
@@ -843,38 +815,50 @@
    "silk_label": "CAM1",
    "group": "power",
    "edge": "right",
-   "family": "MC-GF",
+   "family": "TB381-GF",
    "poles": 2,
    "pitch_mm": 3.81,
    "header": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MC 1,5/ 2-GF-3,81",
-    "article": "1827868",
+    "mfr": "Degson",
+    "mpn": "15EDGRM-3.81-02P-14-00A(H)",
+    "lcsc": "C507015",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
+    "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
       "source": "jlc",
-      "order_no": "C3585934",
+      "order_no": "C507015",
       "jlc_class": "expand",
-      "stock": 53,
+      "stock": 229,
       "moq": 1,
-      "unit_price_usd": 0.9573,
-      "unit_price_usd_qty10": 0.9573,
+      "unit_price_usd": 0.2625,
+      "unit_price_usd_qty10": 0.2625,
       "checked": "2026-11-23"
      }
     ],
-    "note": "article from the series numbering, to confirm; price to look up",
-    "lcsc": "C3585934"
+    "replaces": "Phoenix MC 1,5/ 2-GF-3,81 + MC 1,5/ 2-STF-3,81 (rev 0.3 cost review 2026-11-23)"
    },
    "mating_plug": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MC 1,5/ 2-STF-3,81",
-    "article": "1827703",
-    "offers": [],
-    "note": "article from the series numbering, to confirm; price to look up"
+    "mfr": "Degson",
+    "mpn": "15EDGKM-3.81-02P-14-00A(H)",
+    "lcsc": "C528716",
+    "kind": "pluggable screw terminal, screw flange (locks to the header)",
+    "wire": "28-16 AWG, 0.5-1.5 mm2 (IEC; thin cores 0.14-0.34 mm2 with ferrules), M2 clamp screw 0.2 N m, strip 6-7 mm",
+    "offers": [
+     {
+      "source": "lcsc",
+      "order_no": "C528716",
+      "jlc_class": "expand",
+      "stock": 774,
+      "moq": 1,
+      "unit_price_usd": 0.5384,
+      "unit_price_usd_qty10": 0.4189,
+      "checked": "2026-11-23"
+     }
+    ]
    },
-   "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
+   "rating": "cULus 8 A / 300 V, IEC 7 A / 250 V (II/2), VDE, CE; -40..+105 C (Degson drawing 15EDGRM / 15EDGKM)",
    "position": {
     "face_centre_xy": [
      270.0,
@@ -893,9 +877,10 @@
     "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
    },
    "height_mm": {
-    "header_above_board": 6.9,
-    "mated_above_board": 11.1,
-    "plug_beyond_face": 9.5
+    "header_above_board": 7.24,
+    "header_depth": 9.2,
+    "plug_depth": 15.6,
+    "note": "Degson drawings"
    },
    "branch": "B14",
    "datajs_pins": [
@@ -925,38 +910,50 @@
    "silk_label": "CAM2",
    "group": "power",
    "edge": "right",
-   "family": "MC-GF",
+   "family": "TB381-GF",
    "poles": 2,
    "pitch_mm": 3.81,
    "header": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MC 1,5/ 2-GF-3,81",
-    "article": "1827868",
+    "mfr": "Degson",
+    "mpn": "15EDGRM-3.81-02P-14-00A(H)",
+    "lcsc": "C507015",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
+    "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
       "source": "jlc",
-      "order_no": "C3585934",
+      "order_no": "C507015",
       "jlc_class": "expand",
-      "stock": 53,
+      "stock": 229,
       "moq": 1,
-      "unit_price_usd": 0.9573,
-      "unit_price_usd_qty10": 0.9573,
+      "unit_price_usd": 0.2625,
+      "unit_price_usd_qty10": 0.2625,
       "checked": "2026-11-23"
      }
     ],
-    "note": "article from the series numbering, to confirm; price to look up",
-    "lcsc": "C3585934"
+    "replaces": "Phoenix MC 1,5/ 2-GF-3,81 + MC 1,5/ 2-STF-3,81 (rev 0.3 cost review 2026-11-23)"
    },
    "mating_plug": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MC 1,5/ 2-STF-3,81",
-    "article": "1827703",
-    "offers": [],
-    "note": "article from the series numbering, to confirm; price to look up"
+    "mfr": "Degson",
+    "mpn": "15EDGKM-3.81-02P-14-00A(H)",
+    "lcsc": "C528716",
+    "kind": "pluggable screw terminal, screw flange (locks to the header)",
+    "wire": "28-16 AWG, 0.5-1.5 mm2 (IEC; thin cores 0.14-0.34 mm2 with ferrules), M2 clamp screw 0.2 N m, strip 6-7 mm",
+    "offers": [
+     {
+      "source": "lcsc",
+      "order_no": "C528716",
+      "jlc_class": "expand",
+      "stock": 774,
+      "moq": 1,
+      "unit_price_usd": 0.5384,
+      "unit_price_usd_qty10": 0.4189,
+      "checked": "2026-11-23"
+     }
+    ]
    },
-   "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
+   "rating": "cULus 8 A / 300 V, IEC 7 A / 250 V (II/2), VDE, CE; -40..+105 C (Degson drawing 15EDGRM / 15EDGKM)",
    "position": {
     "face_centre_xy": [
      270.0,
@@ -975,9 +972,10 @@
     "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
    },
    "height_mm": {
-    "header_above_board": 6.9,
-    "mated_above_board": 11.1,
-    "plug_beyond_face": 9.5
+    "header_above_board": 7.24,
+    "header_depth": 9.2,
+    "plug_depth": 15.6,
+    "note": "Degson drawings"
    },
    "branch": "B15",
    "datajs_pins": [],
@@ -1005,65 +1003,50 @@
    "silk_label": "S1/S2 24V -XD3",
    "group": "power",
    "edge": "bottom",
-   "family": "MSTB-GF",
+   "family": "TB508-GF",
    "poles": 4,
    "pitch_mm": 5.08,
    "header": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MSTB 2,5/ 4-GF-5,08",
-    "article": "1776524",
+    "mfr": "Degson",
+    "mpn": "2EDGRM-5.08-04P-14-100A(H)",
+    "lcsc": "C699485",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
+    "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
       "source": "jlc",
-      "order_no": "C480527",
+      "order_no": "C699485",
       "jlc_class": "expand",
-      "stock": 187,
+      "stock": 525,
       "moq": 1,
-      "unit_price_usd": 1.2617,
-      "unit_price_usd_qty10": 1.2617,
+      "unit_price_usd": 0.4844,
+      "unit_price_usd_qty10": 0.3813,
       "checked": "2026-11-23"
-     },
-     {
-      "source": "farnell",
-      "order_no": "2671281",
-      "unit_price_eur_qty10": 3.46,
-      "stock_seen": "UK 501 (snippet)",
-      "note": ""
-     },
-     {
-      "source": "mouser",
-      "order_no": "651-1776524",
-      "unit_price_eur_qty10": 4.14,
-      "stock_seen": "US 3217 (snippet)",
-      "note": "USD 4.50"
      }
     ],
-    "lcsc": "C480527"
+    "replaces": "Phoenix MSTB 2,5/ 4-GF-5,08 + MSTB 2,5/ 4-STF-5,08 (rev 0.3 cost review 2026-11-23)"
    },
    "mating_plug": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MSTB 2,5/ 4-STF-5,08",
-    "article": "1778001",
+    "mfr": "Degson",
+    "mpn": "2EDGKM-5.08-04P-14-00A(H)",
+    "lcsc": "C581336",
+    "kind": "pluggable screw terminal, screw flange (locks to the header)",
+    "wire": "28-12 AWG, up to 2.5 mm2; stranded cores with ferrules; M2.5 clamp screw 0.4 N m, strip 7-8 mm",
     "offers": [
      {
-      "source": "farnell",
-      "order_no": "1792834",
-      "unit_price_eur_qty10": 2.94,
-      "stock_seen": "FR/CH 960, IE 1841 (snippet)",
-      "note": ""
-     },
-     {
-      "source": "mouser",
-      "order_no": "651-1778001",
-      "unit_price_eur_qty10": null,
-      "stock_seen": "not seen",
-      "note": ""
+      "source": "lcsc",
+      "order_no": "C581336",
+      "jlc_class": "expand",
+      "stock": 167,
+      "moq": 1,
+      "unit_price_usd": 0.9,
+      "unit_price_usd_qty10": 0.7249,
+      "checked": "2026-11-23"
      }
     ]
    },
-   "rating": "IEC 12 A / 320 V (III/2); cULus 10 A / 300 V (use group D); VDE 12 A / 250 V; -40..+105 C",
+   "rating": "cULus 15 A / 300 V, IEC 20 A / 320 V (III/2), VDE, CE; -40..+105 C (Degson drawing 2EDGRM / 2EDGKM)",
    "position": {
     "face_centre_xy": [
      59.215,
@@ -1082,9 +1065,10 @@
     "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
    },
    "height_mm": {
-    "header_above_board": 8.57,
-    "mated_above_board": 15.0,
-    "plug_beyond_face": 11.0
+    "header_above_board": 8.2,
+    "header_depth": 12.1,
+    "plug_depth": 15.1,
+    "note": "Degson drawings; the header front stands 0.5 mm beyond the board edge"
    },
    "branch": "B01+B02",
    "datajs_pins": [
@@ -1129,65 +1113,50 @@
    "silk_label": "IEP 24V -KF5",
    "group": "power",
    "edge": "bottom",
-   "family": "MSTB-GF",
+   "family": "TB508-GF",
    "poles": 2,
    "pitch_mm": 5.08,
    "header": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MSTB 2,5/ 2-GF-5,08",
-    "article": "1776508",
+    "mfr": "Degson",
+    "mpn": "2EDGRM-5.08-02P-14-100A(H)",
+    "lcsc": "C699484",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
+    "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
       "source": "jlc",
-      "order_no": "C480526",
+      "order_no": "C699484",
       "jlc_class": "expand",
-      "stock": 1839,
+      "stock": 977,
       "moq": 1,
-      "unit_price_usd": 1.1537,
-      "unit_price_usd_qty10": 1.1537,
+      "unit_price_usd": 0.2689,
+      "unit_price_usd_qty10": 0.2689,
       "checked": "2026-11-23"
-     },
-     {
-      "source": "farnell",
-      "order_no": "2671279",
-      "unit_price_eur_qty10": 1.59,
-      "stock_seen": "FR 1967 (snippet)",
-      "note": "DE price, offer data dated 2023"
-     },
-     {
-      "source": "mouser",
-      "order_no": "651-1776508",
-      "unit_price_eur_qty10": null,
-      "stock_seen": "about 6900-9400 (snippet)",
-      "note": ""
      }
     ],
-    "lcsc": "C480526"
+    "replaces": "Phoenix MSTB 2,5/ 2-GF-5,08 + MSTB 2,5/ 2-STF-5,08 (rev 0.3 cost review 2026-11-23)"
    },
    "mating_plug": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MSTB 2,5/ 2-STF-5,08",
-    "article": "1777989",
+    "mfr": "Degson",
+    "mpn": "2EDGKM-5.08-02P-14-00A(H)",
+    "lcsc": "C699500",
+    "kind": "pluggable screw terminal, screw flange (locks to the header)",
+    "wire": "28-12 AWG, up to 2.5 mm2; stranded cores with ferrules; M2.5 clamp screw 0.4 N m, strip 7-8 mm",
     "offers": [
      {
-      "source": "mouser",
-      "order_no": "651-1777989",
-      "unit_price_eur_qty10": 2.14,
-      "stock_seen": "US 7175, UK 10987, EU 987 (snippet)",
-      "note": ""
-     },
-     {
-      "source": "farnell",
-      "order_no": "1792832",
-      "unit_price_eur_qty10": 1.75,
-      "stock_seen": "UK about 1677 (snippet)",
-      "note": "one Farnell page flags no longer stocked"
+      "source": "lcsc",
+      "order_no": "C699500",
+      "jlc_class": "expand",
+      "stock": 324,
+      "moq": 1,
+      "unit_price_usd": 0.4811,
+      "unit_price_usd_qty10": 0.3813,
+      "checked": "2026-11-23"
      }
     ]
    },
-   "rating": "IEC 12 A / 320 V (III/2); cULus 10 A / 300 V (use group D); VDE 12 A / 250 V; -40..+105 C",
+   "rating": "cULus 15 A / 300 V, IEC 20 A / 320 V (III/2), VDE, CE; -40..+105 C (Degson drawing 2EDGRM / 2EDGKM)",
    "position": {
     "face_centre_xy": [
      86.135,
@@ -1206,9 +1175,10 @@
     "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
    },
    "height_mm": {
-    "header_above_board": 8.57,
-    "mated_above_board": 15.0,
-    "plug_beyond_face": 11.0
+    "header_above_board": 8.2,
+    "header_depth": 12.1,
+    "plug_depth": 15.1,
+    "note": "Degson drawings; the header front stands 0.5 mm beyond the board edge"
    },
    "branch": "B03",
    "datajs_pins": [
@@ -1238,65 +1208,50 @@
    "silk_label": "ROUTER -TF1 / SPARE",
    "group": "power",
    "edge": "bottom",
-   "family": "MSTB-GF",
+   "family": "TB508-GF",
    "poles": 4,
    "pitch_mm": 5.08,
    "header": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MSTB 2,5/ 4-GF-5,08",
-    "article": "1776524",
+    "mfr": "Degson",
+    "mpn": "2EDGRM-5.08-04P-14-100A(H)",
+    "lcsc": "C699485",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
+    "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
       "source": "jlc",
-      "order_no": "C480527",
+      "order_no": "C699485",
       "jlc_class": "expand",
-      "stock": 187,
+      "stock": 525,
       "moq": 1,
-      "unit_price_usd": 1.2617,
-      "unit_price_usd_qty10": 1.2617,
+      "unit_price_usd": 0.4844,
+      "unit_price_usd_qty10": 0.3813,
       "checked": "2026-11-23"
-     },
-     {
-      "source": "farnell",
-      "order_no": "2671281",
-      "unit_price_eur_qty10": 3.46,
-      "stock_seen": "UK 501 (snippet)",
-      "note": ""
-     },
-     {
-      "source": "mouser",
-      "order_no": "651-1776524",
-      "unit_price_eur_qty10": 4.14,
-      "stock_seen": "US 3217 (snippet)",
-      "note": "USD 4.50"
      }
     ],
-    "lcsc": "C480527"
+    "replaces": "Phoenix MSTB 2,5/ 4-GF-5,08 + MSTB 2,5/ 4-STF-5,08 (rev 0.3 cost review 2026-11-23)"
    },
    "mating_plug": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MSTB 2,5/ 4-STF-5,08",
-    "article": "1778001",
+    "mfr": "Degson",
+    "mpn": "2EDGKM-5.08-04P-14-00A(H)",
+    "lcsc": "C581336",
+    "kind": "pluggable screw terminal, screw flange (locks to the header)",
+    "wire": "28-12 AWG, up to 2.5 mm2; stranded cores with ferrules; M2.5 clamp screw 0.4 N m, strip 7-8 mm",
     "offers": [
      {
-      "source": "farnell",
-      "order_no": "1792834",
-      "unit_price_eur_qty10": 2.94,
-      "stock_seen": "FR/CH 960, IE 1841 (snippet)",
-      "note": ""
-     },
-     {
-      "source": "mouser",
-      "order_no": "651-1778001",
-      "unit_price_eur_qty10": null,
-      "stock_seen": "not seen",
-      "note": ""
+      "source": "lcsc",
+      "order_no": "C581336",
+      "jlc_class": "expand",
+      "stock": 167,
+      "moq": 1,
+      "unit_price_usd": 0.9,
+      "unit_price_usd_qty10": 0.7249,
+      "checked": "2026-11-23"
      }
     ]
    },
-   "rating": "IEC 12 A / 320 V (III/2); cULus 10 A / 300 V (use group D); VDE 12 A / 250 V; -40..+105 C",
+   "rating": "cULus 15 A / 300 V, IEC 20 A / 320 V (III/2), VDE, CE; -40..+105 C (Degson drawing 2EDGRM / 2EDGKM)",
    "position": {
     "face_centre_xy": [
      134.815,
@@ -1315,9 +1270,10 @@
     "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
    },
    "height_mm": {
-    "header_above_board": 8.57,
-    "mated_above_board": 15.0,
-    "plug_beyond_face": 11.0
+    "header_above_board": 8.2,
+    "header_depth": 12.1,
+    "plug_depth": 15.1,
+    "note": "Degson drawings; the header front stands 0.5 mm beyond the board edge"
    },
    "branch": "B04",
    "datajs_pins": [
@@ -1364,38 +1320,50 @@
    "silk_label": "HEATER -EB2",
    "group": "power",
    "edge": "right",
-   "family": "MC-GF",
+   "family": "TB381-GF",
    "poles": 2,
    "pitch_mm": 3.81,
    "header": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MC 1,5/ 2-GF-3,81",
-    "article": "1827868",
+    "mfr": "Degson",
+    "mpn": "15EDGRM-3.81-02P-14-00A(H)",
+    "lcsc": "C507015",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
+    "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
       "source": "jlc",
-      "order_no": "C3585934",
+      "order_no": "C507015",
       "jlc_class": "expand",
-      "stock": 53,
+      "stock": 229,
       "moq": 1,
-      "unit_price_usd": 0.9573,
-      "unit_price_usd_qty10": 0.9573,
+      "unit_price_usd": 0.2625,
+      "unit_price_usd_qty10": 0.2625,
       "checked": "2026-11-23"
      }
     ],
-    "note": "article from the series numbering, to confirm; price to look up",
-    "lcsc": "C3585934"
+    "replaces": "Phoenix MC 1,5/ 2-GF-3,81 + MC 1,5/ 2-STF-3,81 (rev 0.3 cost review 2026-11-23)"
    },
    "mating_plug": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MC 1,5/ 2-STF-3,81",
-    "article": "1827703",
-    "offers": [],
-    "note": "article from the series numbering, to confirm; price to look up"
+    "mfr": "Degson",
+    "mpn": "15EDGKM-3.81-02P-14-00A(H)",
+    "lcsc": "C528716",
+    "kind": "pluggable screw terminal, screw flange (locks to the header)",
+    "wire": "28-16 AWG, 0.5-1.5 mm2 (IEC; thin cores 0.14-0.34 mm2 with ferrules), M2 clamp screw 0.2 N m, strip 6-7 mm",
+    "offers": [
+     {
+      "source": "lcsc",
+      "order_no": "C528716",
+      "jlc_class": "expand",
+      "stock": 774,
+      "moq": 1,
+      "unit_price_usd": 0.5384,
+      "unit_price_usd_qty10": 0.4189,
+      "checked": "2026-11-23"
+     }
+    ]
    },
-   "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
+   "rating": "cULus 8 A / 300 V, IEC 7 A / 250 V (II/2), VDE, CE; -40..+105 C (Degson drawing 15EDGRM / 15EDGKM)",
    "position": {
     "face_centre_xy": [
      270.0,
@@ -1414,9 +1382,10 @@
     "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
    },
    "height_mm": {
-    "header_above_board": 6.9,
-    "mated_above_board": 11.1,
-    "plug_beyond_face": 9.5
+    "header_above_board": 7.24,
+    "header_depth": 9.2,
+    "plug_depth": 15.6,
+    "note": "Degson drawings"
    },
    "branch": "B09",
    "datajs_pins": [
@@ -1446,65 +1415,50 @@
    "silk_label": "SPARE 24V",
    "group": "power",
    "edge": "bottom",
-   "family": "MSTB-GF",
+   "family": "TB508-GF",
    "poles": 2,
    "pitch_mm": 5.08,
    "header": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MSTB 2,5/ 2-GF-5,08",
-    "article": "1776508",
+    "mfr": "Degson",
+    "mpn": "2EDGRM-5.08-02P-14-100A(H)",
+    "lcsc": "C699484",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
+    "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
       "source": "jlc",
-      "order_no": "C480526",
+      "order_no": "C699484",
       "jlc_class": "expand",
-      "stock": 1839,
+      "stock": 977,
       "moq": 1,
-      "unit_price_usd": 1.1537,
-      "unit_price_usd_qty10": 1.1537,
+      "unit_price_usd": 0.2689,
+      "unit_price_usd_qty10": 0.2689,
       "checked": "2026-11-23"
-     },
-     {
-      "source": "farnell",
-      "order_no": "2671279",
-      "unit_price_eur_qty10": 1.59,
-      "stock_seen": "FR 1967 (snippet)",
-      "note": "DE price, offer data dated 2023"
-     },
-     {
-      "source": "mouser",
-      "order_no": "651-1776508",
-      "unit_price_eur_qty10": null,
-      "stock_seen": "about 6900-9400 (snippet)",
-      "note": ""
      }
     ],
-    "lcsc": "C480526"
+    "replaces": "Phoenix MSTB 2,5/ 2-GF-5,08 + MSTB 2,5/ 2-STF-5,08 (rev 0.3 cost review 2026-11-23)"
    },
    "mating_plug": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MSTB 2,5/ 2-STF-5,08",
-    "article": "1777989",
+    "mfr": "Degson",
+    "mpn": "2EDGKM-5.08-02P-14-00A(H)",
+    "lcsc": "C699500",
+    "kind": "pluggable screw terminal, screw flange (locks to the header)",
+    "wire": "28-12 AWG, up to 2.5 mm2; stranded cores with ferrules; M2.5 clamp screw 0.4 N m, strip 7-8 mm",
     "offers": [
      {
-      "source": "mouser",
-      "order_no": "651-1777989",
-      "unit_price_eur_qty10": 2.14,
-      "stock_seen": "US 7175, UK 10987, EU 987 (snippet)",
-      "note": ""
-     },
-     {
-      "source": "farnell",
-      "order_no": "1792832",
-      "unit_price_eur_qty10": 1.75,
-      "stock_seen": "UK about 1677 (snippet)",
-      "note": "one Farnell page flags no longer stocked"
+      "source": "lcsc",
+      "order_no": "C699500",
+      "jlc_class": "expand",
+      "stock": 324,
+      "moq": 1,
+      "unit_price_usd": 0.4811,
+      "unit_price_usd_qty10": 0.3813,
+      "checked": "2026-11-23"
      }
     ]
    },
-   "rating": "IEC 12 A / 320 V (III/2); cULus 10 A / 300 V (use group D); VDE 12 A / 250 V; -40..+105 C",
+   "rating": "cULus 15 A / 300 V, IEC 20 A / 320 V (III/2), VDE, CE; -40..+105 C (Degson drawing 2EDGRM / 2EDGKM)",
    "position": {
     "face_centre_xy": [
      107.935,
@@ -1523,9 +1477,10 @@
     "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
    },
    "height_mm": {
-    "header_above_board": 8.57,
-    "mated_above_board": 15.0,
-    "plug_beyond_face": 11.0
+    "header_above_board": 8.2,
+    "header_depth": 12.1,
+    "plug_depth": 15.1,
+    "note": "Degson drawings; the header front stands 0.5 mm beyond the board edge"
    },
    "branch": "B11",
    "datajs_pins": [],
@@ -1553,65 +1508,50 @@
    "silk_label": "DI1 CLIMATE ALM",
    "group": "signal",
    "edge": "top",
-   "family": "MC-GF",
+   "family": "TB381-GF",
    "poles": 3,
    "pitch_mm": 3.81,
    "header": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MC 1,5/ 3-GF-3,81",
-    "article": "1827871",
+    "mfr": "Degson",
+    "mpn": "15EDGRM-3.81-03P-14-00A(H)",
+    "lcsc": "C507016",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
+    "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
       "source": "jlc",
-      "order_no": "C3579819",
+      "order_no": "C507016",
       "jlc_class": "expand",
-      "stock": 1015,
+      "stock": 834,
       "moq": 1,
-      "unit_price_usd": 1.1438,
-      "unit_price_usd_qty10": 1.1438,
+      "unit_price_usd": 0.3687,
+      "unit_price_usd_qty10": 0.3687,
       "checked": "2026-11-23"
-     },
-     {
-      "source": "farnell",
-      "order_no": "2493737",
-      "unit_price_eur_qty10": 2.82,
-      "stock_seen": "DE 724 (snippet)",
-      "note": ""
-     },
-     {
-      "source": "mouser",
-      "order_no": "651-1827871",
-      "unit_price_eur_qty10": 2.62,
-      "stock_seen": "US 72 + 1000 on order (snippet)",
-      "note": "USD 2.85 at qty 1"
      }
     ],
-    "lcsc": "C3579819"
+    "replaces": "Phoenix MC 1,5/ 3-GF-3,81 + MC 1,5/ 3-STF-3,81 (rev 0.3 cost review 2026-11-23)"
    },
    "mating_plug": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MC 1,5/ 3-STF-3,81",
-    "article": "1827716",
+    "mfr": "Degson",
+    "mpn": "15EDGKM-3.81-03P-14-1000A(H)",
+    "lcsc": "C506996",
+    "kind": "pluggable screw terminal, screw flange (locks to the header)",
+    "wire": "28-16 AWG, 0.5-1.5 mm2 (IEC; thin cores 0.14-0.34 mm2 with ferrules), M2 clamp screw 0.2 N m, strip 6-7 mm",
     "offers": [
      {
-      "source": "mouser",
-      "order_no": "651-1827716",
-      "unit_price_eur_qty10": 4.76,
-      "stock_seen": "UK 11695 (snippet)",
-      "note": "GBP 4.07 at qty 1; qty 10 tier not seen"
-     },
-     {
-      "source": "farnell",
-      "order_no": "1792848",
-      "unit_price_eur_qty10": 4.18,
-      "stock_seen": "SE 903 (snippet)",
-      "note": "qty 1 price; DE page flags no longer stocked"
+      "source": "lcsc",
+      "order_no": "C506996",
+      "jlc_class": "expand",
+      "stock": 2133,
+      "moq": 1,
+      "unit_price_usd": 0.6971,
+      "unit_price_usd_qty10": 0.5613,
+      "checked": "2026-11-23"
      }
     ]
    },
-   "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
+   "rating": "cULus 8 A / 300 V, IEC 7 A / 250 V (II/2), VDE, CE; -40..+105 C (Degson drawing 15EDGRM / 15EDGKM)",
    "position": {
     "face_centre_xy": [
      127.41,
@@ -1630,9 +1570,10 @@
     "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
    },
    "height_mm": {
-    "header_above_board": 6.9,
-    "mated_above_board": 11.1,
-    "plug_beyond_face": 9.5
+    "header_above_board": 7.24,
+    "header_depth": 9.2,
+    "plug_depth": 15.6,
+    "note": "Degson drawings"
    },
    "branch": "B12",
    "datajs_pins": [
@@ -1669,65 +1610,50 @@
    "silk_label": "DI2 BOX DOOR",
    "group": "signal",
    "edge": "top",
-   "family": "MC-GF",
+   "family": "TB381-GF",
    "poles": 3,
    "pitch_mm": 3.81,
    "header": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MC 1,5/ 3-GF-3,81",
-    "article": "1827871",
+    "mfr": "Degson",
+    "mpn": "15EDGRM-3.81-03P-14-00A(H)",
+    "lcsc": "C507016",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
+    "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
       "source": "jlc",
-      "order_no": "C3579819",
+      "order_no": "C507016",
       "jlc_class": "expand",
-      "stock": 1015,
+      "stock": 834,
       "moq": 1,
-      "unit_price_usd": 1.1438,
-      "unit_price_usd_qty10": 1.1438,
+      "unit_price_usd": 0.3687,
+      "unit_price_usd_qty10": 0.3687,
       "checked": "2026-11-23"
-     },
-     {
-      "source": "farnell",
-      "order_no": "2493737",
-      "unit_price_eur_qty10": 2.82,
-      "stock_seen": "DE 724 (snippet)",
-      "note": ""
-     },
-     {
-      "source": "mouser",
-      "order_no": "651-1827871",
-      "unit_price_eur_qty10": 2.62,
-      "stock_seen": "US 72 + 1000 on order (snippet)",
-      "note": "USD 2.85 at qty 1"
      }
     ],
-    "lcsc": "C3579819"
+    "replaces": "Phoenix MC 1,5/ 3-GF-3,81 + MC 1,5/ 3-STF-3,81 (rev 0.3 cost review 2026-11-23)"
    },
    "mating_plug": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MC 1,5/ 3-STF-3,81",
-    "article": "1827716",
+    "mfr": "Degson",
+    "mpn": "15EDGKM-3.81-03P-14-1000A(H)",
+    "lcsc": "C506996",
+    "kind": "pluggable screw terminal, screw flange (locks to the header)",
+    "wire": "28-16 AWG, 0.5-1.5 mm2 (IEC; thin cores 0.14-0.34 mm2 with ferrules), M2 clamp screw 0.2 N m, strip 6-7 mm",
     "offers": [
      {
-      "source": "mouser",
-      "order_no": "651-1827716",
-      "unit_price_eur_qty10": 4.76,
-      "stock_seen": "UK 11695 (snippet)",
-      "note": "GBP 4.07 at qty 1; qty 10 tier not seen"
-     },
-     {
-      "source": "farnell",
-      "order_no": "1792848",
-      "unit_price_eur_qty10": 4.18,
-      "stock_seen": "SE 903 (snippet)",
-      "note": "qty 1 price; DE page flags no longer stocked"
+      "source": "lcsc",
+      "order_no": "C506996",
+      "jlc_class": "expand",
+      "stock": 2133,
+      "moq": 1,
+      "unit_price_usd": 0.6971,
+      "unit_price_usd_qty10": 0.5613,
+      "checked": "2026-11-23"
      }
     ]
    },
-   "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
+   "rating": "cULus 8 A / 300 V, IEC 7 A / 250 V (II/2), VDE, CE; -40..+105 C (Degson drawing 15EDGRM / 15EDGKM)",
    "position": {
     "face_centre_xy": [
      150.71,
@@ -1746,9 +1672,10 @@
     "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
    },
    "height_mm": {
-    "header_above_board": 6.9,
-    "mated_above_board": 11.1,
-    "plug_beyond_face": 9.5
+    "header_above_board": 7.24,
+    "header_depth": 9.2,
+    "plug_depth": 15.6,
+    "note": "Degson drawings"
    },
    "branch": "B12",
    "datajs_pins": [
@@ -1785,65 +1712,50 @@
    "silk_label": "DI3 LEAK",
    "group": "signal",
    "edge": "top",
-   "family": "MC-GF",
+   "family": "TB381-GF",
    "poles": 3,
    "pitch_mm": 3.81,
    "header": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MC 1,5/ 3-GF-3,81",
-    "article": "1827871",
+    "mfr": "Degson",
+    "mpn": "15EDGRM-3.81-03P-14-00A(H)",
+    "lcsc": "C507016",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
+    "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
       "source": "jlc",
-      "order_no": "C3579819",
+      "order_no": "C507016",
       "jlc_class": "expand",
-      "stock": 1015,
+      "stock": 834,
       "moq": 1,
-      "unit_price_usd": 1.1438,
-      "unit_price_usd_qty10": 1.1438,
+      "unit_price_usd": 0.3687,
+      "unit_price_usd_qty10": 0.3687,
       "checked": "2026-11-23"
-     },
-     {
-      "source": "farnell",
-      "order_no": "2493737",
-      "unit_price_eur_qty10": 2.82,
-      "stock_seen": "DE 724 (snippet)",
-      "note": ""
-     },
-     {
-      "source": "mouser",
-      "order_no": "651-1827871",
-      "unit_price_eur_qty10": 2.62,
-      "stock_seen": "US 72 + 1000 on order (snippet)",
-      "note": "USD 2.85 at qty 1"
      }
     ],
-    "lcsc": "C3579819"
+    "replaces": "Phoenix MC 1,5/ 3-GF-3,81 + MC 1,5/ 3-STF-3,81 (rev 0.3 cost review 2026-11-23)"
    },
    "mating_plug": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MC 1,5/ 3-STF-3,81",
-    "article": "1827716",
+    "mfr": "Degson",
+    "mpn": "15EDGKM-3.81-03P-14-1000A(H)",
+    "lcsc": "C506996",
+    "kind": "pluggable screw terminal, screw flange (locks to the header)",
+    "wire": "28-16 AWG, 0.5-1.5 mm2 (IEC; thin cores 0.14-0.34 mm2 with ferrules), M2 clamp screw 0.2 N m, strip 6-7 mm",
     "offers": [
      {
-      "source": "mouser",
-      "order_no": "651-1827716",
-      "unit_price_eur_qty10": 4.76,
-      "stock_seen": "UK 11695 (snippet)",
-      "note": "GBP 4.07 at qty 1; qty 10 tier not seen"
-     },
-     {
-      "source": "farnell",
-      "order_no": "1792848",
-      "unit_price_eur_qty10": 4.18,
-      "stock_seen": "SE 903 (snippet)",
-      "note": "qty 1 price; DE page flags no longer stocked"
+      "source": "lcsc",
+      "order_no": "C506996",
+      "jlc_class": "expand",
+      "stock": 2133,
+      "moq": 1,
+      "unit_price_usd": 0.6971,
+      "unit_price_usd_qty10": 0.5613,
+      "checked": "2026-11-23"
      }
     ]
    },
-   "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
+   "rating": "cULus 8 A / 300 V, IEC 7 A / 250 V (II/2), VDE, CE; -40..+105 C (Degson drawing 15EDGRM / 15EDGKM)",
    "position": {
     "face_centre_xy": [
      174.01,
@@ -1862,9 +1774,10 @@
     "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
    },
    "height_mm": {
-    "header_above_board": 6.9,
-    "mated_above_board": 11.1,
-    "plug_beyond_face": 9.5
+    "header_above_board": 7.24,
+    "header_depth": 9.2,
+    "plug_depth": 15.6,
+    "note": "Degson drawings"
    },
    "branch": "B12",
    "datajs_pins": [
@@ -1901,65 +1814,50 @@
    "silk_label": "DI4 QA1 FB",
    "group": "signal",
    "edge": "top",
-   "family": "MC-GF",
+   "family": "TB381-GF",
    "poles": 3,
    "pitch_mm": 3.81,
    "header": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MC 1,5/ 3-GF-3,81",
-    "article": "1827871",
+    "mfr": "Degson",
+    "mpn": "15EDGRM-3.81-03P-14-00A(H)",
+    "lcsc": "C507016",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
+    "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
       "source": "jlc",
-      "order_no": "C3579819",
+      "order_no": "C507016",
       "jlc_class": "expand",
-      "stock": 1015,
+      "stock": 834,
       "moq": 1,
-      "unit_price_usd": 1.1438,
-      "unit_price_usd_qty10": 1.1438,
+      "unit_price_usd": 0.3687,
+      "unit_price_usd_qty10": 0.3687,
       "checked": "2026-11-23"
-     },
-     {
-      "source": "farnell",
-      "order_no": "2493737",
-      "unit_price_eur_qty10": 2.82,
-      "stock_seen": "DE 724 (snippet)",
-      "note": ""
-     },
-     {
-      "source": "mouser",
-      "order_no": "651-1827871",
-      "unit_price_eur_qty10": 2.62,
-      "stock_seen": "US 72 + 1000 on order (snippet)",
-      "note": "USD 2.85 at qty 1"
      }
     ],
-    "lcsc": "C3579819"
+    "replaces": "Phoenix MC 1,5/ 3-GF-3,81 + MC 1,5/ 3-STF-3,81 (rev 0.3 cost review 2026-11-23)"
    },
    "mating_plug": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MC 1,5/ 3-STF-3,81",
-    "article": "1827716",
+    "mfr": "Degson",
+    "mpn": "15EDGKM-3.81-03P-14-1000A(H)",
+    "lcsc": "C506996",
+    "kind": "pluggable screw terminal, screw flange (locks to the header)",
+    "wire": "28-16 AWG, 0.5-1.5 mm2 (IEC; thin cores 0.14-0.34 mm2 with ferrules), M2 clamp screw 0.2 N m, strip 6-7 mm",
     "offers": [
      {
-      "source": "mouser",
-      "order_no": "651-1827716",
-      "unit_price_eur_qty10": 4.76,
-      "stock_seen": "UK 11695 (snippet)",
-      "note": "GBP 4.07 at qty 1; qty 10 tier not seen"
-     },
-     {
-      "source": "farnell",
-      "order_no": "1792848",
-      "unit_price_eur_qty10": 4.18,
-      "stock_seen": "SE 903 (snippet)",
-      "note": "qty 1 price; DE page flags no longer stocked"
+      "source": "lcsc",
+      "order_no": "C506996",
+      "jlc_class": "expand",
+      "stock": 2133,
+      "moq": 1,
+      "unit_price_usd": 0.6971,
+      "unit_price_usd_qty10": 0.5613,
+      "checked": "2026-11-23"
      }
     ]
    },
-   "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
+   "rating": "cULus 8 A / 300 V, IEC 7 A / 250 V (II/2), VDE, CE; -40..+105 C (Degson drawing 15EDGRM / 15EDGKM)",
    "position": {
     "face_centre_xy": [
      197.31,
@@ -1978,9 +1876,10 @@
     "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
    },
    "height_mm": {
-    "header_above_board": 6.9,
-    "mated_above_board": 11.1,
-    "plug_beyond_face": 9.5
+    "header_above_board": 7.24,
+    "header_depth": 9.2,
+    "plug_depth": 15.6,
+    "note": "Degson drawings"
    },
    "branch": "B12",
    "datajs_pins": [],
@@ -2015,65 +1914,50 @@
    "silk_label": "DI5 SPARE",
    "group": "signal",
    "edge": "top",
-   "family": "MC-GF",
+   "family": "TB381-GF",
    "poles": 3,
    "pitch_mm": 3.81,
    "header": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MC 1,5/ 3-GF-3,81",
-    "article": "1827871",
+    "mfr": "Degson",
+    "mpn": "15EDGRM-3.81-03P-14-00A(H)",
+    "lcsc": "C507016",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
+    "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
       "source": "jlc",
-      "order_no": "C3579819",
+      "order_no": "C507016",
       "jlc_class": "expand",
-      "stock": 1015,
+      "stock": 834,
       "moq": 1,
-      "unit_price_usd": 1.1438,
-      "unit_price_usd_qty10": 1.1438,
+      "unit_price_usd": 0.3687,
+      "unit_price_usd_qty10": 0.3687,
       "checked": "2026-11-23"
-     },
-     {
-      "source": "farnell",
-      "order_no": "2493737",
-      "unit_price_eur_qty10": 2.82,
-      "stock_seen": "DE 724 (snippet)",
-      "note": ""
-     },
-     {
-      "source": "mouser",
-      "order_no": "651-1827871",
-      "unit_price_eur_qty10": 2.62,
-      "stock_seen": "US 72 + 1000 on order (snippet)",
-      "note": "USD 2.85 at qty 1"
      }
     ],
-    "lcsc": "C3579819"
+    "replaces": "Phoenix MC 1,5/ 3-GF-3,81 + MC 1,5/ 3-STF-3,81 (rev 0.3 cost review 2026-11-23)"
    },
    "mating_plug": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MC 1,5/ 3-STF-3,81",
-    "article": "1827716",
+    "mfr": "Degson",
+    "mpn": "15EDGKM-3.81-03P-14-1000A(H)",
+    "lcsc": "C506996",
+    "kind": "pluggable screw terminal, screw flange (locks to the header)",
+    "wire": "28-16 AWG, 0.5-1.5 mm2 (IEC; thin cores 0.14-0.34 mm2 with ferrules), M2 clamp screw 0.2 N m, strip 6-7 mm",
     "offers": [
      {
-      "source": "mouser",
-      "order_no": "651-1827716",
-      "unit_price_eur_qty10": 4.76,
-      "stock_seen": "UK 11695 (snippet)",
-      "note": "GBP 4.07 at qty 1; qty 10 tier not seen"
-     },
-     {
-      "source": "farnell",
-      "order_no": "1792848",
-      "unit_price_eur_qty10": 4.18,
-      "stock_seen": "SE 903 (snippet)",
-      "note": "qty 1 price; DE page flags no longer stocked"
+      "source": "lcsc",
+      "order_no": "C506996",
+      "jlc_class": "expand",
+      "stock": 2133,
+      "moq": 1,
+      "unit_price_usd": 0.6971,
+      "unit_price_usd_qty10": 0.5613,
+      "checked": "2026-11-23"
      }
     ]
    },
-   "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
+   "rating": "cULus 8 A / 300 V, IEC 7 A / 250 V (II/2), VDE, CE; -40..+105 C (Degson drawing 15EDGRM / 15EDGKM)",
    "position": {
     "face_centre_xy": [
      220.61,
@@ -2092,9 +1976,10 @@
     "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
    },
    "height_mm": {
-    "header_above_board": 6.9,
-    "mated_above_board": 11.1,
-    "plug_beyond_face": 9.5
+    "header_above_board": 7.24,
+    "header_depth": 9.2,
+    "plug_depth": 15.6,
+    "note": "Degson drawings"
    },
    "branch": "B12",
    "datajs_pins": [],
@@ -2129,65 +2014,50 @@
    "silk_label": "KF5 LINK",
    "group": "signal",
    "edge": "bottom",
-   "family": "MC-GF",
+   "family": "TB381-GF",
    "poles": 5,
    "pitch_mm": 3.81,
    "header": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MC 1,5/ 5-GF-3,81",
-    "article": "1827897",
+    "mfr": "Degson",
+    "mpn": "15EDGRM-3.81-05P-14-00A(H)",
+    "lcsc": "C507018",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
+    "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
       "source": "jlc",
-      "order_no": "C3579871",
+      "order_no": "C507018",
       "jlc_class": "expand",
-      "stock": 499,
+      "stock": 132,
       "moq": 1,
-      "unit_price_usd": 1.5153,
-      "unit_price_usd_qty10": 1.5153,
+      "unit_price_usd": 0.4795,
+      "unit_price_usd_qty10": 0.3731,
       "checked": "2026-11-23"
-     },
-     {
-      "source": "farnell",
-      "order_no": "2493739",
-      "unit_price_eur_qty10": 3.49,
-      "stock_seen": "DE 239 (snippet)",
-      "note": ""
-     },
-     {
-      "source": "mouser",
-      "order_no": "651-1827897",
-      "unit_price_eur_qty10": null,
-      "stock_seen": "794-3143 (snippet)",
-      "note": ""
      }
     ],
-    "lcsc": "C3579871"
+    "replaces": "Phoenix MC 1,5/ 5-GF-3,81 + MC 1,5/ 5-STF-3,81 (rev 0.3 cost review 2026-11-23)"
    },
    "mating_plug": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MC 1,5/ 5-STF-3,81",
-    "article": "1827732",
+    "mfr": "Degson",
+    "mpn": "15EDGKM-3.81-05P-14-1000A(H)",
+    "lcsc": "C506998",
+    "kind": "pluggable screw terminal, screw flange (locks to the header)",
+    "wire": "28-16 AWG, 0.5-1.5 mm2 (IEC; thin cores 0.14-0.34 mm2 with ferrules), M2 clamp screw 0.2 N m, strip 6-7 mm",
     "offers": [
      {
-      "source": "farnell",
-      "order_no": "1792850",
-      "unit_price_eur_qty10": 4.43,
-      "stock_seen": "DE 673 (snippet)",
-      "note": "flags no longer stocked"
-     },
-     {
-      "source": "mouser",
-      "order_no": "651-1827732",
-      "unit_price_eur_qty10": 5.51,
-      "stock_seen": "EU 789 (snippet)",
-      "note": ""
+      "source": "lcsc",
+      "order_no": "C506998",
+      "jlc_class": "expand",
+      "stock": 411,
+      "moq": 1,
+      "unit_price_usd": 1.0047,
+      "unit_price_usd_qty10": 0.8018,
+      "checked": "2026-11-23"
      }
     ]
    },
-   "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
+   "rating": "cULus 8 A / 300 V, IEC 7 A / 250 V (II/2), VDE, CE; -40..+105 C (Degson drawing 15EDGRM / 15EDGKM)",
    "position": {
     "face_centre_xy": [
      188.22,
@@ -2206,9 +2076,10 @@
     "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
    },
    "height_mm": {
-    "header_above_board": 6.9,
-    "mated_above_board": 11.1,
-    "plug_beyond_face": 9.5
+    "header_above_board": 7.24,
+    "header_depth": 9.2,
+    "plug_depth": 15.6,
+    "note": "Degson drawings"
    },
    "branch": "B12",
    "datajs_pins": [],
@@ -2422,7 +2293,7 @@
   },
   {
    "id": "X21",
-   "function": "booster fan -GQ1: 12 V 4-wire PC fan (Arctic P9 Max class, Intel 4-wire: 25 kHz open-drain PWM, tach)",
+   "function": "booster fan -GQ1: Delta AFC0912D-AF00 (user 2026-11-23): 12 V, 92 x 92 x 25.4 mm, 0.75 A (max 1.00 A), 9 W (max 10.8 W), 4800 rpm, 2 tach pulses per revolution, 4 x AWG 26 leads 305 mm (black -, red +, blue tach, yellow PWM); Intel 4-wire: 25 kHz open-drain PWM with 4.7k to 5V_SYS, open-collector tach",
    "short_label": "BOOST FAN",
    "silk_label": "BOOST -GQ1",
    "group": "signal",
@@ -2450,11 +2321,12 @@
     ]
    },
    "mating_plug": {
-    "mfr": "any",
-    "mpn": "standard 4-pin PC fan plug (Molex 47054-1000 housing class)",
+    "mfr": "Molex",
+    "mpn": "47054-1000 housing + 08-50-0114 KK crimps (22-30 AWG)",
+    "note": "the Delta comes with bare leads: crimp the plug on (1 black, 2 red, 3 blue, 4 yellow)",
     "offers": []
    },
-   "rating": "KK 254: 3 A per contact",
+   "rating": "KK 254: 3 A per contact; the Delta draws 0.75 A (max 1.00 A)",
    "position": {
     "pin1_xy": [
      208.43,
@@ -2488,21 +2360,21 @@
      "net": "+12V_FAN3",
      "kind": "power",
      "max_current_a": 1.0,
-     "note": "fuse only (F06-F08), 12 V"
+     "note": "PTC F08 MF-SM185/33, 12 V"
     },
     {
      "pin": 3,
      "net": "FAN3_TACH",
      "kind": "signal",
      "max_current_a": 0.005,
-     "note": "open collector, 10k to 3V3, 1k, clamp; MCU timer capture"
+     "note": "Delta open collector (0.5 V sat, 5 mA max), 2 pulses per revolution; 10k to 3V3, 1k, clamp; MCU timer capture"
     },
     {
      "pin": 4,
      "net": "FAN3_PWM",
      "kind": "signal",
      "max_current_a": 0.01,
-     "note": "open drain 2N7002, 47 ohm, 25 kHz; released = 100 %"
+     "note": "open drain 2N7002, 47 ohm, 4.7k to 5V_SYS, 25 kHz (Delta: 30 Hz-300 kHz, high from 2.8 V, low below 0.8 V); released = 100 %"
     }
    ]
   },
@@ -2513,65 +2385,50 @@
    "silk_label": "BUS3 PG1/EC1",
    "group": "signal",
    "edge": "top",
-   "family": "MC-GF",
+   "family": "TB381-GF",
    "poles": 5,
    "pitch_mm": 3.81,
    "header": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MC 1,5/ 5-GF-3,81",
-    "article": "1827897",
+    "mfr": "Degson",
+    "mpn": "15EDGRM-3.81-05P-14-00A(H)",
+    "lcsc": "C507018",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
+    "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
       "source": "jlc",
-      "order_no": "C3579871",
+      "order_no": "C507018",
       "jlc_class": "expand",
-      "stock": 499,
+      "stock": 132,
       "moq": 1,
-      "unit_price_usd": 1.5153,
-      "unit_price_usd_qty10": 1.5153,
+      "unit_price_usd": 0.4795,
+      "unit_price_usd_qty10": 0.3731,
       "checked": "2026-11-23"
-     },
-     {
-      "source": "farnell",
-      "order_no": "2493739",
-      "unit_price_eur_qty10": 3.49,
-      "stock_seen": "DE 239 (snippet)",
-      "note": ""
-     },
-     {
-      "source": "mouser",
-      "order_no": "651-1827897",
-      "unit_price_eur_qty10": null,
-      "stock_seen": "794-3143 (snippet)",
-      "note": ""
      }
     ],
-    "lcsc": "C3579871"
+    "replaces": "Phoenix MC 1,5/ 5-GF-3,81 + MC 1,5/ 5-STF-3,81 (rev 0.3 cost review 2026-11-23)"
    },
    "mating_plug": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MC 1,5/ 5-STF-3,81",
-    "article": "1827732",
+    "mfr": "Degson",
+    "mpn": "15EDGKM-3.81-05P-14-1000A(H)",
+    "lcsc": "C506998",
+    "kind": "pluggable screw terminal, screw flange (locks to the header)",
+    "wire": "28-16 AWG, 0.5-1.5 mm2 (IEC; thin cores 0.14-0.34 mm2 with ferrules), M2 clamp screw 0.2 N m, strip 6-7 mm",
     "offers": [
      {
-      "source": "farnell",
-      "order_no": "1792850",
-      "unit_price_eur_qty10": 4.43,
-      "stock_seen": "DE 673 (snippet)",
-      "note": "flags no longer stocked"
-     },
-     {
-      "source": "mouser",
-      "order_no": "651-1827732",
-      "unit_price_eur_qty10": 5.51,
-      "stock_seen": "EU 789 (snippet)",
-      "note": ""
+      "source": "lcsc",
+      "order_no": "C506998",
+      "jlc_class": "expand",
+      "stock": 411,
+      "moq": 1,
+      "unit_price_usd": 1.0047,
+      "unit_price_usd_qty10": 0.8018,
+      "checked": "2026-11-23"
      }
     ]
    },
-   "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
+   "rating": "cULus 8 A / 300 V, IEC 7 A / 250 V (II/2), VDE, CE; -40..+105 C (Degson drawing 15EDGRM / 15EDGKM)",
    "position": {
     "face_centre_xy": [
      100.32,
@@ -2590,9 +2447,10 @@
     "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
    },
    "height_mm": {
-    "header_above_board": 6.9,
-    "mated_above_board": 11.1,
-    "plug_beyond_face": 9.5
+    "header_above_board": 7.24,
+    "header_depth": 9.2,
+    "plug_depth": 15.6,
+    "note": "Degson drawings"
    },
    "branch": "B05",
    "datajs_pins": [
@@ -2643,65 +2501,50 @@
    "silk_label": "T/RH TOWER -BT3",
    "group": "signal",
    "edge": "top",
-   "family": "MC-GF",
+   "family": "TB381-GF",
    "poles": 4,
    "pitch_mm": 3.81,
    "header": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MC 1,5/ 4-GF-3,81",
-    "article": "1827884",
+    "mfr": "Degson",
+    "mpn": "15EDGRM-3.81-04P-14-00A(H)",
+    "lcsc": "C507017",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
+    "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
       "source": "jlc",
-      "order_no": "C480609",
+      "order_no": "C507017",
       "jlc_class": "expand",
-      "stock": 800,
+      "stock": 1968,
       "moq": 1,
-      "unit_price_usd": 1.2404,
-      "unit_price_usd_qty10": 1.2404,
+      "unit_price_usd": 0.4304,
+      "unit_price_usd_qty10": 0.3388,
       "checked": "2026-11-23"
-     },
-     {
-      "source": "farnell",
-      "order_no": "2493738",
-      "unit_price_eur_qty10": 3.21,
-      "stock_seen": "DE 876 (snippet)",
-      "note": ""
-     },
-     {
-      "source": "mouser",
-      "order_no": "651-1827884",
-      "unit_price_eur_qty10": 3.73,
-      "stock_seen": "US 2561 (snippet)",
-      "note": "USD 4.05 at qty 1"
      }
     ],
-    "lcsc": "C480609"
+    "replaces": "Phoenix MC 1,5/ 4-GF-3,81 + MC 1,5/ 4-STF-3,81 (rev 0.3 cost review 2026-11-23)"
    },
    "mating_plug": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MC 1,5/ 4-STF-3,81",
-    "article": "1827729",
+    "mfr": "Degson",
+    "mpn": "15EDGKM-3.81-04P-14-1000A(H)",
+    "lcsc": "C506997",
+    "kind": "pluggable screw terminal, screw flange (locks to the header)",
+    "wire": "28-16 AWG, 0.5-1.5 mm2 (IEC; thin cores 0.14-0.34 mm2 with ferrules), M2 clamp screw 0.2 N m, strip 6-7 mm",
     "offers": [
      {
-      "source": "farnell",
-      "order_no": "1792849",
-      "unit_price_eur_qty10": 3.59,
-      "stock_seen": "2979 (snippet, undated)",
-      "note": "Farnell shows EUR 1.99 and EUR 3.59; the higher is used; EN page flags no longer stocked"
-     },
-     {
-      "source": "mouser",
-      "order_no": "651-1827729",
-      "unit_price_eur_qty10": null,
-      "stock_seen": "3400-5600 (snippet)",
-      "note": ""
+      "source": "lcsc",
+      "order_no": "C506997",
+      "jlc_class": "expand",
+      "stock": 877,
+      "moq": 1,
+      "unit_price_usd": 0.8706,
+      "unit_price_usd_qty10": 0.702,
+      "checked": "2026-11-23"
      }
     ]
    },
-   "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
+   "rating": "cULus 8 A / 300 V, IEC 7 A / 250 V (II/2), VDE, CE; -40..+105 C (Degson drawing 15EDGRM / 15EDGKM)",
    "position": {
     "face_centre_xy": [
      245.815,
@@ -2720,9 +2563,10 @@
     "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
    },
    "height_mm": {
-    "header_above_board": 6.9,
-    "mated_above_board": 11.1,
-    "plug_beyond_face": 9.5
+    "header_above_board": 7.24,
+    "header_depth": 9.2,
+    "plug_depth": 15.6,
+    "note": "Degson drawings"
    },
    "branch": null,
    "datajs_pins": [
@@ -2766,65 +2610,50 @@
    "silk_label": "T/RH OUT -BT5",
    "group": "signal",
    "edge": "right",
-   "family": "MC-GF",
+   "family": "TB381-GF",
    "poles": 4,
    "pitch_mm": 3.81,
    "header": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MC 1,5/ 4-GF-3,81",
-    "article": "1827884",
+    "mfr": "Degson",
+    "mpn": "15EDGRM-3.81-04P-14-00A(H)",
+    "lcsc": "C507017",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
+    "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
       "source": "jlc",
-      "order_no": "C480609",
+      "order_no": "C507017",
       "jlc_class": "expand",
-      "stock": 800,
+      "stock": 1968,
       "moq": 1,
-      "unit_price_usd": 1.2404,
-      "unit_price_usd_qty10": 1.2404,
+      "unit_price_usd": 0.4304,
+      "unit_price_usd_qty10": 0.3388,
       "checked": "2026-11-23"
-     },
-     {
-      "source": "farnell",
-      "order_no": "2493738",
-      "unit_price_eur_qty10": 3.21,
-      "stock_seen": "DE 876 (snippet)",
-      "note": ""
-     },
-     {
-      "source": "mouser",
-      "order_no": "651-1827884",
-      "unit_price_eur_qty10": 3.73,
-      "stock_seen": "US 2561 (snippet)",
-      "note": "USD 4.05 at qty 1"
      }
     ],
-    "lcsc": "C480609"
+    "replaces": "Phoenix MC 1,5/ 4-GF-3,81 + MC 1,5/ 4-STF-3,81 (rev 0.3 cost review 2026-11-23)"
    },
    "mating_plug": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MC 1,5/ 4-STF-3,81",
-    "article": "1827729",
+    "mfr": "Degson",
+    "mpn": "15EDGKM-3.81-04P-14-1000A(H)",
+    "lcsc": "C506997",
+    "kind": "pluggable screw terminal, screw flange (locks to the header)",
+    "wire": "28-16 AWG, 0.5-1.5 mm2 (IEC; thin cores 0.14-0.34 mm2 with ferrules), M2 clamp screw 0.2 N m, strip 6-7 mm",
     "offers": [
      {
-      "source": "farnell",
-      "order_no": "1792849",
-      "unit_price_eur_qty10": 3.59,
-      "stock_seen": "2979 (snippet, undated)",
-      "note": "Farnell shows EUR 1.99 and EUR 3.59; the higher is used; EN page flags no longer stocked"
-     },
-     {
-      "source": "mouser",
-      "order_no": "651-1827729",
-      "unit_price_eur_qty10": null,
-      "stock_seen": "3400-5600 (snippet)",
-      "note": ""
+      "source": "lcsc",
+      "order_no": "C506997",
+      "jlc_class": "expand",
+      "stock": 877,
+      "moq": 1,
+      "unit_price_usd": 0.8706,
+      "unit_price_usd_qty10": 0.702,
+      "checked": "2026-11-23"
      }
     ]
    },
-   "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
+   "rating": "cULus 8 A / 300 V, IEC 7 A / 250 V (II/2), VDE, CE; -40..+105 C (Degson drawing 15EDGRM / 15EDGKM)",
    "position": {
     "face_centre_xy": [
      270.0,
@@ -2843,9 +2672,10 @@
     "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
    },
    "height_mm": {
-    "header_above_board": 6.9,
-    "mated_above_board": 11.1,
-    "plug_beyond_face": 9.5
+    "header_above_board": 7.24,
+    "header_depth": 9.2,
+    "plug_depth": 15.6,
+    "note": "Degson drawings"
    },
    "branch": null,
    "datajs_pins": [
@@ -2889,65 +2719,50 @@
    "silk_label": "NTC BOX",
    "group": "signal",
    "edge": "top",
-   "family": "MC-GF",
+   "family": "TB381-GF",
    "poles": 4,
    "pitch_mm": 3.81,
    "header": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MC 1,5/ 4-GF-3,81",
-    "article": "1827884",
+    "mfr": "Degson",
+    "mpn": "15EDGRM-3.81-04P-14-00A(H)",
+    "lcsc": "C507017",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
+    "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
       "source": "jlc",
-      "order_no": "C480609",
+      "order_no": "C507017",
       "jlc_class": "expand",
-      "stock": 800,
+      "stock": 1968,
       "moq": 1,
-      "unit_price_usd": 1.2404,
-      "unit_price_usd_qty10": 1.2404,
+      "unit_price_usd": 0.4304,
+      "unit_price_usd_qty10": 0.3388,
       "checked": "2026-11-23"
-     },
-     {
-      "source": "farnell",
-      "order_no": "2493738",
-      "unit_price_eur_qty10": 3.21,
-      "stock_seen": "DE 876 (snippet)",
-      "note": ""
-     },
-     {
-      "source": "mouser",
-      "order_no": "651-1827884",
-      "unit_price_eur_qty10": 3.73,
-      "stock_seen": "US 2561 (snippet)",
-      "note": "USD 4.05 at qty 1"
      }
     ],
-    "lcsc": "C480609"
+    "replaces": "Phoenix MC 1,5/ 4-GF-3,81 + MC 1,5/ 4-STF-3,81 (rev 0.3 cost review 2026-11-23)"
    },
    "mating_plug": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MC 1,5/ 4-STF-3,81",
-    "article": "1827729",
+    "mfr": "Degson",
+    "mpn": "15EDGKM-3.81-04P-14-1000A(H)",
+    "lcsc": "C506997",
+    "kind": "pluggable screw terminal, screw flange (locks to the header)",
+    "wire": "28-16 AWG, 0.5-1.5 mm2 (IEC; thin cores 0.14-0.34 mm2 with ferrules), M2 clamp screw 0.2 N m, strip 6-7 mm",
     "offers": [
      {
-      "source": "farnell",
-      "order_no": "1792849",
-      "unit_price_eur_qty10": 3.59,
-      "stock_seen": "2979 (snippet, undated)",
-      "note": "Farnell shows EUR 1.99 and EUR 3.59; the higher is used; EN page flags no longer stocked"
-     },
-     {
-      "source": "mouser",
-      "order_no": "651-1827729",
-      "unit_price_eur_qty10": null,
-      "stock_seen": "3400-5600 (snippet)",
-      "note": ""
+      "source": "lcsc",
+      "order_no": "C506997",
+      "jlc_class": "expand",
+      "stock": 877,
+      "moq": 1,
+      "unit_price_usd": 0.8706,
+      "unit_price_usd_qty10": 0.702,
+      "checked": "2026-11-23"
      }
     ]
    },
-   "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
+   "rating": "cULus 8 A / 300 V, IEC 7 A / 250 V (II/2), VDE, CE; -40..+105 C (Degson drawing 15EDGRM / 15EDGKM)",
    "position": {
     "face_centre_xy": [
      71.315,
@@ -2966,9 +2781,10 @@
     "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
    },
    "height_mm": {
-    "header_above_board": 6.9,
-    "mated_above_board": 11.1,
-    "plug_beyond_face": 9.5
+    "header_above_board": 7.24,
+    "header_depth": 9.2,
+    "plug_depth": 15.6,
+    "note": "Degson drawings"
    },
    "branch": null,
    "datajs_pins": [
@@ -3012,38 +2828,50 @@
    "silk_label": "NTC TOWER",
    "group": "signal",
    "edge": "top",
-   "family": "MC-GF",
+   "family": "TB381-GF",
    "poles": 6,
    "pitch_mm": 3.81,
    "header": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MC 1,5/ 6-GF-3,81",
-    "article": "1827907",
+    "mfr": "Degson",
+    "mpn": "15EDGRM-3.81-06P-14-00A(H)",
+    "lcsc": "C507019",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
+    "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
       "source": "jlc",
-      "order_no": "C3585949",
+      "order_no": "C507019",
       "jlc_class": "expand",
-      "stock": 105,
+      "stock": 1146,
       "moq": 1,
-      "unit_price_usd": 1.1782,
-      "unit_price_usd_qty10": 1.1782,
+      "unit_price_usd": 0.4893,
+      "unit_price_usd_qty10": 0.3862,
       "checked": "2026-11-23"
      }
     ],
-    "note": "article and price to look up",
-    "lcsc": "C3585949"
+    "replaces": "Phoenix MC 1,5/ 6-GF-3,81 + MC 1,5/ 6-STF-3,81 (rev 0.3 cost review 2026-11-23)"
    },
    "mating_plug": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MC 1,5/ 6-STF-3,81",
-    "article": null,
-    "offers": [],
-    "note": "article and price to look up"
+    "mfr": "Degson",
+    "mpn": "15EDGKM-3.81-06P-14-1000A(H)",
+    "lcsc": "C506999",
+    "kind": "pluggable screw terminal, screw flange (locks to the header)",
+    "wire": "28-16 AWG, 0.5-1.5 mm2 (IEC; thin cores 0.14-0.34 mm2 with ferrules), M2 clamp screw 0.2 N m, strip 6-7 mm",
+    "offers": [
+     {
+      "source": "lcsc",
+      "order_no": "C506999",
+      "jlc_class": "expand",
+      "stock": 493,
+      "moq": 1,
+      "unit_price_usd": 1.1798,
+      "unit_price_usd_qty10": 0.9818,
+      "checked": "2026-11-23"
+     }
+    ]
    },
-   "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
+   "rating": "cULus 8 A / 300 V, IEC 7 A / 250 V (II/2), VDE, CE; -40..+105 C (Degson drawing 15EDGRM / 15EDGKM)",
    "position": {
     "face_centre_xy": [
      40.425,
@@ -3062,9 +2890,10 @@
     "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
    },
    "height_mm": {
-    "header_above_board": 6.9,
-    "mated_above_board": 11.1,
-    "plug_beyond_face": 9.5
+    "header_above_board": 7.24,
+    "header_depth": 9.2,
+    "plug_depth": 15.6,
+    "note": "Degson drawings"
    },
    "branch": null,
    "datajs_pins": [
@@ -3255,65 +3084,50 @@
    "silk_label": "QA1 COIL",
    "group": "power",
    "edge": "bottom",
-   "family": "MSTB-GF",
+   "family": "TB508-GF",
    "poles": 2,
    "pitch_mm": 5.08,
    "header": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MSTB 2,5/ 2-GF-5,08",
-    "article": "1776508",
+    "mfr": "Degson",
+    "mpn": "2EDGRM-5.08-02P-14-100A(H)",
+    "lcsc": "C699484",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
+    "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
       "source": "jlc",
-      "order_no": "C480526",
+      "order_no": "C699484",
       "jlc_class": "expand",
-      "stock": 1839,
+      "stock": 977,
       "moq": 1,
-      "unit_price_usd": 1.1537,
-      "unit_price_usd_qty10": 1.1537,
+      "unit_price_usd": 0.2689,
+      "unit_price_usd_qty10": 0.2689,
       "checked": "2026-11-23"
-     },
-     {
-      "source": "farnell",
-      "order_no": "2671279",
-      "unit_price_eur_qty10": 1.59,
-      "stock_seen": "FR 1967 (snippet)",
-      "note": "DE price, offer data dated 2023"
-     },
-     {
-      "source": "mouser",
-      "order_no": "651-1776508",
-      "unit_price_eur_qty10": null,
-      "stock_seen": "about 6900-9400 (snippet)",
-      "note": ""
      }
     ],
-    "lcsc": "C480526"
+    "replaces": "Phoenix MSTB 2,5/ 2-GF-5,08 + MSTB 2,5/ 2-STF-5,08 (rev 0.3 cost review 2026-11-23)"
    },
    "mating_plug": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MSTB 2,5/ 2-STF-5,08",
-    "article": "1777989",
+    "mfr": "Degson",
+    "mpn": "2EDGKM-5.08-02P-14-00A(H)",
+    "lcsc": "C699500",
+    "kind": "pluggable screw terminal, screw flange (locks to the header)",
+    "wire": "28-12 AWG, up to 2.5 mm2; stranded cores with ferrules; M2.5 clamp screw 0.4 N m, strip 7-8 mm",
     "offers": [
      {
-      "source": "mouser",
-      "order_no": "651-1777989",
-      "unit_price_eur_qty10": 2.14,
-      "stock_seen": "US 7175, UK 10987, EU 987 (snippet)",
-      "note": ""
-     },
-     {
-      "source": "farnell",
-      "order_no": "1792832",
-      "unit_price_eur_qty10": 1.75,
-      "stock_seen": "UK about 1677 (snippet)",
-      "note": "one Farnell page flags no longer stocked"
+      "source": "lcsc",
+      "order_no": "C699500",
+      "jlc_class": "expand",
+      "stock": 324,
+      "moq": 1,
+      "unit_price_usd": 0.4811,
+      "unit_price_usd_qty10": 0.3813,
+      "checked": "2026-11-23"
      }
     ]
    },
-   "rating": "IEC 12 A / 320 V (III/2); cULus 10 A / 300 V (use group D); VDE 12 A / 250 V; -40..+105 C",
+   "rating": "cULus 15 A / 300 V, IEC 20 A / 320 V (III/2), VDE, CE; -40..+105 C (Degson drawing 2EDGRM / 2EDGKM)",
    "position": {
     "face_centre_xy": [
      161.735,
@@ -3332,9 +3146,10 @@
     "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
    },
    "height_mm": {
-    "header_above_board": 8.57,
-    "mated_above_board": 15.0,
-    "plug_beyond_face": 11.0
+    "header_above_board": 8.2,
+    "header_depth": 12.1,
+    "plug_depth": 15.1,
+    "note": "Degson drawings; the header front stands 0.5 mm beyond the board edge"
    },
    "branch": "B10",
    "datajs_pins": [
@@ -3364,65 +3179,50 @@
    "silk_label": "12V IN -TB2",
    "group": "power",
    "edge": "bottom",
-   "family": "MSTB-GF",
+   "family": "TB508-GF",
    "poles": 2,
    "pitch_mm": 5.08,
    "header": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MSTB 2,5/ 2-GF-5,08",
-    "article": "1776508",
+    "mfr": "Degson",
+    "mpn": "2EDGRM-5.08-02P-14-100A(H)",
+    "lcsc": "C699484",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
+    "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
       "source": "jlc",
-      "order_no": "C480526",
+      "order_no": "C699484",
       "jlc_class": "expand",
-      "stock": 1839,
+      "stock": 977,
       "moq": 1,
-      "unit_price_usd": 1.1537,
-      "unit_price_usd_qty10": 1.1537,
+      "unit_price_usd": 0.2689,
+      "unit_price_usd_qty10": 0.2689,
       "checked": "2026-11-23"
-     },
-     {
-      "source": "farnell",
-      "order_no": "2671279",
-      "unit_price_eur_qty10": 1.59,
-      "stock_seen": "FR 1967 (snippet)",
-      "note": "DE price, offer data dated 2023"
-     },
-     {
-      "source": "mouser",
-      "order_no": "651-1776508",
-      "unit_price_eur_qty10": null,
-      "stock_seen": "about 6900-9400 (snippet)",
-      "note": ""
      }
     ],
-    "lcsc": "C480526"
+    "replaces": "Phoenix MSTB 2,5/ 2-GF-5,08 + MSTB 2,5/ 2-STF-5,08 (rev 0.3 cost review 2026-11-23)"
    },
    "mating_plug": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MSTB 2,5/ 2-STF-5,08",
-    "article": "1777989",
+    "mfr": "Degson",
+    "mpn": "2EDGKM-5.08-02P-14-00A(H)",
+    "lcsc": "C699500",
+    "kind": "pluggable screw terminal, screw flange (locks to the header)",
+    "wire": "28-12 AWG, up to 2.5 mm2; stranded cores with ferrules; M2.5 clamp screw 0.4 N m, strip 7-8 mm",
     "offers": [
      {
-      "source": "mouser",
-      "order_no": "651-1777989",
-      "unit_price_eur_qty10": 2.14,
-      "stock_seen": "US 7175, UK 10987, EU 987 (snippet)",
-      "note": ""
-     },
-     {
-      "source": "farnell",
-      "order_no": "1792832",
-      "unit_price_eur_qty10": 1.75,
-      "stock_seen": "UK about 1677 (snippet)",
-      "note": "one Farnell page flags no longer stocked"
+      "source": "lcsc",
+      "order_no": "C699500",
+      "jlc_class": "expand",
+      "stock": 324,
+      "moq": 1,
+      "unit_price_usd": 0.4811,
+      "unit_price_usd_qty10": 0.3813,
+      "checked": "2026-11-23"
      }
     ]
    },
-   "rating": "IEC 12 A / 320 V (III/2); cULus 10 A / 300 V (use group D); VDE 12 A / 250 V; -40..+105 C",
+   "rating": "cULus 15 A / 300 V, IEC 20 A / 320 V (III/2), VDE, CE; -40..+105 C (Degson drawing 2EDGRM / 2EDGKM)",
    "position": {
     "face_centre_xy": [
      234.135,
@@ -3441,9 +3241,10 @@
     "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
    },
    "height_mm": {
-    "header_above_board": 8.57,
-    "mated_above_board": 15.0,
-    "plug_beyond_face": 11.0
+    "header_above_board": 8.2,
+    "header_depth": 12.1,
+    "plug_depth": 15.1,
+    "note": "Degson drawings; the header front stands 0.5 mm beyond the board edge"
    },
    "branch": null,
    "datajs_pins": [
@@ -3469,43 +3270,55 @@
   },
   {
    "id": "X19",
-   "function": "5G modem alarm: open-drain output to the -TF1 digital input (closed = OK, open = alarm or board dead)",
+   "function": "5G modem alarm: open-drain output with a 10k pull-up to the router supply +24V_NET (F04) into the -TF1 digital input (closed = OK, about 0 V; open = alarm or board dead, pulled high)",
    "short_label": "MODEM ALM",
    "silk_label": "MODEM ALM -TF1",
    "group": "signal",
    "edge": "bottom",
-   "family": "MC-GF",
+   "family": "TB381-GF",
    "poles": 2,
    "pitch_mm": 3.81,
    "header": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MC 1,5/ 2-GF-3,81",
-    "article": "1827868",
+    "mfr": "Degson",
+    "mpn": "15EDGRM-3.81-02P-14-00A(H)",
+    "lcsc": "C507015",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
+    "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
       "source": "jlc",
-      "order_no": "C3585934",
+      "order_no": "C507015",
       "jlc_class": "expand",
-      "stock": 53,
+      "stock": 229,
       "moq": 1,
-      "unit_price_usd": 0.9573,
-      "unit_price_usd_qty10": 0.9573,
+      "unit_price_usd": 0.2625,
+      "unit_price_usd_qty10": 0.2625,
       "checked": "2026-11-23"
      }
     ],
-    "note": "article from the series numbering, to confirm; price to look up",
-    "lcsc": "C3585934"
+    "replaces": "Phoenix MC 1,5/ 2-GF-3,81 + MC 1,5/ 2-STF-3,81 (rev 0.3 cost review 2026-11-23)"
    },
    "mating_plug": {
-    "mfr": "Phoenix Contact",
-    "mpn": "MC 1,5/ 2-STF-3,81",
-    "article": "1827703",
-    "offers": [],
-    "note": "article from the series numbering, to confirm; price to look up"
+    "mfr": "Degson",
+    "mpn": "15EDGKM-3.81-02P-14-00A(H)",
+    "lcsc": "C528716",
+    "kind": "pluggable screw terminal, screw flange (locks to the header)",
+    "wire": "28-16 AWG, 0.5-1.5 mm2 (IEC; thin cores 0.14-0.34 mm2 with ferrules), M2 clamp screw 0.2 N m, strip 6-7 mm",
+    "offers": [
+     {
+      "source": "lcsc",
+      "order_no": "C528716",
+      "jlc_class": "expand",
+      "stock": 774,
+      "moq": 1,
+      "unit_price_usd": 0.5384,
+      "unit_price_usd_qty10": 0.4189,
+      "checked": "2026-11-23"
+     }
+    ]
    },
-   "rating": "IEC 8 A / 160 V (III/2); cULus 8 A / 300 V; VDE; -40..+100 C",
+   "rating": "cULus 8 A / 300 V, IEC 7 A / 250 V (II/2), VDE, CE; -40..+105 C (Degson drawing 15EDGRM / 15EDGKM)",
    "position": {
     "face_centre_xy": [
      213.505,
@@ -3524,9 +3337,10 @@
     "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
    },
    "height_mm": {
-    "header_above_board": 6.9,
-    "mated_above_board": 11.1,
-    "plug_beyond_face": 9.5
+    "header_above_board": 7.24,
+    "header_depth": 9.2,
+    "plug_depth": 15.6,
+    "note": "Degson drawings"
    },
    "branch": null,
    "datajs_pins": [
@@ -3538,14 +3352,14 @@
      "net": "MODEM_ALM",
      "kind": "signal",
      "max_current_a": 0.1,
-     "note": "2N7002 open drain, 60 V, SMBJ33CA"
+     "note": "2N7002 open drain, 60 V, SMBJ33CA; 10k 1206 pull-up to +24V_NET (F04 T2A): the RUTC50 DI reads low 0-6 V, high from 8 V"
     },
     {
      "pin": 2,
      "net": "GND",
      "kind": "signal",
      "max_current_a": 0.1,
-     "note": ""
+     "note": "not wired for the RUTC50: its DI references the supply ground of -WD9 at the router socket, so -WG36 needs one core (X19.1 to the router DI)"
     }
    ]
   }
@@ -3556,7 +3370,7 @@
    "class": "PWR_IN",
    "pins": 13,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses",
+    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
     "Branch fuses, status LEDs and power outputs",
     "Power inputs 24 V (X01) and 12 V (X02)",
     "12 V switch: cameras"
@@ -3689,7 +3503,7 @@
   },
   {
    "net": "+12V_FAN3",
-   "class": "BR_1A",
+   "class": "BR_2A",
    "pins": 4,
    "sheets": [
     "12 V PC fans X20, X22, X21 (Intel 4-wire)",
@@ -3721,7 +3535,7 @@
    "class": "BR_5A",
    "pins": 5,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses",
+    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
     "Branch fuses, status LEDs and power outputs"
    ],
    "connects": [
@@ -3729,7 +3543,7 @@
     "D30.1",
     "R613.1",
     "X14.1",
-    "R909.1"
+    "R913.1"
    ]
   },
   {
@@ -3737,7 +3551,7 @@
    "class": "PWR_IN",
    "pins": 17,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses",
+    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
     "Logic supply 5 V and 3.3 V",
     "Branch fuses, status LEDs and power outputs",
     "Power inputs 24 V (X01) and 12 V (X02)",
@@ -3766,7 +3580,7 @@
    "class": "BR_05A",
    "pins": 10,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses",
+    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
     "Cross-link to -KF5 (optional) and J4 to the UP reset header",
     "Digital inputs DI1-DI5 (IEC 61131-2 type 1/3)",
     "Branch fuses, status LEDs and power outputs"
@@ -3775,7 +3589,7 @@
     "F12.2",
     "D21.1",
     "R612.1",
-    "R907.1",
+    "R911.1",
     "X30.1",
     "X31.1",
     "X32.1",
@@ -3881,8 +3695,10 @@
   {
    "net": "+24V_NET",
    "class": "BR_2A",
-   "pins": 5,
+   "pins": 7,
    "sheets": [
+    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
+    "Modem alarm output X19",
     "Branch fuses, status LEDs and power outputs"
    ],
    "connects": [
@@ -3890,7 +3706,9 @@
     "D13.1",
     "R604.1",
     "X11.1",
-    "X11.3"
+    "X11.3",
+    "R910.1",
+    "R1502.1"
    ]
   },
   {
@@ -3942,15 +3760,17 @@
   {
    "net": "+24V_S1",
    "class": "BR_2A",
-   "pins": 4,
+   "pins": 5,
    "sheets": [
+    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
     "Branch fuses, status LEDs and power outputs"
    ],
    "connects": [
     "F01.2",
     "D10.1",
     "R601.1",
-    "X03.1"
+    "X03.1",
+    "R905.1"
    ]
   },
   {
@@ -3958,7 +3778,7 @@
    "class": "BR_05A",
    "pins": 5,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses",
+    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
     "Branch fuses, status LEDs and power outputs"
    ],
    "connects": [
@@ -3966,14 +3786,15 @@
     "D11.1",
     "R602.1",
     "X03.3",
-    "R905.1"
+    "R906.1"
    ]
   },
   {
    "net": "+24V_SENS",
    "class": "BR_1A",
-   "pins": 4,
+   "pins": 5,
    "sheets": [
+    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
     "Branch fuses, status LEDs and power outputs",
     "RS-485 bus 3: energy meter -PG1, climate unit -EC1"
    ],
@@ -3981,6 +3802,7 @@
     "F05.2",
     "D14.1",
     "R605.1",
+    "R907.1",
     "X42.1"
    ]
   },
@@ -4003,15 +3825,17 @@
   {
    "net": "+24V_SP",
    "class": "BR_2A",
-   "pins": 4,
+   "pins": 5,
    "sheets": [
+    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
     "Branch fuses, status LEDs and power outputs"
    ],
    "connects": [
     "F11.2",
     "D20.1",
     "R611.1",
-    "X16.1"
+    "X16.1",
+    "R909.1"
    ]
   },
   {
@@ -4057,7 +3881,7 @@
    "class": "SUPPLY",
    "pins": 59,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses",
+    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
     "Cross-link to -KF5 (optional) and J4 to the UP reset header",
     "12 V PC fans X20, X22, X21 (Intel 4-wire)",
     "Digital inputs DI1-DI5 (IEC 61131-2 type 1/3)",
@@ -4065,7 +3889,7 @@
     "Board controller STM32G0B1RET6",
     "RS-485 bus 3: energy meter -PG1, climate unit -EC1",
     "T/RH sensors: probes X46/X47 and the board SHT40 U43, each on its own MCU I2C",
-    "Link to -KF1 UP Squared 7100: J1 socket on CN8, UART, reset and boot requests"
+    "Link to -KF1 UP Squared 7100: J1 socket on CN8, UART, reset and recovery requests"
    ],
    "connects": [
     "U4.2",
@@ -4089,7 +3913,7 @@
    "class": "SUPPLY",
    "pins": 5,
    "sheets": [
-    "Link to -KF1 UP Squared 7100: J1 socket on CN8, UART, reset and boot requests"
+    "Link to -KF1 UP Squared 7100: J1 socket on CN8, UART, reset and recovery requests"
    ],
    "connects": [
     "J1.1",
@@ -4103,7 +3927,7 @@
   {
    "net": "5V_SYS",
    "class": "SUPPLY",
-   "pins": 13,
+   "pins": 16,
    "sheets": [
     "12 V PC fans X20, X22, X21 (Intel 4-wire)",
     "Logic supply 5 V and 3.3 V",
@@ -4120,9 +3944,9 @@
     "C209.1",
     "R208.1",
     "TP4.1",
-    "U48.5",
-    "U49.5",
-    "... 1 more"
+    "R1103.2",
+    "R1108.2",
+    "... 4 more"
    ],
    "description": "LM5163 output: LDO U4, RS-485 bias, fan ESD clamp rail"
   },
@@ -4148,6 +3972,40 @@
    "connects": [
     "SW3.7",
     "R1204.1"
+   ]
+  },
+  {
+   "net": "BR_SENSE_A",
+   "class": "LOGIC",
+   "pins": 6,
+   "sheets": [
+    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
+    "Board controller STM32G0B1RET6"
+   ],
+   "connects": [
+    "U10.25",
+    "R905.2",
+    "R906.2",
+    "R907.2",
+    "R908.1",
+    "C903.1"
+   ]
+  },
+  {
+   "net": "BR_SENSE_B",
+   "class": "LOGIC",
+   "pins": 6,
+   "sheets": [
+    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
+    "Board controller STM32G0B1RET6"
+   ],
+   "connects": [
+    "U10.26",
+    "R909.2",
+    "R910.2",
+    "R911.2",
+    "R912.1",
+    "C904.1"
    ]
   },
   {
@@ -4571,56 +4429,29 @@
    ]
   },
   {
-   "net": "F02_OK",
-   "class": "LOGIC",
-   "pins": 3,
-   "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses",
-    "Board controller STM32G0B1RET6"
-   ],
-   "connects": [
-    "U10.15",
-    "R905.2",
-    "R906.1"
-   ]
-  },
-  {
-   "net": "F12_OK",
-   "class": "LOGIC",
-   "pins": 3,
-   "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses",
-    "Board controller STM32G0B1RET6"
-   ],
-   "connects": [
-    "U10.59",
-    "R907.2",
-    "R908.1"
-   ]
-  },
-  {
    "net": "F13_OK",
    "class": "LOGIC",
    "pins": 3,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses",
+    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
     "U10.47",
-    "R909.2",
-    "R910.1"
+    "R913.2",
+    "R914.1"
    ]
   },
   {
    "net": "FAN1_PWM",
    "class": "Default",
-   "pins": 3,
+   "pins": 4,
    "sheets": [
     "12 V PC fans X20, X22, X21 (Intel 4-wire)"
    ],
    "connects": [
     "R1102.2",
+    "R1103.1",
     "X20.4",
     "U48.3"
    ]
@@ -4671,7 +4502,7 @@
     "12 V PC fans X20, X22, X21 (Intel 4-wire)"
    ],
    "connects": [
-    "R1103.1",
+    "R1104.1",
     "X20.3",
     "U48.1"
    ]
@@ -4686,20 +4517,21 @@
    ],
    "connects": [
     "U10.36",
-    "R1103.2",
-    "R1104.1",
+    "R1104.2",
+    "R1105.1",
     "D50.3"
    ]
   },
   {
    "net": "FAN2_PWM",
    "class": "Default",
-   "pins": 3,
+   "pins": 4,
    "sheets": [
     "12 V PC fans X20, X22, X21 (Intel 4-wire)"
    ],
    "connects": [
-    "R1106.2",
+    "R1107.2",
+    "R1108.1",
     "X22.4",
     "U48.6"
    ]
@@ -4713,7 +4545,7 @@
    ],
    "connects": [
     "Q11.3",
-    "R1106.1"
+    "R1107.1"
    ]
   },
   {
@@ -4727,7 +4559,7 @@
    "connects": [
     "U10.39",
     "R715.1",
-    "R1105.1"
+    "R1106.1"
    ]
   },
   {
@@ -4738,7 +4570,7 @@
     "12 V PC fans X20, X22, X21 (Intel 4-wire)"
    ],
    "connects": [
-    "R1105.2",
+    "R1106.2",
     "Q11.1"
    ]
   },
@@ -4750,7 +4582,7 @@
     "12 V PC fans X20, X22, X21 (Intel 4-wire)"
    ],
    "connects": [
-    "R1107.1",
+    "R1109.1",
     "X22.3",
     "U48.4"
    ]
@@ -4765,20 +4597,21 @@
    ],
    "connects": [
     "U10.49",
-    "R1107.2",
-    "R1108.1",
+    "R1109.2",
+    "R1110.1",
     "D51.3"
    ]
   },
   {
    "net": "FAN3_PWM",
    "class": "Default",
-   "pins": 3,
+   "pins": 4,
    "sheets": [
     "12 V PC fans X20, X22, X21 (Intel 4-wire)"
    ],
    "connects": [
-    "R1110.2",
+    "R1112.2",
+    "R1113.1",
     "X21.4",
     "U49.3"
    ]
@@ -4792,7 +4625,7 @@
    ],
    "connects": [
     "Q12.3",
-    "R1110.1"
+    "R1112.1"
    ]
   },
   {
@@ -4806,7 +4639,7 @@
    "connects": [
     "U10.48",
     "R716.1",
-    "R1109.1"
+    "R1111.1"
    ]
   },
   {
@@ -4817,7 +4650,7 @@
     "12 V PC fans X20, X22, X21 (Intel 4-wire)"
    ],
    "connects": [
-    "R1109.2",
+    "R1111.2",
     "Q12.1"
    ]
   },
@@ -4829,7 +4662,7 @@
     "12 V PC fans X20, X22, X21 (Intel 4-wire)"
    ],
    "connects": [
-    "R1111.1",
+    "R1114.1",
     "X21.3",
     "U49.1"
    ]
@@ -4844,17 +4677,17 @@
    ],
    "connects": [
     "U10.64",
-    "R1111.2",
-    "R1112.1",
+    "R1114.2",
+    "R1115.1",
     "D52.3"
    ]
   },
   {
    "net": "GND",
    "class": "SUPPLY",
-   "pins": 242,
+   "pins": 244,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses",
+    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
     "Cross-link to -KF5 (optional) and J4 to the UP reset header",
     "12 V PC fans X20, X22, X21 (Intel 4-wire)",
     "Digital inputs DI1-DI5 (IEC 61131-2 type 1/3)",
@@ -4869,7 +4702,7 @@
     "12 V switch: cameras",
     "24 V switches: -KF5, spare, network, sensor supply",
     "24 V switches with fail-safe defaults: window heater, servo contactor -QA1",
-    "Link to -KF1 UP Squared 7100: J1 socket on CN8, UART, reset and boot requests"
+    "Link to -KF1 UP Squared 7100: J1 socket on CN8, UART, reset and recovery requests"
    ],
    "connects": [
     "L4.3",
@@ -4884,7 +4717,7 @@
     "U2.2",
     "C5.2",
     "C106.2",
-    "... 230 more"
+    "... 232 more"
    ],
    "description": "single PELV 0 V (= M in data.js) of 24 V, 12 V and logic; earthed once off the board at -XD3"
   },
@@ -4920,7 +4753,7 @@
    "class": "LOGIC",
    "pins": 3,
    "sheets": [
-    "Link to -KF1 UP Squared 7100: J1 socket on CN8, UART, reset and boot requests"
+    "Link to -KF1 UP Squared 7100: J1 socket on CN8, UART, reset and recovery requests"
    ],
    "connects": [
     "J1.37",
@@ -4935,7 +4768,7 @@
    "pins": 3,
    "sheets": [
     "Board controller STM32G0B1RET6",
-    "Link to -KF1 UP Squared 7100: J1 socket on CN8, UART, reset and boot requests"
+    "Link to -KF1 UP Squared 7100: J1 socket on CN8, UART, reset and recovery requests"
    ],
    "connects": [
     "U10.16",
@@ -5075,7 +4908,7 @@
    "class": "LOGIC",
    "pins": 4,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses",
+    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
     "Board controller STM32G0B1RET6",
     "24 V switches: -KF5, spare, network, sensor supply"
    ],
@@ -5104,7 +4937,7 @@
    "class": "LOGIC",
    "pins": 4,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses",
+    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
     "Board controller STM32G0B1RET6",
     "24 V switches: -KF5, spare, network, sensor supply"
    ],
@@ -5133,7 +4966,7 @@
    "class": "LOGIC",
    "pins": 4,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses",
+    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
     "Board controller STM32G0B1RET6",
     "24 V switches with fail-safe defaults: window heater, servo contactor -QA1"
    ],
@@ -5162,7 +4995,7 @@
    "class": "LOGIC",
    "pins": 4,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses",
+    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
     "Board controller STM32G0B1RET6",
     "12 V switch: cameras"
    ],
@@ -5585,23 +5418,9 @@
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
-    "U10.26",
+    "U10.59",
     "R721.1",
     "SW4.4"
-   ]
-  },
-  {
-   "net": "MCU_BOOT0_REQ",
-   "class": "LOGIC",
-   "pins": 3,
-   "sheets": [
-    "Board controller STM32G0B1RET6",
-    "Link to -KF1 UP Squared 7100: J1 socket on CN8, UART, reset and boot requests"
-   ],
-   "connects": [
-    "R702.1",
-    "J1.29",
-    "R809.1"
    ]
   },
   {
@@ -5617,6 +5436,20 @@
     "Q27.3",
     "J5.10",
     "TP14.1"
+   ]
+  },
+  {
+   "net": "MCU_RECOVERY_REQ",
+   "class": "LOGIC",
+   "pins": 3,
+   "sheets": [
+    "Board controller STM32G0B1RET6",
+    "Link to -KF1 UP Squared 7100: J1 socket on CN8, UART, reset and recovery requests"
+   ],
+   "connects": [
+    "R702.1",
+    "J1.29",
+    "R809.1"
    ]
   },
   {
@@ -5638,7 +5471,7 @@
    "pins": 3,
    "sheets": [
     "Board controller STM32G0B1RET6",
-    "Link to -KF1 UP Squared 7100: J1 socket on CN8, UART, reset and boot requests"
+    "Link to -KF1 UP Squared 7100: J1 socket on CN8, UART, reset and recovery requests"
    ],
    "connects": [
     "C707.1",
@@ -5652,7 +5485,7 @@
    "pins": 3,
    "sheets": [
     "Board controller STM32G0B1RET6",
-    "Link to -KF1 UP Squared 7100: J1 socket on CN8, UART, reset and boot requests"
+    "Link to -KF1 UP Squared 7100: J1 socket on CN8, UART, reset and recovery requests"
    ],
    "connects": [
     "U10.20",
@@ -5666,7 +5499,7 @@
    "pins": 2,
    "sheets": [
     "Board controller STM32G0B1RET6",
-    "Link to -KF1 UP Squared 7100: J1 socket on CN8, UART, reset and boot requests"
+    "Link to -KF1 UP Squared 7100: J1 socket on CN8, UART, reset and recovery requests"
    ],
    "connects": [
     "U10.19",
@@ -5676,11 +5509,12 @@
   {
    "net": "MODEM_ALM",
    "class": "Default",
-   "pins": 3,
+   "pins": 4,
    "sheets": [
     "Modem alarm output X19"
    ],
    "connects": [
+    "R1502.2",
     "Q29.3",
     "D29.1",
     "X19.1"
@@ -5717,11 +5551,11 @@
    "class": "LOGIC",
    "pins": 4,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses"
+    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses"
    ],
    "connects": [
-    "R911.2",
-    "R912.1",
+    "R915.2",
+    "R916.1",
     "X45.1",
     "U46.1"
    ]
@@ -5731,13 +5565,13 @@
    "class": "LOGIC",
    "pins": 4,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses",
+    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
     "U10.17",
-    "R912.2",
-    "C903.1",
+    "R916.2",
+    "C905.1",
     "D53.3"
    ]
   },
@@ -5746,11 +5580,11 @@
    "class": "LOGIC",
    "pins": 4,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses"
+    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses"
    ],
    "connects": [
-    "R913.2",
-    "R914.1",
+    "R917.2",
+    "R918.1",
     "X45.3",
     "U46.3"
    ]
@@ -5760,13 +5594,13 @@
    "class": "LOGIC",
    "pins": 4,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses",
+    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
     "U10.18",
-    "R914.2",
-    "C904.1",
+    "R918.2",
+    "C906.1",
     "D54.3"
    ]
   },
@@ -5775,11 +5609,11 @@
    "class": "LOGIC",
    "pins": 4,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses"
+    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses"
    ],
    "connects": [
-    "R915.2",
-    "R916.1",
+    "R919.2",
+    "R920.1",
     "X48.1",
     "U47.1"
    ]
@@ -5789,13 +5623,13 @@
    "class": "LOGIC",
    "pins": 4,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses",
+    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
     "U10.21",
-    "R916.2",
-    "C905.1",
+    "R920.2",
+    "C907.1",
     "D55.3"
    ]
   },
@@ -5804,11 +5638,11 @@
    "class": "LOGIC",
    "pins": 4,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses"
+    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses"
    ],
    "connects": [
-    "R917.2",
-    "R918.1",
+    "R921.2",
+    "R922.1",
     "X48.2",
     "U47.3"
    ]
@@ -5818,13 +5652,13 @@
    "class": "LOGIC",
    "pins": 4,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses",
+    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
     "U10.22",
-    "R918.2",
-    "C906.1",
+    "R922.2",
+    "C908.1",
     "D56.3"
    ]
   },
@@ -5833,11 +5667,11 @@
    "class": "LOGIC",
    "pins": 4,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses"
+    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses"
    ],
    "connects": [
-    "R919.2",
-    "R920.1",
+    "R923.2",
+    "R924.1",
     "X48.4",
     "U47.4"
    ]
@@ -5847,13 +5681,13 @@
    "class": "LOGIC",
    "pins": 4,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses",
+    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
     "U10.23",
-    "R920.2",
-    "C907.1",
+    "R924.2",
+    "C909.1",
     "D57.3"
    ]
   },
@@ -5862,11 +5696,11 @@
    "class": "LOGIC",
    "pins": 4,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses"
+    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses"
    ],
    "connects": [
-    "R921.2",
-    "R922.1",
+    "R925.2",
+    "R926.1",
     "X48.5",
     "U47.6"
    ]
@@ -5876,13 +5710,13 @@
    "class": "LOGIC",
    "pins": 4,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses",
+    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
     "U10.24",
-    "R922.2",
-    "C908.1",
+    "R926.2",
+    "C910.1",
     "D58.3"
    ]
   },
@@ -6156,7 +5990,7 @@
    ]
   },
   {
-   "net": "SWCLK_BOOT0",
+   "net": "SWCLK_RECOVERY",
    "class": "LOGIC",
    "pins": 4,
    "sheets": [
@@ -6578,10 +6412,10 @@
    "pins": 3,
    "sheets": [
     "Board controller STM32G0B1RET6",
-    "Link to -KF1 UP Squared 7100: J1 socket on CN8, UART, reset and boot requests"
+    "Link to -KF1 UP Squared 7100: J1 socket on CN8, UART, reset and recovery requests"
    ],
    "connects": [
-    "U10.25",
+    "U10.15",
     "R806.2",
     "R807.1"
    ]
@@ -6647,7 +6481,7 @@
    "class": "LOGIC",
    "pins": 3,
    "sheets": [
-    "Link to -KF1 UP Squared 7100: J1 socket on CN8, UART, reset and boot requests"
+    "Link to -KF1 UP Squared 7100: J1 socket on CN8, UART, reset and recovery requests"
    ],
    "connects": [
     "J1.10",
@@ -6660,7 +6494,7 @@
    "class": "LOGIC",
    "pins": 3,
    "sheets": [
-    "Link to -KF1 UP Squared 7100: J1 socket on CN8, UART, reset and boot requests"
+    "Link to -KF1 UP Squared 7100: J1 socket on CN8, UART, reset and recovery requests"
    ],
    "connects": [
     "J1.8",
@@ -6673,7 +6507,7 @@
    "class": "LOGIC",
    "pins": 4,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses",
+    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
@@ -6688,7 +6522,7 @@
    "class": "LOGIC",
    "pins": 4,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses",
+    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
@@ -6733,19 +6567,19 @@
    "class": "LOGIC",
    "pins": 9,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses",
+    "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
     "U10.7",
     "C704.1",
     "C705.1",
-    "R911.1",
-    "R913.1",
     "R915.1",
     "R917.1",
     "R919.1",
-    "R921.1"
+    "R921.1",
+    "R923.1",
+    "R925.1"
    ],
    "description": "MCU VREFBUF 2.5 V: ADC reference and NTC divider supply"
   }
@@ -6996,9 +6830,9 @@
   },
   {
    "ref": "F17",
-   "mpn": "0466001.NRHF",
-   "lcsc": "C151135",
-   "footprint": "Fuse:Fuse_1206_3216Metric",
+   "mpn": "1812L050/30PR",
+   "lcsc": "C151168",
+   "footprint": "Fuse:Fuse_1812_4532Metric",
    "sheet": "Logic supply 5 V and 3.3 V",
    "function": "Series diode and fuse",
    "fit": "standard",
@@ -7356,11 +7190,11 @@
   },
   {
    "ref": "F01",
-   "mpn": "64600001003 + cover 64800001009; fuse 0218002.MXP T2A",
-   "lcsc": "C206887",
-   "footprint": "kf2:Fuseholder_Cylinder-5x20mm_Littelfuse_646_Horizontal",
+   "mpn": "MF-SM150/33-2",
+   "lcsc": "C720640",
+   "footprint": "Fuse:Fuse_Bourns_MF-SM_9.5x6.71mm",
    "sheet": "Branch fuses, status LEDs and power outputs",
-   "function": "B01 F01 T2A to X03.1",
+   "function": "B01 F01 PTC 1.5A to X03.1",
    "fit": "standard",
    "pins": [
     {
@@ -7379,7 +7213,7 @@
    "lcsc": "C83325",
    "footprint": "Diode_SMD:D_SMB",
    "sheet": "Branch fuses, status LEDs and power outputs",
-   "function": "B01 F01 T2A to X03.1",
+   "function": "B01 F01 PTC 1.5A to X03.1",
    "fit": "standard",
    "pins": [
     {
@@ -7394,11 +7228,11 @@
   },
   {
    "ref": "F02",
-   "mpn": "64600001003 + cover 64800001009; fuse 0218.500MXP T0.5A",
-   "lcsc": "C206887",
-   "footprint": "kf2:Fuseholder_Cylinder-5x20mm_Littelfuse_646_Horizontal",
+   "mpn": "1812L050/30PR",
+   "lcsc": "C151168",
+   "footprint": "Fuse:Fuse_1812_4532Metric",
    "sheet": "Branch fuses, status LEDs and power outputs",
-   "function": "B02 F02 T0.5A to X03.3",
+   "function": "B02 F02 PTC 0.5A to X03.3",
    "fit": "standard",
    "pins": [
     {
@@ -7417,7 +7251,7 @@
    "lcsc": "C83325",
    "footprint": "Diode_SMD:D_SMB",
    "sheet": "Branch fuses, status LEDs and power outputs",
-   "function": "B02 F02 T0.5A to X03.3",
+   "function": "B02 F02 PTC 0.5A to X03.3",
    "fit": "standard",
    "pins": [
     {
@@ -7470,11 +7304,11 @@
   },
   {
    "ref": "F04",
-   "mpn": "64600001003 + cover 64800001009; fuse 0218002.MXP T2A",
-   "lcsc": "C206887",
-   "footprint": "kf2:Fuseholder_Cylinder-5x20mm_Littelfuse_646_Horizontal",
+   "mpn": "MF-SM150/33-2",
+   "lcsc": "C720640",
+   "footprint": "Fuse:Fuse_Bourns_MF-SM_9.5x6.71mm",
    "sheet": "Branch fuses, status LEDs and power outputs",
-   "function": "B04 F04 T2A to X11 (pins 1/2 router, 3/4 spare)",
+   "function": "B04 F04 PTC 1.5A to X11 (pins 1/2 router, 3/4 spare)",
    "fit": "standard",
    "pins": [
     {
@@ -7493,7 +7327,7 @@
    "lcsc": "C83325",
    "footprint": "Diode_SMD:D_SMB",
    "sheet": "Branch fuses, status LEDs and power outputs",
-   "function": "B04 F04 T2A to X11 (pins 1/2 router, 3/4 spare)",
+   "function": "B04 F04 PTC 1.5A to X11 (pins 1/2 router, 3/4 spare)",
    "fit": "standard",
    "pins": [
     {
@@ -7508,11 +7342,11 @@
   },
   {
    "ref": "F05",
-   "mpn": "64600001003 + cover 64800001009; fuse 0218001.MXP T1A",
-   "lcsc": "C206887",
-   "footprint": "kf2:Fuseholder_Cylinder-5x20mm_Littelfuse_646_Horizontal",
+   "mpn": "1812L050/30PR",
+   "lcsc": "C151168",
+   "footprint": "Fuse:Fuse_1812_4532Metric",
    "sheet": "Branch fuses, status LEDs and power outputs",
-   "function": "B05 F05 T1A to X42.1 (F05 on the left, below the UP)",
+   "function": "B05 F05 PTC 0.5A to X42.1 (F05 on the left, below the UP)",
    "fit": "standard",
    "pins": [
     {
@@ -7531,7 +7365,7 @@
    "lcsc": "C83325",
    "footprint": "Diode_SMD:D_SMB",
    "sheet": "Branch fuses, status LEDs and power outputs",
-   "function": "B05 F05 T1A to X42.1 (F05 on the left, below the UP)",
+   "function": "B05 F05 PTC 0.5A to X42.1 (F05 on the left, below the UP)",
    "fit": "standard",
    "pins": [
     {
@@ -7546,11 +7380,11 @@
   },
   {
    "ref": "F06",
-   "mpn": "64600001003 + cover 64800001009; fuse 0218001.MXP T1A",
-   "lcsc": "C206887",
-   "footprint": "kf2:Fuseholder_Cylinder-5x20mm_Littelfuse_646_Horizontal",
+   "mpn": "1812L050/30PR",
+   "lcsc": "C151168",
+   "footprint": "Fuse:Fuse_1812_4532Metric",
    "sheet": "Branch fuses, status LEDs and power outputs",
-   "function": "B06 F06 T1A to X20",
+   "function": "B06 F06 PTC 0.5A to X20",
    "fit": "standard",
    "pins": [
     {
@@ -7569,7 +7403,7 @@
    "lcsc": "C78809",
    "footprint": "Diode_SMD:D_SMB",
    "sheet": "Branch fuses, status LEDs and power outputs",
-   "function": "B06 F06 T1A to X20",
+   "function": "B06 F06 PTC 0.5A to X20",
    "fit": "standard",
    "pins": [
     {
@@ -7584,11 +7418,11 @@
   },
   {
    "ref": "F07",
-   "mpn": "64600001003 + cover 64800001009; fuse 0218001.MXP T1A",
-   "lcsc": "C206887",
-   "footprint": "kf2:Fuseholder_Cylinder-5x20mm_Littelfuse_646_Horizontal",
+   "mpn": "1812L050/30PR",
+   "lcsc": "C151168",
+   "footprint": "Fuse:Fuse_1812_4532Metric",
    "sheet": "Branch fuses, status LEDs and power outputs",
-   "function": "B07 F07 T1A to X22",
+   "function": "B07 F07 PTC 0.5A to X22",
    "fit": "standard",
    "pins": [
     {
@@ -7607,7 +7441,7 @@
    "lcsc": "C78809",
    "footprint": "Diode_SMD:D_SMB",
    "sheet": "Branch fuses, status LEDs and power outputs",
-   "function": "B07 F07 T1A to X22",
+   "function": "B07 F07 PTC 0.5A to X22",
    "fit": "standard",
    "pins": [
     {
@@ -7622,11 +7456,11 @@
   },
   {
    "ref": "F08",
-   "mpn": "64600001003 + cover 64800001009; fuse 0218001.MXP T1A",
-   "lcsc": "C206887",
-   "footprint": "kf2:Fuseholder_Cylinder-5x20mm_Littelfuse_646_Horizontal",
+   "mpn": "MF-SM185/33-2",
+   "lcsc": "C210847",
+   "footprint": "Fuse:Fuse_Bourns_MF-SM_9.5x6.71mm",
    "sheet": "Branch fuses, status LEDs and power outputs",
-   "function": "B08 F08 T1A to X21",
+   "function": "B08 F08 PTC 1.85A to X21",
    "fit": "standard",
    "pins": [
     {
@@ -7645,7 +7479,7 @@
    "lcsc": "C78809",
    "footprint": "Diode_SMD:D_SMB",
    "sheet": "Branch fuses, status LEDs and power outputs",
-   "function": "B08 F08 T1A to X21",
+   "function": "B08 F08 PTC 1.85A to X21",
    "fit": "standard",
    "pins": [
     {
@@ -7698,11 +7532,11 @@
   },
   {
    "ref": "F10",
-   "mpn": "64600001003 + cover 64800001009; fuse 0218001.MXP T1A",
-   "lcsc": "C206887",
-   "footprint": "kf2:Fuseholder_Cylinder-5x20mm_Littelfuse_646_Horizontal",
+   "mpn": "1812L050/30PR",
+   "lcsc": "C151168",
+   "footprint": "Fuse:Fuse_1812_4532Metric",
    "sheet": "Branch fuses, status LEDs and power outputs",
-   "function": "B10 F10 T1A to X18",
+   "function": "B10 F10 PTC 0.5A to X18",
    "fit": "standard",
    "pins": [
     {
@@ -7721,7 +7555,7 @@
    "lcsc": "C83325",
    "footprint": "Diode_SMD:D_SMB",
    "sheet": "Branch fuses, status LEDs and power outputs",
-   "function": "B10 F10 T1A to X18",
+   "function": "B10 F10 PTC 0.5A to X18",
    "fit": "standard",
    "pins": [
     {
@@ -7774,11 +7608,11 @@
   },
   {
    "ref": "F12",
-   "mpn": "64600001003 + cover 64800001009; fuse 0218.500MXP T0.5A",
-   "lcsc": "C206887",
-   "footprint": "kf2:Fuseholder_Cylinder-5x20mm_Littelfuse_646_Horizontal",
+   "mpn": "1812L050/30PR",
+   "lcsc": "C151168",
+   "footprint": "Fuse:Fuse_1812_4532Metric",
    "sheet": "Branch fuses, status LEDs and power outputs",
-   "function": "B12 F12 T0.5A to X30-X34, X36",
+   "function": "B12 F12 PTC 0.5A to X30-X34, X36",
    "fit": "standard",
    "pins": [
     {
@@ -7797,7 +7631,7 @@
    "lcsc": "C83325",
    "footprint": "Diode_SMD:D_SMB",
    "sheet": "Branch fuses, status LEDs and power outputs",
-   "function": "B12 F12 T0.5A to X30-X34, X36",
+   "function": "B12 F12 PTC 0.5A to X30-X34, X36",
    "fit": "standard",
    "pins": [
     {
@@ -7991,7 +7825,7 @@
     },
     {
      "pin": "15",
-     "net": "F02_OK"
+     "net": "UP_3V3_SENSE"
     },
     {
      "pin": "16",
@@ -8031,11 +7865,11 @@
     },
     {
      "pin": "25",
-     "net": "UP_3V3_SENSE"
+     "net": "BR_SENSE_A"
     },
     {
      "pin": "26",
-     "net": "MAINT"
+     "net": "BR_SENSE_B"
     },
     {
      "pin": "27",
@@ -8115,7 +7949,7 @@
     },
     {
      "pin": "46",
-     "net": "SWCLK_BOOT0"
+     "net": "SWCLK_RECOVERY"
     },
     {
      "pin": "47",
@@ -8167,7 +8001,7 @@
     },
     {
      "pin": "59",
-     "net": "F12_OK"
+     "net": "MAINT"
     },
     {
      "pin": "60",
@@ -8238,7 +8072,7 @@
    "mpn": "BAT54S,215",
    "lcsc": "C47546",
    "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "sheet": "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses",
+   "sheet": "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
    "function": "Current sense clamps",
    "fit": "standard",
    "pins": [
@@ -8261,7 +8095,7 @@
    "mpn": "BAT54S,215",
    "lcsc": "C47546",
    "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "sheet": "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses",
+   "sheet": "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
    "function": "Current sense clamps",
    "fit": "standard",
    "pins": [
@@ -8284,7 +8118,7 @@
    "mpn": "BAT54S,215",
    "lcsc": "C47546",
    "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "sheet": "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses",
+   "sheet": "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
    "function": "Current sense clamps",
    "fit": "standard",
    "pins": [
@@ -8307,7 +8141,7 @@
    "mpn": "BAT54S,215",
    "lcsc": "C47546",
    "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "sheet": "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses",
+   "sheet": "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
    "function": "Current sense clamps",
    "fit": "standard",
    "pins": [
@@ -8330,7 +8164,7 @@
    "mpn": "BAT54S,215",
    "lcsc": "C47546",
    "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "sheet": "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses",
+   "sheet": "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
    "function": "NTC1",
    "fit": "standard",
    "pins": [
@@ -8353,7 +8187,7 @@
    "mpn": "BAT54S,215",
    "lcsc": "C47546",
    "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "sheet": "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses",
+   "sheet": "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
    "function": "NTC2",
    "fit": "standard",
    "pins": [
@@ -8376,7 +8210,7 @@
    "mpn": "BAT54S,215",
    "lcsc": "C47546",
    "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "sheet": "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses",
+   "sheet": "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
    "function": "NTC3",
    "fit": "standard",
    "pins": [
@@ -8399,7 +8233,7 @@
    "mpn": "BAT54S,215",
    "lcsc": "C47546",
    "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "sheet": "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses",
+   "sheet": "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
    "function": "NTC4",
    "fit": "standard",
    "pins": [
@@ -8422,7 +8256,7 @@
    "mpn": "BAT54S,215",
    "lcsc": "C47546",
    "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "sheet": "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses",
+   "sheet": "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
    "function": "NTC5",
    "fit": "standard",
    "pins": [
@@ -8445,7 +8279,7 @@
    "mpn": "BAT54S,215",
    "lcsc": "C47546",
    "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "sheet": "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses",
+   "sheet": "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
    "function": "NTC6",
    "fit": "standard",
    "pins": [
@@ -8468,7 +8302,7 @@
    "mpn": "SRV05-4",
    "lcsc": "C85364",
    "footprint": "Package_TO_SOT_SMD:SOT-23-6",
-   "sheet": "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses",
+   "sheet": "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
    "function": "NTC connectors and ESD",
    "fit": "standard",
    "pins": [
@@ -8495,7 +8329,7 @@
    "mpn": "SRV05-4",
    "lcsc": "C85364",
    "footprint": "Package_TO_SOT_SMD:SOT-23-6",
-   "sheet": "Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses",
+   "sheet": "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
    "function": "NTC connectors and ESD",
    "fit": "standard",
    "pins": [
@@ -9489,7 +9323,7 @@
     "up_signal": "+3.3V/2A (UP output)",
     "socket_pad": 1,
     "board_net": "3V3_UP",
-    "use": "UP 3.3 V: UP-alive sense only (10k into PC4)"
+    "use": "UP 3.3 V: UP-alive sense only (10k into PC2)"
    },
    {
     "pin": 2,
@@ -9601,7 +9435,7 @@
     "up_signal": "+3.3V/2A (UP output)",
     "socket_pad": 17,
     "board_net": "3V3_UP",
-    "use": "UP 3.3 V: UP-alive sense only (10k into PC4)"
+    "use": "UP 3.3 V: UP-alive sense only (10k into PC2)"
    },
    {
     "pin": 18,
@@ -9684,8 +9518,8 @@
     "pin": 29,
     "up_signal": "GPIO11",
     "socket_pad": 29,
-    "board_net": "MCU_BOOT0_REQ",
-    "use": "UP GPIO11 -> 1k -> PA14-BOOT0"
+    "board_net": "MCU_RECOVERY_REQ",
+    "use": "UP GPIO11 -> 1k -> PA14 (SWCLK): held high at reset = bootloader recovery"
    },
    {
     "pin": 30,
@@ -9741,7 +9575,7 @@
     "up_signal": "GPIO15",
     "socket_pad": 37,
     "board_net": "HEARTBEAT",
-    "use": "UP GPIO15 OS heartbeat -> 1k -> MCU PA15"
+    "use": "UP GPIO15 OS heartbeat -> 1k -> MCU PC3"
    },
    {
     "pin": 38,
@@ -9776,28 +9610,38 @@
    "load": "STO ch 1/2 and holding brake via -XD3, -KF3",
    "fuse": {
     "ref": "F01",
-    "rating": "T2A",
-    "type": "5x20 mm time-lag (T) glass, 250 V, Littelfuse 218 series",
+    "rating": "PTC 1.5A",
+    "kind": "ptc",
+    "type": "resettable polymer PTC, Bourns MF-SM150/33 (SMD 9.5 x 6.7 mm, 3 mm high)",
     "part": {
-     "mfr": "Littelfuse",
-     "series": "218",
-     "mpn": "0218002.MXP",
-     "lcsc": "C142702",
+     "mfr": "Bourns",
+     "series": "MF-SM",
+     "mpn": "MF-SM150/33-2",
+     "lcsc": "C720640",
      "offers": [
       {
        "source": "jlc",
-       "order_no": "C142702",
+       "order_no": "C720640",
        "jlc_class": "expand",
-       "stock": 3109,
+       "stock": 2773,
        "moq": 1,
-       "unit_price_usd": 0.1421,
-       "unit_price_usd_qty10": 0.1421,
+       "unit_price_usd": 0.1872,
+       "unit_price_usd_qty10": 0.1872,
        "checked": "2026-11-23"
       }
      ]
     },
-    "holder": "Littelfuse 646 fuse block 64600001003 (C206887) with clear cover 64800001009 (C187509), pins 22.6 mm apart",
-    "holder_source": "JLC C206887 + C187509"
+    "vmax_v": 33,
+    "imax_a": 40,
+    "hold_a_23c": 1.5,
+    "trip_a_23c": 3.0,
+    "hold_a_45c": 1.19,
+    "load_at_45c_pct": 42,
+    "drop_v_at_max": 0.12,
+    "tripped_residual_v_max": 1.6,
+    "datasheet": "Bourns MF-SM series: Ihold 1.50 A / Itrip 3.00 A at 23 C, 33 V, 40 A, R1max 0.23 ohm; derating 1.25 A at 40 C, 1.13 A at 50 C; cUL E174545, TUV R50362083",
+    "reason": "field cable to -XD3 (STO and brake) is the likely fault; recovers by itself, 40 A Imax covers the -TB1 current limit",
+    "replaces": "T2A glass fuse in a 646 holder"
    },
    "switch": null,
    "conductor": "0.75 mm2",
@@ -9807,7 +9651,8 @@
    },
    "est_current_max_a": 0.5,
    "basis": "brake coil of the placeholder motor about 10 W (unverified), STO inputs about 10 mA each",
-   "status_led": "green LED after the fuse: lit = branch powered"
+   "status_led": "green LED after the fuse or PTC: lit = branch powered",
+   "sense": "BR_SENSE_A ladder weight 4 (PC4 ADC) and the LED"
   },
   {
    "id": "B02",
@@ -9818,28 +9663,38 @@
    "load": "limit switches -BG1/-BG2, drive DO3 (-KF3 coil) via -XD3",
    "fuse": {
     "ref": "F02",
-    "rating": "T0.5A",
-    "type": "5x20 mm time-lag (T) glass, 250 V, Littelfuse 218 series",
+    "rating": "PTC 0.5A",
+    "kind": "ptc",
+    "type": "resettable polymer PTC, Littelfuse 1812L050/30 (SMD 1812, 1.25 mm high)",
     "part": {
      "mfr": "Littelfuse",
-     "series": "218",
-     "mpn": "0218.500MXP",
-     "lcsc": "C142727",
+     "series": "1812L",
+     "mpn": "1812L050/30PR",
+     "lcsc": "C151168",
      "offers": [
       {
        "source": "jlc",
-       "order_no": "C142727",
+       "order_no": "C151168",
        "jlc_class": "expand",
-       "stock": 2031,
+       "stock": 7868,
        "moq": 1,
-       "unit_price_usd": 0.2174,
-       "unit_price_usd_qty10": 0.2174,
+       "unit_price_usd": 0.1211,
+       "unit_price_usd_qty10": 0.1211,
        "checked": "2026-11-23"
       }
      ]
     },
-    "holder": "Littelfuse 646 fuse block 64600001003 (C206887) with clear cover 64800001009 (C187509), pins 22.6 mm apart",
-    "holder_source": "JLC C206887 + C187509"
+    "vmax_v": 30,
+    "imax_a": 100,
+    "hold_a_23c": 0.5,
+    "trip_a_23c": 1.0,
+    "hold_a_45c": 0.42,
+    "load_at_45c_pct": 24,
+    "drop_v_at_max": 0.1,
+    "tripped_residual_v_max": 1.9,
+    "datasheet": "Littelfuse 1812L series: 1812L050/30 Ihold 0.50 A / Itrip 1.00 A at 20 C, 30 V, 100 A, R1max 1.0 ohm; derating 0.44 A at 40 C, 0.40 A at 50 C; UL E183209, TUV R50119118",
+    "reason": "limit switch and DO wiring in the field; recovers by itself",
+    "replaces": "T0.5A glass fuse in a 646 holder"
    },
    "switch": null,
    "conductor": "0.75 mm2",
@@ -9849,7 +9704,8 @@
    },
    "est_current_max_a": 0.1,
    "basis": "2 x 15 mA sensors, relay coil about 30 mA",
-   "status_led": "green LED after the fuse: lit = branch powered"
+   "status_led": "green LED after the fuse or PTC: lit = branch powered",
+   "sense": "BR_SENSE_A ladder weight 2 (PC4 ADC) and the LED"
   },
   {
    "id": "B03",
@@ -9881,7 +9737,9 @@
      ]
     },
     "holder": "Littelfuse 646 fuse block 64600001003 (C206887) with clear cover 64800001009 (C187509), pins 22.6 mm apart",
-    "holder_source": "JLC C206887 + C187509"
+    "holder_source": "JLC C206887 + C187509",
+    "kind": "glass",
+    "reason": "glass kept: 2.7 A to -KF5; a 30 V PTC holding 2.7 A at 45 C is a large 2920/3425 part with more drop, and U20 already limits the current"
    },
    "switch": {
     "ic": "U20",
@@ -9895,7 +9753,8 @@
    },
    "est_current_max_a": 2.71,
    "basis": "ESTIMATE, not stated by ASRock: Orin NX 16GB up to 40 W module power (Super mode) + carrier, SSD, 5G module; ASRock ships 120 W (Basic) or 330 W 24 V (PoE/5G SKU, PoE budget) adapters",
-   "status_led": "green LED after the fuse: lit = branch powered"
+   "status_led": "green LED after the fuse or PTC: lit = branch powered",
+   "sense": "U20 ch1 current sense (on and no current = open fuse) and the LED"
   },
   {
    "id": "B04",
@@ -9906,28 +9765,38 @@
    "load": "network: -TF1 router Teltonika RUTC50 and a spare 24 V output",
    "fuse": {
     "ref": "F04",
-    "rating": "T2A",
-    "type": "5x20 mm time-lag (T) glass, 250 V, Littelfuse 218 series",
+    "rating": "PTC 1.5A",
+    "kind": "ptc",
+    "type": "resettable polymer PTC, Bourns MF-SM150/33 (SMD 9.5 x 6.7 mm, 3 mm high)",
     "part": {
-     "mfr": "Littelfuse",
-     "series": "218",
-     "mpn": "0218002.MXP",
-     "lcsc": "C142702",
+     "mfr": "Bourns",
+     "series": "MF-SM",
+     "mpn": "MF-SM150/33-2",
+     "lcsc": "C720640",
      "offers": [
       {
        "source": "jlc",
-       "order_no": "C142702",
+       "order_no": "C720640",
        "jlc_class": "expand",
-       "stock": 3109,
+       "stock": 2773,
        "moq": 1,
-       "unit_price_usd": 0.1421,
-       "unit_price_usd_qty10": 0.1421,
+       "unit_price_usd": 0.1872,
+       "unit_price_usd_qty10": 0.1872,
        "checked": "2026-11-23"
       }
      ]
     },
-    "holder": "Littelfuse 646 fuse block 64600001003 (C206887) with clear cover 64800001009 (C187509), pins 22.6 mm apart",
-    "holder_source": "JLC C206887 + C187509"
+    "vmax_v": 33,
+    "imax_a": 40,
+    "hold_a_23c": 1.5,
+    "trip_a_23c": 3.0,
+    "hold_a_45c": 1.19,
+    "load_at_45c_pct": 56,
+    "drop_v_at_max": 0.15,
+    "tripped_residual_v_max": 1.6,
+    "datasheet": "Bourns MF-SM series: Ihold 1.50 A / Itrip 3.00 A at 23 C, 33 V, 40 A, R1max 0.23 ohm; derating 1.25 A at 40 C, 1.13 A at 50 C; cUL E174545, TUV R50362083",
+    "reason": "router cable and the spare on X11.3/4 (about 0.5 A left for the spare); recovers by itself",
+    "replaces": "T2A glass fuse in a 646 holder"
    },
    "switch": {
     "ic": "U21",
@@ -9941,7 +9810,8 @@
    },
    "est_current_max_a": 0.67,
    "basis": "router RUTC50 15.7 W max (datasheet); the spare shares the T2A fuse and the switch channel",
-   "status_led": "green LED after the fuse: lit = branch powered"
+   "status_led": "green LED after the fuse or PTC: lit = branch powered",
+   "sense": "BR_SENSE_B ladder weight 2 (PC5 ADC), U21 ch1 current sense and the LED"
   },
   {
    "id": "B05",
@@ -9952,28 +9822,38 @@
    "load": "sensor supply: bus 3 reserve; the probe 3.3 V is switched with it",
    "fuse": {
     "ref": "F05",
-    "rating": "T1A",
-    "type": "5x20 mm time-lag (T) glass, 250 V, Littelfuse 218 series",
+    "rating": "PTC 0.5A",
+    "kind": "ptc",
+    "type": "resettable polymer PTC, Littelfuse 1812L050/30 (SMD 1812, 1.25 mm high)",
     "part": {
      "mfr": "Littelfuse",
-     "series": "218",
-     "mpn": "0218001.MXP",
-     "lcsc": "C142743",
+     "series": "1812L",
+     "mpn": "1812L050/30PR",
+     "lcsc": "C151168",
      "offers": [
       {
        "source": "jlc",
-       "order_no": "C142743",
+       "order_no": "C151168",
        "jlc_class": "expand",
-       "stock": 3933,
+       "stock": 7868,
        "moq": 1,
-       "unit_price_usd": 0.1377,
-       "unit_price_usd_qty10": 0.1377,
+       "unit_price_usd": 0.1211,
+       "unit_price_usd_qty10": 0.1211,
        "checked": "2026-11-23"
       }
      ]
     },
-    "holder": "Littelfuse 646 fuse block 64600001003 (C206887) with clear cover 64800001009 (C187509), pins 22.6 mm apart",
-    "holder_source": "JLC C206887 + C187509"
+    "vmax_v": 30,
+    "imax_a": 100,
+    "hold_a_23c": 0.5,
+    "trip_a_23c": 1.0,
+    "hold_a_45c": 0.42,
+    "load_at_45c_pct": 50,
+    "drop_v_at_max": 0.21,
+    "tripped_residual_v_max": 1.9,
+    "datasheet": "Littelfuse 1812L series: 1812L050/30 Ihold 0.50 A / Itrip 1.00 A at 20 C, 30 V, 100 A, R1max 1.0 ohm; derating 0.44 A at 40 C, 0.40 A at 50 C; UL E183209, TUV R50119118",
+    "reason": "sensor supply cable; recovers by itself",
+    "replaces": "T1A glass fuse in a 646 holder"
    },
    "switch": {
     "ic": "U21",
@@ -9987,7 +9867,8 @@
    },
    "est_current_max_a": 0.21,
    "basis": "reserve; -PG1 and -EC1 are mains powered; probes draw about 1 mA from 3V3",
-   "status_led": "green LED after the fuse: lit = branch powered"
+   "status_led": "green LED after the fuse or PTC: lit = branch powered",
+   "sense": "BR_SENSE_A ladder weight 1 (PC4 ADC), U21 ch0 current sense and the LED"
   },
   {
    "id": "B06",
@@ -9998,28 +9879,38 @@
    "load": "fan 1, box circulation across -KF5",
    "fuse": {
     "ref": "F06",
-    "rating": "T1A",
-    "type": "5x20 mm time-lag (T) glass, 250 V, Littelfuse 218 series",
+    "rating": "PTC 0.5A",
+    "kind": "ptc",
+    "type": "resettable polymer PTC, Littelfuse 1812L050/30 (SMD 1812, 1.25 mm high)",
     "part": {
      "mfr": "Littelfuse",
-     "series": "218",
-     "mpn": "0218001.MXP",
-     "lcsc": "C142743",
+     "series": "1812L",
+     "mpn": "1812L050/30PR",
+     "lcsc": "C151168",
      "offers": [
       {
        "source": "jlc",
-       "order_no": "C142743",
+       "order_no": "C151168",
        "jlc_class": "expand",
-       "stock": 3933,
+       "stock": 7868,
        "moq": 1,
-       "unit_price_usd": 0.1377,
-       "unit_price_usd_qty10": 0.1377,
+       "unit_price_usd": 0.1211,
+       "unit_price_usd_qty10": 0.1211,
        "checked": "2026-11-23"
       }
      ]
     },
-    "holder": "Littelfuse 646 fuse block 64600001003 (C206887) with clear cover 64800001009 (C187509), pins 22.6 mm apart",
-    "holder_source": "JLC C206887 + C187509"
+    "vmax_v": 30,
+    "imax_a": 100,
+    "hold_a_23c": 0.5,
+    "trip_a_23c": 1.0,
+    "hold_a_45c": 0.42,
+    "load_at_45c_pct": 50,
+    "drop_v_at_max": 0.21,
+    "tripped_residual_v_max": 1.9,
+    "datasheet": "Littelfuse 1812L series: 1812L050/30 Ihold 0.50 A / Itrip 1.00 A at 20 C, 30 V, 100 A, R1max 1.0 ohm; derating 0.44 A at 40 C, 0.40 A at 50 C; UL E183209, TUV R50119118",
+    "reason": "stuck fan or cable fault; recovers by itself; the 30 V part (the 15 V 1812L050 is below the 16 V minimum)",
+    "replaces": "T1A glass fuse in a 646 holder"
    },
    "switch": null,
    "conductor": "0.75 mm2",
@@ -10029,7 +9920,8 @@
    },
    "est_current_max_a": 0.21,
    "basis": "ESTIMATE: 80-120 mm 24 V 4-wire fan, model open",
-   "status_led": "green LED after the fuse: lit = branch powered"
+   "status_led": "green LED after the fuse or PTC: lit = branch powered",
+   "sense": "fan 1 tach (PWM on and no tach = PTC tripped or fan stopped) and the LED"
   },
   {
    "id": "B07",
@@ -10040,28 +9932,38 @@
    "load": "fan 2, box circulation",
    "fuse": {
     "ref": "F07",
-    "rating": "T1A",
-    "type": "5x20 mm time-lag (T) glass, 250 V, Littelfuse 218 series",
+    "rating": "PTC 0.5A",
+    "kind": "ptc",
+    "type": "resettable polymer PTC, Littelfuse 1812L050/30 (SMD 1812, 1.25 mm high)",
     "part": {
      "mfr": "Littelfuse",
-     "series": "218",
-     "mpn": "0218001.MXP",
-     "lcsc": "C142743",
+     "series": "1812L",
+     "mpn": "1812L050/30PR",
+     "lcsc": "C151168",
      "offers": [
       {
        "source": "jlc",
-       "order_no": "C142743",
+       "order_no": "C151168",
        "jlc_class": "expand",
-       "stock": 3933,
+       "stock": 7868,
        "moq": 1,
-       "unit_price_usd": 0.1377,
-       "unit_price_usd_qty10": 0.1377,
+       "unit_price_usd": 0.1211,
+       "unit_price_usd_qty10": 0.1211,
        "checked": "2026-11-23"
       }
      ]
     },
-    "holder": "Littelfuse 646 fuse block 64600001003 (C206887) with clear cover 64800001009 (C187509), pins 22.6 mm apart",
-    "holder_source": "JLC C206887 + C187509"
+    "vmax_v": 30,
+    "imax_a": 100,
+    "hold_a_23c": 0.5,
+    "trip_a_23c": 1.0,
+    "hold_a_45c": 0.42,
+    "load_at_45c_pct": 50,
+    "drop_v_at_max": 0.21,
+    "tripped_residual_v_max": 1.9,
+    "datasheet": "Littelfuse 1812L series: 1812L050/30 Ihold 0.50 A / Itrip 1.00 A at 20 C, 30 V, 100 A, R1max 1.0 ohm; derating 0.44 A at 40 C, 0.40 A at 50 C; UL E183209, TUV R50119118",
+    "reason": "stuck fan or cable fault; recovers by itself",
+    "replaces": "T1A glass fuse in a 646 holder"
    },
    "switch": null,
    "conductor": "0.75 mm2",
@@ -10071,7 +9973,8 @@
    },
    "est_current_max_a": 0.21,
    "basis": "ESTIMATE as fan 1",
-   "status_led": "green LED after the fuse: lit = branch powered"
+   "status_led": "green LED after the fuse or PTC: lit = branch powered",
+   "sense": "fan 2 tach and the LED"
   },
   {
    "id": "B08",
@@ -10079,41 +9982,52 @@
    "kind": "fuse_only",
    "default_at_board_reset": "on (speed by PWM)",
    "connector": "X21",
-   "load": "booster fan -GQ1 at the hose stub in the box",
+   "load": "booster fan -GQ1 at the hose stub in the box: Delta AFC0912D-AF00 (user 2026-11-23): 12 V, 92 x 92 x 25.4 mm, 0.75 A (max 1.00 A), 9 W (max 10.8 W), 4800 rpm, 2 tach pulses per revolution, 4 x AWG 26 leads 305 mm (black -, red +, blue tach, yellow PWM)",
    "fuse": {
     "ref": "F08",
-    "rating": "T1A",
-    "type": "5x20 mm time-lag (T) glass, 250 V, Littelfuse 218 series",
+    "rating": "PTC 1.85A",
+    "kind": "ptc",
+    "type": "resettable polymer PTC, Bourns MF-SM185/33 (SMD 9.5 x 6.7 mm, 3 mm high)",
     "part": {
-     "mfr": "Littelfuse",
-     "series": "218",
-     "mpn": "0218001.MXP",
-     "lcsc": "C142743",
+     "mfr": "Bourns",
+     "series": "MF-SM",
+     "mpn": "MF-SM185/33-2",
+     "lcsc": "C210847",
      "offers": [
       {
        "source": "jlc",
-       "order_no": "C142743",
+       "order_no": "C210847",
        "jlc_class": "expand",
-       "stock": 3933,
+       "stock": 5673,
        "moq": 1,
-       "unit_price_usd": 0.1377,
-       "unit_price_usd_qty10": 0.1377,
+       "unit_price_usd": 0.2085,
+       "unit_price_usd_qty10": 0.2085,
        "checked": "2026-11-23"
       }
      ]
     },
-    "holder": "Littelfuse 646 fuse block 64600001003 (C206887) with clear cover 64800001009 (C187509), pins 22.6 mm apart",
-    "holder_source": "JLC C206887 + C187509"
+    "vmax_v": 33,
+    "imax_a": 40,
+    "hold_a_23c": 1.85,
+    "trip_a_23c": 3.6,
+    "hold_a_45c": 1.52,
+    "load_at_45c_pct": 66,
+    "drop_v_at_max": 0.15,
+    "tripped_residual_v_max": 1.2,
+    "datasheet": "Bourns MF-SM series: MF-SM185/33 Ihold 1.85 A / Itrip 3.60 A at 23 C, 33 V, 40 A, R1max 0.15 ohm; derating 1.60 A at 40 C, 1.44 A at 50 C",
+    "reason": "Delta booster up to 1.00 A (0.75 A typical, 49 % of the 45 C hold), start current well below a trip; stuck fan or cable fault recovers by itself; the fan leads are AWG 26, so run the extension to X21 in 0.5 mm2 or more",
+    "replaces": "T1A glass fuse in a 646 holder"
    },
    "switch": null,
    "conductor": "0.75 mm2",
    "est_power_w": {
-    "typ": 3,
-    "max": 6
+    "typ": 9.0,
+    "max": 10.8
    },
-   "est_current_max_a": 0.25,
-   "basis": "ESTIMATE: fan model open",
-   "status_led": "green LED after the fuse: lit = branch powered"
+   "est_current_max_a": 1.0,
+   "basis": "Delta specification AFC0912D-AF00 rev 00 (2006-05-02): input current 0.75 A, limit 1.00 A; no start current given (allow up to about 2 A for under a second); PWM 0-15 % = 650 rpm, 0.01 A",
+   "status_led": "green LED after the fuse or PTC: lit = branch powered",
+   "sense": "fan 3 tach and the LED"
   },
   {
    "id": "B09",
@@ -10145,7 +10059,9 @@
      ]
     },
     "holder": "Littelfuse 646 fuse block 64600001003 (C206887) with clear cover 64800001009 (C187509), pins 22.6 mm apart",
-    "holder_source": "JLC C206887 + C187509"
+    "holder_source": "JLC C206887 + C187509",
+    "kind": "glass",
+    "reason": "glass kept: the PTC heater draws up to about 8 A cold; a PTC sized for that would not protect the 0.75 mm2 tower cable, one sized for the 0.83 A would trip at every cold start"
    },
    "switch": {
     "ic": "U22",
@@ -10159,7 +10075,8 @@
    },
    "est_current_max_a": 0.83,
    "basis": "20 W at 24 V = 0.83 A; PTC inrush up to about 8 A at +20 C (STEGO CSK 060 20 W, 24 V class), more when cold: T2A would open at cold start, so T4A (5x the rated current)",
-   "status_led": "green LED after the fuse: lit = branch powered"
+   "status_led": "green LED after the fuse or PTC: lit = branch powered",
+   "sense": "U22 ch0 current sense (on, bimetal closed and no current = open fuse), window NTC5, and the LED"
   },
   {
    "id": "B10",
@@ -10170,28 +10087,38 @@
    "load": "servo drive contactor -QA1: Finder 22.74 (32 A) with 24 V AC/DC coil, rated about 2.6 W (0.11 A; 22.74.0.024.1710 data, AC/DC coil with varistor); NC mirror contact to DI4",
    "fuse": {
     "ref": "F10",
-    "rating": "T1A",
-    "type": "5x20 mm time-lag (T) glass, 250 V, Littelfuse 218 series",
+    "rating": "PTC 0.5A",
+    "kind": "ptc",
+    "type": "resettable polymer PTC, Littelfuse 1812L050/30 (SMD 1812, 1.25 mm high)",
     "part": {
      "mfr": "Littelfuse",
-     "series": "218",
-     "mpn": "0218001.MXP",
-     "lcsc": "C142743",
+     "series": "1812L",
+     "mpn": "1812L050/30PR",
+     "lcsc": "C151168",
      "offers": [
       {
        "source": "jlc",
-       "order_no": "C142743",
+       "order_no": "C151168",
        "jlc_class": "expand",
-       "stock": 3933,
+       "stock": 7868,
        "moq": 1,
-       "unit_price_usd": 0.1377,
-       "unit_price_usd_qty10": 0.1377,
+       "unit_price_usd": 0.1211,
+       "unit_price_usd_qty10": 0.1211,
        "checked": "2026-11-23"
       }
      ]
     },
-    "holder": "Littelfuse 646 fuse block 64600001003 (C206887) with clear cover 64800001009 (C187509), pins 22.6 mm apart",
-    "holder_source": "JLC C206887 + C187509"
+    "vmax_v": 30,
+    "imax_a": 100,
+    "hold_a_23c": 0.5,
+    "trip_a_23c": 1.0,
+    "hold_a_45c": 0.42,
+    "load_at_45c_pct": 36,
+    "drop_v_at_max": 0.15,
+    "tripped_residual_v_max": 1.9,
+    "datasheet": "Littelfuse 1812L series: 1812L050/30 Ihold 0.50 A / Itrip 1.00 A at 20 C, 30 V, 100 A, R1max 1.0 ohm; derating 0.44 A at 40 C, 0.40 A at 50 C; UL E183209, TUV R50119118",
+    "reason": "coil cable fault; recovers by itself",
+    "replaces": "T1A glass fuse in a 646 holder"
    },
    "switch": {
     "ic": "U22",
@@ -10205,7 +10132,8 @@
    },
    "est_current_max_a": 0.15,
    "basis": "Finder 22.74 24 V AC/DC coil 2.6 VA/W (distributor data of 22.74.0.024.1710)",
-   "status_led": "green LED after the fuse: lit = branch powered"
+   "status_led": "green LED after the fuse or PTC: lit = branch powered",
+   "sense": "U22 ch1 current sense, the -QA1 mirror contact on DI4, and the LED"
   },
   {
    "id": "B11",
@@ -10237,7 +10165,9 @@
      ]
     },
     "holder": "Littelfuse 646 fuse block 64600001003 (C206887) with clear cover 64800001009 (C187509), pins 22.6 mm apart",
-    "holder_source": "JLC C206887 + C187509"
+    "holder_source": "JLC C206887 + C187509",
+    "kind": "glass",
+    "reason": "glass kept: spare output with an unknown load; the fuse is changed to suit what is connected"
    },
    "switch": {
     "ic": "U20",
@@ -10251,7 +10181,8 @@
    },
    "est_current_max_a": 1.0,
    "basis": "reserve allocation",
-   "status_led": "green LED after the fuse: lit = branch powered"
+   "status_led": "green LED after the fuse or PTC: lit = branch powered",
+   "sense": "BR_SENSE_B ladder weight 4 (PC5 ADC), U20 ch0 current sense and the LED"
   },
   {
    "id": "B12",
@@ -10262,28 +10193,38 @@
    "load": "24 V for the field inputs: door contacts, leak sensor, climate alarm contact, -QA1 mirror contact",
    "fuse": {
     "ref": "F12",
-    "rating": "T0.5A",
-    "type": "5x20 mm time-lag (T) glass, 250 V, Littelfuse 218 series",
+    "rating": "PTC 0.5A",
+    "kind": "ptc",
+    "type": "resettable polymer PTC, Littelfuse 1812L050/30 (SMD 1812, 1.25 mm high)",
     "part": {
      "mfr": "Littelfuse",
-     "series": "218",
-     "mpn": "0218.500MXP",
-     "lcsc": "C142727",
+     "series": "1812L",
+     "mpn": "1812L050/30PR",
+     "lcsc": "C151168",
      "offers": [
       {
        "source": "jlc",
-       "order_no": "C142727",
+       "order_no": "C151168",
        "jlc_class": "expand",
-       "stock": 2031,
+       "stock": 7868,
        "moq": 1,
-       "unit_price_usd": 0.2174,
-       "unit_price_usd_qty10": 0.2174,
+       "unit_price_usd": 0.1211,
+       "unit_price_usd_qty10": 0.1211,
        "checked": "2026-11-23"
       }
      ]
     },
-    "holder": "Littelfuse 646 fuse block 64600001003 (C206887) with clear cover 64800001009 (C187509), pins 22.6 mm apart",
-    "holder_source": "JLC C206887 + C187509"
+    "vmax_v": 30,
+    "imax_a": 100,
+    "hold_a_23c": 0.5,
+    "trip_a_23c": 1.0,
+    "hold_a_45c": 0.42,
+    "load_at_45c_pct": 14,
+    "drop_v_at_max": 0.06,
+    "tripped_residual_v_max": 1.9,
+    "datasheet": "Littelfuse 1812L series: 1812L050/30 Ihold 0.50 A / Itrip 1.00 A at 20 C, 30 V, 100 A, R1max 1.0 ohm; derating 0.44 A at 40 C, 0.40 A at 50 C; UL E183209, TUV R50119118",
+    "reason": "field input wiring (door contacts, leak sensor); recovers by itself",
+    "replaces": "T0.5A glass fuse in a 646 holder"
    },
    "switch": null,
    "conductor": "0.75 mm2",
@@ -10293,7 +10234,8 @@
    },
    "est_current_max_a": 0.06,
    "basis": "ISO121x inputs about 2.2-2.5 mA each, leak sensor about 0.5 W (open)",
-   "status_led": "green LED after the fuse: lit = branch powered"
+   "status_led": "green LED after the fuse or PTC: lit = branch powered",
+   "sense": "BR_SENSE_B ladder weight 1 (PC5 ADC) and the LED"
   },
   {
    "id": "B13",
@@ -10325,7 +10267,9 @@
      ]
     },
     "holder": "Littelfuse 646 fuse block 64600001003 (C206887) with clear cover 64800001009 (C187509), pins 22.6 mm apart",
-    "holder_source": "JLC C206887 + C187509"
+    "holder_source": "JLC C206887 + C187509",
+    "kind": "glass",
+    "reason": "glass kept: 3.1 A to the UP; a PTC holding that at 45 C (about 4 A at 23 C) drops about 0.2 V and more as it warms, on a 12 V input without a stated tolerance; the T5A drops about 0.04 V"
    },
    "switch": null,
    "conductor": "1.5 mm2",
@@ -10335,7 +10279,8 @@
    },
    "est_current_max_a": 3.08,
    "basis": "UP manual: 15-37 W typical; AAEON PSU accessory 12 V 6 A",
-   "status_led": "green LED after the fuse: lit = branch powered"
+   "status_led": "green LED after the fuse or PTC: lit = branch powered",
+   "sense": "F13_OK (PA15) and the LED"
   },
   {
    "id": "B14",
@@ -10367,7 +10312,9 @@
      ]
     },
     "holder": "Littelfuse 646 fuse block 64600001003 (C206887) with clear cover 64800001009 (C187509), pins 22.6 mm apart",
-    "holder_source": "JLC C206887 + C187509"
+    "holder_source": "JLC C206887 + C187509",
+    "kind": "glass",
+    "reason": "glass kept: camera not chosen yet (up to 1.25 A); the fuse is resized when it is"
    },
    "switch": {
     "ic": "U24",
@@ -10381,7 +10328,8 @@
    },
    "est_current_max_a": 1.25,
    "basis": "ESTIMATE: camera model and count open (Sony, LH)",
-   "status_led": "green LED after the fuse: lit = branch powered"
+   "status_led": "green LED after the fuse or PTC: lit = branch powered",
+   "sense": "U24 ch0 current sense and the LED"
   },
   {
    "id": "B15",
@@ -10413,7 +10361,9 @@
      ]
     },
     "holder": "Littelfuse 646 fuse block 64600001003 (C206887) with clear cover 64800001009 (C187509), pins 22.6 mm apart",
-    "holder_source": "JLC C206887 + C187509"
+    "holder_source": "JLC C206887 + C187509",
+    "kind": "glass",
+    "reason": "glass kept: second camera or spare 12 V with an unknown load"
    },
    "switch": {
     "ic": "U24",
@@ -10427,7 +10377,8 @@
    },
    "est_current_max_a": 1.25,
    "basis": "reserve for a second camera",
-   "status_led": "green LED after the fuse: lit = branch powered"
+   "status_led": "green LED after the fuse or PTC: lit = branch powered",
+   "sense": "U24 ch1 current sense and the LED"
   }
  ],
  "switch_ics": [
@@ -10636,11 +10587,11 @@
   },
   {
    "where": "each 24 V outgoing branch",
-   "parts": "smart switch channel where switched, then the 5x20 fuse, then SMBJ33CA at the connector"
+   "parts": "smart switch channel where switched, then a resettable PTC (Littelfuse 1812L050/30 or Bourns MF-SM150/33) or a 5x20 glass fuse in its 646 holder (B03, B09, B11), then SMBJ33CA at the connector"
   },
   {
    "where": "each 12 V outgoing branch",
-   "parts": "as 24 V with SMBJ15CA"
+   "parts": "as 24 V with SMBJ15CA: PTC 1812L050/30 on the fans, glass 5x20 on the UP (B13) and the cameras (B14, B15)"
   },
   {
    "where": "DI inputs X30-X34, X36",
@@ -10664,7 +10615,7 @@
   },
   {
    "where": "logic supply",
-   "parts": "SS210 series diode, F17 1 A SMD fuse, LM5164 (100 V input) to 5V_SYS, XC6206"
+   "parts": "SS210 series diode, F17 resettable PTC 1812L050/30, LM5163 (100 V input) to 5V_SYS, XC6206"
   }
  ],
  "placement_groups": [
@@ -10706,7 +10657,7 @@
     "w": 113.8,
     "h": 27.7
    },
-   "what": "fuse row behind the bottom power headers"
+   "what": "fuse row behind the bottom power headers: glass F03 and F11 in 646 holders, PTCs F01 F02 F04 F10 near the headers"
   },
   {
    "ref": "U20 U21 U22",
@@ -10851,30 +10802,6 @@
  ],
  "fuse_holders_placed": [
   {
-   "ref": "F01",
-   "rect": {
-    "x": 49.3,
-    "y": 14.0,
-    "w": 9.0,
-    "h": 26.6
-   },
-   "out": "down",
-   "side": -7.6,
-   "height_mm": 14.5
-  },
-  {
-   "ref": "F02",
-   "rect": {
-    "x": 60.0,
-    "y": 14.0,
-    "w": 9.0,
-    "h": 26.6
-   },
-   "out": "down",
-   "side": 8.0,
-   "height_mm": 14.5
-  },
-  {
    "ref": "F03",
    "rect": {
     "x": 77.0,
@@ -10890,30 +10817,6 @@
    "ref": "F11",
    "rect": {
     "x": 99.0,
-    "y": 14.0,
-    "w": 9.0,
-    "h": 26.6
-   },
-   "out": "down",
-   "side": 8.0,
-   "height_mm": 14.5
-  },
-  {
-   "ref": "F04",
-   "rect": {
-    "x": 125.0,
-    "y": 14.0,
-    "w": 9.0,
-    "h": 26.6
-   },
-   "out": "down",
-   "side": 8.0,
-   "height_mm": 14.5
-  },
-  {
-   "ref": "F10",
-   "rect": {
-    "x": 153.0,
     "y": 14.0,
     "w": 9.0,
     "h": 26.6
@@ -10969,66 +10872,6 @@
    "out": "right",
    "side": null,
    "height_mm": 14.5
-  },
-  {
-   "ref": "F05",
-   "rect": {
-    "x": 106.0,
-    "y": 109.0,
-    "w": 9.0,
-    "h": 26.6
-   },
-   "out": "up",
-   "side": 8.0,
-   "height_mm": 14.5
-  },
-  {
-   "ref": "F12",
-   "rect": {
-    "x": 140.0,
-    "y": 82.0,
-    "w": 9.0,
-    "h": 26.6
-   },
-   "out": "up",
-   "side": 8.0,
-   "height_mm": 14.5
-  },
-  {
-   "ref": "F06",
-   "rect": {
-    "x": 172.0,
-    "y": 64.0,
-    "w": 9.0,
-    "h": 26.6
-   },
-   "out": "up",
-   "side": 8.0,
-   "height_mm": 14.5
-  },
-  {
-   "ref": "F07",
-   "rect": {
-    "x": 187.5,
-    "y": 64.0,
-    "w": 9.0,
-    "h": 26.6
-   },
-   "out": "up",
-   "side": 8.0,
-   "height_mm": 14.5
-  },
-  {
-   "ref": "F08",
-   "rect": {
-    "x": 203.0,
-    "y": 64.0,
-    "w": 9.0,
-    "h": 26.6
-   },
-   "out": "up",
-   "side": 8.0,
-   "height_mm": 14.5
   }
  ],
  "fuse_holder_body": {
@@ -11078,7 +10921,7 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "C102,C105,C203,C301,C305,C401,C501,C702,C703,C705,C706,C707,C801,C901,C902,C903,C904,C905,C906,C907,C908,C1002,C1003,C1202,C1301,C1302,C1303,C1401",
+   "refs": "C102,C105,C203,C301,C305,C401,C501,C702,C703,C705,C706,C707,C801,C901,C902,C905,C906,C907,C908,C909,C910,C1002,C1003,C1202,C1301,C1302,C1303,C1401",
    "qty_per_board": 28,
    "mpn": "CC0603KRX7R9BB104",
    "value": "100nF 50V",
@@ -11143,8 +10986,8 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "C302,C303,C304,C306,C307,C308,C402,C403,C404,C502,C503,C504",
-   "qty_per_board": 12,
+   "refs": "C302,C303,C304,C306,C307,C308,C402,C403,C404,C502,C503,C504,C903,C904",
+   "qty_per_board": 14,
    "mpn": "CC0603KRX7R9BB103",
    "value": "10nF 50V",
    "footprint": "C_0603_1608Metric",
@@ -11260,29 +11103,29 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "F01,F04,F11",
-   "qty_per_board": 3,
-   "mpn": "64600001003 + cover 64800001009; fuse 0218002.MXP T2A",
-   "value": "T2A",
-   "footprint": "Fuseholder_Cylinder-5x20mm_Littelfuse_646_Horizontal",
-   "lcsc": "C206887",
+   "refs": "F01,F04",
+   "qty_per_board": 2,
+   "mpn": "MF-SM150/33-2",
+   "value": "PTC 1.5A",
+   "footprint": "Fuse_Bourns_MF-SM_9.5x6.71mm",
+   "lcsc": "C720640",
    "jlc_class": "extended",
-   "jlc_stock": 1496,
+   "jlc_stock": 2773,
    "moq": 1,
-   "unit_price_usd_qty1": 0.9393,
+   "unit_price_usd_qty1": 0.1872,
    "checked": "2026-11-23"
   },
   {
-   "refs": "F02,F12",
-   "qty_per_board": 2,
-   "mpn": "64600001003 + cover 64800001009; fuse 0218.500MXP T0.5A",
-   "value": "T0.5A",
-   "footprint": "Fuseholder_Cylinder-5x20mm_Littelfuse_646_Horizontal",
-   "lcsc": "C206887",
+   "refs": "F02,F05,F06,F07,F10,F12,F17",
+   "qty_per_board": 7,
+   "mpn": "1812L050/30PR",
+   "value": "PTC 0.5A",
+   "footprint": "Fuse_1812_4532Metric",
+   "lcsc": "C151168",
    "jlc_class": "extended",
-   "jlc_stock": 1496,
+   "jlc_stock": 7868,
    "moq": 1,
-   "unit_price_usd_qty1": 0.9393,
+   "unit_price_usd_qty1": 0.1211,
    "checked": "2026-11-23"
   },
   {
@@ -11299,10 +11142,23 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "F05,F06,F07,F08,F10",
-   "qty_per_board": 5,
-   "mpn": "64600001003 + cover 64800001009; fuse 0218001.MXP T1A",
-   "value": "T1A",
+   "refs": "F08",
+   "qty_per_board": 1,
+   "mpn": "MF-SM185/33-2",
+   "value": "PTC 1.85A",
+   "footprint": "Fuse_Bourns_MF-SM_9.5x6.71mm",
+   "lcsc": "C210847",
+   "jlc_class": "extended",
+   "jlc_stock": 5673,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.2085,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "F09",
+   "qty_per_board": 1,
+   "mpn": "64600001003 + cover 64800001009; fuse 0218004.MXP T4A",
+   "value": "T4A",
    "footprint": "Fuseholder_Cylinder-5x20mm_Littelfuse_646_Horizontal",
    "lcsc": "C206887",
    "jlc_class": "extended",
@@ -11312,10 +11168,10 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "F09",
+   "refs": "F11",
    "qty_per_board": 1,
-   "mpn": "64600001003 + cover 64800001009; fuse 0218004.MXP T4A",
-   "value": "T4A",
+   "mpn": "64600001003 + cover 64800001009; fuse 0218002.MXP T2A",
+   "value": "T2A",
    "footprint": "Fuseholder_Cylinder-5x20mm_Littelfuse_646_Horizontal",
    "lcsc": "C206887",
    "jlc_class": "extended",
@@ -11335,19 +11191,6 @@
    "jlc_stock": 1496,
    "moq": 1,
    "unit_price_usd_qty1": 0.9393,
-   "checked": "2026-11-23"
-  },
-  {
-   "refs": "F17",
-   "qty_per_board": 1,
-   "mpn": "0466001.NRHF",
-   "value": "1A",
-   "footprint": "Fuse_1206_3216Metric",
-   "lcsc": "C151135",
-   "jlc_class": "extended",
-   "jlc_stock": 23861,
-   "moq": 1,
-   "unit_price_usd_qty1": 0.0932,
    "checked": "2026-11-23"
   },
   {
@@ -11481,7 +11324,7 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "R101,R205,R207,R302,R303,R304,R305,R309,R310,R311,R312,R402,R403,R404,R405,R502,R503,R504,R505,R601,R602,R603,R604,R605,R609,R610,R611,R612,R703,R704,R705,R706,R707,R708,R709,R710,R711,R712,R713,R721,R806,R902,R904,R910,R1001,R1010,R1011,R1104,R1108,R1112,R1207",
+   "refs": "R101,R205,R207,R302,R303,R304,R305,R309,R310,R311,R312,R402,R403,R404,R405,R502,R503,R504,R505,R601,R602,R603,R604,R605,R609,R610,R611,R612,R703,R704,R705,R706,R707,R708,R709,R710,R711,R712,R713,R721,R806,R902,R904,R914,R1001,R1010,R1011,R1105,R1110,R1115,R1207",
    "qty_per_board": 51,
    "mpn": "0603WAF1002T5E",
    "value": "10k",
@@ -11494,8 +11337,8 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "R102,R307,R314,R407,R507,R606,R607,R608,R613,R614,R615",
-   "qty_per_board": 11,
+   "refs": "R102,R307,R314,R407,R507,R606,R607,R608,R613,R614,R615,R908,R912,R1103,R1108,R1113",
+   "qty_per_board": 16,
    "mpn": "0603WAF4701T5E",
    "value": "4.7k",
    "footprint": "R_0603_1608Metric",
@@ -11507,7 +11350,7 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "R201,R206,R701,R714,R715,R716,R717,R718,R719,R720,R802,R805,R807,R808,R809,R901,R905,R907,R1403",
+   "refs": "R201,R206,R701,R714,R715,R716,R717,R718,R719,R720,R802,R805,R807,R808,R809,R901,R905,R909,R1403",
    "qty_per_board": 19,
    "mpn": "0603WAF1003T5E",
    "value": "100k",
@@ -11546,7 +11389,7 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "R204,R909",
+   "refs": "R204,R913",
    "qty_per_board": 2,
    "mpn": "0603WAF3302T5E",
    "value": "33k",
@@ -11559,7 +11402,7 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "R208,R702,R801,R803,R804,R912,R914,R916,R918,R920,R922,R1103,R1107,R1111",
+   "refs": "R208,R702,R801,R803,R804,R916,R918,R920,R922,R924,R926,R1104,R1109,R1114",
    "qty_per_board": 14,
    "mpn": "0603WAF1001T5E",
    "value": "1k",
@@ -11585,7 +11428,7 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "R301,R308,R401,R501,R1102,R1106,R1110",
+   "refs": "R301,R308,R401,R501,R1102,R1107,R1112",
    "qty_per_board": 7,
    "mpn": "0603WAF470JT5E",
    "value": "47",
@@ -11624,20 +11467,33 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "R906,R908",
+   "refs": "R906,R910",
    "qty_per_board": 2,
-   "mpn": "0603WAF1202T5E",
-   "value": "12k",
+   "mpn": "0603WAF2203T5E",
+   "value": "220k",
    "footprint": "R_0603_1608Metric",
-   "lcsc": "C22790",
+   "lcsc": "C22961",
    "jlc_class": "basic",
-   "jlc_stock": 1043763,
+   "jlc_stock": 871393,
    "moq": 1,
-   "unit_price_usd_qty1": 0.0018,
+   "unit_price_usd_qty1": 0.0015,
    "checked": "2026-11-23"
   },
   {
-   "refs": "R911,R913,R915,R917,R919,R921",
+   "refs": "R907,R911",
+   "qty_per_board": 2,
+   "mpn": "0603WAF4703T5E",
+   "value": "470k",
+   "footprint": "R_0603_1608Metric",
+   "lcsc": "C23178",
+   "jlc_class": "basic",
+   "jlc_stock": 948496,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.003,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "R915,R917,R919,R921,R923,R925",
    "qty_per_board": 6,
    "mpn": "RT0603BRD0710KL",
    "value": "10k 0.1%",
@@ -11676,7 +11532,7 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "R1101,R1105,R1109,R1501",
+   "refs": "R1101,R1106,R1111,R1501",
    "qty_per_board": 4,
    "mpn": "0603WAF1000T5E",
    "value": "100",
@@ -11751,6 +11607,19 @@
    "jlc_stock": 1779506,
    "moq": 1,
    "unit_price_usd_qty1": 0.0085,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "R1502",
+   "qty_per_board": 1,
+   "mpn": "1206W4F1002T5E",
+   "value": "10k",
+   "footprint": "R_1206_3216Metric",
+   "lcsc": "C17902",
+   "jlc_class": "basic",
+   "jlc_stock": 1591132,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0056,
    "checked": "2026-11-23"
   },
   {
@@ -11912,157 +11781,157 @@
   {
    "refs": "X01",
    "qty_per_board": 1,
-   "mpn": "MSTB 2,5/ 4-GF-5,08",
+   "mpn": "2EDGRM-5.08-04P-14-100A(H)",
    "value": "X01 24V IN",
-   "footprint": "PhoenixContact_MSTB_2,5_4-GF-5,08_1x04_P5.08mm_Horizontal_ThreadedFlange",
-   "lcsc": "C480527",
+   "footprint": "Degson_2EDGRM-5.08_1x04_P5.08mm_Horizontal",
+   "lcsc": "C699485",
    "jlc_class": "extended",
-   "jlc_stock": 187,
+   "jlc_stock": 525,
    "moq": 1,
-   "unit_price_usd_qty1": 1.2617,
+   "unit_price_usd_qty1": 0.4844,
    "checked": "2026-11-23"
   },
   {
    "refs": "X02",
    "qty_per_board": 1,
-   "mpn": "MSTB 2,5/ 2-GF-5,08",
+   "mpn": "2EDGRM-5.08-02P-14-100A(H)",
    "value": "X02 12V IN",
-   "footprint": "PhoenixContact_MSTB_2,5_2-GF-5,08_1x02_P5.08mm_Horizontal_ThreadedFlange",
-   "lcsc": "C480526",
+   "footprint": "Degson_2EDGRM-5.08_1x02_P5.08mm_Horizontal",
+   "lcsc": "C699484",
    "jlc_class": "extended",
-   "jlc_stock": 1839,
+   "jlc_stock": 977,
    "moq": 1,
-   "unit_price_usd_qty1": 1.1537,
+   "unit_price_usd_qty1": 0.2689,
    "checked": "2026-11-23"
   },
   {
    "refs": "X03",
    "qty_per_board": 1,
-   "mpn": "MSTB 2,5/ 4-GF-5,08",
+   "mpn": "2EDGRM-5.08-04P-14-100A(H)",
    "value": "X03 S1/S2 24V",
-   "footprint": "PhoenixContact_MSTB_2,5_4-GF-5,08_1x04_P5.08mm_Horizontal_ThreadedFlange",
-   "lcsc": "C480527",
+   "footprint": "Degson_2EDGRM-5.08_1x04_P5.08mm_Horizontal",
+   "lcsc": "C699485",
    "jlc_class": "extended",
-   "jlc_stock": 187,
+   "jlc_stock": 525,
    "moq": 1,
-   "unit_price_usd_qty1": 1.2617,
+   "unit_price_usd_qty1": 0.4844,
    "checked": "2026-11-23"
   },
   {
    "refs": "X10",
    "qty_per_board": 1,
-   "mpn": "MC 1,5/ 2-GF-3,81",
+   "mpn": "15EDGRM-3.81-02P-14-00A(H)",
    "value": "X10 CAM1 12V",
-   "footprint": "PhoenixContact_MC_1,5_2-GF-3.81_1x02_P3.81mm_Horizontal_ThreadedFlange",
-   "lcsc": "C3585934",
+   "footprint": "Degson_15EDGRM-3.81_1x02_P3.81mm_Horizontal",
+   "lcsc": "C507015",
    "jlc_class": "extended",
-   "jlc_stock": 53,
+   "jlc_stock": 229,
    "moq": 1,
-   "unit_price_usd_qty1": 0.9573,
+   "unit_price_usd_qty1": 0.2625,
    "checked": "2026-11-23"
   },
   {
    "refs": "X11",
    "qty_per_board": 1,
-   "mpn": "MSTB 2,5/ 4-GF-5,08",
-   "value": "X11 NET",
-   "footprint": "PhoenixContact_MSTB_2,5_4-GF-5,08_1x04_P5.08mm_Horizontal_ThreadedFlange",
-   "lcsc": "C480527",
+   "mpn": "2EDGRM-5.08-04P-14-100A(H)",
+   "value": "X11 ROUTER",
+   "footprint": "Degson_2EDGRM-5.08_1x04_P5.08mm_Horizontal",
+   "lcsc": "C699485",
    "jlc_class": "extended",
-   "jlc_stock": 187,
+   "jlc_stock": 525,
    "moq": 1,
-   "unit_price_usd_qty1": 1.2617,
+   "unit_price_usd_qty1": 0.4844,
    "checked": "2026-11-23"
   },
   {
    "refs": "X12",
    "qty_per_board": 1,
-   "mpn": "MSTB 2,5/ 2-GF-5,08",
+   "mpn": "2EDGRM-5.08-02P-14-100A(H)",
    "value": "X12 iEP 24V",
-   "footprint": "PhoenixContact_MSTB_2,5_2-GF-5,08_1x02_P5.08mm_Horizontal_ThreadedFlange",
-   "lcsc": "C480526",
+   "footprint": "Degson_2EDGRM-5.08_1x02_P5.08mm_Horizontal",
+   "lcsc": "C699484",
    "jlc_class": "extended",
-   "jlc_stock": 1839,
+   "jlc_stock": 977,
    "moq": 1,
-   "unit_price_usd_qty1": 1.1537,
+   "unit_price_usd_qty1": 0.2689,
    "checked": "2026-11-23"
   },
   {
    "refs": "X13",
    "qty_per_board": 1,
-   "mpn": "MC 1,5/ 2-GF-3,81",
+   "mpn": "15EDGRM-3.81-02P-14-00A(H)",
    "value": "X13 CAM2 12V",
-   "footprint": "PhoenixContact_MC_1,5_2-GF-3.81_1x02_P3.81mm_Horizontal_ThreadedFlange",
-   "lcsc": "C3585934",
+   "footprint": "Degson_15EDGRM-3.81_1x02_P3.81mm_Horizontal",
+   "lcsc": "C507015",
    "jlc_class": "extended",
-   "jlc_stock": 53,
+   "jlc_stock": 229,
    "moq": 1,
-   "unit_price_usd_qty1": 0.9573,
+   "unit_price_usd_qty1": 0.2625,
    "checked": "2026-11-23"
   },
   {
    "refs": "X14",
    "qty_per_board": 1,
-   "mpn": "MSTB 2,5/ 2-GF-5,08",
+   "mpn": "2EDGRM-5.08-02P-14-100A(H)",
    "value": "X14 UP 12V",
-   "footprint": "PhoenixContact_MSTB_2,5_2-GF-5,08_1x02_P5.08mm_Horizontal_ThreadedFlange",
-   "lcsc": "C480526",
+   "footprint": "Degson_2EDGRM-5.08_1x02_P5.08mm_Horizontal",
+   "lcsc": "C699484",
    "jlc_class": "extended",
-   "jlc_stock": 1839,
+   "jlc_stock": 977,
    "moq": 1,
-   "unit_price_usd_qty1": 1.1537,
+   "unit_price_usd_qty1": 0.2689,
    "checked": "2026-11-23"
   },
   {
    "refs": "X16",
    "qty_per_board": 1,
-   "mpn": "MSTB 2,5/ 2-GF-5,08",
+   "mpn": "2EDGRM-5.08-02P-14-100A(H)",
    "value": "X16 SPARE 24V",
-   "footprint": "PhoenixContact_MSTB_2,5_2-GF-5,08_1x02_P5.08mm_Horizontal_ThreadedFlange",
-   "lcsc": "C480526",
+   "footprint": "Degson_2EDGRM-5.08_1x02_P5.08mm_Horizontal",
+   "lcsc": "C699484",
    "jlc_class": "extended",
-   "jlc_stock": 1839,
+   "jlc_stock": 977,
    "moq": 1,
-   "unit_price_usd_qty1": 1.1537,
+   "unit_price_usd_qty1": 0.2689,
    "checked": "2026-11-23"
   },
   {
    "refs": "X17",
    "qty_per_board": 1,
-   "mpn": "MC 1,5/ 2-GF-3,81",
+   "mpn": "15EDGRM-3.81-02P-14-00A(H)",
    "value": "X17 HEAT",
-   "footprint": "PhoenixContact_MC_1,5_2-GF-3.81_1x02_P3.81mm_Horizontal_ThreadedFlange",
-   "lcsc": "C3585934",
+   "footprint": "Degson_15EDGRM-3.81_1x02_P3.81mm_Horizontal",
+   "lcsc": "C507015",
    "jlc_class": "extended",
-   "jlc_stock": 53,
+   "jlc_stock": 229,
    "moq": 1,
-   "unit_price_usd_qty1": 0.9573,
+   "unit_price_usd_qty1": 0.2625,
    "checked": "2026-11-23"
   },
   {
    "refs": "X18",
    "qty_per_board": 1,
-   "mpn": "MSTB 2,5/ 2-GF-5,08",
+   "mpn": "2EDGRM-5.08-02P-14-100A(H)",
    "value": "X18 QA1 COIL",
-   "footprint": "PhoenixContact_MSTB_2,5_2-GF-5,08_1x02_P5.08mm_Horizontal_ThreadedFlange",
-   "lcsc": "C480526",
+   "footprint": "Degson_2EDGRM-5.08_1x02_P5.08mm_Horizontal",
+   "lcsc": "C699484",
    "jlc_class": "extended",
-   "jlc_stock": 1839,
+   "jlc_stock": 977,
    "moq": 1,
-   "unit_price_usd_qty1": 1.1537,
+   "unit_price_usd_qty1": 0.2689,
    "checked": "2026-11-23"
   },
   {
    "refs": "X19",
    "qty_per_board": 1,
-   "mpn": "MC 1,5/ 2-GF-3,81",
+   "mpn": "15EDGRM-3.81-02P-14-00A(H)",
    "value": "X19 MODEM ALM",
-   "footprint": "PhoenixContact_MC_1,5_2-GF-3.81_1x02_P3.81mm_Horizontal_ThreadedFlange",
-   "lcsc": "C3585934",
+   "footprint": "Degson_15EDGRM-3.81_1x02_P3.81mm_Horizontal",
+   "lcsc": "C507015",
    "jlc_class": "extended",
-   "jlc_stock": 53,
+   "jlc_stock": 229,
    "moq": 1,
-   "unit_price_usd_qty1": 0.9573,
+   "unit_price_usd_qty1": 0.2625,
    "checked": "2026-11-23"
   },
   {
@@ -12107,175 +11976,149 @@
   {
    "refs": "X30",
    "qty_per_board": 1,
-   "mpn": "MC 1,5/ 3-GF-3,81",
+   "mpn": "15EDGRM-3.81-03P-14-00A(H)",
    "value": "X30 DI1 ALM",
-   "footprint": "PhoenixContact_MC_1,5_3-GF-3.81_1x03_P3.81mm_Horizontal_ThreadedFlange",
-   "lcsc": "C3579819",
+   "footprint": "Degson_15EDGRM-3.81_1x03_P3.81mm_Horizontal",
+   "lcsc": "C507016",
    "jlc_class": "extended",
-   "jlc_stock": 1015,
+   "jlc_stock": 834,
    "moq": 1,
-   "unit_price_usd_qty1": 1.1438,
+   "unit_price_usd_qty1": 0.3687,
    "checked": "2026-11-23"
   },
   {
    "refs": "X31",
    "qty_per_board": 1,
-   "mpn": "MC 1,5/ 3-GF-3,81",
+   "mpn": "15EDGRM-3.81-03P-14-00A(H)",
    "value": "X31 DI2 DOOR",
-   "footprint": "PhoenixContact_MC_1,5_3-GF-3.81_1x03_P3.81mm_Horizontal_ThreadedFlange",
-   "lcsc": "C3579819",
+   "footprint": "Degson_15EDGRM-3.81_1x03_P3.81mm_Horizontal",
+   "lcsc": "C507016",
    "jlc_class": "extended",
-   "jlc_stock": 1015,
+   "jlc_stock": 834,
    "moq": 1,
-   "unit_price_usd_qty1": 1.1438,
+   "unit_price_usd_qty1": 0.3687,
    "checked": "2026-11-23"
   },
   {
    "refs": "X32",
    "qty_per_board": 1,
-   "mpn": "MC 1,5/ 3-GF-3,81",
+   "mpn": "15EDGRM-3.81-03P-14-00A(H)",
    "value": "X32 DI3 LEAK",
-   "footprint": "PhoenixContact_MC_1,5_3-GF-3.81_1x03_P3.81mm_Horizontal_ThreadedFlange",
-   "lcsc": "C3579819",
+   "footprint": "Degson_15EDGRM-3.81_1x03_P3.81mm_Horizontal",
+   "lcsc": "C507016",
    "jlc_class": "extended",
-   "jlc_stock": 1015,
+   "jlc_stock": 834,
    "moq": 1,
-   "unit_price_usd_qty1": 1.1438,
+   "unit_price_usd_qty1": 0.3687,
    "checked": "2026-11-23"
   },
   {
    "refs": "X33",
    "qty_per_board": 1,
-   "mpn": "MC 1,5/ 3-GF-3,81",
+   "mpn": "15EDGRM-3.81-03P-14-00A(H)",
    "value": "X33 DI4 QA1",
-   "footprint": "PhoenixContact_MC_1,5_3-GF-3.81_1x03_P3.81mm_Horizontal_ThreadedFlange",
-   "lcsc": "C3579819",
+   "footprint": "Degson_15EDGRM-3.81_1x03_P3.81mm_Horizontal",
+   "lcsc": "C507016",
    "jlc_class": "extended",
-   "jlc_stock": 1015,
+   "jlc_stock": 834,
    "moq": 1,
-   "unit_price_usd_qty1": 1.1438,
+   "unit_price_usd_qty1": 0.3687,
    "checked": "2026-11-23"
   },
   {
    "refs": "X34",
    "qty_per_board": 1,
-   "mpn": "MC 1,5/ 3-GF-3,81",
+   "mpn": "15EDGRM-3.81-03P-14-00A(H)",
    "value": "X34 DI5",
-   "footprint": "PhoenixContact_MC_1,5_3-GF-3.81_1x03_P3.81mm_Horizontal_ThreadedFlange",
-   "lcsc": "C3579819",
+   "footprint": "Degson_15EDGRM-3.81_1x03_P3.81mm_Horizontal",
+   "lcsc": "C507016",
    "jlc_class": "extended",
-   "jlc_stock": 1015,
+   "jlc_stock": 834,
    "moq": 1,
-   "unit_price_usd_qty1": 1.1438,
+   "unit_price_usd_qty1": 0.3687,
    "checked": "2026-11-23"
   },
   {
    "refs": "X36",
    "qty_per_board": 1,
-   "mpn": "MC 1,5/ 5-GF-3,81",
+   "mpn": "15EDGRM-3.81-05P-14-00A(H)",
    "value": "X36 KF5 LINK",
-   "footprint": "PhoenixContact_MC_1,5_5-GF-3.81_1x05_P3.81mm_Horizontal_ThreadedFlange",
-   "lcsc": "C3579871",
+   "footprint": "Degson_15EDGRM-3.81_1x05_P3.81mm_Horizontal",
+   "lcsc": "C507018",
    "jlc_class": "extended",
-   "jlc_stock": 499,
+   "jlc_stock": 132,
    "moq": 1,
-   "unit_price_usd_qty1": 1.5153,
+   "unit_price_usd_qty1": 0.4795,
    "checked": "2026-11-23"
   },
   {
    "refs": "X42",
    "qty_per_board": 1,
-   "mpn": "MC 1,5/ 5-GF-3,81",
+   "mpn": "15EDGRM-3.81-05P-14-00A(H)",
    "value": "X42 BUS3 PG1/EC1",
-   "footprint": "PhoenixContact_MC_1,5_5-GF-3.81_1x05_P3.81mm_Horizontal_ThreadedFlange",
-   "lcsc": "C3579871",
+   "footprint": "Degson_15EDGRM-3.81_1x05_P3.81mm_Horizontal",
+   "lcsc": "C507018",
    "jlc_class": "extended",
-   "jlc_stock": 499,
+   "jlc_stock": 132,
    "moq": 1,
-   "unit_price_usd_qty1": 1.5153,
+   "unit_price_usd_qty1": 0.4795,
    "checked": "2026-11-23"
   },
   {
    "refs": "X45",
    "qty_per_board": 1,
-   "mpn": "MC 1,5/ 4-GF-3,81",
+   "mpn": "15EDGRM-3.81-04P-14-00A(H)",
    "value": "X45 NTC BOX",
-   "footprint": "PhoenixContact_MC_1,5_4-GF-3.81_1x04_P3.81mm_Horizontal_ThreadedFlange",
-   "lcsc": "C480609",
+   "footprint": "Degson_15EDGRM-3.81_1x04_P3.81mm_Horizontal",
+   "lcsc": "C507017",
    "jlc_class": "extended",
-   "jlc_stock": 800,
+   "jlc_stock": 1968,
    "moq": 1,
-   "unit_price_usd_qty1": 1.2404,
+   "unit_price_usd_qty1": 0.4304,
    "checked": "2026-11-23"
   },
   {
    "refs": "X46",
    "qty_per_board": 1,
-   "mpn": "MC 1,5/ 4-GF-3,81",
+   "mpn": "15EDGRM-3.81-04P-14-00A(H)",
    "value": "X46 PROBE1 TWR",
-   "footprint": "PhoenixContact_MC_1,5_4-GF-3.81_1x04_P3.81mm_Horizontal_ThreadedFlange",
-   "lcsc": "C480609",
+   "footprint": "Degson_15EDGRM-3.81_1x04_P3.81mm_Horizontal",
+   "lcsc": "C507017",
    "jlc_class": "extended",
-   "jlc_stock": 800,
+   "jlc_stock": 1968,
    "moq": 1,
-   "unit_price_usd_qty1": 1.2404,
+   "unit_price_usd_qty1": 0.4304,
    "checked": "2026-11-23"
   },
   {
    "refs": "X47",
    "qty_per_board": 1,
-   "mpn": "MC 1,5/ 4-GF-3,81",
+   "mpn": "15EDGRM-3.81-04P-14-00A(H)",
    "value": "X47 PROBE2 OUT",
-   "footprint": "PhoenixContact_MC_1,5_4-GF-3.81_1x04_P3.81mm_Horizontal_ThreadedFlange",
-   "lcsc": "C480609",
+   "footprint": "Degson_15EDGRM-3.81_1x04_P3.81mm_Horizontal",
+   "lcsc": "C507017",
    "jlc_class": "extended",
-   "jlc_stock": 800,
+   "jlc_stock": 1968,
    "moq": 1,
-   "unit_price_usd_qty1": 1.2404,
+   "unit_price_usd_qty1": 0.4304,
    "checked": "2026-11-23"
   },
   {
    "refs": "X48",
    "qty_per_board": 1,
-   "mpn": "MC 1,5/ 6-GF-3,81",
+   "mpn": "15EDGRM-3.81-06P-14-00A(H)",
    "value": "X48 NTC TWR",
-   "footprint": "PhoenixContact_MC_1,5_6-GF-3.81_1x06_P3.81mm_Horizontal_ThreadedFlange",
-   "lcsc": "C3585949",
+   "footprint": "Degson_15EDGRM-3.81_1x06_P3.81mm_Horizontal",
+   "lcsc": "C507019",
    "jlc_class": "extended",
-   "jlc_stock": 105,
+   "jlc_stock": 1146,
    "moq": 1,
-   "unit_price_usd_qty1": 1.1782,
+   "unit_price_usd_qty1": 0.4893,
    "checked": "2026-11-23"
   },
   {
    "refs": "loose (in the fuse blocks)",
-   "qty_per_board": 2,
-   "mpn": "0218.500MXP",
-   "value": "fuse T0.5A",
-   "footprint": "",
-   "lcsc": "C142727",
-   "jlc_class": "extended",
-   "jlc_stock": 2031,
-   "moq": 1,
-   "unit_price_usd_qty1": 0.2174,
-   "checked": "2026-11-23"
-  },
-  {
-   "refs": "loose (in the fuse blocks)",
-   "qty_per_board": 5,
-   "mpn": "0218001.MXP",
-   "value": "fuse T1A",
-   "footprint": "",
-   "lcsc": "C142743",
-   "jlc_class": "extended",
-   "jlc_stock": 3933,
-   "moq": 1,
-   "unit_price_usd_qty1": 0.1377,
-   "checked": "2026-11-23"
-  },
-  {
-   "refs": "loose (in the fuse blocks)",
-   "qty_per_board": 3,
+   "qty_per_board": 1,
    "mpn": "0218002.MXP",
    "value": "fuse T2A",
    "footprint": "",
@@ -12327,7 +12170,7 @@
   },
   {
    "refs": "loose (in the fuse blocks)",
-   "qty_per_board": 15,
+   "qty_per_board": 6,
    "mpn": "64800001009",
    "value": "fuse block cover 64800001009",
    "footprint": "",
@@ -12372,7 +12215,7 @@
   }
  },
  "cost_summary": {
-  "board_parts_usd_qty1": 104.87,
+  "board_parts_usd_qty1": 74.88,
   "basis": "JLC unit price at quantity 1 per part, without PCB, assembly and setup fees",
   "date": "2026-11-23"
  },
@@ -12435,7 +12278,6 @@
   "-KF5 iEP-6020E power draw (estimate 30 W typical, 65 W max) and the electrical type of its DB15 DPR DO and remote power button pins.",
   "Seifert OC 8708YF: no datasheet found; RS-485 Modbus terminal, address, baud rate and refrigerant (YF = R1234yf?) to confirm.",
   "PROFET datasheet values not read: nominal currents, IS ratio (BTT6030 family kILIS 2240 from a snippet), BTT6030-2ERA vs -2ERB difference.",
-  "Phoenix MC 1,5 GF header height 6.9 mm (old datasheet snippet) and MC 4/5-pos lengths (formula); MSTB plug protrusion 11 mm (estimate).",
   "All distributor prices and stock are search-snippet values; several Farnell plug pages flag no longer stocked; Schurter SPT 0.5/3.15/5 A prices not seen.",
   "M12 feedthroughs 1411568/1411571: type and price from snippets only (stale); 1541720 data verified from its datasheet.",
   "LCSC stock for SHT40, EMC2305 (200 pcs), JLC class of EMC2305 and SHT40-AD1F.",
@@ -12446,12 +12288,15 @@
   "74LVC1G123 timing with a 22 uF X5R capacitor: the TI curves stop at 1 s; t_w = R x C extrapolated. Measure on the first board.",
   "UP Squared 7100 CN17 reset input level and pull-up (the reset is an open-drain pull to M).",
   "Finder 22.74 coil power (2.6 W) from distributor data of 22.74.0.024.1710, not the Finder datasheet.",
-  "SN74LVC1G74DCUR (C70285) and DSHP02TSGET (C40735) stock at order time."
+  "SN74LVC1G74DCUR (C70285) and DSHP02TSGET (C40735) stock at order time.",
+  "Teltonika RUTC50 digital input impedance (not published): the X19 10k pull-up gives 8 V or more for an input of 5.4k or more at 22.8 V; check the open level at commissioning.",
+  "Boot-time state of UP GPIO11 (CN8 29, MCU_RECOVERY_REQ): if the UP holds it high while the MCU resets, MCUboot waits its 10 s recovery window before booting.",
+  "Branch ladders BR_SENSE_A/B: levels assume 1 % resistors and a firmware read ratiometric to V24_SENSE; confirm the thresholds on the first board."
  ],
  "open_questions": [
   "Heater forced ON in fail-safe relies on its bimetal; confirm the PTC type (STEGO CSK 060 class: 20 W, inrush up to about 8 A at +20 C) against F09 T4A.",
   "Finder 22.74 24 V AC/DC coil: 2.6 W taken from the 22.74.0.024.1710 distributor data; confirm the exact order code and its NC mirror contact (DI4).",
-  "Fans: confirm 4-wire fans that stop at 0 % PWM (many run at a minimum speed at 0 %).",
+  "Fans: X20/X22 confirm 4-wire fans that stop at 0 % PWM (many run at a minimum speed at 0 %). The X21 booster Delta AFC0912D-AF00 runs at about 650 rpm (0.01 A) at 0-15 % and is specified for -10 to +60 C: confirm the box minimum or keep it above -10 C.",
   "Probes: I2C (SHT45) chosen for cost; above about 4 m or in a noisy cable path use PCA9615 differential I2C (footprint not on rev 0.2) or Modbus probes.",
   "X48 tower NTCs share two returns (3 + 3): one multi-core cable split in the tower, or one lead per NTC as data.js draws it (kf2-wd-open).",
   "The 3D cabinet (data.js) still lists X02, J2, J3, X40, X41, X44 and lacks X17, X46, X47, X48: datajs_mapping below."
@@ -12478,12 +12323,20 @@
   "total": "about 85-160 (rev 0.1 Modbus probe concept: 8 probes at 40-100 EUR each plus T-splitters)",
   "status": "estimates, no supplier chosen"
  },
- "wall_feedthroughs_note": "Tower cables (cameras X10/X13, heater X17, tower probe X46, tower NTC X48) run from the tower straight to the board plugs (MC 1,5): no M12 wall sockets for tower lines. Only the outside probe keeps an M12 socket at the box wall (W-X47). The booster fan (X21) sits in the box at the hose stub.",
+ "wall_feedthroughs_note": "Tower cables (cameras X10/X13, heater X17, tower probe X46, tower NTC X48) run from the tower straight to the board plugs (Degson 15EDGKM): no M12 wall sockets for tower lines. Only the outside probe keeps an M12 socket at the box wall (W-X47). The booster fan (X21) sits in the box at the hose stub.",
  "mcu": {
   "part": "STM32G0B1RET6 (LQFP-64, LCSC C2829307)",
   "ref": "U10",
-  "clock": "HSI16 (no crystal); UART 115200 8E1 for the bootloader, firmware free",
-  "bootloader": "USART2 PA2/PA3 to the UP (AN2606: G0B1 USART1 PA9/PA10, USART2 PA2/PA3, USART3 PC10/PC11); blank part boots to it (empty check); set nBOOT_SEL = 0 so CN8 pin 29 drives PA14-BOOT0",
+  "clock": "HSI16 (no crystal); USART2 115200 8N1 for the bootloader recovery, firmware free",
+  "bootloader": {
+   "decision": "user 2026-11-23: our own bootloader on the MCU (MCUboot)",
+   "flash": "MCUboot in the first pages, write-protected by WRP1A; two image slots (A/B) with trial boot and revert; only images signed with our key are booted or accepted",
+   "option_bytes": "nBOOT_SEL = 1 and nBOOT0 = 1 (always boot from main flash, the BOOT0 pin is ignored); WRP1A over the MCUboot pages; RDP stays level 0 so SWD keeps working on the bench; BOOT_LOCK not set",
+   "first_programming": "a blank part boots the ROM loader (empty check): SWD on J5 or USART2 from the UP, then MCUboot, the signed image and the option bytes",
+   "recovery": "the UP holds CN8 29 (GPIO11, MCU_RECOVERY_REQ) high and pulses CN8 31 (reset); MCUboot reads PA14 in its input register at reset (pin left in SWCLK mode) and, when it is held high for 50 ms of samples, serves serial recovery (SMP over USART2 PA2/PA3, CN8 10/8) for signed images only; with no valid request within 10 s it boots the current image",
+   "default": "PA14 10k to M (plus the SWCLK pull-down) and 100k to M on the UP side: normal boot when the UP is off or leaves pin 29 floating",
+   "swd": "J5 drives SWCLK through the 10k and the 1k to the UP; a debugger overrides the UP line; SWD clocking reads as a toggling level, never a 50 ms steady high"
+  },
   "reset": "PF2-NRST: 100 nF to M; the UP pulses it through 100 nF + Q27 (CN8 pin 31), never holds it",
   "adc_reference": "VREFBUF 2.5 V on VREF+ (1 uF + 100 nF); NTC dividers fed from it",
   "pins": [
@@ -12560,8 +12413,8 @@
    {
     "pin": 15,
     "port": "PC2",
-    "net": "F02_OK",
-    "function": "GPIO in",
+    "net": "UP_3V3_SENSE",
+    "function": "GPIO in (UP alive)",
     "reset_default": ""
    },
    {
@@ -12630,16 +12483,16 @@
    {
     "pin": 25,
     "port": "PC4",
-    "net": "UP_3V3_SENSE",
-    "function": "ADC1_IN17 or GPIO in",
+    "net": "BR_SENSE_A",
+    "function": "ADC1_IN17 (branch ladder A)",
     "reset_default": ""
    },
    {
     "pin": 26,
     "port": "PC5",
-    "net": "MAINT",
-    "function": "GPIO in",
-    "reset_default": "pull-down: OFF / low while the MCU is in reset"
+    "net": "BR_SENSE_B",
+    "function": "ADC1_IN18 (branch ladder B)",
+    "reset_default": ""
    },
    {
     "pin": 27,
@@ -12777,8 +12630,8 @@
    {
     "pin": 46,
     "port": "PA14",
-    "net": "SWCLK_BOOT0",
-    "function": "SWCLK / BOOT0",
+    "net": "SWCLK_RECOVERY",
+    "function": "SWCLK / recovery request in",
     "reset_default": ""
    },
    {
@@ -12868,9 +12721,9 @@
    {
     "pin": 59,
     "port": "PB5",
-    "net": "F12_OK",
-    "function": "GPIO in",
-    "reset_default": ""
+    "net": "MAINT",
+    "function": "GPIO in (maintenance switch)",
+    "reset_default": "pull-down: OFF / low while the MCU is in reset"
    },
    {
     "pin": 60,
@@ -12909,5 +12762,193 @@
    }
   ]
  },
- "parts_rule": "Every part in JLC stock in at least its MOQ (basic or extended), LCSC as fallback; checked against the JLC parts API on 2026-11-23. Loose fuses and covers ship from LCSC with the order."
+ "parts_rule": "Every part in JLC stock in at least its MOQ (basic or extended), LCSC as fallback; checked against the JLC parts API on 2026-11-23. Loose fuses and covers ship from LCSC with the order.",
+ "connector_cost_review": {
+  "date": "2026-11-23",
+  "change": "all 23 pluggable headers and their plugs from Phoenix MSTB 2,5 / MC 1,5 to Degson 2EDGRM/2EDGKM (5.08) and 15EDGRM/15EDGKM (3.81): same pitch, same pad positions and body length, screw flange on header and plug, header and plug of one maker, cULus/VDE rated; footprints kf2:Degson_* (the Phoenix pads with the Degson drill 1.7 / 1.4 mm)",
+  "pairs_usd_per_board": {
+   "before_qty1": 73.61,
+   "after_qty1": 24.98,
+   "before_qty10": 61.84,
+   "after_qty10": 20.79
+  },
+  "board_headers_usd_per_board": {
+   "before_qty1": 27.03,
+   "after_qty1": 8.43,
+   "before_qty10": 22.6,
+   "after_qty10": 7.53
+  },
+  "basis": "JLC/LCSC unit prices at quantity 1 and 10, checked 2026-11-23; plugs from LCSC"
+ },
+ "ptcs_placed": [
+  {
+   "ref": "F01",
+   "rating": "PTC 1.5A",
+   "rect": {
+    "x": 49.3,
+    "y": 14.0,
+    "w": 9.0,
+    "h": 14.0
+   },
+   "out": "down",
+   "side": -7.6,
+   "xy": [
+    53.8,
+    21.0
+   ],
+   "height_mm": 3.0
+  },
+  {
+   "ref": "F02",
+   "rating": "PTC 0.5A",
+   "rect": {
+    "x": 60.0,
+    "y": 14.0,
+    "w": 9.0,
+    "h": 14.0
+   },
+   "out": "down",
+   "side": 8.0,
+   "xy": [
+    64.5,
+    21.0
+   ],
+   "height_mm": 1.25
+  },
+  {
+   "ref": "F04",
+   "rating": "PTC 1.5A",
+   "rect": {
+    "x": 125.0,
+    "y": 14.0,
+    "w": 9.0,
+    "h": 14.0
+   },
+   "out": "down",
+   "side": 8.0,
+   "xy": [
+    129.5,
+    21.0
+   ],
+   "height_mm": 3.0
+  },
+  {
+   "ref": "F10",
+   "rating": "PTC 0.5A",
+   "rect": {
+    "x": 153.0,
+    "y": 14.0,
+    "w": 9.0,
+    "h": 14.0
+   },
+   "out": "down",
+   "side": 8.0,
+   "xy": [
+    157.5,
+    21.0
+   ],
+   "height_mm": 1.25
+  },
+  {
+   "ref": "F05",
+   "rating": "PTC 0.5A",
+   "rect": {
+    "x": 106.0,
+    "y": 121.6,
+    "w": 9.0,
+    "h": 14.0
+   },
+   "out": "up",
+   "side": 8.0,
+   "xy": [
+    110.5,
+    128.6
+   ],
+   "height_mm": 1.25
+  },
+  {
+   "ref": "F12",
+   "rating": "PTC 0.5A",
+   "rect": {
+    "x": 140.0,
+    "y": 94.6,
+    "w": 9.0,
+    "h": 14.0
+   },
+   "out": "up",
+   "side": 8.0,
+   "xy": [
+    144.5,
+    101.6
+   ],
+   "height_mm": 1.25
+  },
+  {
+   "ref": "F06",
+   "rating": "PTC 0.5A",
+   "rect": {
+    "x": 172.0,
+    "y": 76.6,
+    "w": 9.0,
+    "h": 14.0
+   },
+   "out": "up",
+   "side": 8.0,
+   "xy": [
+    176.5,
+    83.6
+   ],
+   "height_mm": 1.25
+  },
+  {
+   "ref": "F07",
+   "rating": "PTC 0.5A",
+   "rect": {
+    "x": 187.5,
+    "y": 76.6,
+    "w": 9.0,
+    "h": 14.0
+   },
+   "out": "up",
+   "side": 8.0,
+   "xy": [
+    192.0,
+    83.6
+   ],
+   "height_mm": 1.25
+  },
+  {
+   "ref": "F08",
+   "rating": "PTC 1.85A",
+   "rect": {
+    "x": 203.0,
+    "y": 76.6,
+    "w": 9.0,
+    "h": 14.0
+   },
+   "out": "up",
+   "side": 8.0,
+   "xy": [
+    207.5,
+    83.6
+   ],
+   "height_mm": 3.0
+  }
+ ],
+ "ptcs_placed_note": "rect = the room of the PTC and its TVS / LED column (14 mm long at the end of the old holder rect toward the header); xy = PTC centre, output toward \"out\"",
+ "fuse_review": {
+  "date": "2026-11-23",
+  "decision": "user 2026-11-23: keep the board serviceable; glass 5x20 in its holder where justified, a resettable PTC wherever a PTC is enough, no one-shot SMD fuses; every branch keeps its LED and an MCU sense",
+  "glass": "B03 T5A, B09 T4A, B11 T2A, B13 T5A, B14 T3.15A, B15 T3.15A (6 holders, from 15)",
+  "ptc": "B01, B04 MF-SM150/33; B08 MF-SM185/33 (Delta booster); B02, B05, B06, B07, B10, B12 and the logic supply F17 1812L050/30",
+  "criteria": "PTC at least 30 V; hold current at 45 C box air from the datasheet derating; trip current below the 0.75 mm2 conductor rating; I max above the supply current limit (-TB1 XDR-480-24 about 21-26 A, -TB2 XDR-120-12 about 13 A); drop at the branch maximum with R1max",
+  "tripped_residual": "a tripped PTC passes only its trip power (0.8 W for 1812L, 1.9 W for MF-SM), so the output of a faulted branch stays below about 2 V (Pd / hold current at 45 C); on the ladders that is at most 0.31 of a step (B01 on weight 4), the thresholds sit at half a step",
+  "fuse_parts_usd_per_board": {
+   "before_qty1": 21.38,
+   "after_qty1": 9.96,
+   "before_qty10": 19.19,
+   "after_qty10": 9.09
+  },
+  "basis": "JLC unit prices at quantity 1 and 10, checked 2026-11-23; holder C206887, cover C187509"
+ }
 }

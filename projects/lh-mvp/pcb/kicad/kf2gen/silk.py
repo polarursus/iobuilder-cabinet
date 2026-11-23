@@ -93,6 +93,10 @@ def connectors(board, design, P):
             for d in (0.9, 1.1, 1.4, 1.55, 1.62, 1.9):
                 for j in (0.0, -0.8, -1.6, -2.4, -3.0, 0.8):
                     spots += [(b[0] - d, cy + j, 90), (b[2] + d, cy + j, 90)]
+            # last resort: upright past the header's ESD array (X21: S/N block above, drivers below)
+            for d in (6.0, 6.4, 7.0):
+                for j in (-3.0, -4.0, -5.0):
+                    spots.append((b[2] + d, cy + j, 90))
             _role(t, 'alts', spots=spots)
         else:
             _role(t, 'edge', ref=cid, normal=normal, short='%s %s' % (cid, lab.split(' -')[0]))
@@ -131,13 +135,20 @@ def _fuse_spots(f, label):
 
 def fuses(board, design, P):
     from .design_switches import OUTPUTS
-    spec = {f['ref']: f for f in design.spec['fuse_holders_placed']}
+    holders = {f['ref']: f for f in design.spec['fuse_holders_placed']}
+    ptcs = {f['ref']: f for f in design.spec['ptcs_placed']}
     for bid, fref, nin, nout, tvs in OUTPUTS:
         part = design.by_ref[fref]
         x, y, r = P.pos[fref]
-        f = spec[fref]
         label = '%s %s' % (fref, part.value)
         kw = dict(bold=True, thick=LABEL_THICK)
+        if fref in ptcs:
+            spots = _fuse_spots(ptcs[fref], label)
+            sx, sy, ang = spots[0]
+            t = text(board, label, sx, sy, LABEL, angle=ang, **kw)
+            _role(t, 'alts', spots=spots)
+            continue
+        f = holders[fref]
         side = f.get('side')
         dx = 6.6 if isinstance(side, (int, float)) and side < 0 else -6.6
         if r == 270:

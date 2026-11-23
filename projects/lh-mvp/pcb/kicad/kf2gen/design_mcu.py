@@ -9,13 +9,13 @@ MCU_PINS = {
     'PA0': 'NTC1_ADC', 'PA1': 'NTC2_ADC', 'PA2': 'MCU_UART_TX', 'PA3': 'MCU_UART_RX', 'PA4': 'NTC3_ADC',
     'PA5': 'NTC4_ADC', 'PA6': 'NTC5_ADC', 'PA7': 'NTC6_ADC', 'PA8': 'FAN1_TACH_L', 'PA9/UCPD1_DBCC1': 'IN_IEP',
     'PA10/UCPD1_DBCC2': 'IN_SP24', 'PA9/PA11': 'LED21_K', 'PA10/PA12': 'LED23_K', 'PA13': 'SWDIO',
-    'PA14': 'SWCLK_BOOT0', 'PA15': 'F13_OK',
+    'PA14': 'SWCLK_RECOVERY', 'PA15': 'F13_OK',
     'PB0': 'IS_U20_ADC', 'PB1': 'IS_U21_ADC', 'PB2': 'IS_U22_ADC', 'PB3': 'PRB2_SCL_M', 'PB4': 'PRB2_SDA_M',
-    'PB5': 'F12_OK', 'PB6': 'KF5_RSTREQ_L', 'PB7': 'MODEM_OK_DRV', 'PB8': 'SHT_SCL', 'PB9': 'SHT_SDA',
+    'PB5': 'MAINT', 'PB6': 'KF5_RSTREQ_L', 'PB7': 'MODEM_OK_DRV', 'PB8': 'SHT_SCL', 'PB9': 'SHT_SDA',
     'PB10': 'IS_U24_ADC', 'PB11': 'V24_SENSE', 'PB12': 'V12_SENSE', 'PB13': 'PRB1_SCL_M', 'PB14': 'PRB1_SDA_M',
     'PB15': 'IN_CAM1',
-    'PC0': 'IN_CAM2', 'PC1': 'DSEL0', 'PC2': 'F02_OK', 'PC3': 'HEARTBEAT_M', 'PC4': 'UP_3V3_SENSE',
-    'PC5': 'MAINT', 'PC6': 'FAN1_PWM_G', 'PC7': 'FAN2_PWM_G', 'PC8': 'FAN3_PWM_G', 'PC9': 'FAN2_TACH_L',
+    'PC0': 'IN_CAM2', 'PC1': 'DSEL0', 'PC2': 'UP_3V3_SENSE', 'PC3': 'HEARTBEAT_M', 'PC4': 'BR_SENSE_A',
+    'PC5': 'BR_SENSE_B', 'PC6': 'FAN1_PWM_G', 'PC7': 'FAN2_PWM_G', 'PC8': 'FAN3_PWM_G', 'PC9': 'FAN2_TACH_L',
     'PC10': 'FAN3_TACH_L', 'PC11': 'IN_QA1', 'PC12': 'DEN', 'PC13': 'IN_NET', 'PC14': 'IN_SENS',
     'PC15': 'IN_HEAT', 'PF0': 'UP_RESET_DRV', 'PF1': 'UP_PWRBTN_DRV', 'PF2': 'MCU_NRST',
     'PD0': 'DI1_L', 'PD1': 'DI2_L', 'PD2': 'RS485_3_DE', 'PD3': 'KF5_PB_DRV', 'PD4': 'DI3_L',
@@ -28,12 +28,12 @@ MCU_AF = {
     'PA0': 'ADC1_IN0', 'PA1': 'ADC1_IN1', 'PA2': 'USART2_TX (bootloader)', 'PA3': 'USART2_RX (bootloader)',
     'PA4': 'ADC1_IN4', 'PA5': 'ADC1_IN5', 'PA6': 'ADC1_IN6', 'PA7': 'ADC1_IN7', 'PA8': 'TIM1_CH1 input capture',
     'PA9/UCPD1_DBCC1': 'GPIO out', 'PA10/UCPD1_DBCC2': 'GPIO out', 'PA9/PA11': 'GPIO out (LED sink)',
-    'PA10/PA12': 'GPIO out (LED sink)', 'PA13': 'SWDIO', 'PA14': 'SWCLK / BOOT0', 'PA15': 'GPIO in',
-    'PB0': 'ADC1_IN8', 'PB1': 'ADC1_IN9', 'PB2': 'ADC1_IN10', 'PB3': 'I2C3_SCL', 'PB4': 'I2C3_SDA', 'PB5': 'GPIO in',
+    'PA10/PA12': 'GPIO out (LED sink)', 'PA13': 'SWDIO', 'PA14': 'SWCLK / recovery request in', 'PA15': 'GPIO in',
+    'PB0': 'ADC1_IN8', 'PB1': 'ADC1_IN9', 'PB2': 'ADC1_IN10', 'PB3': 'I2C3_SCL', 'PB4': 'I2C3_SDA', 'PB5': 'GPIO in (maintenance switch)',
     'PB6': 'GPIO in (EXTI)', 'PB7': 'GPIO out', 'PB8': 'I2C1_SCL', 'PB9': 'I2C1_SDA', 'PB10': 'ADC1_IN11',
     'PB11': 'ADC1_IN15', 'PB12': 'ADC1_IN16', 'PB13': 'I2C2_SCL', 'PB14': 'I2C2_SDA', 'PB15': 'GPIO out',
-    'PC0': 'GPIO out', 'PC1': 'GPIO out', 'PC2': 'GPIO in', 'PC3': 'GPIO in (EXTI)', 'PC4': 'ADC1_IN17 or GPIO in',
-    'PC5': 'GPIO in', 'PC6': 'TIM3_CH1 PWM 25 kHz', 'PC7': 'TIM3_CH2 PWM 25 kHz', 'PC8': 'TIM3_CH3 PWM 25 kHz',
+    'PC0': 'GPIO out', 'PC1': 'GPIO out', 'PC2': 'GPIO in (UP alive)', 'PC3': 'GPIO in (EXTI)', 'PC4': 'ADC1_IN17 (branch ladder A)',
+    'PC5': 'ADC1_IN18 (branch ladder B)', 'PC6': 'TIM3_CH1 PWM 25 kHz', 'PC7': 'TIM3_CH2 PWM 25 kHz', 'PC8': 'TIM3_CH3 PWM 25 kHz',
     'PC9': 'TIM1_CH2 input capture', 'PC10': 'TIM1_CH3 input capture', 'PC11': 'GPIO out', 'PC12': 'GPIO out',
     'PC13': 'GPIO out (low drive, input of U21 only)', 'PC14': 'GPIO out (low drive, input of U21 only)',
     'PC15': 'GPIO out (low drive, input of U22 only)', 'PF0': 'GPIO out', 'PF1': 'GPIO out', 'PF2': 'NRST',
@@ -46,8 +46,12 @@ PULL_UP = ('IN_NET', 'IN_SENS', 'IN_HEAT')
 PULL_DOWN = ('IN_IEP', 'IN_SP24', 'IN_QA1', 'IN_CAM1', 'IN_CAM2', 'DEN', 'DSEL0', 'FAN1_PWM_G', 'FAN2_PWM_G',
              'FAN3_PWM_G', 'KF5_PB_DRV', 'UP_RESET_DRV', 'UP_PWRBTN_DRV', 'MODEM_OK_DRV', 'MAINT')
 
+# branch voltage ladders: ADC node -> branch outputs on weights 4, 2, 1
+BRANCH_LADDERS = {'BR_SENSE_A': ('+24V_S1', '+24V_S2', '+24V_SENS'),
+                  'BR_SENSE_B': ('+24V_SP', '+24V_NET', '+24V_DI')}
+
 # UP CN8 pin -> board net (UP side of the series resistors)
-CN8 = {1: '3V3_UP', 17: '3V3_UP', 8: 'UP_TXD', 10: 'UP_RXD', 29: 'MCU_BOOT0_REQ', 31: 'MCU_RST_REQ',
+CN8 = {1: '3V3_UP', 17: '3V3_UP', 8: 'UP_TXD', 10: 'UP_RXD', 29: 'MCU_RECOVERY_REQ', 31: 'MCU_RST_REQ',
        37: 'HEARTBEAT', 6: 'GND', 9: 'GND', 14: 'GND', 20: 'GND', 25: 'GND', 30: 'GND', 34: 'GND', 39: 'GND'}
 
 
@@ -61,9 +65,10 @@ def mcu(d):
     d.begin_sheet('mcu', 'Board controller STM32G0B1RET6', notes=[
         'STM32G0B1RET6 (LQFP-64) replaces the I2C expanders, both TLA2528, the TCA9546A mux, the TCA4307 and the',
         'watchdog chain of rev 0.2. Firmware from the pin map in kf2-board.json "mcu".',
-        'USART2 PA2/PA3 to the UP (CN8 pins 10/8) is served by the ROM bootloader (AN2606: G0B1 USART1 PA9/PA10,',
-        'USART2 PA2/PA3, USART3 PC10/PC11; 8E1). PA14-BOOT0 needs nBOOT_SEL = 0 for the UP to force the',
-        'bootloader; a blank part boots to it anyway (empty check). SWD (PA13/PA14) stays usable: 1k from the UP.',
+        'Own bootloader (MCUboot) in write-protected flash: signed images, A/B trial boot, serial recovery on',
+        'USART2 PA2/PA3 (CN8 pins 10/8). Option bytes nBOOT_SEL = 1, nBOOT0 = 1: always main flash, BOOT0 ignored;',
+        'a blank part still boots the ROM loader (empty check) for the first programming. CN8 29 is the recovery',
+        'request: through 1k to PA14 (SWCLK), 10k down = normal boot; MCUboot reads PA14 at reset. SWD stays usable.',
         'NRST (PF2-NRST): only a pulse from the UP through 100 nF into Q27, so a stuck UP GPIO cannot hold the',
         'MCU in reset. VREFBUF 2.5 V on VREF+ feeds the NTC dividers (ratiometric) and is the ADC reference.',
         'Reset defaults by pull resistors: -QA1 OFF, heater ON, network and sensor supply ON, cameras, -KF5 and',
@@ -84,10 +89,10 @@ def mcu(d):
     d.C('100nF', 'MCU_RST_REQ', 'MCU_RST_G', desc='UP reset pulse: AC coupled, about 10 ms')
     d.R('100k', 'MCU_RST_G', 'GND')
     d.NMOS('Q27', 'MCU_RST_G', 'MCU_NRST')
-    d.R('1k', 'MCU_BOOT0_REQ', 'SWCLK_BOOT0', desc='UP drives BOOT0; an SWD probe overrides it')
-    d.R('10k', 'SWCLK_BOOT0', 'GND', desc='BOOT0 low by default')
+    d.R('1k', 'MCU_RECOVERY_REQ', 'SWCLK_RECOVERY', desc='UP recovery request; an SWD probe overrides it')
+    d.R('10k', 'SWCLK_RECOVERY', 'GND', desc='normal boot by default')
     d.add(Part('J5', 'Connector:Conn_ARM_JTAG_SWD_10', 'SWD', 'Connector_PinHeader_1.27mm:PinHeader_2x05_P1.27mm_Vertical_SMD',
-               {'VTref': '3V3_SYS', 'SWDIO/TMS': 'SWDIO', 'SWCLK/TCK': 'SWCLK_BOOT0', 'SWO/TDO': None,
+               {'VTref': '3V3_SYS', 'SWDIO/TMS': 'SWDIO', 'SWCLK/TCK': 'SWCLK_RECOVERY', 'SWO/TDO': None,
                 'NC/TDI': None, '~{RESET}': 'MCU_NRST', 'GND': 'GND', 'GNDDetect': 'GND', 'KEY': None},
                d.sheet.key, lcsc='C59983', mpn='1.27-2*5PLTM', desc='SWD, Cortex 10-pin'))
     d.TP('TP14', 'MCU_NRST')
@@ -107,11 +112,12 @@ def mcu(d):
 
 
 def up_link(d):
-    d.begin_sheet('up_link', 'Link to -KF1 UP Squared 7100: J1 socket on CN8, UART, reset and boot requests', notes=[
+    d.begin_sheet('up_link', 'Link to -KF1 UP Squared 7100: J1 socket on CN8, UART, reset and recovery requests', notes=[
         'The UP is mounted upside down; CN8 plugs straight into the J1 socket. The socket footprint is the mirror',
         'of a header, so with J1 turned 180 deg pad k mates UP pin k (pin 1 = 3V3_UP). 3V3_UP only feeds the UP sense.',
         'UART at 3.3 V: 1k series both ways (no back-feed while one side is off), 100k idle pull-up on the MCU RX.',
-        'CN8 pin 31 (GPIO12) pulses the MCU reset, pin 29 (GPIO11) holds BOOT0, pin 37 (GPIO15) is the OS heartbeat.',
+        'CN8 pin 31 (GPIO12) pulses the MCU reset, pin 29 (GPIO11) requests bootloader recovery, pin 37 (GPIO15) is',
+        'the OS heartbeat.',
     ])
     d.group('J1 socket')
     pads = {str(socket_pad(p)): n for p, n in CN8.items()}
@@ -127,7 +133,7 @@ def up_link(d):
     d.R('10k', '3V3_UP', 'UP_3V3_SENSE', desc='UP alive')
     d.R('100k', 'UP_3V3_SENSE', 'GND')
     d.R('100k', 'MCU_RST_REQ', 'GND')
-    d.R('100k', 'MCU_BOOT0_REQ', 'GND')
+    d.R('100k', 'MCU_RECOVERY_REQ', 'GND')
     d.C('100nF', '3V3_UP', 'GND')
     d.flag('3V3_UP')
     d.TP('TP8', '3V3_UP')
@@ -137,12 +143,15 @@ def up_link(d):
 
 
 def analog(d):
-    d.begin_sheet('analog', 'Analog inputs: rails, PROFET current sense, NTC1-NTC6, fuse senses', notes=[
+    d.begin_sheet('analog', 'Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses', notes=[
         'ADC reference VREFBUF 2.5 V. Rails: +24V 100k/10k (full scale 27.5 V), +12V 47k/10k (14.3 V).',
         'PROFET IS: 1.2k R_IS, 4.7k + 10 nF on the switch sheets, BAT54S clamp at the MCU pin.',
         'NTC 10k (B3435) from VREF_2V5 through 10k 0.1 %: ratiometric. 1k + 100 nF + BAT54S per input, SRV05-4 at the',
         'connectors. NTC1 box hot zone, NTC2 climate unit outlet (X45); NTC3 motor/gearbox, NTC4 camera, NTC5 inner',
-        'window glass, NTC6 optional sun-exposed surface (X48 to the tower). Fuse senses to digital inputs.',
+        'window glass, NTC6 optional sun-exposed surface (X48 to the tower).',
+        'Branch ladders (ADC, read ratiometric to V24_SENSE): A = B01 100k (weight 4), B02 220k (2), B05 470k (1);',
+        'B = B11 100k (4), B04 220k (2), B12 470k (1); 4.7k + 10 nF to M. All on: 1.74 V at 24 V, step 0.22 V.',
+        'A tripped PTC leaves at most about 2 V on its branch: under a third of a step. F13_OK stays digital.',
     ])
     d.group('Rail dividers')
     for top, mid, r in (('+24V', 'V24_SENSE', '100k'), ('+12V', 'V12_SENSE', '47k')):
@@ -154,11 +163,12 @@ def analog(d):
         d.add(Part('D%d' % (60 + k), 'Diode:BAT54S', 'BAT54S', 'Package_TO_SOT_SMD:SOT-23',
                    {'A': 'GND', 'K': '3V3_SYS', 'COM': 'IS_%s_ADC' % ic}, d.sheet.key, lcsc='C47546',
                    mpn='BAT54S,215', mfr='Nexperia'))
-    d.group('Fuse senses')
-    d.R('100k', '+24V_S2', 'F02_OK', desc='F02 sense')
-    d.R('12k', 'F02_OK', 'GND')
-    d.R('100k', '+24V_DI', 'F12_OK', desc='F12 sense')
-    d.R('12k', 'F12_OK', 'GND')
+    d.group('Branch senses')
+    for node, nets in BRANCH_LADDERS.items():
+        for (net, r) in zip(nets, ('100k', '220k', '470k')):
+            d.R(r, net, node, desc='%s ladder' % node)
+        d.R('4.7k', node, 'GND')
+        d.C('10nF', node, 'GND')
     d.R('33k', '+12V_UP', 'F13_OK', desc='F13 sense')
     d.R('10k', 'F13_OK', 'GND')
     for k in range(1, 7):

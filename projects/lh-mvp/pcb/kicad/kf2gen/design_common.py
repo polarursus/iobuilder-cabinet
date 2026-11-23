@@ -2,8 +2,8 @@
 
 from .model import Part
 
-FP_MSTB = 'Connector_Phoenix_MSTB:PhoenixContact_MSTB_2,5_%d-GF-5,08_1x%02d_P5.08mm_Horizontal_ThreadedFlange'
-FP_MC = 'Connector_Phoenix_MC:PhoenixContact_MC_1,5_%d-GF-3.81_1x%02d_P3.81mm_Horizontal_ThreadedFlange'
+FP_TB508 = 'kf2:Degson_2EDGRM-5.08_1x%02d_P5.08mm_Horizontal'
+FP_TB381 = 'kf2:Degson_15EDGRM-3.81_1x%02d_P3.81mm_Horizontal'
 FP_IDC40 = 'Connector_IDC:IDC-Header_2x20_P2.54mm_Vertical'
 FP_SOCKET40 = 'Connector_PinSocket_2.54mm:PinSocket_2x20_P2.54mm_Vertical'
 FP_FAN4 = 'Connector_Molex:Molex_KK-254_AE-6410-04A_1x04_P2.54mm_Vertical'
@@ -13,16 +13,20 @@ FP_FUSE = 'kf2:Fuseholder_Cylinder-5x20mm_Littelfuse_646_Horizontal'
 # Littelfuse 218 time-lag glass fuses (LCSC), in a Littelfuse 646 block with the 648 clear cover
 FUSE_ORDER = {'T0.5A': ('0218.500MXP', 'C142727'), 'T1A': ('0218001.MXP', 'C142743'), 'T2A': ('0218002.MXP', 'C142702'),
               'T3.15A': ('02183.15MXP', 'C142708'), 'T4A': ('0218004.MXP', 'C142750'), 'T5A': ('0218005.MXP', 'C142728')}
+# resettable polymer PTCs: rating -> (mpn, lcsc, maker, footprint)
+PTC = {'PTC 0.5A': ('1812L050/30PR', 'C151168', 'Littelfuse', 'Fuse:Fuse_1812_4532Metric'),
+       'PTC 1.5A': ('MF-SM150/33-2', 'C720640', 'Bourns', 'Fuse:Fuse_Bourns_MF-SM_9.5x6.71mm'),
+       'PTC 1.85A': ('MF-SM185/33-2', 'C210847', 'Bourns', 'Fuse:Fuse_Bourns_MF-SM_9.5x6.71mm')}
 
 
 def connector(d, cid, nets=None, fit=''):
     """Add a spec connector as a part. nets: optional {pin: net} override."""
     c = d.spec_connector(cid)
     n = c['poles']
-    if c['family'] == 'MSTB-GF':
-        fp = FP_MSTB % (n, n)
-    elif c['family'] == 'MC-GF':
-        fp = FP_MC % (n, n)
+    if c['family'] == 'TB508-GF':
+        fp = FP_TB508 % n
+    elif c['family'] == 'TB381-GF':
+        fp = FP_TB381 % n
     elif c['family'] == 'JST-XH':
         fp = FP_XH % (n, n)
     elif c['family'] == 'FAN4':
@@ -57,6 +61,10 @@ def branch(d, bid):
 
 
 def fuse(d, ref, rating, n_in, n_out):
+    if rating in PTC:
+        mpn, lcsc, mfr, fp = PTC[rating]
+        return d.add(Part(ref, 'Device:Polyfuse', rating, fp, {'1': n_in, '2': n_out}, d.sheet.key,
+                          lcsc=lcsc, mpn=mpn, mfr=mfr))
     fmpn, fcode = FUSE_ORDER[rating]
     mpn = '64600001003 + cover 64800001009; fuse %s %s' % (fmpn, rating)
     return d.add(Part(ref, 'Device:Fuse', rating, FP_FUSE, {'1': n_in, '2': n_out}, d.sheet.key,

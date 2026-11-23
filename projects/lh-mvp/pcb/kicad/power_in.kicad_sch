@@ -1050,21 +1050,18 @@
 			(at 27.94 63.03 0)
 			(effects (font (size 1.27 1.27)) (justify left top))
 		)
-		(property "Footprint" "Connector_Phoenix_MSTB:PhoenixContact_MSTB_2,5_4-GF-5,08_1x04_P5.08mm_Horizontal_ThreadedFlange"
+		(property "Footprint" "kf2:Degson_2EDGRM-5.08_1x04_P5.08mm_Horizontal"
 			(at 33.02 55.88 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Datasheet" "" (at 33.02 55.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "MPN" "MSTB 2,5/ 4-GF-5,08"
+		(property "MPN" "2EDGRM-5.08-04P-14-100A(H)"
 			(at 33.02 55.88 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Manufacturer" "Phoenix Contact"
-			(at 33.02 55.88 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "LCSC" "C480527" (at 33.02 55.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "Order" "jlc C480527" (at 33.02 55.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Manufacturer" "Degson" (at 33.02 55.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "LCSC" "C699485" (at 33.02 55.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Order" "jlc C699485" (at 33.02 55.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Assembly" "JLC THT or hand"
 			(at 33.02 55.88 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
@@ -2451,21 +2448,18 @@
 		(uuid "0201da9f-7d08-5494-a19b-47645679623d")
 		(property "Reference" "X02" (at 139.7 129.38 90) (effects (font (size 1.27 1.27))))
 		(property "Value" "X02 12V IN" (at 139.7 138.56 90) (effects (font (size 1.27 1.27))))
-		(property "Footprint" "Connector_Phoenix_MSTB:PhoenixContact_MSTB_2,5_2-GF-5,08_1x02_P5.08mm_Horizontal_ThreadedFlange"
+		(property "Footprint" "kf2:Degson_2EDGRM-5.08_1x02_P5.08mm_Horizontal"
 			(at 139.7 132.08 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Datasheet" "" (at 139.7 132.08 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "MPN" "MSTB 2,5/ 2-GF-5,08"
+		(property "MPN" "2EDGRM-5.08-02P-14-100A(H)"
 			(at 139.7 132.08 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Manufacturer" "Phoenix Contact"
-			(at 139.7 132.08 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "LCSC" "C480526" (at 139.7 132.08 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "Order" "jlc C480526" (at 139.7 132.08 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Manufacturer" "Degson" (at 139.7 132.08 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "LCSC" "C699484" (at 139.7 132.08 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Order" "jlc C699484" (at 139.7 132.08 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Assembly" "JLC THT or hand"
 			(at 139.7 132.08 0)
 			(effects (font (size 1.27 1.27)) (hide yes))

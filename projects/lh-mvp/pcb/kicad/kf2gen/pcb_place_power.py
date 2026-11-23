@@ -60,8 +60,8 @@ def logic_supply(P):
     f = P.find
     x0, y0 = 116.0, 66.0           # U3 centre
     P.fix('U3', x0, y0, 0)
-    P.near('D3', x0 - 13.4, y0 + 4.0, 180, radius=3)
-    P.near('F17', x0 - 7.8, y0 + 3.8, 0, radius=3)
+    P.near('D3', x0 - 15.2, y0 + 4.0, 180, radius=3)
+    P.near('F17', x0 - 8.0, y0 + 3.2, 0, radius=3)
     for dx in (-3.4, -0.6, -5.4):
         P.near(f('C', 'VLOG', 'GND'), x0 + dx, y0 + 5.6, 90, radius=3)
     P.near(f('R', 'VLOG', 'U3_EN'), x0 - 6.6, y0 - 0.6, 0, radius=3)

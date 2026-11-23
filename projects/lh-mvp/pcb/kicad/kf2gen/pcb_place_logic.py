@@ -32,10 +32,10 @@ def mcu(P):
     P.near('C707', x - 13.4, y - 10.4, 0, radius=3)
     P.near(f('R', 'MCU_RST_G', 'GND'), x - 16.6, y - 9.0, 90, radius=3)
     P.near('TP14', x - 9.0, y - 13.0, radius=3)
-    # SWD header beside PA13/PA14 (pins 45/46, right side top), BOOT0 parts at the pin
+    # SWD header beside PA13/PA14 (pins 45/46, right side top), recovery-request parts at the pin
     P.near('J5', x + 14.5, y + 10.5, 0, radius=4)
-    P.near(f('R', 'MCU_BOOT0_REQ', 'SWCLK_BOOT0'), x + 8.4, y + 9.0, 0, radius=3)
-    P.near(f('R', 'SWCLK_BOOT0', 'GND'), x + 8.4, y + 10.8, 0, radius=3)
+    P.near(f('R', 'MCU_RECOVERY_REQ', 'SWCLK_RECOVERY'), x + 8.4, y + 9.0, 0, radius=3)
+    P.near(f('R', 'SWCLK_RECOVERY', 'GND'), x + 8.4, y + 10.8, 0, radius=3)
     # RUN and ALARM LEDs and the maintenance switch on the right, reachable and visible
     P.near('LED21', x + 21.0, y + 1.2, 0, radius=4)
     P.near(f('R', '3V3_SYS', 'LED21_A'), x + 21.0, y + 3.0, 0, radius=4)
@@ -92,7 +92,7 @@ def up_link(P):
     _, py = pin_xy(P, 'J1', 31)
     P.near(f('R', 'MCU_RST_REQ', 'GND'), jx, py, 0, radius=3)
     _, py = pin_xy(P, 'J1', 29)
-    P.near(f('R', 'MCU_BOOT0_REQ', 'GND'), jx, py, 0, radius=3)
+    P.near(f('R', 'MCU_RECOVERY_REQ', 'GND'), jx, py, 0, radius=3)
     _, py = pin_xy(P, 'J1', 17)
     P.near(f('R', '3V3_UP', 'UP_3V3_SENSE'), jx, py, 0, radius=3)
     P.near(f('R', 'UP_3V3_SENSE', 'GND'), jx - 3.4, py, 0, radius=3)
@@ -114,13 +114,21 @@ def analog(P):
         P.near(f('R', top, mid), xx, yy, 90, radius=4)
         P.near(f('R', mid, 'GND'), xx + 1.8, yy, 90, radius=4)
         P.near(f('C', mid, 'GND'), xx + 0.9, yy - 3.4, 0, radius=4)
-    # fuse senses at the fused side of F02, F12 and F13
-    fx, fy = pin_xy(P, 'F02', 2)
-    P.near(f('R', '+24V_S2', 'F02_OK'), fx + 6.6, fy + 6.0, 90, radius=4)
-    P.near(f('R', 'F02_OK', 'GND'), fx + 6.6, fy + 9.4, 90, radius=4)
-    fx, fy = pin_xy(P, 'F12', 2)
-    P.near(f('R', '+24V_DI', 'F12_OK'), fx - 7.0, fy - 2.0, 90, radius=4)
-    P.near(f('R', 'F12_OK', 'GND'), fx - 7.0, fy - 5.4, 90, radius=4)
+    # branch ladders: each weight resistor beside its branch LED resistor, the 4.7k and 10 nF beside
+    # the weight-4 resistor (the ring around the MCU stays free for the escapes)
+    from .design_mcu import BRANCH_LADDERS
+    from .design_switches import OUTPUTS
+    led_r = {nout: f('R', nout, 'LED%d_A' % int(bid[1:]), placed=True) for bid, _, _, nout, _ in OUTPUTS}
+    for node, nets in BRANCH_LADDERS.items():
+        for net in nets:
+            rx, ry, rr = P.pos[led_r[net]]
+            dx, dy = (1.8, 0.0) if rr in (90, 270) else (0.0, 1.8)
+            ref = f('R', net, node)
+            P.near(ref, rx + dx, ry + dy, rr, radius=4)
+            if net == nets[0]:
+                lx, ly, lr = P.pos[ref]
+                P.near(f('R', node, 'GND'), lx + dx, ly + dy, lr, radius=7)
+                P.near(f('C', node, 'GND'), lx + 2 * dx, ly + 2 * dy, lr, radius=7)
     fx, fy = pin_xy(P, 'F13', 2)
     P.near(f('R', '+12V_UP', 'F13_OK'), fx - 4.0, fy + 7.0, 0, radius=4)
     P.near(f('R', 'F13_OK', 'GND'), fx - 4.0, fy + 8.8, 0, radius=4)
@@ -134,6 +142,7 @@ def fans(P):
         P.near(q, px + 5.0, py - 7.0, 0, radius=3)
         P.near(f('R', 'FAN%d_PWM_G' % k, 'FAN%d_PWM_GG' % k), px + 5.0, py - 10.4, 0, radius=3)
         P.near(f('R', 'FAN%d_PWM_D' % k, 'FAN%d_PWM' % k), px + 8.6, py - 7.0, 90, radius=3)
+        P.near(f('R', 'FAN%d_PWM' % k, '5V_SYS'), px + 10.4, py - 7.0, 90, radius=4)
         P.near(f('R', 'FAN%d_TACH' % k, 'FAN%d_TACH_L' % k), px + 1.0, py - 7.0, 90, radius=3)
         P.near(f('R', '3V3_SYS', 'FAN%d_TACH_L' % k), px + 1.0, py - 10.4, 90, radius=3)
         P.near('D%d' % (49 + k), px + 9.4, py - 11.0, 0, radius=3)

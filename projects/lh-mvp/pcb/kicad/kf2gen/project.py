@@ -11,9 +11,9 @@ NETCLASSES = [
      'T5A / T4A branches: 1.5 mm = 7.5 A (1.5 x 5 A) at 20 C rise on 2 oz outer'),
     ('BR_3A', 1.0, 0.2, 1.0, 0.5, ['+12V_CAM1_SW', '+12V_CAM1', '+12V_CAM2_SW', '+12V_CAM2'],
      'T3.15A branches: 1.0 mm = 4.7 A at 20 C rise on 2 oz outer'),
-    ('BR_2A', 0.6, 0.2, 0.8, 0.4, ['+24V_S1', '+24V_NET_SW', '+24V_NET', '+24V_SP_SW', '+24V_SP'],
+    ('BR_2A', 0.6, 0.2, 0.8, 0.4, ['+24V_S1', '+24V_NET_SW', '+24V_NET', '+24V_SP_SW', '+24V_SP', '+12V_FAN3'],
      'T2A branches: 0.6 mm = 3 A at 20 C rise on 2 oz outer'),
-    ('BR_1A', 0.4, 0.2, 0.6, 0.3, ['+24V_SENS_SW', '+24V_SENS', '+12V_FAN?', '+24V_QA1_SW', '+24V_QA1'],
+    ('BR_1A', 0.4, 0.2, 0.6, 0.3, ['+24V_SENS_SW', '+24V_SENS', '+12V_FAN1', '+12V_FAN2', '+24V_QA1_SW', '+24V_QA1'],
      'T1A branches'),
     ('BR_05A', 0.3, 0.2, 0.6, 0.3, ['+24V_S2', '+24V_DI'],
      'T0.5A branches'),
@@ -30,8 +30,8 @@ LOGIC_PATTERNS = ['I2C_*', 'IN_*', 'DEN', 'DSEL?', 'U2?_IN?', 'U2?_DEN', 'U2?_DS
                   'KF5_RSTREQ_L', 'KF5_PB_DRV', 'K?_LED_?', 'BOARD_INT_N', 'EXP_*', 'RUN_LED*', 'HEARTBEAT', 'HB_IN',
                   'WD_*', 'MAINT', 'CNT_HOLD', 'U6?_*', 'QA1_CMD', 'HEAT_CMD', 'RST_*', 'MUX_*', 'PRB?_S??_M', 'PRB_EN_N', 'SHT_*',
                   'RS485_3_TXD', 'RS485_3_RXD', 'RS485_3_DE', 'NTC?_ADC', 'U4?_DECAP', 'U42_A*', 'U5_READY', 'UP_*',
-                  'F02_OK', 'F12_OK', 'F13_OK', 'V24_SENSE', 'V12_SENSE', 'V12A_SENSE', 'S1_SENSE', 'LED*_A',
-                  'LED21_K', 'LED23_K', 'U3_FB', 'U3_PGOOD', 'MCU_*', 'SWDIO', 'SWCLK_BOOT0', 'FAN?_PWM_G', 'FAN?_PWM_GG',
+                  'BR_SENSE_?', 'F13_OK', 'V24_SENSE', 'V12_SENSE', 'V12A_SENSE', 'S1_SENSE', 'LED*_A',
+                  'LED21_K', 'LED23_K', 'U3_FB', 'U3_PGOOD', 'MCU_*', 'SWDIO', 'SWCLK_RECOVERY', 'FAN?_PWM_G', 'FAN?_PWM_GG',
                   'MODEM_OK_*', 'HEARTBEAT_M', 'VREF_2V5', 'NTC?']
 
 

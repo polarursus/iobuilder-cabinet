@@ -10,7 +10,9 @@ pcb_place_sense (bus 3, NTC, probes, board T/RH, inputs, cross-link, modem alarm
 from .geom import pad_at
 from .placer import Placer
 
-DEPTH = {'MSTB-GF': 10.0, 'MC-GF': 8.0}   # pin row to mating face (KiCad footprint geometry)
+# pin row to the board edge: Degson 15EDGRM 8.0 mm (front flush); Degson 2EDGRM pins sit 10.5 mm behind
+# its mating face but 10.0 mm from the edge, so its front stands 0.5 mm beyond the edge
+DEPTH = {'TB508-GF': 10.0, 'TB381-GF': 8.0}
 
 
 def connector_origin(c):
@@ -33,6 +35,9 @@ def connector_origin(c):
     if rot == 180:
         return cx + span, face[1] - depth, 180
     return face[0] + depth, cy + span, 270
+
+
+OUT_ROT = {'down': 270, 'up': 90, 'right': 0, 'left': 180}   # rotation that puts pad 2 (output) toward "out"
 
 
 def fuse_origin(f):
@@ -81,6 +86,8 @@ def place(d):
     for f in spec['fuse_holders_placed']:
         x, y, r = fuse_origin(f)
         P.fix(f['ref'], x, y, r)
+    for f in spec['ptcs_placed']:
+        P.near(f['ref'], f['xy'][0], f['xy'][1], OUT_ROT[f['out']], radius=2)
     for h in spec['board']['mounting_holes']:
         P.fix(h['id'], h['xy'][0], h['xy'][1], 0, check=False)
     for i, s in enumerate(spec['stack']['up_board']['standoffs']):
@@ -121,9 +128,10 @@ FIDUCIALS = (('FID1', 2.5, 18.5), ('FID2', 265.0, 18.0), ('FID3', 14.0, 137.0))
 
 # ---------------------------------------------------------------------------------
 def branch_parts(P):
-    """TVS, LED resistor and LED of every fused branch, in a column beside the holder's output end."""
+    """TVS, LED resistor and LED of every fused branch, in a column beside the output end of the holder
+    or PTC rect."""
     from .design_switches import OUTPUTS
-    spec = {f['ref']: f for f in P.d.spec['fuse_holders_placed']}
+    spec = {f['ref']: f for f in P.d.spec['fuse_holders_placed'] + P.d.spec['ptcs_placed']}
     for bid, fref, nin, nout, tvs in OUTPUTS:
         f = spec[fref]
         r = f['rect']

@@ -8,8 +8,10 @@ OPT = 'optional (-KF5 cross-link)'
 
 def fans(d):
     d.begin_sheet('fans', '12 V PC fans X20, X22, X21 (Intel 4-wire)', notes=[
-        'Arctic P9 Max class 12 V PWM fans on Molex 47053 headers (1 GND, 2 +12 V, 3 tach, 4 PWM); fuse only F06-F08.',
-        'PWM per the Intel 4-wire spec: 25 kHz open drain (the fan pulls its PWM input up to at most 5.25 V).',
+        'Arctic P9 Max class 12 V PWM fans on X20/X22, the booster Delta AFC0912D-AF00 (0.75 A, max 1.00 A) on X21;',
+        'Molex 47053 headers (1 GND, 2 +12 V, 3 tach, 4 PWM); PTC only F06-F08 (F08 MF-SM185/33 for the Delta).',
+        'PWM per the Intel 4-wire spec: 25 kHz open drain, plus 4.7k to 5V_SYS on the fan side: the Delta pulls its',
+        'input up through 100-300k only, too slow for 25 kHz on a cable (high from 2.8 V, low below 0.8 V).',
         'MCU TIM3 CH1-3 -> 100 ohm -> 2N7002 -> 47 ohm -> fan PWM; gate 100k to M, so a dead or reset MCU releases',
         'the line and every fan runs at 100 %. MCU high = PWM low: the firmware inverts the duty.',
         'Tach: 1k series, 10k pull-up to 3V3_SYS, BAT54S clamp, MCU TIM1 CH1-3 input capture. SRV05-4 at the headers.',
@@ -19,6 +21,7 @@ def fans(d):
         d.R('100', 'FAN%d_PWM_G' % k, 'FAN%d_PWM_GG' % k, desc='gate series')
         d.NMOS(q, 'FAN%d_PWM_GG' % k, 'FAN%d_PWM_D' % k)
         d.R('47', 'FAN%d_PWM_D' % k, 'FAN%d_PWM' % k, desc='edge damping')
+        d.R('4.7k', 'FAN%d_PWM' % k, '5V_SYS', desc='PWM pull-up')
         d.R('1k', 'FAN%d_TACH' % k, 'FAN%d_TACH_L' % k)
         d.R('10k', 'FAN%d_TACH_L' % k, '3V3_SYS')
         d.add(Part(dc, 'Diode:BAT54S', 'BAT54S', 'Package_TO_SOT_SMD:SOT-23',
@@ -78,7 +81,7 @@ def inputs(d):
         'Fail-safe wiring, closed = normal: DI1 climate unit alarm contact (closed in normal operation),',
         'DI2 door contact(s) NC in series, DI3 water leak NC (dry = closed), DI4 -QA1 NC mirror contact',
         '(closed = contactor released), DI5 spare. A broken wire or a blown F12 reads as the alarm state;',
-        'F12_OK on the MCU tells the two apart. The isolator outputs go straight to MCU inputs.',
+        'BR_SENSE_B (+24V_DI on ladder weight 1) tells the two apart. The isolator outputs go straight to MCU inputs.',
     ])
     d.group('U50 DI1 DI2')
     d.add(Part('U50', 'Isolator:ISO1212', 'ISO1212DBQR', 'Package_SO:SSOP-16_3.9x4.9mm_P0.635mm',
@@ -152,9 +155,13 @@ def modem_alarm(d):
     d.begin_sheet('modem', 'Modem alarm output X19', notes=[
         'Open-drain 2N7002 (60 V) to the -TF1 5G modem digital input: closed = OK. The gate pull-down opens the',
         'contact while the MCU is in reset or dead, so the modem reports an alarm then. SMBJ33CA at X19.',
+        'The RUTC50 DI reads a voltage (low 0-6 V, high from 8 V): 10k pull-up from the router supply +24V_NET',
+        '(F04) so open reads high (about 12 V or more for any DI impedance of 10k or more, 58 mW in the closed',
+        'OK state). The DI references the router supply ground at its socket, so X19.2 stays unwired.',
     ])
     d.group('Modem alarm')
     d.R('100', 'MODEM_OK_DRV', 'MODEM_OK_G')
+    d.R('10k', '+24V_NET', 'MODEM_ALM', size='1206', desc='alarm pull-up')
     d.NMOS('Q29', 'MODEM_OK_G', 'MODEM_ALM')
     d.TVS('D29', 'SMBJ33CA', 'MODEM_ALM')
     connector(d, 'X19')

@@ -195,6 +195,8 @@ MODEL_STAND_IN = {
     'kf2:Fuseholder_Cylinder-5x20mm_Littelfuse_646_Horizontal':
         '${KICAD9_3DMODEL_DIR}/Fuse.3dshapes/Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_Open.step',
     'kf2:L_CommonModeChoke_TDK_ACM12V': '${KICAD9_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_CommonModeChoke_Bourns_SRF1260.step',
+    'Fuse:Fuse_1812_4532Metric': '${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_1812_4532Metric.step',
+    'Fuse:Fuse_Bourns_MF-SM_9.5x6.71mm': '${KICAD9_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SMC.step',
 }
 
 

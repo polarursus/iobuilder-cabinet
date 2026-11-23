@@ -92,9 +92,25 @@ def _mcu_map(design):
         port = {'PA9/UCPD1_DBCC1': 'PA9', 'PA10/UCPD1_DBCC2': 'PA10', 'PA9/PA11': 'PA11', 'PA10/PA12': 'PA12'}.get(name, name)
         rows.append({'pin': int(num), 'port': port, 'net': net, 'function': MCU_AF[name], 'reset_default': default})
     return {'part': 'STM32G0B1RET6 (LQFP-64, LCSC C2829307)', 'ref': MCU_REF,
-            'clock': 'HSI16 (no crystal); UART 115200 8E1 for the bootloader, firmware free',
-            'bootloader': 'USART2 PA2/PA3 to the UP (AN2606: G0B1 USART1 PA9/PA10, USART2 PA2/PA3, USART3 PC10/PC11); '
-                          'blank part boots to it (empty check); set nBOOT_SEL = 0 so CN8 pin 29 drives PA14-BOOT0',
+            'clock': 'HSI16 (no crystal); USART2 115200 8N1 for the bootloader recovery, firmware free',
+            'bootloader': {
+                'decision': 'user 2026-11-23: our own bootloader on the MCU (MCUboot)',
+                'flash': 'MCUboot in the first pages, write-protected by WRP1A; two image slots (A/B) with '
+                         'trial boot and revert; only images signed with our key are booted or accepted',
+                'option_bytes': 'nBOOT_SEL = 1 and nBOOT0 = 1 (always boot from main flash, the BOOT0 pin is '
+                                'ignored); WRP1A over the MCUboot pages; RDP stays level 0 so SWD keeps working on '
+                                'the bench; BOOT_LOCK not set',
+                'first_programming': 'a blank part boots the ROM loader (empty check): SWD on J5 or USART2 from '
+                                     'the UP, then MCUboot, the signed image and the option bytes',
+                'recovery': 'the UP holds CN8 29 (GPIO11, MCU_RECOVERY_REQ) high and pulses CN8 31 (reset); '
+                            'MCUboot reads PA14 in its input register at reset (pin left in SWCLK mode) and, '
+                            'when it is held high for 50 ms of samples, serves serial recovery (SMP over USART2 '
+                            'PA2/PA3, CN8 10/8) for signed images only; with no valid request within 10 s it boots '
+                            'the current image',
+                'default': 'PA14 10k to M (plus the SWCLK pull-down) and 100k to M on the UP side: normal boot '
+                           'when the UP is off or leaves pin 29 floating',
+                'swd': 'J5 drives SWCLK through the 10k and the 1k to the UP; a debugger overrides the UP line; '
+                       'SWD clocking reads as a toggling level, never a 50 ms steady high'},
             'reset': 'PF2-NRST: 100 nF to M; the UP pulses it through 100 nF + Q27 (CN8 pin 31), never holds it',
             'adc_reference': 'VREFBUF 2.5 V on VREF+ (1 uF + 100 nF); NTC dividers fed from it',
             'pins': rows}
@@ -102,10 +118,11 @@ def _mcu_map(design):
 
 def _cn8_map(old):
     from .design_mcu import CN8, socket_pad
-    use = {'3V3_UP': 'UP 3.3 V: UP-alive sense only (10k into PC4)', 'UP_TXD': 'UP UART TX -> 1k -> MCU USART2_RX PA3',
-           'UP_RXD': 'UP UART RX <- 1k <- MCU USART2_TX PA2', 'MCU_BOOT0_REQ': 'UP GPIO11 -> 1k -> PA14-BOOT0',
+    use = {'3V3_UP': 'UP 3.3 V: UP-alive sense only (10k into PC2)', 'UP_TXD': 'UP UART TX -> 1k -> MCU USART2_RX PA3',
+           'UP_RXD': 'UP UART RX <- 1k <- MCU USART2_TX PA2',
+           'MCU_RECOVERY_REQ': 'UP GPIO11 -> 1k -> PA14 (SWCLK): held high at reset = bootloader recovery',
            'MCU_RST_REQ': 'UP GPIO12 rising edge -> 100 nF -> Q27 -> MCU NRST pulse (about 10 ms)',
-           'HEARTBEAT': 'UP GPIO15 OS heartbeat -> 1k -> MCU PA15', 'GND': ''}
+           'HEARTBEAT': 'UP GPIO15 OS heartbeat -> 1k -> MCU PC3', 'GND': ''}
     sig = {p['pin']: p.get('up_signal', '') for p in old.get('pins', [])}
     pins = [{'pin': n, 'up_signal': sig.get(n, ''), 'socket_pad': socket_pad(n),
              'board_net': CN8.get(n, 'NC'), 'use': use.get(CN8.get(n), 'not connected')} for n in range(1, 41)]

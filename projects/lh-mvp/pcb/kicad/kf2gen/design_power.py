@@ -1,7 +1,7 @@
 """Sheets: 24 V and 12 V inputs with EMC filter and reverse-polarity protection, and the logic supply."""
 
 from .model import Part
-from .design_common import connector
+from .design_common import connector, fuse
 
 CMC = ('Filter:Choke_CommonMode_FerriteCore_1423', 'ACM12V-351-2PL-TL00', 'kf2:L_CommonModeChoke_TDK_ACM12V',
        'C24009256', 'TDK')
@@ -65,7 +65,7 @@ def power_inputs(d):
 
 def logic_supply(d):
     d.begin_sheet('logic_supply', 'Logic supply 5 V and 3.3 V', notes=[
-        'Series Schottky from +24V (hold-up of the VLOG capacitors on supply dips), 1 A SMD fuse,',
+        'Series Schottky from +24V (hold-up of the VLOG capacitors on supply dips), resettable PTC 1812L050/30,',
         'LM5163 buck (100 V, 0.5 A; pin-compatible with the LM5164 of rev 0.2, which JLC no longer stocks) to',
         '5 V (about 417 kHz, R_ON 30k), XC6206 LDO to 3.3 V for the MCU and the logic. Nothing back-feeds the UP.',
         'EN/UVLO 100k/20k: on above about 9 V. Output 1.2 V x (1 + 33k/10k) = 5.16 V.',
@@ -74,8 +74,7 @@ def logic_supply(d):
     d.group('Series diode and fuse')
     d.add(Part('D3', 'Diode:SS210', 'SS210', 'Diode_SMD:D_SMA', {'A': '+24V', 'K': 'VLOG_IN'}, d.sheet.key,
                lcsc='C14996', mpn='SS210', mfr='MDD'))
-    d.add(Part('F17', 'Device:Fuse', '1A', 'Fuse:Fuse_1206_3216Metric', {'1': 'VLOG_IN', '2': 'VLOG'}, d.sheet.key,
-               lcsc='C151135', mpn='0466001.NRHF', mfr='Littelfuse'))
+    fuse(d, 'F17', 'PTC 0.5A', 'VLOG_IN', 'VLOG')
     d.flag('VLOG')
     d.group('Buck 5 V')
     d.C('1uF', 'VLOG', 'GND', size='1206')
