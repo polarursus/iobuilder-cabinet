@@ -510,7 +510,7 @@ The user: "take every theoretical step" for EMC. Cabinet and wiring side committ
 |---|---|---|
 | `emc-open-d6` | The conduit enters at the R3 level, so the braided signal bundle shares about 140 mm of D6 with 230 V and the motor cable: a divider in D6, or the conduit above D6. | cabinet.js D6, site.js conduit |
 | `emc-open-30cm` | The A6 manual asks 30 cm between the motor cable and the signal or encoder cables, which one conduit cannot give: a second conduit for the motor cable? | WD2, conduit |
-| `emc-open-rcd` | The A6 manual asks for a type B RCD of at least 100 mA; -FB1 is 30 mA type F. To settle with the risk assessment (Safecon). | -FB1 |
+| `emc-open-rcd` | Closed on 2026-11-23 by `emc-rcd-f`. | -FB1 |
 | `emc-open-xf1-nut` | The M16 EMC nut order number for -XF1 is not found. | -XF1 |
 | `emc-open-antennas` | The 5G antenna cables and bulkheads stay away from the motor cable and the drive; antennas not placed. | -TF1 |
 | `emc-open-ec1-entry` | If the -EC1 Modbus connector is outside the box, WG34 enters through an EMC gland (SKINTOP MS-SC-M20). | WG34 |
@@ -519,6 +519,7 @@ The user: "take every theoretical step" for EMC. Cabinet and wiring side committ
 
 ## -KF2 rev 0.2 silk and the UP model (2026-11-23)
 
+| `emc-rcd-f` | -FB1 stays a 30 mA type F RCD. The drive is fed single phase (L and N through -QA1): its rectifier gives pulsating DC on a fault, which type F detects (as A), together with mixed frequencies up to 1 kHz and smooth DC up to 10 mA without losing its function. Type B is for smooth DC fault currents, which a three-phase rectifier produces; the A6 manual's "type B, at least 100 mA" is the generic line of the drive family and a margin against nuisance trips. The PoC ran the same drive behind 30 mA type F without tripping; the MVP's EMC filter -RF1 sits before -FB1, so its leakage does not add. To confirm in the risk assessment (Safecon). | User: tested with 30 mA type F, it does not trip. | -FB1 | user; reasoning by Claude |
 | Id | Decision | Why | Where | Source |
 |---|---|---|---|---|
 | `kf2-r2-silk-labels` | Header labels "Xnn FUNCTION -DEVICE" from `silk_label` (names as in data.js), reading from the edge the header faces, pin texts where they fit; the foundry manual's header logo (iobuilder-header.png, traced to silk polygons, 50 x 7.4 mm) with name, designation, revision, date, 24 V PELV and an S/N field on the top. Rev 0.3: labels of connectors and fuses at least 1.5 mm and bold (user). | User requests. | silk.py, silk_tidy.py, bitmap_silk.py | user (labels, logo), Claude (placement) |
