@@ -83,13 +83,15 @@ Wiring.towerParams = (function () {
     // The pane is a 6.6 x 6.6 in square camera filter glass (user 2026-11-23) held by a 4 mm
     // bezel lip per side; frame, pocket, sleeve and the lining cut follow its size.
     win: winOf(S.lensHeight, 6.6 * 25.4),
-    // Metal tube in one piece (replaces the printed PoC tube): aluminium assumed, wall assumed.
+    // Metal tube in one piece (replaces the printed PoC tube): aluminium assumed, 3 mm wall.
+    // Outside D200, the bore of the 61840 bearing: the PoC tube runs D203 and steps to a D200
+    // journal from Y 839 through the bearing's inner ring (Y 842.7..866.7) into the platform.
     // From the PoC tube (2026-10-12 export, poc-tube meshes): its top, its base disc (12 mm,
     // D11 centre hole, on the spacer over the gearbox output) and its arched cut-outs, two rows
     // of five; the joint between the printed halves and its flange are not taken. An opening is
     // a radial cut w wide across (mm) with semicircular ends of radius w / 2; phi of its middle.
     tube: {
-      rOut: 111.5, wall: 3, y0: up(400.7), y1: up(883.7), base: 12, hole: 11,
+      rOut: 100, wall: 3, y0: up(400.7), y1: up(883.7), base: 12, hole: 11,
       arches: {
         rows: [[up(437), up(621)], [up(647), up(831)]],
         openings: [{ phi: 0, w: 69.4 }, { phi: 68.9, w: 105.3 }, { phi: 142.9, w: 105.3 }, { phi: 217, w: 105.3 }, { phi: 291.1, w: 105.3 }],

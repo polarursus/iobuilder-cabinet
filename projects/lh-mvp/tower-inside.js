@@ -111,7 +111,7 @@ Wiring.siteParts.inside = (function () {
   const C = P.limits;
   const ends = [C.camPhi - P.travel - C.over, C.camPhi + P.travel + C.over];
   add({ id: 'tower-limit-switches', label: `Limit switches BG1 / BG2 (+-${P.travel + C.over} deg)`, colour: '#f0c22c', dims: `at ${ends.join(' and ')} deg, the cam at ${C.camPhi} deg at home; exact positions follow the cam and the switch travel`, prims: ends.map((phi) => ({ box: [-9, 9, deckTop, deckTop + 40, 113, 143], rotY: phi })) });
-  add({ id: 'tower-limit-cam', label: 'Limit cam on the tube base disc', colour: '#f0c22c', moves: 'rotating', prims: [{ box: [-8, 8, P.tube.y0 + P.tube.base, P.tube.y0 + P.tube.base + 12, 101, 112], rotY: C.camPhi }] });
+  add({ id: 'tower-limit-cam', label: 'Limit cam on the tube base disc', colour: '#f0c22c', moves: 'rotating', prims: [{ box: [-8, 8, P.tube.y0 + P.tube.base, P.tube.y0 + P.tube.base + 12, P.tube.rOut - 10, 113], rotY: C.camPhi }] });
 
   // 12 V converter TB3 on a short DIN rail under the bottom deck (above the bottom reserve).
   const by = P.deck.bottomY;
