@@ -128,7 +128,7 @@ Wiring.towerNotes = (function () {
           const a = g(167.64);
           const b = g(143.51);
           const pc = (v) => `${Math.round(v * 1000) / 10} %`;
-          return `Front glass (square camera filter glass, 4 mm seat per side): 6.6 in (167.6 mm, clear ${Math.round(a.clear)} mm) lets ${pc(a.centre)} of the tested light through in the centre and ${pc(a.corner)} in the corner, so only the mirror limits the beam; 5.65 in (143.5 mm, clear ${Math.round(b.clear)} mm) lets ${pc(b.centre)} / ${pc(b.corner)} through, so it becomes a second stop. A 4 x 5.65 in filter would pass about half. Proposal: 6.6 x 6.6 in. The drawn pane (210 mm) is to be cut to the chosen glass with the next geometry change.`;
+          return `Front glass (square camera filter glass, 4 mm seat per side): 6.6 in (167.6 mm, clear ${Math.round(a.clear)} mm) lets ${pc(a.centre)} of the tested light through in the centre and ${pc(a.corner)} in the corner, so only the mirror limits the beam; 5.65 in (143.5 mm, clear ${Math.round(b.clear)} mm) lets ${pc(b.centre)} / ${pc(b.corner)} through, so it becomes a second stop. A 4 x 5.65 in filter would pass about half. Chosen: 6.6 x 6.6 in (user 2026-11-23); the drawn pane (210 mm) follows with the next geometry change.`;
         })(),
         'Drive chain: the teleconverter (about 20 mm) and the deeper a9 III body make the camera stack about 25 mm longer than the PoC a7 III without converter; the lens front already sits 6.6 mm under the mirror, so tube, platform, mirror and head rise by about 25 mm, the lens height to about 1120 mm. Not drawn yet: the model still carries the PoC camera.'
       ];
@@ -145,7 +145,7 @@ Wiring.towerNotes = (function () {
       'Sun shield on the box door side: left out, because it would cover the door.',
       'Booster fan type and size, and the open gap between its duct mouth and the unit outlet.',
       'Camera stack with the a9 III and the 1.4x teleconverter: raise tube, platform, mirror and head by about 25 mm (lens at about 1120 mm).',
-      'Front glass: 6.6 x 6.6 in camera filter glass (passes the whole beam) or 5.65 in (about 3-6 % less light); its thickness and coating with the supplier.'
+      'Front glass 6.6 x 6.6 in camera filter glass (chosen): thickness, coating and supplier.'
     ] },
     { title: 'Not known, drawn as assumed', items: [
       'ZXS20 gearbox and its cast-iron adapter: no STEP, drawn from the webshop drawing.',
