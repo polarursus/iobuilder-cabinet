@@ -1,0 +1,275 @@
+"""Builds kf2.kicad_pcb: outline, stack-up, footprints with nets, planes and keep-outs."""
+
+import os
+
+import pcbnew
+
+from . import geom, schematic, silk
+from .geom import to_k
+from .pcb_place import place
+
+MM = pcbnew.FromMM
+EXCLUDE = pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES
+
+from .planes import ISLAND_3V3, PLANE_12V, PLANE_24V  # noqa: E402
+SLOT_SHT40 = [((195.6, 86.0), (195.6, 93.3)), ((196.7, 94.6), (203.3, 94.6)), ((204.4, 93.3), (204.4, 86.0))]
+
+
+STACKUP = """		(stackup
+			(layer "F.SilkS" (type "Top Silk Screen"))
+			(layer "F.Paste" (type "Top Solder Paste"))
+			(layer "F.Mask" (type "Top Solder Mask") (thickness 0.01))
+			(layer "F.Cu" (type "copper") (thickness 0.07))
+			(layer "dielectric 1" (type "prepreg") (thickness 0.21) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))
+			(layer "In1.Cu" (type "copper") (thickness 0.035))
+			(layer "dielectric 2" (type "core") (thickness 0.97) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))
+			(layer "In2.Cu" (type "copper") (thickness 0.035))
+			(layer "dielectric 3" (type "prepreg") (thickness 0.21) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))
+			(layer "B.Cu" (type "copper") (thickness 0.07))
+			(layer "B.Mask" (type "Bottom Solder Mask") (thickness 0.01))
+			(layer "B.Paste" (type "Bottom Solder Paste"))
+			(layer "B.SilkS" (type "Bottom Silk Screen"))
+			(copper_finish "ENIG")
+			(dielectric_constraints no)
+		)
+"""
+
+
+def write_stackup(path):
+    """L1/L4 2 oz, L2/L3 1 oz, 0.21 prepreg / 0.97 core: 1.6 mm (not reachable through the Python API)."""
+    text = open(path, encoding='utf-8').read()
+    if '(stackup' in text:
+        return
+    i = text.index('(setup')
+    j = text.index('\n', i) + 1
+    text = text[:j] + STACKUP + text[j:]
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(text)
+
+
+def _outline(board):
+    r = 3.0
+    w, h = geom.W, geom.H
+    segs = [((r, 0), (w - r, 0)), ((w, r), (w, h - r)), ((w - r, h), (r, h)), ((0, h - r), (0, r))]
+    for a, b in segs:
+        s = pcbnew.PCB_SHAPE(board)
+        s.SetShape(pcbnew.SHAPE_T_SEGMENT)
+        s.SetStart(to_k(*a))
+        s.SetEnd(to_k(*b))
+        s.SetLayer(pcbnew.Edge_Cuts)
+        s.SetWidth(MM(0.1))
+        board.Add(s)
+    k = 1 - 0.7071067811865476
+    arcs = [((0, r), (k * r, k * r), (r, 0)), ((w - r, 0), (w - k * r, k * r), (w, r)),
+            ((w, h - r), (w - k * r, h - k * r), (w - r, h)), ((r, h), (k * r, h - k * r), (0, h - r))]
+    for a, m, b in arcs:
+        s = pcbnew.PCB_SHAPE(board)
+        s.SetShape(pcbnew.SHAPE_T_ARC)
+        s.SetArcGeometry(to_k(*a), to_k(*m), to_k(*b))
+        s.SetLayer(pcbnew.Edge_Cuts)
+        s.SetWidth(MM(0.1))
+        board.Add(s)
+    # milled slots around the SHT40 (C4) on three sides, 1.0 mm wide
+    for a, b in SLOT_SHT40:
+        _slot(board, a, b, 1.0)
+
+
+def _slot(board, a, b, width):
+    """A milled slot as a closed stadium outline on Edge.Cuts."""
+    import math
+    (x1, y1), (x2, y2) = a, b
+    dx, dy = x2 - x1, y2 - y1
+    ln = math.hypot(dx, dy)
+    nx, ny = -dy / ln * width / 2, dx / ln * width / 2
+    ux, uy = dx / ln * width / 2, dy / ln * width / 2
+    for (sa, sb) in (((x1 + nx, y1 + ny), (x2 + nx, y2 + ny)), ((x2 - nx, y2 - ny), (x1 - nx, y1 - ny))):
+        s = pcbnew.PCB_SHAPE(board)
+        s.SetShape(pcbnew.SHAPE_T_SEGMENT)
+        s.SetStart(to_k(*sa))
+        s.SetEnd(to_k(*sb))
+        s.SetLayer(pcbnew.Edge_Cuts)
+        s.SetWidth(MM(0.1))
+        board.Add(s)
+    for (px, py), sgn in (((x2, y2), 1), ((x1, y1), -1)):
+        s = pcbnew.PCB_SHAPE(board)
+        s.SetShape(pcbnew.SHAPE_T_ARC)
+        s.SetArcGeometry(to_k(px + nx * sgn, py + ny * sgn), to_k(px + ux * sgn, py + uy * sgn),
+                         to_k(px - nx * sgn, py - ny * sgn))
+        s.SetLayer(pcbnew.Edge_Cuts)
+        s.SetWidth(MM(0.1))
+        board.Add(s)
+
+
+def zone(board, net, layer, pts, priority=0, clearance=0.3, min_width=0.25, thermal=True, name=''):
+    z = pcbnew.ZONE(board)
+    z.SetLayer(layer)
+    if net is not None:
+        z.SetNet(net)
+    ol = z.Outline()
+    ol.NewOutline()
+    for x, y in pts:
+        v = to_k(x, y)
+        ol.Append(v.x, v.y)
+    z.SetAssignedPriority(priority)
+    z.SetLocalClearance(MM(clearance))
+    z.SetMinThickness(MM(min_width))
+    z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL if thermal else pcbnew.ZONE_CONNECTION_FULL)
+    z.SetThermalReliefGap(MM(0.4))
+    z.SetThermalReliefSpokeWidth(MM(0.5))
+    z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_AREA)
+    z.SetMinIslandArea(int(MM(3.0) * MM(3.0)))
+    if name:
+        z.SetZoneName(name)
+    board.Add(z)
+    return z
+
+
+def keepout_circle(board, x, y, dia, name):
+    import math
+    z = pcbnew.ZONE(board)
+    z.SetIsRuleArea(True)
+    z.SetLayerSet(pcbnew.LSET.AllCuMask())
+    z.SetDoNotAllowTracks(True)
+    z.SetDoNotAllowVias(True)
+    z.SetDoNotAllowCopperPour(True)
+    z.SetDoNotAllowPads(False)
+    z.SetDoNotAllowFootprints(False)
+    z.SetZoneName(name)
+    ol = z.Outline()
+    ol.NewOutline()
+    for i in range(32):
+        a = 2 * math.pi * i / 32
+        v = to_k(x + dia / 2 * math.cos(a), y + dia / 2 * math.sin(a))
+        ol.Append(v.x, v.y)
+    board.Add(z)
+
+
+def keepout_rect(board, x0, y0, x1, y1, name):
+    z = pcbnew.ZONE(board)
+    z.SetIsRuleArea(True)
+    z.SetLayerSet(pcbnew.LSET.AllCuMask())
+    z.SetDoNotAllowTracks(True)
+    z.SetDoNotAllowVias(True)
+    z.SetDoNotAllowCopperPour(True)
+    z.SetDoNotAllowPads(False)
+    z.SetDoNotAllowFootprints(False)
+    z.SetZoneName(name)
+    ol = z.Outline()
+    ol.NewOutline()
+    for x, y in rect(x0, y0, x1, y1):
+        v = to_k(x, y)
+        ol.Append(v.x, v.y)
+    board.Add(z)
+
+
+BOARD_W = (0.5, 0.5, geom.W - 0.5, geom.H - 0.5)
+
+
+def rect(x0, y0, x1, y1):
+    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+
+
+def sync_meta(board, design, here):
+    """Footprint library ids and the 'unconnected-(...)' nets KiCad gives unconnected pins."""
+    import tempfile
+    from .checks import schematic_netlist
+    sch = schematic_netlist(os.path.join(here, 'kf2.kicad_sch'), os.path.join(tempfile.mkdtemp(), 'kf2.net'))
+    parts = {p.ref: p for p in design.parts}
+    nets = {}
+    for fp in board.GetFootprints():
+        part = parts.get(fp.GetReference())
+        if part is None:
+            continue
+        lib, name = part.footprint.split(':', 1)
+        fp.SetFPID(pcbnew.LIB_ID(lib, name))
+        for pad in fp.Pads():
+            num = pad.GetNumber()
+            want = sch.get((part.ref, num))
+            if num and want and want.startswith('unconnected-') and not pad.GetNetname():
+                ni = nets.get(want) or board.FindNet(want)
+                if ni is None:
+                    ni = pcbnew.NETINFO_ITEM(board, want)
+                    board.Add(ni)
+                nets[want] = ni
+                pad.SetNet(ni)
+
+
+def build(design, out_dir):
+    path = os.path.join(out_dir, 'kf2.kicad_pcb')
+    if os.path.exists(path):
+        os.remove(path)
+    P = place(design)
+    board = pcbnew.NewBoard(path)
+    board.SetCopperLayerCount(4)
+    ds = board.GetDesignSettings()
+    ds.SetBoardThickness(MM(1.6))
+    ds.SetAuxOrigin(to_k(0, 0))
+    ds.SetGridOrigin(to_k(0, 0))
+    tb = board.GetTitleBlock()
+    tb.SetTitle(schematic.TITLE)
+    tb.SetRevision(schematic.REV)
+    tb.SetDate(schematic.DATE)
+    tb.SetCompany('IO Builder')
+    tb.SetComment(0, schematic.DOC)
+    tb.SetComment(1, 'DRAFT for review: not released for production')
+    _outline(board)
+
+    nets = {}
+    for net in sorted({n for p in design.parts for n in p.resolved.values() if n}):
+        ni = pcbnew.NETINFO_ITEM(board, net)
+        board.Add(ni)
+        nets[net] = ni
+
+    sheet_of = {s.key: s for s in design.sheets}
+    for part in design.parts:
+        fp = geom.load_footprint(part.footprint)
+        fp.SetParent(board)
+        fp.SetReference(part.ref)
+        fp.SetValue(part.value)
+        x, y, r = P.pos[part.ref]
+        fp.SetPosition(to_k(x, y))
+        fp.SetOrientationDegrees(r)
+        sh = sheet_of[part.sheet]
+        fp.SetPath(pcbnew.KIID_PATH('/%s/%s' % (schematic.uid('sheet', sh.key), schematic.uid(sh.key, 'sym', part.ref))))
+        fp.SetSheetname('%d %s' % (sh.number, sh.title[:44]))
+        fp.SetSheetfile('%s.kicad_sch' % sh.key)
+        for k, v in part.fields():
+            fp.SetField(k, v)
+            fld = fp.GetFieldByName(k)
+            fld.SetVisible(False)
+            fld.SetLayer(pcbnew.F_Fab)
+        if part.assembly == 'none':
+            fp.SetAttributes(fp.GetAttributes() | EXCLUDE)
+        for pad in fp.Pads():
+            num = pad.GetNumber()
+            if not num:
+                continue
+            net = part.resolved.get(num)
+            if net:
+                pad.SetNet(nets[net])
+        board.Add(fp)
+
+    # planes
+    zone(board, nets['GND'], pcbnew.In1_Cu, rect(*BOARD_W), priority=0, name='GND plane')
+    zone(board, nets['+24V'], pcbnew.In2_Cu, PLANE_24V, priority=0, clearance=0.5, name='+24V plane')
+    zone(board, nets['+12V'], pcbnew.In2_Cu, PLANE_12V, priority=1, clearance=0.5, name='+12V plane')
+    zone(board, nets['3V3_SYS'], pcbnew.In2_Cu, rect(*ISLAND_3V3), priority=2, clearance=0.5, name='3V3_SYS island')
+    # input stage copper on L1 (hand-drawn power paths)
+    zone(board, nets['+24V_IN'], pcbnew.F_Cu, [(8.0, 49.0), (29.35, 49.0), (29.35, 42.62), (8.0, 42.62)],
+         priority=5, thermal=False, name='+24V_IN')
+    zone(board, nets['+24V'], pcbnew.F_Cu, [(30.6, 48.9), (39.6, 48.9), (39.6, 39.8), (34.6, 39.8), (34.6, 40.8),
+                                           (30.6, 40.8)], priority=5, thermal=False, name='+24V input')
+    zone(board, nets['+12V_IN'], pcbnew.F_Cu, [(8.0, 29.3), (29.35, 29.3), (29.35, 22.92), (8.0, 22.92)],
+         priority=5, thermal=False, name='+12V_IN')
+    zone(board, nets['+12V'], pcbnew.F_Cu, [(30.6, 28.7), (39.6, 28.7), (39.6, 20.1), (34.6, 20.1), (34.6, 21.1),
+                                           (30.6, 21.1)], priority=5, thermal=False, name='+12V input')
+    for h in design.spec['board']['mounting_holes']:
+        keepout_circle(board, h['xy'][0], h['xy'][1], h['copper_keepout_dia'], 'keepout ' + h['id'])
+    for (x0, y0), (x1, y1) in SLOT_SHT40:
+        keepout_rect(board, min(x0, x1) - 1.1, min(y0, y1) - 1.1, max(x0, x1) + 1.1, max(y0, y1) + 1.1, 'keepout SHT40 slot')
+    silk.add(board, design, P)
+    sync_meta(board, design, out_dir)
+    board.Save(path)
+    write_stackup(path)
+    print('pcb: %d footprints, %d nets saved to %s' % (len(design.parts), len(nets), path))
+    return P

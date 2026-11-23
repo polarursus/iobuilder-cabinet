@@ -125,3 +125,34 @@ lists what the integration has to change.
 | `kf2-open-camera` | Is a second camera output (X13) needed? The camera is fed at 12 V through paralleled M12 cores; the alternative is 24 V to the tower and conversion there. | X10, X13 |
 | `kf2-open-probes` | Choose the T/RH probe (price against accuracy), the radiation shield, the NTC sensors and the M12 T-splitters, terminators and cables; all unpriced. Is A2 fitted? | sensors |
 | `kf2-open-prices` | Distributor prices and stock are search-snippet values; several Farnell plug pages flag "no longer stocked"; SPT prices for 0.5, 3.15 and 5 A and current M12 feedthrough prices were not seen. Re-check before ordering. | parts |
+
+## Control board -KF2 KiCad draft rev 0.1 (2026-11-22)
+
+Sources: `projects/lh-mvp/pcb/kicad/` (`generate.py` builds the schematic, the board and the
+outputs from `pcb/kf2-board.json`; `kf2gen/` holds the modules, `lib/` the project symbols and
+footprints). Outputs (PDF, renders, STEP, JLC set) are written to
+`~/Documents/LH/Engineering/MVP/PCB/` and are not versioned. DRAFT for review: nothing is ordered.
+
+### Decisions
+
+| Id | Decision | Why | Where | Source |
+|---|---|---|---|---|
+| `kf2-k-draft-answers` | Outputs keep their state through a UP reboot; the fans join the default-on set (U30 pull-ups) and run at full speed until the UP takes over; the -KF5 cross-link footprints are fitted and marked optional in the BOM; 5x20 fuses in OGN holders and the second camera output stay. | Answers given to the open points for this draft. | U30, fans, crosslink sheet | coordinating agent, draft |
+| `kf2-k-fan-pwm` | The fan PWM stage is non-inverting (Q17-Q19 in front of the Q10-Q12 open drains). | With one inverting stage the EMC2305 power-up watchdog (all drives to 100 %) would stop the fans until the UP configures the polarity. | fans sheet | Claude, to check |
+| `kf2-k-u55-polarity` | U55 A (TI: non-inverting) goes to bus line B (D1+) and U55 B to bus line A (D0-). | The spec wired U55 A to Modbus A (D0-), which inverts bus 3. | rs485 sheet | Claude, to check |
+| `kf2-k-iso121x` | ISO121x inputs: field input, R_THR 1k to SENSE, R_SENSE 560 ohm from SENSE to IN, FGND to M. | The spec listed "SENSE: R_SENSE to FGND"; the TI network puts R_SENSE between SENSE and IN. Verify with the datasheet. | inputs, crosslink sheets | Claude, to check |
+| `kf2-k-channel-swap` | U20 ch0 = spare 24 V / ch1 = -KF5, U21 ch0 = Ethernet switch / ch1 = modem, U24 ch0 = camera 2 / ch1 = camera 1. | Each output then faces its own fuse; only the DSEL to IS mapping changes in software. | sw24a, sw12 sheets | Claude, to check |
+| `kf2-k-connector-depth` | Connector pin rows sit 10.0 mm (MSTB) and 8.0 mm (MC) behind the board edge, as in the KiCad Phoenix footprints; J2-J4 move 1.3-1.95 mm right; on the left, top and J2-J4 headers pin 1 is at the end the rotation gives. | The spec pin offsets (7.8 / 6.0 mm) and its pin order on those edges do not match the parts; the J courtyards overlapped. | connectors | Claude, to check |
+| `kf2-k-u55-place` | U55 sits next to J1 instead of next to X42. | Short UART and 3V3_UP; all three buses then run as A/B pairs to the right edge. | layout | Claude, to check |
+| `kf2-k-exp-reset` | GPIO12 reset filter 100k into 1M and 22 uF (about 0.6-2 s over the 2N7002 threshold spread). | The spec 47k/470k/10 uF acts after 0.2-0.5 s, short of the intended 1 s. | up_link sheet | Claude, to check |
+| `kf2-k-planes` | L2 solid GND; L3 split: +12V in the lower left (12 V input, F13-F15, U24), a 3V3_SYS island under the logic and fan control, +24V elsewhere; L1/L4 GND pours with stitching vias. | Spec stack-up; the split keeps both rails as planes, and the island takes the 73-pin 3.3 V net off the signal layers, which the router could not otherwise complete. | board | Claude, to check |
+| `kf2-k-routing` | Power copper is scripted (input stage, PROFET pads and outputs, wide branches, a via beside every plane-net SMD pad), and so are the planar fans from the PROFET logic pins to their resistor rows; every logic pin of the fine-pitch ICs (U5, U30, U31, U40-U42, U50, U51) is fanned out to its own via (staggered columns, splayed at 0.5 mm pitch); an A* grid router in `kf2gen/gridroute.py` (L1 horizontal, L4 vertical) routes the branch and supply nets at class width and the plane-net pins that sit off their plane (3V3_SYS outside the island, +12V/+24V across the split) first, then the long logic nets, then the rest with rip-up; tracks that break a rule are removed and routed again. | Freerouting 2.5 left 120-200 connections open and broke the PELV and barrier clearances; without the fanout, nets routed first walled in the remaining expander and ADC pins. | kicad/kf2gen | Claude, to check |
+| `kf2-k-escape-room` | Parts moved off the IC pin rows to leave a fan-out band: PROFET resistor rows 8.8 mm (quad) and 7.5 mm (dual) from the IC centre, expander pulls 8.0/11.4 mm, U5 board-side pulls and the U40 strap resistors 1.2 mm further out, D54 off the U42 pin row, K1 and D28 2.1 mm apart (photoMOS rule); the ISO1212 R_SENSE turned so its IN pad faces the IC. | Without the band the routed nets walled in the pins left for later; the rest of the placement follows kf2-placement.svg. | layout | Claude, to check |
+| `kf2-k-rules` | Net classes by branch fuse (track width for 1.5 x the fuse rating at 20 C rise on 2 oz outer copper); custom DRC rules: 0.5 mm from 24/12 V power copper to 3.3 V logic, 2 mm from field-side input nets and the K1 contacts to logic. | Spec fabrication.clearances. | kf2.kicad_pro, kf2.kicad_dru | Claude, to check |
+
+### Open items
+
+| Id | Open item | Where |
+|---|---|---|
+| `kf2-k-verify-symbols` | Symbols drawn without the datasheet: BTT6030/6050-2ERA (PG-TSDSO-14 PROFET pattern), BTT6200-4ESA and its PG-TSDSO-24 land pattern, TCA6416A, TCA4307, AQY212GS; TLA2528 pin numbers are a placeholder. Verify every one before ordering. | lib/kf2.kicad_sym, lib/kf2.pretty |
+| `kf2-k-verify-values` | LM5164 ripple injection and FB values, PROFET R_GND/R_IS, EMC2305 ADDR_SEL strap, LCSC numbers of the passives (taken from the JLC basic list without a lookup). | schematic |

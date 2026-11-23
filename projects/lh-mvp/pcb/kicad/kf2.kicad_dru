@@ -1,0 +1,14 @@
+(version 1)
+# PELV board, spec kf2-board.json fabrication.clearances
+(rule "PELV: 24 V / 12 V power copper to 3.3 V logic"
+  (constraint clearance (min 0.5mm))
+  (condition "A.NetClass == 'LOGIC' && (B.NetClass == 'PWR_IN' || B.NetClass == 'BR_5A' || B.NetClass == 'BR_3A' || B.NetClass == 'BR_2A' || B.NetClass == 'BR_1A' || B.NetClass == 'BR_05A')"))
+(rule "Isolated inputs: field side to logic side"
+  (constraint clearance (min 2.0mm))
+  (condition "A.NetClass == 'FIELD' && B.NetClass == 'LOGIC'"))
+(rule "PhotoMOS K1 contacts to everything else"
+  (constraint clearance (min 2.0mm))
+  (condition "(A.NetName == 'KF5_PB_A' || A.NetName == 'KF5_PB_B') && A.NetName != B.NetName && !(A.memberOfFootprint('K1') && B.memberOfFootprint('K1')) && !(A.memberOfFootprint('X36') && B.memberOfFootprint('X36'))"))
+(rule "VSSOP-8 land pattern (0.15 mm between its own pads)"
+  (constraint clearance (min 0.15mm))
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.memberOfFootprint('U5') && B.memberOfFootprint('U5')"))

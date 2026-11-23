@@ -16,3 +16,11 @@ __pycache__/
 
 # Saved state of the projects other than lh-poc (serve.py: data/projects/<id>/).
 data/projects/
+
+# KiCad generator work files for the -KF2 board (outputs go to the LH engineering folder)
+projects/lh-mvp/pcb/kicad/build/
+projects/lh-mvp/pcb/kicad/*-backups/
+projects/lh-mvp/pcb/kicad/fp-info-cache
+projects/lh-mvp/pcb/kicad/*.kicad_prl
+projects/lh-mvp/pcb/kicad/_autosave-*
+projects/lh-mvp/pcb/kicad/\#auto_saved_files\#
