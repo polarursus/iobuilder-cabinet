@@ -79,7 +79,23 @@ def connectors(board, design, P):
         angle, normal = EDGE[c.get('edge', 'inner')]
         lab = c.get('silk_label') or c['short_label']
         t = text(board, '%s %s' % (cid, lab), x, y, LABEL, angle=angle, bold=True, thick=LABEL_THICK)
-        _role(t, 'edge', ref=cid, normal=normal, short='%s %s' % (cid, lab.split(' -')[0]))
+        if c.get('family') == 'FAN4':
+            # fan headers inside the board: the label right beside the header (below or above it,
+            # else upright in the gap at its left), so it cannot drift to another header
+            from .geom import box_at
+            t.SetText('%s %s' % (cid, lab.split(' -')[0]))
+            b = box_at(design.by_ref[cid].footprint, x, y, r)
+            cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+            spots = []
+            for d in (1.1, 1.9, 2.7, 3.5):
+                for j in (0.0, -2.0, 2.0, -4.0, 4.0):
+                    spots += [(cx + j, b[1] - d, 0), (cx + j, b[3] + d + 2.0, 0)]
+            for d in (0.9, 1.1, 1.4, 1.55, 1.62, 1.9):
+                for j in (0.0, -0.8, -1.6, -2.4, -3.0, 0.8):
+                    spots += [(b[0] - d, cy + j, 90), (b[2] + d, cy + j, 90)]
+            _role(t, 'alts', spots=spots)
+        else:
+            _role(t, 'edge', ref=cid, normal=normal, short='%s %s' % (cid, lab.split(' -')[0]))
         if cid == 'J1':
             text(board, '1', x - 2.6, y, SIZE)
             continue

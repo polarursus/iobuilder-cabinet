@@ -192,7 +192,22 @@ NO_COPPER = _no_copper()
 # KiCad 9 ships no 3D model for these footprints: a body of about the same size stands in (renders, STEP)
 MODEL_STAND_IN = {
     'Inductor_SMD:L_Bourns_SRP1245A': '${KICAD9_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_Bourns_SRR1260.step',
+    'kf2:Fuseholder_Cylinder-5x20mm_Littelfuse_646_Horizontal':
+        '${KICAD9_3DMODEL_DIR}/Fuse.3dshapes/Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_Open.step',
+    'kf2:L_CommonModeChoke_TDK_ACM12V': '${KICAD9_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_CommonModeChoke_Bourns_SRF1260.step',
 }
+
+
+def stand_in_models(board):
+    """The stand-in bodies on an existing board (footprints placed before a stand-in was listed)."""
+    n = 0
+    for fp in board.GetFootprints():
+        fpid = '%s:%s' % (fp.GetFPID().GetLibNickname(), fp.GetFPID().GetLibItemName())
+        if fpid in MODEL_STAND_IN and (not len(fp.Models()) or
+                                       fp.Models()[0].m_Filename != MODEL_STAND_IN[fpid]):
+            _stand_in_model(fp, fpid)
+            n += 1
+    return n
 
 
 def _stand_in_model(fp, fpid):

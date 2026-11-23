@@ -472,7 +472,8 @@ def finish(here, design=None):
     pcb = os.path.join(here, 'kf2.kicad_pcb')
     board = pcbnew.LoadBoard(pcb)
     if design is not None:
-        from .pcb_build import sync_meta
+        from .pcb_build import sync_meta, stand_in_models
+        stand_in_models(board)
         refresh_silk(board, design)
         sync_meta(board, design, here)
         board.Save(pcb)
