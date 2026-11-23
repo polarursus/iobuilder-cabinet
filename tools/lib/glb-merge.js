@@ -10,7 +10,10 @@
 // are already linear. --srgb-mesh=<regex> limits the conversion to the materials of the meshes
 // whose names match (kicad-cli names the board's meshes <board>_copper, _pad, _soldermask, ...).
 // --skip-node=<regex> leaves out every node whose name matches, with its children (a stand-in
-// board, or parts of a vendor model that are not in the assembly).
+// board, or parts of a vendor model that are not in the assembly). --set=<regex>=<json> sets
+// the material of the matching meshes: { rgb: [r, g, b] sRGB 0..255, alpha, metallic,
+// roughness } (an alpha of 1 makes it opaque); kicad-cli draws the silkscreen 90 % opaque, so a
+// viewer sorts it under the mask and the white reads green, and it draws every pad as tin.
 //   node tools/lib/glb-merge.js in.glb out.glb [--srgb-colours] [--srgb-mesh=^kf2_] [--skip-node=re]
 //   require(...).merge(buffer, { srgbColours, srgbMesh: RegExp, skipNode: RegExp }) -> buffer
 
@@ -144,13 +147,21 @@ function merge(buf, opts) {
       mesh.primitives.forEach((p) => { if (p.material !== undefined) srgb.add(p.material); });
     });
   }
-  return write([...groups.entries()], g.materials || [], srgb);
+  // Material settings for the materials of the matching meshes.
+  const sets = new Map();
+  (options.set || []).forEach(({ re, value }) => {
+    g.meshes.forEach((mesh) => {
+      if (!re.test(mesh.name || '')) return;
+      mesh.primitives.forEach((p) => { if (p.material !== undefined) sets.set(p.material, Object.assign({}, sets.get(p.material), value)); });
+    });
+  });
+  return write([...groups.entries()], g.materials || [], srgb, sets);
 }
 
 // sRGB value to linear (the IEC 61966-2-1 curve).
 const toLinear = (v) => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
 
-function write(groups, materials, srgb) {
+function write(groups, materials, srgb, sets) {
   const chunks = [];
   let offset = 0;
   const bufferViews = [];
@@ -190,6 +201,17 @@ function write(groups, materials, srgb) {
         delete src.pbrMetallicRoughness.metallicRoughnessTexture;
         const f = src.pbrMetallicRoughness.baseColorFactor;
         if (srgb && srgb.has(mat) && Array.isArray(f)) src.pbrMetallicRoughness.baseColorFactor = [toLinear(f[0]), toLinear(f[1]), toLinear(f[2]), f[3] === undefined ? 1 : f[3]];
+      }
+      const v = sets && sets.get(mat);
+      if (v) {
+        const pbr = src.pbrMetallicRoughness = Object.assign({ baseColorFactor: [1, 1, 1, 1] }, src.pbrMetallicRoughness);
+        const c = pbr.baseColorFactor.slice();
+        if (v.rgb) [0, 1, 2].forEach((k) => { c[k] = toLinear(v.rgb[k] / 255); });
+        if (v.alpha !== undefined) c[3] = v.alpha;
+        pbr.baseColorFactor = c;
+        if (v.metallic !== undefined) pbr.metallicFactor = v.metallic;
+        if (v.roughness !== undefined) pbr.roughnessFactor = v.roughness;
+        if (c[3] >= 1) delete src.alphaMode;
       }
       ['normalTexture', 'occlusionTexture', 'emissiveTexture'].forEach((k) => delete src[k]);
       usedMaterials.push(src);
@@ -233,12 +255,17 @@ if (require.main === module) {
   const srgbMesh = meshArg ? new RegExp(meshArg.slice('--srgb-mesh='.length)) : null;
   const skipArg = process.argv.find((a) => a.startsWith('--skip-node='));
   const skipNode = skipArg ? new RegExp(skipArg.slice('--skip-node='.length)) : null;
+  const set = process.argv.filter((a) => a.startsWith('--set=')).map((a) => {
+    const body = a.slice('--set='.length);
+    const at = body.indexOf('={');
+    return { re: new RegExp(body.slice(0, at)), value: JSON.parse(body.slice(at + 1)) };
+  });
   if (!src || !dst) {
     console.error('usage: node tools/lib/glb-merge.js in.glb out.glb');
     process.exit(2);
   }
   const before = parse(fs.readFileSync(src)).json;
-  const out = merge(fs.readFileSync(src), { srgbColours, srgbMesh, skipNode });
+  const out = merge(fs.readFileSync(src), { srgbColours, srgbMesh, skipNode, set });
   fs.writeFileSync(dst, out);
   const after = parse(out).json;
   const count = (j) => j.meshes.reduce((s, m) => s + m.primitives.length, 0);

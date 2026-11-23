@@ -23,7 +23,9 @@ Wiring.sectionBoard = (function () {
     root.querySelectorAll('[data-bv-tab]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.bvTab === name)));
     root.querySelectorAll('[data-bv-pane]').forEach((p) => { p.hidden = p.dataset.bvPane !== name || !built; });
     if (built && name === '3d' && !built.three && built.manifest.glb) {
-      const url = `${built.base}/${built.manifest.glb}`;
+      // The manifest's export time names the file version: .glb files are not marked no-cache
+      // by the server, so a browser would otherwise keep showing an earlier export.
+      const url = `${built.base}/${built.manifest.glb}?v=${encodeURIComponent(built.manifest.generated || '')}`;
       const attachments = built.board.attachments || [];
       const tools = q('.bv-3d-tools');
       tools.innerHTML = attachments.map((a) => `<button type="button" data-bv-attach="${esc(a.id)}" aria-pressed="${a.on === false ? 'false' : 'true'}">${esc(a.title || a.id)}</button>`).join('');

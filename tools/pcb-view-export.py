@@ -163,7 +163,15 @@ def export_board(board, project):
             cli(['pcb', 'export', 'glb', '-f', '-o', glb, '--subst-models', '--include-tracks', '--include-pads', '--include-zones',
                  '--include-silkscreen', '--include-soldermask', pcb])
             merged = glb + '.merged'
-            run = subprocess.run(['node', os.path.join(ROOT, 'tools', 'lib', 'glb-merge.js'), glb, merged, '--srgb-colours', '--srgb-mesh=^' + re.escape(os.path.splitext(os.path.basename(pcb))[0]) + '_'], capture_output=True, text=True)
+            stem = re.escape(os.path.splitext(os.path.basename(pcb))[0])
+            # A green mask as fabricated (kicad-cli's 20, 51, 36 at 83 % reads grey once the copper
+            # under it reflects), opaque white silk, and gold pads on an ENIG board.
+            sets = [f'--set=^{stem}_silkscreen$=' + json.dumps({'rgb': [245, 245, 240], 'alpha': 1, 'metallic': 0, 'roughness': 0.85}),
+                    f'--set=^{stem}_soldermask$=' + json.dumps({'rgb': [18, 92, 42], 'alpha': 0.93, 'metallic': 0, 'roughness': 0.45})]
+            finish = re.search(r'\(copper_finish "([^"]+)"\)', open(pcb, encoding='utf-8').read())
+            if finish and re.search(r'ENIG|ENEPIG|gold', finish.group(1), re.I):
+                sets.append(f'--set=^{stem}_pad$=' + json.dumps({'rgb': [222, 184, 96], 'metallic': 1, 'roughness': 0.3}))
+            run = subprocess.run(['node', os.path.join(ROOT, 'tools', 'lib', 'glb-merge.js'), glb, merged, '--srgb-colours', f'--srgb-mesh=^{stem}_'] + sets, capture_output=True, text=True)
             if run.returncode != 0:
                 raise RuntimeError(f'glb-merge failed: {run.stderr.strip()}')
             os.replace(merged, glb)
