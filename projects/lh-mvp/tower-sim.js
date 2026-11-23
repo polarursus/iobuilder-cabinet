@@ -20,6 +20,9 @@ Wiring.siteSim = (function () {
 
   const P = Wiring.towerParams;
   const S = Wiring.site;
+  // What-if settings (tools/sim-export.js --option): boxLining = closed-cell foam inside the box
+  // walls and door, mm (the back wall behind the mounting plate takes at most 10 mm).
+  const OPT = Wiring.siteSimOptions || {};
   const H = P.head;
   const W = P.win;
   const R = P.riser;
@@ -134,6 +137,26 @@ Wiring.siteSim = (function () {
       { box: [x0 - e, x1 + e, y0 - e, y1 + e, z1, z1 + t], grow: 'hi' }
     ];
     const out = [{ paint: walls, material: 'boxSteel', label: 'Box body and door (1.5 mm steel)', part: 'box-body' }];
+    // Lining inside the walls and the door (what-if), opened at the climate unit's openings
+    // and the vent; the fans, the conduit stub and the parts paint over it.
+    const L = OPT.boxLining || 0;
+    if (L > 0) {
+      const lb = Math.min(L, 10);
+      out.push({ paint: [
+        { box: [x0, x0 + lb, y0, y1, z0, z1] },
+        { box: [x1 - L, x1, y0, y1, z0, z1] },
+        { box: [x0, x1, y0, y0 + L, z0, z1] },
+        { box: [x0, x1, y1 - L, y1, z0, z1] },
+        { box: [x0, x1, y0, y1, z0, z0 + L] },
+        { box: [x0, x1, y0, y1, z1 - L, z1] }
+      ], material: 'foam', label: `Box lining ${L} mm (what-if)`, part: 'box-lining' });
+      const hole = (ref) => {
+        const o = itemBox(ref);
+        return { box: [o[0], o[1], o[2], o[3], z1 - L - 1, z1] };
+      };
+      const v = itemBox('vent');
+      out.push({ carve: [hole('EC1-ret'), hole('EC1-cold'), { box: [v[0], v[1], y0, y0 + L + 1, v[4], v[5]] }], label: 'Lining openings (unit, vent)' });
+    }
     // Parts by layout kind, in layout order (a later part paints over an earlier one).
     const groups = new Map();
     boxItems().forEach((it) => {

@@ -7,6 +7,8 @@
 //   runs.json        the runs of the study (outside conditions, flow, loads, hydraulics)
 // and with --png review images of the materials on the slice planes.
 //   node tools/sim-export.js [--project lh-mvp] [--cell 4] [--png]
+// What-if geometry: --option key=value (repeatable, Wiring.siteSimOptions of the config) with
+// --tag name writes grid-<h>mm-<name>.* only (runs.json stays).
 'use strict';
 
 const fs = require('fs');
@@ -17,25 +19,30 @@ const SP = require('./lib/sim-project.js');
 const ROOT = SP.ROOT;
 
 function args(argv) {
-  const o = { project: null, cell: 4, png: false };
+  const o = { project: null, cell: 4, png: false, options: {}, tag: '' };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--project') o.project = argv[++i];
     else if (argv[i] === '--cell') o.cell = Number(argv[++i]);
     else if (argv[i] === '--png') o.png = true;
+    else if (argv[i] === '--tag') o.tag = argv[++i];
+    else if (argv[i] === '--option') {
+      const [k, v] = argv[++i].split('=');
+      o.options[k] = Number.isFinite(Number(v)) ? Number(v) : v;
+    }
     else throw new Error(`unknown argument ${argv[i]}`);
   }
   return o;
 }
 
-function loadProject(entry) {
-  const W = SP.loadProject(entry);
+function loadProject(entry, options) {
+  const W = SP.loadProject(entry, options);
   if (!W.surroundings) throw new Error(`project ${entry.id} has no site assembly (Wiring.surroundings)`);
   return W;
 }
 
-function writeGrid(dir, h, res, cfg) {
+function writeGrid(dir, h, res, cfg, tag) {
   const { grid } = res;
-  const stem = `grid-${h}mm`;
+  const stem = `grid-${h}mm${tag ? `-${tag}` : ''}`;
   const head = Buffer.alloc(20);
   head.write('IOBSIMG1', 0, 'ascii');
   head.writeUInt32LE(grid.nx, 8);
@@ -71,7 +78,7 @@ function writeGrid(dir, h, res, cfg) {
 }
 
 // Review images: materials on the slice planes, one pixel per cell, 2x enlarged.
-function writePngs(dir, h, res, cfg) {
+function writePngs(dir, h, res, cfg, tag) {
   const png = require('./lib/png.js');
   const { grid, mat } = res;
   const colour = (m) => {
@@ -80,7 +87,7 @@ function writePngs(dir, h, res, cfg) {
     return table[b] || [255, 0, 0];
   };
   const S = 2;
-  const out = path.join(dir, `review-${h}mm`);
+  const out = path.join(dir, `review-${h}mm${tag ? `-${tag}` : ''}`);
   fs.mkdirSync(out, { recursive: true });
   const plane = (axis, at) => {
     const k = Math.floor((at - grid.origin[axis]) / h);
@@ -114,21 +121,21 @@ function main() {
   const entry = reg.projects.find((p) => p.id === (o.project || 'lh-mvp'));
   if (!entry || !entry.sim) throw new Error(`project ${o.project || 'lh-mvp'} has no "sim" entry in projects/registry.js`);
   if (!(o.cell >= 3 && o.cell <= 8)) throw new Error('--cell must be 3..8 mm');
-  const W = loadProject(entry);
+  const W = loadProject(entry, o.options);
   const cfg = W.siteSim;
   const dir = path.join(ROOT, entry.sim.dir);
   fs.mkdirSync(dir, { recursive: true });
   const t0 = Date.now();
   const G = require('./lib/sim-grid.js');
   const res = G.build({ cfg, parts: W.surroundings.parts, h: o.cell, cadDir: path.join(ROOT, 'cad') });
-  if (o.png) console.log(`review images: ${writePngs(dir, o.cell, res, cfg)}`);
+  if (o.png) console.log(`review images: ${writePngs(dir, o.cell, res, cfg, o.tag)}`);
   try {
     G.addPatches(res, cfg);
   } catch (err) {
     res.log.forEach((l) => console.log(`  ${l}`));
     throw err;
   }
-  const stem = writeGrid(dir, o.cell, res, cfg);
+  const stem = writeGrid(dir, o.cell, res, cfg, o.tag);
   res.log.forEach((l) => console.log(`  ${l}`));
   const g = res.grid;
   console.log(`${stem}: ${g.nx} x ${g.ny} x ${g.nz} = ${g.n} cells, ${res.counts.air || 0} air; ${((Date.now() - t0) / 1000).toFixed(1)} s`);
@@ -136,6 +143,7 @@ function main() {
   Object.entries(res.patches.faces || {}).forEach(([k, p]) => console.log(`  faces ${k}: ${p.faces.length} (${(p.faces.length * o.cell * o.cell).toFixed(0)} mm2)`));
   Object.entries(res.patches.cells || {}).forEach(([k, p]) => console.log(`  cells ${k}: ${p.cells.length}`));
   console.log(`  leak cells ${res.patches.leak.cells.length}, transfer cells ${res.patches.transfer.take.length}, slot faces ${res.patches.transfer.slot.length}, bypass faces ${(res.patches.transfer.bypass || []).length}`);
+  if (o.tag) return;
   const runs = cfg.runs();
   fs.writeFileSync(path.join(dir, 'runs.json'), JSON.stringify({ project: entry.id, runs }, null, 1));
   console.log(`runs.json: ${runs.length} runs`);

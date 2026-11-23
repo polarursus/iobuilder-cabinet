@@ -238,6 +238,34 @@ void Solver::writeSummary(const std::string& path, double seconds) const {
       .num("outletW", B.outlet, 5).num("leakW", B.leak, 5).num("residualW", B.residual, 4)
       .num("relative", B.scale > 0 ? B.residual / B.scale : 0, 3).num("sunThroughPaneW", sunToHead, 4)
       .num("ductHeatW", ductHeat, 4).num("ductRiseK", dTduct, 4).end();
+  // Heat lost to the outside (and the plinth) per part through its outer faces, by the face
+  // direction (-x +x -y +y -z +z), W; parts under half a watt are left out.
+  {
+    std::vector<std::array<double, 6>> loss(M.partIds.size(), std::array<double, 6>{0, 0, 0, 0, 0, 0});
+    for (size_t c = 0; c < n; c++) {
+      if (M.kind[c] != SOLID) continue;
+      const Material& mc = M.m(c);
+      if (mc.fixed) continue;
+      for (int dir = 0; dir < 6; dir++) {
+        const int64_t nb = M.nb(c, dir);
+        if (nb < 0 || M.m(size_t(nb)).kind != OUTSIDE) continue;
+        double G = 0, Teq = 0;
+        if (!outerFace(mc, M.m(size_t(nb)), dir, G, Teq)) continue;
+        loss[M.part[c]][dir] += G * (T[c] - Teq);
+      }
+    }
+    w.begin("lossByPart");
+    for (size_t pi = 0; pi < loss.size(); pi++) {
+      double sum = 0;
+      for (double v : loss[pi]) sum += v;
+      if (std::fabs(sum) < 0.5) continue;
+      const std::string key = M.partIds[pi].empty() ? std::string("(none)") : M.partIds[pi];
+      w.begin(key.c_str()).num("W", sum, 5).beginArray("dirs");
+      for (double v : loss[pi]) w.num(v, 4);
+      w.endArray().end();
+    }
+    w.end();
+  }
   // Zones.
   w.begin("zones");
   for (size_t z = 1; z < M.zoneIds.size(); z++) {
