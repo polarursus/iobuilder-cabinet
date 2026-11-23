@@ -20,11 +20,32 @@ Wiring.cabinet = (function () {
   const booster = { size: 92, depth: 25.4 };
   // Box lining (user 2026-11-23): closed-cell elastomeric foam, 20 mm on the side walls, the top,
   // the bottom and the door, 10 mm on the back wall behind the mounting plate. The side walls are
-  // flat over the first 377 mm of the depth (the front frame beyond carries the door seal); the
-  // door piece stays inside the door's folded rim and clear of the lock bar on the lock side.
+  // flat over the first 377 mm of the depth; the front frame beyond (z 377-400) carries the door
+  // seal on its land, and its clear opening is taken as 20 mm in from the box outline (assumed,
+  // to measure). Rim strips 10 mm thick line the inner edges of that frame opening on the hinge
+  // side, the top and the bottom up to 3 mm short of the door; the lock side and the corners the
+  // lock bar reaches stay bare. The door piece fits inside the strips with 5 mm play and stops 5 mm
+  // short of the lock bar path (x 540-575 on the door, assumed).
   const LINING = 20;
   const LINING_BACK = 10;
   const FLAT = 377;
+  const RIM = 10;
+  const PLAY = 5;
+  const LOCK_BAR = 540;
+  const LINING_FILL = '#5b6168';
+  // Climate unit openings in the left wall (placeholders until the cut-out drawing): z, y = the
+  // edges from the back wall and the box top, w along the depth, h the height.
+  const UNIT_RET = { z: S.encZ(-100), y: S.encY(B.base + A.bottom + A.h - 20), w: 200, h: 70 };
+  const UNIT_COLD = { z: S.encZ(-S.duct.w / 2), y: S.encY(hose.boxY + S.duct.h / 2), w: S.duct.w, h: S.duct.h };
+  // Lining cut-outs round the unit openings, stepped to flare towards the box: the wall layer
+  // (the first 10 mm of the foam) keeps 30 mm round the opening, the face layer 45 mm. Above the
+  // return opening the margin is 20 mm in both layers: the unit's top edge outside and -GQ3
+  // inside limit it there.
+  const CUT_WALL = 30;
+  const CUT_FACE = 45;
+  const CUT_RET_TOP = 20;
+  // The booster suction duct's mouth stands 60 mm from the face of the left lining.
+  const DUCT_MOUTH = LINING + 60;
 
   // Terminal blocks of one designation in a row, closed by its end plate.
   const block = (ref, types, end) => types.map((part) => ({ ref, part })).concat(end ? [{ ref, part: end }] : []);
@@ -42,6 +63,25 @@ Wiring.cabinet = (function () {
     z: S.encZ(0) - port.stubOut, y: S.encY(port.boxY) - port.stubOut, in: inside, out: S.stubs ? B.z0 - S.stubs.box : 30,
     note: `stub D${port.stubOut * 2} for the ${port.id} / ${port.od} mm run at Y ${port.boxY} (site.js)`
   });
+
+  // Opening round a unit opening with a margin (top: the margin above it), in side wall terms.
+  const cutAround = (o, margin, top) => ({ z0: o.z - margin, z1: o.z + o.w + margin, y0: o.y - top, y1: o.y + o.h + margin });
+  // One layer of side wall lining (x, w across the wall) over the flat part of the wall, with
+  // rectangular holes (z0, z1 along the depth, y0, y1 from the box top; holes apart in height).
+  const sideLayer = (x, w, holes, note) => {
+    const out = [];
+    const band = (y0, y1, spans) => spans.forEach(([z0, z1]) => {
+      if (y1 > y0 && z1 > z0) out.push({ ref: 'lining', label: false, fill: LINING_FILL, x, y: y0, w, h: y1 - y0, z: z0, d: z1 - z0, note });
+    });
+    let y = 0;
+    holes.slice().sort((a, b) => a.y0 - b.y0).forEach((h) => {
+      band(y, h.y0, [[LINING_BACK, FLAT]]);
+      band(h.y0, h.y1, [[LINING_BACK, h.z0], [h.z1, FLAT]]);
+      y = h.y1;
+    });
+    band(y, B.h, [[LINING_BACK, FLAT]]);
+    return out;
+  };
 
   return {
     enclosure: {
@@ -208,8 +248,8 @@ Wiring.cabinet = (function () {
     // cut-outs"); -EC1 is centred on it.
     walls: [
       { ref: 'EC1', wall: 'left', z: A.zEnc, y: S.encY(B.base + A.bottom + A.h), w: A.w, h: A.h, in: 2, out: A.d, tag: 'OC 8708YF', note: `outside on the left wall, away from the tower, ${A.bottom} mm above the box bottom on the cradle; cut-outs from its drawing (missing)` },
-      { ref: 'EC1-ret', label: 'EC1 return air in', tag: 'placeholder', wall: 'left', inside: true, z: S.encZ(-100), y: S.encY(B.base + A.bottom + A.h - 20), w: 200, h: 70, in: 3, out: 0, fill: '#e8a87c', note: 'placeholder: position and size from the cut-out drawing (missing)' },
-      { ref: 'EC1-cold', label: 'EC1 cold air out', tag: 'placeholder', wall: 'left', inside: true, z: S.encZ(-S.duct.w / 2), y: S.encY(hose.boxY + S.duct.h / 2), w: S.duct.w, h: S.duct.h, in: 3, out: 0, fill: '#6fa8dc', note: 'placeholder: at the hose height so the duct runs straight; position and size from the cut-out drawing (missing)' },
+      { ref: 'EC1-ret', label: 'EC1 return air in', tag: 'placeholder', wall: 'left', inside: true, z: UNIT_RET.z, y: UNIT_RET.y, w: UNIT_RET.w, h: UNIT_RET.h, in: 3, out: 0, fill: '#e8a87c', note: 'placeholder: position and size from the cut-out drawing (missing)' },
+      { ref: 'EC1-cold', label: 'EC1 cold air out', tag: 'placeholder', wall: 'left', inside: true, z: UNIT_COLD.z, y: UNIT_COLD.y, w: UNIT_COLD.w, h: UNIT_COLD.h, in: 3, out: 0, fill: '#6fa8dc', note: 'placeholder: at the hose height so the duct runs straight; position and size from the cut-out drawing (missing)' },
       // -GQ3 stands 10 mm in front of the front face of ducts D1 and V1 (z 75), so its outlet face
       // blows clear across the box.
       { ref: 'GQ3', group: 'cooling', label: 'GQ3 box fan 2', tag: 'X22', wall: 'left', inside: true, z: 85, y: 50, w: 92, h: 92, in: 25, out: 0, note: 'placeholder, 92 x 92 x 25 mm 12 V 4-wire PC fan (Arctic P9 Max class): -KF2 X22, box circulation of the hot top zone; in front of ducts D1 and V1 so its outlet is not blocked' },
@@ -259,21 +299,33 @@ Wiring.cabinet = (function () {
     // outlet with an open gap, so the unit blows freely into the box; it ends at the booster.
     // Path OPEN: the outlet position comes with the cut-out drawing.
     airDucts: [
-      { ref: 'cold-duct', title: 'booster suction duct (path OPEN)', x: S.duct.gap, y: S.encY(hose.boxY + S.duct.h / 2), w: B.w - S.duct.gap - booster.depth, h: S.duct.h, z: S.encZ(-S.duct.w / 2), d: S.duct.w, note: `${S.duct.w} x ${S.duct.h} mm on the hose axis; mouth ${S.duct.gap} mm from the unit outlet (open gap, assumed), into the booster -GQ1` }
+      { ref: 'cold-duct', title: 'booster suction duct (path OPEN)', x: DUCT_MOUTH, y: S.encY(hose.boxY + S.duct.h / 2), w: B.w - DUCT_MOUTH - booster.depth, h: S.duct.h, z: S.encZ(-S.duct.w / 2), d: S.duct.w, note: `${S.duct.w} x ${S.duct.h} mm on the hose axis; mouth ${DUCT_MOUTH - LINING} mm from the face of the left lining in front of the unit outlet (open gap), into the booster -GQ1` }
     ],
 
-    // Lining pieces (engine/cabinet3d.js layoutAir), enclosure coordinates. Cut-outs, not drawn:
-    // the climate unit's return and outlet openings, -GQ3, -BT7 and the door braid stud (left
-    // wall); the hose and conduit stubs, -GQ1, the braid sleeve bond and -XE2 (right wall); -BG3
-    // (top); the glands, the breathers (open through the lining), -RF1, -BL1, the gland plate
-    // braid and the -EB3 bracket (bottom); the backstuds and the plate braid (back); -SF1 (door).
+    // Lining pieces (engine/cabinet3d.js layoutAir), enclosure coordinates. The cut-outs round
+    // the climate unit's openings are drawn (stepped). Cut-outs, not drawn: -GQ3 and the door
+    // braid stud (left wall; -BT7 stands in the outlet cut-out); the hose and conduit stubs,
+    // -GQ1, the braid sleeve bond and -XE2 (right wall); -BG3 (top); the glands, the breathers
+    // (open through the lining), -RF1, -BL1, the gland plate braid and the -EB3 bracket
+    // (bottom); the backstuds and the plate braid (back); -SF1 (door).
     lining: [
-      { ref: 'lining', title: 'box lining 20 mm', fill: '#5b6168', x: 0, y: 0, w: LINING, h: B.h, z: LINING_BACK, d: FLAT - LINING_BACK, note: 'K-Flex ST self-adhesive 19 mm (EN 13501-1 B-s3,d0), left wall' },
-      { ref: 'lining', label: false, fill: '#5b6168', x: B.w - LINING, y: 0, w: LINING, h: B.h, z: LINING_BACK, d: FLAT - LINING_BACK, note: 'right wall' },
-      { ref: 'lining', label: false, fill: '#5b6168', x: LINING, y: 0, w: B.w - 2 * LINING, h: LINING, z: LINING_BACK, d: FLAT - LINING_BACK, note: 'top' },
-      { ref: 'lining', label: false, fill: '#5b6168', x: LINING, y: B.h - LINING, w: B.w - 2 * LINING, h: LINING, z: LINING_BACK, d: FLAT - LINING_BACK, note: 'bottom, over the gland plate' },
-      { ref: 'lining', label: false, fill: '#5b6168', x: 0, y: 0, w: B.w, h: B.h, z: 0, d: LINING_BACK, note: 'back wall, 10 mm behind the mounting plate (plate offset 15 mm assumed)' },
-      { ref: 'lining', label: false, fill: '#5b6168', on: 'door', x: 40, y: 40, w: 480, h: 720, z: B.d - LINING, d: LINING, note: 'door, inside its folded rim, clear of the lock bar' }
+      { ref: 'lining', title: 'box lining 20 mm', fill: LINING_FILL, x: B.w - LINING, y: 0, w: LINING, h: B.h, z: LINING_BACK, d: FLAT - LINING_BACK, note: 'K-Flex ST self-adhesive 19 mm (EN 13501-1 B-s3,d0), right wall' },
+      ...sideLayer(0, LINING / 2, [
+        cutAround(UNIT_RET, CUT_WALL, CUT_RET_TOP),
+        cutAround(UNIT_COLD, CUT_WALL, CUT_WALL)
+      ], 'left wall, wall layer, cut out round the unit openings'),
+      ...sideLayer(LINING / 2, LINING / 2, [
+        cutAround(UNIT_RET, CUT_FACE, CUT_RET_TOP),
+        cutAround(UNIT_COLD, CUT_FACE, CUT_FACE)
+      ], 'left wall, face layer, cut out wider round the unit openings'),
+      { ref: 'lining', label: false, fill: LINING_FILL, x: LINING, y: 0, w: B.w - 2 * LINING, h: LINING, z: LINING_BACK, d: FLAT - LINING_BACK, note: 'top' },
+      { ref: 'lining', label: false, fill: LINING_FILL, x: LINING, y: B.h - LINING, w: B.w - 2 * LINING, h: LINING, z: LINING_BACK, d: FLAT - LINING_BACK, note: 'bottom, over the gland plate' },
+      { ref: 'lining', label: false, fill: LINING_FILL, x: 0, y: 0, w: B.w, h: B.h, z: 0, d: LINING_BACK, note: 'back wall, 10 mm behind the mounting plate (plate offset 15 mm assumed)' },
+      // Rim strips on the inner edges of the front frame opening, z 377-397.
+      { ref: 'lining', label: false, fill: LINING_FILL, x: LINING, y: LINING, w: RIM, h: B.h - 2 * LINING, z: FLAT, d: B.d - FLAT - 3, note: 'rim strip, hinge side of the frame opening' },
+      { ref: 'lining', label: false, fill: LINING_FILL, x: LINING + RIM, y: LINING, w: LOCK_BAR - PLAY - (LINING + RIM), h: RIM, z: FLAT, d: B.d - FLAT - 3, note: 'rim strip, top of the frame opening, up to the lock bar path' },
+      { ref: 'lining', label: false, fill: LINING_FILL, x: LINING + RIM, y: B.h - LINING - RIM, w: LOCK_BAR - PLAY - (LINING + RIM), h: RIM, z: FLAT, d: B.d - FLAT - 3, note: 'rim strip, bottom of the frame opening, up to the lock bar path' },
+      { ref: 'lining', label: false, fill: LINING_FILL, on: 'door', x: LINING + RIM + PLAY, y: LINING + RIM + PLAY, w: LOCK_BAR - PLAY - (LINING + RIM + PLAY), h: B.h - 2 * (LINING + RIM + PLAY), z: B.d - LINING, d: LINING, note: 'door, inside the rim strips with 5 mm play and 5 mm short of the lock bar' }
     ],
 
     panels: [],
