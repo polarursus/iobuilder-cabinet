@@ -5,8 +5,8 @@ Wiring.siteParts = Wiring.siteParts || {};
 // (cad/TOWER_LH-POC-ASSY3/split.json), already in the site frame at the PoC lift of 375 mm; they
 // move with the drive chain (lift = towerParams.dz). bbox = the converted model's extent
 // (cad/models.json), used for the box drawn until the models load and for picking. The printed
-// PoC tube is replaced by the metal tube (tower-inside.js); the PoC frame, plates and plexiglass
-// are a see-through comparison layer.
+// PoC tube is replaced by the metal tube (tower-inside.js), which takes its arched openings and
+// base disc; the PoC tube, frame, plates and plexiglass are a see-through comparison layer.
 Wiring.siteParts.poc = (function () {
   'use strict';
 
@@ -27,6 +27,9 @@ Wiring.siteParts.poc = (function () {
     part('poc-platform', 'Rotating platform, V-ring, inner ring (PoC)', 'rotating', '#8099b8', [[-163, 842.7, -163], [163, 889.7, 163]]),
     part('poc-mirror-mount', 'Mirror mount and fixing plug (PoC)', 'rotating', '#6b8099', [[-104.2, 889.7, 13.2], [104.2, 1139.7, 142.5]]),
     part('poc-mirror', '45 deg mirror (PoC)', 'rotating', '#cce6f7', [[-68.8, 1026.3, -68.4], [67.4, 1164, 96.5]]),
+    part('poc-tube', 'PoC printed tube (two halves) with base disc: the reference of the arched openings', 'ghost', '#8ca8c7', [[-111.5, 383.3, -111.5], [111.5, 883.7, 111.5]], {
+      layer: 'poc-frame', alpha: 0.12, edges: false, model: { file: `${dir}/poc-tube.glb`, opacity: 0.22 }
+    }),
     part('poc-frame-ghost', 'PoC frame, plates and plexiglass (replaced in the MVP)', 'ghost', '#8c9ebf', [[-350, 57.7, -350], [350, 850.7, 350]], {
       layer: 'poc-frame', alpha: 0.12, edges: false, model: { file: `${dir}/poc-frame-ghost.glb`, opacity: 0.18 }
     })
