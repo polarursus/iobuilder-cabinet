@@ -11,6 +11,7 @@ Wiring.cabinet3dView = (function () {
   const ST = () => Wiring.cabinet3dStage;
 
   function applyVisibility(stage, state) {
+    if (stage.site) stage.site.apply(state);
     stage.sections.shell.visible = state.shell;
     stage.sections.door.visible = state.door;
     stage.sections.wires.visible = state.wires;
@@ -90,7 +91,11 @@ Wiring.cabinet3dView = (function () {
   // Returns { state, set(key, value), refresh() } for toggles switched and the wire visibility
   // applied again from elsewhere. Picking a cabling filter ends a wire search.
   function bindToolbar(stage, root, onView) {
-    const state = { labels: true, door: true, shell: true, wires: true, marks: true, ontop: false, scope: 'all' };
+    const state = { labels: true, door: true, shell: true, wires: true, marks: true, ontop: false, scope: 'all', section: false, air: false, motion: false, dooropen: false };
+    // Toggles added at run time (the layers of a site assembly) bring their default in data-on.
+    root.querySelectorAll('[data-toggle]').forEach((btn) => {
+      if (!(btn.dataset.toggle in state)) state[btn.dataset.toggle] = btn.dataset.on === 'true';
+    });
     root.querySelectorAll('[data-view]').forEach((btn) => {
       btn.addEventListener('click', () => onView(btn.dataset.view));
     });
@@ -259,6 +264,7 @@ Wiring.cabinet3dView = (function () {
     stage.root = container;
     stage.applyWireLayer = () => applyWireLayer(stage);
     C3().populate(stage, model);
+    if (Wiring.cabinet3dSite) stage.site = Wiring.cabinet3dSite.attach(stage, container, model, cab);
     // The first view is framed once the host has a size; the camera aspect enters the fit.
     // stage.initialView: a preset asked for before that (the flow result opens on its plane).
     let framed = false;
@@ -309,7 +315,15 @@ Wiring.cabinet3dView = (function () {
       const btn = container.querySelector('[data-measure]');
       if (btn) btn.hidden = true;
     }
-    if (Wiring.cabinet3dStep) Wiring.cabinet3dStep.attach(stage, { root: container, onChange: () => hover && hover.refresh() });
+    if (Wiring.cabinet3dStep) {
+      Wiring.cabinet3dStep.attach(stage, {
+        root: container,
+        onChange: () => {
+          if (hover) hover.refresh();
+          if (stage.site) stage.site.apply(toggles.state);
+        }
+      });
+    }
     if (Wiring.cfdOverlay && routed) Wiring.cfdOverlay.bind(stage, container);
     applyTheme(stage);
     frame();

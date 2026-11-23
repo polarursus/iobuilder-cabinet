@@ -409,7 +409,7 @@ Wiring.model = (function () {
       ferrules,
       lugs,
       stock,
-      openItems: data.openItems,
+      openItems: siteOpenItems(data),
       bundleCoreEnds: bundleEnds.length,
       progress: checkProgress(links, state.checks),
       stats: {
@@ -423,6 +423,12 @@ Wiring.model = (function () {
         warnings: warnings.length
       }
     };
+  }
+
+  // Open items of data.js plus those of the project's site assembly (cabinet3d-assembly.js).
+  function siteOpenItems(data) {
+    const extra = Wiring.cabinet3dAssembly ? Wiring.cabinet3dAssembly.openItems() : [];
+    return extra.length ? (data.openItems || []).concat(extra) : data.openItems;
   }
 
   function exportDocument(data, sheetDefs, state) {

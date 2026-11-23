@@ -12,6 +12,7 @@ Wiring.cabinet3dList = (function () {
     { key: 'openings', title: 'Openings' },
     { key: 'air', title: 'Air ducts' },
     { key: 'outside', title: 'Outside the enclosure' },
+    { key: 'site', title: 'Site and tower' },
     { key: 'accessories', title: 'Rail accessories' },
     { key: 'reserve', title: 'Reserved space' },
     { key: 'enclosure', title: 'Enclosure' }
@@ -144,7 +145,8 @@ Wiring.cabinet3dList = (function () {
       let shown = 0;
       entries.forEach((e) => {
         const ok = terms.every((t) => e.hay.includes(t));
-        buttons.get(e).parentElement.hidden = !ok;
+        const b = buttons.get(e);
+        if (b) b.parentElement.hidden = !ok;
         if (ok) shown++;
       });
       els.list.querySelectorAll('.pl-group').forEach((sec) => {

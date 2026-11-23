@@ -2,13 +2,15 @@
 'use strict';
 
 // Converts every STEP / IGES file under cad/ into a binary glTF (.glb) next to it and writes
-// cad/models.json, the index the 3D view reads. A file is converted again only when its
-// content or the tessellation settings change; a model whose source is not in cad/ keeps its
-// entry while its .glb is there. Usage: node tools/step-to-glb.js [--force]
+// cad/models.json, the index the 3D view reads. A STEP that a split.json claims is cut into one
+// model per part instead (tools/step-split.js). A file is converted again only when its
+// content, its split or the tessellation settings change; a model whose source is not in cad/
+// keeps its entry while its .glb is there. Usage: node tools/step-to-glb.js [--force]
 
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const split = require('./step-split.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const CAD = path.join(ROOT, 'cad');
@@ -152,12 +154,19 @@ async function main() {
     console.log('No cad/ folder; nothing to convert.');
     return;
   }
-  const sources = findSources(CAD).sort();
+  const splits = split.readSplits(CAD);
+  const claimed = split.claimedSources(splits);
+  const sources = findSources(CAD).sort().filter((src) => !claimed.has(src));
   const old = readIndex();
   const files = {};
   let occt = null;
   let converted = 0;
   let failed = 0;
+  for (const s of splits) {
+    const r = await convertSplit(s, old, files, force, async () => { occt = occt || await require(OCCT)(); return occt; });
+    converted += r.converted;
+    failed += r.failed;
+  }
   for (const src of sources) {
     const rel = path.relative(CAD, src).split(path.sep).join('/');
     const out = src.replace(SOURCE, '.glb');
@@ -212,6 +221,65 @@ async function main() {
   }
   console.log(`${Object.keys(sorted).length} models ready, ${converted} converted${kept ? `, ${kept} kept without their source` : ''}${failed ? `, ${failed} failed` : ''}.`);
   if (failed) process.exitCode = 1;
+}
+
+// Parts of one split.json: each source is read once, and only when one of its parts is missing
+// or out of date.
+async function convertSplit(s, old, files, force, getOcct) {
+  const result = { converted: 0, failed: 0 };
+  const bySource = new Map();
+  (s.spec.parts || []).forEach((part) => {
+    if (!bySource.has(part.source)) bySource.set(part.source, []);
+    bySource.get(part.source).push(part);
+  });
+  for (const [key, parts] of bySource) {
+    const file = (s.spec.sources || {})[key];
+    const src = file && path.join(s.dir, file);
+    if (!src || !fs.existsSync(src)) continue;
+    const rel = path.relative(CAD, src).split(path.sep).join('/');
+    const data = fs.readFileSync(src);
+    const todo = [];
+    parts.forEach((part) => {
+      const transform = (s.spec.transforms || {})[part.transform] || null;
+      const out = path.join(s.dir, `${part.id}.glb`);
+      const outRel = path.relative(CAD, out).split(path.sep).join('/');
+      const hash = split.partHash(data, part, transform, SETTINGS);
+      const prev = old.files[outRel];
+      if (!force && prev && prev.hash === hash && fs.existsSync(out)) files[outRel] = prev;
+      else todo.push({ part, transform, out, outRel, hash });
+    });
+    if (!todo.length) continue;
+    const occt = await getOcct();
+    const started = Date.now();
+    process.stdout.write(`  ${rel} (${todo.length} parts) ... `);
+    let res;
+    try {
+      res = /\.(igs|iges)$/i.test(src) ? occt.ReadIgesFile(new Uint8Array(data), PARAMS) : occt.ReadStepFile(new Uint8Array(data), PARAMS);
+    } catch (err) {
+      res = { success: false, error: err.message };
+    }
+    if (!res || !res.success || !res.meshes || !res.meshes.length) {
+      result.failed += todo.length;
+      console.log(`failed${res && res.error ? `: ${res.error}` : ''}`);
+      continue;
+    }
+    console.log(`${res.meshes.length} meshes, ${((Date.now() - started) / 1000).toFixed(1)} s`);
+    todo.forEach((t) => {
+      try {
+        const { glb, min, max, triangles } = writeGlb(split.partGroups(res.meshes, t.part, t.transform, DEFAULT_COLOR), t.part.id);
+        const tmp = `${t.out}.tmp`;
+        fs.writeFileSync(tmp, glb);
+        fs.renameSync(tmp, t.out);
+        files[t.outRel] = { source: rel, split: t.part.id, hash: t.hash, bytes: glb.length, triangles, min, max };
+        result.converted++;
+        console.log(`    ${t.part.id}: ${triangles} triangles, ${(glb.length / 1048576).toFixed(1)} MB`);
+      } catch (err) {
+        result.failed++;
+        console.log(`    ${t.part.id}: failed: ${err.message}`);
+      }
+    });
+  }
+  return result;
 }
 
 main().catch((err) => {

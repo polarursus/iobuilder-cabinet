@@ -46,10 +46,13 @@ Wiring.projectLoader = (function () {
   if (asked && asked === id) remember(id);
 
   // Inserts the scripts of the page in order: 'project:<file>' entries become the chosen
-  // project's file when the registry lists it, and are skipped otherwise. Dynamic scripts with
+  // project's file when the registry lists it, and are skipped otherwise; 'project:*' becomes
+  // the project's files that no other entry names, in registry order. Dynamic scripts with
   // async off run in insertion order, one after the other.
   function loadPage(list) {
-    list.forEach((item) => {
+    const named = new Set(list.filter((i) => i.startsWith('project:') && i !== 'project:*').map((i) => i.slice(8)));
+    const expanded = list.flatMap((item) => (item === 'project:*' ? entry.files.filter((f) => !named.has(f)).map((f) => `project:${f}`) : [item]));
+    expanded.forEach((item) => {
       let src = item;
       if (item.startsWith('project:')) {
         const name = item.slice(8);

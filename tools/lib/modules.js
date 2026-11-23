@@ -32,9 +32,9 @@ function modulePath(name) {
 }
 
 // Loaded before any other module, in the order of the page: the parts lookup and the settings,
-// the parts library, the project's settings, part map and thermal inputs.
+// the parts library, the project's settings, part map, thermal inputs and site layout.
 const PRELUDE = [['engine', 'parts-lookup.js'], ['engine', 'settings.js'], ['parts', 'terminals.js'], ['parts', 'devices.js'], ['parts', 'markers.js'],
-  ['project', 'project.js'], ['project', 'parts.js'], ['project', 'thermal.js']];
+  ['project', 'project.js'], ['project', 'parts.js'], ['project', 'thermal.js'], ['project', 'site.js']];
 
 function prelude() {
   global.window = global;

@@ -354,7 +354,8 @@ Wiring.cabinet3d = (function () {
     layoutOutside(ctx);
     layoutWalls(ctx);
     layoutAir(ctx);
-    return { frame: ctx.F, items: ctx.items, labels: ctx.labels, groups: ctx.groups };
+    const site = Wiring.cabinet3dAssembly ? Wiring.cabinet3dAssembly.layout(ctx) : null;
+    return { frame: ctx.F, items: ctx.items, labels: ctx.labels, groups: ctx.groups, site };
   }
 
   /* three.js objects */
@@ -378,6 +379,8 @@ Wiring.cabinet3d = (function () {
   }
 
   function makeObject(item) {
+    // Parts of a site assembly carry their own geometry, already in world coordinates.
+    if (item.prims && Wiring.assemblyGeom) return Wiring.assemblyGeom.object(item);
     const geo = geometryFor(item);
     const edges = new THREE.EdgesGeometry(geo, 30);
     let obj;
@@ -453,11 +456,26 @@ Wiring.cabinet3d = (function () {
 
   function populate(stage, model) {
     const shell = makeShell(model.frame);
-    stage.sections = { shell: shell.shell, door: shell.door, plate: new THREE.Group(), roof: new THREE.Group(), outside: new THREE.Group(), walls: new THREE.Group(), wires: new THREE.Group(), marks: new THREE.Group() };
+    stage.sections = { shell: shell.shell, door: shell.door, plate: new THREE.Group(), roof: new THREE.Group(), outside: new THREE.Group(), walls: new THREE.Group(), site: new THREE.Group(), air: new THREE.Group(), wires: new THREE.Group(), marks: new THREE.Group() };
+    stage.sections.air.visible = false;
     Object.values(stage.sections).forEach((g) => stage.scene.add(g));
     stage.bounds.set(new THREE.Vector3(0, 0, 0), new THREE.Vector3(model.frame.W, model.frame.H, model.frame.D));
+    // Parts of a layer (meta.layer) sit in one group per layer, shown by its toggle.
+    stage.layerGroups = {};
+    const parentOf = (item) => {
+      const layer = item.meta && item.meta.layer;
+      if (!layer) return stage.sections[item.section];
+      if (!stage.layerGroups[layer]) {
+        stage.layerGroups[layer] = new THREE.Group();
+        stage.layerGroups[layer].visible = false;
+        stage.sections[item.section].add(stage.layerGroups[layer]);
+      }
+      return stage.layerGroups[layer];
+    };
     model.items.forEach((item) => {
-      stage.sections[item.section].add(makeObject(item));
+      parentOf(item).add(makeObject(item));
+      // Large overlays (a sight plane) do not set the framing of the views.
+      if (item.noBounds) return;
       stage.bounds.expandByPoint(new THREE.Vector3().fromArray(item.box.min));
       stage.bounds.expandByPoint(new THREE.Vector3().fromArray(item.box.max));
     });

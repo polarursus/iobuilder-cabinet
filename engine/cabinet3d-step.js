@@ -79,8 +79,30 @@ Wiring.cabinet3dStep = (function () {
     return list.length ? [list] : [];
   }
 
+  // A model converted in the frame of a site assembly stands where the assembly frame puts it
+  // (entry.frame, column-major world matrix), whatever its box; opacity < 1 draws it see-through.
+  function placeNative(entry, scene) {
+    const holder = new THREE.Group();
+    holder.add(scene.clone(true));
+    holder.applyMatrix4(new THREE.Matrix4().fromArray(entry.frame));
+    return holder;
+  }
+
+  function seeThrough(holder, opacity) {
+    holder.traverse((o) => {
+      if (!o.isMesh) return;
+      o.material = o.material.clone();
+      Object.assign(o.material, { transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide });
+    });
+    return holder;
+  }
+
   // One model instance fitted to the union box of its targets; returned unattached.
   function place(entry, scene, targets) {
+    if (entry.frame) {
+      const holder = placeNative(entry, scene);
+      return typeof entry.opacity === 'number' && entry.opacity < 1 ? seeThrough(holder, entry.opacity) : holder;
+    }
     const rot = rotation(entry.axes);
     if (!rot) throw new Error(`${entry.ref ? `-${entry.ref}` : entry.part}: axes ${JSON.stringify(entry.axes)} are not a rotation`);
     const target = new THREE.Box3();

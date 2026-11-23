@@ -212,6 +212,13 @@
 .c3d .tool-group > button[data-measure][aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
 .c3d .c3d-measure { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; font-size: 14px; }
 .c3d .c3d-measure[hidden] { display: none; }
+.c3d .c3d-notes { margin-top: 10px; font-size: 12px; line-height: 1.45; color: var(--ink-2); }
+.c3d .c3d-notes h3 { margin: 10px 0 4px; font-size: 12px; color: var(--ink); }
+.c3d .c3d-notes ul, .c3d .c3d-notes ol { margin: 0; padding-left: 18px; }
+.c3d .c3d-notes li { margin: 2px 0; }
+.c3d .c3d-notes p { margin: 4px 0; }
+.c3d .c3d-notes .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 0; list-style: none; }
+.c3d .c3d-notes summary { cursor: pointer; }
 .c3d .c3d-measure button { cursor: pointer; }
 .c3d .c3d-measure button:focus-visible, .c3d .c3d-measure input:focus-visible { outline: 2px solid var(--info); outline-offset: 1px; }
 

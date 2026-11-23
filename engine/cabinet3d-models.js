@@ -16,6 +16,9 @@ window.Wiring = window.Wiring || {};
 //          middle of the model, lands on the box centre. Rail parts need none: their boxes
 //          carry the off-centre clip position (railAt in cabinet.js), so the middles match.
 //   fit    'stretch' scales the model to its box (rails cut to length).
+//   frame  column-major world matrix of a model converted in a site assembly's frame
+//          (cabinet3d-assembly.js); the model stands there instead of being fitted to a box.
+//   opacity  below 1 draws the model see-through.
 Wiring.cabinetModels = (function () {
   'use strict';
 
@@ -34,5 +37,7 @@ Wiring.cabinetModels = (function () {
     if (j.model) out.push(Object.assign({ part: `JUMPER-${code}` }, j.model));
   });
   byRef(project.rails);
+  // Parts of a site assembly drawn by converted models, placed in the assembly frame.
+  if (Wiring.cabinet3dAssembly) Wiring.cabinet3dAssembly.models().forEach((m) => out.push(m));
   return out;
 })();

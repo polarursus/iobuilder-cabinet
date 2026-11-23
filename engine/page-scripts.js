@@ -1,8 +1,9 @@
 window.Wiring = window.Wiring || {};
 
 // Scripts of the page after the vendor libraries, in load order: parts library and settings,
-// then engine modules with the project files ('project:<file>') in their places. The project
-// loader (project-loader.js) inserts them for the chosen project.
+// then engine modules with the project files ('project:<file>') in their places; 'project:*'
+// stands for the project's other files, in registry order. The project loader
+// (project-loader.js) inserts them for the chosen project.
 Wiring.pageScripts = [
   'engine/parts-lookup.js',
   'engine/settings.js',
@@ -12,10 +13,13 @@ Wiring.pageScripts = [
   'project:project.js',
   'project:parts.js',
   'project:thermal.js',
+  'project:site.js',
   'project:data.js',
   'project:sheets.js',
   'engine/shell-sections.js',
   'project:cabinet.js',
+  'project:*',
+  'engine/cabinet3d-assembly.js',
   'engine/sheet-frame.js',
   'engine/model.js',
   'engine/cabinet-calc.js',
@@ -90,6 +94,9 @@ Wiring.pageScripts = [
   'engine/schematic.js',
   'engine/schematic-view.js',
   'engine/cabinet3d-models.js',
+  'engine/assembly-geom.js',
+  'engine/cabinet3d-air.js',
+  'engine/cabinet3d-site.js',
   'engine/cabinet3d.js',
   'engine/cabinet3d-zoom.js',
   'engine/cabinet3d-stage.js',
