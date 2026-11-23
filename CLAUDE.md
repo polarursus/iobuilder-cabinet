@@ -105,10 +105,13 @@ menu runner (it remembers the last choice; 7 = build, export, validate, run all,
 `sim-grid.js`). The lh-mvp study models the box and the tower in one domain: `tower-sim.js` builds
 the box from the 3D cabinet layout (`tools/lib/sim-project.js` loads the engine modules it needs);
 the climate unit, booster, hose, conduit and box fans are lumped links (`tools/sim/src/links.cpp`),
-the membrane vent is a vent. Each run is solved on an 8 mm grid, then on a finer one from it
+the box breather is a vent. Each run is solved on an 8 mm grid, then on a finer one from it
 (lh-mvp uses `--cell 5`: about 30 min per run, two at a time, about 1 h for the study). Results go
 to `projects/<id>/sim/`, which is generated and never committed: `<run>.json` plus the whole 3D
-field `<run>.field.json/.bin` (about 10 MB per run at 5 mm). The 3D toolbar's Air result overlay
+field `<run>.field.json/.bin` (about 10 MB per run at 5 mm); each run summary carries `lossByPart`
+(W per part and face direction). What-if grids: `tools/sim-export.js --option key=value --tag name`
+(for example `--option boxLining=20 --tag lined20`) writes `grid-<h>mm-<tag>.*` and leaves
+`runs.json` alone. The 3D toolbar's Air result overlay
 (`engine/sim-results.js`, `engine/cabinet3d-sim.js`) reads them by GET, cuts the field exactly at
 the section plane (air cells only) and, with Flow, animates particles on the kept side
 (`engine/cabinet3d-sim-flow.js`; still streamlines under reduced motion). After any change to the
