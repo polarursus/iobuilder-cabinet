@@ -18,6 +18,8 @@ window.Wiring = window.Wiring || {};
 //         (x, y) for 'z', (z, y) for 'x'
 //   tube  { points: [[x, y, z], ...], r, curve }          round section along the points, through
 //         them as a centripetal Catmull-Rom curve when curve is true
+//   mesh  { points: [[x, y, z], ...], faces: [[i, j, k(, l)], ...] }  triangles or quads by point
+//         index, for shapes the others cannot make (a view frustum)
 Wiring.assemblyGeom = (function () {
   'use strict';
 
@@ -127,6 +129,18 @@ Wiring.assemblyGeom = (function () {
     return new THREE.TubeGeometry(path, Math.max(24, pts.length * 12), s.r, 16, false);
   }
 
+  function mesh(s) {
+    const pos = [];
+    s.faces.forEach((f) => {
+      const tris = f.length === 4 ? [[f[0], f[1], f[2]], [f[0], f[2], f[3]]] : [f];
+      tris.forEach((t) => t.forEach((i) => pos.push(...s.points[i])));
+    });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.computeVertexNormals();
+    return g;
+  }
+
   function build(spec) {
     let list;
     if (spec.box) {
@@ -139,6 +153,7 @@ Wiring.assemblyGeom = (function () {
     else if (spec.ring) list = ring(spec.ring);
     else if (spec.plate) list = [plate(spec.plate)];
     else if (spec.tube) list = [tube(spec.tube)];
+    else if (spec.mesh) list = [mesh(spec.mesh)];
     else list = [];
     list.forEach((g) => {
       if (spec.rotY) g.rotateY(spec.rotY * D2R);

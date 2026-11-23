@@ -1,11 +1,13 @@
 window.Wiring = window.Wiring || {};
 Wiring.siteParts = Wiring.siteParts || {};
 
-// Sight line of the camera at the lens height and the sector of the +-180 deg turn that the
-// box, its sun shield, the climate unit or the outside probe block. An obstacle blocks where it
-// reaches into the lens's vertical field (half angle from the 24 mm sensor height and the 600 mm
-// focal length) over its distance from the window; its angular width grows by the horizontal half
-// field. Angles: phi from +Z towards +X (site frame); head angle = phi - 180 (0 = home).
+// Field of view of the camera: the beam it sees (the 150 mm entrance pupil of the 600 mm f/4
+// lens widening by the field of the Sony a9 III sensor behind the 1.4x teleconverter, 840 mm),
+// drawn from the pane outwards and turning with the head, and the working sector at the lens
+// height with the part the box, its sun shield, the climate unit or the outside probe block. An
+// obstacle blocks where it reaches into the vertical field over its distance from the window;
+// its angular width grows by the horizontal half field. Angles: phi from +Z towards +X (site
+// frame); head angle = phi - 180 (0 = home).
 Wiring.towerSight = (function () {
   'use strict';
 
@@ -15,9 +17,12 @@ Wiring.towerSight = (function () {
   const A = S.ac;
   const hx = B.d / 2;
   const lens = S.lensHeight;
-  const focal = 600;
-  const halfV = Math.atan(12 / focal) * 180 / Math.PI;
-  const halfH = Math.atan(18 / focal) * 180 / Math.PI;
+  // Sony a9 III sensor 35.6 x 23.8 mm; FE 600 mm F4 GM with the 1.4x teleconverter: 840 mm,
+  // f/5.6, entrance pupil 600 / 4 = 150 mm (the converter keeps it).
+  const camera = { body: 'Sony a9 III', sensor: [35.6, 23.8], lens: 'FE 600 mm F4 GM + 1.4x teleconverter', focal: 840, fNumber: 5.6, pupil: 150, range: 10000 };
+  const focal = camera.focal;
+  const halfV = Math.atan(camera.sensor[1] / 2 / focal) * 180 / Math.PI;
+  const halfH = Math.atan(camera.sensor[0] / 2 / focal) * 180 / Math.PI;
   const winR = -P.win.paneZ;
   const deg = (r) => r * 180 / Math.PI;
 
@@ -55,6 +60,21 @@ Wiring.towerSight = (function () {
   };
   const tallest = results.reduce((a, r) => (r.top > a.top ? r : a), results[0]);
 
+  // The beam: half width and height at a path length s (mm) from the entrance pupil, which sits
+  // at the lens front; the path runs up to the mirror at the lens height, then out through the
+  // pane. The lens front and the mirror are the PoC model's.
+  const lensTop = 1019.7 + P.dz;
+  const mirror = { x0: -68.8, x1: 67.4 };
+  const pupilToPane = (lens - lensTop) + winR;
+  const at = (s) => [camera.pupil / 2 + s * Math.tan(halfH * Math.PI / 180), camera.pupil / 2 + s * Math.tan(halfV * Math.PI / 180)];
+  const beam = { at: (d) => at(pupilToPane + d), atPane: at(pupilToPane), atMirror: at(lens - lensTop), mirrorWidth: mirror.x1 - mirror.x0, pupilToPane };
+  const ends = [0, camera.range].map((d) => {
+    const [w, h] = beam.at(d);
+    const z = -winR - d;
+    return [[-w, lens - h, z], [w, lens - h, z], [w, lens + h, z], [-w, lens + h, z]];
+  });
+  const frustum = { mesh: { points: ends[0].concat(ends[1]), faces: [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]] } };
+
   // Display: the plane of the sight line over the working sector (green where free, red where
   // blocked) and the line in the home direction, which turns with the head.
   const sector = [180 - P.sector / 2, 180 + P.sector / 2];
@@ -78,11 +98,11 @@ Wiring.towerSight = (function () {
       ...rings(blocked, '#d64545', 0.35)
     ]
   }, {
-    id: 'site-sight-line', label: 'Sight line of the camera (turns with the head)', group: 'sight', moves: 'rotating', layer: 'sight', colour: '#2e9d5b', edges: false, kicker: 'Sight line', frame: false,
-    dims: `from the window at Y ${lens}, home direction away from the box`,
-    prims: [{ cyl: { r: 3, a: [0, lens, -winR], b: [0, lens, -1600] } }]
+    id: 'site-sight-line', label: `Field of view: ${camera.body}, ${camera.lens} (${focal} mm f/${camera.fNumber})`, group: 'sight', moves: 'rotating', layer: 'sight', colour: '#2e9d5b', alpha: 0.18, kicker: 'Sight line', frame: false,
+    dims: `${(2 * halfH).toFixed(2)} x ${(2 * halfV).toFixed(2)} deg; the beam is ${Math.round(2 * beam.atPane[0])} x ${Math.round(2 * beam.atPane[1])} mm at the pane (clear ${2 * P.win.clearHalf} mm), ${beam.at(5000).map((v) => Math.round(2 * v)).join(' x ')} mm at 5 m, ${beam.at(10000).map((v) => Math.round(2 * v)).join(' x ')} mm at 10 m; turns with the head`,
+    prims: [frustum, { cyl: { r: 2, a: [0, lens, -winR], b: [0, lens, -winR - camera.range] }, alpha: 1 }]
   }];
 
-  return { parts, blocked, blockedInSector, width, results, tallest, halfV, halfH, headAngle };
+  return { parts, blocked, blockedInSector, width, results, tallest, halfV, halfH, headAngle, camera, beam };
 })();
 Wiring.siteParts.sight = Wiring.towerSight.parts;

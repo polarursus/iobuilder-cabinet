@@ -116,6 +116,16 @@ Wiring.towerNotes = (function () {
     { title: 'Lens height and the drive chain', items: [
       `On-axis PoC chain (motor below the gearbox, camera and 600 mm lens looking up into the mirror): ${f0(S.lensHeight - P.motorBottom)} mm from the motor bottom to the lens axis, so the lowest lens height with the motor above the reserve is about ${f0(onAxis)} mm (drawn ${S.lensHeight}). It stays there (user 2026-11-23).`
     ] },
+    { title: 'Camera and field of view', items: (() => {
+      const C = V.camera;
+      const B = V.beam;
+      const mm = (a) => a.map((v) => Math.round(2 * v)).join(' x ');
+      return [
+        `${C.body} (${C.sensor.join(' x ')} mm sensor) with the ${C.lens}: ${C.focal} mm f/${C.fNumber}, field ${(2 * V.halfH).toFixed(2)} x ${(2 * V.halfV).toFixed(2)} deg. The drawn beam starts as the ${C.pupil} mm entrance pupil: ${mm(B.at(5000))} mm at 5 m, ${mm(B.at(10000))} mm at 10 m (layer Sight line).`,
+        `Pane: the beam is ${mm(B.atPane)} mm there, inside the ${2 * P.win.clearHalf} mm clear aperture. Mirror: the beam is ${Math.round(2 * B.atMirror[0])} mm wide there, the PoC mirror ${Math.round(B.mirrorWidth)} mm, so the mirror clips the pupil (about ${Math.round((1 - B.mirrorWidth / (2 * B.atMirror[0])) * 100)} % of its width, less light, not less field); a mirror at least ${Math.ceil(2 * B.atMirror[0] / 10) * 10 + 10} mm wide avoids it.`,
+        'Drive chain: the teleconverter (about 20 mm) and the deeper a9 III body make the camera stack about 25 mm longer than the PoC a7 III without converter; the lens front already sits 6.6 mm under the mirror, so tube, platform, mirror and head rise by about 25 mm, the lens height to about 1120 mm. Not drawn yet: the model still carries the PoC camera.'
+      ];
+    })() },
     { title: 'Sight line', items: [sight] },
     { title: 'Open questions', kind: 'question', items: [
       'Rotating joint: brush seal or lip seal in the head floor gap (stage 1: the open joint leaks most of the flow); booster type for about 60 Pa at 40 m3/h, or a wider return path.',
@@ -126,7 +136,8 @@ Wiring.towerNotes = (function () {
       'A plug at the head floor for the PTC and the window sensors, so the head can be lifted off.',
       `Bottom reserve: is ${S.reserve} mm with no openings, entries or electrical parts below it right?`,
       'Sun shield on the box door side: left out, because it would cover the door.',
-      'Booster fan type and size, and the open gap between its duct mouth and the unit outlet.'
+      'Booster fan type and size, and the open gap between its duct mouth and the unit outlet.',
+      'Camera stack with the a9 III and the 1.4x teleconverter: raise tube, platform, mirror and head by about 25 mm (lens at about 1120 mm), and a mirror wide enough for the 150 mm pupil.'
     ] },
     { title: 'Not known, drawn as assumed', items: [
       'ZXS20 gearbox and its cast-iron adapter: no STEP, drawn from the webshop drawing.',

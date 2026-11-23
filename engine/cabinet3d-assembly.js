@@ -5,7 +5,8 @@ window.Wiring = window.Wiring || {};
 // frame (mm, Y up) and the frame's place in the cabinet's world frame:
 //   frame     { rotY: degrees about Y, offset: [x, y, z] }: world = rotY(p) + offset
 //   parts     [{ id, label, group, moves ('rotating', 'stationary', 'flexible'), layer, colour,
-//               alpha, edges, dims, note, prims (engine/assembly-geom.js specs), model: { file,
+//               alpha, edges, dims, note, prims (engine/assembly-geom.js specs: box, cyl, pipe,
+//               ring, plate, tube, mesh), model: { file,
 //               opacity } (a converted model under cad/, in the assembly frame), bbox: [min, max]
 //               (assembly frame; required with a model, else taken from the prims), lift: mm
 //               the part (model, box and prims) moves up in the assembly frame, frame: false
@@ -78,6 +79,8 @@ Wiring.cabinet3dAssembly = (function () {
       const r = spec.tube.r;
       b = boundsOf(spec.tube.points);
       b = { min: b.min.map((v) => v - r), max: b.max.map((v) => v + r) };
+    } else if (spec.mesh) {
+      b = boundsOf(spec.mesh.points);
     } else {
       return null;
     }
