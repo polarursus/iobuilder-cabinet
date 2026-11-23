@@ -25,7 +25,21 @@ Wiring.projectRegistry = {
         {
           "id": "KF2", "ref": "KF2", "title": "-KF2 industrial control board",
           "kicad": "projects/lh-mvp/pcb/kicad/kf2.kicad_pro", "spec": "projects/lh-mvp/pcb/kf2-board.json",
-          "view": "projects/lh-mvp/pcb/view/kf2"
+          "view": "projects/lh-mvp/pcb/view/kf2",
+          "attachments": [
+            {
+              "id": "KF1", "title": "UP Squared 7100 and standoffs",
+              "model": "cad/KF1_up-squared-7100/up-squared-7100.glb",
+              "frame": [0, -1000, 0, 0, -1000, 0, 0, 0, 0, 0, -1000, 0, 16.48, 160.5, 126.6, 1],
+              "cylinders": [
+            { "a": [14.9, 136.5, 1.6], "b": [14.9, 136.5, 26.6], "r": 2.9, "colour": "#c9b37a" },
+            { "a": [14.9, 60.5, 1.6], "b": [14.9, 60.5, 26.6], "r": 2.9, "colour": "#c9b37a" },
+            { "a": [48.9, 136.5, 1.6], "b": [48.9, 136.5, 26.6], "r": 2.9, "colour": "#c9b37a" },
+            { "a": [97.9, 136.5, 1.6], "b": [97.9, 136.5, 26.6], "r": 2.9, "colour": "#c9b37a" },
+            { "a": [97.9, 78.5, 1.6], "b": [97.9, 78.5, 26.6], "r": 2.9, "colour": "#c9b37a" }
+              ]
+            }
+          ]
         }
       ],
       "sim": { "config": "tower-sim.js", "dir": "projects/lh-mvp/sim" },

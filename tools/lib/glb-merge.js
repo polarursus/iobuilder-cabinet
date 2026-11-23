@@ -9,8 +9,10 @@
 // the factor, so every viewer showed the board washed out, while the component models' factors
 // are already linear. --srgb-mesh=<regex> limits the conversion to the materials of the meshes
 // whose names match (kicad-cli names the board's meshes <board>_copper, _pad, _soldermask, ...).
-//   node tools/lib/glb-merge.js in.glb out.glb [--srgb-colours] [--srgb-mesh=^kf2_]
-//   require(...).merge(buffer, { srgbColours, srgbMesh: RegExp }) -> buffer
+// --skip-node=<regex> leaves out every node whose name matches, with its children (a stand-in
+// board, or parts of a vendor model that are not in the assembly).
+//   node tools/lib/glb-merge.js in.glb out.glb [--srgb-colours] [--srgb-mesh=^kf2_] [--skip-node=re]
+//   require(...).merge(buffer, { srgbColours, srgbMesh: RegExp, skipNode: RegExp }) -> buffer
 
 const fs = require('fs');
 
@@ -98,6 +100,7 @@ function merge(buf, opts) {
   };
   function visit(nodeIndex, parent) {
     const node = g.nodes[nodeIndex];
+    if (options.skipNode && options.skipNode.test(node.name || '')) return;
     const m = multiply(parent, local(node));
     if (node.mesh !== undefined) {
       const nm = normalMatrix(m);
@@ -228,12 +231,14 @@ if (require.main === module) {
   const srgbColours = process.argv.includes('--srgb-colours');
   const meshArg = process.argv.find((a) => a.startsWith('--srgb-mesh='));
   const srgbMesh = meshArg ? new RegExp(meshArg.slice('--srgb-mesh='.length)) : null;
+  const skipArg = process.argv.find((a) => a.startsWith('--skip-node='));
+  const skipNode = skipArg ? new RegExp(skipArg.slice('--skip-node='.length)) : null;
   if (!src || !dst) {
     console.error('usage: node tools/lib/glb-merge.js in.glb out.glb');
     process.exit(2);
   }
   const before = parse(fs.readFileSync(src)).json;
-  const out = merge(fs.readFileSync(src), { srgbColours, srgbMesh });
+  const out = merge(fs.readFileSync(src), { srgbColours, srgbMesh, skipNode });
   fs.writeFileSync(dst, out);
   const after = parse(out).json;
   const count = (j) => j.meshes.reduce((s, m) => s + m.primitives.length, 0);
