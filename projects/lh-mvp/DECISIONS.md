@@ -649,7 +649,7 @@ map: `pcb/kf2-board.json`; outputs in `~/Documents/LH/Engineering/MVP/PCB/rev0.3
 
 | Id | Open item | Where |
 |---|---|---|
-| `kf2-open-rom-boot` | The STM32 ROM UART bootloader takes any image (CE technical file, software section). Options: (a) keep it as the last resort, reachable only from the UP through the CN8 BOOT0 and NRST lines inside the locked box, with the server checking the hashes of the loader and the image at every start and logging a mismatch as an intervention; (b) lock it after production programming with the option bytes (SWD on the bench stays), which loses the remote recovery of a broken loader. Claude proposes (a). | U10; firmware |
+| `kf2-open-rom-boot` | Decided 2026-11-23 by the user: our own bootloader on the MCU. MCUboot sits in a write-protected flash area, checks signatures, runs the A/B trial boot and offers a serial recovery on USART2 that accepts only signed images; the STM32 ROM bootloader is switched off with the option bytes after production programming (boot always from main flash), SWD on the bench stays. The server requests recovery through the CN8 29 line. Option bytes and the recovery line: see the board agent's row. | U10; firmware |
 | `kf2-open-booster-fan` | The air study (`site-sim-coupled-*`) assumes a San Ace 92HV class booster (190 Pa shut-off, 165 m3/h free). An Arctic P9 Max gives about 60 Pa shut-off and 99 m3/h free: check one P9 Max, two in series, or a 12 V high-pressure 92 mm fan on the same 4-pin header. | -GQ1, X21 |
 | `kf2-open-cn8-pin1` | On hardware: CN8 pin 1 at the DC jack end (u 9.0) with the odd row inboard (AAEON drawing and the Pi layout); pad k = pin k depends on it. The AAEON heatsink screw thread (for the male-female standoffs) on a sample. | J1; standoffs |
 
