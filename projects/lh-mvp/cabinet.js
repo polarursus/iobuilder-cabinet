@@ -84,7 +84,7 @@ Wiring.cabinet = (function () {
         id: 'R2', title: '24 V supply, 24 V distribution, brake, limit switch and safety chain terminals, brake relay, Ethernet switch, 5G modem', x: 45, y: 425, length: 340, zone: [310, 550],
         items: [
           { part: 'END-STOP' },
-          size('TB1', 'TB1 24 V 240 W'),
+          size('TB1', 'TB1 24 V 480 W'),
           { gap: 15 },
           ...block('XD3', ['TB-2.5-Q', 'TB-2.5-Q', 'TB-2.5-Q', 'TB-2.5-Q'], 'END-PLATE-Q'),
           ...block('XD4', ['TB-2.5', 'TB-2.5'], 'END-PLATE'),
