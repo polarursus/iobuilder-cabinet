@@ -51,8 +51,9 @@ Wiring.site = (function () {
 
   // Air in the box (user 2026-11-23): the climate unit blows freely into the box; the booster fan
   // -GQ1 sits against the hose stub and draws through a 120 x 70 mm duct on the hose axis whose
-  // mouth faces the unit's cold outlet with an open gap (40 mm assumed), not sealed to the unit.
-  const duct = { w: 120, h: 70, gap: 40 };
+  // mouth faces the unit's cold outlet with an open gap, not sealed to the unit: 80 mm from the
+  // bare wall, 60 mm from the face of the 20 mm lining (cabinet.js DUCT_MOUTH).
+  const duct = { w: 120, h: 70, gap: 80 };
   const booster = { d: 110, l: 62 };
 
   // Site point of an enclosure-frame position and the drawing coordinates cabinet.js uses
