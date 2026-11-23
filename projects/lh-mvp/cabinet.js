@@ -220,8 +220,19 @@ Wiring.cabinet = (function () {
       // The only M12 socket at the box wall: -XF1 (W-X47) of the outside probe A1 on -KF2 X47;
       // tower lines plug straight onto -KF2 through the conduit (user 2026-11-23).
       m12('XF1', 'bottom', { x: 200, z: 270, in: 35, out: 20 }, 'W-X47, outside probe A1'),
-      { ref: 'vent', label: 'membrane vent', tag: 'IP66, M12 placeholder', wall: 'bottom', x: 480, z: 270, w: 24, h: 24, round: true, in: 10, out: 15, note: 'pressure compensation: keeps the box at ambient, so the tower runs at slight overpressure' },
-      { ref: 'BL1', tag: 'X32', wall: 'bottom', inside: true, x: 420, z: 330, w: 40, h: 40, in: 15, out: 0, note: 'water leak sensor on the floor, -KF2 X32 (placeholder size)' },
+      // Breather (user 2026-11-23): two STEGO DA 084 pressure compensation devices side by side in
+      // the gland plate, clear of the glands, the leak sensor and the heater; together they keep
+      // the box within a few Pa of the outside air. The first keeps the ref 'vent' the air study
+      // reads (tower-sim.js).
+      { ref: 'vent', label: 'breather 1', tag: 'STEGO DA 084', wall: 'bottom', x: 280, z: 240, w: 65.5, h: 65.5, round: true, in: 15, out: 15.5, note: 'STEGO DA 084 (08400.0-02-9002, pack of 2), M40 x 1.5, cut-out 40.5 mm, hood 65.5 mm, IP55 installed vertically, IP54 otherwise: pressure reference of the box (about 40 l/min at 5 Pa needed; free area not published)' },
+      { ref: 'vent-2', label: 'breather 2', tag: 'STEGO DA 084', wall: 'bottom', x: 350, z: 240, w: 65.5, h: 65.5, round: true, in: 15, out: 15.5, note: 'second STEGO DA 084 of the pack, beside the first: doubles the free area' },
+      { ref: 'BL1', tag: 'X32', wall: 'bottom', inside: true, x: 370, z: 330, w: 40, h: 40, in: 15, out: 0, note: 'water leak sensor on the floor, -KF2 X32 (placeholder size)' },
+      // Cabinet heater -EB3 (user 2026-11-23): STEGO CR 027 (165 x 128 x 100 mm) on a short TS 35
+      // rail on an angle bracket fixed to the box bottom in front of the gland plate, airflow
+      // upwards; the box is its envelope from the floor (40 mm air inlet gap under the heater, its
+      // body 165 mm). Front right: the main switch and the MCBs stay free to reach, the outlet
+      // blows up along the drive and the -KF5 column, nothing stands above it below the roof.
+      { ref: 'EB3', label: 'EB3 cabinet heater', tag: 'CR 027, 475-550 W', wall: 'bottom', inside: true, x: 494, z: 325, w: 128, h: 100, in: 205, out: 0, fill: '#e8a87c', note: 'STEGO CR 027 PTC fan heater with its own thermostat, on -FC6; body x 430-558, z 275-375, 40-205 mm above the box bottom; 10 mm in front of the booster suction duct, 17 mm from -XE2' },
       // Mains EMC filter -RF1 on the inner face of the gland plate beside the -WD1 gland, its metal
       // case screwed on bare metal (Schaffner FN2090-16-06: 113.5 x 57.5 x 45.4 mm).
       { ref: 'RF1', tag: 'EMC filter 16 A', wall: 'bottom', inside: true, x: 120, z: 150, w: 113.5, h: 57.5, in: 45.4, out: 0, note: 'Schaffner FN2090-16-06 on the gland plate next to the mains gland, case on bare metal; line wires from -QB1 and load wires to -PG1/-FB1 leave on opposite sides (placement proposal)' },

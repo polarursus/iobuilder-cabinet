@@ -8,7 +8,7 @@ pages:
    7  devices   Device list (2/4)
    8  devices   Device list (3/4)
    9  devices   Device list (4/4)
-coverage (placed / in data.js): wires 0/69, cable cores 0/31, bundle cables 0/28
+coverage (placed / in data.js): wires 0/69, cable cores 0/33, bundle cables 0/28
 unplaced conductor ends: 
     1 (wire) XD1.Lo -> QB1.1: not placed XD1.Lo, QB1.1
     2 (wire) XD1.No -> QB1.3: not placed XD1.No, QB1.3
@@ -88,6 +88,8 @@ unplaced conductor ends:
     WD6/L (core) XD2.L2o -> EB1.L: not placed XD2.L2o, EB1.L
     WD6/N (core) XD2.N2o -> EB1.N: not placed XD2.N2o, EB1.N
     WD6/PE (core) XD2.PE2o -> EB1.PE: not placed XD2.PE2o, EB1.PE
+    WD12/L (core) FC6.2 -> EB3.L: not placed FC6.2, EB3.L
+    WD12/N (core) XD9.N7 -> EB3.N: not placed XD9.N7, EB3.N
     WD2/U (core) TA1.U -> MA1.U: not placed TA1.U, MA1.U
     WD2/V (core) TA1.V -> MA1.V: not placed TA1.V, MA1.V
     WD2/W (core) TA1.W -> MA1.W: not placed TA1.W, MA1.W
@@ -138,7 +140,7 @@ unplaced conductor ends:
     WG20 (bundle) KF1.LAN1 -> TA1.CN3: not placed KF1.LAN1, TA1.CN3
     WG21 (bundle) KF1.LAN2 -> TF1.P2: not placed KF1.LAN2, TF1.P2
     WG22 (bundle) KF5.LAN1 -> TF1.P3: not placed KF5.LAN1, TF1.P3
-devices with conductors but no symbol: -XD0, -XD1, -QB1, -FA1, -RF1, -PG1, -FB1, -FC1, -FC2, -FC3, -FC4, -FC5, -FC6, -XD9, -XE1, -XE2, -XE3, -XD2, -TB1, -TB2, -TA1, -QA1, -EC1, -EB1, -EB2, -KF2, -XD3, -SF1, -BG3, -KF3, -XD4, -RA1, -XD5, -KF1, -KF5, -TF1, -BT3, -BT5, -XF1, -BT6, -BT7, -BT8, -BT9, -BT10, -BT11, -BL1, -MA1, -BG1, -BG2, -TB3, -BR1, -GQ1, -GQ2, -GQ3
+devices with conductors but no symbol: -XD0, -XD1, -QB1, -FA1, -RF1, -PG1, -FB1, -FC1, -FC2, -FC3, -FC4, -FC5, -FC6, -XD9, -XE1, -XE2, -XE3, -XD2, -TB1, -TB2, -TA1, -QA1, -EC1, -EB1, -EB3, -EB2, -KF2, -XD3, -SF1, -BG3, -KF3, -XD4, -RA1, -XD5, -KF1, -KF5, -TF1, -BT3, -BT5, -XF1, -BT6, -BT7, -BT8, -BT9, -BT10, -BT11, -BL1, -MA1, -BG1, -BG2, -TB3, -BR1, -GQ1, -GQ2, -GQ3
 errors: none
 warnings: none
 geometry: no overlaps

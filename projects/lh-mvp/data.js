@@ -68,7 +68,7 @@ Wiring.data = {
     {
       id: 'RF1', name: 'Mains EMC filter', type: 'single-phase two-stage EMC filter 250 V 16 A for the whole box, after the main switch and the SPD, before the energy meter and the RCCB; metal case screwed on bare metal of the gland plate next to the -WD1 gland', group: 'protection', location: 'wall',
       x: 470, y: 520, w: 190, h: 190,
-      part: 'Schaffner FN2090-16-06 (proposal; 57.5 x 113.5 x 45.4 mm, 6.3 mm fast-on terminals, leakage current 0.93 mA)', source: 'box loads at 230 V: drive 4 A rated input (A6 manual table 3-2), -TB1 up to 2.4 A, -TB2 about 0.4 A, -EC1 3.3 A max (5.3 A start), -EB1 about 1.7 A: about 10-12 A worst case; the A6 manual lists an EMC filter on the drive input as a peripheral (chapter 13) without naming one; before the RCCB, so its leakage current does not load -FB1', state: 'planned',
+      part: 'Schaffner FN2090-16-06 (proposal; 57.5 x 113.5 x 45.4 mm, 6.3 mm fast-on terminals, leakage current 0.93 mA)', source: 'box loads at 230 V: drive 4 A rated input (A6 manual table 3-2), -TB1 up to 2.4 A, -TB2 about 0.4 A, -EC1 3.3 A max (5.3 A start), -EB1 about 1.7 A, the cabinet heater -EB3 2.1-2.4 A (11 A PTC inrush): about 14.2 A with every load on at once (the unit cools and the heaters heat in different seasons, so about 10-11 A in practice), inside its 16 A; the A6 manual lists an EMC filter on the drive input as a peripheral (chapter 13) without naming one; before the RCCB, so its leakage current does not load -FB1', state: 'planned',
       note: 'Unfiltered wires (79, 80 from -QB1) and filtered wires (6, 9) leave the filter on opposite sides and do not share a duct.',
       pins: [
         { id: 'L', side: 'l', at: 90, label: 'L line', kind: 'conn' },
@@ -148,9 +148,9 @@ Wiring.data = {
       ]
     },
     {
-      id: 'FC6', name: 'MCB, spare', type: '1-pole MCB, rating open', group: 'protection',
+      id: 'FC6', name: 'MCB, cabinet heater', type: '1-pole MCB C6 (6 A, C curve for the 11 A PTC inrush of -EB3; protects the 1.5 mm2 heater cable)', group: 'protection',
       x: 1100, y: 810, w: 190, h: 140,
-      part: 'type open', source: 'feeds spare', state: 'planned',
+      part: 'type open (same frame as -FC1 to -FC5)', source: 'feeds the cabinet heater -EB3 (2.1-2.4 A); the box has no spare MCB left', state: 'planned',
       pins: [
         { id: '1', side: 'l', at: 90, label: '1' },
         { id: '2', side: 'r', at: 90, label: '2' }
@@ -166,7 +166,8 @@ Wiring.data = {
         { id: 'N3', side: 'r', at: 140, label: 'N3' },
         { id: 'N4', side: 'r', at: 165, label: 'N4' },
         { id: 'N5', side: 'r', at: 190, label: 'N5' },
-        { id: 'N6', side: 'r', at: 215, label: 'N6' }
+        { id: 'N6', side: 'r', at: 215, label: 'N6' },
+        { id: 'N7', side: 'r', at: 240, label: 'N7' }
       ]
     },
     {
@@ -302,6 +303,16 @@ Wiring.data = {
         { id: 'L', side: 'l', at: 90, label: 'L' },
         { id: 'N', side: 'l', at: 115, label: 'N' },
         { id: 'PE', side: 'l', at: 140, label: 'PE' }
+      ]
+    },
+    {
+      id: 'EB3', name: 'Cabinet heater', type: 'PTC fan heater 230 V with integrated adjustable thermostat (0 to +60 C, 7 K switching difference), 475-550 W at +20 C, axial fan 35 m3/h, protection class II, IP20; low in the box at the front right, airflow upwards; works without the board or firmware', group: 'cooling', location: 'wall',
+      x: 1330, y: 1040, w: 190, h: 165,
+      part: 'STEGO CR 027, article 02700.0-00 (proposal): TME about 164.5 EUR net for 1 piece, 15-23 in stock; RS UK 161.68 GBP ex VAT; Buerklin 201.85 EUR incl. VAT, 2 weeks (search snapshots of 2026-11-23, to confirm on the live pages)', source: 'STEGO CR 027 product page: 165 x 128 x 100 mm (H x W x D), 0.9 kg, clip for 35 mm DIN rail, 2-pole clamp 2.5 mm2, inrush 11 A, -45 to +70 C, temperature safety cut-out for fan failure, CE, UL, VDE; own MCB -FC6 C6, cable -WD12', state: 'planned',
+      note: 'User decision of 2026-11-23: with only the 400 W heater of the climate unit the box falls to about 4 C on a winter night; the air study puts the need at about 750 W in all. Its thermostat runs it without the board. Cheaper equivalent: STEGO HGL 046 400 W (04641.0-00, resistance heater with fan, TME about 104-118 EUR) with a separate KTO 011 thermostat (about 15-20 EUR) on a rail; Pfannenberg FLH-T 400 (about 222 EUR), nVent HOFFMAN EHV400 (about 270 GBP) and Schneider NSYCR400W230VV (about 200-270 EUR, no thermostat) cost more.',
+      pins: [
+        { id: 'L', side: 'l', at: 90, label: 'L' },
+        { id: 'N', side: 'l', at: 115, label: 'N' }
       ]
     },
     {
@@ -747,6 +758,15 @@ Wiring.data = {
       ]
     },
     {
+      id: 'WD12', name: 'Cabinet heater cable', spec: 'H05VV-F 2 x 1.5 mm2 (type open); the heater is protection class II, so no PE core', mode: 'cores', sheet: '2',
+      sold: 'm', status: 'to verify', state: 'planned', shielded: false,
+      note: 'Inside the box, from -FC6 and -XD9 through duct D6 down to the heater on its floor bracket; 230 V, so it stays out of the signal ducts. 1.5 mm2 under the 6 A MCB.',
+      cores: [
+        { core: 'L', fn: 'L cabinet heater', from: 'FC6.2', to: 'EB3.L', mm2: 1.5, color: 'BN', kind: 'ac', sheet: '2' },
+        { core: 'N', fn: 'N cabinet heater', from: 'XD9.N7', to: 'EB3.N', mm2: 1.5, color: 'BU', kind: 'ac', sheet: '2' }
+      ]
+    },
+    {
       id: 'WD2', name: 'Motor power and brake cable', spec: 'shielded servo motor cable with brake cores (StepperOnline kit cable as in lh-poc, AS7-C-PWB075 for the 400 W placeholder; type follows the drive)', mode: 'cores', sheet: '6',
       sold: 'm', status: 'to verify', state: 'planned', shielded: true,
       note: 'Interconnect between the box and the rotary housing through the conduit, outside the braid sleeve of the signal cables; the cable loop in the tower takes the travel; length open. Shield: 360 deg on a Phoenix SKS 8-D clamp on the bare plate under -TA1 and to the drive output PE as the A6 manual shows (3.4.3); at the motor end 360 deg on the bonded tower frame next to the motor connector. Ferrite ring on U, V and W at the drive, 2-4 turns (A6 manual 15.3).',
@@ -951,7 +971,7 @@ Wiring.data = {
 
   // Open questions of the draft; the decisions and contract facts are in projects/lh-mvp/DECISIONS.md.
   openItems: [
-    { topic: 'Enclosure', text: 'Schneider Spacial S3D NSYS3D8640P, 800 x 600 x 400 mm, IP66, mounting plate NSYMM86 (550 x 750), accepted by the user on 2026-11-23; its bottom 200 mm above ground on an own galvanised base frame (flood gap) with a cradle for the climate unit, and an own white aluminium sun shield. Parts are placed (placement layout); no conductor is routed yet, so there are no lengths or purchasing quantities.' },
+    { topic: 'Enclosure', text: 'Schneider Spacial S3D NSYS3D8640P, 800 x 600 x 400 mm, IP66, mounting plate NSYMM86 (550 x 750), accepted by the user on 2026-11-23; its bottom 200 mm above ground on an own galvanised base frame (flood gap) with a cradle for the climate unit, and an own white aluminium sun shield. Parts are placed (placement layout); no conductor is routed yet, so there are no lengths or purchasing quantities. A breather in the box bottom replaces the M12 membrane vent (user 2026-11-23, air study fix): two STEGO DA 084 (08400.0-02-9002, M40, cut-out 40.5 mm, pack of 2, Farnell about 19.6 USD per pack, 466 in stock; RS UK about 11.2 GBP per pack for 08400.0-03), so the box keeps within a few Pa of the outside air. OPEN: the DA 084 is IP55 installed vertically and IP54 otherwise, so the box is no longer IP66 at that opening and falls below the IP65 design target of the contract; its free area and flow are not published (the study needs about 40 l/min at 5 Pa): measure or ask STEGO.' },
     { topic: 'Climate unit', text: 'Working assumption: Seifert OC 8708YF-230V (R1234yf, 585 x 305 x 305 mm, 27 kg, IP56) on the side wall facing away from the tower. The cut-out drawing is missing: the wall openings and the cold-air duct to the tower hose are placeholders.' },
     { topic: 'Airflow for the image processing computer', text: 'The iEP-6020E (Orin NX) is rated -25 to 50 C only with 0.5-0.8 m/s airflow: the box circulation must blow across it.' },
     { topic: 'Motion and cabinet control PC', text: 'UP Squared 7100: the GbE controller is not stated; OPEN whether it suits the IO Builder EtherCAT master. GPIO logic level not stated, 3.3 V assumed until confirmed.' },
@@ -968,6 +988,7 @@ Wiring.data = {
     { topic: 'Safety chain', text: 'User 2026-11-23: no safety function beyond what the regulation requires. The tower opens only with tools, after lockout at the main switch -QB1; no door interlock and no service mode with motion while the tower is open. The emergency stop -SF1 (Machinery Regulation Annex III 1.2.4.3) is the only safety device: contact 11-12 in series with the -QA1 coil (-KF2 X18 + to SF1.11, SF1.12 to QA1.A1) is the credited stop function, stop category 0, Category 1, PL c, with -QA1 as the well-tried component (its NC mirror contact on DI4); contact 21-22 opens the STO feed of both STO inputs as an extra measure, not credited, because the drive manual gives its STO no safety rating; STO COM stays. The box door contact -BG3 is a plain intrusion signal on DI2. To be confirmed by the risk assessment of the MVP (unfenced operation).' },
     { topic: 'Power supplies', text: '-TB2 Mean Well XDR-120E-12 (12 V 10 A) feeds -KF2 X02 (user 2026-11-23: 12 V off the board, as in lh-poc); X02 pinout 1 +12 V, 2 GND (kf2-board.json rev 0.3). Confirm the XDR-120E-12 temperature range against the -20 C design target, and that its overload current (constant current 10.5-13 A, 2.1-2.6 x the rating of F13 T5A) opens the board fuses in time. -TB1 XDR-480-24 was sized for the about 255 W peak with the 12 V made on the board; the 24 V peak is now about 180 W at most: whether -TB1 stays in the 480 W class is open.' },
     { topic: 'EMC', text: 'User 2026-11-23: take every EMC measure. Drawn: mains filter -RF1 (16 A) after -QB1/-FA1; shielded motor and encoder cables clamped 360 deg on the bare plate under the drive and at the motor; the tower signal cables (encoder, limit switches, camera supply and data, heater, tower probe, NTC leads) in one tinned copper braid sleeve inside the conduit, bonded 360 deg at the box wall (clamp beside the conduit stub) and at the tower stub; the motor cable runs outside that sleeve; a 6 mm2 bonding conductor (wire 78) from the earth stud -XE2 at the conduit entry to the tower frame -XE3; earth braids door-body, gland plate-body and mounting plate-body; the drive on the bare plate; shielded I2C, NTC and RS-485 cables with the shield at the box end only, the outside probe 360 deg through the EMC nut of -XF1. Open: the conduit enters at the level of the mains rail R3, so the signal bundle shares the right end of duct D6 with 230 V and the motor cable for about 120 mm (divider in D6, or the conduit above D6); the A6 manual asks 30 cm between the motor cable and signal or encoder cables, which one conduit cannot give (second conduit for the motor cable?); the A6 manual asks a type B RCD of at least 100 mA, -FB1 is 30 mA type F; the 5G antenna cables and bulkheads (antennas not placed) away from the motor cable and the drive; the EMC nut of -XF1 (order number not found); whether the -EC1 Modbus connector is outside the box (then an EMC gland).' },
-    { topic: 'Ratings', text: 'MCB, fuse and conductor ratings are open until the loads are known.' }
+    { topic: 'Cabinet heater', text: '-EB3 STEGO CR 027 (475-550 W PTC fan heater with its own thermostat, user 2026-11-23) on -FC6 C6; the box has no spare MCB left. Open: the thermostat setting (to agree with the air study), the heater bracket on the box bottom, and the clearances above the outlet from the STEGO instructions. With every load on at once the box draws about 14.2 A at 230 V: the site supply, -WD1 and -QB1 need at least 16 A and -FB1 at least 25 A. No heater alarm goes to the board: the CR 027 has no contact, and the box temperature is measured anyway.' },
+    { topic: 'Ratings', text: 'MCB, fuse and conductor ratings are open until the loads are known; -FC6 is C6 for the cabinet heater.' }
   ]
 };
