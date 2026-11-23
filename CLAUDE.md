@@ -93,3 +93,17 @@ GLB (merged into one primitive per material by `tools/lib/glb-merge.js`, else th
 tens of thousands of primitives freeze the page), one SVG per layer on the page frame, schematic SVGs, BOM (joined with the spec's parts),
 footprint positions, DRC summary and `manifest.json`. In the cabinet 3D view a double click on the
 board's device (`ref`) opens it.
+
+## Air simulation
+
+A project with a site assembly may carry a flow and heat study (registry `"sim": { config, dir }`:
+the project's Node-only `tower-sim.js` and its results folder). `tools/sim/` is the native solver
+(build with `make -C tools/sim`; `tools/sim/build/` is gitignored). `node tools/sim-run.js` is the
+menu runner (it remembers the last choice; 7 = build, export, validate, run all, collect; flags
+`--build --export --validate --all --run <id> --collect --cell 4 --coarse 8 --jobs 2` for scripts).
+`tools/sim-export.js` voxelises the site parts (`tools/lib/voxel-prims.js`, `glb-voxel.js`,
+`sim-grid.js`). Each run is solved on an 8 mm grid, then on 4 mm from it (about 1.6 h for the
+lh-mvp study). Results go to `projects/<id>/sim/`, which is generated and never committed; the
+3D toolbar's Air result overlay (`engine/sim-results.js`, `engine/cabinet3d-sim.js`) reads them by
+GET and draws the stored slice nearest the section plane. After any tower geometry change, run
+the study again before quoting stage 2 numbers.
