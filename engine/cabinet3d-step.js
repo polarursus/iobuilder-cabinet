@@ -2,26 +2,31 @@ window.Wiring = window.Wiring || {};
 
 // Switches the 3D view between bounding boxes and the manufacturers' STEP models (as .glb,
 // see tools/step-to-glb.js and cabinet3d-models.js). Models load on the first switch to
-// STEP; a box without a model stays visible in both modes.
+// STEP; a box without a model stays visible in both modes. The view opens in the viewer's last
+// choice for this project, else in the project's view3d.display setting (default boxes); only a
+// click stores a choice.
 Wiring.cabinet3dStep = (function () {
   'use strict';
 
   const INDEX = 'cad/models.json';
   const PREF_KEY = 'iobuilder-cabinet3d-display';
+  const prefKey = () => `${PREF_KEY}:${(Wiring.project && Wiring.project.id) || 'default'}`;
+  const projectDefault = () => (Wiring.settings && Wiring.settings.get('view3d.display', 'box') === 'step' ? 'step' : 'box');
   const PARALLEL = 4;
   const AXES = ['x', 'y', 'z'];
 
   function readPref() {
     try {
-      return localStorage.getItem(PREF_KEY) === 'step' ? 'step' : 'box';
+      const stored = localStorage.getItem(prefKey());
+      return stored === 'step' || stored === 'box' ? stored : projectDefault();
     } catch (err) {
-      return 'box';
+      return projectDefault();
     }
   }
 
   function writePref(mode) {
     try {
-      localStorage.setItem(PREF_KEY, mode);
+      localStorage.setItem(prefKey(), mode);
     } catch (err) {
       // Private windows may refuse storage; the choice then lasts for this page only.
     }
@@ -241,7 +246,6 @@ Wiring.cabinet3dStep = (function () {
 
     function setMode(next) {
       mode = next === 'step' ? 'step' : 'box';
-      writePref(mode);
       if (mode === 'step' && !loading) {
         loading = load().catch((err) => {
           loading = null;
@@ -251,7 +255,7 @@ Wiring.cabinet3dStep = (function () {
       apply();
     }
 
-    buttons.forEach((b) => b.addEventListener('click', () => setMode(b.dataset.display)));
+    buttons.forEach((b) => b.addEventListener('click', () => { setMode(b.dataset.display); writePref(mode); }));
     setMode(readPref());
     return { setMode };
   }

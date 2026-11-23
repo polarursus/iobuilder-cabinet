@@ -17,9 +17,10 @@ window.Wiring = window.Wiring || {};
 //         flat outline with holes, t thick from at along the axis; (u, v) = (x, z) for 'y',
 //         (x, y) for 'z', (z, y) for 'x'
 //   tube  { points: [[x, y, z], ...], r, curve }          round section along the points, through
-//         them as a centripetal Catmull-Rom curve when curve is true
+//         them as a centripetal Catmull-Rom curve when curve is true (open ends)
 //   mesh  { points: [[x, y, z], ...], faces: [[i, j, k(, l)], ...] }  triangles or quads by point
-//         index, for shapes the others cannot make (a view frustum)
+//         index, for shapes the others cannot make (a view frustum); taken as open
+// Every geometry but tube and mesh is a closed solid; those two carry userData.open.
 Wiring.assemblyGeom = (function () {
   'use strict';
 
@@ -28,7 +29,55 @@ Wiring.assemblyGeom = (function () {
 
   function lathe(rIn, rOut, y0, y1, start, length) {
     const pts = [[rIn, y0], [rOut, y0], [rOut, y1], [rIn, y1], [rIn, y0]].map(([r, y]) => new THREE.Vector2(r, y));
-    return new THREE.LatheGeometry(pts, Math.max(6, Math.ceil(length / 4)), start * D2R, length * D2R);
+    const g = new THREE.LatheGeometry(pts, Math.max(6, Math.ceil(length / 4)), start * D2R, length * D2R);
+    return length < 360 - 1e-6 ? closeEnds(g, rIn, rOut, y0, y1, start * D2R, (start + length) * D2R) : g;
+  }
+
+  // An arc of a lathe is open at its two end angles; the end faces are added so every ring
+  // piece is a closed solid (the section caps of the 3D view count faces to tell inside from
+  // outside). The end faces are wound like the lathe's own faces: the winding of a triangle on
+  // the outer wall, against the radial direction, tells which way that is.
+  function closeEnds(g, rIn, rOut, y0, y1, a0, a1) {
+    const pos = g.attributes.position;
+    const idx = g.index;
+    const at = (i) => new THREE.Vector3().fromBufferAttribute(pos, idx ? idx.getX(i) : i);
+    const count = idx ? idx.count : pos.count;
+    let outward = 1;
+    for (let i = 0; i + 2 < count; i += 3) {
+      const v = [at(i), at(i + 1), at(i + 2)];
+      if (!v.every((p) => Math.abs(Math.hypot(p.x, p.z) - rOut) < 1e-3)) continue;
+      const n = v[1].clone().sub(v[0]).cross(v[2].clone().sub(v[0]));
+      if (n.lengthSq() < 1e-12) continue;
+      const c = v[0].clone().add(v[1]).add(v[2]);
+      outward = Math.sign(n.x * c.x + n.z * c.z) || 1;
+      break;
+    }
+    const positions = Array.from(pos.array);
+    const normals = Array.from(g.attributes.normal.array);
+    const uvs = Array.from(g.attributes.uv.array);
+    const index = idx ? Array.from(idx.array) : Array.from({ length: pos.count }, (_, i) => i);
+    [[a0, -1], [a1, 1]].forEach(([phi, dir]) => {
+      const sn = Math.sin(phi);
+      const cs = Math.cos(phi);
+      const t = new THREE.Vector3(cs * dir, 0, -sn * dir);
+      const q = [[rIn, y0], [rOut, y0], [rOut, y1], [rIn, y1]].map(([r, y]) => new THREE.Vector3(r * sn, y, r * cs));
+      const n = q[1].clone().sub(q[0]).cross(q[2].clone().sub(q[0]));
+      const order = n.dot(t) * outward >= 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2];
+      const base = positions.length / 3;
+      q.forEach((p) => {
+        positions.push(p.x, p.y, p.z);
+        normals.push(t.x, t.y, t.z);
+        uvs.push(0, 0);
+      });
+      order.forEach((k) => index.push(base + k));
+    });
+    const out = new THREE.BufferGeometry();
+    out.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    out.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+    out.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    out.setIndex(index);
+    g.dispose();
+    return out;
   }
 
   // Free angular ranges of [start, start + length] once the gaps are taken out (degrees).
@@ -126,7 +175,9 @@ Wiring.assemblyGeom = (function () {
       path = new THREE.CurvePath();
       for (let i = 0; i + 1 < pts.length; i++) path.add(new THREE.LineCurve3(pts[i], pts[i + 1]));
     }
-    return new THREE.TubeGeometry(path, Math.max(24, pts.length * 12), s.r, 16, false);
+    const g = new THREE.TubeGeometry(path, Math.max(24, pts.length * 12), s.r, 16, false);
+    g.userData.open = true;
+    return g;
   }
 
   function mesh(s) {
@@ -138,6 +189,7 @@ Wiring.assemblyGeom = (function () {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.computeVertexNormals();
+    g.userData.open = true;
     return g;
   }
 

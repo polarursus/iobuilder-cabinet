@@ -6,8 +6,9 @@ window.Wiring = window.Wiring || {};
 // round grip drawn on the plane moves it; Flip keeps the other side; an axis button turns the
 // view to face the cut. A site assembly may give the first plane (model.site.section, normal
 // towards the kept side); the readout then gives the plane in the assembly frame. While the cut
-// is on, every surface draws both sides, so the inside shows where the plane opens a part, and
-// pointing ignores what was cut away (stage.cutPlane).
+// is on, every surface draws both sides, pointing ignores what was cut away (stage.cutPlane), and
+// the cut face of every closed opaque part is filled in that part's colour (section caps), so
+// the walls, linings and decks read as solid bands where the plane opens them.
 Wiring.cabinet3dCut = (function () {
   'use strict';
 
@@ -60,9 +61,107 @@ Wiring.cabinet3dCut = (function () {
     helper.add(fill, line, grip);
     stage.scene.add(helper);
 
+    // Section caps by stencil parity: for every part, behind the plane its back faces count up
+    // and its front faces count down, so the count is non-zero exactly where the plane lies
+    // inside the part; a quad on the plane then draws there in the part's colour and clears the
+    // count. Parts are capped one colour at a time (a writer pass per part, then the colour's
+    // quad, ordered by renderOrder). See-through parts, basic-material overlays, open geometry
+    // (geometry.userData.open) and converted models (not known to be closed) are not capped.
+    // Writers follow their part's world matrix and visibility at every frame, so the motion
+    // sweep and the layer switches carry them.
+    const CAP_ORDER = 1000;
+    const capRoot = new THREE.Object3D();
+    capRoot.userData.capRoot = true;
+    let capQuad = new THREE.BufferGeometry();
+    const noRaycast = () => {};
+    const writerMaterial = (side, op) => new THREE.MeshBasicMaterial({
+      side, colorWrite: false, depthWrite: false, depthTest: false, stencilWrite: true,
+      stencilFunc: THREE.AlwaysStencilFunc, stencilFail: op, stencilZFail: op, stencilZPass: op
+    });
+    const backWriter = writerMaterial(THREE.BackSide, THREE.IncrementWrapStencilOp);
+    const frontWriter = writerMaterial(THREE.FrontSide, THREE.DecrementWrapStencilOp);
+    let writers = [];
+
+    function inModel(o) {
+      for (let p = o; p; p = p.parent) if (p.userData.isModel) return true;
+      return false;
+    }
+
+    function cappable(o) {
+      if (!o.isMesh || o.parent === helper || o.parent === capRoot) return false;
+      const m = o.material;
+      if (!m || Array.isArray(m) || m.transparent || m.isMeshBasicMaterial || !m.color || m.colorWrite === false) return false;
+      if (!o.geometry || o.geometry.userData.open) return false;
+      return !inModel(o);
+    }
+
+    function shown(o) {
+      for (let p = o; p; p = p.parent) if (!p.visible) return false;
+      return true;
+    }
+
+    function clearCaps() {
+      capRoot.children.slice().forEach((c) => {
+        capRoot.remove(c);
+        if (c.userData.capQuad) c.material.dispose();
+      });
+      writers = [];
+    }
+
+    function buildCaps() {
+      clearCaps();
+      const byColour = new Map();
+      stage.scene.traverse((o) => {
+        if (!cappable(o)) return;
+        const key = o.material.color.getHex();
+        if (!byColour.has(key)) byColour.set(key, []);
+        byColour.get(key).push(o);
+      });
+      let g = 0;
+      byColour.forEach((parts, hex) => {
+        const order = CAP_ORDER + 2 * g;
+        parts.forEach((src) => {
+          [backWriter, frontWriter].forEach((mat) => {
+            const w = new THREE.Mesh(src.geometry, mat);
+            w.matrixAutoUpdate = false;
+            w.renderOrder = order;
+            w.raycast = noRaycast;
+            w.frustumCulled = false;
+            w.userData.capSource = src;
+            capRoot.add(w);
+            writers.push(w);
+          });
+        });
+        const colour = new THREE.Color(hex).multiplyScalar(0.82);
+        const quad = new THREE.Mesh(capQuad, new THREE.MeshBasicMaterial({
+          color: colour, side: THREE.DoubleSide, stencilWrite: true, stencilRef: 0,
+          stencilFunc: THREE.NotEqualStencilFunc, stencilFail: THREE.KeepStencilOp,
+          stencilZFail: THREE.ReplaceStencilOp, stencilZPass: THREE.ReplaceStencilOp
+        }));
+        quad.renderOrder = order + 1;
+        quad.raycast = noRaycast;
+        quad.frustumCulled = false;
+        quad.userData.capQuad = true;
+        capRoot.add(quad);
+        g++;
+      });
+    }
+
+    // After the scene's world matrices are updated and before the render list is built.
+    const before = stage.scene.onBeforeRender;
+    stage.scene.onBeforeRender = function (...args) {
+      if (typeof before === 'function') before.apply(this, args);
+      if (!capRoot.parent) return;
+      writers.forEach((w) => {
+        const src = w.userData.capSource;
+        w.visible = shown(src);
+        if (w.visible) w.matrixWorld.copy(src.matrixWorld);
+      });
+    };
+
     function setSides(both) {
       stage.scene.traverse((o) => {
-        if (!o.isMesh || o.parent === helper) return;
+        if (!o.isMesh || o.parent === helper || o.parent === capRoot) return;
         [].concat(o.material).forEach((m) => {
           if (!m) return;
           if (m.userData.baseSide === undefined) m.userData.baseSide = m.side;
@@ -105,6 +204,12 @@ Wiring.cabinet3dCut = (function () {
       const c = corners();
       fill.geometry.dispose();
       fill.geometry = new THREE.BufferGeometry().setFromPoints([c.list[0], c.list[1], c.list[2], c.list[0], c.list[2], c.list[3]]);
+      // The caps sit a hair inside the kept side, so the plane does not clip them.
+      const capAt = c.list.map((p) => p.clone().setComponent(axis, pos + sign * 0.05));
+      const quadGeometry = new THREE.BufferGeometry().setFromPoints([capAt[0], capAt[1], capAt[2], capAt[0], capAt[2], capAt[3]]);
+      capRoot.children.forEach((q) => { if (q.userData.capQuad) q.geometry = quadGeometry; });
+      capQuad.dispose();
+      capQuad = quadGeometry;
       line.geometry.dispose();
       line.geometry = new THREE.BufferGeometry().setFromPoints(c.list);
       // Grip in the middle of the top edge; on a horizontal plane in the middle of the far edge.
@@ -132,6 +237,13 @@ Wiring.cabinet3dCut = (function () {
       if (value === on) return;
       on = value;
       setSides(on);
+      if (on) {
+        buildCaps();
+        stage.scene.add(capRoot);
+      } else {
+        stage.scene.remove(capRoot);
+        clearCaps();
+      }
       draw();
     }
 
@@ -224,9 +336,14 @@ Wiring.cabinet3dCut = (function () {
     window.addEventListener('pointercancel', end);
 
     draw();
-    // Models that load later take both sides too.
+    // Models that load later take both sides too, and the caps are gathered again.
     return {
-      refresh: () => { if (on) setSides(true); },
+      refresh: () => {
+        if (!on) return;
+        setSides(true);
+        buildCaps();
+        stage.requestRender();
+      },
       isOn: () => on,
       state: () => ({ on, axis, sign, pos }),
       onChange: (fn) => { listeners.push(fn); }

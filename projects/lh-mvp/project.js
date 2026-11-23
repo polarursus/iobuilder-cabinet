@@ -11,8 +11,9 @@ Wiring.project = {
   eyebrow: 'IO Builder \u00b7 Digitize R \u00b7 MVP draft',
   layout: 'placement',
 
-  // Engine settings (engine/settings.js): the 3D view opens without component labels.
-  settings: { view3d: { labels: false } },
+  // Engine settings (engine/settings.js): the 3D view opens without component labels and with
+  // the STEP models drawn.
+  settings: { view3d: { labels: false, display: 'step' } },
 
   // Wire ids of earlier versions of this draft, never given again (old saved states may still
   // name them).
