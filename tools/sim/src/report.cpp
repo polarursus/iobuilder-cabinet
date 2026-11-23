@@ -1,5 +1,5 @@
 // Results: monitors, energy balance, the summary JSON (zones, parts, pane, dew point margins,
-// curtain, lumped flows), slices for the page, and the state file for warm starts.
+// curtain, lumped flows) and the state file for warm starts.
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -66,7 +66,11 @@ static int reportPart(const Model& M, const char* key) {
 Monitor Solver::monitor(int iter) const {
   Monitor m;
   m.iter = iter;
-  m.mass = massResidual(nullptr) / std::max(F.rho * std::max(C.Qin, 1e-6), 1e-12);
+  m.mass = massResidual(nullptr) / std::max(F.rho * flowScale(), 1e-12);
+  for (const auto& L : links) {
+    m.tLinks.push_back(L.tA);
+    m.qLinks.push_back(L.Q);
+  }
   m.Qout = Qout;
   m.Qn = Qn;
   m.Ql = Ql;
@@ -120,42 +124,32 @@ Solver::Balance Solver::energyBalance() const {
     if (M.kind[c] != SOLID) continue;
     const Material& mc = M.m(c);
     if (mc.fixed) continue;
-    const double gsc = 2 * mc.k * h;
     for (int dir = 0; dir < 6; dir++) {
       const int64_t nb = M.nb(c, dir);
       if (nb < 0) continue;
       const Material& mo = M.m(size_t(nb));
       if (mo.kind != OUTSIDE) continue;
-      if (mo.exposure == EXP_PLINTH) {
-        if (mc.k <= 0) continue;
-        const double G = h2 / (0.5 * h / mc.k + 1e-3);
-        B.plinth += G * (C.Tplinth - T[c]);
-      } else if (mo.exposure == EXP_OPEN || mo.exposure == EXP_POCKET) {
-        const double hc = C.ho * (mo.exposure == EXP_POCKET ? C.pocketH : 1.0);
-        const double fSky = dir == 3 ? 1.0 : dir == 2 ? 0.0 : 0.5;
-        const double gc = hc * h2, gsky = C.hr * fSky * h2, ggr = C.hr * (1 - fSky) * h2;
-        double Sabs = 0;
-        if (C.sun) {
-          if (mc.base == "glass") Sabs = C.paneAbs * C.window * h2;
-          else {
-            const double nrm[6][3] = {{-1, 0, 0}, {1, 0, 0}, {0, -1, 0}, {0, 1, 0}, {0, 0, -1}, {0, 0, 1}};
-            const double dd = nrm[dir][0] * C.sunDir[0] + nrm[dir][1] * C.sunDir[1] + nrm[dir][2] * C.sunDir[2];
-            const double diff = dir == 3 ? C.diffuse : dir == 2 ? C.sunGround : C.diffVert;
-            Sabs = C.alpha * (C.dni * std::max(0.0, dd) + diff) * h2;
-          }
-        }
-        const double go = gc + gsky + ggr;
-        const double Teq = (gc * C.Tamb + gsky * C.Tsky + ggr * C.Tground + Sabs) / go;
-        const double G = gsc > 0 ? gsc * go / (gsc + go) : 0.0;
-        B.outside += G * (Teq - T[c]);
-      }
+      double G = 0, Teq = 0;
+      if (!outerFace(mc, mo, dir, G, Teq)) continue;
+      if (mo.exposure == EXP_PLINTH) B.plinth += G * (Teq - T[c]);
+      else B.outside += G * (Teq - T[c]);
     }
+  }
+  // Links bring their air back changed by fans, the outside and the climate unit; vents.
+  for (const auto& L : links) {
+    const double from = L.Q >= 0 ? L.tA : L.tB;
+    B.links += rcp * std::fabs(L.Q) * (L.tIn - from);
+  }
+  for (const auto& v : vents) {
+    double t = 0;
+    for (size_t c : v.cells) t += T[c] / v.cells.size();
+    B.vent += v.Q > 0 ? rcp * v.Q * (t - C.Tsupply) : rcp * v.Q * (C.Tamb - C.Tsupply);
   }
   // Fixed-temperature walls (validation) count as sources.
   for (size_t m = 0; m < M.materials.size(); m++)
     if (M.materials[m].fixed) B.sources += fixedWallHeat(int(m));
-  B.residual = B.sources + B.outside + B.plinth - B.outlet - B.leak;
-  B.scale = std::fabs(B.sources) + std::fabs(B.outside) + std::fabs(B.plinth);
+  B.residual = B.sources + B.outside + B.plinth + B.links - B.outlet - B.leak - B.vent;
+  B.scale = std::fabs(B.sources) + std::fabs(B.outside) + std::fabs(B.plinth) + std::fabs(B.links);
   B.scale = std::max(B.scale, std::fabs(B.outlet) + std::fabs(B.leak));
   return B;
 }
@@ -211,18 +205,43 @@ void Solver::writeSummary(const std::string& path, double seconds) const {
       .num("slotVelocity", C.slotArea > 0 && !outlets.empty() ? outlets[0].share * Qn / C.slotArea : 0, 4)
       .num("curtainM3h", outlets.empty() ? 0 : outlets[0].share * Qn * 3600, 5).num("bypassM3h", outlets.size() > 1 ? outlets[1].share * Qn * 3600 : 0, 5)
       .num("gapH", C.gapH, 3)
-      .num("massResidual", massResidual(nullptr) / std::max(rho * std::max(C.Qin, 1e-6), 1e-12), 3)
+      .num("massResidual", massResidual(nullptr) / std::max(rho * flowScale(), 1e-12), 3)
       .str("supplyPort", C.supplyPort).str("outletPort", C.outletPort).end();
+  // Links and vents (coupled cabinet and tower).
+  if (!links.empty()) {
+    w.beginArray("links");
+    for (const auto& L : links) {
+      // Pressures over the outside air at the same height.
+      double pa = 0, pb = 0, ca = NAN, cb = NAN;
+      for (size_t c : L.a.cells) pa += pOverOutside(c) / L.a.cells.size();
+      for (size_t c : L.b.cells) pb += pOverOutside(c) / L.b.cells.size();
+      if (!tracer.empty()) {
+        ca = 0;
+        cb = 0;
+        for (size_t c : L.a.cells) ca += tracer[c] / L.a.cells.size();
+        for (size_t c : L.b.cells) cb += tracer[c] / L.b.cells.size();
+      }
+      w.begin().str("name", L.name).num("m3h", L.Q * 3600, 5).num("tA", L.tA, 5).num("tB", L.tB, 5).num("tIn", L.tIn, 5)
+          .num("pA", pa, 5).num("pB", pb, 5).num("tracerA", ca, 4).num("tracerB", cb, 4)
+          .num("coolW", L.coolW, 5).num("heatW", L.mode == 2 ? L.heatUnitW : L.heatW, 5).end();
+    }
+    w.endArray();
+  }
+  if (!vents.empty()) {
+    w.beginArray("vents");
+    for (const auto& v : vents) w.begin().str("name", v.name).num("m3h", v.Q * 3600, 4).num("dpPa", ventDp(v), 4).num("y", v.y * 1e3, 5).end();
+    w.endArray();
+  }
   // Energy balance.
   const Balance B = energyBalance();
-  w.begin("energy").num("sourcesW", B.sources, 5).num("outsideW", B.outside, 5).num("plinthW", B.plinth, 5)
+  w.begin("energy").num("sourcesW", B.sources, 5).num("outsideW", B.outside, 5).num("plinthW", B.plinth, 5).num("linksW", B.links, 5).num("ventW", B.vent, 4)
       .num("outletW", B.outlet, 5).num("leakW", B.leak, 5).num("residualW", B.residual, 4)
       .num("relative", B.scale > 0 ? B.residual / B.scale : 0, 3).num("sunThroughPaneW", sunToHead, 4)
       .num("ductHeatW", ductHeat, 4).num("ductRiseK", dTduct, 4).end();
   // Zones.
   w.begin("zones");
   for (size_t z = 1; z < M.zoneIds.size(); z++) {
-    double s = 0, lo = 1e30, hi = -1e30, sp = 0;
+    double s = 0, lo = 1e30, hi = -1e30, sp = 0, pr = 0;
     size_t cnt = 0;
     for (size_t c = 0; c < n; c++)
       if (M.kind[c] == FLUID && M.zone[c] == z) {
@@ -230,10 +249,11 @@ void Solver::writeSummary(const std::string& path, double seconds) const {
         lo = std::min(lo, T[c]);
         hi = std::max(hi, T[c]);
         sp += speed[c];
+        pr += pOverOutside(c);
         cnt++;
       }
     w.begin(M.zoneIds[z].c_str()).num("mean", cnt ? s / cnt : NAN, 5).num("min", lo, 5).num("max", hi, 5)
-        .num("speed", cnt ? sp / cnt : 0, 4).num("mrt", zoneMrt[z], 5).num("cells", double(cnt), 12).end();
+        .num("speed", cnt ? sp / cnt : 0, 4).num("mrt", zoneMrt[z], 5).num("pressure", cnt ? pr / cnt : 0, 4).num("cells", double(cnt), 12).end();
   }
   w.end();
   // Parts.
@@ -247,11 +267,13 @@ void Solver::writeSummary(const std::string& path, double seconds) const {
   }
   w.end();
   // Air next to a part (a probe): mean over the air cells that touch it.
+  // Air next to parts: mean and warmest cell.
   if (M.desc.has("report") && M.desc["report"].has("airAround")) {
+    std::vector<std::pair<std::string, double>> hottest;
     w.begin("airAround");
     for (const auto& kv : *M.desc["report"]["airAround"].obj) {
       const int pi = int(kv.second.number());
-      double s = 0;
+      double s = 0, top = NAN;
       int cnt = 0;
       if (pi >= 0) {
         std::vector<uint8_t> seen(n, 0);
@@ -262,12 +284,17 @@ void Solver::writeSummary(const std::string& path, double seconds) const {
             if (nb < 0 || M.kind[size_t(nb)] != FLUID || seen[size_t(nb)]) continue;
             seen[size_t(nb)] = 1;
             s += T[size_t(nb)];
+            top = cnt ? std::max(top, T[size_t(nb)]) : T[size_t(nb)];
             cnt++;
           }
         }
       }
       w.num(kv.first.c_str(), cnt ? s / cnt : NAN, 5);
+      hottest.emplace_back(kv.first, top);
     }
+    w.end();
+    w.begin("airAroundMax");
+    for (const auto& kv : hottest) w.num(kv.first.c_str(), kv.second, 5);
     w.end();
   }
   // Pane: inner and outer face temperatures over the clear aperture and the whole pane.
@@ -358,68 +385,6 @@ void Solver::writeSummary(const std::string& path, double seconds) const {
   std::ofstream f(path);
   if (!f) throw std::runtime_error("cannot write " + path);
   f << w.text() << "\n";
-}
-
-// Slices: per plane uint16 temperature ((T + 50) * 100, 65535 = outside) and the two in-plane
-// velocity components as int16 mm/s, each nb * nc values, b fastest; the index goes to
-// <stem>.slices.json.
-void Solver::writeSlices(const std::string& stem) const {
-  if (!M.desc.has("slices")) return;
-  const json::Value& sl = M.desc["slices"];
-  std::ofstream bin(stem + ".slices.bin", std::ios::binary);
-  if (!bin) throw std::runtime_error("cannot write " + stem + ".slices.bin");
-  json::Writer w;
-  w.begin();
-  w.str("bin", stem.substr(stem.find_last_of('/') + 1) + ".slices.bin");
-  w.num("cellMm", h * 1e3, 4);
-  w.beginArray("origin").num(M.origin[0] * 1e3, 6).num(M.origin[1] * 1e3, 6).num(M.origin[2] * 1e3, 6).endArray();
-  w.beginArray("dims").num(nx).num(ny).num(nz).endArray();
-  w.str("encoding", "uint16 T: (T + 50) * 100, 65535 outside; int16 velocity mm/s; b fastest");
-  w.beginArray("slices");
-  size_t offset = 0;
-  const char* names[3] = {"x", "y", "z"};
-  const int dims[3] = {nx, ny, nz};
-  for (int a = 0; a < 3; a++) {
-    if (!sl.has(names[a])) continue;
-    const int b = a == 0 ? 1 : 0, c = a == 2 ? 1 : 2;
-    for (size_t q = 0; q < sl[names[a]].size(); q++) {
-      const double at = sl[names[a]][q].number() * 1e-3;
-      const int ia = int(std::floor((at - M.origin[a]) / h));
-      if (ia < 0 || ia >= dims[a]) continue;
-      const int nb = dims[b], nc = dims[c];
-      std::vector<uint16_t> tq(size_t(nb) * nc);
-      std::vector<int16_t> vb(size_t(nb) * nc), vc(size_t(nb) * nc);
-      for (int ic = 0; ic < nc; ic++)
-        for (int ib = 0; ib < nb; ib++) {
-          int ijk[3];
-          ijk[a] = ia;
-          ijk[b] = ib;
-          ijk[c] = ic;
-          const size_t cell = M.idx(ijk[0], ijk[1], ijk[2]);
-          const size_t o = size_t(ib) + size_t(nb) * ic;
-          if (M.kind[cell] == OUTSIDE) { tq[o] = 65535; vb[o] = vc[o] = 0; continue; }
-          tq[o] = uint16_t(std::clamp((T[cell] + 50.0) * 100.0, 0.0, 65534.0));
-          if (M.kind[cell] == FLUID) {
-            double v[3];
-            cellVelocity(cell, v);
-            vb[o] = int16_t(std::clamp(v[b] * 1000.0, -32767.0, 32767.0));
-            vc[o] = int16_t(std::clamp(v[c] * 1000.0, -32767.0, 32767.0));
-          } else {
-            vb[o] = vc[o] = 0;
-          }
-        }
-      bin.write(reinterpret_cast<const char*>(tq.data()), tq.size() * 2);
-      bin.write(reinterpret_cast<const char*>(vb.data()), vb.size() * 2);
-      bin.write(reinterpret_cast<const char*>(vc.data()), vc.size() * 2);
-      w.begin().str("axis", names[a]).num("at", (M.origin[a] + (ia + 0.5) * h) * 1e3, 6).num("index", ia)
-          .str("u", names[b]).str("v", names[c]).num("nu", nb).num("nv", nc).num("offset", double(offset), 15).end();
-      offset += size_t(nb) * nc * 6;
-    }
-  }
-  w.endArray();
-  w.end();
-  std::ofstream js(stem + ".slices.json");
-  js << w.text() << "\n";
 }
 
 // State: "IOBSIMS1", nx ny nz (int32), h and origin (double), Qn Ql pOut, T and p per cell,

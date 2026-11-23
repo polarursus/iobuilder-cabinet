@@ -74,9 +74,10 @@ Model loadModel(const std::string& jsonPath) {
     std::string kind = mv.string("kind", "solid");
     m.kind = kind == "fluid" ? FLUID : kind == "outside" ? OUTSIDE : SOLID;
     std::string ex = mv.string("exposure", "");
-    m.exposure = ex == "open" ? EXP_OPEN : ex == "pocket" ? EXP_POCKET : ex == "plinth" ? EXP_PLINTH : ex == "adiabatic" ? EXP_ADIABATIC : EXP_NONE;
+    m.exposure = ex == "open" ? EXP_OPEN : ex == "pocket" ? EXP_POCKET : ex == "plinth" ? EXP_PLINTH : ex == "adiabatic" ? EXP_ADIABATIC : ex == "shaded" ? EXP_SHADED : EXP_NONE;
     m.k = mv.number("k", 0);
     m.eps = mv.number("eps", 0.9);
+    m.alpha = mv.number("alpha", -1);
     m.stream = mv.string("stream", "") == "transfer";
     m.hIn = mv.number("hIn", 0);
     m.areaIn = mv.number("areaIn", 0);

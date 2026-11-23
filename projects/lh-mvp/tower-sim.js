@@ -1,10 +1,11 @@
 window.Wiring = window.Wiring || {};
 
-// Air arrangement study, stage 2: what the 3D flow and heat solver (tools/sim/) gets from the
-// tower drawing. tools/sim-export.js voxelizes the site parts listed here with their material,
-// adds the pieces the drawing leaves open (marked placeholder, listed in DECISIONS.md
-// `site-sim-*`), and writes the four design cases of stage 1 (tower-network.js) for both
-// arrangements. Node only: the page does not load this file. Site frame of site.js (mm).
+// Air study with the 3D flow and heat solver (tools/sim/): the tower drawing and the electrical
+// box beside it in one model. tools/sim-export.js voxelizes the site parts listed here and the
+// box with its parts from the 3D cabinet layout, adds the pieces the drawing leaves open (marked
+// placeholder, listed in DECISIONS.md `site-sim-*`), and writes the four design cases of stage 1
+// (tower-network.js) with the climate unit, the booster, the hose, the conduit and the box fans
+// as lumped links. Node only: the page does not load this file. Site frame of site.js (mm).
 //   envelope   prims whose inside is air until a part is painted over it
 //   materials  { id: { k W/mK, eps (long-wave, inside faces), kind: 'solid' | 'outside', exposure } }
 //   steps      in order: { part } a site part with its material, { paint } extra solids,
@@ -12,7 +13,8 @@ window.Wiring = window.Wiring || {};
 //              of any kind set to an outside kind; a step with grow keeps one side of a thin
 //              wall in place (lo / hi: the wall grows towards lower / higher values)
 //   zones      fluid zones (first match), also the radiation enclosures
-//   patches    ports, the rotating-joint leak, the transfer to the air-curtain slot
+//   patches    ports, the rotating-joint leak, the transfer to the air-curtain slot, face
+//              patches (the ends of the links) and cell patches (the vent)
 Wiring.siteSim = (function () {
   'use strict';
 
@@ -63,17 +65,125 @@ Wiring.siteSim = (function () {
     lens: { k: 15, eps: 0.9 },
     mirror: { k: 1.0, eps: 0.1 },
     printed: { k: 0.3, eps: 0.9 },
-    platform: { k: 160, eps: 0.3 }
+    platform: { k: 160, eps: 0.3 },
+    // Box: painted steel body and door (RAL 7035, solar absorptance 0.5 assumed), galvanised
+    // mounting plate, devices as solid blocks, slotted wire ducts filled with wires; outside
+    // the box walls under the sun shield (and behind the climate unit): film and long-wave
+    // exchange at the air temperature, no sun.
+    boxSteel: { k: 50, eps: 0.9, alpha: 0.5 },
+    plate: { k: 50, eps: 0.3 },
+    device: { k: 5, eps: 0.9 },
+    wireDuct: { k: 0.3, eps: 0.9 },
+    shaded: { kind: 'outside', exposure: 'shaded' }
   };
 
   const ring = (rIn, rOut, y0, y1, extra) => ({ ring: Object.assign({ rIn, rOut, y0, y1 }, extra || {}) });
 
-  // Interior of the outer skin: base tube, shell tube, head tube (cut at the roof).
+  // Interior of the outer skin: base tube, shell tube, head tube (cut at the roof); inside of
+  // the box.
+  const B = S.box;
+  const boxIn = [-B.d / 2, B.d / 2, B.base, B.y1, B.z0, B.z1];
   const envelope = [
     ring(0, P.base.rOut, P.plinth.top, P.base.y1),
     ring(0, P.shellTube.rOut, P.shellTube.y0, P.shellTube.y1),
-    ring(0, H.rOut, H.skirtY0, H.tubeTop, { slope: roof })
+    ring(0, H.rOut, H.skirtY0, H.tubeTop, { slope: roof }),
+    { box: boxIn }
   ];
+
+  // The box from the 3D cabinet layout (engine/cabinet3d.js, enclosure frame: x along the width
+  // from the far wall, y up from the box bottom, z from the back wall to the door).
+  let layoutItems = null;
+  function boxItems() {
+    if (!layoutItems) {
+      if (!Wiring.cabinet3d || !Wiring.cabinetCalc) throw new Error('tower-sim: the 3D cabinet layout modules are not loaded');
+      const model = Wiring.cabinet3d.layout(Wiring.cabinet, Wiring.cabinetCalc.compute(Wiring.cabinet), Wiring.data.devices);
+      layoutItems = model.items.filter((it) => it.box && it.section !== 'site' && it.section !== 'wires');
+    }
+    return layoutItems;
+  }
+  const toSite = (p) => [p[2] - B.d / 2, p[1] + B.base, B.z1 - p[0]];
+  const siteBox = (bx) => {
+    const a = toSite(bx.min);
+    const b = toSite(bx.max);
+    return [Math.min(a[0], b[0]), Math.max(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[1], b[1]), Math.min(a[2], b[2]), Math.max(a[2], b[2])];
+  };
+  const itemBox = (ref) => {
+    const it = boxItems().find((x) => x.ref === ref);
+    if (!it) throw new Error(`tower-sim: no ${ref} in the cabinet layout`);
+    return siteBox(it.box);
+  };
+  const clipIn = (b) => {
+    const c = b.map((v, k) => (k % 2 ? Math.min(v, boxIn[k]) : Math.max(v, boxIn[k])));
+    return c[1] > c[0] && c[3] > c[2] && c[5] > c[4] ? c : null;
+  };
+  // Fans: blocks without heat exchange (their heat goes into the air they move); the booster
+  // closes the end of its suction duct.
+  const FANS = ['GQ1', 'GQ2', 'GQ3'];
+  const MATERIAL_OF = { plate: 'plate', duct: 'wireDuct', rail: 'steel', part: 'plastic', device: 'device' };
+  const PART_OF = { plate: 'box-plate', duct: 'box-wire-ducts', rail: 'box-rails', part: 'box-terminals' };
+  function boxSteps() {
+    const t = 1.5;
+    const e = 10;
+    const [x0, x1, y0, y1, z0, z1] = boxIn;
+    const walls = [
+      { box: [x0 - t, x0, y0 - e, y1 + e, z0 - e, z1 + e], grow: 'lo' },
+      { box: [x1, x1 + t, y0 - e, y1 + e, z0 - e, z1 + e], grow: 'hi' },
+      { box: [x0 - e, x1 + e, y0 - t, y0, z0 - e, z1 + e], grow: 'lo' },
+      { box: [x0 - e, x1 + e, y1, y1 + t, z0 - e, z1 + e], grow: 'hi' },
+      { box: [x0 - e, x1 + e, y0 - e, y1 + e, z0 - t, z0], grow: 'lo' },
+      { box: [x0 - e, x1 + e, y0 - e, y1 + e, z1, z1 + t], grow: 'hi' }
+    ];
+    const out = [{ paint: walls, material: 'boxSteel', label: 'Box body and door (1.5 mm steel)', part: 'box-body' }];
+    // Parts by layout kind, in layout order (a later part paints over an earlier one).
+    const groups = new Map();
+    boxItems().forEach((it) => {
+      if (!MATERIAL_OF[it.kind] || (it.ref && (FANS.includes(it.ref) || it.ref === 'EC1'))) return;
+      const b = clipIn(siteBox(it.box));
+      if (!b) return;
+      const id = it.kind === 'device' ? `box-${it.ref}` : PART_OF[it.kind];
+      if (!groups.has(id)) groups.set(id, { material: MATERIAL_OF[it.kind], prims: [] });
+      // The mounting plate keeps its front face (the parts stand on it) when it grows to a cell.
+      groups.get(id).prims.push(it.kind === 'plate' ? { box: b, grow: 'lo' } : { box: b });
+    });
+    groups.forEach((g, id) => out.push({ paint: g.prims, material: g.material, label: id, part: id }));
+    // Booster suction duct: 2 mm plastic walls round its inside (placeholder), the mouth open
+    // towards the unit outlet, the far end closed by the booster.
+    const d = itemBox('cold-duct');
+    const w = 2;
+    out.push({ paint: [
+      { box: [d[0] - w, d[1] + w, d[3], d[3] + w, d[4], d[5]], grow: 'hi' },
+      { box: [d[0] - w, d[1] + w, d[2] - w, d[2], d[4], d[5]], grow: 'lo' },
+      { box: [d[1], d[1] + w, d[2] - w, d[3] + w, d[4], d[5]], grow: 'hi' },
+      { box: [d[0] - w, d[0], d[2] - w, d[3] + w, d[4], d[5]], grow: 'lo' }
+    ], material: 'plastic', label: 'Booster suction duct (2 mm, placeholder)', part: 'box-cold-duct' });
+    const g1 = itemBox('GQ1');
+    const fans = [
+      { box: [Math.min(g1[0], d[0] - w - 1), Math.max(g1[1], d[1] + w + 1), Math.min(g1[2], d[2] - w - 1), Math.max(g1[3], d[3] + w + 1), B.z0 - 1, d[4]] },
+      { box: itemBox('GQ2') },
+      { box: itemBox('GQ3') }
+    ];
+    out.push({ force: fans, material: 'port', label: 'Fans -GQ1 (booster, closes the duct), -GQ2, -GQ3' });
+    // Conduit stub inside the box: its air is the end of the conduit link.
+    const cf = itemBox('conduit-flange');
+    out.push({ force: [{ cyl: { r: (cf[1] - cf[0]) / 2, a: [0, S.ports.conduit.boxY, B.z0 - 2], b: [0, S.ports.conduit.boxY, cf[5]] } }], material: 'port', label: 'Conduit stub inside the box' });
+    // Climate unit openings in the far wall (placeholders of cabinet.js).
+    const open = (ref) => {
+      const o = itemBox(ref);
+      return { box: [o[0], o[1], o[2], o[3], B.z1 - 0.5, B.z1 + 12] };
+    };
+    out.push({ force: [open('EC1-ret'), open('EC1-cold')], material: 'port', only: ['boxSteel', 'outside'], label: 'Climate unit openings' });
+    // Sun shield 40 mm off the roof, the back and the tower side (site-context.js), the unit on
+    // the far wall: the outside cells along those walls are shaded.
+    const sy0 = B.base + 50;
+    const ec = itemBox('EC1');
+    out.push({ force: [
+      { box: [x0 - 20, x1 + 20, y1, y1 + 20, z0 - 20, z1 + 20] },
+      { box: [x0 - 20, x0, sy0, y1 + 20, z0 - 20, z1 + 20] },
+      { box: [x0 - 20, x1, sy0, y1 + 20, z0 - 20, z0] },
+      { box: [ec[0], ec[1], ec[2], ec[3], z1, z1 + 20] }
+    ], material: 'shaded', only: ['outside'], label: 'Shaded outside the box walls' });
+    return out;
+  }
 
   const part = (id, material, extra) => Object.assign({ part: id, material }, extra || {});
   // Side wall of the riser at its arc edge phi, 2 mm thick on the inside of the arc; local +x
@@ -137,8 +247,6 @@ Wiring.siteSim = (function () {
     part('head-bond-braids', 'copper'),
     part('head-ntc-glass', 'sensor'),
     part('tower-tube-metal', 'aluminium'),
-    // Openings of the rotating tube near its base (not drawn; placeholder): 4 windows 60 x 50 mm.
-    { carve: [45, 135, 225, 315].map((phi) => ({ box: [-30, 30, U.y0 + U.base + 6, U.y0 + U.base + 56, U.rOut - 12, U.rOut + 8], rotY: phi })), label: 'Tube wall windows (placeholder)' },
     part('tower-port-stubs', 'aluminium'),
     part('tower-cables', 'cable'),
     part('tower-cable-loop', 'cable'),
@@ -172,12 +280,13 @@ Wiring.siteSim = (function () {
     { force: [{ cyl: { r: sp.rIn, a: [0, sp.y, P.base.rOut], b: [0, sp.y, P.base.rOut + 40] } }, { cyl: { r: rp.rIn, a: [0, rp.y, P.base.rOut], b: [0, rp.y, P.base.rOut + 40] } }], material: 'port', only: ['outside', 'air', 'aluminium'] },
     // Under the floor: the plinth at its own temperature.
     { force: [ring(0, P.base.rOut + 2, -10, P.plinth.top + 0.2)], material: 'plinth' }
-  ];
+  ].concat(boxSteps());
 
   // Fluid zones by the cell centre; riser is the air connected to the hose stub (the supply
   // branch, closed off from the rest except through the lumped transfer and leak).
   const zones = [
     { id: 'riser', title: 'Supply riser and channel', component: 'hose' },
+    { id: 'box', title: 'Electrical box', test: (x, y, z) => z > B.z0 - 60 },
     { id: 'head', title: 'Head', test: (x, y) => y > H.floorY },
     { id: 'tube', title: 'Rotating tube', test: (x, y, z) => Math.hypot(x, z) < U.rOut - U.wall + 1 && y >= U.y0 },
     { id: 'motor', title: 'Motor space', test: (x, y) => y < D.bottomY + D.t / 2 },
@@ -190,13 +299,50 @@ Wiring.siteSim = (function () {
   // slot lies, to the faces on the top of the nozzle block in the column against the pane
   // (where the slot blows up across the pane) and to the top faces of the ring plenum at the
   // back (the bypass holes); the arc slot, the ring plenum and the nozzle are lumped
-  // (towerNetwork.feed).
+  // (towerNetwork.feed). Faces: the ends of the links (the air faces against the booster, the
+  // conduit stub in the box, the unit openings and the fans; the tower stubs), one cell deep.
+  // Cells: the membrane vent in the box bottom.
   const take = { phi: [-R.half, R.half], y0: C.chBottom - 2, y1: H.floorY, rIn: C.chIn - 6, rOut: C.chOut + 6 };
+  const DIR = { xMinus: 0, xPlus: 1, yMinus: 2, yPlus: 3, zMinus: 4, zPlus: 5 };
+  function linkFaces() {
+    const d = itemBox('cold-duct');
+    const cf = itemBox('conduit-flange');
+    const slab = (b, axis, at, depth) => {
+      const o = b.slice();
+      o[2 * axis] = depth > 0 ? at : at + depth;
+      o[2 * axis + 1] = depth > 0 ? at + depth : at;
+      return { box: o };
+    };
+    const g2 = itemBox('GQ2');
+    const g3 = itemBox('GQ3');
+    const ret = itemBox('EC1-ret');
+    const cold = itemBox('EC1-cold');
+    const box = (group) => (spec, dir, title) => ({ air: spec, dir, title, group });
+    const inBox = box('box');
+    return {
+      towerHose: { port: 'hose', title: 'hose stub of the tower' },
+      towerConduit: { port: 'conduit', title: 'conduit stub of the tower' },
+      boxHose: inBox(slab(d, 2, d[4], 12), DIR.zMinus, 'booster intake (end of the suction duct)'),
+      boxConduit: inBox({ cyl: { r: (cf[1] - cf[0]) / 2 - 3, a: [0, S.ports.conduit.boxY, cf[5]], b: [0, S.ports.conduit.boxY, cf[5] + 12] } }, DIR.zMinus, 'conduit stub in the box'),
+      unitIn: inBox(slab(ret, 2, B.z1, -12), DIR.zPlus, 'climate unit intake'),
+      unitOut: inBox(slab(cold, 2, B.z1, -12), DIR.zPlus, 'climate unit cold outlet'),
+      gq2In: inBox(slab(g2, 1, g2[2], -12), DIR.yPlus, '-GQ2 intake'),
+      gq2Out: inBox(slab(g2, 1, g2[3], 12), DIR.yMinus, '-GQ2 outlet'),
+      gq3In: inBox(slab(g3, 1, g3[3], 12), DIR.yMinus, '-GQ3 intake'),
+      gq3Out: inBox(slab(g3, 2, g3[4], -12), DIR.zPlus, '-GQ3 outlet')
+    };
+  }
+  function ventCells() {
+    const v = itemBox('vent');
+    return { vent: { air: { box: [v[0], v[1], B.base, B.base + 12, v[4], v[5]] }, title: 'membrane vent' } };
+  }
   const patches = {
     ports: {
       hose: { at: [0, sp.y, P.base.rOut], r: sp.rIn, axis: 2, title: 'hose stub' },
       conduit: { at: [0, rp.y, P.base.rOut], r: rp.rIn, axis: 2, title: 'conduit stub' }
     },
+    faces: linkFaces(),
+    cells: ventCells(),
     leak: { zone: 'riser', y0: C.chBottom, y1: H.floorY, rIn: C.chIn - 6, rOut: C.chOut + 6, title: 'rotating joint (top cap to head floor, then down the skirt gap)' },
     transfer: {
       take, title: 'head floor arc slot, ring plenum, riser box, nozzle and bypass',
@@ -214,167 +360,171 @@ Wiring.siteSim = (function () {
   ];
 
 
-  // Grid: the tower within its outer surface plus a margin; planes kept on cell faces: the
-  // tower axis (x 0), the inner face of the pane and the slot exit.
+  // Grid: the tower and the box within their outer surfaces plus a margin; planes kept on cell
+  // faces: the tower axis (x 0), the inner face of the pane and the slot exit.
   const grid = {
-    min: [-lidR - 6, P.plinth.top - 12, -lidR - 6],
-    max: [lidR + 6, H.top + 6, lidR + 6],
+    min: [Math.min(-lidR, -B.d / 2) - 30, P.plinth.top - 12, -lidR - 6],
+    max: [Math.max(lidR, B.d / 2) + 30, H.top + 6, B.z1 + 24],
     align: [0, nozzle.y1, paneIn]
   };
 
   // What the summary reports: parts by id, the pane faces, the curtain lines.
+  // Box devices with their rated air temperature (data.js; null: not stated there).
+  const BOX_PARTS = {
+    iep: { id: 'box-KF5', rated: 50, note: '-25 to 50 C with 0.5-0.8 m/s air across it' },
+    up: { id: 'box-KF1', rated: 70, note: 'N97 SKU -20 to 70 C (N100 0 to 60 C)' },
+    kf2: { id: 'box-KF2', rated: null },
+    router: { id: 'box-TF1', rated: null, note: 'operating temperature not stated' },
+    drive: { id: 'box-TA1', rated: null },
+    psu24: { id: 'box-TB1', rated: 85, note: '-40 to +85 C' },
+    psu12: { id: 'box-TB2', rated: 85, note: '-40 to +85 C' },
+    contactor: { id: 'box-QA1', rated: null }
+  };
+  const boxIds = Object.fromEntries(Object.entries(BOX_PARTS).map(([k, v]) => [k, v.id]));
   const report = {
-    parts: { camera: 'poc-camera', lens: 'poc-lens', motor: 'poc-motor-a6m60', gearbox: 'poc-zxs20-simplified', tb3: 'tower-tb3', mirror: 'poc-mirror', pane: 'head-window-pane', frame: 'head-window-frame', ntcGlass: 'head-ntc-glass', trhMotor: 'tower-trh-motor' },
-    // Air temperature next to these parts: the loop T/RH probe in the motor space.
-    airAround: { trhMotor: 'tower-trh-motor' },
+    parts: Object.assign({ camera: 'poc-camera', lens: 'poc-lens', motor: 'poc-motor-a6m60', gearbox: 'poc-zxs20-simplified', tb3: 'tower-tb3', mirror: 'poc-mirror', pane: 'head-window-pane', frame: 'head-window-frame', ntcGlass: 'head-ntc-glass', trhMotor: 'tower-trh-motor' }, boxIds),
+    // Air temperature next to these parts: the loop T/RH probe in the motor space, the box
+    // devices.
+    airAround: Object.assign({ trhMotor: 'tower-trh-motor' }, boxIds),
     pane: { part: 'head-window-pane', inner: paneIn, outer: W.paneZ, clear: [W.clearHalf, W.yc] },
     curtain: { x: W.clearHalf, z0: paneIn, depth: 20, ys: [W.yc - W.clearHalf + 10, W.yc, W.yc + W.clearHalf - 10] }
   };
 
-  // Slices written for the page: the plane through the axis with the window normal (x 0), the
-  // plane across it (z 0), a few parallel planes each way, and horizontal planes through the
-  // camera, the lens and the window.
+  // Planes of the review images (sim-export --png): through the axis with the window normal
+  // (x 0), across it (z 0), parallel planes each way, through the box, and horizontal planes
+  // through the hose, the camera, the lens and the window.
   const slices = {
     x: [-150, -100, -50, 0, 50, 100, 150],
-    z: [-178, -150, -100, -50, 0, 50, 100, 150],
-    y: [180, 250, 340, 450, 495, 600, 700, 800, 870, 920, 1000, 1050, 1095, 1150, 1200]
+    z: [-178, -150, -100, -50, 0, 50, 100, 150, 500, 700, 1000],
+    y: [180, 250, 290, 340, 400, 450, 495, 600, 700, 730, 800, 870, 920, 1000, 1050, 1095, 1150, 1200]
   };
 
-  // Runs of the study: the four cases of stage 1 for both arrangements with the brush seal at
-  // the rotating joint, and the drawn arrangement with the open joint in the summer peak and
-  // the winter night. Outside conditions, loads and flow are those of tower-network.js.
+  // Runs: the four cases of stage 1 in the drawn arrangement (cold in at the top) with the
+  // brush seal at the rotating joint, box and tower in one solve. Links: the climate unit
+  // -EC1 (Seifert OC 8708, data sheet OC 87XX: 300 m3/h on the box side, cooling 780 W at
+  // L35 L35 and 600 W at L35 L50, heater 400 W) as a fixed flow from its intake to its cold
+  // outlet with a set-point controller (it cools above 25 C at its intake and heats below
+  // 20 C: assumptions, the set points are open); the booster -GQ1 (San Ace 92HV class: 190 Pa
+  // shut-off, 165 m3/h free, a straight curve between them, 9 W into its air) with the hose
+  // (K 2 for the fan exit into the stub, the S bends and the run); the conduit with its cables
+  // (the stage 1 law); the box fans -GQ2 and -GQ3 at a fixed 40 m3/h each. The membrane vent
+  // passes 1 l/min per 70 mbar (a typical M12 vent). The box loads are typical figures
+  // (kf2-board.json power_budget, data.js); the tower loads are those of stage 1.
   const SIGMA = 5.67e-8;
-  const OPEN_JOINT = ['summer-peak', 'winter-night'];
+  const RHO = 1.16;
+  const UNIT = { m3h: 300, setCool: 25, setHeat: 20, gain: 500, coolL35L35: 780, coolL35L50: 600, tiSlope: 0.015, heatW: 400 };
+  const BOOSTER = { p0: 190, qFreeM3h: 165, heatW: 9 };
+  const HOSE = { K: 2.0, ua: 0.1 };
+  const CONDUIT = { ua: 0.25 };
+  const BOX_FANS = { m3h: 40, heatW: 2.5 };
+  const VENT = { C: 1e-3 / 60 / 7000 };
+  const BOX_LOADS = { KF5: 30, KF1: 15, KF2: 5.4, TF1: 10, TB1: 7, TB2: 3.5, TA1: 8, QA1: 2.6, PG1: 1, RF1: 0.5, KF3: 0.5, FB1: 1.5 };
   function runs() {
     const N = Wiring.towerNetwork;
     const feed = N.feed();
-    const list = [];
+    const hyd = Object.assign({}, N.HYD, { gapH: 0.3 });
     const curve = (f, lo, hi, count) => Array.from({ length: count }, (_, i) => {
       const x = lo * Math.pow(hi / lo, i / (count - 1));
       return [x, f(x)];
     });
-    N.CASES.forEach((c) => {
-      N.ARRANGEMENTS.forEach((arr) => {
-        ['sealed', 'open'].forEach((joint) => {
-          if (joint === 'open' && (arr.id !== 'top-down' || !OPEN_JOINT.includes(c.id))) return;
-          const hyd = Object.assign({}, N.HYD, joint === 'sealed' ? { gapH: 0.3 } : {});
-          const tK = c.tAmb + 273.15;
-          const sun = c.sun;
-          const el = sun ? sun.elev * Math.PI / 180 : 0;
-          const az = 180 * Math.PI / 180;
-          const horiz = sun ? sun.dni * Math.sin(el) + sun.diffuse : 0;
-          list.push({
-            id: `${c.id}.${arr.id}.${joint}`,
-            title: `${c.title}; ${arr.title}; joint ${joint === 'sealed' ? 'with the brush seal' : 'open'}`,
-            case: c.id, arrangement: arr.id, joint,
-            ambient: { T: c.tAmb, rh: c.rh, wind: c.wind, ho: 5.7 + 3.8 * c.wind, hr: 4 * 0.9 * SIGMA * tK * tK * tK, sky: c.tAmb + c.sky, ground: c.ground, plinth: c.plinth, alpha: 0.35 },
-            sun: sun ? {
-              dir: [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)], dni: sun.dni, diffuse: sun.diffuse,
-              horiz, diffVert: 0.5 * sun.diffuse + 0.5 * 0.2 * horiz, ground: 0.5 * 0.2 * horiz, window: sun.window, paneAbs: 0.06, paneTrans: 0.85
-            } : null,
-            pocket: { hFactor: 0.7 },
-            supply: { port: arr.id === 'top-down' ? 'hose' : 'conduit', T: c.tSupply, m3h: N.FLOW.m3h },
-            outlet: { port: arr.id === 'top-down' ? 'conduit' : 'hose', curve: curve((p) => N.returnFlow(p, hyd), 0.01, 3000, 64) },
-            leak: { curve: curve((p) => N.leakFlow(p, hyd), 0.01, 3000, 64), gapH: hyd.gapH },
-            transfer: { dir: arr.id === 'top-down' ? 1 : -1, R2: feed.R, slotArea: feed.areas.slot, slotShare: feed.share },
-            loads: { 'poc-motor-a6m60': N.LOADS.motor, 'poc-camera': N.LOADS.camera, 'tower-tb3': N.LOADS.tb3, 'head-ptc-heater': 0 },
-            dew: { in: c.dpIn, out: N.dewPoint(c.tAmb, c.rh) }
-          });
-        });
-      });
+    const hoseA = Math.PI * (S.ports.hose.id / 2000) ** 2;
+    const hoseR2 = 0.5 * RHO * HOSE.K / (hoseA * hoseA);
+    const conduitR2 = 1 / N.returnFlow(1, hyd) ** 2;
+    const present = new Set(boxItems().map((it) => it.ref));
+    const boxLoads = Object.fromEntries(Object.entries(BOX_LOADS).filter(([ref]) => present.has(ref)).map(([ref, w]) => [`box-${ref}`, w]));
+    const fan = (name, a, b) => ({ name, a, b, mode: 'fixed', m3h: BOX_FANS.m3h, heatW: BOX_FANS.heatW });
+    return N.CASES.map((c) => {
+      const tK = c.tAmb + 273.15;
+      const sun = c.sun;
+      const el = sun ? sun.elev * Math.PI / 180 : 0;
+      const az = Math.PI;
+      const horiz = sun ? sun.dni * Math.sin(el) + sun.diffuse : 0;
+      return {
+        id: `${c.id}.coupled`,
+        title: `${c.title}; box and tower, cold in at the top, brush seal`,
+        case: c.id, arrangement: 'top-down', joint: 'sealed', coupled: true,
+        ambient: { T: c.tAmb, rh: c.rh, wind: c.wind, ho: 5.7 + 3.8 * c.wind, hr: 4 * 0.9 * SIGMA * tK * tK * tK, sky: c.tAmb + c.sky, ground: c.ground, plinth: c.plinth, alpha: 0.35 },
+        sun: sun ? {
+          dir: [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)], dni: sun.dni, diffuse: sun.diffuse,
+          horiz, diffVert: 0.5 * sun.diffuse + 0.5 * 0.2 * horiz, ground: 0.5 * 0.2 * horiz, window: sun.window, paneAbs: 0.06, paneTrans: 0.85
+        } : null,
+        pocket: { hFactor: 0.7 },
+        supply: { T: c.tSupply, m3h: N.FLOW.m3h },
+        leak: { curve: curve((p) => N.leakFlow(p, hyd), 0.01, 3000, 64), gapH: hyd.gapH },
+        transfer: { dir: 1, R2: feed.R, slotArea: feed.areas.slot, slotShare: feed.share },
+        links: [
+          { name: 'hose', a: 'boxHose', b: 'towerHose', mode: 'law', R2: hoseR2, fan: { p0: BOOSTER.p0, qFreeM3h: BOOSTER.qFreeM3h }, ua: HOSE.ua, heatW: BOOSTER.heatW },
+          { name: 'conduit', a: 'towerConduit', b: 'boxConduit', mode: 'law', R2: conduitR2, ua: CONDUIT.ua },
+          { name: 'climate unit', a: 'unitIn', b: 'unitOut', mode: 'unit', m3h: UNIT.m3h, unit: UNIT },
+          fan('-GQ2', 'gq2In', 'gq2Out'),
+          fan('-GQ3', 'gq3In', 'gq3Out')
+        ],
+        vents: [{ name: 'membrane vent', cells: 'vent', C: VENT.C }],
+        loads: Object.assign({ 'poc-motor-a6m60': N.LOADS.motor, 'poc-camera': N.LOADS.camera, 'tower-tb3': N.LOADS.tb3, 'head-ptc-heater': 0 }, boxLoads),
+        dew: { in: c.dpIn, out: N.dewPoint(c.tAmb, c.rh) }
+      };
     });
-    // Sensitivity of the camera to its load: the camera on the MVP streams more than the PoC
-    // camera (8 W instead of 5 W), summer peak, drawn arrangement, sealed joint.
-    const base = list.find((r) => r.id === 'summer-peak.top-down.sealed');
-    if (base) {
-      list.push(Object.assign({}, base, {
-        id: 'summer-peak.top-down.sealed.camera-8w',
-        title: `${base.title}; camera 8 W`,
-        variant: 'camera 8 W',
-        loads: Object.assign({}, base.loads, { 'poc-camera': 8 })
-      }));
-    }
-    return list;
   }
 
-  // Texts of the results for the page (tools/sim-run.js collect): per run a short line and the
-  // comparison with stage 1, which is run here for the same case and arrangement with its own
-  // leak (seal or open gap) and with the leak share the 3D run found.
+  // Texts of the results for the page (tools/sim-run.js collect): per run a short line, then
+  // the study notes.
   const f1 = (v) => (Number.isFinite(v) ? v.toFixed(1) : '-');
   const f0 = (v) => (Number.isFinite(v) ? String(Math.round(v)) : '-');
   const sign = (v) => (v >= 0 ? `+${f1(v)}` : f1(v));
   const rhAt = (t, dp) => 100 * Math.exp((17.62 * dp) / (243.12 + dp) - (17.62 * t) / (243.12 + t));
-  function stage1(run, leakShare) {
-    const N = Wiring.towerNetwork;
-    const c = N.CASES.find((x) => x.id === run.case);
-    const arr = N.ARRANGEMENTS.find((x) => x.id === run.arrangement);
-    const opts = Object.assign(run.joint === 'sealed' ? { seal: true } : {}, { camera: run.loads['poc-camera'] });
-    const pick = (r) => ({ head: r.T.head, tube: r.T.tube, annulus: r.T.annulus, motorAir: r.T.motor, riser: r.T.riser, camera: r.T.camera, motor: r.T.motorBody, paneIn: r.T.glassIn, paneOut: r.T.glassOut, leak: r.leak });
-    const own = N.run(c, arr, opts);
-    const same = N.run(c, arr, Object.assign({}, opts, { leak: leakShare }));
-    return { own: Object.assign(pick(own), { leak: own.leak !== undefined ? own.leak : N.pressure(N.FLOW.m3h, run.joint === 'sealed' ? { gapH: 0.3 } : null).leak }), same: Object.assign(pick(same), { leak: leakShare }) };
-  }
-  function describe(run, s) {
-    const N = Wiring.towerNetwork;
-    const c = N.CASES.find((x) => x.id === run.case);
-    const arr = N.ARRANGEMENTS.find((x) => x.id === run.arrangement);
+  const linkOf = (s, name) => (s.links || []).find((l) => l.name === name) || {};
+  // The numbers of one run that the notes and the report use.
+  function digest(s) {
     const z = s.zones || {};
     const pt = s.parts || {};
     const pane = s.pane || {};
     const fl = s.flow || {};
-    const mid = (s.curtain || [])[1] || {};
-    const probe = (s.airAround || {}).trhMotor;
-    const ntc = pt.ntcGlass ? pt.ntcGlass.mean : NaN;
-    const s1 = stage1(run, fl.leakShare);
-    const st2 = { head: z.head && z.head.mean, tube: z.tube && z.tube.mean, annulus: z.annulus && z.annulus.mean, motorAir: z.motor && z.motor.mean, riser: z.riser && z.riser.mean, camera: pt.camera && pt.camera.mean, motor: pt.motor && pt.motor.mean, paneIn: pane.innerMean, paneOut: pane.outerMean, leak: fl.leakShare };
-    const curtain = run.arrangement === 'top-down'
-      ? `curtain ${f1(fl.curtainM3h)} m3/h out of the slot at ${f1(fl.slotVelocity)} m/s (bypass ${f1(fl.bypassM3h)} m3/h); within 20 mm of the pane at mid-height ${f1(mid.netM3h)} m3/h rise (slot air and the head air it takes along)`
-      : `no curtain: ${f1(-fl.transferM3h)} m3/h leave the head through the slot and the bypass into the channel; air rising within 20 mm of the pane at mid-height ${f1(mid.upM3h)} m3/h`;
-    const line = `pane inside ${f1(pane.innerMean)} C (coldest ${f1(pane.innerMin)}, ${sign(pane.innerMargin)} K over the loop dew point ${f1(pane.dewIn)}), outside ${f1(pane.outerMean)} C (${sign(pane.outerMargin)} K over the outside dew point ${f1(pane.dewOut)}); `
-      + `camera ${f1(st2.camera)} C, motor ${f1(st2.motor)} C, head air ${f1(st2.head)} C, tube air ${f1(st2.tube)} C; leak ${f0(100 * fl.leakShare)} % of ${f0(fl.supplyM3h)} m3/h, channel at ${f0(fl.channelPa)} Pa; ${curtain}; `
-      + `T/RH probe in the motor space ${f1(probe)} C, ${f0(rhAt(probe, pane.dewIn))} % RH at the loop dew point, pane NTC ${f1(ntc)} C (${sign(ntc - pane.dewIn)} K over it)`
-      + `${s.converged ? '' : '; NOT converged'}; stage 1 ${run.joint === 'sealed' ? 'with the seal' : 'open'}: pane inside ${f1(s1.own.paneIn)} C, camera ${f1(s1.own.camera)} C, motor ${f1(s1.own.motor)} C.`;
+    const hose = linkOf(s, 'hose');
+    const conduit = linkOf(s, 'conduit');
+    const unit = linkOf(s, 'climate unit');
+    const around = s.airAround || {};
+    const aroundMax = s.airAroundMax || {};
+    const devices = Object.entries(BOX_PARTS).map(([k, v]) => ({ key: k, id: v.id, rated: v.rated, note: v.note, air: around[k], airMax: aroundMax[k], body: pt[k] && pt[k].max }));
     return {
-      group: c.title.split(':')[0],
-      label: `${arr.id === 'top-down' ? 'cold in at the top' : 'cold in at the bottom'}, joint ${run.joint === 'sealed' ? 'with brush seal' : 'open'}${run.variant ? `, ${run.variant}` : ''}`,
-      line,
-      compare: { stage2: st2, stage1: s1.own, stage1SameLeak: s1.same }
+      hose, conduit, unit, devices,
+      leak: fl.leakM3h, channelPa: fl.channelPa, curtain: fl.curtainM3h, slotV: fl.slotVelocity,
+      boxPa: z.box && z.box.pressure, boxAir: z.box && z.box.mean, boxMax: z.box && z.box.max,
+      head: z.head && z.head.mean, camera: pt.camera && pt.camera.mean, motor: pt.motor && pt.motor.mean,
+      paneIn: pane.innerMean, paneMin: pane.innerMin, marginIn: pane.innerMargin, paneOut: pane.outerMean, marginOut: pane.outerMargin, dewIn: pane.dewIn,
+      probe: around.trhMotor, ntc: pt.ntcGlass && pt.ntcGlass.mean,
+      vent: (s.vents || [])[0] || {}
     };
+  }
+  function describe(run, s) {
+    const N = Wiring.towerNetwork;
+    const c = N.CASES.find((x) => x.id === run.case);
+    const d = digest(s);
+    const u = d.unit;
+    const mode = u.coolW > 1 ? `cools ${f0(u.coolW)} W` : u.heatW > 1 ? `heats ${f0(u.heatW)} W` : 'idle';
+    const hot = d.devices.filter((x) => Number.isFinite(x.air)).map((x) => `${x.id.replace('box-', '-')} ${f1(x.air)} C`).join(', ');
+    const line = `unit ${mode} (intake ${f1(u.tA)} C, out ${f1(u.tIn)} C; ${f0(100 * u.tracerA)} % of its cold air back to the intake without passing a load); `
+      + `hose ${f1(d.hose.m3h)} m3/h into the tower at ${f1(d.hose.tIn)} C (${f0(100 * d.hose.tracerA)} % straight from the unit), conduit ${f1(d.conduit.m3h)} m3/h back at ${f1(d.conduit.tA)} C, joint leak ${f1(d.leak)} m3/h; `
+      + `box ${sign(d.boxPa)} Pa, tower stub ${sign(d.hose.pB)} Pa, channel ${f0(d.channelPa)} Pa; box air ${f1(d.boxAir)} C (warmest ${f1(d.boxMax)}), next to the devices ${hot}; `
+      + `pane inside ${f1(d.paneIn)} C (coldest ${f1(d.paneMin)}, ${sign(d.marginIn)} K over the loop dew point), outside ${f1(d.paneOut)} C (${sign(d.marginOut)} K over the outside dew point); camera ${f1(d.camera)} C, motor ${f1(d.motor)} C, head air ${f1(d.head)} C; `
+      + `T/RH probe ${f1(d.probe)} C (${f0(rhAt(d.probe, d.dewIn))} % RH)${s.converged ? '' : '; NOT converged'}.`;
+    return { group: c.title.split(':')[0], label: 'box and tower, cold in at the top, brush seal', line, compare: digest(s) };
   }
   function index(items, validation, summaries) {
     const notes = [
-      'Native 3D solver (tools/sim/): steady incompressible flow with Boussinesq buoyancy on a voxel grid of the drawn tower, conjugate heat transfer through tubes, lining, glass and the PoC parts, Chen-Xu zero-equation turbulence with a log-law wall shear, wall films from the natural/forced correlations of the cabinet CFD, inside long-wave exchange with the mean radiant temperature of each zone, outer faces with wind, sky, ground and sun as in stage 1. Same cases, loads and 40 m3/h booster flow as stage 1.',
-      'Lumped parts of the model: the hose and conduit (the return curve of stage 1 at the conduit stub), the rotating joint (stage 1 gap model, driven by the channel pressure), the air-curtain feed (head floor arc slot over the riser, ring plenum, riser box, 8 mm nozzle slot and the bypass holes, split by their resistances), and the openings the drawing leaves out (tube windows near its base, return-air holes in the bottom deck: placeholders).'
+      'Native 3D solver (tools/sim/): steady incompressible flow with Boussinesq buoyancy on a voxel grid of the drawn tower and the electrical box beside it, conjugate heat transfer through tubes, lining, glass, box walls, mounting plate and every part, Chen-Xu zero-equation turbulence with a log-law wall shear, wall films from the natural/forced correlations of the cabinet CFD, long-wave exchange inside each zone, outer faces with wind, sky, ground and sun as in stage 1 (box walls under the sun shield and behind the unit shaded). Same cases as stage 1.',
+      'Lumped: the climate unit (its intake and cold outlet in the box wall, 300 m3/h, cooling above 25 C at the intake and heating below 20 C, data sheet capacities), the booster with the hose (190 Pa shut-off, 165 m3/h free), the conduit with the cables, the box fans (40 m3/h each), the membrane vent, the rotating joint (brush seal) and the air-curtain feed; the box parts are blocks from the 3D cabinet layout with typical loads.'
     ];
     if (validation && validation.rows) {
       const best = {};
       validation.rows.forEach((r) => { if (!best[r.Ra] || r.cells > best[r.Ra].cells) best[r.Ra] = r; });
       notes.push(`Validation, heated square cavity (de Vahl Davis), same code path laminar: mean Nusselt ${Object.values(best).map((r) => `Ra ${r.Ra.toExponential(0)} ${r.NuHot.toFixed(3)} against ${r.reference} (${sign(100 * r.error)} %, ${r.cells} cells)`).join(', ')}.`);
     }
-    // Reading from the runs: the two arrangements side by side per case, the open joint, the
-    // camera load.
-    const byId = new Map(items.map((r) => [r.id, r]));
-    const cmp = (id) => (byId.get(id) || {}).compare;
-    const pair = [];
-    Wiring.towerNetwork.CASES.forEach((c) => {
-      const a = cmp(`${c.id}.top-down.sealed`);
-      const b = cmp(`${c.id}.bottom-up.sealed`);
-      if (!a || !b) return;
-      pair.push(`${c.title.split(':')[0]}: pane inside ${f1(a.stage2.paneIn)} / ${f1(b.stage2.paneIn)} C, camera ${f1(a.stage2.camera)} / ${f1(b.stage2.camera)} C, motor ${f1(a.stage2.motor)} / ${f1(b.stage2.motor)} C, head air ${f1(a.stage2.head)} / ${f1(b.stage2.head)} C`);
-    });
-    if (pair.length) notes.push(`Cold in at the top / at the bottom, joint with brush seal: ${pair.join('; ')}.`);
-    const open = ['summer-peak', 'winter-night'].map((id) => [cmp(`${id}.top-down.sealed`), cmp(`${id}.top-down.open`), id]).filter(([a, b]) => a && b);
-    if (open.length) notes.push(`Open rotating joint (drawn arrangement): ${open.map(([a, b, id]) => `${id.replace('-', ' ')}: leak ${f0(100 * b.stage2.leak)} % instead of ${f0(100 * a.stage2.leak)} %, camera ${f1(b.stage2.camera)} C instead of ${f1(a.stage2.camera)} C, motor ${f1(b.stage2.motor)} C instead of ${f1(a.stage2.motor)} C, pane inside ${f1(b.stage2.paneIn)} C instead of ${f1(a.stage2.paneIn)} C`).join('; ')}.`);
-    const ref = summaries && summaries.get('summer-peak.top-down.sealed');
-    if (ref) {
-      const cu = ref.curtain || [];
-      notes.push(`Curtain (drawn arrangement, sealed joint; the same in every case): ${f1(ref.flow.curtainM3h)} m3/h leave the slot at ${f1(ref.flow.slotVelocity)} m/s; within 20 mm of the pane ${cu.map((x) => f0(x.netM3h)).join(', ')} m3/h rise at the bottom, middle and top of the clear aperture (the jet takes head air with it), ${cu.map((x) => f1(x.vFirst)).join(', ')} m/s next to the glass; the film on the inner pane is about ${f0(ref.pane.innerFilm)} W/m2K. It stays on the pane in summer and winter.`);
-      notes.push(`Feed (arc slot over the riser, ring plenum, ${P.feed.slotT} mm slot, bypass): ${f1(ref.flow.curtainM3h)} m3/h to the curtain and ${f1(ref.flow.bypassM3h)} m3/h through the bypass; it needs about ${f0(ref.flow.channelPa - ref.flow.slotPa)} Pa, the channel stands at ${f0(ref.flow.channelPa)} Pa, the tower stub at ${f0(ref.flow.supplyPa)} Pa (the hose not included), and the brush seal leaks ${f0(100 * ref.flow.leakShare)} %.`);
+    const rows = Wiring.towerNetwork.CASES.map((c) => [c, summaries && summaries.get(`${c.id}.coupled`)]).filter(([, x]) => x).map(([c, x]) => [c, digest(x)]);
+    if (rows.length) {
+      notes.push(`Air loop: ${rows.map(([c, d]) => `${c.title.split(':')[0]}: ${f1(d.hose.m3h)} m3/h up the hose at ${f1(d.hose.tIn)} C, ${f1(d.conduit.m3h)} m3/h back through the conduit at ${f1(d.conduit.tA)} C`).join('; ')}.`);
+      notes.push(`Pressures over the outside air: ${rows.map(([c, d]) => `${c.title.split(':')[0]}: box ${sign(d.boxPa)} Pa, tower stub ${sign(d.hose.pB)} Pa, joint leak ${f1(d.leak)} m3/h, vent ${f1(d.vent.m3h * 1000)} l/h`).join('; ')}.`);
     }
-    const cam8 = cmp('summer-peak.top-down.sealed.camera-8w');
-    const cam5 = cmp('summer-peak.top-down.sealed');
-    if (cam8 && cam5) notes.push(`Camera at 8 W instead of 5 W (summer peak, drawn arrangement): camera ${f1(cam8.stage2.camera)} C instead of ${f1(cam5.stage2.camera)} C (stage 1 ${f1(cam8.stage1.camera)} instead of ${f1(cam5.stage1.camera)} C).`);
-    return { title: 'Air arrangement study, stage 2: 3D flow', notes, default: 'summer-peak.top-down.sealed', section: { axis: 'x', at: 0 } };
+    return { title: 'Air study: box and tower in one 3D model', notes, default: rows.length ? `${rows[0][0].id}.coupled` : undefined, section: { axis: 'x', at: 0 } };
   }
 
   return { materials, envelope, steps, zones, patches, contacts, grid, report, slices, runs, describe, index, lensY: S.lensHeight };

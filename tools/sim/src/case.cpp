@@ -85,12 +85,16 @@ Case readCase(const json::Value& r, double Tref) {
     c.paneTrans = s["paneTrans"].number();
   }
   if (r.has("pocket")) c.pocketH = r["pocket"].number("hFactor", 0.7);
-  c.supplyPort = r["supply"]["port"].string();
+  // Tower alone: a fixed supply at a port and the return curve at another; coupled with the
+  // cabinet: links instead (supply only gives the start temperature and the flow scale).
   c.Tsupply = r["supply"]["T"].number();
   c.Qin = r["supply"]["m3h"].number() / 3600.0;
-  c.outletPort = r["outlet"]["port"].string();
-  // The tables are Q(p): x = pressure, y = flow.
-  c.outlet = curveOf(r["outlet"]["curve"]);
+  if (r["supply"].has("port")) {
+    c.supplyPort = r["supply"]["port"].string();
+    c.outletPort = r["outlet"]["port"].string();
+    // The tables are Q(p): x = pressure, y = flow.
+    c.outlet = curveOf(r["outlet"]["curve"]);
+  }
   c.leak = curveOf(r["leak"]["curve"]);
   c.gapH = r["leak"].number("gapH", 0);
   const json::Value& t = r["transfer"];
@@ -118,6 +122,42 @@ Case readCase(const json::Value& r, double Tref) {
   }
   c.R1 = c.R2 * 0.02 * std::max(c.Qin, 1e-4);
   for (const auto& kv : *r["loads"].obj) c.loads[kv.first] = kv.second.number();
+  if (r.has("links")) {
+    const json::Value& ls = r["links"];
+    for (size_t i = 0; i < ls.size(); i++) {
+      const json::Value& l = ls[i];
+      Case::LinkSpec k;
+      k.name = l["name"].string();
+      k.a = l["a"].string();
+      k.b = l["b"].string();
+      const std::string mode = l.string("mode", "law");
+      k.mode = mode == "fixed" ? 1 : mode == "unit" ? 2 : 0;
+      k.R2 = l.number("R2", 0);
+      k.R1 = l.number("R1", k.R2 * 0.02 * 0.01);
+      if (l.has("fan")) {
+        k.p0 = l["fan"]["p0"].number();
+        k.qFree = l["fan"]["qFreeM3h"].number() / 3600.0;
+      }
+      k.ua = l.number("ua", 0);
+      k.heatW = l.number("heatW", 0);
+      k.qFixed = l.number("m3h", 0) / 3600.0;
+      if (l.has("unit")) {
+        const json::Value& u = l["unit"];
+        k.setCool = u["setCool"].number();
+        k.setHeat = u["setHeat"].number();
+        k.gain = u.number("gain", 500);
+        k.coolP35 = u["coolL35L35"].number();
+        k.coolP50 = u["coolL35L50"].number();
+        k.tiSlope = u.number("tiSlope", 0.015);
+        k.heatMax = u.number("heatW", 0);
+      }
+      c.links.push_back(k);
+    }
+  }
+  if (r.has("vents")) {
+    const json::Value& vs = r["vents"];
+    for (size_t i = 0; i < vs.size(); i++) c.vents.push_back({vs[i]["name"].string(), vs[i]["cells"].string(), vs[i]["C"].number()});
+  }
   c.dewIn = r["dew"]["in"].number();
   c.dewOut = r["dew"]["out"].number();
   return c;

@@ -42,6 +42,17 @@ struct Case {
   double slotShare = 1;                  // share of the transfer flow through the slot (rest: bypass)
   int transferDir = 1;
   std::map<std::string, double> loads;   // part id -> W
+  // Lumped links between face patches of the grid and vents (coupled cabinet and tower).
+  struct LinkSpec {
+    std::string name, a, b;
+    int mode = 0;
+    double R2 = 0, R1 = 0, p0 = 0, qFree = 1, ua = 0, heatW = 0, qFixed = 0;
+    double setCool = 25, setHeat = 15, gain = 500, coolP35 = 0, coolP50 = 0, tiSlope = 0, heatMax = 0;
+  };
+  std::vector<LinkSpec> links;
+  struct VentSpec { std::string name, cells; double C = 0; };
+  std::vector<VentSpec> vents;
+  bool shadedSun = false;
   double dewIn = 0, dewOut = 0;
 
   // Models.

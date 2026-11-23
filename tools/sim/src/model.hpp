@@ -12,7 +12,7 @@
 #include "json.hpp"
 
 enum CellKind : uint8_t { OUTSIDE = 0, FLUID = 1, SOLID = 2 };
-enum Exposure : uint8_t { EXP_NONE = 0, EXP_OPEN, EXP_POCKET, EXP_PLINTH, EXP_ADIABATIC };
+enum Exposure : uint8_t { EXP_NONE = 0, EXP_OPEN, EXP_POCKET, EXP_PLINTH, EXP_ADIABATIC, EXP_SHADED };
 
 struct Material {
   std::string name, base;
@@ -20,6 +20,7 @@ struct Material {
   Exposure exposure = EXP_NONE;
   double k = 0;          // W/mK
   double eps = 0.9;      // long-wave emissivity of an inside face
+  double alpha = -1;     // solar absorptance of an outer face (-1: the case's)
   bool fixed = false;    // solid held at fixedT (validation walls)
   double fixedT = 0;
   // A solid block that stands for a duct carrying the transfer air (the air-curtain feed):
@@ -44,7 +45,7 @@ struct Model {
   struct Port { std::string key, title; std::vector<int64_t> faces; };
   std::vector<Port> ports;
   std::vector<int64_t> leakCells, takeCells, slotFaces, bypassFaces;
-  json::Value desc;             // the grid description (report items, slices)
+  json::Value desc;             // the grid description (report items, patches)
 
   std::vector<uint8_t> kind;    // CellKind per cell, from the material
 

@@ -22,6 +22,8 @@ struct Monitor {
   int iter = 0;
   double mass = 0, Qout = 0, Qn = 0, Ql = 0, pIn = 0, pOut = 0;
   double tPane = 0, tCamera = 0, tMotor = 0, tHead = 0, balance = 0, tMax = 0;
+  // Per link: the temperature at its A end and its flow (coupled cabinet and tower).
+  std::vector<double> tLinks, qLinks;
 };
 
 class Solver {
@@ -31,7 +33,6 @@ class Solver {
   void writeState(const std::string& path) const;
   bool readState(const std::string& path);
   void writeSummary(const std::string& path, double seconds) const;
-  void writeSlices(const std::string& stem) const;
 
   // Validation: heat flow (W) from the fixed-temperature cells of a material into the air.
   double fixedWallHeat(int material) const;
@@ -73,6 +74,42 @@ class Solver {
   std::vector<Outlet> outlets;
   void setOutletVelocities();
   double outletMean(const std::vector<double>& f) const;
+
+  // Lumped links between two face patches (links.cpp) and vents to the outside.
+  struct LinkEnd {
+    std::vector<int> axis, sign;
+    std::vector<size_t> faces, cells;
+    double area = 0;
+  };
+  struct Link {
+    std::string name;
+    int mode = 0;  // 0 pressure law, 1 fixed flow, 2 climate unit
+    LinkEnd a, b;
+    double Q = 0, R2 = 0, R1 = 0, p0 = 0, qFree = 1, ua = 0, heatW = 0, dp = 0;
+    double setCool = 25, setHeat = 15, gain = 500, coolP35 = 0, coolP50 = 0, tiSlope = 0, heatMax = 0;
+    double tA = 0, tB = 0, tIn = 0, coolW = 0, heatUnitW = 0;
+  };
+  std::vector<Link> links;
+  struct Vent {
+    std::string name;
+    std::vector<size_t> cells;
+    double C = 0, Q = 0, y = 0;
+  };
+  std::vector<Vent> vents;
+  std::array<std::vector<double>, 3> tFixed;  // inflow temperature of the prescribed faces
+  void buildLinks();
+  void setLinkVelocities();
+  void predictLinks();
+  void updateInflowTemps();
+  double linkLawQ(const Link& L, double dp) const;
+  double linkSlope(const Link& L) const;
+  double ventDp(const Vent& v) const;
+  // Pressure of an air cell over the outside air at the same height (Pa).
+  double pOverOutside(size_t c) const;
+  // Passive tracer of the climate unit's outlet air (after the solution): share of it per cell.
+  std::vector<double> tracer;
+  void solveTracer();
+  void writeField(const std::string& stem) const;
   double Qn = 0, Ql = 0, pOut = 0, Qout = 0;
   double yLeak = 0, yOut = 0;
   double tTake = 0, tSlot = 0, dTduct = 0, ductHeat = 0;
@@ -104,6 +141,8 @@ class Solver {
   // lumped flow update), for velocities carried over from another grid.
   double solvePressure(bool projectOnly = false);
   double massResidual(std::vector<double>* res) const;
+  // Flow that scales the mass residual: the supply, or the largest link flow (m3/s).
+  double flowScale() const;
  public:
   double channelPressure() const;
  private:
@@ -114,12 +153,15 @@ class Solver {
   void updateMrt();
   double filmCoefficient(size_t solid, size_t fluid, int dirFromSolid) const;
   double streamScale(const Material& m) const;
+ public:
+  bool outerFace(const Material& solid, const Material& out, int dir, double& G, double& Teq) const;
+ private:
   void solarBeam();
 
  public:
   // Report helpers (report.cpp).
   Monitor monitor(int iter) const;
-  struct Balance { double inlet, outlet, leak, sources, outside, plinth, residual, scale; };
+  struct Balance { double inlet, outlet, leak, sources, outside, plinth, links, vent, residual, scale; };
   Balance energyBalance() const;
   double partMean(int part) const;
   double partMax(int part) const;

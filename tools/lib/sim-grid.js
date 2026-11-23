@@ -164,7 +164,8 @@ function build(opts) {
     return a + nx * (b + ny * e);
   };
 
-  // Port faces: the faces along the port axis between the stub air and a port cell.
+  // Port faces: the faces along the port axis between the stub air and a port cell, at the
+  // port's end plane.
   const ports = {};
   Object.entries(cfg.patches.ports).forEach(([key, p]) => {
     const faces = [];
@@ -172,6 +173,7 @@ function build(opts) {
     for (let c = 0; c < n; c++) {
       if (kindOf(mat[c]) !== 'fluid') continue;
       const q = centre(c);
+      if (Math.abs(q[p.axis] - p.at[p.axis]) > 1.5 * h) continue;
       const off = [0, 1, 2].filter((k) => k !== p.axis).map((k) => q[k] - p.at[k]);
       if (Math.hypot(off[0], off[1]) > p.r + h) continue;
       const nb = neighbour(c, dirPos);
@@ -179,6 +181,26 @@ function build(opts) {
     }
     if (!faces.length) throw new Error(`sim grid: port ${key} has no face`);
     ports[key] = { faces, title: p.title, area: faces.length * h * h * 1e-6 };
+  });
+
+  // Face patches (cfg.patches.faces): the faces between air cells inside the region `air` and
+  // the non-air cell next to them in direction dir (the ends of lumped links), or the faces of
+  // a port (`port`). Patches of one group (default: their own name) share an air component.
+  const facePatches = {};
+  Object.entries((cfg.patches && cfg.patches.faces) || {}).forEach(([key, spec]) => {
+    if (spec.port) {
+      if (!ports[spec.port]) throw new Error(`sim grid: face patch ${key}: no port ${spec.port}`);
+      facePatches[key] = { faces: ports[spec.port].faces, title: spec.title || ports[spec.port].title, port: spec.port };
+      return;
+    }
+    const faces = [];
+    eachInside(grid, [].concat(spec.air), 0, (c) => {
+      if (kindOf(mat[c]) !== 'fluid') return;
+      const nb = neighbour(c, spec.dir);
+      if (nb >= 0 && kindOf(mat[nb]) !== 'fluid') faces.push(c * 6 + spec.dir);
+    });
+    if (!faces.length) throw new Error(`sim grid: face patch ${key} has no face`);
+    facePatches[key] = { faces, title: spec.title || key, group: spec.group || key, area: faces.length * h * h * 1e-6 };
   });
 
   // Air components by face connectivity; the zone with component takes the component of that
@@ -205,6 +227,20 @@ function build(opts) {
     if (comp[seeds[0]] >= 0) throw new Error(`sim grid: ports ${portKeys[comp[seeds[0]]]} and ${key} are joined through the voxels (a leak in the geometry)`);
     compSize[key] = flood(seeds, idx);
   });
+  const groups = [];
+  Object.entries(facePatches).forEach(([key, fp]) => {
+    if (fp.port) return;
+    let id = portKeys.length + groups.indexOf(fp.group);
+    if (id < portKeys.length) {
+      groups.push(fp.group);
+      id = portKeys.length + groups.length - 1;
+    }
+    const seeds = fp.faces.map((f) => Math.floor(f / 6));
+    const other = seeds.find((c) => comp[c] >= 0 && comp[c] !== id);
+    if (other !== undefined) throw new Error(`sim grid: face patch ${key} is joined through the voxels to the air of ${comp[other] < portKeys.length ? portKeys[comp[other]] : groups[comp[other] - portKeys.length]} (a leak in the geometry)`);
+    const size = flood(seeds, id);
+    compSize[fp.group] = (compSize[fp.group] || 0) + size;
+  });
   const GAP = matId('gap');
   let trapped = 0;
   for (let c = 0; c < n; c++) {
@@ -213,7 +249,7 @@ function build(opts) {
       trapped++;
     }
   }
-  log.push(`air by port: ${portKeys.map((k) => `${k} ${compSize[k]}`).join(', ')}; trapped air pockets made still air: ${trapped} cells`);
+  log.push(`air by port: ${Object.entries(compSize).map(([k, v]) => `${k} ${v}`).join(', ')}; trapped air pockets made still air: ${trapped} cells`);
 
   // Air facing outside (would be an open hole in the skin): reported.
   // Such cells become still air: the skin is closed by the next solid layer.
@@ -254,7 +290,7 @@ function build(opts) {
 
   return {
     grid, mat, part, zone, materials, parts: partList, zones: zoneList, contacts,
-    patches: { ports },
+    patches: { ports, faces: facePatches },
     counts, log, centre, cellAt, neighbour, kindOf, zoneIdOf: (id) => zoneList.findIndex((z) => z.id === id)
   };
 }
@@ -320,6 +356,16 @@ function addPatches(res, cfg) {
     if (!bypass.length) throw new Error('sim grid: no bypass face');
   }
 
+  // Cell patches (cfg.patches.cells): the air cells inside a region (vents).
+  const cellPatches = {};
+  Object.entries(cfg.patches.cells || {}).forEach(([key, spec]) => {
+    const cells = [];
+    eachInside(grid, [].concat(spec.air), 0, (c) => { if (kindOf(mat[c]) === 'fluid') cells.push(c); });
+    if (!cells.length) throw new Error(`sim grid: cell patch ${key} has no air cell`);
+    cellPatches[key] = { cells, title: spec.title || key };
+  });
+
+  res.patches.cells = cellPatches;
   res.patches.leak = { cells: leak, title: L.title };
   res.patches.transfer = { take, slot, bypass, title: T.title, dir: sl.dir };
   return res;

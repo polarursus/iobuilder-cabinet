@@ -3,7 +3,7 @@
 // "sim" in projects/registry.js ({ config, dir }): loads the project files and its simulation
 // config, voxelizes the site assembly at the cell size and writes into the sim folder
 //   grid-<h>mm.bin   "IOBSIMG1", uint32 nx ny nz, then uint8 material, part and zone per cell
-//   grid-<h>mm.json  grid, materials, parts, zones, contacts, patches, report items, slices
+//   grid-<h>mm.json  grid, materials, parts, zones, contacts, patches, report items
 //   runs.json        the runs of the study (outside conditions, flow, loads, hydraulics)
 // and with --png review images of the materials on the slice planes.
 //   node tools/sim-export.js [--project lh-mvp] [--cell 4] [--png]
@@ -12,12 +12,9 @@
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..');
+const SP = require('./lib/sim-project.js');
 
-function registry() {
-  const text = fs.readFileSync(path.join(ROOT, 'projects', 'registry.js'), 'utf8');
-  return JSON.parse(text.slice(text.indexOf('{', text.indexOf('Wiring.projectRegistry')), text.lastIndexOf('}') + 1));
-}
+const ROOT = SP.ROOT;
 
 function args(argv) {
   const o = { project: null, cell: 4, png: false };
@@ -30,12 +27,8 @@ function args(argv) {
   return o;
 }
 
-// Project modules in registry order with the engine modules they read, then the sim config.
 function loadProject(entry) {
-  process.env.CABINET_PROJECT = path.join('projects', entry.id);
-  const M = require('./lib/modules.js');
-  const W = M.load(['heat-network.js', 'cfd-props.js'].concat(entry.files.filter((f) => !/^(project|parts|site|thermal)\.js$/.test(f)), [entry.sim.config]));
-  if (!W.siteSim) throw new Error(`${entry.sim.config} does not define Wiring.siteSim`);
+  const W = SP.loadProject(entry);
   if (!W.surroundings) throw new Error(`project ${entry.id} has no site assembly (Wiring.surroundings)`);
   return W;
 }
@@ -60,7 +53,9 @@ function writeGrid(dir, h, res, cfg) {
     patches: {
       ports: Object.fromEntries(Object.entries(res.patches.ports).map(([k, p]) => [k, { title: p.title, faces: p.faces, area: p.area }])),
       leak: res.patches.leak,
-      transfer: res.patches.transfer
+      transfer: res.patches.transfer,
+      faces: Object.fromEntries(Object.entries(res.patches.faces || {}).map(([k, p]) => [k, p.faces])),
+      cells: Object.fromEntries(Object.entries(res.patches.cells || {}).map(([k, p]) => [k, p.cells]))
     },
     report: {
       parts: Object.fromEntries(Object.entries(cfg.report.parts).map(([k, id]) => [k, partIdx(id)])),
@@ -68,7 +63,6 @@ function writeGrid(dir, h, res, cfg) {
       pane: Object.assign({}, cfg.report.pane, { part: partIdx(cfg.report.pane.part) }),
       curtain: cfg.report.curtain
     },
-    slices: cfg.slices,
     counts: res.counts,
     log: res.log
   };
@@ -82,7 +76,7 @@ function writePngs(dir, h, res, cfg) {
   const { grid, mat } = res;
   const colour = (m) => {
     const b = res.materials[m].base;
-    const table = { outside: [255, 255, 255], pocket: [210, 230, 255], plinth: [120, 120, 120], port: [255, 0, 255], air: [180, 220, 250], aluminium: [140, 140, 150], steel: [90, 90, 100], foam: [235, 215, 140], cap: [210, 210, 180], epdm: [40, 40, 40], gap: [200, 240, 200], glass: [60, 200, 230], plastic: [150, 100, 200], duct: [100, 160, 220], cable: [210, 120, 40], sensor: [255, 150, 30], electronics: [90, 120, 100], heater: [170, 60, 40], motor: [60, 60, 70], gearbox: [80, 85, 95], camera: [30, 30, 35], lens: [220, 220, 200], mirror: [200, 230, 250], printed: [50, 55, 60], platform: [120, 150, 190] };
+    const table = { outside: [255, 255, 255], pocket: [210, 230, 255], plinth: [120, 120, 120], port: [255, 0, 255], air: [180, 220, 250], aluminium: [140, 140, 150], steel: [90, 90, 100], foam: [235, 215, 140], cap: [210, 210, 180], epdm: [40, 40, 40], gap: [200, 240, 200], glass: [60, 200, 230], plastic: [150, 100, 200], duct: [100, 160, 220], cable: [210, 120, 40], sensor: [255, 150, 30], electronics: [90, 120, 100], heater: [170, 60, 40], motor: [60, 60, 70], gearbox: [80, 85, 95], camera: [30, 30, 35], lens: [220, 220, 200], mirror: [200, 230, 250], printed: [50, 55, 60], platform: [120, 150, 190], shaded: [235, 235, 235], boxSteel: [170, 175, 180], plate: [150, 160, 150], device: [70, 110, 90], wireDuct: [190, 190, 200] };
     return table[b] || [255, 0, 0];
   };
   const S = 2;
@@ -116,7 +110,7 @@ function writePngs(dir, h, res, cfg) {
 
 function main() {
   const o = args(process.argv.slice(2));
-  const reg = registry();
+  const reg = SP.registry();
   const entry = reg.projects.find((p) => p.id === (o.project || 'lh-mvp'));
   if (!entry || !entry.sim) throw new Error(`project ${o.project || 'lh-mvp'} has no "sim" entry in projects/registry.js`);
   if (!(o.cell >= 3 && o.cell <= 8)) throw new Error('--cell must be 3..8 mm');
@@ -139,6 +133,8 @@ function main() {
   const g = res.grid;
   console.log(`${stem}: ${g.nx} x ${g.ny} x ${g.nz} = ${g.n} cells, ${res.counts.air || 0} air; ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   Object.entries(res.patches.ports).forEach(([k, p]) => console.log(`  port ${k}: ${p.faces.length} faces, ${(p.area * 1e6).toFixed(0)} mm2`));
+  Object.entries(res.patches.faces || {}).forEach(([k, p]) => console.log(`  faces ${k}: ${p.faces.length} (${(p.faces.length * o.cell * o.cell).toFixed(0)} mm2)`));
+  Object.entries(res.patches.cells || {}).forEach(([k, p]) => console.log(`  cells ${k}: ${p.cells.length}`));
   console.log(`  leak cells ${res.patches.leak.cells.length}, transfer cells ${res.patches.transfer.take.length}, slot faces ${res.patches.transfer.slot.length}, bypass faces ${(res.patches.transfer.bypass || []).length}`);
   const runs = cfg.runs();
   fs.writeFileSync(path.join(dir, 'runs.json'), JSON.stringify({ project: entry.id, runs }, null, 1));

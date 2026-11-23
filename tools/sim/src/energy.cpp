@@ -40,13 +40,50 @@ double Solver::filmCoefficient(size_t s, size_t f, int dirFromSolid) const {
   return std::cbrt(hn * hn * hn + hf * hf * hf);
 }
 
-// Solid half cell, film and radiation of one air-solid face.
-struct FaceG { double gs, gf, gr; };
-
 static inline double outerNormalDot(int dir, const double* s) {
   const double nrm[6][3] = {{-1, 0, 0}, {1, 0, 0}, {0, -1, 0}, {0, 1, 0}, {0, 0, -1}, {0, 0, 1}};
   return nrm[dir][0] * s[0] + nrm[dir][1] * s[1] + nrm[dir][2] * s[2];
 }
+
+// Outer face of a solid cell towards an outside cell: conductance G (W/K, the solid half cell
+// in series with the outer surface node) and the equivalent outside temperature. Open faces see
+// wind, sky, ground and sun; pocket faces the same with a lower film; shaded faces (under a sun
+// shield or a unit) the film and long-wave exchange with surfaces at the air temperature, no
+// sun; the plinth is a fixed temperature.
+bool Solver::outerFace(const Material& mc, const Material& mo, int dir, double& G, double& Teq) const {
+  const double h2 = h * h;
+  const double gsc = 2 * mc.k * h;
+  if (gsc <= 0) return false;
+  if (mo.exposure == EXP_PLINTH) {
+    G = h2 / (0.5 * h / mc.k + 1e-3);
+    Teq = C.Tplinth;
+    return true;
+  }
+  if (mo.exposure != EXP_OPEN && mo.exposure != EXP_POCKET && mo.exposure != EXP_SHADED) return false;
+  const double hc = C.ho * (mo.exposure == EXP_POCKET ? C.pocketH : 1.0);
+  const double fSky = dir == 3 ? 1.0 : dir == 2 ? 0.0 : 0.5;
+  double gc = hc * h2, gsky = C.hr * fSky * h2, ggr = C.hr * (1 - fSky) * h2;
+  double Tsky = C.Tsky, Tgr = C.Tground, Sabs = 0;
+  if (mo.exposure == EXP_SHADED) {
+    Tsky = Tgr = C.Tamb;
+  } else if (C.sun) {
+    if (mc.base == "glass") {
+      Sabs = C.paneAbs * C.window * h2;
+    } else {
+      const double direct = C.dni * std::max(0.0, outerNormalDot(dir, C.sunDir));
+      const double diff = dir == 3 ? C.diffuse : dir == 2 ? C.sunGround : C.diffVert;
+      Sabs = (mc.alpha >= 0 ? mc.alpha : C.alpha) * (direct + diff) * h2;
+    }
+  }
+  const double go = gc + gsky + ggr;
+  Teq = (gc * C.Tamb + gsky * Tsky + ggr * Tgr + Sabs) / go;
+  G = gsc * go / (gsc + go);
+  return true;
+}
+
+// Solid half cell, film and radiation of one air-solid face.
+struct FaceG { double gs, gf, gr; };
+
 
 void Solver::assembleEnergy(Stencil& S, std::vector<double>& b) {
   if (S.n != n) S.resize(nx, ny, nz);
@@ -67,6 +104,13 @@ void Solver::assembleEnergy(Stencil& S, std::vector<double>& b) {
     if (ql < 0) {
       lumpA[c] += rcp * (-ql) / nE;
       lumpB[c] += rcp * (-ql) / nE * C.Tamb;
+    }
+  }
+  for (const auto& v : vents) {
+    if (v.Q >= 0) continue;
+    for (size_t c : v.cells) {
+      lumpA[c] += rcp * (-v.Q) / v.cells.size();
+      lumpB[c] += rcp * (-v.Q) / v.cells.size() * C.Tamb;
     }
   }
   std::vector<double> hrZone(zoneMrt.size());
@@ -102,9 +146,9 @@ void Solver::assembleEnergy(Stencil& S, std::vector<double>& b) {
               aP += G + std::max(-Fout, 0.0);
               nbA[dir] = G + std::max(-Fout, 0.0);
             } else if (kn == SOLID) {
-              if (fs == F_FIXED) {  // slot face: the transfer air comes in from the duct
+              if (fs == F_FIXED) {  // prescribed face: the air comes in at its inflow temperature
                 aP += std::max(-Fout, 0.0);
-                bb += std::max(-Fout, 0.0) * (tTake + dTduct);
+                bb += std::max(-Fout, 0.0) * tFixed[a][f];
                 continue;
               }
               const size_t s = size_t(nb);
@@ -127,7 +171,7 @@ void Solver::assembleEnergy(Stencil& S, std::vector<double>& b) {
               // Port faces: inflow at the supply temperature, outflow at the cell's.
               if (fs == F_FIXED) {
                 aP += std::max(-Fout, 0.0);
-                bb += std::max(-Fout, 0.0) * C.Tsupply;
+                bb += std::max(-Fout, 0.0) * tFixed[a][f];
               }
             }
           } else {  // solid
@@ -156,30 +200,8 @@ void Solver::assembleEnergy(Stencil& S, std::vector<double>& b) {
               if (ms.fixed) bb += G * ms.fixedT;
               else nbA[dir] = G;
             } else if (nb >= 0) {
-              const Material& mo = M.m(size_t(nb));
-              if (mo.exposure == EXP_PLINTH) {
-                if (mc.k <= 0) continue;
-                const double G = h2 / (0.5 * h / mc.k + 1e-3);
-                aP += G;
-                bb += G * C.Tplinth;
-              } else if (mo.exposure == EXP_OPEN || mo.exposure == EXP_POCKET) {
-                // Outer surface node: film, sky, ground, sun.
-                const double hc = C.ho * (mo.exposure == EXP_POCKET ? C.pocketH : 1.0);
-                const double fSky = dir == 3 ? 1.0 : dir == 2 ? 0.0 : 0.5;
-                const double gc = hc * h2, gsky = C.hr * fSky * h2, ggr = C.hr * (1 - fSky) * h2;
-                double Sabs = 0;
-                if (C.sun) {
-                  if (mc.base == "glass") {
-                    Sabs = C.paneAbs * C.window * h2;
-                  } else {
-                    const double direct = C.dni * std::max(0.0, outerNormalDot(dir, C.sunDir));
-                    const double diff = dir == 3 ? C.diffuse : dir == 2 ? C.sunGround : C.diffVert;
-                    Sabs = C.alpha * (direct + diff) * h2;
-                  }
-                }
-                const double go = gc + gsky + ggr;
-                const double Teq = (gc * C.Tamb + gsky * C.Tsky + ggr * C.Tground + Sabs) / go;
-                const double G = gsc > 0 ? gsc * go / (gsc + go) : 0.0;
+              double G = 0, Teq = 0;
+              if (outerFace(mc, M.m(size_t(nb)), dir, G, Teq)) {
                 aP += G;
                 bb += G * Teq;
               }
@@ -256,6 +278,7 @@ void Solver::updateMrt() {
 
 void Solver::solveEnergy() {
   const auto t0 = std::chrono::steady_clock::now();
+  updateInflowTemps();
   assembleEnergy(tS_, tB_);
   const auto t1 = std::chrono::steady_clock::now();
   tMg_.optimalScaling = false;

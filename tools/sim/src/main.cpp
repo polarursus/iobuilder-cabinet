@@ -1,6 +1,6 @@
 // iobsim: steady 3D flow and heat solver of a site assembly (see solver.hpp).
 //   iobsim run <grid.json> <runs.json> <run id> <out stem> [settings.json]
-//       writes <stem>.json (summary), <stem>.slices.json/.bin, <stem>.state, <stem>.log
+//       writes <stem>.json (summary), <stem>.field.json/.bin, <stem>.state, <stem>.log
 //   iobsim cavity <Ra> <cells> [settings.json]
 //       de Vahl Davis differentially heated square cavity through the same code path; prints
 //       the mean Nusselt number of the hot wall as JSON
@@ -34,9 +34,10 @@ static int runCase(int argc, char** argv) {
   Solver S(M, C, F);
   std::printf("%s: %d x %d x %d cells of %.1f mm, %d threads\n", C.id.c_str(), M.nx, M.ny, M.nz, M.h * 1e3, std::min(C.threads, 16));
   S.run(stem + ".log");
+  S.solveTracer();
   const double sec = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
   S.writeSummary(stem + ".json", sec);
-  S.writeSlices(stem);
+  S.writeField(stem);
   if (C.writeState) S.writeState(stem + ".state");
   std::printf("%s written, %.0f s\n", stem.c_str(), sec);
   return S.converged ? 0 : 2;

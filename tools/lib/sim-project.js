@@ -1,0 +1,26 @@
+// The project registry and a project loaded for the flow and heat study in Node: the engine's
+// thermal modules, the project files in registry order, the 3D cabinet layout (for a config
+// that puts the box in the model), then the project's sim config (registry "sim": { config }).
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..', '..');
+
+function registry() {
+  const text = fs.readFileSync(path.join(ROOT, 'projects', 'registry.js'), 'utf8');
+  return JSON.parse(text.slice(text.indexOf('{', text.indexOf('Wiring.projectRegistry')), text.lastIndexOf('}') + 1));
+}
+
+function loadProject(entry) {
+  process.env.CABINET_PROJECT = path.join('projects', entry.id);
+  const M = require('./modules.js');
+  const engine3d = ['shell-sections.js', 'cabinet3d-assembly.js', 'model.js', 'cabinet-calc.js', 'cabinet3d.js'];
+  const files = entry.files.filter((f) => !/^(project|parts|site|thermal)\.js$/.test(f));
+  const W = M.load(['heat-network.js', 'cfd-props.js'].concat(files, engine3d, [entry.sim.config]));
+  if (!W.siteSim) throw new Error(`${entry.sim.config} does not define Wiring.siteSim`);
+  return W;
+}
+
+module.exports = { ROOT, registry, loadProject };

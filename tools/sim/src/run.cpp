@@ -57,8 +57,10 @@ void Solver::run(const std::string& logPath) {
     const Monitor& a = history[history.size() - 4];
     auto close = [&](double x, double y) { return !(std::isfinite(x) && std::isfinite(y)) || std::fabs(x - y) <= C.tempTol; };
     auto flowClose = [&](double x, double y) { return std::fabs(x - y) <= 2e-3 * std::max(C.Qin, 1e-9); };
+    bool linksOk = m.tLinks.size() == a.tLinks.size();
+    for (size_t k = 0; linksOk && k < m.tLinks.size(); k++) linksOk = close(m.tLinks[k], a.tLinks[k]) && flowClose(m.qLinks[k], a.qLinks[k]);
     const bool ok = m.mass <= C.massTol && close(m.tPane, a.tPane) && close(m.tCamera, a.tCamera) && close(m.tMotor, a.tMotor) &&
-                    close(m.tHead, a.tHead) && flowClose(m.Qn, a.Qn) && flowClose(m.Ql, a.Ql) && std::fabs(m.balance) <= C.balanceTol;
+                    close(m.tHead, a.tHead) && flowClose(m.Qn, a.Qn) && flowClose(m.Ql, a.Ql) && linksOk && std::fabs(m.balance) <= C.balanceTol;
     if (ok) {
       converged = true;
       break;

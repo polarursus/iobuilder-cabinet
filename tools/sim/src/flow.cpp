@@ -74,6 +74,7 @@ double Solver::channelPressure() const {
 }
 
 void Solver::predictLumped() {
+  predictLinks();
   const double aL = C.alphaLump;
   Qout = 0;
   for (size_t f : outletFaces) Qout += outletSign * vel[outletAxis][f] * h * h;
@@ -239,6 +240,8 @@ double Solver::massResidual(std::vector<double>* res) const {
   double sum = 0;
   std::vector<double> sink(n, 0.0);
   for (size_t c : takeCells) sink[c] += (Qn + (leakCells.empty() ? 0.0 : Ql)) / nE;
+  for (const auto& v : vents)
+    for (size_t c : v.cells) sink[c] += v.Q / v.cells.size();
 #pragma omp parallel for reduction(+ : sum) schedule(static)
   for (size_t c = 0; c < n; c++) {
     if (M.kind[c] != FLUID) { if (res) (*res)[c] = 0; continue; }
@@ -324,8 +327,24 @@ double Solver::solvePressure(bool projectOnly) {
       for (size_t c : o.cells) { L.idx.push_back(c); L.w.push_back(-o.share / o.cells.size()); }
     pS_.lr.push_back(L);
   }
+  // Links with a pressure law couple their two ends; a vent holds its cells to the outside.
+  std::vector<double> dQlink(links.size(), 0.0);
+  if (!projectOnly) {
+    for (size_t li = 0; li < links.size(); li++) {
+      const Link& K = links[li];
+      if (K.mode != 0) continue;
+      dQlink[li] = linkSlope(K);
+      LowRank L;
+      L.c = rho * dQlink[li];
+      for (size_t c : K.a.cells) { L.idx.push_back(c); L.w.push_back(1.0 / K.a.cells.size()); }
+      for (size_t c : K.b.cells) { L.idx.push_back(c); L.w.push_back(-1.0 / K.b.cells.size()); }
+      pS_.lr.push_back(L);
+    }
+    for (const auto& v : vents)
+      for (size_t c : v.cells) pS_.aP[c] += rho * v.C / v.cells.size();
+  }
   // A closed box (the cavity) has no outlet: one cell holds the pressure level.
-  if (!projectOnly && outletFaces.empty() && leakCells.empty()) {
+  if (!projectOnly && outletFaces.empty() && leakCells.empty() && vents.empty()) {
     for (size_t c = 0; c < n; c++)
       if (M.kind[c] == FLUID) { pS_.aP[c] = 2 * pS_.aP[c] + 1e-12; break; }
   }
@@ -366,5 +385,13 @@ double Solver::solvePressure(bool projectOnly) {
     setOutletVelocities();
   }
   if (dQl > 0) Ql = clampFlow(Ql + std::clamp(dQl * meanOver(pc, takeCells), -lim, lim));
+  for (size_t li = 0; li < links.size(); li++) {
+    Link& K = links[li];
+    if (K.mode != 0 || dQlink[li] <= 0) continue;
+    const double lk = 0.2 * std::max(std::fabs(K.Q), std::max(C.Qin, 1e-3));
+    K.Q += std::clamp(dQlink[li] * (meanOver(pc, K.a.cells) - meanOver(pc, K.b.cells)), -lk, lk);
+  }
+  for (auto& v : vents) v.Q += v.C * meanOver(pc, v.cells);
+  setLinkVelocities();
   return total / std::max(F.rho * std::max(C.Qin, 1e-6), 1e-12);
 }

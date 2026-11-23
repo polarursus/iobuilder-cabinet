@@ -70,7 +70,9 @@ static void faceOf(const Model& M, int64_t code, int& a, int& i, int& j, int& k,
 }
 
 void Solver::buildPatches() {
-  if (C.supplyPort.empty()) return;  // closed box (validation)
+  // Tower alone: the fixed supply and the return port; coupled: links (buildLinks); a closed
+  // box (validation): none.
+  if (!C.supplyPort.empty()) {
   const Model::Port* in = M.port(C.supplyPort);
   const Model::Port* out = M.port(C.outletPort);
   if (!in || !out) throw std::runtime_error("ports " + C.supplyPort + " / " + C.outletPort + " not in the grid");
@@ -97,6 +99,8 @@ void Solver::buildPatches() {
     M.centre(size_t(code / 6), q);
     yOut += q[1] / out->faces.size();
   }
+  }
+  if (M.n > 0 && M.desc.has("patches")) buildLinks();
   for (int64_t c : M.leakCells) {
     leakCells.push_back(size_t(c));
     double q[3];
@@ -218,10 +222,11 @@ void Solver::initFields() {
   for (size_t f : inletFaces) vel[inletAxis][f] = inletVel;
   Qn = C.transferDir * 0.8 * C.Qin;
   Ql = 0.0;
-  pOut = C.Qin > 0 ? C.outlet.inverse(C.Qin) : 0;
+  pOut = C.Qin > 0 && !C.outletPort.empty() ? C.outlet.inverse(C.Qin) : 0;
   const double vOut = outletFaces.empty() ? 0 : C.Qin / (outletFaces.size() * h * h);
   for (size_t f : outletFaces) vel[outletAxis][f] = outletSign * vOut;
   setOutletVelocities();
+  setLinkVelocities();
   tTake = tSlot = C.Tsupply;
 }
 

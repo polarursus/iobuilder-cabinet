@@ -17,11 +17,6 @@ const ROOT = path.resolve(__dirname, '..');
 const BIN = path.join(ROOT, 'tools', 'sim', 'build', 'iobsim');
 const MAX_THREADS = 16;
 
-function registry() {
-  const text = fs.readFileSync(path.join(ROOT, 'projects', 'registry.js'), 'utf8');
-  return JSON.parse(text.slice(text.indexOf('{', text.indexOf('Wiring.projectRegistry')), text.lastIndexOf('}') + 1));
-}
-
 function parseArgs(argv) {
   const o = { steps: [] };
   for (let i = 0; i < argv.length; i++) {
@@ -106,7 +101,7 @@ async function runOne(ctx, id, threads) {
     if (c1 === 1) return { id, ok: false };
   }
   if (ctx.cell === ctx.coarse) {
-    ['json', 'slices.json', 'slices.bin', 'log'].forEach((ext) => fs.copyFileSync(path.join(coarseDir, `${id}.${ext}`), path.join(ctx.dir, `${id}.${ext}`)));
+    ['json', 'field.json', 'field.bin', 'log'].forEach((ext) => fs.copyFileSync(path.join(coarseDir, `${id}.${ext}`), path.join(ctx.dir, `${id}.${ext}`)));
   } else {
     // The fine grid starts from the coarse fields (velocities made mass conserving on it) and
     // solves the energy every second iteration.
@@ -159,13 +154,13 @@ function collect(ctx) {
   const runs = JSON.parse(fs.readFileSync(path.join(ctx.dir, 'runs.json'), 'utf8')).runs;
   const valPath = path.join(ctx.dir, 'validation.json');
   const validation = fs.existsSync(valPath) ? JSON.parse(fs.readFileSync(valPath, 'utf8')) : null;
-  const done = runs.filter((r) => fs.existsSync(path.join(ctx.dir, `${r.id}.json`)) && fs.existsSync(path.join(ctx.dir, `${r.id}.slices.json`)));
+  const done = runs.filter((r) => fs.existsSync(path.join(ctx.dir, `${r.id}.json`)) && fs.existsSync(path.join(ctx.dir, `${r.id}.field.json`)));
   const summaries = new Map();
   const items = done.map((r) => {
     const summary = JSON.parse(fs.readFileSync(path.join(ctx.dir, `${r.id}.json`), 'utf8'));
     summaries.set(r.id, summary);
     const d = cfg.describe(r, summary);
-    return { id: r.id, title: summary.title, group: d.group, label: d.label, line: d.line, converged: summary.converged, cellMm: summary.cellMm, summary: `${r.id}.json`, slices: `${r.id}.slices.json`, compare: d.compare };
+    return { id: r.id, title: summary.title, group: d.group, label: d.label, line: d.line, converged: summary.converged, cellMm: summary.cellMm, summary: `${r.id}.json`, field: `${r.id}.field.json`, compare: d.compare };
   });
   const index = Object.assign({ generated: new Date().toISOString(), runs: items, validation }, cfg.index(items, validation, summaries));
   fs.writeFileSync(path.join(ctx.dir, 'index.json'), JSON.stringify(index, null, 1));
@@ -206,7 +201,7 @@ async function menu(ctx, last) {
 
 async function main() {
   const o = parseArgs(process.argv.slice(2));
-  const reg = registry();
+  const reg = require('./lib/sim-project.js').registry();
   const entry = reg.projects.find((p) => p.id === (o.project || 'lh-mvp'));
   if (!entry || !entry.sim) throw new Error(`project ${o.project || 'lh-mvp'} has no "sim" entry in projects/registry.js`);
   const dir = path.join(ROOT, entry.sim.dir);
@@ -218,9 +213,7 @@ async function main() {
   } catch (e) {
     last = {};
   }
-  process.env.CABINET_PROJECT = path.join('projects', entry.id);
-  const M = require('./lib/modules.js');
-  const W = M.load(['heat-network.js', 'cfd-props.js'].concat(entry.files.filter((f) => !/^(project|parts|site|thermal)\.js$/.test(f)), [entry.sim.config]));
+  const W = require('./lib/sim-project.js').loadProject(entry);
   const ctx = { entry, dir, W, cell: o.cell || last.cell || 4, coarse: o.coarse || last.coarse || 8, jobs: o.jobs || last.jobs || 2 };
   let steps = o.steps;
   if (!steps.length) steps = await menu(ctx, last);
