@@ -16,6 +16,7 @@
   let model = null;
   const calc = Wiring.cabinetCalc.compute(cab);
   const hasLayout = Wiring.settings.hasLayout();
+  const hasRoutes = Wiring.settings.hasRoutes();
   let lastMat = null;
   let lastBom = null;
   let saveTimer = null;
@@ -56,6 +57,7 @@
     const lengths = Wiring.cabinetLengths ? Wiring.cabinetLengths.lengths() : null;
     const m = M.build(data, sheetDefs, state, { lengths });
     if (!hasLayout) m.warnings.unshift({ level: 'warn', text: 'No enclosure layout yet: the 3D view, the cabinet sheets, the conductor routes and lengths, the dimensioning, the thermal model and the purchasing quantities are not available. Lengths show as not known.' });
+    else if (!hasRoutes) m.warnings.unshift({ level: 'warn', text: 'Placement layout only: the enclosure and the parts are placed, no conductor is routed yet, so the conductor lengths, the thermal model and the purchasing quantities are not available. Lengths show as not known.' });
     else if (Wiring.cabinetLengths && !lengths) m.warnings.unshift({ level: 'error', text: 'The cabinet 3D layout failed, so the wire lengths are the estimates of data.js, not the routes: do not cut by them.' });
     if (Wiring.mapScene && mapWarnings) m.warnings = m.warnings.concat(Wiring.mapScene.warningsFor(sheetDefs));
     m.stats.warnings = m.warnings.length;
@@ -87,7 +89,7 @@
   }
 
   function renderBom() {
-    if (!hasLayout) {
+    if (!hasRoutes) {
       lastBom = null;
       notifyData();
       return;
@@ -113,7 +115,7 @@
     Wiring.tablesChecklist.update(model, state.checks);
     Wiring.tablesWires.update(model);
     Wiring.tablesMisc.update(model);
-    if (hasLayout) {
+    if (hasRoutes) {
       lastMat = Wiring.materials.compute(model, calc, cab, state);
       Wiring.tablesMaterials.update(lastMat);
     }
@@ -538,7 +540,7 @@
       status: showStatus
     });
     Wiring.sectionTables.attach();
-    if (!hasLayout) return;
+    if (!hasRoutes) return;
     Wiring.thermalView.attach($('section-thermal'), {
       state: () => state,
       save: (next) => {

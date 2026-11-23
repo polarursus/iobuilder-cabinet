@@ -28,8 +28,10 @@ Wiring.shellSections = (function () {
     { route: 'open', group: 'engineering', code: 'OPN', title: 'Open items', el: 'section-open', kind: 'table' }
   ];
 
-  // Sections that need the enclosure layout; a project without one does not list them.
+  // Sections that need the enclosure layout, and those that also need the conductor routes; a
+  // project without them does not list them.
   const LAYOUT_ROUTES = new Set(['3d', 'material', 'bom', 'cabinet', 'thermal']);
+  const ROUTED_ROUTES = new Set(['material', 'bom', 'thermal']);
 
   const DEFAULT_ROUTE = 'map';
 
@@ -59,7 +61,8 @@ Wiring.shellSections = (function () {
       kind: 'drawing',
       sheet: s.id
     }));
-    const fixed = FIXED.filter((f) => Wiring.settings.hasLayout() || !LAYOUT_ROUTES.has(f.route));
+    const fixed = FIXED.filter((f) => (Wiring.settings.hasLayout() || !LAYOUT_ROUTES.has(f.route))
+      && (Wiring.settings.hasRoutes() || !ROUTED_ROUTES.has(f.route)));
     cached = sheets.concat(fixed.map((f) => Object.assign({ aliases: [] }, f)));
     return cached;
   }

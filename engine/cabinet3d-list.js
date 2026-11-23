@@ -10,6 +10,8 @@ Wiring.cabinet3dList = (function () {
   const EXTRA_GROUPS = [
     { key: 'rails', title: 'Rails and ducts' },
     { key: 'openings', title: 'Openings' },
+    { key: 'air', title: 'Air ducts' },
+    { key: 'outside', title: 'Outside the enclosure' },
     { key: 'accessories', title: 'Rail accessories' },
     { key: 'reserve', title: 'Reserved space' },
     { key: 'enclosure', title: 'Enclosure' }
@@ -40,7 +42,7 @@ Wiring.cabinet3dList = (function () {
         return { key: `duct:${meta.ref}`, group: 'rails', title: `Wire duct ${meta.ref}`, sub: `${meta.spec} mm` };
       case 'entry': {
         const cable = cableOf(meta.ref);
-        return { key: `entry:${meta.ref}`, group: 'openings', title: cable ? `Entry for -${cable.id}` : meta.label || meta.ref, sub: meta.note || '' };
+        return { key: `entry:${meta.ref}`, group: meta.listGroup || 'openings', title: cable ? `Entry for -${cable.id}` : meta.label || meta.ref, sub: meta.note || '' };
       }
       case 'part': {
         const part = (Wiring.cabinet.parts || {})[meta.part] || {};

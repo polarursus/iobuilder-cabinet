@@ -56,9 +56,11 @@ Wiring.tablesCabinet = (function () {
     const t = calc.thermal;
     const PLACEHOLDER_REFS = ['reserve', 'planned', 'spare'];
     const refCell = (ref) => (PLACEHOLDER_REFS.includes(ref) || ref.includes(',') ? U.esc(ref) : `-${U.esc(ref)}`);
-    const lossRows = t.losses.map((l) => `<tr><td class="tag">${refCell(l.ref)}</td><td>${U.esc(l.label)}</td><td class="num">${U.esc(M.fmtNum(l.w))} W</td></tr>`);
-    lossRows.push(`<tr class="total"><td colspan="2">Total heat loss P</td><td class="num">${U.esc(M.fmtNum(t.power))} W</td></tr>`);
-    const caseRows = t.cases.map((c) => `<tr>
+    // A project without a thermal model or power budget yet (placement layout) shows only the
+    // space it uses.
+    const lossRows = !t ? [] : t.losses.map((l) => `<tr><td class="tag">${refCell(l.ref)}</td><td>${U.esc(l.label)}</td><td class="num">${U.esc(M.fmtNum(l.w))} W</td></tr>`);
+    if (t) lossRows.push(`<tr class="total"><td colspan="2">Total heat loss P</td><td class="num">${U.esc(M.fmtNum(t.power))} W</td></tr>`);
+    const caseRows = !t ? [] : t.cases.map((c) => `<tr>
       <td class="num">${c.ambient} °C</td><td class="num">${U.esc(f1(c.internal))} °C</td>
       <td>${status(c.ok, 'no derating', 'fan needed')}</td>
     </tr>`);
@@ -85,15 +87,9 @@ Wiring.tablesCabinet = (function () {
       <td>${status(b.ok)}</td>
     </tr>`);
 
-    el.innerHTML = `<div class="calc-sheets">
-      ${calc.supplies.map(budgetTable).join('')}
-      ${table(`Fuse branches (load ≤ ${Math.round(Wiring.cabinetCalc.LIMITS.branchLoad * 100)} % of fuse rating)`, ['Branch', 'Voltage', 'Power', 'Current', 'Fuse', 'Load', ''], branchRows)}
-      ${table('DIN rails (target reserve ≥ 20 %)', ['Rail', 'Purpose', 'Length', 'Used', 'Free', 'Tallest item / zone', 'Status'], railRows)}
-      ${table(`Plate width (${cab.plate.w} mm)`, ['Item', 'Width', 'Minimum', ''], widthRows)}
-      ${table(`${((Wiring.project || {}).dimensioning || {}).heightTitle || 'Plate height'} (${cab.plate.h} mm)`, ['Item', 'Height', 'Minimum', ''], heightRows)}
-      ${table('Drive clearances (A6 manual 2.2)', ['Clearance', 'Actual', 'Required', ''], clearRows)}
-      ${table('Depth', ['Item', 'Depth from plate'], depthRows)}
-      ${table('Heat loss inside the enclosure', ['Device', 'Source', 'Loss'], lossRows)}
+    const budgets = calc.supplies.length ? `${calc.supplies.map(budgetTable).join('')}
+      ${table(`Fuse branches (load ≤ ${Math.round(Wiring.cabinetCalc.LIMITS.branchLoad * 100)} % of fuse rating)`, ['Branch', 'Voltage', 'Power', 'Current', 'Fuse', 'Load', ''], branchRows)}` : '';
+    const thermalCard = !t ? '' : `${table('Heat loss inside the enclosure', ['Device', 'Source', 'Loss'], lossRows)}
       <div class="calc-card">
         <h3>Temperature rise (IEC/TR 60890)</h3>
         <p class="formula">${U.esc(t.formula)} = ${U.esc(M.fmtNum(Math.round(t.area * 1000) / 1000))} m²</p>
@@ -107,7 +103,16 @@ Wiring.tablesCabinet = (function () {
         <p class="formula">· inside ≤ ${cab.thermal.insideLimit} °C at ${t.maxAmbient} °C room (ΔT = ${U.esc(M.fmtNum(t.limitDelta))} K): ${U.esc(f1(t.airflowLimit))} m³/h</p>
         <p class="formula">· inside only ${cab.thermal.fanDelta} K above room: ${U.esc(f1(t.airflow))} m³/h</p>
         <p class="note">Without fan the inside stays below ${cab.thermal.insideLimit} °C (${U.esc(cab.thermal.limitBy)}) only up to about ${U.esc(f1(t.noFanUpTo))} °C room temperature, so the fan is required; at ${t.maxAmbient} °C room it needs about ${U.esc(f1(t.airflowLimit))} m³/h.</p>
-      </div>
+      </div>`;
+
+    el.innerHTML = `<div class="calc-sheets">
+      ${budgets}
+      ${table('DIN rails (target reserve ≥ 20 %)', ['Rail', 'Purpose', 'Length', 'Used', 'Free', 'Tallest item / zone', 'Status'], railRows)}
+      ${table(`Plate width (${cab.plate.w} mm)`, ['Item', 'Width', 'Minimum', ''], widthRows)}
+      ${table(`${((Wiring.project || {}).dimensioning || {}).heightTitle || 'Plate height'} (${cab.plate.h} mm)`, ['Item', 'Height', 'Minimum', ''], heightRows)}
+      ${table('Drive clearances (A6 manual 2.2)', ['Clearance', 'Actual', 'Required', ''], clearRows)}
+      ${table('Depth', ['Item', 'Depth from plate'], depthRows)}
+      ${thermalCard}
     </div>`;
   }
 

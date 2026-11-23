@@ -246,6 +246,9 @@ Wiring.cabinet3dView = (function () {
     const cab = Wiring.cabinet;
     const model = C3().layout(cab, Wiring.cabinetCalc.compute(cab), Wiring.data.devices);
     fillHeader(container, cab, model);
+    // Without conductor routes (placement layout) the wire tools have nothing to show.
+    const routed = Wiring.settings.hasRoutes();
+    if (!routed) container.querySelectorAll('[data-needs="routes"]').forEach((el) => { el.hidden = true; });
     let stage;
     try {
       stage = ST().create(host);
@@ -299,7 +302,7 @@ Wiring.cabinet3dView = (function () {
         list = Wiring.cabinet3dList.attach(stage, hover, { list: q('.c3d-parts-list'), search: q('#c3d-parts-search'), count: q('.c3d-parts-count'), empty: q('.c3d-parts-empty') });
       }
     }
-    const measure = Wiring.cabinet3dMeasure && Wiring.cabinet3dMeter && Wiring.meterPlan
+    const measure = routed && Wiring.cabinet3dMeasure && Wiring.cabinet3dMeter && Wiring.meterPlan
       ? Wiring.cabinet3dMeasure.attach(stage, { root: container, paths, toggles, frame: model.frame, store: ctx && ctx.meter })
       : null;
     if (!measure) {
@@ -307,7 +310,7 @@ Wiring.cabinet3dView = (function () {
       if (btn) btn.hidden = true;
     }
     if (Wiring.cabinet3dStep) Wiring.cabinet3dStep.attach(stage, { root: container, onChange: () => hover && hover.refresh() });
-    if (Wiring.cfdOverlay) Wiring.cfdOverlay.bind(stage, container);
+    if (Wiring.cfdOverlay && routed) Wiring.cfdOverlay.bind(stage, container);
     applyTheme(stage);
     frame();
     watchSize(stage, () => {

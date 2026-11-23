@@ -120,7 +120,7 @@ Wiring.cabinet3dHover = (function () {
         add('Opening', meta.note);
         add('Where', meta.where);
         add('Size W × H × D', size(meta.size));
-        return { title: cable ? `Entry for -${cable.id}` : meta.label, kicker: cable ? 'Cable entry' : 'Wall cut-out', rows };
+        return { title: cable ? `Entry for -${cable.id}` : meta.label, kicker: cable ? 'Cable entry' : meta.kicker || 'Wall cut-out', rows };
       }
       case 'reserve':
         add('Reserved for', meta.label);

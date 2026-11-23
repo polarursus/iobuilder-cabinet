@@ -152,6 +152,7 @@
           <div class="tool-group" role="group" aria-label="View presets">
             <button type="button" data-view="front">Front</button>
             <button type="button" data-view="side">Side</button>
+            <button type="button" data-view="top">Top</button>
             <button type="button" data-view="iso">Iso</button>
           </div>
           <div class="tool-group" role="group" aria-label="Display">
@@ -162,22 +163,22 @@
             <button type="button" data-toggle="labels">Labels</button>
             <button type="button" data-toggle="door">Door</button>
             <button type="button" data-toggle="shell">Enclosure</button>
-            <button type="button" data-toggle="wires">Wires</button>
+            <button type="button" data-toggle="wires" data-needs="routes">Wires</button>
             <button type="button" data-toggle="marks" title="Terminal numbers, labels and wire markers">Markings</button>
           </div>
-          <div class="tool-group" role="group" aria-label="Wire selection">
+          <div class="tool-group" role="group" aria-label="Wire selection" data-needs="routes">
             <button type="button" data-toggle="ontop" title="Draw the wires and their markings over everything, to follow whole runs">On top</button>
             <button type="button" data-action="clear-wires" title="Clear the clicked wires (Esc)" disabled>Clear</button>
           </div>
-          <div class="tool-group" role="group" aria-label="Multimeter check">
+          <div class="tool-group" role="group" aria-label="Multimeter check" data-needs="routes">
             <button type="button" data-measure aria-pressed="false" title="Multimeter check: every wire end to end in both directions, then the shorts">Measure</button>
           </div>
-          <div class="tool-group" role="group" aria-label="Cabling">
+          <div class="tool-group" role="group" aria-label="Cabling" data-needs="routes">
             <button type="button" data-scope="all" aria-pressed="true" title="Every wire and cable">All wires</button>
             <button type="button" data-scope="internal" aria-pressed="false" title="Only the wires with both ends on the mounting plate">Internal</button>
             <button type="button" data-scope="external" aria-pressed="false" title="Only the wires and cables that leave the mounting plate: to the walls, the top, the door and outside">External</button>
           </div>
-          <div class="tool-group c3d-cfd" role="group" aria-label="Flow simulation result">
+          <div class="tool-group c3d-cfd" role="group" aria-label="Flow simulation result" data-needs="routes">
             <button type="button" data-cfd3d="toggle" aria-pressed="false" disabled title="Run the flow simulation on the Thermal simulation page first">Flow</button>
             <button type="button" data-cfd3d-axis="2" aria-pressed="true" disabled title="Plane parallel to the door, at a depth">Front</button>
             <button type="button" data-cfd3d-axis="0" aria-pressed="false" disabled title="Plane parallel to the side walls, across the width">Side</button>
@@ -191,7 +192,7 @@
         <div class="c3d-workspace">
           <div class="c3d-view"></div>
           <aside class="c3d-parts" aria-label="Components">
-            <div class="c3d-find" role="search" aria-label="Find a wire">
+            <div class="c3d-find" role="search" aria-label="Find a wire" data-needs="routes">
               <label class="c3d-parts-search" for="c3d-wire-find"><span class="c3d-parts-label">Find a wire</span>
                 <input id="c3d-wire-find" type="search" placeholder="Wire or cable: 84, WG2/3, WG2" autocomplete="off" spellcheck="false"></label>
               <p class="c3d-find-status" aria-live="polite" hidden></p>

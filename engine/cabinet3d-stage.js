@@ -6,8 +6,9 @@ Wiring.cabinet3dStage = (function () {
   'use strict';
 
   // Direction from the target to the camera. Side looks from the left, so the door is on the
-  // right as on the 2D side view.
-  const VIEWS = { front: [0, 0, 1], side: [-1, 0, 0], iso: [1, 0.75, 1.35] };
+  // right as on the 2D side view; top looks down with the door at the bottom of the picture
+  // (a small z keeps the camera off the vertical, where the orbit controls have no heading).
+  const VIEWS = { front: [0, 0, 1], side: [-1, 0, 0], iso: [1, 0.75, 1.35], top: [0, 1, 0.001] };
 
   function render(stage) {
     stage.beforeRender.forEach((fn) => fn());

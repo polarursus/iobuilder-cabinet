@@ -89,7 +89,7 @@ Wiring.cabinetLengths = (function () {
   // The lengths of the cabinet in cabinet.js, computed on the first call; null when the 3D
   // layout is not loaded or fails (the lists then keep the lengths of data.js).
   function lengths() {
-    if (!Wiring.settings.hasLayout()) return null;
+    if (!Wiring.settings.hasRoutes()) return null;
     if (!table && !failed && Wiring.cabinet3d && Wiring.cabinet && Wiring.cabinetCalc && Wiring.cabinet3dWires && Wiring.cabinet3dRoute) {
       try {
         table = compute();

@@ -18,7 +18,7 @@ Wiring.cabinet3d = (function () {
     field: '#e6dfd1'
   };
   const LEVEL_FILL = { 'cab-top-red': '#e57368', 'cab-top-orange': '#f0a83c', 'cab-top-green': '#79c27a' };
-  const FILL = { plate: '#c3c9d0', duct: '#e4e7eb', rail: '#a9b2bc', loose: '#8a96a3', reserve: '#5f6b78', clearance: '#c95817', entry: '#c9ced6', pe: '#d8bf2c' };
+  const FILL = { plate: '#c3c9d0', duct: '#e4e7eb', rail: '#a9b2bc', loose: '#8a96a3', reserve: '#5f6b78', clearance: '#c95817', entry: '#c9ced6', pe: '#d8bf2c', air: '#6fa8dc', context: '#d9dde2' };
   const EDGE = '#374250';
   const SHELL = { wall: '#7d8a99', door: '#8fb4dc', edge: '#7d8a99' };
   const RAIL_WIDTH = 35;
@@ -77,9 +77,11 @@ Wiring.cabinet3d = (function () {
     return { section, kind: 'device', lines: [`-${ref}`, sizeText(w, h, d)], at };
   }
 
+  // extra.group: element type of a part that data.js does not list yet (else from data.js).
   function addDevice(ctx, section, ref, box, extra) {
-    const group = groupOf(ctx.devices, ref);
-    ctx.items.push(Object.assign({ section, kind: 'device', ref, group, fill: GROUP_FILL[group], box }, extra || {}));
+    const opts = extra || {};
+    const group = opts.group && GROUP_FILL[opts.group] ? opts.group : groupOf(ctx.devices, ref);
+    ctx.items.push(Object.assign({ section, kind: 'device', ref }, opts, { group, fill: opts.fill || GROUP_FILL[group], box }));
   }
 
   // Consecutive terminal parts with the same ref and no gap; groups made only of end plates
@@ -136,7 +138,7 @@ Wiring.cabinet3d = (function () {
           ctx.items.push({ section: 'plate', kind: 'reserve', fill: FILL.reserve, style: 'dashed', box, meta: { kind: 'reserve', label: p.label, where, size } });
           ctx.labels.push({ section: 'plate', kind: 'reserve', lines: [p.label || 'Reserve', sizeText(p.w, p.h, p.d)], at: frontCentre(box) });
         } else if (p.kind === 'device') {
-          addDevice(ctx, 'plate', p.ref, box, { meta: { kind: 'device', ref: p.ref, where, size, mount } });
+          addDevice(ctx, 'plate', p.ref, box, { group: p.group, meta: { kind: 'device', ref: p.ref, label: p.label, where, size, mount, note: p.note } });
           // Neighbouring devices on a rail alternate their label height so narrow devices
           // side by side keep readable labels.
           const at = frontCentre(box);
@@ -179,15 +181,21 @@ Wiring.cabinet3d = (function () {
   }
 
   // A raised device stands on standoff columns, drawn as loose parts between the plate and
-  // the underside of the device.
+  // the underside of the device. standoffs.from / to: heights above the plate where the columns
+  // start and end when they do not run from the plate to the underside (a board stacked on
+  // another board stands on that board, and its columns may end above a heatsink that hangs
+  // below it).
   function standoffItems(F, f) {
     const s = f.standoffs;
     if (!s || !Array.isArray(s.at)) return [];
+    const from = typeof s.from === 'number' ? s.from : 0;
+    const to = typeof s.to === 'number' ? s.to : f.raise;
+    const on = from ? (s.on ? `on -${s.on}` : `${fmt(from)} mm above the mounting plate`) : 'on the mounting plate';
     return s.at.map(([cx, cy], i) => {
-      const box = F.plate(f.x + cx - s.d / 2, f.y + cy - s.d / 2, s.d, s.d, F.plateZ, F.plateZ + f.raise);
+      const box = F.plate(f.x + cx - s.d / 2, f.y + cy - s.d / 2, s.d, s.d, F.plateZ + from, F.plateZ + to);
       return {
         section: 'plate', kind: 'part', fill: FILL.loose, shape: 'cylinder', axis: 'z', segments: 6, box,
-        meta: { kind: 'part', ref: f.ref, part: 'STANDOFF', term: `standoff ${i + 1}, ${fmt(f.raise)} mm`, where: `under -${f.ref}, on the mounting plate`, size: [s.d, s.d, f.raise], mount: { axis: 'z', at: F.plateZ, dir: 1 } }
+        meta: { kind: 'part', ref: f.ref, part: 'STANDOFF', term: `standoff ${i + 1}, ${fmt(to - from)} mm`, where: `under -${f.ref}, ${on}`, size: [s.d, s.d, to - from], mount: { axis: 'z', at: F.plateZ + from, dir: 1 } }
       };
     });
   }
@@ -197,8 +205,8 @@ Wiring.cabinet3d = (function () {
     cab.free.forEach((f) => {
       const z0 = F.plateZ + (f.raise || 0);
       const box = F.plate(f.x, f.y, f.w, f.h, z0, z0 + f.d);
-      const where = f.raise ? `on ${fmt(f.raise)} mm standoffs on the mounting plate` : 'on the mounting plate';
-      addDevice(ctx, 'plate', f.ref, box, { meta: { kind: 'device', ref: f.ref, label: f.label, where, size: [f.w, f.h, f.d], mount: { axis: 'z', at: z0, dir: 1 } } });
+      const where = f.where || (f.raise ? `on ${fmt(f.raise)} mm standoffs on the mounting plate` : 'on the mounting plate');
+      addDevice(ctx, 'plate', f.ref, box, { group: f.group, meta: { kind: 'device', ref: f.ref, label: f.label, where, size: [f.w, f.h, f.d], mount: { axis: 'z', at: z0, dir: 1 }, note: f.note } });
       standoffItems(F, f).forEach((item) => ctx.items.push(item));
       ctx.labels.push(deviceLabel('plate', f.ref, f.w, f.h, f.d, frontCentre(box)));
       clearanceBoxes(cab, F, f).forEach((b) => {
@@ -237,13 +245,41 @@ Wiring.cabinet3d = (function () {
     });
   }
 
-  // Devices beside the enclosure stand on the same wall (z from 0).
+  // Devices beside the enclosure stand on the same wall (z from 0, or from z when given, in
+  // front of the back wall; negative behind it). context: a part that is not in the cabinet but
+  // shows its surroundings (a base frame, a sun shield), drawn plain with its label; label:
+  // false keeps it unlabelled (the parts of one assembly share one label).
   function layoutOutside(ctx) {
     const { cab, F } = ctx;
     (cab.outside || []).forEach((o) => {
-      const box = F.enc(o.x, o.y, o.w, o.h, 0, o.d);
-      addDevice(ctx, 'outside', o.ref, box, { meta: { kind: 'device', ref: o.ref, where: 'outside, beside the enclosure', size: [o.w, o.h, o.d], note: o.note } });
+      const z0 = o.z || 0;
+      const box = F.enc(o.x, o.y, o.w, o.h, z0, z0 + o.d);
+      const size = [o.w, o.h, o.d];
+      if (o.context) {
+        ctx.items.push({
+          section: 'outside', kind: 'entry', ref: o.ref, fill: o.fill || FILL.context, style: o.style, box,
+          meta: { kind: 'entry', ref: o.ref, label: o.title || o.ref, where: o.where || 'outside the enclosure', size, note: o.note, kicker: 'Outside the enclosure (context)', listGroup: 'outside' }
+        });
+        if (o.label !== false) ctx.labels.push({ section: 'outside', kind: 'device', lines: [o.title || o.ref], at: o.labelAt ? F.encPoint(...o.labelAt) : frontCentre(box) });
+        return;
+      }
+      addDevice(ctx, 'outside', o.ref, box, { meta: { kind: 'device', ref: o.ref, where: 'outside, beside the enclosure', size, note: o.note } });
       ctx.labels.push({ section: 'outside', kind: 'device', lines: [`-${o.ref} (outside)`, sizeText(o.w, o.h, o.d)], at: frontCentre(box) });
+    });
+  }
+
+  // Air ducts inside the enclosure (not wire ducts): boxes in enclosure coordinates (x, y of the
+  // top left corner seen from the front, z from the back wall, w, h, d), drawn translucent; the
+  // pieces of one duct share its ref and one label.
+  function layoutAir(ctx) {
+    const { cab, F } = ctx;
+    (cab.airDucts || []).forEach((a) => {
+      const box = F.enc(a.x, a.y, a.w, a.h, a.z, a.z + a.d);
+      ctx.items.push({
+        section: 'walls', kind: 'entry', ref: a.ref, fill: FILL.air, style: 'ghost', box,
+        meta: { kind: 'entry', ref: a.ref, label: a.title || a.ref, where: a.where || 'inside the enclosure', size: [a.w, a.h, a.d], note: a.note, kicker: 'Air duct', listGroup: 'air' }
+      });
+      if (a.label !== false) ctx.labels.push({ section: 'walls', kind: 'device', lines: [a.title || a.ref], at: centre(box) });
     });
   }
 
@@ -256,7 +292,7 @@ Wiring.cabinet3d = (function () {
     const lift = new Map();
     (cab.panels || []).forEach((p) => p.items.forEach((ref) => lift.set(ref, p.t)));
     (cab.walls || []).forEach((it) => {
-      const isDevice = devices.some((d) => d.id === it.ref);
+      const isDevice = devices.some((d) => d.id === it.ref) || !!it.group;
       const reach = it.in + (it.inside ? 0 : it.out);
       let box;
       let axis;
@@ -268,6 +304,12 @@ Wiring.cabinet3d = (function () {
         axis = 'z';
         where = 'back wall, bottom';
         mount = { axis: 'z', at: 0, dir: -1 };
+      } else if (it.wall === 'bottom') {
+        // Bottom items mirror the top ones: x, z = centre, w across the width, h along the depth.
+        box = F.enc(it.x - it.w / 2, F.H - it.in, it.w, reach, it.z - it.h / 2, it.z + it.h / 2);
+        axis = 'y';
+        where = `enclosure bottom${it.inside ? ', inner face' : ''}`;
+        mount = { axis: 'y', at: 0, dir: -1 };
       } else if (it.wall === 'top') {
         box = F.enc(it.x - it.w / 2, -it.out, it.w, reach, it.z - it.h / 2, it.z + it.h / 2);
         axis = 'y';
@@ -281,11 +323,11 @@ Wiring.cabinet3d = (function () {
         const t = lift.get(it.ref) || 0;
         mount = it.wall === 'left' ? { axis: 'x', at: -t, dir: -1 } : { axis: 'x', at: F.W + t, dir: 1 };
       }
-      const meta = { kind: isDevice ? 'device' : 'entry', ref: it.ref, label: it.label, where, size: [it.w, it.h, reach], note: it.note, mount };
-      const extra = { meta, shape: it.round ? 'cylinder' : 'box', axis };
+      const meta = { kind: isDevice ? 'device' : 'entry', ref: it.ref, label: it.label, where: it.where || where, size: [it.w, it.h, reach], note: it.note, mount };
+      const extra = Object.assign({ meta, shape: it.round ? 'cylinder' : 'box', axis, group: it.group }, it.fill ? { fill: it.fill } : {});
       if (isDevice) addDevice(ctx, 'walls', it.ref, box, extra);
       else ctx.items.push(Object.assign({ section: 'walls', kind: 'entry', ref: it.ref, fill: FILL.entry, box }, extra));
-      ctx.labels.push({ section: 'walls', kind: 'device', lines: [isDevice ? `-${it.ref}` : it.label, it.note || ''], at: centre(box) });
+      if (it.labelled !== false) ctx.labels.push({ section: 'walls', kind: 'device', lines: [isDevice ? `-${it.ref}` : it.label, it.tag === undefined ? it.note || '' : it.tag], at: centre(box) });
     });
     const BLANK = 2;
     (cab.panels || []).filter((p) => p.wall === 'left' || p.wall === 'right').forEach((p) => {
@@ -311,6 +353,7 @@ Wiring.cabinet3d = (function () {
     layoutRoof(ctx);
     layoutOutside(ctx);
     layoutWalls(ctx);
+    layoutAir(ctx);
     return { frame: ctx.F, items: ctx.items, labels: ctx.labels, groups: ctx.groups };
   }
 
@@ -423,7 +466,7 @@ Wiring.cabinet3d = (function () {
       stage.sections[spec.section].add(label);
       stage.labels.push(label);
     });
-    if (Wiring.cabinet3dWires) Wiring.cabinet3dWires.populate(stage, model);
+    if (Wiring.cabinet3dWires && Wiring.settings.hasRoutes()) Wiring.cabinet3dWires.populate(stage, model);
     if (Wiring.cabinet3dMarks) Wiring.cabinet3dMarks.populate(stage, model);
   }
 

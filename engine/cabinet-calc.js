@@ -15,7 +15,7 @@ Wiring.cabinetCalc = (function () {
       const p = cab.parts[item.part];
       return { kind: 'part', part: item.part, ref: item.ref || '', term: item.term || '', label: item.label || '', w: p.w, h: p.h, d: p.d, railAt: p.railAt, clamps: item.clamps || [], jumper: item.jumper || [], ...(item.feed ? { feed: item.feed } : {}) };
     }
-    return { kind: 'device', ref: item.ref, label: item.label || item.ref, w: item.w, h: item.h, d: item.d, slices: item.slices, railAt: item.railAt };
+    return { kind: 'device', ref: item.ref, label: item.label || item.ref, w: item.w, h: item.h, d: item.d, slices: item.slices, railAt: item.railAt, group: item.group, note: item.note };
   }
 
   function layoutRails(cab) {
@@ -304,7 +304,7 @@ Wiring.cabinetCalc = (function () {
       clearances: clearanceChecks(cab),
       depth: depthCheck(cab, rails),
       supplies,
-      thermal: thermal(cab, supplies),
+      thermal: cab.thermal ? thermal(cab, supplies) : null,
       materials: materials(cab, rails),
       plateFits: cab.plate.x + cab.plate.w <= cab.enclosure.w && cab.plate.y + cab.plate.h <= cab.enclosure.h
     };
