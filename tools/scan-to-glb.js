@@ -3,9 +3,13 @@
 
 // Places a cleaned and decimated scan (binary STL from tools/scan-clean.py) by a fit matrix and
 // writes it as a GLB with smooth normals, then records it in cad/models.json:
-//   node tools/scan-to-glb.js <scan.stl> <fit.json> <cad-relative out.glb> "<source note>" [--split-y Y] [--colours #lens,#body | --colour #c]
-// fit.json holds { matrix: 4 x 4 row-major, scan frame to site frame, residual }. With --split-y
-// the triangles whose centroid lies above Y take the first colour, the others the second.
+//   node tools/scan-to-glb.js <scan.stl> <fit.json> <cad-relative out.glb> "<source note>" [--key k]
+//     [--split-y Y | --split-attr] [--colours #a,#b | --colour #c]
+// fit.json holds { matrix: 4 x 4 row-major, scan frame to site frame, residual }, or such an
+// entry under --key. With --split-y the triangles whose centroid lies above Y take the first
+// colour, the others the second. With --split-attr the STL attribute of each triangle picks its
+// colour (tools/scan-fill-face.js marks a rebuilt face with 1); each colour group is welded on
+// its own, so its normals do not blend into the next group's.
 
 const fs = require('fs');
 const path = require('path');
@@ -16,8 +20,10 @@ const CAD = path.join(ROOT, 'cad');
 const args = process.argv.slice(2);
 const opt = (k) => { const i = args.indexOf(k); return i < 0 ? null : args[i + 1]; };
 const [src, fitFile, outRel, sourceNote] = args;
-const fit = JSON.parse(fs.readFileSync(fitFile, 'utf8'));
+const fitAll = JSON.parse(fs.readFileSync(fitFile, 'utf8'));
+const fit = opt('--key') ? fitAll[opt('--key')] : fitAll;
 const M = fit.matrix;
+const splitAttr = args.includes('--split-attr');
 const splitY = opt('--split-y') === null ? null : Number(opt('--split-y'));
 const colours = (opt('--colours') || opt('--colour') || '#cfd6dc').split(',');
 const lin = (c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
@@ -29,11 +35,12 @@ const n = buf.readUInt32LE(80);
 const key = new Map();
 const pos = [];
 const tri = new Uint32Array(3 * n);
+const attrOf = (t) => (splitAttr ? Math.min(buf.readUInt16LE(84 + 50 * t + 48), colours.length - 1) : 0);
 for (let t = 0; t < n; t++) {
   for (let k = 0; k < 3; k++) {
     const o = 84 + 50 * t + 12 + 12 * k;
     const x = buf.readFloatLE(o), y = buf.readFloatLE(o + 4), z = buf.readFloatLE(o + 8);
-    const s = `${x},${y},${z}`;
+    const s = `${attrOf(t)}:${x},${y},${z}`;
     let i = key.get(s);
     if (i === undefined) {
       i = pos.length / 3;
@@ -59,7 +66,7 @@ for (let i = 0; i < N.length; i += 3) {
 // primitives: one per colour group
 const groups = colours.map(() => []);
 for (let t = 0; t < n; t++) {
-  let g = 0;
+  let g = attrOf(t);
   if (splitY !== null && colours.length > 1) g = (P[3 * tri[3 * t] + 1] + P[3 * tri[3 * t + 1] + 1] + P[3 * tri[3 * t + 2] + 1]) / 3 > splitY ? 0 : 1;
   groups[g].push(tri[3 * t], tri[3 * t + 1], tri[3 * t + 2]);
 }

@@ -144,6 +144,80 @@
   "extentX": [
    -69.09961700439453,
    68.2589340209961
-  ]
+  ],
+  "face": {
+   "reconstructed": true,
+   "note": "The reflecting face is missing from the scan (open edge loop of 690 mm). It is rebuilt as a flat face: the plane is parallel to the scanned back face (rib floor, 25 509 points, 0.12 deg from the fit plane) at the lowest scanned points of the edge (median of 72 bins of 5 deg around the outline: 8.45 mm in front of the rib floor); the PoC model front face lies 0.80 mm behind it at 0.31 deg. The scanned edge stops 0 to 4 mm short of the face; its loop is carried square onto the plane (dir = the face normal) and bounds the face (tools/scan-fill-face.js).",
+   "normal": [
+    -0.002342,
+    -0.70443,
+    -0.70977
+   ],
+   "d": -770.276,
+   "dir": [
+    -0.002342,
+    -0.70443,
+    -0.70977
+   ],
+   "thicknessMm": 8.45,
+   "pocFaceOffsetMm": -0.8,
+   "pocFaceAngleDeg": 0.31,
+   "filled": {
+    "st136-near-face.stl": {
+     "source": "st136-near.stl",
+     "triangles_in": 120000,
+     "face_loops": 1,
+     "face_loop_edges": 2795,
+     "face_loop_mm": 687.4,
+     "face_extent_mm": [
+      192.9,
+      137.1
+     ],
+     "largest_carry_mm": 6.6,
+     "face_triangles": 2795,
+     "band_triangles": 5588,
+     "small_loops_closed": 0,
+     "small_fan_triangles": 0,
+     "left_open": [
+      {
+       "edges": 1622,
+       "mm": 372,
+       "centre": [
+        -7.9,
+        1076.7,
+        72.9
+       ]
+      }
+     ]
+    },
+    "st136-light-face.stl": {
+     "source": "st136-light.stl",
+     "triangles_in": 15000,
+     "face_loops": 1,
+     "face_loop_edges": 960,
+     "face_loop_mm": 649.8,
+     "face_extent_mm": [
+      193.1,
+      137.2
+     ],
+     "largest_carry_mm": 6.6,
+     "face_triangles": 960,
+     "band_triangles": 1918,
+     "small_loops_closed": 0,
+     "small_fan_triangles": 0,
+     "left_open": [
+      {
+       "edges": 519,
+       "mm": 354.4,
+       "centre": [
+        -8.3,
+        1076.8,
+        72.5
+       ]
+      }
+     ]
+    }
+   }
+  }
  }
 }

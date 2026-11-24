@@ -695,13 +695,13 @@
    }
   },
   "TOWER_OPTICS_SCAN/scan-mirror-light.glb": {
-   "source": "user file ~/Documents/LH/Engineering/ST136.stl (scan of the 136 mm mirror with its back boss), cleaned and decimated by tools/scan-clean.py, placed on the PoC mirror by the fit in cad/TOWER_OPTICS_SCAN/fit.json",
-   "hash": "a43f854cbbf2d454113f1752279caa877912aef1b2fefba6803e854220bb40f0",
-   "bytes": 378700,
-   "triangles": 15000,
+   "source": "user file ~/Documents/LH/Engineering/ST136.stl (scan of the 136 mm mirror with its back boss), cleaned and decimated by tools/scan-clean.py, the missing reflecting face rebuilt flat by tools/scan-fill-face.js, placed on the PoC mirror by the fit in cad/TOWER_OPTICS_SCAN/fit.json",
+   "hash": "83341b94b1a84b1ceb62bc7797cc4c3b404ea4a602e00c284b3b05fc5bd2604a",
+   "bytes": 459724,
+   "triangles": 17878,
    "min": [
     -69.03947448730469,
-    1027.09716796875,
+    1026.74560546875,
     -69.92285919189453
    ],
    "max": [
@@ -732,13 +732,13 @@
    }
   },
   "TOWER_OPTICS_SCAN/scan-mirror.glb": {
-   "source": "user file ~/Documents/LH/Engineering/ST136.stl (scan of the 136 mm mirror with its back boss), cleaned and decimated by tools/scan-clean.py, placed on the PoC mirror by the fit in cad/TOWER_OPTICS_SCAN/fit.json",
-   "hash": "761752942f521ce489f18a9d9d711b5881f16707e488f855a5672b8d67d51e20",
-   "bytes": 2933952,
-   "triangles": 120000,
+   "source": "user file ~/Documents/LH/Engineering/ST136.stl (scan of the 136 mm mirror with its back boss), cleaned and decimated by tools/scan-clean.py, the missing reflecting face rebuilt flat by tools/scan-fill-face.js, placed on the PoC mirror by the fit in cad/TOWER_OPTICS_SCAN/fit.json",
+   "hash": "0a015b5a561f84771a8e3018496a4caecb4f7f5ae7f717e2428558f368ca71c2",
+   "bytes": 3169116,
+   "triangles": 128383,
    "min": [
     -69.09961700439453,
-    1027.1072998046875,
+    1026.8714599609375,
     -69.93228149414062
    ],
    "max": [
