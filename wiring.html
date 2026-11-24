@@ -10,6 +10,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;600&display=swap">
   <link rel="stylesheet" href="vendor/tabulator-6.4.0/tabulator.min.css">
   <link rel="stylesheet" href="css/wiring.css">
+  <link rel="stylesheet" href="css/ide-fonts.css">
+  <link rel="stylesheet" href="vendor/mdi-7.4.47/materialdesignicons.min.css">
   <link rel="stylesheet" href="css/wiring-tables.css">
   <link rel="stylesheet" href="css/grid.css">
   <link rel="stylesheet" href="css/wiring-bom.css">
@@ -17,6 +19,7 @@
   <link rel="stylesheet" href="css/shell.css">
   <link rel="stylesheet" href="css/schematic.css">
   <link rel="stylesheet" href="css/cabinet3d.css">
+  <link rel="stylesheet" href="css/c3d-panel.css">
   <link rel="stylesheet" href="css/thermal.css">
   <link rel="stylesheet" href="css/cfd.css">
   <link rel="stylesheet" href="css/board.css">
@@ -149,79 +152,128 @@
           <h2 id="c3d-title">Cabinet 3D</h2>
           <p class="c3d-enclosure"></p>
         </div>
-        <div class="toolbar c3d-toolbar" role="toolbar" aria-label="3D view">
-          <div class="tool-group" role="group" aria-label="View presets">
-            <button type="button" data-view="front">Front</button>
-            <button type="button" data-view="side">Side</button>
-            <button type="button" data-view="top">Top</button>
-            <button type="button" data-view="iso">Iso</button>
-          </div>
-          <div class="tool-group" role="group" aria-label="Display">
-            <button type="button" data-display="box" aria-pressed="true">Boxes</button>
-            <button type="button" data-display="step" aria-pressed="false">STEP</button>
-          </div>
-          <div class="tool-group" role="group" aria-label="Show or hide">
-            <button type="button" data-toggle="labels">Labels</button>
-            <button type="button" data-toggle="door">Door</button>
-            <button type="button" data-toggle="dooropen" data-needs="door-swing" hidden title="Swing the door open to its drawn limit">Open door</button>
-            <button type="button" data-toggle="shell">Enclosure</button>
-            <button type="button" data-toggle="wires" data-needs="routes">Wires</button>
-            <button type="button" data-toggle="marks" title="Terminal numbers, labels and wire markers">Markings</button>
-          </div>
-          <div class="tool-group c3d-cut" role="group" aria-label="Section plane" data-cut-group>
-            <button type="button" data-cut="toggle" aria-pressed="false" title="Cut the view with a plane; move it with the slider or drag its round grip">Section</button>
-            <button type="button" data-cut-axis="2" aria-pressed="false" title="Plane parallel to the front, moved along the depth; the view turns to face the cut">Front</button>
-            <button type="button" data-cut-axis="0" aria-pressed="false" title="Plane parallel to the side, moved across the width; the view turns to face the cut">Side</button>
-            <button type="button" data-cut-axis="1" aria-pressed="false" title="Horizontal plane, moved up and down; seen from above">Plan</button>
-            <button type="button" data-cut="flip" title="Keep the other side of the plane">Flip</button>
-            <input type="range" data-cut="pos" min="0" max="1000" value="500" aria-label="Position of the section plane">
-            <span class="c3d-cut-at" aria-live="polite"></span>
-          </div>
-          <div class="tool-group c3d-sim" role="group" aria-label="Flow and heat result" data-sim-group hidden>
-            <button type="button" data-sim="toggle" aria-pressed="false" title="Show the temperature and the air movement of a simulated case where the section plane cuts the air">Air result</button>
-            <button type="button" data-sim="flow" aria-pressed="false" title="Show the air moving through the kept side of the section plane, particles coloured by temperature">Flow</button>
-            <select data-sim="run" aria-label="Case and arrangement of the result"></select>
-          </div>
-          <div class="tool-group" role="group" aria-label="Site" data-needs="site" data-site-layers hidden>
-            <button type="button" data-toggle="air" title="Air paths: supply blue, return orange">Air</button>
-            <button type="button" data-toggle="motion" title="Colour the site parts by motion, sweep the rotating parts across their working sector and turn the fans">Motion</button>
-          </div>
-          <div class="tool-group c3d-explode" role="group" aria-label="Exploded view" data-explode-group hidden>
-            <label class="c3d-explode-label" for="c3d-explode">Explode</label>
-            <input type="range" id="c3d-explode" data-explode="t" min="0" max="1000" value="0" title="Pull the parts apart along the vertical axis, in the order they come off: 0 assembled, right end fully apart">
-            <span class="c3d-explode-note" aria-live="polite" hidden></span>
-          </div>
-          <div class="tool-group c3d-render" role="group" aria-label="Rendered view" data-render-group hidden>
-            <button type="button" data-render="toggle" aria-pressed="false" title="Rendered look: the site's surroundings under the sky of the chosen weather, sun shadows, ambient occlusion and anti-aliasing (slower)">Render</button>
-            <select data-render="weather" aria-label="Weather of the rendered view"></select>
-            <span class="c3d-render-note" aria-live="polite" hidden></span>
-          </div>
-          <div class="tool-group" role="group" aria-label="Wire selection" data-needs="routes">
-            <button type="button" data-toggle="ontop" title="Draw the wires and their markings over everything, to follow whole runs">On top</button>
-            <button type="button" data-action="clear-wires" title="Clear the clicked wires (Esc)" disabled>Clear</button>
-          </div>
-          <div class="tool-group" role="group" aria-label="Multimeter check" data-needs="routes">
-            <button type="button" data-measure aria-pressed="false" title="Multimeter check: every wire end to end in both directions, then the shorts">Measure</button>
-          </div>
-          <div class="tool-group" role="group" aria-label="Cabling" data-needs="routes">
-            <button type="button" data-scope="all" aria-pressed="true" title="Every wire and cable">All wires</button>
-            <button type="button" data-scope="internal" aria-pressed="false" title="Only the wires with both ends on the mounting plate">Internal</button>
-            <button type="button" data-scope="external" aria-pressed="false" title="Only the wires and cables that leave the mounting plate: to the walls, the top, the door and outside">External</button>
-          </div>
-          <div class="tool-group c3d-cfd" role="group" aria-label="Flow simulation result" data-needs="routes">
-            <button type="button" data-cfd3d="toggle" aria-pressed="false" disabled title="Run the flow simulation on the Thermal simulation page first">Flow</button>
-            <button type="button" data-cfd3d-axis="2" aria-pressed="true" disabled title="Plane parallel to the door, at a depth">Front</button>
-            <button type="button" data-cfd3d-axis="0" aria-pressed="false" disabled title="Plane parallel to the side walls, across the width">Side</button>
-            <button type="button" data-cfd3d-axis="1" aria-pressed="false" disabled title="Horizontal plane, at a height">Plan</button>
-            <input type="range" data-cfd3d="pos" min="0" max="1000" value="500" disabled aria-label="Position of the plane">
-          </div>
-          <ul class="legend c3d-legend" aria-label="Element types"></ul>
-          <div class="c3d-cfd-legend" aria-live="polite" hidden></div>
-          <div class="c3d-cfd-legend c3d-sim-legend" aria-live="polite" hidden></div>
-          <p class="c3d-display-status" aria-live="polite"></p>
+        <div class="c3d-ide c3d-status" role="status" aria-live="polite" data-air-status>
+          <span class="badge off" data-air-status-badge><i class="mdi mdi-weather-windy" aria-hidden="true"></i><span>Air</span></span>
+          <span class="c3d-status-text" data-air-status-text>No air result shown</span>
+          <span class="spacer"></span>
+          <span class="c3d-status-env mono" data-env-summary></span>
         </div>
         <div class="c3d-workspace">
-          <div class="c3d-view"></div>
+          <aside class="c3d-ide c3d-panel" id="c3d-panel" aria-label="3D view controls">
+            <div class="c3d-panel-head">
+              <i class="mdi mdi-tune-variant" aria-hidden="true"></i><span>3D view</span>
+              <span class="spacer"></span>
+              <button type="button" class="iconbtn" data-panel="close" aria-label="Close the controls" title="Close the controls"><i class="mdi mdi-close" aria-hidden="true"></i></button>
+            </div>
+            <div class="c3d-panel-body">
+              <details class="c3d-sec" data-sec="view" open>
+                <summary class="sec-head"><i class="mdi mdi-video-3d" aria-hidden="true"></i><span>View</span></summary>
+                <div class="sec-body">
+                  <div class="c3d-seg" role="group" aria-label="View presets">
+                    <button type="button" class="btn" data-view="front">Front</button>
+                    <button type="button" class="btn" data-view="side">Side</button>
+                    <button type="button" class="btn" data-view="top">Top</button>
+                    <button type="button" class="btn" data-view="iso">Iso</button>
+                  </div>
+                  <div class="prow"><span class="plabel">Models</span>
+                    <span class="pctl c3d-seg" role="group" aria-label="Display">
+                      <button type="button" class="btn" data-display="box" aria-pressed="true">Boxes</button>
+                      <button type="button" class="btn" data-display="step" aria-pressed="false">STEP</button>
+                    </span></div>
+                  <div class="c3d-render" role="group" aria-label="Rendered view" data-render-group hidden>
+                    <button type="button" class="c3d-switch" data-render="toggle" aria-pressed="false" title="Rendered look: the surroundings under the sky of the environment below, sun shadows, ambient occlusion, weather and anti-aliasing (slower)"><i class="mdi mdi-image-filter-hdr" aria-hidden="true"></i><span>Render</span></button>
+                    <p class="c3d-note c3d-render-note" aria-live="polite" hidden></p>
+                  </div>
+                </div>
+              </details>
+              <details class="c3d-sec" data-sec="layers" open>
+                <summary class="sec-head"><i class="mdi mdi-layers-outline" aria-hidden="true"></i><span>Layers</span></summary>
+                <div class="sec-body">
+                  <p class="c3d-sub">Box</p>
+                  <button type="button" class="c3d-switch" data-toggle="shell"><i class="mdi mdi-cube-outline" aria-hidden="true"></i><span>Enclosure</span></button>
+                  <button type="button" class="c3d-switch" data-toggle="door"><i class="mdi mdi-door" aria-hidden="true"></i><span>Door</span></button>
+                  <button type="button" class="c3d-switch" data-toggle="dooropen" data-needs="door-swing" hidden title="Swing the door open to its drawn limit"><i class="mdi mdi-door-open" aria-hidden="true"></i><span>Door open</span></button>
+                  <button type="button" class="c3d-switch" data-toggle="labels"><i class="mdi mdi-label-outline" aria-hidden="true"></i><span>Labels</span></button>
+                  <button type="button" class="c3d-switch" data-toggle="marks" title="Terminal numbers, labels and wire markers"><i class="mdi mdi-tag-text-outline" aria-hidden="true"></i><span>Markings</span></button>
+                  <button type="button" class="c3d-switch" data-toggle="wires" data-needs="routes"><i class="mdi mdi-cable-data" aria-hidden="true"></i><span>Wires</span></button>
+                  <div data-needs="site" hidden>
+                    <p class="c3d-sub">Site</p>
+                    <button type="button" class="c3d-switch" data-render="scenery" aria-pressed="true" hidden title="The surroundings of the rendered view (shown while Render is on)"><i class="mdi mdi-airport" aria-hidden="true"></i><span>Surroundings (rendered)</span></button>
+                    <div data-site-layers>
+                      <button type="button" class="c3d-switch" data-toggle="air" title="Air paths: supply blue, return orange"><i class="mdi mdi-weather-windy" aria-hidden="true"></i><span>Air paths</span></button>
+                      <button type="button" class="c3d-switch" data-toggle="motion" title="Colour the site parts by motion, sweep the rotating parts across their working sector and turn the fans"><i class="mdi mdi-rotate-3d-variant" aria-hidden="true"></i><span>Motion</span></button>
+                    </div>
+                  </div>
+                </div>
+              </details>
+              <details class="c3d-sec" data-sec="env" data-env-panel hidden open>
+                <summary class="sec-head"><i class="mdi mdi-weather-partly-cloudy" aria-hidden="true"></i><span>Environment</span></summary>
+                <div class="sec-body" data-env-body></div>
+              </details>
+              <details class="c3d-sec" data-sec="air" data-air-section hidden open>
+                <summary class="sec-head"><i class="mdi mdi-thermometer-lines" aria-hidden="true"></i><span>Air</span></summary>
+                <div class="sec-body">
+                  <div class="c3d-sim" role="group" aria-label="Flow and heat result" data-sim-group hidden>
+                    <button type="button" class="c3d-switch" data-sim="toggle" aria-pressed="false" title="Temperature and air movement of the computed run where the section plane cuts the air"><i class="mdi mdi-thermometer" aria-hidden="true"></i><span>Air result</span></button>
+                    <button type="button" class="c3d-switch" data-sim="flow" aria-pressed="false" title="The air moving through the kept side of the section plane, particles coloured by temperature"><i class="mdi mdi-weather-windy-variant" aria-hidden="true"></i><span>Flow</span></button>
+                    <div class="prow"><span class="plabel">Computed run</span><span class="pctl"><select class="field" data-sim="run" aria-label="Computed run of the air study"></select></span></div>
+                  </div>
+                  <div data-air-estimate></div>
+                </div>
+              </details>
+              <details class="c3d-sec" data-sec="section" open>
+                <summary class="sec-head"><i class="mdi mdi-box-cutter" aria-hidden="true"></i><span>Section</span></summary>
+                <div class="sec-body c3d-cut" role="group" aria-label="Section plane" data-cut-group>
+                  <button type="button" class="c3d-switch" data-cut="toggle" aria-pressed="false" title="Cut the view with a plane; move it with the slider or drag its round grip"><i class="mdi mdi-scissors-cutting" aria-hidden="true"></i><span>Section</span></button>
+                  <div class="prow"><span class="plabel">Plane</span>
+                    <span class="pctl c3d-seg" role="group" aria-label="Direction of the plane">
+                      <button type="button" class="btn" data-cut-axis="2" aria-pressed="false" title="Plane parallel to the front, moved along the depth; the view turns to face the cut">Front</button>
+                      <button type="button" class="btn" data-cut-axis="0" aria-pressed="false" title="Plane parallel to the side, moved across the width; the view turns to face the cut">Side</button>
+                      <button type="button" class="btn" data-cut-axis="1" aria-pressed="false" title="Horizontal plane, moved up and down; seen from above">Plan</button>
+                    </span></div>
+                  <div class="prow"><span class="plabel">Position <span class="c3d-cut-at mono" aria-live="polite"></span></span>
+                    <span class="pctl"><input type="range" class="c3d-range" data-cut="pos" min="0" max="1000" value="500" aria-label="Position of the section plane"></span></div>
+                  <div class="prow"><span class="plabel">Kept side</span>
+                    <span class="pctl"><button type="button" class="btn" data-cut="flip" title="Keep the other side of the plane"><i class="mdi mdi-flip-horizontal" aria-hidden="true"></i><span>Flip</span></button></span></div>
+                </div>
+              </details>
+              <details class="c3d-sec" data-sec="explode" data-explode-group hidden open>
+                <summary class="sec-head"><i class="mdi mdi-arrow-expand-vertical" aria-hidden="true"></i><span class="c3d-explode-label">Explode</span></summary>
+                <div class="sec-body">
+                  <div class="prow"><span class="plabel">Apart</span>
+                    <span class="pctl"><input type="range" class="c3d-range" id="c3d-explode" data-explode="t" min="0" max="1000" value="0" aria-label="Pull the parts apart" title="Pull the parts apart along the vertical axis, in the order they come off: 0 assembled, right end fully apart"></span></div>
+                  <p class="c3d-note c3d-explode-note" aria-live="polite" hidden></p>
+                </div>
+              </details>
+              <details class="c3d-sec" data-sec="wiring" data-needs="routes" open>
+                <summary class="sec-head"><i class="mdi mdi-cable-data" aria-hidden="true"></i><span>Wiring</span></summary>
+                <div class="sec-body">
+                  <button type="button" class="c3d-switch" data-toggle="ontop" title="Draw the wires and their markings over everything, to follow whole runs"><i class="mdi mdi-arrange-bring-to-front" aria-hidden="true"></i><span>Wires on top</span></button>
+                  <div class="prow"><span class="plabel">Cabling</span>
+                    <span class="pctl c3d-seg" role="group" aria-label="Cabling">
+                      <button type="button" class="btn" data-scope="all" aria-pressed="true" title="Every wire and cable">All</button>
+                      <button type="button" class="btn" data-scope="internal" aria-pressed="false" title="Only the wires with both ends on the mounting plate">Internal</button>
+                      <button type="button" class="btn" data-scope="external" aria-pressed="false" title="Only the wires and cables that leave the mounting plate: to the walls, the top, the door and outside">External</button>
+                    </span></div>
+                  <div class="c3d-seg">
+                    <button type="button" class="btn" data-action="clear-wires" title="Clear the clicked wires (Esc)" disabled>Clear</button>
+                    <button type="button" class="btn" data-measure aria-pressed="false" title="Multimeter check: every wire end to end in both directions, then the shorts">Measure</button>
+                  </div>
+                  <div class="c3d-cfd" role="group" aria-label="Flow simulation result">
+                    <p class="c3d-sub">Box flow simulation</p>
+                    <button type="button" class="c3d-switch" data-cfd3d="toggle" aria-pressed="false" disabled title="Run the flow simulation on the Thermal simulation page first"><i class="mdi mdi-fan" aria-hidden="true"></i><span>Flow</span></button>
+                    <div class="c3d-seg" role="group" aria-label="Plane of the flow result">
+                      <button type="button" class="btn" data-cfd3d-axis="2" aria-pressed="true" disabled title="Plane parallel to the door, at a depth">Front</button>
+                      <button type="button" class="btn" data-cfd3d-axis="0" aria-pressed="false" disabled title="Plane parallel to the side walls, across the width">Side</button>
+                      <button type="button" class="btn" data-cfd3d-axis="1" aria-pressed="false" disabled title="Horizontal plane, at a height">Plan</button>
+                    </div>
+                    <input type="range" class="c3d-range" data-cfd3d="pos" min="0" max="1000" value="500" disabled aria-label="Position of the plane">
+                  </div>
+                </div>
+              </details>
+            </div>
+          </aside>
+          <div class="c3d-view"><button type="button" class="c3d-ide c3d-panel-open iconbtn" data-panel="open" aria-controls="c3d-panel" aria-label="Show the controls" title="Show the controls"><i class="mdi mdi-tune-variant" aria-hidden="true"></i></button></div>
           <aside class="c3d-parts" aria-label="Components">
             <div class="c3d-find" role="search" aria-label="Find a wire" data-needs="routes">
               <label class="c3d-parts-search" for="c3d-wire-find"><span class="c3d-parts-label">Find a wire</span>
@@ -241,7 +293,13 @@
             <section class="c3d-notes" aria-label="Notes of the site assembly" hidden></section>
           </aside>
         </div>
-        <p class="hint">Point at a component in the view or in the list for its details (tap on touch screens); click it in the view or in the list to keep it highlighted, Esc to release it. Pointing at a wire stub draws its conductor along the wire ducts to the other end; clicking it keeps it drawn, over everything, and lists it with its ends and length above the components (component labels hide while any wire is kept). A device or terminal block shows all the conductors that start in it. Measure turns the list beside the view into a multimeter check: the wire check measures every conductor end to end, in pass 1 from the end met first walking the panel and in pass 2 from its other end; the short check lists one measurement per pair of nets that must not conduct (neighbouring terminals and pins, every net against PE, the nets the emergency stop and the door switch split). The step in hand shows the meter with its probes on the two points and the conductors drawn; OK or Fault ticks it (saved with the drawing, shared by every window), a good result moves on to the next open step. Find a wire takes the number from the wire list (84, a core as WG2/3, a whole cable as WG2, several separated by spaces): only those conductors stay in the view, drawn and listed; Esc or Clear ends the search. Internal shows only the wires with both ends on the mounting plate, External only those that leave it (walls, top, door, outside). Section cuts the view with a plane: Front, Side and Plan pick its direction and turn the view to face the cut, the slider or the round grip on the plane moves it, Flip keeps the other side. Drag to orbit, right-drag or Shift-drag to pan, scroll to zoom. Boxes draws every component as its bounding box in millimetres; STEP swaps in the manufacturers' models where cad/ has one. Dashed = reserved space, orange outline = drive clearance and cable bend. Wires shows a short stub in the wire colour at every wire and cable-core end, coming out of its terminal clamp or device, and a thicker grey stub at each end of a ready-made cable; zoom in for the labels (wire, then its far end). The view is built from data.js and the cabinet data; edits made in the wire list do not show here.</p>
+        <div class="c3d-foot">
+          <div class="c3d-cfd-legend" aria-live="polite" hidden></div>
+          <div class="c3d-cfd-legend c3d-sim-legend" aria-live="polite" hidden></div>
+          <ul class="legend c3d-legend" aria-label="Element types"></ul>
+          <p class="c3d-display-status" aria-live="polite"></p>
+        </div>
+        <p class="hint">Point at a component in the view or in the list for its details (tap on touch screens); click it in the view or in the list to keep it highlighted, Esc to release it. Pointing at a wire stub draws its conductor along the wire ducts to the other end; clicking it keeps it drawn, over everything, and lists it with its ends and length above the components (component labels hide while any wire is kept). A device or terminal block shows all the conductors that start in it. Measure turns the list beside the view into a multimeter check: the wire check measures every conductor end to end, in pass 1 from the end met first walking the panel and in pass 2 from its other end; the short check lists one measurement per pair of nets that must not conduct (neighbouring terminals and pins, every net against PE, the nets the emergency stop and the door switch split). The step in hand shows the meter with its probes on the two points and the conductors drawn; OK or Fault ticks it (saved with the drawing, shared by every window), a good result moves on to the next open step. Find a wire takes the number from the wire list (84, a core as WG2/3, a whole cable as WG2, several separated by spaces): only those conductors stay in the view, drawn and listed; Esc or Clear ends the search. Internal shows only the wires with both ends on the mounting plate, External only those that leave it (walls, top, door, outside). The controls sit in the panel on the left (the tune button opens it on a narrow screen): View, Layers, Environment, Air, Section and Explode. Section cuts the view with a plane: Front, Side and Plan pick its direction and turn the view to face the cut, the slider or the round grip on the plane moves it, Flip keeps the other side. Drag to orbit, right-drag or Shift-drag to pan, scroll to zoom. Boxes draws every component as its bounding box in millimetres; STEP swaps in the manufacturers' models where cad/ has one. Dashed = reserved space, orange outline = drive clearance and cable bend. Wires shows a short stub in the wire colour at every wire and cable-core end, coming out of its terminal clamp or device, and a thicker grey stub at each end of a ready-made cable; zoom in for the labels (wire, then its far end). The view is built from data.js and the cabinet data; edits made in the wire list do not show here.</p>
       </section>
 
       <section class="section block" id="section-checklist" data-section="checklist" aria-labelledby="checklist-title" tabindex="-1" hidden>

@@ -1,0 +1,215 @@
+/* Controls of the cabinet 3D view in the IO Builder IDE style (the iobuilder-design skill's
+   tokens.css, values copied exactly). The tokens are scoped to .c3d-ide (the side panel, the status
+   strip and the drawer button); the rest of the app keeps its own look. Light by default like the
+   app; dark when the app is dark (data-theme="dark", or the system preference without a stamp). */
+
+.c3d-ide {
+  --ide-bg: #eef0f2;
+  --ide-bg-2: #ffffff;
+  --ide-bg-hi: #e4e7ea;
+  --ide-line: #d0d6db;
+  --ide-line-soft: #e2e6ea;
+  --ide-fg: #23282d;
+  --ide-fg-dim: #5a646d;
+  --ide-fg-faint: #8b949c;
+  --ide-accent: #0d8a99;
+  --ide-accent-2: #0a6874;
+  --ide-accent-bg: #d7eef2;
+  --ide-modified: #93700a;
+  --ide-error: #cc3d35;
+  --ide-warn: #9c6a06;
+  --ide-ok: #0d8a68;
+  --accent-rgb: 13, 138, 153;
+  --ok-rgb: 13, 138, 104;
+  --warn-rgb: 156, 106, 6;
+  --err-rgb: 204, 61, 53;
+  --dim-rgb: 90, 100, 109;
+  --ide-hover: rgba(0, 0, 0, .045);
+  --mono: 'Roboto Mono', 'Consolas', 'Monaco', monospace;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .c3d-ide {
+    --ide-bg: #16181a;
+    --ide-bg-2: #1b1f22;
+    --ide-bg-hi: #23282c;
+    --ide-line: #2a3136;
+    --ide-line-soft: #21262a;
+    --ide-fg: #d6dade;
+    --ide-fg-dim: #8b949c;
+    --ide-fg-faint: #586068;
+    --ide-accent: #38c8d8;
+    --ide-accent-2: #2a8b98;
+    --ide-accent-bg: #0e3a42;
+    --ide-modified: #e0b341;
+    --ide-error: #f0726a;
+    --ide-warn: #e0a83a;
+    --ide-ok: #5bc7a8;
+    --accent-rgb: 56, 200, 216;
+    --ok-rgb: 91, 199, 168;
+    --warn-rgb: 224, 168, 58;
+    --err-rgb: 240, 114, 106;
+    --dim-rgb: 139, 148, 156;
+    --ide-hover: rgba(255, 255, 255, .035);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] .c3d-ide {
+  --ide-bg: #16181a;
+  --ide-bg-2: #1b1f22;
+  --ide-bg-hi: #23282c;
+  --ide-line: #2a3136;
+  --ide-line-soft: #21262a;
+  --ide-fg: #d6dade;
+  --ide-fg-dim: #8b949c;
+  --ide-fg-faint: #586068;
+  --ide-accent: #38c8d8;
+  --ide-accent-2: #2a8b98;
+  --ide-accent-bg: #0e3a42;
+  --ide-modified: #e0b341;
+  --ide-error: #f0726a;
+  --ide-warn: #e0a83a;
+  --ide-ok: #5bc7a8;
+  --accent-rgb: 56, 200, 216;
+  --ok-rgb: 91, 199, 168;
+  --warn-rgb: 224, 168, 58;
+  --err-rgb: 240, 114, 106;
+  --dim-rgb: 139, 148, 156;
+  --ide-hover: rgba(255, 255, 255, .035);
+  color-scheme: dark;
+}
+
+.c3d-ide { color: var(--ide-fg); font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 13px; -webkit-font-smoothing: antialiased; }
+.c3d-ide *, .c3d-ide *::before, .c3d-ide *::after { box-sizing: border-box; }
+.c3d-ide [hidden] { display: none !important; }
+.c3d-ide .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.c3d-ide .spacer { flex: 1 1 auto; }
+.c3d-ide .mdi { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 16px; height: 16px; font-size: 16px; line-height: 1; }
+.c3d-ide .mdi::before { line-height: 1; }
+
+/* Status strip: what the air shown is (computed, estimated), always in view. */
+.c3d .c3d-status { display: flex; align-items: center; gap: 8px; min-height: 30px; margin: 0 0 8px; padding: 3px 10px; background: var(--ide-bg-2); border: 1px solid var(--ide-line); border-radius: 4px; font-size: 12px; }
+.c3d .c3d-status-text { color: var(--ide-fg); }
+.c3d .c3d-status-env { color: var(--ide-fg-dim); font-size: 11px; white-space: nowrap; }
+
+/* Badges / pills */
+.c3d-ide .badge { display: inline-flex; align-items: center; gap: 4px; border-radius: 6px; padding: 1px 7px; font: 600 10px/15px 'Roboto', sans-serif; letter-spacing: .03em; white-space: nowrap; }
+.c3d-ide .badge .mdi { width: 12px; height: 12px; font-size: 12px; }
+.c3d-ide .badge.ok { background: rgba(var(--ok-rgb), .13); color: var(--ide-ok); }
+.c3d-ide .badge.warn { background: rgba(var(--warn-rgb), .14); color: var(--ide-warn); }
+.c3d-ide .badge.err { background: rgba(var(--err-rgb), .15); color: var(--ide-error); }
+.c3d-ide .badge.info { background: rgba(var(--accent-rgb), .13); color: var(--ide-accent); }
+.c3d-ide .badge.off { background: rgba(var(--dim-rgb), .1); color: var(--ide-fg-dim); }
+
+/* Side panel */
+.c3d .c3d-workspace { position: relative; }
+.c3d .c3d-panel { flex: 0 0 300px; display: flex; flex-direction: column; min-height: 0; background: var(--ide-bg-2); border: 1px solid var(--ide-line); border-radius: 4px; overflow: hidden; }
+.c3d .c3d-panel-head { display: flex; align-items: center; gap: 8px; height: 40px; flex: 0 0 40px; padding: 0 8px 0 12px; background: var(--ide-bg); border-bottom: 1px solid var(--ide-line); color: var(--ide-fg-dim); font: 600 11px/1 'Roboto', sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+.c3d .c3d-panel-head .mdi { color: var(--ide-accent); }
+.c3d .c3d-panel-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--ide-line) var(--ide-bg-2); }
+.c3d .c3d-panel [data-panel="close"] { display: none; }
+
+/* Sections: 32px uppercase head with the 2px accent bar, body on the panel surface */
+.c3d-ide .c3d-sec { border-top: 1px solid var(--ide-line); }
+.c3d-ide .c3d-sec:first-child { border-top: 0; }
+.c3d-ide .sec-head { position: relative; display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; background: var(--ide-bg-hi); color: var(--ide-fg-dim); font: 600 11px/1 'Roboto', sans-serif; letter-spacing: .05em; text-transform: uppercase; cursor: pointer; list-style: none; user-select: none; }
+.c3d-ide .sec-head::-webkit-details-marker { display: none; }
+.c3d-ide .sec-head::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--ide-accent); }
+.c3d-ide .sec-head::after { content: '\F0140'; margin-left: auto; font: normal normal normal 16px/1 'Material Design Icons'; color: var(--ide-fg-faint); transition: transform .15s; }
+.c3d-ide .c3d-sec:not([open]) > .sec-head::after { transform: rotate(-90deg); }
+.c3d-ide .sec-head:hover { color: var(--ide-fg); }
+.c3d-ide .sec-body { display: flex; flex-direction: column; gap: 4px; background: var(--ide-bg-2); padding: 8px 10px 12px; }
+
+/* Buttons, segmented groups, fields */
+.c3d-ide .btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 26px; padding: 0 10px; background: transparent; border: 1px solid var(--ide-line); border-radius: 3px; color: var(--ide-fg-dim); font: 600 11px/1 'Roboto', sans-serif; white-space: nowrap; cursor: pointer; text-decoration: none; }
+.c3d-ide .btn:hover { border-color: var(--ide-fg-faint); color: var(--ide-fg); }
+.c3d-ide .btn:disabled { opacity: .35; pointer-events: none; }
+.c3d-ide .btn.primary, .c3d-ide .btn[aria-pressed="true"] { background: rgba(var(--accent-rgb), .15); color: var(--ide-accent); border-color: rgba(var(--accent-rgb), .32); }
+.c3d-ide .btn.primary:hover, .c3d-ide .btn[aria-pressed="true"]:hover { background: rgba(var(--accent-rgb), .24); }
+.c3d-ide .iconbtn { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; background: transparent; border: 0; border-radius: 3px; color: var(--ide-fg-dim); cursor: pointer; padding: 0; }
+.c3d-ide .iconbtn:hover { background: var(--ide-bg-hi); color: var(--ide-fg); }
+.c3d-ide .c3d-seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.c3d-ide .c3d-seg .btn { flex: 1 1 0; min-width: 0; }
+.c3d-ide .field { height: 26px; min-height: 0; max-width: none; margin: 0; background: var(--ide-bg); border: 1px solid var(--ide-line); border-radius: 3px; color: var(--ide-fg); font: 400 12px/1 'Roboto', sans-serif; padding: 0 8px; width: 100%; }
+.c3d-ide .field:hover { border-color: var(--ide-fg-faint); }
+.c3d-ide .field:focus { border-color: var(--ide-accent); outline: none; }
+.c3d .c3d-ide input.c3d-range[type="range"] { width: 100%; min-width: 0; height: 20px; margin: 0; accent-color: var(--ide-accent); vertical-align: middle; }
+
+/* Property rows: label left, control right */
+.c3d-ide .prow { display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 2px 4px; border-radius: 4px; }
+.c3d-ide .prow:hover { background: var(--ide-hover); }
+.c3d-ide .plabel { flex: 0 0 40%; max-width: 40%; color: var(--ide-fg-dim); font-size: 12.5px; }
+.c3d-ide .plabel .mono { color: var(--ide-fg); font-size: 11px; }
+.c3d-ide .pctl { flex: 1 1 auto; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.c3d-ide .c3d-sub { display: flex; align-items: center; gap: 8px; margin: 8px 0 2px; color: var(--ide-fg-faint); font: 600 10px/1 'Roboto', sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+.c3d-ide .c3d-sub::after { content: ''; flex: 1 1 auto; border-top: 1px solid var(--ide-line-soft); }
+.c3d-ide .c3d-sub:first-child { margin-top: 0; }
+.c3d-ide .c3d-note { margin: 2px 4px 0; color: var(--ide-fg-dim); font-size: 11.5px; line-height: 1.4; }
+
+/* Switch rows: the whole row toggles; aria-pressed drives the switch on the right. */
+.c3d-ide .c3d-switch, .c3d-ide [data-site-layers] > button {
+  position: relative; display: flex; align-items: center; gap: 8px; width: 100%; height: 30px; padding: 0 44px 0 6px;
+  background: transparent; border: 0; border-radius: 4px; color: var(--ide-fg); font: 400 12.5px/1 'Roboto', sans-serif;
+  text-align: left; text-decoration: none; cursor: pointer;
+}
+.c3d-ide .c3d-switch .mdi { color: var(--ide-fg-dim); }
+.c3d-ide .c3d-switch:hover, .c3d-ide [data-site-layers] > button:hover { background: var(--ide-hover); }
+.c3d-ide .c3d-switch:disabled { opacity: .35; pointer-events: none; }
+.c3d-ide .c3d-switch::after, .c3d-ide [data-site-layers] > button::after { content: ''; position: absolute; right: 6px; top: 50%; width: 30px; height: 14px; margin-top: -7px; border-radius: 7px; background: var(--ide-line); }
+.c3d-ide .c3d-switch::before, .c3d-ide [data-site-layers] > button::before { content: ''; position: absolute; right: 22px; top: 50%; z-index: 1; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: var(--ide-fg-faint); transition: right .12s; }
+.c3d-ide .c3d-switch[aria-pressed="true"]::after, .c3d-ide [data-site-layers] > button[aria-pressed="true"]::after { background: rgba(var(--accent-rgb), .4); }
+.c3d-ide .c3d-switch[aria-pressed="true"]::before, .c3d-ide [data-site-layers] > button[aria-pressed="true"]::before { right: 7px; background: var(--ide-accent); }
+.c3d-ide .c3d-switch[aria-pressed="true"] .mdi { color: var(--ide-accent); }
+
+/* Environment rows: value readout beside the slider, snap marks under it */
+.c3d-ide .c3d-env-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px; padding: 3px 4px; border-radius: 4px; }
+.c3d-ide .c3d-env-row:hover { background: var(--ide-hover); }
+.c3d-ide .c3d-env-row > label { display: flex; align-items: center; gap: 6px; color: var(--ide-fg-dim); font-size: 12px; }
+.c3d-ide .c3d-env-row > output { color: var(--ide-fg); font: 400 11px/1 var(--mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.c3d-ide .c3d-env-row > .c3d-env-track { position: relative; grid-column: 1 / -1; }
+.c3d-ide .c3d-env-marks { position: relative; height: 5px; margin: 0 7px; }
+.c3d-ide .c3d-env-marks i { position: absolute; top: 0; width: 2px; height: 5px; margin-left: -1px; background: var(--ide-accent); border-radius: 1px; opacity: .7; }
+.c3d-ide .c3d-env-row.is-snapped > output { color: var(--ide-accent); }
+.c3d-ide .c3d-env-kinds .btn { padding: 0 6px; }
+
+/* Air estimate block */
+.c3d-ide .c3d-est { margin-top: 6px; padding: 6px 4px 2px; border-top: 1px solid var(--ide-line-soft); }
+.c3d-ide .c3d-est-head { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.c3d-ide table.grid { border-collapse: collapse; width: 100%; font-size: 12px; }
+.c3d-ide .grid td { padding: 3px 6px; border-bottom: 1px solid var(--ide-line-soft); height: 26px; color: var(--ide-fg-dim); }
+.c3d-ide .grid td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; color: var(--ide-fg); white-space: nowrap; }
+.c3d-ide .grid tr:hover td { background: var(--ide-hover); }
+
+/* Drawer button over the view (narrow screens) */
+.c3d .c3d-panel-open { position: absolute; top: 8px; left: 8px; z-index: 3; display: none; width: 30px; height: 30px; background: var(--ide-bg-2); border: 1px solid var(--ide-line); border-radius: 3px; color: var(--ide-fg-dim); }
+.c3d .c3d-panel-open .mdi { width: 18px; height: 18px; font-size: 18px; }
+
+@media (max-width: 1200px) {
+  .c3d .c3d-panel { position: absolute; top: 0; bottom: 0; left: 0; z-index: 6; width: min(320px, 92vw); transform: translateX(calc(-100% - 12px)); transition: transform .18s ease-out; box-shadow: 0 8px 26px rgba(0, 0, 0, .25); }
+  .c3d.c3d-panel-shown .c3d-panel { transform: none; }
+  .c3d .c3d-panel [data-panel="close"] { display: inline-flex; }
+  .c3d .c3d-panel-open { display: inline-flex; }
+  .c3d.c3d-panel-shown .c3d-panel-open { visibility: hidden; }
+}
+@media (max-width: 900px) {
+  /* Over the app's sticky header (z-index 40), so the drawer's head and close button show. */
+  .c3d .c3d-panel { position: fixed; top: 0; bottom: 0; z-index: 50; height: auto; border-radius: 0; }
+  .c3d .c3d-status { flex-wrap: wrap; }
+  .c3d .c3d-status-text { flex: 1 1 200px; }
+  .c3d .c3d-status .spacer { display: none; }
+  .c3d .c3d-status-env { flex: 1 1 100%; white-space: normal; }
+  .c3d .c3d-parts { overflow-y: auto; }
+}
+@media (pointer: coarse) {
+  .c3d-ide .btn { height: 34px; padding: 0 12px; }
+  .c3d-ide .iconbtn, .c3d .c3d-panel-open { width: 34px; height: 34px; }
+  .c3d-ide .field { height: 34px; }
+  .c3d-ide .c3d-switch, .c3d-ide [data-site-layers] > button { height: 38px; }
+  .c3d .c3d-ide input.c3d-range[type="range"] { height: 34px; }
+}
+
+/* Under the view: legends and the model status, in the app's own style */
+.c3d .c3d-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 8px; }
+.c3d .c3d-foot .c3d-cfd-legend { flex: 1 1 420px; }

@@ -25,10 +25,10 @@ Wiring.surroundings = (function () {
     // Motion sweep: the rotating parts turn about the tower axis across the working sector.
     motion: { axis: [0, 0], sweep: Wiring.towerParams.sector, period: 8 },
     layers: [
-      { key: 'footprint', title: 'Footprint', on: true },
-      { key: 'sight', title: 'Sight line', on: false },
-      { key: 'reserve', title: 'Reserve', on: false },
-      { key: 'poc-frame', title: 'PoC frame', on: false }
+      { key: 'footprint', title: 'Footprint', on: true, icon: 'mdi-vector-square' },
+      { key: 'sight', title: 'Sight line', on: false, icon: 'mdi-eye-outline' },
+      { key: 'reserve', title: 'Reserve', on: false, icon: 'mdi-waves-arrow-up' },
+      { key: 'poc-frame', title: 'PoC frame', on: false, icon: 'mdi-cube-scan' }
     ],
     notes: Wiring.towerNotes.notes,
     openItems: Wiring.towerNotes.openItems

@@ -21,7 +21,7 @@ Wiring.cabinet3dSite = (function () {
   function addLayerButtons(container, layers) {
     const host = container.querySelector('[data-site-layers]');
     if (!host) return;
-    host.insertAdjacentHTML('beforeend', layers.map((l) => `<button type="button" data-toggle="layer:${esc(l.key)}" data-on="${l.on ? 'true' : 'false'}">${esc(l.title)}</button>`).join(''));
+    host.insertAdjacentHTML('beforeend', layers.map((l) => `<button type="button" class="c3d-switch" data-toggle="layer:${esc(l.key)}" data-on="${l.on ? 'true' : 'false'}"><i class="mdi ${esc(l.icon || 'mdi-layers-outline')}" aria-hidden="true"></i><span>${esc(l.title)}</span></button>`).join(''));
   }
 
   function fillNotes(container, site) {

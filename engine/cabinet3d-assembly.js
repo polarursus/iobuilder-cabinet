@@ -15,7 +15,7 @@ window.Wiring = window.Wiring || {};
 //   air       [{ kind, legs: [{ pts } | { curve, samples }], heads: [0..1], thin }]: air paths
 //   section   { point, normal, title }: the cut plane of the Section toggle (normal towards the
 //             kept side)
-//   layers    [{ key, title, on }]: parts with that layer show only while its toggle is on
+//   layers    [{ key, title, on, icon (MDI class) }]: parts with that layer show only while its toggle is on
 //   motion    { axis: [x, z], sweep: degrees, period: s }: while Motion is on, the 'rotating'
 //             parts turn about the vertical axis through (x, z), across sweep and back
 //   notes     [{ title, kind, items: [text] }] for the notes panel; openItems [{ topic, text }]

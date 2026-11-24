@@ -273,6 +273,8 @@ Wiring.cabinet3dView = (function () {
     if (Wiring.cabinet3dExplode) stage.explode = Wiring.cabinet3dExplode.attach(stage, container, model);
     if (Wiring.cabinet3dSim) stage.sim = Wiring.cabinet3dSim.attach(stage, container, model);
     if (Wiring.cabinet3dRender) stage.rendered = Wiring.cabinet3dRender.attach(stage, container, model);
+    if (Wiring.cabinet3dEnvPanel) stage.envPanel = Wiring.cabinet3dEnvPanel.attach(stage, container, model);
+    if (Wiring.cabinet3dPanel) stage.panel = Wiring.cabinet3dPanel.attach(container);
     // The first view is framed once the host has a size; the camera aspect enters the fit.
     // stage.initialView: a preset asked for before that (the flow result opens on its plane).
     let framed = false;

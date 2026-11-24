@@ -317,14 +317,10 @@
 /* Section plane group (cabinet3d-cut.js). */
 .c3d .tool-group > button[data-cut-axis][aria-pressed="false"] { text-decoration: none; }
 .c3d .tool-group > button[data-cut-axis][aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
-.c3d .c3d-cut input[type="range"] { width: 130px; margin: 0 6px; vertical-align: middle; }
 .c3d .c3d-cut-at { display: inline-block; min-width: 9ch; font-family: var(--font-mono); font-size: 11px; font-variant-numeric: tabular-nums; color: var(--muted); }
 
 /* Exploded view of a site assembly (cabinet3d-explode.js): the slider, the note and the leader
    labels (a zero-size anchor on the part, the name to its right on a short leader). */
-.c3d .c3d-explode-label { margin: 0 2px 0 6px; font-size: 13px; color: var(--ink-2); }
-.c3d .c3d-explode input[type="range"] { width: 130px; margin: 0 6px; vertical-align: middle; }
-.c3d .c3d-explode-note { font-size: 11px; color: var(--muted); }
 .c3d .lbl-explode { width: 0; height: 0; padding: 0; border: 0; background: none; }
 .c3d .lbl-explode > span {
   position: absolute;
@@ -358,11 +354,8 @@
   background: var(--ink-2);
 }
 
-/* Rendered view (cabinet3d-render.js): the weather picker and its note. */
-.c3d .c3d-render select { max-width: 240px; min-height: 30px; margin-left: 6px; padding: 2px 6px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--surface); color: var(--ink-2); font-size: 13px; }
-.c3d .c3d-render-note { margin-left: 6px; font-size: 11px; color: var(--muted); }
+
 
 /* Flow and heat result of a site assembly (cabinet3d-sim.js). */
-.c3d .c3d-sim select { max-width: 260px; min-height: 30px; margin-left: 6px; padding: 2px 6px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--surface); color: var(--ink-2); font-size: 13px; }
 .c3d .c3d-sim-notes .c3d-sim-case { margin: 8px 0 2px; font-weight: 600; color: var(--ink); }
 .c3d .c3d-sim-notes li.is-shown { background: var(--accent-soft); }
