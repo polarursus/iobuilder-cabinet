@@ -27,7 +27,7 @@ Wiring.cabinet3dPrecip = (function () {
     g.fillStyle = r;
     g.fillRect(0, 0, 32, 32);
     const t = new THREE.CanvasTexture(c);
-    t.encoding = THREE.sRGBEncoding;
+    t.colorSpace = THREE.SRGBColorSpace;
     return t;
   }
 

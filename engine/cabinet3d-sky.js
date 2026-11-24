@@ -7,7 +7,7 @@ window.Wiring = window.Wiring || {};
 // horizon towards the sun, cloud cover blends towards an overcast grey, haze pales the horizon;
 // the sun is drawn as a disc with its glow. The image-based light is the same sky prefiltered
 // (PMREM), built again at most every REBUILD_MS while the look changes.
-//   load(url)            the HDR sky (THREE.RGBELoader), as a half float texture and the column
+//   load(url)            the HDR sky (THREE.HDRLoader), as a half float texture and the column
 //                        of its sun (u, 0..1)
 //   create(renderer)     { dome, update(look, sunDirWorld), environment() }
 Wiring.cabinet3dSky = (function () {
@@ -18,7 +18,7 @@ Wiring.cabinet3dSky = (function () {
 
   function load(url) {
     return new Promise((resolve, reject) => {
-      const loader = new THREE.RGBELoader();
+      const loader = new THREE.HDRLoader();
       loader.setDataType(THREE.FloatType);
       loader.load(url, (texture) => {
         const { width, height, data } = texture.image;
@@ -51,7 +51,11 @@ Wiring.cabinet3dSky = (function () {
     'void main() {',
     '\tvDir = position;',
     '\tgl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );',
+    '#ifdef USE_REVERSED_DEPTH_BUFFER',
+    '\tgl_Position.z = gl_Position.w * 0.00001;',
+    '#else',
     '\tgl_Position.z = gl_Position.w * 0.99999;',
+    '#endif',
     '}'
   ].join('\n');
 

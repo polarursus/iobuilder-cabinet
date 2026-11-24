@@ -22,7 +22,6 @@ Wiring.board3d = (function () {
     host.innerHTML = '';
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.0;
     host.appendChild(renderer.domElement);
@@ -31,8 +30,8 @@ Wiring.board3d = (function () {
     // without an environment they render near black and the mask over them muddy. A small room
     // of bright panels, prefiltered once, gives them something to reflect.
     scene.environment = Wiring.studioRoom.environment(renderer, 'board');
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x6f767e, 0.35));
-    const sun = new THREE.DirectionalLight(0xffffff, 0.9);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x6f767e, 0.35 * Math.PI));
+    const sun = new THREE.DirectionalLight(0xffffff, 0.9 * Math.PI);
     sun.position.set(1, 2, 1.5);
     scene.add(sun);
     const camera = new THREE.PerspectiveCamera(30, 1, 0.0001, 1000);

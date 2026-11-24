@@ -100,7 +100,7 @@ Wiring.cfdOverlay = (function () {
       data[o + 3] = 255;
     }
     const tex = new THREE.DataTexture(data, A, B, THREE.RGBAFormat);
-    tex.encoding = THREE.sRGBEncoding;
+    tex.colorSpace = THREE.SRGBColorSpace;
     tex.magFilter = THREE.NearestFilter;
     tex.minFilter = THREE.NearestFilter;
     tex.needsUpdate = true;

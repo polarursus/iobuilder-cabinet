@@ -23,10 +23,13 @@ LOG_MAX_BYTES=1048576
 # Libraries and stylesheets the page loads from vendor/: "path|url|sha256|name".
 VENDOR=(
     "vendor/joint-4.0.4.min.js|https://cdn.jsdelivr.net/npm/@joint/core@4.0.4/dist/joint.min.js|46a4f16d99f6417dd4359eeaaaff926d61852a7df9c6c38606cd6d0d0b046df5|JointJS 4.0.4"
-    "vendor/three-0.147.0/three.min.js|https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js|f34446bf875b5fb0dcd93819ffe1d9e182d46634ee855f5d904c6c4ac7cdbc95|three.js r147"
-    "vendor/three-0.147.0/OrbitControls.js|https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js|b4c6e53f98538535b11fd6655627d47fb5877b3ad972568bff0a7026c4b6d5c4|three.js OrbitControls r147"
-    "vendor/three-0.147.0/CSS2DRenderer.js|https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/renderers/CSS2DRenderer.js|5c882ec17aa928eeefa7aac6fce8ffb3d5aa83254e02f82ed6d31a8381fbe0df|three.js CSS2DRenderer r147"
-    "vendor/three-0.147.0/GLTFLoader.js|https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js|b2edda923572c73e6b30b139756d182c87e2c34d022845c6e067a9a0a9544e01|three.js GLTFLoader r147"
+    "vendor/three-0.187.0/build/three.module.js|https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js|104f56145899722094556490d787aae0617cc2fc3382f31df02d724ea1aee341|three.js r187 (module)"
+    "vendor/three-0.187.0/build/three.core.js|https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js|613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578|three.js r187 (core)"
+    "vendor/three-0.187.0/examples/jsm/controls/OrbitControls.js|https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/controls/OrbitControls.js|e7fca2fe9e7670a828af9b28084669a5909445b7f36f1f26cee9bf8f2961c32c|three.js OrbitControls r187"
+    "vendor/three-0.187.0/examples/jsm/renderers/CSS2DRenderer.js|https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/renderers/CSS2DRenderer.js|256abfc6ae1aa20eb83c10d7a0e26534527df65872e4d52da6354bee78288c34|three.js CSS2DRenderer r187"
+    "vendor/three-0.187.0/examples/jsm/loaders/GLTFLoader.js|https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/loaders/GLTFLoader.js|532ac726e120039acbcd6cf54328c57acbf7b438176afaa6951257126d11bff1|three.js GLTFLoader r187"
+    "vendor/three-0.187.0/examples/jsm/utils/BufferGeometryUtils.js|https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/utils/BufferGeometryUtils.js|7bda2a8ba836b2bcf67cb938d4b9e1bb5d1b1bc616817103ed858c0b58296ce7|three.js BufferGeometryUtils r187"
+    "vendor/three-0.187.0/examples/jsm/utils/SkeletonUtils.js|https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/utils/SkeletonUtils.js|b1632a703206c3d830de9fcbe515696770d04b71a15ee6b50afa6d2c3298c86f|three.js SkeletonUtils r187"
     "vendor/occt-import-js-0.0.23/occt-import-js.js|https://cdn.jsdelivr.net/npm/occt-import-js@0.0.23/dist/occt-import-js.js|3fb44ce11d00611f9b3f3c5775d520ebab48930c1f08279b7b1316f05f0d3379|occt-import-js 0.0.23 (STEP reader)"
     "vendor/occt-import-js-0.0.23/occt-import-js.wasm|https://cdn.jsdelivr.net/npm/occt-import-js@0.0.23/dist/occt-import-js.wasm|33391fc9d94ea5c869a6718488bf0a9a464222bac9bdc764dfe1690cef281952|occt-import-js 0.0.23 (WebAssembly)"
     "vendor/tabulator-6.4.0/tabulator.min.js|https://cdnjs.cloudflare.com/ajax/libs/tabulator/6.4.0/js/tabulator.min.js|86df9b98a7cde1098d8cbc0f1916b6989971507984299bc0b4d289a63ed520a0|Tabulator 6.4.0 (table engine)"

@@ -240,7 +240,7 @@ Wiring.cabinet3dMarks = (function () {
       g.restore();
     }
     const texture = new THREE.CanvasTexture(canvas);
-    texture.encoding = THREE.sRGBEncoding;
+    texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = 4;
     textures.set(key, texture);
     return texture;

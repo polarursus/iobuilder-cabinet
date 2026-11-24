@@ -1,20 +1,18 @@
 window.Wiring = window.Wiring || {};
 
-// Cabinet 3D section. three.js (vendor/) is loaded on the first visit, by adding its script
-// tags once in order, and the view is built then; while the section is hidden the view draws
+// Cabinet 3D section. three.js (vendor/) is loaded on the first visit, as ES modules through
+// engine/three-boot.js, and the view is built then; while the section is hidden the view draws
 // nothing. A link with data-wire3d="84" (the 3D links of the wire and cable lists, href #3d)
 // opens the section with that wire, core or cable in the wire finder (cabinet3d-find.js). The
 // wires carry the lengths of the lists (model.js), which the detail card and the kept list show.
 Wiring.section3d = (function () {
   'use strict';
 
-  // Each script with the global it defines; a script whose global is already there is skipped.
-  const SCRIPTS = [
-    { src: 'vendor/three-0.147.0/three.min.js', ready: () => !!window.THREE },
-    { src: 'vendor/three-0.147.0/OrbitControls.js', ready: () => !!(window.THREE && THREE.OrbitControls) },
-    { src: 'vendor/three-0.147.0/CSS2DRenderer.js', ready: () => !!(window.THREE && THREE.CSS2DRenderer) },
-    { src: 'vendor/three-0.147.0/GLTFLoader.js', ready: () => !!(window.THREE && THREE.GLTFLoader) }
-  ];
+  // three.js r187 as ES modules (import map in wiring.html), bound to the global THREE namespace
+  // by engine/three-boot.js (the path is relative to this script, as import() resolves it).
+  // Colour management is on (three's default): sRGB colours are made linear for the lighting and
+  // the views write sRGB.
+  const BOOT = './three-boot.js';
 
   let container = null;
   let loading = null;
@@ -24,24 +22,9 @@ Wiring.section3d = (function () {
   let links = null;
   let context = null;
 
-  function loadScript(src) {
-    return new Promise((resolve, reject) => {
-      const el = document.createElement('script');
-      el.src = src;
-      el.async = false;
-      el.dataset.lazy = '3d';
-      el.onload = () => resolve();
-      el.onerror = () => reject(new Error(`${src} did not load`));
-      document.head.appendChild(el);
-    });
-  }
-
   function loadThree() {
     if (!loading) {
-      // Colour management on: sRGB colours are turned linear for the lighting and the views
-      // encode their output back to sRGB (cabinet3d-stage.js, board-3d.js).
-      loading = SCRIPTS.reduce((p, s) => p.then(() => (s.ready() ? null : loadScript(s.src))), Promise.resolve())
-        .then(() => { THREE.ColorManagement.legacyMode = false; });
+      loading = window.THREE && THREE.OrbitControls ? Promise.resolve() : import(BOOT);
       // A failed load is tried again on the next visit.
       loading.catch(() => { loading = null; });
     }
@@ -77,7 +60,7 @@ Wiring.section3d = (function () {
         view.hide();
       }
     }, (err) => {
-      setStatus(`three.js did not load (${err.message}); expected in vendor/three-0.147.0/.`);
+      setStatus(`three.js did not load (${err.message}); expected in vendor/three-0.187.0/.`);
       Wiring.shell.setBadge('3d', 'error', 'error', err.message);
     });
   }

@@ -248,7 +248,7 @@ Wiring.cabinet3dView = (function () {
   function init(container, ctx) {
     const host = container.querySelector('.c3d-view');
     if (!window.THREE || !THREE.OrbitControls || !THREE.CSS2DRenderer) {
-      showError(host, 'three.js did not load; expected in vendor/three-0.147.0/.');
+      showError(host, 'three.js did not load; expected in vendor/three-0.187.0/.');
       return null;
     }
     const cab = Wiring.cabinet;

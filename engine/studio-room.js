@@ -48,15 +48,10 @@ Wiring.studioRoom = (function () {
     return mine[key];
   }
 
-  // Clear colour from a CSS colour, written to the frame as given: the clear colour is not
-  // encoded on output, so it must not be converted to linear.
+  // Clear colour from a CSS colour: three converts it to the output colour space, so the frame
+  // shows the colour as given.
   function clearColour(renderer, css) {
-    const c = new THREE.Color();
-    const legacy = THREE.ColorManagement.legacyMode;
-    THREE.ColorManagement.legacyMode = true;
-    c.set(css);
-    THREE.ColorManagement.legacyMode = legacy;
-    renderer.setClearColor(c);
+    renderer.setClearColor(new THREE.Color(css));
   }
 
   return { environment, clearColour };

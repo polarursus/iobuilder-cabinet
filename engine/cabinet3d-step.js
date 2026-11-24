@@ -201,7 +201,7 @@ Wiring.cabinet3dStep = (function () {
     }
 
     async function load() {
-      if (!window.THREE || !THREE.GLTFLoader) throw new Error('the glTF loader (vendor/three-0.147.0/GLTFLoader.js) did not load');
+      if (!window.THREE || !THREE.GLTFLoader) throw new Error('the glTF loader (vendor/three-0.187.0/examples/jsm/loaders/GLTFLoader.js) did not load');
       let index;
       try {
         const res = await fetch(INDEX, { cache: 'no-store' });

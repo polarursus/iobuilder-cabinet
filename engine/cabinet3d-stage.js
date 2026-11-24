@@ -11,6 +11,9 @@ Wiring.cabinet3dStage = (function () {
   const VIEWS = { front: [0, 0, 1], side: [-1, 0, 0], iso: [1, 0.75, 1.35], top: [0, 1, 0.001] };
 
   const EXPOSURE = 1.0;
+  // Light intensities are written as factors of LIGHT: in three's physical units a directional
+  // light of intensity pi makes a white matte face turned to it as bright as white (radiance 1).
+  const LIGHT = Math.PI;
 
   // The near plane follows the viewing distance: with near at 1 mm the depth buffer cannot tell
   // a 2 mm wall from the lining behind it a few metres away, and the lining shows through.
@@ -61,9 +64,11 @@ Wiring.cabinet3dStage = (function () {
   }
 
   function create(host) {
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    // A stencil buffer for the section caps (three's default has none) and a reversed depth
+    // buffer where the GPU has EXT_clip_control (the rendered view's float depth then keeps
+    // millimetre layers apart at any distance).
+    const renderer = new THREE.WebGLRenderer({ antialias: true, stencil: true, reversedDepthBuffer: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = EXPOSURE;
     host.appendChild(renderer.domElement);
@@ -75,12 +80,12 @@ Wiring.cabinet3dStage = (function () {
     // (cabinet3d-materials.js); a low hemisphere and a key light give the shapes their sides.
     const scene = new THREE.Scene();
     if (Wiring.studioRoom) scene.environment = Wiring.studioRoom.environment(renderer, 'cabinet');
-    const hemi = new THREE.HemisphereLight(0xffffff, 0x80868e, 0.35);
+    const hemi = new THREE.HemisphereLight(0xffffff, 0x80868e, 0.35 * LIGHT);
     scene.add(hemi);
-    const key = new THREE.DirectionalLight(0xffffff, 0.95);
+    const key = new THREE.DirectionalLight(0xffffff, 0.95 * LIGHT);
     key.position.set(0.6, 1, 1.3);
     scene.add(key);
-    const fill = new THREE.DirectionalLight(0xffffff, 0.25);
+    const fill = new THREE.DirectionalLight(0xffffff, 0.25 * LIGHT);
     fill.position.set(-1, 0.3, 0.4);
     scene.add(fill);
 
@@ -184,5 +189,5 @@ Wiring.cabinet3dStage = (function () {
     stage.frameMove = requestAnimationFrame(tick);
   }
 
-  return { create, render, requestRender, resize, setPaused, setView, frameBox };
+  return { create, render, requestRender, resize, setPaused, setView, frameBox, LIGHT };
 })();

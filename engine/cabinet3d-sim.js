@@ -53,7 +53,7 @@ Wiring.cabinet3dSim = (function () {
       data[4 * i + 3] = 255;
     }
     const tex = new THREE.DataTexture(data, slice.nu, slice.nv, THREE.RGBAFormat);
-    tex.encoding = THREE.sRGBEncoding;
+    tex.colorSpace = THREE.SRGBColorSpace;
     tex.magFilter = THREE.NearestFilter;
     tex.minFilter = THREE.NearestFilter;
     tex.needsUpdate = true;
