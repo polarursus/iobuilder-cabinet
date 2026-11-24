@@ -282,9 +282,11 @@ Wiring.sceneryGeom = (function () {
     const traffic = Wiring.sceneryTraffic.build(features, o.traffic, { height: H, plan, dir, model: X.aircraft || null, photo });
     const surfaces = o.surfaces || {};
     const grassAreas = features.areas.filter((a) => ['landuse', 'natural', 'leisure', 'landcover'].some((k) => k in a.tags && surfaces[`${k}=${a.tags[k]}`] === 'grass'));
-    const grass = Wiring.sceneryGrass.build(grassAreas, o.grass, H);
+    const grass = Wiring.sceneryGrass.build(grassAreas, o.grass, H, photo);
     group.add(built.group, trees.group, traffic.group, grass.group);
-    return { features, built, trees, traffic, grass, glow: built.glow, plan, dir, height: H, paintCheck: flatGround.paintCheck, photo };
+    // the placement it was built for (the place tool moves the group from it)
+    const location = { lat: spec.location.lat, lon: spec.location.lon };
+    return { features, built, trees, traffic, grass, glow: built.glow, plan, dir, height: H, paintCheck: flatGround.paintCheck, photo, location, home: spec.home, north: n };
   }
 
   return { build };

@@ -338,6 +338,7 @@ Wiring.cabinet3dRender = (function () {
           built.arrival.dispose();
           built.arrival = null;
         }
+        if (built && built.place) built.place.enable(false);
         if (photoBtn) photoBtn.disabled = true;
         stage.renderHook = null;
         hookRequests(false);
@@ -410,6 +411,10 @@ Wiring.cabinet3dRender = (function () {
         stage.renderHook = renderFrame;
         hookRequests(true);
         if (photoBtn) photoBtn.disabled = false;
+        if (built.scenery.site && Wiring.cabinet3dPlace) {
+          if (!built.place) built.place = Wiring.cabinet3dPlace.attach(stage, container, { scenery: built.scenery, frame, env });
+          if (built.place) built.place.enable(true);
+        }
         if (!built.arrival && built.scenery.site && S.arrival && Wiring.cabinet3dArrival) {
           built.arrival = Wiring.cabinet3dArrival.attach(stage, container, { spec: S, site: built.scenery.site, group: built.scenery.group, frame, model: aircraft, say });
         }

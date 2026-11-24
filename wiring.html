@@ -284,6 +284,28 @@
                   <div class="c3d-note c3d-arrival-summary" data-arrival="summary"></div>
                 </div>
               </details>
+              <details class="c3d-sec" data-sec="place" hidden>
+                <summary class="sec-head"><i class="mdi mdi-map-marker-radius-outline" aria-hidden="true"></i><span>Place</span></summary>
+                <div class="sec-body">
+                  <button type="button" class="c3d-switch" data-place="edit" aria-pressed="false" title="Show the handles on the ground: drag the ring to carry the unit over the map, drag the arrow to turn its home bearing"><i class="mdi mdi-cursor-move" aria-hidden="true"></i><span>Move the unit</span></button>
+                  <div class="prow"><span class="plabel">Step</span>
+                    <span class="pctl c3d-seg" role="group" aria-label="Move the unit by one metre or turn it by one degree">
+                      <button type="button" class="btn" data-place-nudge="n" title="1 m north">N</button>
+                      <button type="button" class="btn" data-place-nudge="s" title="1 m south">S</button>
+                      <button type="button" class="btn" data-place-nudge="e" title="1 m east">E</button>
+                      <button type="button" class="btn" data-place-nudge="w" title="1 m west">W</button>
+                      <button type="button" class="btn" data-place-nudge="ccw" title="Turn the home bearing 1 deg anticlockwise">-1&deg;</button>
+                      <button type="button" class="btn" data-place-nudge="cw" title="Turn the home bearing 1 deg clockwise">+1&deg;</button>
+                    </span></div>
+                  <dl class="c3d-arrival-readout" data-place="readout" aria-live="polite"></dl>
+                  <textarea class="c3d-place-snippet" data-place="snippet" rows="2" readonly aria-label="Lines for the project's scenery.js" spellcheck="false"></textarea>
+                  <div class="prow"><span class="pctl">
+                    <button type="button" class="btn" data-place="copy" title="Copy the lines for the project's scenery.js"><i class="mdi mdi-content-copy" aria-hidden="true"></i><span>Copy</span></button>
+                    <button type="button" class="btn" data-place="reset" title="Back to the saved place and bearing (the project's scenery.js)"><i class="mdi mdi-restore" aria-hidden="true"></i><span>Reset</span></button>
+                  </span></div>
+                  <p class="c3d-note" data-place="note" aria-live="polite"></p>
+                </div>
+              </details>
               <details class="c3d-sec" data-sec="wiring" data-needs="routes" open>
                 <summary class="sec-head"><i class="mdi mdi-cable-data" aria-hidden="true"></i><span>Wiring</span></summary>
                 <div class="sec-body">

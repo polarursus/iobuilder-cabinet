@@ -134,6 +134,7 @@ Wiring.pageScripts = [
   'engine/cabinet3d-photo.js',
   'engine/cabinet3d-render.js',
   'engine/cabinet3d-arrival.js',
+  'engine/cabinet3d-place.js',
   'engine/cabinet3d-panel.js',
   'engine/cabinet3d-env-panel.js',
   'engine/cabinet3d.js',

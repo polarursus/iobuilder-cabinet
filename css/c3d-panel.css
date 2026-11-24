@@ -153,6 +153,7 @@
 .c3d-ide .c3d-arrival-readout dt { color: var(--ide-fg-dim); }
 .c3d-ide .c3d-arrival-readout dd { margin: 0; font-family: 'Roboto Mono', monospace; font-size: 11px; }
 .c3d-ide .c3d-arrival-summary p { margin: 0 0 4px; }
+.c3d-ide .c3d-place-snippet { display: block; box-sizing: border-box; width: calc(100% - 8px); margin: 4px; padding: 4px 6px; resize: none; border: 1px solid var(--ide-line); border-radius: 4px; background: var(--ide-bg); color: var(--ide-fg); font: 11px/1.4 'Roboto Mono', monospace; white-space: pre; overflow-x: auto; }
 
 /* Switch rows: the whole row toggles; aria-pressed drives the switch on the right. */
 .c3d-ide .c3d-switch, .c3d-ide [data-site-layers] > button {
