@@ -502,7 +502,8 @@ Wiring.siteSim = (function () {
   const BOX_LOADS = { KF5: 30, KF1: 15, KF2: 5.4, TF1: 10, TB1: 7, TB2: 3.5, TA1: 8, QA1: 2.6, PG1: 1, RF1: 0.5, KF3: 0.5, FB1: 1.5 };
   // One run of the study from a case in the form of tower-network.js CASES (tAmb, rh, wind, sky,
   // ground, plinth, sun { dni, elev, diffuse, window, dir? }, tSupply, dpIn); the sun's direction
-  // is the case's (an environment, site-climate.js) or the noon sun on the window.
+  // is the case's (from its environment, site-climate.js), else straight in front of the window
+  // at its elevation.
   function runOf(c, id, title) {
     const N = Wiring.towerNetwork;
     const feed = N.feed();
@@ -563,7 +564,15 @@ Wiring.siteSim = (function () {
   function runs() {
     const N = Wiring.towerNetwork;
     const envOf = (id) => (Wiring.siteClimate ? Wiring.siteClimate.envOfCase(id) : null);
-    const list = N.CASES.map((c) => Object.assign(runOf(c, `${c.id}.coupled`, `${c.title}; box and tower, cold in at the top, brush seal`), envOf(c.id) ? { env: envOf(c.id) } : {}));
+    // The sun's direction in the site frame from the case's moment and the site's orientation.
+    const withDir = (c, env) => {
+      const s = c.sun && !c.sun.dir && env ? Wiring.siteClimate.caseOf(env).sun : null;
+      return s ? Object.assign({}, c, { sun: Object.assign({}, c.sun, { dir: s.dir }) }) : c;
+    };
+    const list = N.CASES.map((c) => {
+      const env = envOf(c.id);
+      return Object.assign(runOf(withDir(c, env), `${c.id}.coupled`, `${c.title}; box and tower, cold in at the top, brush seal`), env ? { env } : {});
+    });
     const night = list.find((r) => r.case === 'winter-night');
     const variant = (suffix, label, change) => {
       const r = JSON.parse(JSON.stringify(night));

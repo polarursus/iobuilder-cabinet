@@ -46,8 +46,8 @@ Wiring.siteClimate = (function () {
   const scenery = () => Wiring.scenery || {};
   // Environment of each study case (tower-network.js CASES) when scenery.js does not give one.
   const CASE_ENV = {
-    'summer-peak': { dayOfYear: 191, hour: 13.5, tOut: 45, rh: 20, cloud: 0, precip: { kind: 'none', rate: 0 }, wind: 1, visibility: 30 },
-    'summer-humid': { dayOfYear: 191, hour: 13.5, tOut: 32, rh: 70, cloud: 0.35, precip: { kind: 'none', rate: 0 }, wind: 1, visibility: 8 },
+    'summer-peak': { dayOfYear: 222, hour: 17, tOut: 45, rh: 20, cloud: 0, precip: { kind: 'none', rate: 0 }, wind: 1, visibility: 30 },
+    'summer-humid': { dayOfYear: 222, hour: 17, tOut: 32, rh: 70, cloud: 0.35, precip: { kind: 'none', rate: 0 }, wind: 1, visibility: 8 },
     'winter-night': { dayOfYear: 14, hour: 22, tOut: -20, rh: 80, cloud: 0, precip: { kind: 'none', rate: 0 }, wind: 5, visibility: 30 },
     'winter-fog': { dayOfYear: 344, hour: 20, tOut: 0, rh: 95, cloud: 1, precip: { kind: 'none', rate: 0 }, wind: 2, visibility: 0.12 }
   };
@@ -154,9 +154,13 @@ Wiring.siteClimate = (function () {
     };
   }
 
+  // The weather of a case from scenery.js (else CASE_ENV); the case's own moment (`at` in
+  // tower-network.js CASES) wins, since the solver's sun is computed for that moment.
   function envOfCase(id) {
     const env = (scenery().caseEnv && scenery().caseEnv[id]) || CASE_ENV[id];
-    return env ? JSON.parse(JSON.stringify(env)) : null;
+    if (!env) return null;
+    const c = ((Wiring.towerNetwork && Wiring.towerNetwork.CASES) || []).find((x) => x.id === id);
+    return Object.assign(JSON.parse(JSON.stringify(env)), c && c.at ? c.at : {});
   }
 
   // Distance space: the outside temperature, the sun on the ground and the window, the wind

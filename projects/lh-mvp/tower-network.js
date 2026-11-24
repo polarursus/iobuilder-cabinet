@@ -20,14 +20,18 @@ Wiring.towerNetwork = (function () {
   const RHO_CP = 1.16 * 1006;
   const LINING_R = (P.insul / 1000) / 0.034;
 
-  // Design cases: design range -20..+45 C (mvp-design-targets); sun for 50 deg N in July at
-  // noon (DNI, elevation, diffuse on the horizontal); sky and ground temperatures; the plinth
-  // under the floor; the supply at the tower stub (climate unit outlet) and the dew point of the
-  // loop air: in summer the evaporator dries it (12 C), in winter the make-up air for the skirt
-  // leak comes in through the box vent, so the loop takes the outside dew point plus 3 K.
+  // Design cases: design range -20..+45 C (mvp-design-targets); the summer sun at the moment of
+  // the most sun on the window, which faces WSW (bearing 251 deg): 10 August 17:00 local summer
+  // time (`at`), sun at azimuth 250 deg and 35.7 deg high, from the clear-sky model of
+  // site-climate.js (DNI, elevation, diffuse on the horizontal, total on the window); sky and
+  // ground temperatures; the plinth under the floor; the supply at the tower stub (climate unit
+  // outlet) and the dew point of the loop air: in summer the evaporator dries it (12 C), in
+  // winter the make-up air for the skirt leak comes in through the box vent, so the loop takes
+  // the outside dew point plus 3 K.
+  const SUMMER_AT = { dayOfYear: 222, hour: 17 };
   const CASES = [
-    { id: 'summer-peak', title: 'Summer peak: +45 C, 20 % RH, clear sky, sun on the window', tAmb: 45, rh: 20, wind: 1, sky: -12, ground: 60, plinth: 50, sun: { dni: 850, elev: 62, diffuse: 110, window: 600 }, tSupply: 22, dpIn: 12 },
-    { id: 'summer-humid', title: 'Humid summer: +32 C, 70 % RH, hazy sun on the window', tAmb: 32, rh: 70, wind: 1, sky: -8, ground: 45, plinth: 40, sun: { dni: 450, elev: 62, diffuse: 220, window: 300 }, tSupply: 22, dpIn: 12 },
+    { id: 'summer-peak', title: 'Summer peak: +45 C, 20 % RH, clear sky, afternoon sun on the window', tAmb: 45, rh: 20, wind: 1, sky: -12, ground: 60, plinth: 50, sun: { dni: 753, elev: 35.7, diffuse: 111, window: 722 }, at: SUMMER_AT, tSupply: 22, dpIn: 12 },
+    { id: 'summer-humid', title: 'Humid summer: +32 C, 70 % RH, hazy afternoon sun on the window', tAmb: 32, rh: 70, wind: 1, sky: -8, ground: 45, plinth: 40, sun: { dni: 305, elev: 35.7, diffuse: 239, window: 409 }, at: SUMMER_AT, tSupply: 22, dpIn: 12 },
     { id: 'winter-night', title: 'Winter night: -20 C, clear sky, wind 5 m/s', tAmb: -20, rh: 80, wind: 5, sky: -20, ground: -18, plinth: -15, sun: null, tSupply: 25, dpIn: -19.6 },
     { id: 'winter-fog', title: 'Winter fog: 0 C, 95 % RH, overcast night', tAmb: 0, rh: 95, wind: 2, sky: -4, ground: 0, plinth: 1, sun: null, tSupply: 25, dpIn: 2.3 }
   ];
