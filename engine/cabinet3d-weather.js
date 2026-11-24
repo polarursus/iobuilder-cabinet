@@ -10,7 +10,7 @@ window.Wiring = window.Wiring || {};
 //   surface  { wet, snow, frost } 0..1
 //   lights   0..1, the apron lights
 //   precip   { kind, rate (mm/h), wind (m/s), windTo (site frame [x, z], where it blows) }
-//   exposure and ambient (hemisphere) intensity
+//   exposure and ambient (hemisphere) intensity; grassDry 0..1 (season, humidity, heat, rain)
 // The visibility gives the extinction near the ground by Koschmieder (3.912 / V); a thin layer
 // for fog and mist (under 2 km), a deep one for haze.
 Wiring.renderWeather = (function () {
@@ -76,7 +76,11 @@ Wiring.renderWeather = (function () {
       },
       ambient: 0.05 + 0.1 * day * (1 - 0.3 * cloud) + 0.08 * cloud * day,
       // by day a third more than at night: the sky light and the probe carry the daylight now
-      exposure: (0.95 + 0.45 * (1 - day) + 0.1 * cloud * day) * (1 + 0.35 * day)
+      exposure: (0.95 + 0.45 * (1 - day) + 0.1 * cloud * day) * (1 + 0.35 * day),
+      // grass dryness 0..1: green in spring, straw in late summer (central Europe), drier in dry
+      // and warm air, greener in rain
+      grassDry: Math.max(0, Math.min(1, 0.45 - 0.35 * Math.cos(((env.dayOfYear - 30) * 2 * Math.PI) / 365) + 0.3 * Math.sin(((env.dayOfYear - 120) * 2 * Math.PI) / 365)
+        + (50 - env.rh) * 0.006 + (env.tOut - 15) * 0.008 - (precip.kind === 'rain' ? 0.15 : 0)))
     };
   }
 

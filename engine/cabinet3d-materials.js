@@ -48,10 +48,13 @@ Wiring.cabinet3dMaterials = (function () {
     field: { colour: '#ffffff', roughness: 0.95, env: 0.5, texture: 'turf', detail: 0.3, scale: 900, set: 'field' },
     'forest-floor': { colour: '#ffffff', roughness: 0.95, env: 0.4, texture: 'turf', detail: 0.3, scale: 900, set: 'forest-floor' },
     water: { colour: '#25343b', roughness: 0.06, env: 1.2 },
-    'paint-yellow': { colour: '#e2b324', roughness: 0.55, env: 0.6 },
-    'paint-white': { colour: '#e9e9e4', roughness: 0.55, env: 0.6 },
+    'paint-yellow': { colour: '#e2b324', roughness: 0.55, env: 0.6, texture: 'grain', detail: 0.35, scale: 400 },
+    'paint-white': { colour: '#e9e9e4', roughness: 0.55, env: 0.6, texture: 'grain', detail: 0.35, scale: 400 },
+    'tyre-marks': { colour: '#1b1b1b', roughness: 0.75, env: 0.4, opacity: 0.16 },
     // Buildings and barriers of the surroundings (osm-build.js).
     roof: { colour: '#5a5e63', roughness: 0.8, env: 0.6, texture: 'grain', detail: 0.12, scale: 800 },
+    'tank-white': { colour: '#eceeed', metalness: 0.1, roughness: 0.4, env: 0.9, texture: 'grain', detail: 0.06, scale: 900 },
+    'roof-sawtooth': { colour: '#a3a9ae', metalness: 0.25, roughness: 0.55, env: 0.8, texture: 'sawtooth', detail: 0.7, scale: 7000 },
     'roof-light': { colour: '#aeb2b5', metalness: 0.2, roughness: 0.6, env: 0.8, texture: 'grain', detail: 0.08, scale: 800 },
     'concrete-wall': { colour: '#b9b6ae', roughness: 0.85, env: 0.6, texture: 'grain', detail: 0.2, scale: 600 },
     hedge: { colour: '#3e5a2b', roughness: 0.95, env: 0.4, texture: 'turf', detail: 0.45, scale: 500 },
@@ -175,6 +178,17 @@ Wiring.cabinet3dMaterials = (function () {
         const edge = Math.min(1, (c.d2[i] - v) / 3);
         return 0.25 + 0.55 * edge + (c.id[i] - 0.5) * 0.1;
       });
+    },
+    // north-light roof rows: a dark glazed strip and a lit slope, repeated across the tile
+    sawtooth: (rand) => {
+      const f = noise(rand, 1).map((v) => 0.55 + (v - 0.5) * 0.1);
+      for (let y = 0; y < SIZE; y++) {
+        for (let x = 0; x < SIZE; x++) {
+          const u = (x % (SIZE / 2)) / (SIZE / 2);
+          f[y * SIZE + x] *= u < 0.22 ? 0.35 : 0.75 + 0.4 * u;
+        }
+      }
+      return f;
     },
     slab: (rand) => {
       const f = noise(rand, 2).map((v) => 0.5 + (v - 0.5) * 1.2);
@@ -375,5 +389,7 @@ Wiring.cabinet3dMaterials = (function () {
 
   const loadTextures = () => (P() ? P().load(Wiring.section3d && Wiring.section3d.stage() ? Wiring.section3d.stage().renderer : null) : Promise.resolve());
 
-  return { material, forItem, forModel, keyFor, sourceHex, has, setWeather, setRendered, loadTextures, presets: () => Object.keys(PRESETS) };
+  const setDryness = (d) => { if (P() && P().setDryness) P().setDryness(d); };
+
+  return { material, forItem, forModel, keyFor, sourceHex, has, setWeather, setRendered, setDryness, loadTextures, presets: () => Object.keys(PRESETS) };
 })();

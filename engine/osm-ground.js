@@ -9,7 +9,10 @@ window.Wiring = window.Wiring || {};
 //   build(features, rules, material(preset), opts) -> { meshes: [Mesh], aprons: [area] }; opts:
 //   { north, east, height(x, z) mm: the terrain, tin: tin(height) shared with the other ground }
 //   rules (project): surfaces { 'key=value': preset }, roads { highway: width m }, taxiway,
-//   taxilane, runway { width m, material }, paint { yellow, white } presets.
+//   taxilane, runway { width m, material, shoulder m, shoulderMaterial }, paint { yellow, white }
+//   presets, unpaved [presets the shoulders border], airside { roads: [highway kinds], near m }:
+//   those roads on an apron or near a taxiway or runway are drawn as dashed lane edges on the
+//   pavement, tyreMarks { radius m, material }: the wheel tracks along taxiways and stand lines.
 Wiring.osmGround = (function () {
   'use strict';
 
@@ -225,6 +228,25 @@ Wiring.osmGround = (function () {
     return pieces(pts, r);
   }
 
+  // Runs of a polyline (resampled every step) inside the given areas.
+  function inside(pts, areas, step) {
+    const L = lengthOf(pts);
+    const n = Math.max(1, Math.ceil(L / step));
+    const runs = [];
+    let from = null;
+    for (let k = 0; k <= n; k++) {
+      const s = (L * k) / n;
+      const p = pieces(pts, [[s, s + 1e-3]])[0][0];
+      const hit = areas.some((a) => p[0] >= a.b[0] && p[0] <= a.b[2] && p[1] >= a.b[1] && p[1] <= a.b[3] && S().inArea(p, a));
+      if (hit && from === null) from = s;
+      if ((!hit || k === n) && from !== null) {
+        if (s - from > step * 0.5) runs.push([from, s]);
+        from = null;
+      }
+    }
+    return pieces(pts, runs);
+  }
+
   // Runs of a polyline (resampled every step) outside the given areas.
   function outside(pts, areas, step) {
     const L = lengthOf(pts);
@@ -338,6 +360,60 @@ Wiring.osmGround = (function () {
     return m;
   }
 
+  // Oil and fuel stains where aircraft stand: soft dark blotches at the stop point and under the
+  // engines of each stand near the site, turned and sized by the stand's id.
+  function stains(features, airLines, r, h) {
+    const R = (r.radius || 300) * MM;
+    const spots = [];
+    features.lines.forEach((l) => {
+      if (l.tags.aeroway !== 'parking_position' || l.points.length < 2) return;
+      const a = l.points[0];
+      const b = l.points[l.points.length - 1];
+      const far = (p) => airLines.reduce((m, q) => Math.min(m, S().distToLine(p, q.points).d), Infinity);
+      const [from, end] = far(a) > far(b) ? [b, a] : [a, b];
+      if (Math.hypot(end[0], end[1]) > R) return;
+      const dx = end[0] - from[0];
+      const dz = end[1] - from[1];
+      const dl = Math.hypot(dx, dz) || 1;
+      const seed = (Number(String(l.id).slice(-6)) % 997) / 997;
+      [[0, 0], [-10, 5.7], [-10, -5.7], [-14, 0]].forEach(([u, v], k) => {
+        const x = end[0] + ((dx / dl) * u - (dz / dl) * v) * MM;
+        const z = end[1] + ((dz / dl) * u + (dx / dl) * v) * MM;
+        spots.push({ x, z, yaw: seed * 6.28 + k * 1.7, size: (5 + 4 * ((seed * (k + 3)) % 1)) * MM });
+      });
+    });
+    if (!spots.length) return null;
+    const c = document.createElement('canvas');
+    c.width = 128;
+    c.height = 128;
+    const g = c.getContext('2d');
+    for (let i = 0; i < 9; i++) {
+      const x = 64 + Math.cos(i * 2.3) * 26 * ((i % 3) / 2);
+      const y = 64 + Math.sin(i * 1.7) * 26 * ((i % 4) / 3);
+      const rad = 14 + 10 * ((i * 0.37) % 1);
+      const grd = g.createRadialGradient(x, y, 0, x, y, rad);
+      grd.addColorStop(0, 'rgba(255,255,255,0.15)');
+      grd.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = grd;
+      g.fillRect(0, 0, 128, 128);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    const geo = new THREE.PlaneGeometry(1, 1);
+    geo.rotateX(-Math.PI / 2);
+    const mat = new THREE.MeshStandardMaterial({ color: 0x2a2620, roughness: 0.35, transparent: true, alphaMap: tex, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    const m = new THREE.InstancedMesh(geo, mat, spots.length);
+    const mx = new THREE.Matrix4();
+    const q = new THREE.Quaternion();
+    spots.forEach((p, i) => {
+      q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), p.yaw);
+      m.setMatrixAt(i, mx.compose(new THREE.Vector3(p.x, (h ? h(p.x, p.z) : 0) + 30, p.z), q, new THREE.Vector3(p.size, 1, p.size)));
+    });
+    m.computeBoundingSphere();
+    m.receiveShadow = true;
+    m.raycast = () => {};
+    return m;
+  }
+
   function surfaceOf(tags, rules) {
     const table = rules.surfaces || {};
     const keys = ['aeroway', 'landuse', 'landcover', 'natural', 'leisure', 'amenity'];
@@ -356,6 +432,8 @@ Wiring.osmGround = (function () {
     const white = (rules.paint && rules.paint.white) || 'paint-white';
     // Areas: land use under natural cover under grass under water, aprons on the taxiways.
     const aprons = [];
+    const unpaved = [];
+    const soft = rules.unpaved || ['grass', 'field', 'forest-floor'];
     features.areas.forEach((a) => {
       if (a.tags.building || a.tags.aeroway === 'hangar' || a.tags.aeroway === 'terminal') return;
       const s = surfaceOf(a.tags, rules);
@@ -366,6 +444,7 @@ Wiring.osmGround = (function () {
             : s.kind === 'natural' ? LAYER.natural : LAYER.landuse;
       polygon(sp, `${s.preset}|${layer}`, layer, a.rings);
       if (s.kind === 'apron') aprons.push(Object.assign({ b: S().bounds(a.rings[0]) }, a));
+      if (soft.includes(s.preset)) unpaved.push(Object.assign({ b: S().bounds(a.rings[0]) }, a));
     });
     // parking spaces: their outline painted
     features.areas.forEach((a) => {
@@ -374,16 +453,46 @@ Wiring.osmGround = (function () {
     });
     const roads = rules.roads || {};
     const texts = [];
+    // Airside roads (on an apron, or near a taxiway or runway centre line) are lane paint on the
+    // pavement, not a band of their own.
+    const airLines = features.lines.filter((l) => /^(taxiway|taxilane|runway)$/.test(l.tags.aeroway || ''));
+    const air = rules.airside || {};
+    const nearAir = (air.near || 60) * MM;
+    const airside = (l) => {
+      if (!air.roads || !air.roads.includes(l.tags.highway)) return false;
+      const step = Math.max(1, Math.floor(l.points.length / 6));
+      return l.points.some((p, i) => i % step === 0 && (aprons.some((a) => p[0] >= a.b[0] && p[0] <= a.b[2] && p[1] >= a.b[1] && p[1] <= a.b[3] && S().inArea(p, a))
+        || airLines.some((q) => S().distToLine(p, q.points).d < nearAir)));
+    };
+    // tyre marks along the lines aircraft follow, near the site (transparent, darkening)
+    const marks = rules.tyreMarks;
+    const markNear = (pts) => marks && pts.some((p) => Math.hypot(p[0], p[1]) < (marks.radius || 300) * MM);
+    const tyreMarks = (pts) => {
+      if (!markNear(pts)) return;
+      ribbon(sp, `${marks.material || 'tyre-marks'}|tyres`, LAYER.centre - 1, pts, 0.9 * MM);
+      [1, -1].forEach((side) => ribbon(sp, `${marks.material || 'tyre-marks'}|tyres`, LAYER.centre - 1, offset(pts, side * 3.8 * MM), 1.5 * MM));
+    };
     features.lines.forEach((l) => {
       const t = l.tags;
       const wTag = parseFloat(t.width);
       if (t.highway && roads[t.highway] && t.tunnel !== 'yes' && t.area !== 'yes') {
-        ribbon(sp, `${(rules.roadMaterial || {})[t.highway] || 'asphalt'}|road`, LAYER.road, l.points, (wTag || roads[t.highway]) * MM);
+        const w = (wTag || roads[t.highway]) * MM;
+        if (airside(l)) {
+          [1, -1].forEach((side) => dashes(offset(l.points, (side * w) / 2), 3 * MM, 3 * MM, 0).forEach((p) => ribbon(sp, `${white}|marking`, LAYER.marking, p, 0.12 * MM)));
+        } else {
+          ribbon(sp, `${(rules.roadMaterial || {})[t.highway] || 'asphalt'}|road`, LAYER.road, l.points, w);
+        }
       } else if (t.aeroway === 'taxiway' || t.aeroway === 'taxilane') {
         const r = rules[t.aeroway] || rules.taxiway || {};
         const w = (wTag || r.width || 23) * MM;
         ribbon(sp, `${r.material || 'asphalt'}|taxiway`, LAYER.taxiway, l.points, w);
-        if (r.shoulder) ribbon(sp, `${r.shoulderMaterial || 'asphalt'}|shoulder-taxiway`, LAYER.taxiway - 3, l.points, w + 2 * r.shoulder * MM);
+        // shoulders only where the taxiway's edge meets unpaved ground
+        if (r.shoulder) {
+          [1, -1].forEach((side) => {
+            inside(offset(l.points, side * (w / 2 + (r.shoulder * MM) / 2)), unpaved, 5 * MM).forEach((p) => ribbon(sp, `${r.shoulderMaterial || 'asphalt'}|shoulder-taxiway`, LAYER.taxiway - 3, p, r.shoulder * MM + 400));
+          });
+        }
+        tyreMarks(l.points);
         ribbon(sp, `${yellow}|centre`, LAYER.centre, l.points, 0.15 * MM);
         // edge lines (two 0.15 m lines 0.15 m apart, 0.5 m in from the edge) where it is not on an apron
         [1, -1].forEach((side) => [0.5, 0.8].forEach((inset) => {
@@ -397,6 +506,7 @@ Wiring.osmGround = (function () {
         runwayPaint(sp, Object.assign({ north: o.north, east: o.east }, l), w, `${white}|marking`, texts);
       } else if (t.aeroway === 'parking_position') {
         ribbon(sp, `${yellow}|centre`, LAYER.centre, l.points, 0.15 * MM);
+        tyreMarks(l.points);
       }
     });
     // Runway-holding positions across the nearest taxiway: two solid and two dashed lines.
@@ -419,6 +529,10 @@ Wiring.osmGround = (function () {
     });
     const meshes = sp.meshes(material, T);
     texts.forEach((t) => meshes.push(textMesh(t, LAYER.marking + 1, h)));
+    if (rules.stains) {
+      const st = stains(features, airLines, rules.stains, h);
+      if (st) meshes.push(st);
+    }
     return { meshes, aprons };
   }
 

@@ -23,9 +23,9 @@ Wiring.cabinet3dPbr = (function () {
     concrete: { col: `${PH}brushed_concrete_03_diff_2k.jpg`, rough: `${PH}brushed_concrete_03_rough_2k.jpg`, nor: `${PH}brushed_concrete_03_nor_gl_2k.jpg`, tile: 2000, colour: 'replace', normal: 1, roughMix: 1, joints: 5000, mean: [107, 93, 77], target: [158, 156, 150], reflect: true },
     asphalt: { col: `${PH}clean_asphalt_diff_1k.jpg`, rough: `${PH}clean_asphalt_rough_1k.jpg`, nor: `${PH}clean_asphalt_nor_gl_1k.jpg`, tile: 2100, colour: 'replace', normal: 1, roughMix: 1, mean: [69, 70, 70], target: [76, 76, 78], reflect: true },
     paving: { col: `${PH}brushed_concrete_03_diff_2k.jpg`, rough: `${PH}brushed_concrete_03_rough_2k.jpg`, nor: `${PH}brushed_concrete_03_nor_gl_2k.jpg`, tile: 2600, colour: 'replace', normal: 0.8, roughMix: 1, mean: [107, 93, 77], target: [138, 137, 133], reflect: true },
-    field: { col: `${PH}sparse_grass_diff_1k.jpg`, rough: `${PH}sparse_grass_rough_1k.jpg`, nor: `${PH}sparse_grass_nor_gl_1k.jpg`, tile: 2400, colour: 'replace', normal: 1, roughMix: 1, mean: [79, 61, 21], target: [118, 112, 66] },
-    'forest-floor': { col: `${PH}sparse_grass_diff_1k.jpg`, rough: `${PH}sparse_grass_rough_1k.jpg`, nor: `${PH}sparse_grass_nor_gl_1k.jpg`, tile: 1800, colour: 'replace', normal: 1, roughMix: 1, mean: [79, 61, 21], target: [62, 70, 38] },
-    grass: { col: `${PH}sparse_grass_diff_1k.jpg`, rough: `${PH}sparse_grass_rough_1k.jpg`, nor: `${PH}sparse_grass_nor_gl_1k.jpg`, tile: 2000, colour: 'replace', normal: 1, roughMix: 1, mean: [79, 61, 21], target: [92, 108, 52] },
+    field: { col: `${PH}sparse_grass_diff_1k.jpg`, rough: `${PH}sparse_grass_rough_1k.jpg`, nor: `${PH}sparse_grass_nor_gl_1k.jpg`, tile: 2400, colour: 'replace', normal: 1, roughMix: 1, mean: [79, 61, 21], target: [118, 112, 66], dry: [146, 132, 92] },
+    'forest-floor': { col: `${PH}sparse_grass_diff_1k.jpg`, rough: `${PH}sparse_grass_rough_1k.jpg`, nor: `${PH}sparse_grass_nor_gl_1k.jpg`, tile: 1800, colour: 'replace', normal: 1, roughMix: 1, mean: [79, 61, 21], target: [62, 70, 38], dry: [86, 82, 52] },
+    grass: { col: `${PH}sparse_grass_diff_1k.jpg`, rough: `${PH}sparse_grass_rough_1k.jpg`, nor: `${PH}sparse_grass_nor_gl_1k.jpg`, tile: 2000, colour: 'replace', normal: 1, roughMix: 1, mean: [79, 61, 21], target: [92, 108, 52], dry: [138, 128, 84] },
     brushed: { col: `${AC}Metal012/Metal012_1K-JPG_Color.jpg`, rough: `${AC}Metal012/Metal012_1K-JPG_Roughness.jpg`, nor: `${AC}Metal012/Metal012_1K-JPG_NormalGL.jpg`, tile: 900, colour: 'modulate', normal: 0.6, roughMix: 0.3 },
     powder: { rough: `${AC}Metal027/Metal027_1K-JPG_Roughness.jpg`, nor: `${AC}Metal027/Metal027_1K-JPG_NormalGL.jpg`, tile: 700, normal: 0.45, roughMix: 0.45 },
     rubber: { col: `${AC}Rubber004/Rubber004_1K-JPG_Color.jpg`, rough: `${AC}Rubber004/Rubber004_1K-JPG_Roughness.jpg`, nor: `${AC}Rubber004/Rubber004_1K-JPG_NormalGL.jpg`, tile: 750, colour: 'modulate', normal: 0.7, roughMix: 0.7 }
@@ -74,7 +74,18 @@ Wiring.cabinet3dPbr = (function () {
     const c = v / 255;
     return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
   };
-  const gain = (s) => new THREE.Vector3(...[0, 1, 2].map((k) => (s.mean && s.target ? linear(s.target[k]) / linear(s.mean[k]) : 1)));
+  const gain = (s, target) => new THREE.Vector3(...[0, 1, 2].map((k) => (s.mean && (target || s.target) ? linear((target || s.target)[k]) / linear(s.mean[k]) : 1)));
+  // one colour gain per set, shared by its materials, so the season can turn the grass
+  const gains = {};
+  const gainOf = (name) => gains[name] || (gains[name] = { value: gain(SETS[name]) });
+  // Dryness 0 (spring green) to 1 (late-summer straw): the sets with a dry colour move towards it.
+  function setDryness(d) {
+    Object.entries(SETS).forEach(([name, s]) => {
+      if (!s.dry || !s.target) return;
+      const t = s.target.map((v, k) => v + (s.dry[k] - v) * Math.max(0, Math.min(1, d)));
+      gainOf(name).value.copy(gain(s, t));
+    });
+  }
 
   function uniforms(name) {
     const s = SETS[name];
@@ -86,7 +97,7 @@ Wiring.cabinet3dPbr = (function () {
       pbrNormalScale: { value: s.normal || 0 },
       pbrRoughMix: { value: s.roughMix || 0 },
       pbrJoint: { value: s.joints || 0 },
-      pbrGain: { value: gain(s) }
+      pbrGain: gainOf(name)
     };
   }
 
@@ -144,8 +155,8 @@ Wiring.cabinet3dPbr = (function () {
         '\tfloat pbrFw = max( fwidth( pbrD ), 0.5 );',
         // the joints fade out where a pixel covers more than a few percent of a slab (moire)
         '\tfloat pbrFoot = length( fwidth( vTriPos.xz ) ) / pbrJoint;',
-        '\tfloat pbrJ = ( 1.0 - smoothstep( 5.0, 5.0 + pbrFw * 1.5, pbrD ) ) * ( 1.0 - smoothstep( 0.02, 0.07, pbrFoot ) );',
-        '\tdiffuseColor.rgb *= 1.0 - 0.45 * pbrJ;'
+        '\tfloat pbrJ = ( 1.0 - smoothstep( 9.0, 9.0 + pbrFw * 1.5, pbrD ) ) * ( 1.0 - smoothstep( 0.02, 0.07, pbrFoot ) );',
+        '\tdiffuseColor.rgb *= 1.0 - 0.58 * pbrJ;'
       ].join('\n');
     }
     const roughness = s.rough ? '\troughnessFactor = clamp( mix( roughnessFactor, pbrTap( pbrRough, pbrUvX ).g * pbrW.x + pbrTap( pbrRough, pbrUvY ).g * pbrW.y + pbrTap( pbrRough, pbrUvZ ).g * pbrW.z, pbrRoughMix ), 0.04, 1.0 );' : '';
@@ -174,5 +185,5 @@ Wiring.cabinet3dPbr = (function () {
     };
   }
 
-  return { SETS, load, ready, uniforms, chunks };
+  return { SETS, load, ready, uniforms, chunks, setDryness };
 })();

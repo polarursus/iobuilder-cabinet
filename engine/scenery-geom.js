@@ -237,6 +237,10 @@ Wiring.sceneryGeom = (function () {
         site.grass.update(camera);
       },
       tick: (t) => { if (site) site.grass.tick(t); },
+      setDryness: (d) => {
+        if (M() && M().setDryness) M().setDryness(d);
+        if (site) site.grass.setDryness(d);
+      },
       animated: () => !!site && site.grass.animated()
     };
   }

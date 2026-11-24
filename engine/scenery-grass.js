@@ -175,7 +175,12 @@ Wiring.sceneryGrass = (function () {
         wind.dir.value.set(dir[0] / l, dir[1] / l);
         wind.strength.value = Math.min(0.12, 0.012 * speed);
       },
-      tick: (t) => { wind.time.value = t; }
+      tick: (t) => { wind.time.value = t; },
+      // dryness 0..1: the blades' green turns to straw
+      setDryness: (d) => {
+        const k = Math.max(0, Math.min(1, d));
+        material.color.setRGB(1 + 0.45 * k, 1 + 0.12 * k, 1 - 0.2 * k);
+      }
     };
   }
 

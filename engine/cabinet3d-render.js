@@ -307,6 +307,7 @@ Wiring.cabinet3dRender = (function () {
       L.key.intensity = 0;
       L.fill.intensity = 0;
       built.scenery.setWeather({ lights: look.lights });
+      built.scenery.setDryness(look.grassDry || 0);
       const windPlan = new THREE.Vector3(look.precip.windTo[0], 0, look.precip.windTo[1]);
       built.scenery.setWind([windPlan.x, windPlan.z], look.precip.wind);
       if (M && M.setWeather) M.setWeather(look.surface);
