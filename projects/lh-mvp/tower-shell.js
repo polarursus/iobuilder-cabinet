@@ -45,12 +45,13 @@ Wiring.siteParts.shell = (function () {
     { y0: rp.y - rp.rStub - 2, y1: rp.y + rp.rStub + 2, gap: [-P.halfAngle(rp.rStub + 2, r), P.halfAngle(rp.rStub + 2, r)] }
   ];
   const R = P.riser;
-  const [, mid, top] = R.segments;
+  const top = R.segments[R.segments.length - 1];
   const C = P.topCap;
-  const riserCuts = [
-    { y0: mid.y0, y1: mid.y1, gap: [-mid.half - 1, mid.half + 1] },
-    { y0: top.y0, y1: C.y0, gap: [-top.half - 1, top.half + 1] }
-  ];
+  // The lining is cut where the riser segments reach the lining face, from the lowest of them up
+  // to the top cap.
+  const wide = R.segments.filter((g) => g.rOut > B.lin);
+  const cutHalf = Math.max(...wide.map((g) => g.half)) + 1;
+  const riserCuts = [{ y0: Math.min(...wide.map((g) => g.y0)), y1: C.y0, gap: [-cutHalf, cutHalf] }];
   add({
     id: 'tower-body-tube', material: 'powder-white', edges: false, label: 'Body tube, steel, white powder coat: hose and conduit stubs',
     dims: `${B.od} x ${B.wall} steel tube (bought, cut on the tube laser), Y ${B.y0}..${Math.round(B.y1)}, over the plinth lugs; comes off after the head`,
@@ -114,7 +115,7 @@ Wiring.siteParts.shell = (function () {
     })
   });
   add({
-    id: 'tower-supply-riser', label: 'Supply riser duct (PPS, 4 prints)', colour: '#94c3ea', alpha: 0.7,
+    id: 'tower-supply-riser', label: 'Supply riser duct (PPS, 3 prints)', colour: '#94c3ea', alpha: 0.7,
     dims: R.segments.map((g) => `r ${g.rIn}..${g.rOut} x ${2 * g.half} deg, Y ${Math.round(g.y0)}..${Math.round(g.y1)}`).join('; '),
     prims: R.segments.map((g) => ({ ring: { rIn: g.rIn, rOut: g.rOut, y0: g.y0, y1: g.y1, phi: [-g.half, 2 * g.half] } }))
   });

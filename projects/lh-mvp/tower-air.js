@@ -27,7 +27,8 @@ Wiring.towerAir = (function () {
   const ringY = P.head.wallY0 + P.feed.ring.h / 2;
   const paneIn = P.win.paneZ + P.win.paneT;
   // Riser segments (mid radius, towards the box at phi 0) and the riser box at the front.
-  const [lowR, , topR] = P.riser.segments;
+  const lowR = P.riser.segments[0];
+  const topR = P.riser.segments[P.riser.segments.length - 1];
   const midLow = (lowR.rIn + lowR.rOut) / 2;
   const midTop = (topR.rIn + topR.rOut) / 2;
   const riseZ = -(P.feed.rise.z0 + P.feed.rise.z1) / 2;

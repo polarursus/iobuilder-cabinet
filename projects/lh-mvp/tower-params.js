@@ -48,7 +48,8 @@ Wiring.towerParams = (function () {
     // Decks at the PoC plate heights: the bottom deck inside the frame radius, the top deck just
     // wide enough for the 61840 housing flange (r 152); the riser passes outside it.
     deck: { r: body.frameR, topR: 153, t: 10, bottomY: up(352.7), topY: up(840.7), bottomHole: 37.5, topHole: 114 },
-    posts: { r: 130, d: 16, phis: [45, -45, 135, -135] },
+    // Posts at +-70 deg, clear of the riser where it widens to +-60 deg under the top deck.
+    posts: { r: 130, d: 16, phis: [70, -70, 135, -135] },
     ports: {
       supply: { y: S.ports.hose.towerY, rIn: S.ports.hose.stubIn, rStub: S.ports.hose.stubOut, rHoseOut: S.ports.hose.od / 2 },
       ret: { y: S.ports.conduit.towerY, rIn: S.ports.conduit.stubIn, rStub: S.ports.conduit.stubOut, rConduitOut: S.ports.conduit.od / 2 }
@@ -95,10 +96,12 @@ Wiring.towerParams = (function () {
     // Cam at the back of the tube at home; the switches 5 deg beyond each end of travel, at the
     // sides, clear of the riser (phi 0) and the posts.
     limits: { camPhi: 180, over: 5 },
-    // Supply riser (PPS, printed in four parts): from just under the supply port up the annulus
-    // beside the rotating tube, then out past the top deck and the 61840 housing into the opening
-    // of the top cap under the head floor slot. rIn / rOut / half / y0 / y1 describe the top
-    // segment (the transfer into the head); segments lists the whole duct from below.
+    // Supply riser (PPS, printed in three parts): from just under the supply port up the annulus
+    // beside the rotating tube (40 deg wide), widening under the top deck to 120 deg and stepping
+    // out in two steps past the top deck and the 61840 housing into the opening of the top cap
+    // under the head floor slot; every joint passes at least the top segment's cross-section.
+    // rIn / rOut / half / y0 / y1 describe the top segment (the transfer into the head); segments
+    // lists the whole duct from below.
     riser: null,
     // Air-curtain feed: an arc slot in the head floor over the top cap opening, centred on the
     // back of the head and 300 deg long, so it lies over the riser top at every head angle of the
@@ -125,8 +128,9 @@ Wiring.towerParams = (function () {
   P.riser = {
     rIn: 155, rOut: 172, half: 60, y0: lowY, y1: up(853),
     segments: [
-      { rIn: 108, rOut: 150, half: 20, y0: lowY, y1: up(780) },
-      { rIn: 108, rOut: 172, half: 20, y0: up(780), y1: up(810) },
+      { rIn: 108, rOut: 150, half: 20, y0: lowY, y1: up(740) },
+      { rIn: 108, rOut: 172, half: 60, y0: up(740), y1: up(790) },
+      { rIn: 130, rOut: 172, half: 60, y0: up(790), y1: up(810) },
       { rIn: 155, rOut: 172, half: 60, y0: up(810), y1: up(853) }
     ]
   };

@@ -263,7 +263,7 @@ Wiring.siteSim = (function () {
     part('tower-posts', 'aluminium'),
     // Return-air holes of the bottom deck (not drawn; placeholder): 4 x D34 on r 125, between
     // the posts, the limit switches and the riser.
-    { carve: [60, 120, 240, 300].map((phi) => {
+    { carve: [55, 115, 245, 305].map((phi) => {
       const [x, z] = P.at(125, phi);
       return { cyl: { r: 17, a: [x, D.bottomY - 1, z], b: [x, D.bottomY + D.t + 1, z] } };
     }), label: 'Bottom deck return-air holes (placeholder)' },
