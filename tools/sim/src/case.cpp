@@ -60,6 +60,7 @@ Case readCase(const json::Value& r, double Tref) {
   c.id = r["id"].string();
   c.title = r.string("title", c.id);
   c.caseId = r.string("case", "");
+  c.model = r.string("model", "");
   c.arrangement = r.string("arrangement", "");
   c.joint = r.string("joint", "");
   const json::Value& a = r["ambient"];

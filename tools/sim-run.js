@@ -161,9 +161,19 @@ function collect(ctx) {
     summaries.set(r.id, summary);
     const d = cfg.describe(r, summary);
     return Object.assign({ id: r.id, title: summary.title, group: d.group, label: d.label, line: d.line, converged: summary.converged, cellMm: summary.cellMm, summary: `${r.id}.json`, field: `${r.id}.field.json`, compare: d.compare },
-      r.case ? { case: r.case } : {}, r.variant ? { variant: r.variant } : {}, r.env ? { env: r.env } : {}, r.site ? { site: r.site } : {});
+      r.case ? { case: r.case } : {}, r.variant ? { variant: r.variant } : {}, r.env ? { env: r.env } : {}, r.site ? { site: r.site } : {},
+      { geometry: summary.geometry || null, model: summary.model || null });
   });
-  const index = Object.assign({ generated: new Date().toISOString(), runs: items, validation }, cfg.index(items, validation, summaries));
+  // The study's model as exported now (grid and runs.json): its geometry, the model of each run
+  // (a variant has its own) and of a run at an environment (the cases without a variant); a run
+  // computed on another one is stale.
+  const gridPath = path.join(ctx.dir, `grid-${ctx.cell}mm.json`);
+  const fingerprint = {
+    geometry: fs.existsSync(gridPath) ? JSON.parse(fs.readFileSync(gridPath, 'utf8')).geometry || null : null,
+    model: (runs.find((r) => !r.variant && r.model) || {}).model || null,
+    models: Object.fromEntries(runs.filter((r) => r.model).map((r) => [r.id, r.model]))
+  };
+  const index = Object.assign({ generated: new Date().toISOString(), fingerprint, runs: items, validation }, cfg.index(items, validation, summaries));
   fs.writeFileSync(path.join(ctx.dir, 'index.json'), JSON.stringify(index, null, 1));
   console.log(`index.json: ${items.length} of ${runs.length} runs`);
 }

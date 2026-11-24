@@ -24,6 +24,8 @@ struct Fluid {
 
 struct Case {
   std::string id, title, caseId, arrangement, joint;
+  // Fingerprint of the model the run belongs to (tools/lib/sim-geometry.js), echoed in the summary.
+  std::string model;
   // Outside: air, film (wind), long-wave to sky and ground (linearised as in stage 1), plinth.
   double Tamb = 20, rh = 50, ho = 9.5, hr = 5, Tsky = 0, Tground = 20, Tplinth = 20, alpha = 0.35;
   bool sun = false;

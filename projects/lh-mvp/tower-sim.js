@@ -470,9 +470,9 @@ Wiring.siteSim = (function () {
   const boxIds = Object.fromEntries(Object.entries(BOX_PARTS).map(([k, v]) => [k, v.id]));
   const report = {
     parts: Object.assign({ camera: 'scan-camera', lens: 'scan-lens', motor: 'poc-motor-a6m60', gearbox: 'poc-zxs20-simplified', tb3: 'tower-tb3', mirror: 'scan-mirror', pane: 'head-window-pane', frame: 'head-window-frame', ntcGlass: 'head-ntc-glass', trhMotor: 'tower-trh-motor' }, boxIds),
-    // Air temperature next to these parts: the loop T/RH probe in the motor space, the box
-    // devices.
-    airAround: Object.assign({ trhMotor: 'tower-trh-motor' }, boxIds),
+    // Air temperature next to these parts: the loop T/RH probe in the motor space, the camera
+    // body and the lens (the a9 III's 0 to 40 C is its ambient), the box devices.
+    airAround: Object.assign({ trhMotor: 'tower-trh-motor', camera: 'scan-camera', lens: 'scan-lens' }, boxIds),
     pane: { part: 'head-window-pane', inner: paneIn, outer: W.paneZ, clear: [W.clearHalf, W.yc] },
     curtain: { x: W.clearHalf, z0: paneIn, depth: 20, ys: [W.yc - W.clearHalf + 10, W.yc, W.yc + W.clearHalf - 10] }
   };

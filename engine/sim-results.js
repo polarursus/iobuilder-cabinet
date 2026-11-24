@@ -22,9 +22,17 @@ Wiring.simResults = (function () {
     return fetch(url, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null), () => null);
   }
 
-  // Why a run no longer fits the site it was computed for (the site inputs recorded with it
-  // against the current ones, by the project's climate model siteChanged(site, env)), or null.
-  function staleOf(run) {
+  // Why a run no longer fits: its model (geometry and solver inputs, fingerprints from the
+  // export, tools/lib/sim-geometry.js) is not the study's current one (fp, the index's
+  // fingerprint), or the site inputs recorded with it differ from the current ones (the
+  // project's climate model siteChanged(site, env)); null when it fits.
+  function staleOf(run, fp) {
+    if (fp && (fp.geometry || fp.model)) {
+      if (!run.geometry && !run.model) return 'computed before its model was recorded';
+      if (fp.geometry && run.geometry !== fp.geometry) return 'the geometry of the tower or the box changed since it was computed';
+      const model = (fp.models && fp.models[run.id]) || fp.model;
+      if (model && run.model !== model) return 'the model (loads, fans, materials) changed since it was computed';
+    }
     const M = Wiring.siteClimate;
     if (!M || typeof M.siteChanged !== 'function') return null;
     const env = run.env || (run.case && M.envOfCase ? M.envOfCase(run.case) : null);
@@ -43,8 +51,9 @@ Wiring.simResults = (function () {
       indexPromise = !dir() ? Promise.resolve(null) : Promise.all([getJson(`${dir()}/index.json`), getJson(`${dir()}/ondemand/index.json`)]).then(([main, extra]) => {
         if (!main && !extra) return null;
         const index = Object.assign({ runs: [] }, main || {});
+        const fp = (main && main.fingerprint) || null;
         index.runs = (index.runs || []).concat((extra && extra.runs) || []).map((r) => {
-          const stale = staleOf(r);
+          const stale = staleOf(r, fp);
           return stale ? Object.assign({}, r, { stale }) : r;
         });
         return index;

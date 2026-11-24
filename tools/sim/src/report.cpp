@@ -170,6 +170,8 @@ void Solver::writeSummary(const std::string& path, double seconds) const {
   json::Writer w;
   w.begin();
   w.str("id", C.id).str("title", C.title).str("case", C.caseId).str("arrangement", C.arrangement).str("joint", C.joint);
+  // The fingerprints of the geometry (grid description) and the model the run was computed on.
+  w.str("geometry", M.desc.string("geometry", "")).str("model", C.model);
   w.num("cellMm", h * 1e3, 4).num("iterations", iterations).boolean("converged", converged).num("seconds", seconds, 4);
   w.begin("grid").num("nx", nx).num("ny", ny).num("nz", nz).num("airCells", double(std::count(M.kind.begin(), M.kind.end(), uint8_t(FLUID))), 12).end();
   w.begin("models").boolean("turbulence", C.turbulence).str("turbulenceModel", "Chen-Xu zero-equation, nu_t = 0.03874 |V| l, Pr_t 0.9")

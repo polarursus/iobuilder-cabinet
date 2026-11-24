@@ -12,6 +12,7 @@ const fs = require('fs');
 const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 const SP = require('./lib/sim-project.js');
+const FP = require('./lib/sim-geometry.js');
 
 const ROOT = SP.ROOT;
 const BIN = path.join(ROOT, 'tools', 'sim', 'build', 'iobsim');
@@ -76,6 +77,7 @@ function main() {
   }
   const id = `ondemand.${o.job}`;
   const run = cfg.runForEnv(env, id);
+  run.model = FP.model(run, JSON.parse(fs.readFileSync(grid, 'utf8')).geometry || null);
   const runsFile = path.join(dir, `${o.job}.runs.json`);
   fs.writeFileSync(runsFile, JSON.stringify({ project: entry.id, runs: [run] }));
   const settings = { threads: o.threads, maxIter: o.maxIter, minIter: 200, report: 25, writeState: false };
@@ -110,7 +112,7 @@ function main() {
     }
     index.runs = (index.runs || []).filter((r) => r.id !== id).concat([{
       id, title: run.title, group: d.group, label: d.label, line: d.line, converged: summary.converged, cellMm: summary.cellMm,
-      summary: `ondemand/${o.job}.json`, field: `ondemand/${o.job}.field.json`, env, site: run.site || null, regime: run.regime, job: o.job, created: new Date().toISOString()
+      summary: `ondemand/${o.job}.json`, field: `ondemand/${o.job}.field.json`, env, site: run.site || null, geometry: summary.geometry || null, model: summary.model || null, regime: run.regime, job: o.job, created: new Date().toISOString()
     }]);
     index.generated = new Date().toISOString();
     const tmp = `${indexFile}.tmp`;

@@ -15,6 +15,7 @@ const fs = require('fs');
 const path = require('path');
 
 const SP = require('./lib/sim-project.js');
+const FP = require('./lib/sim-geometry.js');
 
 const ROOT = SP.ROOT;
 
@@ -40,7 +41,7 @@ function loadProject(entry, options) {
   return W;
 }
 
-function writeGrid(dir, h, res, cfg, tag) {
+function writeGrid(dir, h, res, cfg, tag, geometry) {
   const { grid } = res;
   const stem = `grid-${h}mm${tag ? `-${tag}` : ''}`;
   const head = Buffer.alloc(20);
@@ -51,7 +52,7 @@ function writeGrid(dir, h, res, cfg, tag) {
   fs.writeFileSync(path.join(dir, `${stem}.bin`), Buffer.concat([head, Buffer.from(res.mat.buffer), Buffer.from(res.part.buffer), Buffer.from(res.zone.buffer)]));
   const partIdx = (id) => res.parts.findIndex((p) => p.id === id);
   const desc = {
-    format: 'IOBSIMG1', bin: `${stem}.bin`,
+    format: 'IOBSIMG1', bin: `${stem}.bin`, geometry,
     grid: { nx: grid.nx, ny: grid.ny, nz: grid.nz, h: grid.h, origin: grid.origin },
     materials: res.materials,
     parts: res.parts,
@@ -135,7 +136,8 @@ function main() {
     res.log.forEach((l) => console.log(`  ${l}`));
     throw err;
   }
-  const stem = writeGrid(dir, o.cell, res, cfg, o.tag);
+  const geometry = FP.geometry(cfg, W.surroundings.parts, path.join(ROOT, 'cad'));
+  const stem = writeGrid(dir, o.cell, res, cfg, o.tag, geometry);
   res.log.forEach((l) => console.log(`  ${l}`));
   const g = res.grid;
   console.log(`${stem}: ${g.nx} x ${g.ny} x ${g.nz} = ${g.n} cells, ${res.counts.air || 0} air; ${((Date.now() - t0) / 1000).toFixed(1)} s`);
@@ -144,7 +146,7 @@ function main() {
   Object.entries(res.patches.cells || {}).forEach(([k, p]) => console.log(`  cells ${k}: ${p.cells.length}`));
   console.log(`  leak cells ${res.patches.leak.cells.length}, transfer cells ${res.patches.transfer.take.length}, slot faces ${res.patches.transfer.slot.length}, bypass faces ${(res.patches.transfer.bypass || []).length}`);
   if (o.tag) return;
-  const runs = cfg.runs();
+  const runs = cfg.runs().map((r) => Object.assign(r, { model: FP.model(r, geometry) }));
   fs.writeFileSync(path.join(dir, 'runs.json'), JSON.stringify({ project: entry.id, runs }, null, 1));
   console.log(`runs.json: ${runs.length} runs`);
 }
