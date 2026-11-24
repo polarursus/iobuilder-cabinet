@@ -33,7 +33,7 @@ Wiring.cabinet3dArrival = (function () {
         stands: o.site.traffic.stands || [], height: o.site.height,
         aircraft: { wheelbase: A.aircraft.wheelbase, track: A.aircraft.track || 7.59 }
       }) : null;
-      result = Wiring.arrivalSim.run(Wiring.arrivalSim.configure({ spec: A, features: o.site.features, plan: o.site.plan, height: o.site.height, camera, occluded }));
+      result = Wiring.arrivalSim.run(Wiring.arrivalSim.configure({ spec: A, features: o.site.features, plan: o.site.plan, height: o.site.height, camera, occluded, location: o.spec.location }));
     } catch (err) {
       if (o.say) o.say(`Arrival: ${err.message}`);
       return null;

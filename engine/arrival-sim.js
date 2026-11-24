@@ -268,14 +268,23 @@ Wiring.arrivalSim = (function () {
 
   // Options of run() for a project's arrival (scenery.js arrival) on its OpenStreetMap features:
   // spec, features (osm-site.js), plan(E, N) -> [x, z] mm, height(x, z) mm, camera: { lens mm,
-  // travel, over, rate, halfV, halfH, blocked } (tower data).
+  // travel, over, rate, halfV, halfH, blocked } (tower data), location { lat, lon } (the site
+  // point). The spec's from and to are east-north metres from its origin { lat, lon } when it
+  // gives one (the path then stays on the ground when the site point moves), else from the site.
+  const EARTH = 6378137;
   function configure(o) {
     const a = o.spec;
+    let off = [0, 0];
+    if (a.origin && o.location) {
+      const k = (Math.PI / 180) * EARTH;
+      off = [(a.origin.lon - o.location.lon) * k * Math.cos((o.location.lat * Math.PI) / 180), (a.origin.lat - o.location.lat) * k];
+    }
+    const at = (p) => (p ? o.plan(p[0] + off[0], p[1] + off[1]) : null);
     const byId = new Map(o.features.lines.map((l) => [l.id, l]));
     const ways = a.ways.map((id) => byId.get(id)).filter(Boolean).map((l) => l.points);
     if (ways.length < a.ways.length) throw new Error(`arrival: ${a.ways.length - ways.length} of the ways are not in the map`);
     return {
-      path: path(ways, a.from ? o.plan(a.from[0], a.from[1]) : null, a.to ? o.plan(a.to[0], a.to[1]) : null),
+      path: path(ways, at(a.from), at(a.to)),
       height: o.height, speed: a.speed, aircraft: a.aircraft, sequence: a.sequence, dt: a.dt || 0.05,
       occluded: o.occluded || null,
       camera: Object.assign({ at: [0, 0] }, o.camera, a.camera || {})

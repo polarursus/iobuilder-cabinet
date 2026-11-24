@@ -1,12 +1,12 @@
 {
- "generated": "2026-11-24T14:35:31.177Z",
+ "generated": "2026-11-24T17:27:57.142Z",
  "site": {
-  "lat": 50.04267,
-  "lon": 8.548963
+  "lat": 50.042627,
+  "lon": 8.548849
  },
- "h0": 104.345,
+ "h0": 104.292,
  "datum": "DGM heights (DHHN2016 normal heights); GLO-30 shifted by the median DGM - GLO-30 difference",
- "gloShift": 0.818,
+ "gloShift": 0.8,
  "grids": {
   "near": {
    "n": 641,

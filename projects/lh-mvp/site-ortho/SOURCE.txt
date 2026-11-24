@@ -9,8 +9,9 @@ Deutschland - Zero - Version 2.0, https://www.govdata.de/dl-de/zero-2-0 (stated 
 itself: ows:Fees of the WCS capabilities and Fees of the WMS capabilities of
 https://inspire-hessen.de/raster/dop20/ows). ETRS89 / UTM 32N (EPSG:25832). Fetched from the
 INSPIRE WCS 2.0.1 https://inspire-hessen.de/raster/dop20/ows (coverage he_dop20), one GetCoverage
-per 1 km square, the four squares together a 2 km square centred on the site point (rounded to
-100 m); the requests carried only the square's bounds, nothing else. JPEG 2000 as delivered by the
+per 1 km square, the four squares together a 2 km square centred on the site point of the time
+(50.04267 N, 8.548963 E; rounded to 100 m; the final point is 9.5 m from it); the requests carried
+only the square's bounds, nothing else. JPEG 2000 as delivered by the
 service (four bands; the build keeps red, green and blue). The embedded GeoJP2 tie point is one
 pixel (0.2 m) east of the requested bound; the build places each square at its requested bounds,
 which agree with the coverage grid (pixel edges on whole metres).

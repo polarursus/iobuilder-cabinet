@@ -111,10 +111,11 @@ Wiring.scenery = (function () {
     },
     // Arrivals (engine/arrival-sim.js, cabinet3d-arrival.js): an A320 taxiing in along taxiway P
     // from the north-west curve, south past the unit, into N11 (the user's red line), the camera
-    // head tracking its tyres. OSM way ids in order; from / to in east-north metres.
+    // head tracking its tyres. OSM way ids in order; from / to in east-north metres from origin
+    // (the point they were picked from), so the path stays where it is when the unit moves.
     arrival: {
       ways: [1234109290, 1234109289, 48448644, 287097707, 576265298, 186830861],
-      from: [-400, 205], to: [-10, -150],
+      origin: { lat: 50.04267, lon: 8.548963 }, from: [-400, 205], to: [-10, -150],
       speed: { straight: 10, turn: 5, turnRadius: [150, 400], accel: 0.4 },
       // A320-200: wheelbase and main gear track, tyres 30 x 8.8 R15 (nose) and 46 x 17 R20 (main),
       // twin wheels 0.54 m (nose) and 0.93 m (main) apart; x forward, y up, z right (m)

@@ -1,11 +1,11 @@
 {
- "generated": "2026-11-24T17:03:22Z",
+ "generated": "2026-11-24T17:28:08Z",
  "site": {
-  "lat": 50.04267,
-  "lon": 8.548963,
+  "lat": 50.042627,
+  "lon": 8.548849,
   "utm": [
-   467704.17,
-   5543472.41
+   467695.98,
+   5543467.67
   ],
   "zone": 32
  },
@@ -30,7 +30,7 @@
    "pixel": 0.2,
    "fromPixel": 0.2,
    "residual": 0.008,
-   "bytes": 484687
+   "bytes": 482916
   },
   {
    "file": "ortho-1.jpg",
@@ -39,7 +39,7 @@
    "pixel": 0.4,
    "fromPixel": 0.4,
    "residual": 0.033,
-   "bytes": 687492
+   "bytes": 686343
   },
   {
    "file": "ortho-2.jpg",
@@ -48,7 +48,7 @@
    "pixel": 0.92773,
    "fromPixel": 0.8,
    "residual": 0.176,
-   "bytes": 793008
+   "bytes": 792233
   }
  ]
 }
