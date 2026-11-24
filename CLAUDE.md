@@ -223,6 +223,22 @@ view inset; line of sight against buildings, aircraft and terrain in `engine/arr
 and `node tools/arrival-report.js projects/<id>` prints the engineering readout. With
 Render on, Motion plays the arrival (the sweep of the sector stays a choice in the Arrival
 section); the site frame's north follows from the project's home bearing (scenery.js `home`).
+The arrival's from and to are metres from its own `origin`, so the path stays put when the unit
+moves.
+
+`ortho` in scenery.js lists orthophoto tiles (lh-mvp: four 1 km squares of the Hessen DOP20 in
+`projects/lh-mvp/site-ortho/raw/`, gitignored; source, licence and hashes in its SOURCE.txt);
+`python3 -I tools/ortho-build.py projects/<id>` builds the committed levels (ortho.json and
+ortho-0..2.jpg: square JPEGs in the site's east-north plane around the site point). After the
+site point moves, run it and `node tools/terrain-build.js` again (both are centred on it).
+`engine/site-ortho.js` loads them; the ground materials take their colour from the photo
+(cabinet3d-pbr.js keeps the set's fine detail, roughness and normals), the mapped paint is drawn
+only where the photo shows it (`engine/ortho-paint.js`), roofs take the photo's colour, stands are
+taken where it shows an aircraft, the generic vehicles stay out, grass blades take its colour
+and grow only where it shows vegetation (DECISIONS view-ortho). The Place section (`engine/cabinet3d-place.js`) moves and turns the unit
+on the map with live latitude, longitude and home bearing; the page cannot write the project, so
+it gives the scenery.js lines to copy, and until they are saved the sun and the air runs' stale
+marks follow the placement in memory (DECISIONS view-place-tool).
 
 three.js is r187 as ES modules: the import map in wiring.html maps `three`, `three/addons/`,
 `three-mesh-bvh` and `three-gpu-pathtracer` into vendor/, and `engine/three-boot.js` (core,
@@ -237,5 +253,5 @@ jsDelivr listing, Poly Haven and ambientCG; the texture list with URLs, sizes an
 (`vendor/three-0.187.0/`), three-mesh-bvh@0.9.18, three-gpu-pathtracer@0.0.28, CC0 maps from Poly
 Haven (brushed_concrete_03 2k, clean_asphalt 1k, sparse_grass 1k) and ambientCG (Metal012,
 Metal027, Rubber004, 1K). The place was sent once, in the user-approved Overpass query of the
-OpenStreetMap extract, and only as tile bounds to the Hessen DGM1 service and the GLO-30 degree
-cell; nothing else is sent or downloaded at run time.
+OpenStreetMap extract, and only as tile bounds to the Hessen DGM1 and DOP20 services and the
+GLO-30 degree cell; nothing else is sent or downloaded at run time.
