@@ -1,0 +1,173 @@
+window.Wiring = window.Wiring || {};
+
+// Generic ground scenery around a site assembly for the rendered 3D view (cabinet3d-render.js),
+// display only: it is no input of any simulation and gives no lengths. The project gives it in
+// its own frame (the site frame: mm, Y up, ground at Y 0), as plain data:
+//   ground   { radius, material }                      a disc to the horizon
+//   areas    [{ outline: [[x, z], ...], material, y, scale }]   paved or grass areas (scale: the
+//            size of one tile of the preset's pattern, for example the slab joints)
+//   lines    [{ points: [[x, z], ...], width, material, y }]  painted markings
+//   lights   [{ from: [x, z], to: [x, z], spacing, colour, height }]  edge lights in a row
+//   masts    [{ at: [x, z], height, aim: [x, z], colour }]   light masts, lit by night
+//   hangars  [{ azimuth, distance, width, depth, height }]   distant building silhouettes
+//            (azimuth in degrees from north towards east; north from the render settings)
+// build(spec, north) returns { group, masts: [THREE.SpotLight], setWeather({ ground, lights }) }:
+// ground 'dry', 'frost' or 'wet' picks the surface variant of each preset (<preset>-frost ...),
+// lights 0..1 the glow of the edge lights and the mast lamps.
+Wiring.sceneryGeom = (function () {
+  'use strict';
+
+  const R = Math.PI / 180;
+  const M = () => Wiring.cabinet3dMaterials;
+  const noRaycast = () => {};
+
+  // A flat polygon at height y, facing up.
+  function flat(outline, y) {
+    const shape = new THREE.Shape(outline.map(([x, z]) => new THREE.Vector2(x, -z)));
+    const g = new THREE.ShapeGeometry(shape);
+    g.rotateX(-Math.PI / 2);
+    g.translate(0, y, 0);
+    return g;
+  }
+
+  // A painted band along points, width wide, at height y.
+  function band(points, width, y) {
+    const pos = [];
+    const idx = [];
+    points.forEach(([x, z], i) => {
+      const a = points[Math.max(0, i - 1)];
+      const b = points[Math.min(points.length - 1, i + 1)];
+      const dx = b[0] - a[0];
+      const dz = b[1] - a[1];
+      const l = Math.hypot(dx, dz) || 1;
+      const nx = (-dz / l) * (width / 2);
+      const nz = (dx / l) * (width / 2);
+      pos.push(x + nx, y, z + nz, x - nx, y, z - nz);
+      // wound so that the faces look up
+      if (i) idx.push(2 * i - 2, 2 * i, 2 * i - 1, 2 * i - 1, 2 * i, 2 * i + 1);
+    });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((v, k) => (k % 3 === 1 ? 1 : 0)), 3));
+    g.setIndex(idx);
+    return g;
+  }
+
+  // Hangar silhouette: walls and a curved roof, extruded along its depth.
+  function hangar(h) {
+    const w = h.width / 2;
+    const wall = h.height * 0.72;
+    const s = new THREE.Shape();
+    s.moveTo(-w, 0);
+    s.lineTo(w, 0);
+    s.lineTo(w, wall);
+    s.quadraticCurveTo(0, h.height + (h.height - wall), -w, wall);
+    s.lineTo(-w, 0);
+    const g = new THREE.ExtrudeGeometry(s, { depth: h.depth, bevelEnabled: false, curveSegments: 16 });
+    g.translate(0, 0, -h.depth / 2);
+    return g;
+  }
+
+  function build(spec, northVec) {
+    const north = northVec || [0, 1];
+    const nl = Math.hypot(north[0], north[1]) || 1;
+    const n = [north[0] / nl, north[1] / nl];
+    const east = [-n[1], n[0]];
+    const group = new THREE.Group();
+    group.name = 'scenery';
+    const surfaces = [];
+    const add = (g, preset, colour, opts) => {
+      const mesh = new THREE.Mesh(g, M().material(preset, colour, opts));
+      mesh.raycast = noRaycast;
+      mesh.receiveShadow = true;
+      mesh.userData.preset = { name: preset, colour, opts };
+      surfaces.push(mesh);
+      group.add(mesh);
+      return mesh;
+    };
+    if (spec.ground) {
+      const g = new THREE.CircleGeometry(spec.ground.radius, 96);
+      g.rotateX(-Math.PI / 2);
+      g.translate(0, spec.ground.y === undefined ? -6 : spec.ground.y, 0);
+      add(g, spec.ground.material || 'grass');
+    }
+    (spec.areas || []).forEach((a) => add(flat(a.outline, a.y === undefined ? -4 : a.y), a.material || 'concrete', a.colour, a.scale ? { scale: a.scale } : undefined));
+    (spec.lines || []).forEach((l) => add(band(l.points, l.width || 150, l.y === undefined ? -1 : l.y), l.material || 'paint-yellow', l.colour));
+
+    // Edge lights: a short post with a lamp head that glows by night.
+    const lamps = [];
+    const lampMaterial = (colour) => {
+      const m = new THREE.MeshStandardMaterial({ color: colour, emissive: colour, emissiveIntensity: 0.15, roughness: 0.3 });
+      lamps.push(m);
+      return m;
+    };
+    const post = new THREE.CylinderGeometry(25, 30, 1, 10);
+    (spec.lights || []).forEach((row) => {
+      const mat = lampMaterial(row.colour || '#2f6bff');
+      const h = row.height || 350;
+      const dx = row.to[0] - row.from[0];
+      const dz = row.to[1] - row.from[1];
+      const len = Math.hypot(dx, dz);
+      const count = Math.max(1, Math.floor(len / (row.spacing || 30000)) + 1);
+      for (let i = 0; i < count; i++) {
+        const f = count > 1 ? i / (count - 1) : 0;
+        const lamp = new THREE.Mesh(post, mat);
+        lamp.scale.set(1, h, 1);
+        lamp.position.set(row.from[0] + dx * f, h / 2, row.from[1] + dz * f);
+        lamp.raycast = noRaycast;
+        lamp.castShadow = true;
+        group.add(lamp);
+      }
+    });
+
+    // Light masts: pole, a lamp head and a spot light aimed at the apron (on by night).
+    const masts = [];
+    (spec.masts || []).forEach((m) => {
+      const h = m.height || 20000;
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(120, 220, h, 12), M().material('galvanised'));
+      pole.position.set(m.at[0], h / 2, m.at[1]);
+      pole.raycast = noRaycast;
+      pole.castShadow = true;
+      group.add(pole);
+      const head = new THREE.Mesh(new THREE.BoxGeometry(1600, 500, 700), lampMaterial(m.colour || '#fff1d6'));
+      head.position.set(m.at[0], h, m.at[1]);
+      head.raycast = noRaycast;
+      group.add(head);
+      const spot = new THREE.SpotLight(m.colour || '#fff1d6', 0, h * 6, 0.75, 0.6, 1.5);
+      spot.position.set(m.at[0], h - 400, m.at[1]);
+      spot.target.position.set(m.aim[0], 0, m.aim[1]);
+      group.add(spot, spot.target);
+      masts.push(spot);
+    });
+
+    // Distant hangars, their long side facing the site.
+    (spec.hangars || []).forEach((h) => {
+      const a = h.azimuth * R;
+      const dir = [Math.cos(a) * n[0] + Math.sin(a) * east[0], Math.cos(a) * n[1] + Math.sin(a) * east[1]];
+      const mesh = add(hangar(h), h.material || 'cladding', h.colour);
+      mesh.receiveShadow = false;
+      mesh.position.set(dir[0] * h.distance, 0, dir[1] * h.distance);
+      mesh.rotation.y = Math.atan2(dir[0], dir[1]);
+    });
+
+    // Context only: the section caps leave every scenery piece alone (the flat areas are open
+    // surfaces, which the stencil parity would take for solids).
+    group.traverse((o) => { if (o.geometry) o.geometry.userData.open = true; });
+
+    function setWeather(w) {
+      const ground = (w && w.ground) || 'dry';
+      surfaces.forEach((s) => {
+        const p = s.userData.preset;
+        const variant = ground !== 'dry' && M().has(`${p.name}-${ground}`) ? `${p.name}-${ground}` : p.name;
+        s.material = M().material(variant, p.colour, p.opts);
+      });
+      const glow = w && typeof w.lights === 'number' ? w.lights : 0;
+      lamps.forEach((m) => { m.emissiveIntensity = 0.15 + 2.5 * glow; });
+      masts.forEach((s) => { s.intensity = 0.9 * glow; });
+    }
+
+    return { group, masts, setWeather };
+  }
+
+  return { build };
+})();

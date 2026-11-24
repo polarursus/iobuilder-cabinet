@@ -358,6 +358,10 @@
   background: var(--ink-2);
 }
 
+/* Rendered view (cabinet3d-render.js): the weather picker and its note. */
+.c3d .c3d-render select { max-width: 240px; min-height: 30px; margin-left: 6px; padding: 2px 6px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--surface); color: var(--ink-2); font-size: 13px; }
+.c3d .c3d-render-note { margin-left: 6px; font-size: 11px; color: var(--muted); }
+
 /* Flow and heat result of a site assembly (cabinet3d-sim.js). */
 .c3d .c3d-sim select { max-width: 260px; min-height: 30px; margin-left: 6px; padding: 2px 6px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--surface); color: var(--ink-2); font-size: 13px; }
 .c3d .c3d-sim-notes .c3d-sim-case { margin: 8px 0 2px; font-weight: 600; color: var(--ink); }

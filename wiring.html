@@ -191,6 +191,11 @@
             <input type="range" id="c3d-explode" data-explode="t" min="0" max="1000" value="0" title="Pull the parts apart along the vertical axis, in the order they come off: 0 assembled, right end fully apart">
             <span class="c3d-explode-note" aria-live="polite" hidden></span>
           </div>
+          <div class="tool-group c3d-render" role="group" aria-label="Rendered view" data-render-group hidden>
+            <button type="button" data-render="toggle" aria-pressed="false" title="Rendered look: the site's surroundings under the sky of the chosen weather, sun shadows, ambient occlusion and anti-aliasing (slower)">Render</button>
+            <select data-render="weather" aria-label="Weather of the rendered view"></select>
+            <span class="c3d-render-note" aria-live="polite" hidden></span>
+          </div>
           <div class="tool-group" role="group" aria-label="Wire selection" data-needs="routes">
             <button type="button" data-toggle="ontop" title="Draw the wires and their markings over everything, to follow whole runs">On top</button>
             <button type="button" data-action="clear-wires" title="Clear the clicked wires (Esc)" disabled>Clear</button>

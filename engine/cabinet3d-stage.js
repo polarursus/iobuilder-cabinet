@@ -22,9 +22,11 @@ Wiring.cabinet3dStage = (function () {
     camera.updateProjectionMatrix();
   }
 
+  // stage.renderHook (cabinet3d-render.js) draws the frame through its own passes when set.
   function render(stage) {
     stage.beforeRender.forEach((fn) => fn());
-    stage.renderer.render(stage.scene, stage.camera);
+    if (stage.renderHook) stage.renderHook();
+    else stage.renderer.render(stage.scene, stage.camera);
     stage.labelRenderer.render(stage.scene, stage.camera);
   }
 
@@ -73,7 +75,8 @@ Wiring.cabinet3dStage = (function () {
     // (cabinet3d-materials.js); a low hemisphere and a key light give the shapes their sides.
     const scene = new THREE.Scene();
     if (Wiring.studioRoom) scene.environment = Wiring.studioRoom.environment(renderer, 'cabinet');
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x80868e, 0.35));
+    const hemi = new THREE.HemisphereLight(0xffffff, 0x80868e, 0.35);
+    scene.add(hemi);
     const key = new THREE.DirectionalLight(0xffffff, 0.95);
     key.position.set(0.6, 1, 1.3);
     scene.add(key);
@@ -85,7 +88,7 @@ Wiring.cabinet3dStage = (function () {
     const controls = new THREE.OrbitControls(camera, renderer.domElement);
     const stage = {
       host, renderer, labelRenderer, scene, camera, controls,
-      sections: {}, labels: [], beforeRender: [], bounds: new THREE.Box3(),
+      sections: {}, labels: [], beforeRender: [], bounds: new THREE.Box3(), lights: { hemi, key, fill },
       queued: false, paused: false, dirty: false
     };
     stage.requestRender = () => requestRender(stage);

@@ -28,8 +28,8 @@ Wiring.cabinet3dMaterials = (function () {
     'powder-ral7035': { colour: '#cbd0cc', roughness: 0.6, env: 0.7, texture: 'powder', detail: 0.06, scale: 24 },
     'powder-white': { colour: '#ecebe6', roughness: 0.55, env: 0.7, texture: 'powder', detail: 0.05, scale: 24 },
     powder: { roughness: 0.55, env: 0.7, texture: 'powder', detail: 0.05, scale: 24 },
-    'stainless-brushed': { colour: '#d3d7db', metalness: 0.8, roughness: 0.34, env: 1.7, texture: 'brushed', detail: 0.08, scale: 40 },
-    aluminium: { colour: '#d6dadf', metalness: 0.75, roughness: 0.4, env: 1.6, texture: 'brushed', detail: 0.05, scale: 40 },
+    'stainless-brushed': { colour: '#d3d7db', metalness: 0.7, roughness: 0.36, env: 1.6, texture: 'brushed', detail: 0.08, scale: 40 },
+    aluminium: { colour: '#d6dadf', metalness: 0.55, roughness: 0.42, env: 1.5, texture: 'brushed', detail: 0.05, scale: 40 },
     galvanised: { colour: '#c4cbd2', metalness: 0.7, roughness: 0.45, env: 1.5, texture: 'spangle', detail: 0.06, scale: 120 },
     'steel-dark': { colour: '#6a7078', metalness: 0.75, roughness: 0.4, env: 1.4 },
     'foam-black': { colour: '#2c2e31', roughness: 0.95, env: 0.5, texture: 'foam', detail: 0.35, scale: 16 },
@@ -38,7 +38,17 @@ Wiring.cabinet3dMaterials = (function () {
     mirror: { colour: '#e9eef2', metalness: 1, roughness: 0.04, env: 1.8 },
     'pcb-mask': { colour: '#1e5a3a', roughness: 0.38, env: 0.9, texture: 'weave', detail: 0.12, scale: 5 },
     enig: { colour: '#d9b56b', metalness: 1, roughness: 0.28, env: 1.6 },
-    copper: { colour: '#c47a4b', metalness: 0.9, roughness: 0.34, env: 1.5, texture: 'brushed', detail: 0.06, scale: 20 }
+    copper: { colour: '#c47a4b', metalness: 0.9, roughness: 0.34, env: 1.5, texture: 'brushed', detail: 0.06, scale: 20 },
+    // Ground scenery (scenery-geom.js) and its weather variants.
+    concrete: { colour: '#aeaba3', roughness: 0.85, env: 0.6, texture: 'slab', detail: 0.25, scale: 5000 },
+    'concrete-frost': { colour: '#c9d0d4', roughness: 0.9, env: 0.7, texture: 'slab', detail: 0.2, scale: 5000 },
+    'concrete-wet': { colour: '#8c8984', roughness: 0.22, env: 1.1, texture: 'slab', detail: 0.25, scale: 5000 },
+    grass: { colour: '#6f8a4a', roughness: 0.95, env: 0.5, texture: 'turf', detail: 0.3, scale: 900 },
+    'grass-frost': { colour: '#a9b5b2', roughness: 0.95, env: 0.6, texture: 'turf', detail: 0.25, scale: 900 },
+    'grass-wet': { colour: '#5a733c', roughness: 0.7, env: 0.7, texture: 'turf', detail: 0.3, scale: 900 },
+    'paint-yellow': { colour: '#e2b324', roughness: 0.55, env: 0.6 },
+    'paint-yellow-frost': { colour: '#ece2bb', roughness: 0.9, env: 0.6 },
+    cladding: { colour: '#959ca3', metalness: 0.35, roughness: 0.6, env: 0.8 }
   };
   // Defaults by the kind of item (meta.kind of cabinet3d.js, 'site', 'model', 'enclosure').
   const KINDS = { plate: 'galvanised', rail: 'galvanised', duct: 'plastic-light', enclosure: 'powder-ral7035' };
@@ -159,6 +169,21 @@ Wiring.cabinet3dMaterials = (function () {
         return 0.25 + 0.55 * edge + (c.id[i] - 0.5) * 0.1;
       });
     },
+    slab: (rand) => {
+      const f = noise(rand, 2).map((v) => 0.5 + (v - 0.5) * 1.2);
+      for (let k = 0; k < SIZE; k++) {
+        [0, 1].forEach((d) => {
+          f[d * SIZE + k] = 0.08;
+          f[k * SIZE + d] = 0.08;
+        });
+      }
+      return f;
+    },
+    turf: (rand) => {
+      const a = noise(rand, 4);
+      const b = noise(rand, 0);
+      return a.map((v, i) => 0.5 + (v - 0.5) * 2.5 + (b[i] - 0.5) * 0.5);
+    },
     weave: () => {
       const f = new Float32Array(SIZE * SIZE);
       const p = SIZE / 8;
@@ -226,7 +251,7 @@ Wiring.cabinet3dMaterials = (function () {
   const cache = new Map();
 
   // Shared material of a preset in a colour (sRGB hex or a THREE.Color; used when the preset has
-  // none). opts: { opacity, shade (factor on the colour), roughness }.
+  // none). opts: { opacity, shade (factor on the colour), roughness, scale (mm per pattern tile) }.
   function material(name, colour, opts) {
     const o = opts || {};
     const p = presetOf(name);
@@ -234,7 +259,8 @@ Wiring.cabinet3dMaterials = (function () {
     if (o.shade) c.multiplyScalar(o.shade);
     const opacity = o.opacity !== undefined && o.opacity < 1 ? o.opacity : p.opacity;
     const roughness = o.roughness !== undefined ? o.roughness : p.roughness;
-    const key = `${name}|${c.getHexString()}|${opacity || 1}|${roughness}`;
+    const scale = o.scale || p.scale || 30;
+    const key = `${name}|${c.getHexString()}|${opacity || 1}|${roughness}|${scale}`;
     if (!cache.has(key)) {
       const see = opacity !== undefined && opacity < 1;
       const m = new THREE.MeshStandardMaterial({
@@ -243,7 +269,7 @@ Wiring.cabinet3dMaterials = (function () {
         transparent: see, opacity: see ? opacity : 1, depthWrite: !see
       });
       m.userData.preset = name;
-      if (p.texture && PATTERNS[p.texture]) triplanar(m, texture(p.texture), p.scale || 30, p.detail || 0.05);
+      if (p.texture && PATTERNS[p.texture]) triplanar(m, texture(p.texture), scale, p.detail || 0.05);
       cache.set(key, m);
     }
     return cache.get(key);
@@ -271,5 +297,7 @@ Wiring.cabinet3dMaterials = (function () {
     return [c.r, c.g, c.b].map((v) => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, '0')).join('');
   }
 
-  return { material, forItem, forModel, keyFor, sourceHex, presets: () => Object.keys(PRESETS) };
+  const has = (name) => !!PRESETS[name] || !!(settings().presets || {})[name];
+
+  return { material, forItem, forModel, keyFor, sourceHex, has, presets: () => Object.keys(PRESETS) };
 })();
