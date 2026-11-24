@@ -19,7 +19,7 @@ Wiring.scenery = (function () {
   const R = Math.PI / 180;
 
   return {
-    location: { lat: 50.04267, lon: 8.548963 },
+    location: { lat: 50.042627, lon: 8.548849 },
     home: HOME,
     // -Z has bearing HOME: north = (-sin HOME, -cos HOME) in the site plan [x, z]
     north: [-Math.sin(HOME * R), -Math.cos(HOME * R)],
