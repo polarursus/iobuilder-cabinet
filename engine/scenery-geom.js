@@ -262,7 +262,7 @@ Wiring.sceneryGeom = (function () {
     // raw: the extract, or { main, detail } with the near-field detail (drawn within detail.radius)
     let features = Wiring.osmSite.parse(raw.main || raw, spec.location, n, o.radius || 2000);
     if (raw.detail && o.detail) features = Wiring.osmSite.merge(features, Wiring.osmSite.parse(raw.detail, spec.location, n, o.detail.radius || 300));
-    const material = (preset) => M().material(preset, null, { context: true });
+    const material = (preset, opts) => M().material(preset, null, Object.assign({ context: true }, opts || {}));
     const groundMaterial = (preset) => M().material(preset, null, { context: true, ground: true });
     // the orthophoto at a point of the plan (mm), or null
     const photo = X.ortho ? (x, z) => X.ortho.sample((x * east[0] + z * east[1]) / 1000, (x * n[0] + z * n[1]) / 1000) : null;
@@ -271,7 +271,7 @@ Wiring.sceneryGeom = (function () {
       group.add(m);
       ground.push(m);
     });
-    const built = Wiring.osmBuild.build(features, o, material, H);
+    const built = Wiring.osmBuild.build(features, o, material, H, photo);
     const trees = Wiring.sceneryTrees.build(features, o.trees, H);
     // east-north metres and bearings in the site plan
     const plan = (E, N) => [(E * east[0] + N * n[0]) * 1000, (E * east[1] + N * n[1]) * 1000];
@@ -279,7 +279,7 @@ Wiring.sceneryGeom = (function () {
       const b = (bearing * Math.PI) / 180;
       return [Math.sin(b) * east[0] + Math.cos(b) * n[0], Math.sin(b) * east[1] + Math.cos(b) * n[1]];
     };
-    const traffic = Wiring.sceneryTraffic.build(features, o.traffic, { height: H, plan, dir, model: X.aircraft || null });
+    const traffic = Wiring.sceneryTraffic.build(features, o.traffic, { height: H, plan, dir, model: X.aircraft || null, photo });
     const surfaces = o.surfaces || {};
     const grassAreas = features.areas.filter((a) => ['landuse', 'natural', 'leisure', 'landcover'].some((k) => k in a.tags && surfaces[`${k}=${a.tags[k]}`] === 'grass'));
     const grass = Wiring.sceneryGrass.build(grassAreas, o.grass, H);

@@ -9,6 +9,7 @@ window.Wiring = window.Wiring || {};
 //   load(url)      -> promise of the ortho { header, levels, sample(E, N), release() }; E, N in
 //                   metres east and north of the site point; sample gives [r, g, b] (sRGB 0..255)
 //                   of the finest level that covers the point, or null, and its pixel size m
+//   sampler(levels) the same read over pixel arrays (the Node tools)
 //   active()       the loaded ortho or null
 //   uniforms       shared by every ground material; setFrame(matrix) maps world to east-north
 //                   metres (x = east, z = north); setOn(bool) shows or hides it
@@ -34,6 +35,32 @@ Wiring.siteOrtho = (function () {
   });
   let current = null;
   let shown = true;
+
+  // Bilinear read of the finest level that covers (E, N): [r, g, b] (0..255) with .pixel (m), or
+  // null. levels: [{ data (row 0 north), size, half m, channels }], finest first.
+  function sampler(levels) {
+    return (E, N) => {
+      for (const p of levels) {
+        if (!p) continue;
+        const reach = p.half * FADE[0];
+        if (Math.abs(E) > reach || Math.abs(N) > reach) continue;
+        const s = p.size / (2 * p.half);
+        const x = (E + p.half) * s - 0.5;
+        const y = (p.half - N) * s - 0.5;
+        const x0 = Math.max(0, Math.min(p.size - 2, Math.floor(x)));
+        const y0 = Math.max(0, Math.min(p.size - 2, Math.floor(y)));
+        const fx = Math.max(0, Math.min(1, x - x0));
+        const fy = Math.max(0, Math.min(1, y - y0));
+        const ch = p.channels || 4;
+        const at = (i, j, c) => p.data[ch * (j * p.size + i) + c];
+        const out = [0, 1, 2].map((c) => at(x0, y0, c) * (1 - fx) * (1 - fy) + at(x0 + 1, y0, c) * fx * (1 - fy)
+          + at(x0, y0 + 1, c) * (1 - fx) * fy + at(x0 + 1, y0 + 1, c) * fx * fy);
+        out.pixel = 1 / s;
+        return out;
+      }
+      return null;
+    };
+  }
 
   function loadImage(url) {
     return new Promise((resolve, reject) => {
@@ -61,7 +88,7 @@ Wiring.siteOrtho = (function () {
           c.height = img.height;
           const g = c.getContext('2d', { willReadFrequently: true });
           g.drawImage(img, 0, 0);
-          pixels[k] = { data: g.getImageData(0, 0, c.width, c.height).data, size: c.width, half: levels[k].half };
+          pixels[k] = { data: g.getImageData(0, 0, c.width, c.height).data, size: c.width, half: levels[k].half, channels: 4 };
         });
         // the coarsest level stands in for missing finer ones
         const u = uni();
@@ -70,27 +97,7 @@ Wiring.siteOrtho = (function () {
         u.orthoHalf.value.set(halves[0], halves[1], halves[2]);
         u.orthoOn.value = shown ? 1 : 0;
 
-        // bilinear read of the finest level that covers (E, N)
-        function sample(E, N) {
-          for (const p of pixels) {
-            if (!p) continue;
-            const reach = p.half * FADE[0];
-            if (Math.abs(E) > reach || Math.abs(N) > reach) continue;
-            const s = p.size / (2 * p.half);
-            const x = (E + p.half) * s - 0.5;
-            const y = (p.half - N) * s - 0.5;
-            const x0 = Math.max(0, Math.min(p.size - 2, Math.floor(x)));
-            const y0 = Math.max(0, Math.min(p.size - 2, Math.floor(y)));
-            const fx = Math.max(0, Math.min(1, x - x0));
-            const fy = Math.max(0, Math.min(1, y - y0));
-            const at = (i, j, c) => p.data[4 * (j * p.size + i) + c];
-            const out = [0, 1, 2].map((c) => at(x0, y0, c) * (1 - fx) * (1 - fy) + at(x0 + 1, y0, c) * fx * (1 - fy)
-              + at(x0, y0 + 1, c) * (1 - fx) * fy + at(x0 + 1, y0 + 1, c) * fx * fy);
-            out.pixel = 1 / s;
-            return out;
-          }
-          return null;
-        }
+        const sample = sampler(pixels);
         current = {
           header, levels, textures, sample,
           // the pixel copies are only needed while the site is built
@@ -133,5 +140,5 @@ Wiring.siteOrtho = (function () {
     ].join('\n')
   };
 
-  return { load, active: () => current, get uniforms() { return uni(); }, setFrame, setOn, isOn: () => shown, CHUNKS };
+  return { load, sampler, active: () => current, get uniforms() { return uni(); }, setFrame, setOn, isOn: () => shown, CHUNKS };
 })();

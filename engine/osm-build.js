@@ -8,8 +8,11 @@ window.Wiring = window.Wiring || {};
 // walls, hedges, kerbs, guard rails and barriers along their lines; street furniture (signs,
 // traffic signals, lift gates, gates, bollards, street cabinets); aviation ground lights, street
 // lamps, masts and windsocks, whose lamps glow by night as soft points (they feed the bloom).
-//   build(features, rules, material(preset), height(x, z) mm) -> { group, glow: Points, setWeather({ lights }),
-//     setWind(dirPlan [x, z], speed m/s) }
+//   build(features, rules, material(preset, opts), height(x, z) mm, photo) -> { group, glow: Points,
+//     setWeather({ lights }), setWind(dirPlan [x, z], speed m/s), roofs: { photo, total } }
+// With the site's orthophoto (photo: (x, z) plan mm -> [r, g, b] sRGB 0..255, or null) each roof
+// takes the median colour the photo shows inside its outline, away from the edges (the photo is
+// not a true orthophoto: tall roofs lean outwards by a metre or two).
 Wiring.osmBuild = (function () {
   'use strict';
 
@@ -139,8 +142,35 @@ Wiring.osmBuild = (function () {
   // Terrain under the site plan (mm), set by build().
   let H = () => 0;
 
-  function buildings(features, rules, material, group) {
+  const lin = (v) => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+  // Roof colour from the photo: the median of a grid of samples (at most about 400) inside the
+  // outline and ROOF_EDGE mm in from it, as a linear factor on the preset's colour; null where
+  // the photo shows too little of the roof.
+  const ROOF_EDGE = 2500;
+  function roofColour(a, photo, base) {
+    if (!photo) return null;
     const S = Wiring.osmSite;
+    const b = S.bounds(a.rings[0]);
+    const step = Math.max(1000, Math.sqrt(((b[2] - b[0]) * (b[3] - b[1])) / 400));
+    const ch = [[], [], []];
+    for (let x = b[0] + step / 2; x < b[2]; x += step) {
+      for (let z = b[1] + step / 2; z < b[3]; z += step) {
+        if (!S.inArea([x, z], a)) continue;
+        if (a.rings.some((ring) => S.distToLine([x, z], ring.concat([ring[0]])).d < ROOF_EDGE)) continue;
+        const c = photo(x, z);
+        if (!c) continue;
+        c.forEach((v, k) => ch[k].push(v));
+      }
+    }
+    if (ch[0].length < 4) return null;
+    const med = ch.map((v) => v.sort((p, q) => p - q)[Math.floor(v.length / 2)] / 255);
+    const own = base.clone();
+    return med.map((v, k) => Math.max(0.15, Math.min(4, lin(v) / Math.max(0.02, [own.r, own.g, own.b][k]))));
+  }
+
+  function buildings(features, rules, material, group, photo) {
+    const S = Wiring.osmSite;
+    const stats = { photo: 0, total: 0 };
     const walls = {};
     const roofs = {};
     const add = (store, key) => store[key] || (store[key] = { pos: [], nrm: [], uv: [], col: [] });
@@ -210,7 +240,11 @@ Wiring.osmBuild = (function () {
       }
       const big = (h.look === 'hangar' || h.look === 'industrial') && area > 4e9 && t['roof:shape'] !== 'gabled';
       if (big) units.push({ a, top: base + h.height, area });
-      const r = add(roofs, big ? 'roof-sawtooth' : look.roof);
+      const preset = big ? 'roof-sawtooth' : look.roof;
+      const r = add(roofs, preset);
+      const rc = roofColour(a, photo, material(preset).color) || [1, 1, 1];
+      stats.total++;
+      if (rc[0] !== 1 || rc[1] !== 1 || rc[2] !== 1) stats.photo++;
       const contour = a.rings[0].map(([x, z]) => new THREE.Vector2(x, z));
       const holes = a.rings.slice(1).map((ring) => ring.map(([x, z]) => new THREE.Vector2(x, z)));
       let faces = [];
@@ -228,11 +262,13 @@ Wiring.osmBuild = (function () {
         [A, up ? B : C, up ? C : B].forEach((v) => {
           r.pos.push(v[0], base + h.height, v[1]);
           r.nrm.push(0, 1, 0);
+          r.col.push(rc[0], rc[1], rc[2]);
         });
         if (h.look === 'roof') {
           [A, up ? C : B, up ? B : C].forEach((v) => {
             r.pos.push(v[0], base + h.height - 300, v[1]);
             r.nrm.push(0, -1, 0);
+            r.col.push(rc[0], rc[1], rc[2]);
           });
         }
       });
@@ -241,10 +277,8 @@ Wiring.osmBuild = (function () {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(b.pos, 3));
       g.setAttribute('normal', new THREE.Float32BufferAttribute(b.nrm, 3));
-      if (uv) {
-        g.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2));
-        g.setAttribute('color', new THREE.Float32BufferAttribute(b.col, 3));
-      }
+      if (uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2));
+      if (b.col.length) g.setAttribute('color', new THREE.Float32BufferAttribute(b.col, 3));
       g.computeBoundingSphere();
       g.userData.open = true;
       return g;
@@ -260,7 +294,7 @@ Wiring.osmBuild = (function () {
       meshes.push(new THREE.Mesh(geometry(walls[look], true), mat));
     });
     Object.keys(roofs).forEach((preset) => {
-      if (roofs[preset].pos.length) meshes.push(new THREE.Mesh(geometry(roofs[preset], false), material(preset)));
+      if (roofs[preset].pos.length) meshes.push(new THREE.Mesh(geometry(roofs[preset], false), material(preset, { vertexColors: true })));
     });
     // dome roofs: a spherical cap over each tank, rising an eighth of its diameter
     if (domes.length) {
@@ -306,6 +340,7 @@ Wiring.osmBuild = (function () {
       m.raycast = () => {};
       group.add(m);
     });
+    return stats;
   }
 
   function merge(list) {
@@ -641,15 +676,15 @@ Wiring.osmBuild = (function () {
     return out;
   }
 
-  function build(features, rules, material, height) {
+  function build(features, rules, material, height, photo) {
     H = height || (() => 0);
     const group = new THREE.Group();
     group.name = 'osm-built';
-    buildings(features, rules, material, group);
+    const roofs = buildings(features, rules, material, group, photo || null);
     barriers(features, material, group);
     const counts = furniture(features, material, group);
     const L = lamps(features, material, group);
-    return { group, glow: L.points, furniture: counts, setWeather: (w) => L.setGlow(w && w.lights ? w.lights : 0), setWind: L.setWind };
+    return { group, glow: L.points, furniture: counts, roofs, setWeather: (w) => L.setGlow(w && w.lights ? w.lights : 0), setWind: L.setWind };
   }
 
   return { build, solids, TYPES, LOOKS };

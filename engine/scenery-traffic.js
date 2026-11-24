@@ -13,7 +13,11 @@ window.Wiring = window.Wiring || {};
 //   rules: { radius m, occupancy 0..1, keepClear m, model: { nearRange m }, vehicles: [{ kind: tug |
 //   cart | van, en: [E, N] m or at: [x, z] mm, heading deg or dir: [x, z] (where its front points) }] }
 //   With env.model (the user's aircraft model) every placed aircraft is that model instead of the
-//   generic airliner.
+//   generic airliner. With env.photo (the site's orthophoto, (x, z) plan mm -> [r, g, b] or null)
+//   a stand the photo covers is taken where the photo shows an aircraft on it (a white fuselage
+//   along the stand line, its length giving the size), and the generic vehicles (the tug and
+//   carts at the stands, the parked cars and equipment, the project's vehicles) are left out: the
+//   photo shows the real ones (rules.photo: { vehicles: true } keeps them).
 Wiring.sceneryTraffic = (function () {
   'use strict';
 
@@ -208,7 +212,23 @@ Wiring.sceneryTraffic = (function () {
     return mergeAll(list);
   }
 
-  function stands(features, rules) {
+  // What the photo shows along a stand line, from the nose wheel back: null where it does not
+  // cover the stand, else the longest run (m) of fuselage white (bright, unsaturated) on the axis.
+  function photoFuselage(s, photo) {
+    if (!photo) return null;
+    let best = 0;
+    let run = 0;
+    for (let d = -2; d >= -70; d--) {
+      const c = photo(s.at[0] + s.dir[0] * d * MM, s.at[1] + s.dir[1] * d * MM);
+      if (!c) return d > -40 ? null : best;
+      const white = Math.min(c[0], c[1], c[2]) >= 200 && Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]) <= 30;
+      run = white ? run + 1 : 0;
+      best = Math.max(best, run);
+    }
+    return best;
+  }
+
+  function stands(features, rules, photo) {
     const S = Wiring.osmSite;
     const r = Object.assign({ radius: 700, occupancy: 0.6, keepClear: 30 }, rules || {});
     const taxi = features.lines.filter((l) => l.tags.aeroway === 'taxiway' || l.tags.aeroway === 'taxilane');
@@ -245,8 +265,11 @@ Wiring.sceneryTraffic = (function () {
     list.sort((a, b) => Math.hypot(a.at[0], a.at[1]) - Math.hypot(b.at[0], b.at[1]));
     const placed = [];
     list.forEach((s) => {
-      if (hash(s.id) > r.occupancy || s.room < 36) return;
-      const size = s.room > 62 ? 'wide' : 'narrow';
+      const seen = photoFuselage(s, photo);
+      if (seen === null ? hash(s.id) > r.occupancy : seen < 12) return;
+      if (s.room < 36) return;
+      const size = s.room > 62 && (seen === null || seen > 45) ? 'wide' : 'narrow';
+      s.photo = seen !== null;
       const k = SIZES[size];
       const c = [s.at[0] - s.dir[0] * k.L * 0.4 * MM, s.at[1] - s.dir[1] * k.L * 0.4 * MM];
       const rad = (k.S / 2) * MM;
@@ -266,7 +289,9 @@ Wiring.sceneryTraffic = (function () {
     const E = env || {};
     const H = E.height || (() => 0);
     let lod = null;
-    const list = stands(features, r);
+    const photo = E.photo || null;
+    const list = stands(features, r, photo);
+    const vehicles = !photo || !!(r.photo && r.photo.vehicles);
     // Both sides drawn: the primitives are not all wound alike.
     const mats = {
       body: new THREE.MeshStandardMaterial({ map: fuselageTexture(), roughness: 0.32, metalness: 0.05 }),
@@ -314,6 +339,7 @@ Wiring.sceneryTraffic = (function () {
         instanced(a.dark, mats.dark, mx);
       }
       // a tug ahead of the nose and carts beside the aft hold on some stands
+      if (!vehicles) return;
       mine.forEach((s) => {
         const h = hash(`${s.id}gse`);
         const side = [-s.dir[1], s.dir[0]];
@@ -330,13 +356,13 @@ Wiring.sceneryTraffic = (function () {
         }
       });
     });
-    (r.vehicles || []).forEach((v) => {
+    (vehicles ? r.vehicles || [] : []).forEach((v) => {
       const at = v.en && E.plan ? E.plan(v.en[0], v.en[1]) : v.at;
       const dir = v.heading !== undefined && E.dir ? E.dir(v.heading) : v.dir || [1, 0];
       if (gse[v.kind] && at) gse[v.kind].push(place(at[0], at[1], dir, MM));
     });
     // parked cars and ground equipment in the parking places near the site
-    const filled = r.fill ? fill(features, r.fill, place, H, gse) : { cars: [], dollies: [], containers: [] };
+    const filled = r.fill && vehicles ? fill(features, r.fill, place, H, gse) : { cars: [], dollies: [], containers: [] };
     Object.keys(gse).forEach((kind) => {
       if (!gse[kind].length) return;
       const v = VEHICLES[kind]();
@@ -367,7 +393,7 @@ Wiring.sceneryTraffic = (function () {
       instanced(d.dark, mats.dark, filled.dollies);
     }
     if (filled.containers.length) instanced(VEHICLES.container().paint, mats.metal, filled.containers);
-    return { group, stands: list, filled: { cars: filled.cars.length, dollies: filled.dollies.length, containers: filled.containers.length, carts: gse.cart.length }, update: (camera) => { if (lod) lod.update(camera); } };
+    return { group, stands: list, filled: { cars: filled.cars.length, dollies: filled.dollies.length, containers: filled.containers.length, carts: gse.cart.length, fromPhoto: list.filter((x) => x.photo).length }, update: (camera) => { if (lod) lod.update(camera); } };
   }
 
   // Parking places near the site filled, by a fixed seed: cars in the mapped parking spaces and

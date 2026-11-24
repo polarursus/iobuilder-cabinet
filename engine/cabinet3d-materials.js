@@ -335,7 +335,8 @@ Wiring.cabinet3dMaterials = (function () {
   // Shared material of a preset in a colour (sRGB hex or a THREE.Color; used when the preset has
   // none). opts: { opacity, shade (factor on the colour), roughness, scale (mm per pattern tile),
   // context (an instance of its own for the surroundings), ground (a ground piece of the
-  // surroundings: coloured by the site's orthophoto where there is one) }.
+  // surroundings: coloured by the site's orthophoto where there is one), vertexColors (the
+  // geometry's colours multiply the preset's) }.
   function material(name, colour, opts) {
     const o = opts || {};
     const p = presetOf(name);
@@ -345,13 +346,13 @@ Wiring.cabinet3dMaterials = (function () {
     const roughness = o.roughness !== undefined ? o.roughness : p.roughness;
     const scale = o.scale || p.scale || 30;
     // Context (the surroundings) has its own instances: the section plane clips the unit's.
-    const key = `${name}|${c.getHexString()}|${opacity || 1}|${roughness}|${scale}${o.context ? '|ctx' : ''}${o.ground ? '|ground' : ''}`;
+    const key = `${name}|${c.getHexString()}|${opacity || 1}|${roughness}|${scale}${o.context ? '|ctx' : ''}${o.ground ? '|ground' : ''}${o.vertexColors ? '|vc' : ''}`;
     if (!cache.has(key)) {
       const see = opacity !== undefined && opacity < 1;
       const m = new THREE.MeshStandardMaterial({
         color: c, roughness: roughness === undefined ? 0.55 : roughness, metalness: p.metalness || 0,
         envMapIntensity: p.env === undefined ? 1 : p.env, side: THREE.DoubleSide, dithering: true,
-        transparent: see, opacity: see ? opacity : 1, depthWrite: !see
+        transparent: see, opacity: see ? opacity : 1, depthWrite: !see, vertexColors: !!o.vertexColors
       });
       m.userData.preset = name;
       if (p.texture && PATTERNS[p.texture]) decorate(m, texture(p.texture), scale, p.detail || 0.05, p.set, o.ground);

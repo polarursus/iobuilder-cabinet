@@ -3,14 +3,16 @@
 // Engineering readout of a project's arrival (scenery.js arrival, engine/arrival-sim.js): the
 // aircraft taxiing along its path and the camera head tracking the tyres in turn. Prints the
 // path, the speeds, the head angle over time and the peaks against the travel and the planning
-// rate. Usage: node tools/arrival-report.js [projects/<id>] [--csv]
+// rate. Usage: node tools/arrival-report.js [projects/<id>] [--csv] [--no-photo]
+// With an orthophoto (scenery.js ortho) the stands it shows an aircraft on are taken, as in the
+// page; --no-photo takes them by the occupancy rule instead.
 const fs = require('fs');
 const path = require('path');
 
 const project = process.argv.find((a) => a.startsWith('projects/')) || 'projects/lh-mvp';
 process.env.CABINET_PROJECT = project;
 const modules = require('./lib/modules');
-const W = modules.load(['tower-params.js', 'tower-sight.js', 'scenery.js', 'osm-site.js', 'site-terrain.js', 'osm-build.js', 'scenery-traffic.js', 'arrival-occlusion.js', 'arrival-sim.js']);
+const W = modules.load(['tower-params.js', 'tower-sight.js', 'scenery.js', 'osm-site.js', 'site-terrain.js', 'site-ortho.js', 'osm-build.js', 'scenery-traffic.js', 'arrival-occlusion.js', 'arrival-sim.js']);
 const S = W.scenery;
 const raw = JSON.parse(fs.readFileSync(path.join(modules.ROOT, S.osm.file), 'utf8'));
 const features = W.osmSite.parse(raw, S.location, S.north, S.osm.radius || 2000);
@@ -26,15 +28,28 @@ if (S.terrain) {
   const T = W.siteTerrain.fromBuffers(JSON.parse(fs.readFileSync(tf, 'utf8')), bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length));
   height = T.plan(S.north);
 }
+// the orthophoto's levels (scenery.js ortho, decoded by Python's PIL): the stands it shows taken
+let photo = null;
+if (S.ortho && W.siteOrtho && !process.argv.includes('--no-photo')) {
+  const hf = path.join(modules.ROOT, S.ortho.file);
+  const header = JSON.parse(fs.readFileSync(hf, 'utf8'));
+  const decode = 'import sys\nfrom PIL import Image\nsys.stdout.buffer.write(Image.open(sys.argv[1]).convert("RGB").tobytes())';
+  const levels = header.levels.map((lv) => ({
+    data: require('child_process').execFileSync('python3', ['-I', '-c', decode, path.join(path.dirname(hf), lv.file)], { maxBuffer: 64 << 20 }),
+    size: lv.size, half: lv.half, channels: 3
+  }));
+  const sample = W.siteOrtho.sampler(levels);
+  photo = (x, z) => sample(...toEN(x, z));
+}
 const P = W.towerParams;
 const sight = W.towerSight;
 const camera = { lens: W.site.lensHeight, travel: P.travel, over: P.limits.over, rate: 100, halfV: sight.halfV, halfH: sight.halfH, blocked: sight.blocked };
 const occluded = W.arrivalOcclusion.create({
   buildings: W.osmBuild.solids(features, S.osm, height),
-  stands: W.sceneryTraffic.stands(features, S.osm.traffic),
+  stands: W.sceneryTraffic.stands(features, S.osm.traffic, photo),
   height, aircraft: { wheelbase: S.arrival.aircraft.wheelbase, track: 7.59 }
 });
-const o = W.arrivalSim.configure({ spec: S.arrival, features, plan, height, camera, occluded });
+const o = W.arrivalSim.configure({ spec: S.arrival, features, plan, height, camera, occluded, location: S.location });
 const r = W.arrivalSim.run(o);
 const sm = r.summary;
 const f1 = (v) => (v === null || v === undefined ? '-' : v.toFixed(1));
