@@ -23,3 +23,12 @@ Elements: 418 (66 parking spaces, 79 service roads, 16 fences, 4 walls, 2 retain
          1 lift gate, 9 stop signs, 3 traffic signals, 2 give-way signs, 2 traffic signs, 13 street
          lamps, 96 aviation ground lights, 6 holding positions, ...); no kerbs, bollards, aeroway
          signs, stop bars or floodlights are mapped there.
+
+Surface and area polygons (third query, allowed by the user on 2026-11-24 because the first two
+lacked them): everything tagged surface, area:highway, area=yes, landuse or place within 400 m.
+File:    surface.json, 70766 bytes, sha256 98b54c90f45c8a210416e2e9bb26de5e01a17995e3f6c09160b5dd742c9a24b3
+Source:  Overpass API, https://overpass-api.de/api/interpreter (one POST of surface-query.overpassql)
+Fetched: 2026-11-24T16:11:32Z (osm3s timestamp_osm_base 2026-11-24T16:11:14Z)
+Elements: 56; no area:highway polygons and no asphalt areas near the unit (one closed asphalt way
+         farther off), the aprons concrete; the dark strips north and north-west of the unit are not
+         mapped as areas.
