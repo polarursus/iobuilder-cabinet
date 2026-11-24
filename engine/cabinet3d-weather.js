@@ -75,7 +75,8 @@ Wiring.renderWeather = (function () {
         windTo: [Math.cos(windRad) * n[0] + Math.sin(windRad) * e[0], Math.cos(windRad) * n[1] + Math.sin(windRad) * e[1]]
       },
       ambient: 0.05 + 0.1 * day * (1 - 0.3 * cloud) + 0.08 * cloud * day,
-      exposure: 0.95 + 0.45 * (1 - day) + 0.1 * cloud * day
+      // by day a third more than at night: the sky light and the probe carry the daylight now
+      exposure: (0.95 + 0.45 * (1 - day) + 0.1 * cloud * day) * (1 + 0.35 * day)
     };
   }
 

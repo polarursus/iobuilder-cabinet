@@ -130,7 +130,7 @@ Wiring.cabinet3dRender = (function () {
       const P = Wiring.cabinet3dPbr;
       const photo = Wiring.cabinet3dPhoto.create(stage, {
         hide: () => [sky.dome, precip.group, sun]
-          .concat(scenery.site ? [scenery.site.grass.group, scenery.site.trees.group, scenery.site.glow] : [])
+          .concat(scenery.site ? [scenery.site.grass.group, scenery.site.trees.group, scenery.site.traffic.group, scenery.site.glow] : [])
           .concat(stage.cut && stage.cut.objects ? stage.cut.objects() : [])
           .concat(scene.children.filter((o) => /^(sim-|cfd-)/.test(o.name) || o.userData.meter)),
         ground: () => scenery.ground,

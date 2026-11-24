@@ -147,9 +147,11 @@ Wiring.sceneryGeom = (function () {
       head.raycast = noRaycast;
       group.add(head);
       halo(m.at[0], h - 300, m.at[1], m.colour || '#fff1d6', 5000, 1.4);
-      // No distance decay (the scene is in millimetres; three's physical decay would need
-      // candela times a million): the light holds to its range and fades at its end.
-      const spot = new THREE.SpotLight(m.colour || '#fff1d6', 0, h * 6, 0.75, 0.6, 0);
+      // Inverse-square fall-off in scene units (mm): the intensity is set from the mast height,
+      // so the apron under the mast is lit about like the unit and the light thins out with
+      // distance instead of flooding the whole range evenly.
+      const spot = new THREE.SpotLight(m.colour || '#fff1d6', 0, h * 6, 0.75, 0.6, 2);
+      spot.userData.height = h;
       spot.position.set(m.at[0], h - 400, m.at[1]);
       spot.target.position.set(m.aim[0], 0, m.aim[1]);
       group.add(spot, spot.target);
@@ -179,7 +181,7 @@ Wiring.sceneryGeom = (function () {
     function setWeather(w) {
       const glow = w && typeof w.lights === 'number' ? w.lights : 0;
       lamps.forEach((m) => { m.emissiveIntensity = 0.15 + 2.5 * glow; });
-      masts.forEach((s) => { s.intensity = 0.25 * Math.PI * glow; });
+      masts.forEach((s) => { s.intensity = 1.1 * s.userData.height * s.userData.height * glow; });
       if (site) site.built.setWeather(w);
     }
 

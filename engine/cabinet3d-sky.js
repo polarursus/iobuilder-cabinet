@@ -200,8 +200,9 @@ Wiring.cabinet3dSky = (function () {
     dome.renderOrder = -1000;
     dome.raycast = () => {};
     dome.scale.setScalar(1000);
+    // centred on the camera in world space (the reflection probe's cameras are children)
     dome.onBeforeRender = (r, s, camera) => {
-      dome.position.copy(camera.position);
+      dome.position.setFromMatrixPosition(camera.matrixWorld);
       dome.updateMatrixWorld();
     };
     const pmrem = new THREE.PMREMGenerator(renderer);

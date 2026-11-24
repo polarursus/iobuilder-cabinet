@@ -223,8 +223,15 @@ Wiring.sceneryTraffic = (function () {
       const dx = end[0] - pts[k][0];
       const dz = end[1] - pts[k][1];
       const l2 = Math.hypot(dx, dz) || 1;
-      list.push({ id: l.id, at: end, dir: [dx / l2, dz / l2] });
+      list.push({ id: l.id, at: end, dir: [dx / l2, dz / l2], named: !!ref });
     });
+    // stand lines ending within 20 m of each other are variants of one stand (the named one kept)
+    list.sort((a, b) => (b.named ? 1 : 0) - (a.named ? 1 : 0));
+    for (let i = 0; i < list.length; i++) {
+      for (let j = list.length - 1; j > i; j--) {
+        if (Math.hypot(list[i].at[0] - list[j].at[0], list[i].at[1] - list[j].at[1]) < 20 * MM) list.splice(j, 1);
+      }
+    }
     // size from the room to the next stand, then greedy placement nearest the site first
     list.forEach((s) => {
       s.room = list.reduce((m, o) => (o === s ? m : Math.min(m, Math.hypot(o.at[0] - s.at[0], o.at[1] - s.at[1]))), Infinity) / MM;

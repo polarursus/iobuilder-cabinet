@@ -7,8 +7,8 @@ window.Wiring = window.Wiring || {};
 // materials (colour, roughness, metalness, opacity), lit by the rendered view's sky and clouds
 // (without the sun disc) and a directional light for the computed sun. It does not take
 // the section plane, the overlays (air result, paths), the texture sets (they live in shader code
-// of the rendered view; the ground gets flat colours), the grass blades and trees, fog, rain or
-// snow: the note says so. Labels stay on top.
+// of the rendered view; the ground gets flat colours), the grass blades, trees, aircraft and
+// vehicles (instanced), fog, rain or snow: the note says so. Labels stay on top.
 //   create(stage, ctx) -> { start(look, sunDir, sky), stop(), moved(), draw(), active(), tracing(),
 //     done(), samples() }
 //   ctx: { hide: () => [Object3D], ground: () => [Mesh], groundColour(mesh) -> Color, say(text) }
@@ -90,7 +90,7 @@ Wiring.cabinet3dPhoto = (function () {
           tracer.setScene(scene, camera);
           const unsupported = look.precip.kind !== 'none' || look.fog.density > 2e-6;
           const cut = stage.cut && stage.cut.isOn && stage.cut.isOn();
-          ctx.say(`Photo: path traced while the camera stands still${cut ? '; the section plane is not traced (the whole unit shows)' : ''}${unsupported ? '; rain, snow and fog are not traced' : ''}; texture sets, grass, trees, the air result and the overlays are not traced`);
+          ctx.say(`Photo: path traced while the camera stands still${cut ? '; the section plane is not traced (the whole unit shows)' : ''}${unsupported ? '; rain, snow and fog are not traced' : ''}; texture sets, grass, trees, aircraft and vehicles, the air result and the overlays are not traced`);
           resolve();
         }, 30);
       }));
