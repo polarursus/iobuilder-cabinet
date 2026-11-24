@@ -7,8 +7,11 @@ window.Wiring = window.Wiring || {};
 // surroundings move and turn the other way (the scenery group's transform), and the camera moves
 // with them, so on screen the map stays still and the unit moves. The readout gives the latitude,
 // longitude and home bearing live.
-// The page cannot write project files: Copy gives the lines for the project's scenery.js
-// (location and HOME). Until they are saved and the page reloaded, the place and bearing in memory
+// Save writes the placement into the project's scenery.js through the local server (POST
+// /api/site/place, serve.py with tools/site_place.py: the location and HOME lines only, a backup
+// of the previous file outside the repository), then reloads the page, so everything is built
+// for the saved placement; air runs then go stale by the existing rule. Copy gives the same lines
+// to paste by hand (a server without the route says so). Until saved, the place and bearing in memory
 // (Wiring.scenery location, home, north) follow the placement, so the sun follows it and the air
 // runs computed for the saved placement show as stale (site-climate siteChanged); the arrival
 // readout stays the one of the saved placement, which the note says. Reset returns to the saved
@@ -129,9 +132,11 @@ Wiring.cabinet3dPlace = (function () {
         ['From saved', moved() ? `${dist.toFixed(1)} m${towards}, turned ${d >= 0 ? '+' : ''}${d.toFixed(1)} deg` : 'none']
       ];
       readout.innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+      const saveBtn = el('save');
+      if (saveBtn) saveBtn.disabled = !moved();
       snippet.value = `    location: { lat: ${f6(p.lat)}, lon: ${f6(p.lon)} },\n  const HOME = ${Number(home().toFixed(1))};`;
       note.textContent = moved()
-        ? 'Not saved: the page cannot write the project. Copy the two lines into the project\'s scenery.js (location, and HOME at its top) and reload. Until then the sun follows this placement, the air runs computed for the saved one are marked stale, and the arrival readout is still the saved placement\'s.'
+        ? 'Not saved yet: Save writes it into the project\'s scenery.js and reloads (or copy the two lines: location, and HOME at its top). Until then the sun follows this placement, the air runs computed for the saved one are marked stale, and the arrival readout is still the saved placement\'s.'
         : 'The saved placement (the project\'s scenery.js).';
     }
 
@@ -231,6 +236,33 @@ Wiring.cabinet3dPlace = (function () {
         commit();
       });
     });
+    const project = () => (Wiring.projectLoader && Wiring.projectLoader.entry ? Wiring.projectLoader.entry.id : null);
+    const saveBtn = el('save');
+    if (saveBtn) {
+      saveBtn.addEventListener('click', () => {
+        const id = project();
+        if (!id || !moved()) return;
+        const p = latLon();
+        saveBtn.disabled = true;
+        note.textContent = 'Saving the placement into the project\'s scenery.js...';
+        fetch(`/api/site/place?project=${encodeURIComponent(id)}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ lat: Number(f6(p.lat)), lon: Number(f6(p.lon)), home: Number(home().toFixed(1)) })
+        }).then((r) => r.json().catch(() => ({})).then((body) => ({ r, body }))).then(({ r, body }) => {
+          if (r.ok && body.saved) {
+            note.textContent = `Saved (${body.moved} m from the previous place). Reloading for the saved placement.`;
+            setTimeout(() => window.location.reload(), 600);
+            return;
+          }
+          saveBtn.disabled = false;
+          if (r.status === 404 || r.status === 501) note.textContent = 'This server does not take saves yet (it needs a restart): copy the lines into scenery.js instead.';
+          else note.textContent = `Not saved: ${body.error || `HTTP ${r.status}`}`;
+        }, () => {
+          saveBtn.disabled = false;
+          note.textContent = 'Not saved: the server did not answer. Copy the lines into scenery.js instead.';
+        });
+      });
+    }
     el('reset').addEventListener('click', () => {
       setPlacement([0, 0], 0);
       commit();

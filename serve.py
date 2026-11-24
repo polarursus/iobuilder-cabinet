@@ -23,6 +23,7 @@ import urllib.parse
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from sim_jobs import SimJobs  # noqa: E402
+from site_place import SitePlace, MAX_BODY as MAX_PLACE_BODY  # noqa: E402
 DATA_DIR = os.path.join(ROOT, "data")
 REGISTRY = os.path.join(ROOT, "projects", "registry.js")
 PROJECT_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
@@ -238,6 +239,20 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self._send_json(200, {"rev": doc["rev"], "fileId": doc["fileId"], "project": paths["id"]})
 
     def do_POST(self):
+        # The unit's placement into the project's scenery.js (tools/site_place.py): the location
+        # and HOME lines only, never the state.
+        if self._route() == "/api/site/place":
+            length = int(self.headers.get("Content-Length") or 0)
+            if length <= 0 or length > MAX_PLACE_BODY:
+                self._send_json(400, {"error": "the placement must come as a small JSON body"})
+                return
+            try:
+                body = json.loads(self.rfile.read(length).decode("utf-8"))
+            except (ValueError, UnicodeDecodeError):
+                self._send_json(400, {"error": "the body is not JSON"})
+                return
+            self._send_json(*site_place.save(self._query_value("project"), body))
+            return
         # On-demand air study runs (tools/sim_jobs.py); nothing else takes a POST.
         if self._route() != "/api/sim/run":
             self._send_json(404, {"error": "not found"})
@@ -265,11 +280,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         super().end_headers()
 
     def log_message(self, fmt, *args):
-        if self.command == "PUT" or (len(args) > 1 and str(args[1]).startswith(("4", "5"))):
+        if self.command in ("PUT", "POST") or (len(args) > 1 and str(args[1]).startswith(("4", "5"))):
             sys.stderr.write("%s %s\n" % (self.log_date_time_string(), fmt % args))
 
 
 sim_jobs = SimJobs(ROOT, read_registry)
+site_place = SitePlace(ROOT, read_registry)
 
 
 def stop(signum, frame):
