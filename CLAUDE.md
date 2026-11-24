@@ -166,20 +166,37 @@ else the project's `scenery.js` caseEnv by case id), choosing a run sets the env
 other environment shows `Wiring.simEstimate.estimate(env)` with Compute this
 (`Wiring.simRuns.request`). View > Render (off by default; `engine/cabinet3d-render.js`) draws
 the site's surroundings (`engine/scenery-geom.js`, data in the project's `scenery.js`: display
-only, no sim input, no lengths) under a sky dome (`engine/cabinet3d-sky.js`: the HDR sky by day,
-dawn and dusk colours, night with stars, overcast blend), the sun from the place and the local
-time (`engine/sun-position.js`, `engine/cabinet3d-weather.js`) with soft shadows, rain and snow
+only, no sim input, no lengths) under a physical sky (`engine/cabinet3d-sky.js`: Preetham
+daylight, raymarched clouds to the cloud cover drifting with the wind, night sky with stars,
+baked into an equirectangular image in bands and prefiltered as the light), the sun from the
+place and the local time (`engine/sun-position.js`, `engine/cabinet3d-weather.js`) with cascaded
+shadows whose range follows the view, rain and snow
 (`engine/cabinet3d-precip.js`), wet, snowy and frosted surfaces (the materials' weather uniforms),
 photographic texture sets (`engine/cabinet3d-pbr.js`: concrete, asphalt, grass, brushed metal,
 powder coat, rubber; mapped from three sides with a second rotated read against tiling) and a
 mirror image on wet paving (`engine/cabinet3d-reflect.js`), drawn through
 `engine/cabinet3d-render-pipeline.js` (float depth with stencil, GTAO, height fog with lamp halos
-from `engine/cabinet3d-fog.js`, bloom, temporal accumulation while the view stands still, ACES
-with dithering, FXAA while moving) with cascaded sun shadows (three's SunLight). The section plane
+from `engine/cabinet3d-fog.js`, bloom, temporal accumulation while the view stands still and,
+with a floor on the new frame's weight, while rain, grass or clouds move; PBR Neutral tone
+mapping with a gentle grade and dithering, FXAA while moving) with cascaded sun shadows (three's
+SunLight) and a reflection probe beside the unit as the image-based light. The section plane
 cuts only the unit: per-material clipping on the materials of `stage.sections`; the surroundings
 use their own `context` material instances. View > Photo (`engine/cabinet3d-photo.js`) path-traces
-the view with three-gpu-pathtracer while the camera stands still; it leaves out the section, the
-texture sets, the overlays and the weather, and its note says so.
+the view with three-gpu-pathtracer while the camera stands still, lit by the same sky; it leaves
+out the section, the texture sets, grass, trees, aircraft and vehicles, the overlays, fog, rain and
+snow, and its note says so.
+
+A project's `scenery.js` may give `osm`: the site from an OpenStreetMap extract stored in the
+project (lh-mvp: `projects/lh-mvp/site-osm/`, the raw Overpass JSON with its query and ODbL note;
+the view shows the OpenStreetMap credit while it is drawn). The engine turns it into 3D generically:
+`engine/osm-site.js` (features in the site plan, local east-north metres around the place),
+`engine/osm-ground.js` (land use, aprons, roads, taxiways and runways at width with their paint),
+`engine/osm-build.js` (buildings by height and look, barriers, aviation lights, lamps, windsocks),
+`engine/scenery-trees.js` (instanced trees, two levels of detail split per tree),
+`engine/scenery-grass.js` (instanced blades near the camera on the grass near the site, swaying with
+the wind) and `engine/scenery-traffic.js` (generic white airliners on the stands, tugs, carts,
+vans); what each kind is drawn with, widths, heights and shares stay in the project's `osm` rules.
+Entries of the project scenery marked `generic` are the stand-in without the extract.
 
 three.js is r187 as ES modules: the import map in wiring.html maps `three`, `three/addons/`,
 `three-mesh-bvh` and `three-gpu-pathtracer` into vendor/, and `engine/three-boot.js` (core,
@@ -193,6 +210,5 @@ jsDelivr listing, Poly Haven and ambientCG; the texture list with URLs, sizes an
 `vendor/textures/SOURCES.txt`): three@0.187.0 build and the examples/jsm files used
 (`vendor/three-0.187.0/`), three-mesh-bvh@0.9.18, three-gpu-pathtracer@0.0.28, CC0 maps from Poly
 Haven (brushed_concrete_03 2k, clean_asphalt 1k, sparse_grass 1k) and ambientCG (Metal012,
-Metal027, Rubber004, 1K), and the sky `vendor/polyhaven/qwantani_noon_puresky_2k.hdr` (Qwantani
-Noon (Pure Sky), Greg Zaal and Jarod Guest, Poly Haven, CC0). The place is never sent anywhere;
-nothing else is downloaded.
+Metal027, Rubber004, 1K). The place was sent once, in the user-approved Overpass query of the
+OpenStreetMap extract; nothing else is sent or downloaded at run time.
