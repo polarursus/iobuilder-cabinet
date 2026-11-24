@@ -10,7 +10,10 @@ window.Wiring = window.Wiring || {};
 //                   metres east and north of the site point; sample gives [r, g, b] (sRGB 0..255)
 //                   of the finest level that covers the point, or null, and its pixel size m;
 //                   opts.gain scales the photo's colour as an albedo (aerial photos are
-//                   stretched bright; the gain brings paving to its measured lightness)
+//                   stretched bright; the gain brings paving to its measured lightness);
+//                   opts.location: the site's current location, when it differs from the
+//                   point the levels were built around (a saved placement), the photo is read
+//                   shifted by the difference (tools/ortho-build.py centres it again)
 //   sampler(levels) the same read over pixel arrays (the Node tools)
 //   active()       the loaded ortho or null
 //   uniforms       shared by every ground material; setFrame(matrix) maps world to east-north
@@ -33,15 +36,19 @@ Wiring.siteOrtho = (function () {
     orthoHalf: { value: new THREE.Vector3(1, 1, 1) },
     orthoFrame: { value: new THREE.Matrix4() },
     orthoOn: { value: 0 },
-    orthoGain: { value: 1 }
+    orthoGain: { value: 1 },
+    orthoShift: { value: new THREE.Vector2(0, 0) }
   });
   let current = null;
   let shown = true;
 
   // Bilinear read of the finest level that covers (E, N): [r, g, b] (0..255) with .pixel (m), or
   // null. levels: [{ data (row 0 north), size, half m, channels }], finest first.
-  function sampler(levels) {
-    return (E, N) => {
+  function sampler(levels, shift) {
+    const sh = shift || [0, 0];
+    return (e, n) => {
+      const E = e - sh[0];
+      const N = n - sh[1];
       for (const p of levels) {
         if (!p) continue;
         const reach = p.half * FADE[0];
@@ -100,7 +107,12 @@ Wiring.siteOrtho = (function () {
         u.orthoOn.value = shown ? 1 : 0;
         u.orthoGain.value = opts && opts.gain ? opts.gain : 1;
 
-        const sample = sampler(pixels);
+        // east-north metres of the point the levels were built around, seen from the location
+        const loc = opts && opts.location;
+        const k = (Math.PI / 180) * 6378137;
+        const shift = loc && header.site ? [(header.site.lon - loc.lon) * k * Math.cos((loc.lat * Math.PI) / 180), (header.site.lat - loc.lat) * k] : [0, 0];
+        u.orthoShift.value.set(shift[0], shift[1]);
+        const sample = sampler(pixels, shift);
         current = {
           header, levels, textures, sample,
           // the pixel copies are only needed while the site is built
@@ -127,13 +139,15 @@ Wiring.siteOrtho = (function () {
       'uniform sampler2D orthoMap0, orthoMap1, orthoMap2;',
       'uniform vec3 orthoHalf;',
       'uniform float orthoOn, orthoGain;',
+      'uniform vec2 orthoShift;',
       'varying vec2 vOrthoEN;',
       'vec4 orthoLevel( sampler2D t, float h, vec2 en ) {',
       '\tvec2 uv = en / ( 2.0 * h ) + 0.5;',
       `\tfloat w = 1.0 - smoothstep( ${FADE[0].toFixed(2)}, ${FADE[1].toFixed(2)}, max( abs( en.x ), abs( en.y ) ) / h );`,
       '\treturn vec4( texture2D( t, uv ).rgb, w );',
       '}',
-      'vec4 orthoColour( vec2 en ) {',
+      'vec4 orthoColour( vec2 at ) {',
+      '\tvec2 en = at - orthoShift;',
       '\tvec4 c2 = orthoLevel( orthoMap2, orthoHalf.z, en );',
       '\tvec4 c1 = orthoLevel( orthoMap1, orthoHalf.y, en );',
       '\tvec4 c0 = orthoLevel( orthoMap0, orthoHalf.x, en );',

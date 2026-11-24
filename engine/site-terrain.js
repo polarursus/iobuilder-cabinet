@@ -3,7 +3,11 @@ window.Wiring = window.Wiring || {};
 // Terrain of a project's rendered surroundings (tools/terrain-build.js output): three square grids
 // of heights relative to the site point, in local east-north metres around it (the local tangent
 // plane of osm-site.js), near (fine) to far (coarse). Display only.
-//   load(url)          -> promise of the terrain, or null when the files are missing
+//   load(url, location) -> promise of the terrain, or null when the files are missing; with the
+//                       site's current location ({ lat, lon }) the grids, built around the
+//                       header's site point, are read shifted to it and their heights taken from
+//                       the ground there (a placement saved since the last build: run
+//                       tools/terrain-build.js to centre them again)
 //   terrain.height(E, N)        metres above the site point (the finest grid that covers it, 0
 //                               beyond the far grid or where no source covers)
 //   terrain.plan(north)         (x, z) mm in the site plan -> mm above the site ground
@@ -12,14 +16,22 @@ window.Wiring = window.Wiring || {};
 Wiring.siteTerrain = (function () {
   'use strict';
 
-  function load(url) {
+  function load(url, location) {
     const bin = url.replace(/\.json$/, '.bin');
     return Promise.all([fetch(url, { cache: 'no-cache' }), fetch(bin, { cache: 'no-cache' })])
       .then(([a, b]) => (a.ok && b.ok ? Promise.all([a.json(), b.arrayBuffer()]) : null))
-      .then((r) => (r ? make(r[0], r[1]) : null), () => null);
+      .then((r) => (r ? make(r[0], r[1], location) : null), () => null);
   }
 
-  function make(header, buffer) {
+  // east-north metres of the point a grid was built around, seen from the current location
+  function shiftOf(header, location) {
+    if (!location || !header.site) return [0, 0];
+    const k = (Math.PI / 180) * 6378137;
+    return [(header.site.lon - location.lon) * k * Math.cos((location.lat * Math.PI) / 180), (header.site.lat - location.lat) * k];
+  }
+
+  function make(header, buffer, location) {
+    const shift = shiftOf(header, location);
     const grids = ['near', 'mid', 'far'].filter((k) => header.grids[k]).map((k) => {
       const g = header.grids[k];
       return Object.assign({ name: k, v: new Int16Array(buffer, g.offset, g.n * g.n) }, g);
@@ -37,13 +49,15 @@ Wiring.siteTerrain = (function () {
       if (q.some((v) => v === g.nodata)) return null;
       return ((q[0] * (1 - fx) + q[1] * fx) * (1 - fy) + (q[2] * (1 - fx) + q[3] * fx) * fy) * g.scale;
     }
-    function height(E, N) {
+    function raw(E, N) {
       for (const g of grids) {
         const v = sample(g, E, N);
         if (v !== null) return v;
       }
       return 0;
     }
+    const ground = raw(-shift[0], -shift[1]);
+    const height = (E, N) => raw(E - shift[0], N - shift[1]) - ground;
     const axes = (north) => {
       const l = Math.hypot(north[0], north[1]) || 1;
       const n = [north[0] / l, north[1] / l];

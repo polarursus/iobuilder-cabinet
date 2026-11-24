@@ -76,7 +76,8 @@ Wiring.sceneryGeom = (function () {
   }
 
   // extras: { terrain (site-terrain.js), aircraft (the loaded aircraft model), ortho (the site's
-  // orthophoto, site-ortho.js: the ground's colour, the paint check and the roof colours) }
+  // orthophoto, site-ortho.js: the ground's colour, the paint check and the roof colours),
+  // buildings (the measured buildings file, tools/building-heights.js) }
   function build(spec, northVec, osmRaw, extras) {
     const X = extras || {};
     const north = northVec || [0, 1];
@@ -271,7 +272,9 @@ Wiring.sceneryGeom = (function () {
       group.add(m);
       ground.push(m);
     });
-    const built = Wiring.osmBuild.build(features, o, material, H, photo);
+    // the buildings measured from the surface model (tools/building-heights.js), by way id
+    const measured = X.buildings && X.buildings.buildings ? X.buildings.buildings : null;
+    const built = Wiring.osmBuild.build(features, o, material, H, { photo, measured });
     const trees = Wiring.sceneryTrees.build(features, o.trees, H);
     // east-north metres and bearings in the site plan
     const plan = (E, N) => [(E * east[0] + N * n[0]) * 1000, (E * east[1] + N * n[1]) * 1000];
@@ -286,7 +289,7 @@ Wiring.sceneryGeom = (function () {
     group.add(built.group, trees.group, traffic.group, grass.group);
     // the placement it was built for (the place tool moves the group from it)
     const location = { lat: spec.location.lat, lon: spec.location.lon };
-    return { features, built, trees, traffic, grass, glow: built.glow, plan, dir, height: H, paintCheck: flatGround.paintCheck, photo, location, home: spec.home, north: n };
+    return { features, built, trees, traffic, grass, glow: built.glow, plan, dir, height: H, paintCheck: flatGround.paintCheck, photo, measured, location, home: spec.home, north: n };
   }
 
   return { build };

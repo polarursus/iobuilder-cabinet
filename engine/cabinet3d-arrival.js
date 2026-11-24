@@ -29,7 +29,7 @@ Wiring.cabinet3dArrival = (function () {
     let result;
     try {
       const occluded = Wiring.arrivalOcclusion ? Wiring.arrivalOcclusion.create({
-        buildings: Wiring.osmBuild.solids(o.site.features, o.spec.osm, o.site.height),
+        buildings: Wiring.osmBuild.solids(o.site.features, o.spec.osm, o.site.height, o.site.measured),
         stands: o.site.traffic.stands || [], height: o.site.height,
         aircraft: { wheelbase: A.aircraft.wheelbase, track: A.aircraft.track || 7.59 }
       }) : null;

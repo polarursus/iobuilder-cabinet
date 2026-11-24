@@ -8,8 +8,15 @@ window.Wiring = window.Wiring || {};
 // walls, hedges, kerbs, guard rails and barriers along their lines; street furniture (signs,
 // traffic signals, lift gates, gates, bollards, street cabinets); aviation ground lights, street
 // lamps, masts and windsocks, whose lamps glow by night as soft points (they feed the bloom).
-//   build(features, rules, material(preset, opts), height(x, z) mm, photo) -> { group, glow: Points,
-//     setWeather({ lights }), setWind(dirPlan [x, z], speed m/s), roofs: { photo, total } }
+//   build(features, rules, material(preset, opts), height(x, z) mm, opts) -> { group, glow: Points,
+//     setWeather({ lights }), setWind(dirPlan [x, z], speed m/s), roofs: { photo, total }, measured }
+//   opts: { photo, measured }: measured = the buildings measured from a surface model by way id
+//   (tools/building-heights.js, shapes as engine/building-roof.js): a measured building stands at
+//   its measured height with its roof form (gable, dome, parts of a complex at their levels) in
+//   place of the rule height; measured roofs get no invented rooftop units; an outline the
+//   surface model shows empty keeps the rule.
+//   solids(features, rules, height, measured) -> [{ id, name, ring, b, bottom, top, height,
+//     roofAt(x, z) mm or null for a flat top }]
 // With the site's orthophoto (photo: (x, z) plan mm -> [r, g, b] sRGB 0..255, or null) each roof
 // takes the median colour the photo shows inside its outline, away from the edges (the photo is
 // not a true orthophoto: tall roofs lean outwards by a metre or two).
@@ -114,11 +121,13 @@ Wiring.osmBuild = (function () {
     return { map: tex(cc, true), rough: tex(rc, false) };
   }
 
-  function heightOf(a, rules, area) {
+  function heightOf(a, rules, area, measured) {
     const t = a.tags;
     const b = rules.buildings || {};
     const ids = b.ids || {};
     if (ids[a.id]) return ids[a.id];
+    const m = measured && measured[a.id];
+    const shape = m && m.kind !== 'absent' ? m : null;
     const type = t.building && t.building !== 'yes' ? t.building : t.aeroway === 'hangar' ? 'hangar' : t.aeroway === 'terminal' ? 'terminal' : t.building || 'yes';
     const base = Object.assign({}, TYPES[type] || TYPES.yes, (b.types || {})[type] || {});
     // a rule may also stand in for a level count it names (maxLevels: single-storey halls are tall)
@@ -136,6 +145,10 @@ Wiring.osmBuild = (function () {
     if (!h && t['building:levels'] && !ruled) h = parseFloat(t['building:levels']) * level + 1;
     if (!h) h = base.height;
     const min = parseFloat(t.min_height) || (t['building:min_level'] ? parseFloat(t['building:min_level']) * level : 0);
+    if (shape) {
+      const wall = Wiring.buildingRoof.wall(shape);
+      return { height: wall * MM, min: 0, look: base.look, shape, top: Wiring.buildingRoof.top(shape) * MM };
+    }
     return { height: h * MM, min: min * MM, look: base.look };
   }
 
@@ -168,7 +181,7 @@ Wiring.osmBuild = (function () {
     return med.map((v, k) => Math.max(0.15, Math.min(4, lin(v) / Math.max(0.02, [own.r, own.g, own.b][k]))));
   }
 
-  function buildings(features, rules, material, group, photo) {
+  function buildings(features, rules, material, group, photo, measured) {
     const S = Wiring.osmSite;
     const stats = { photo: 0, total: 0 };
     const walls = {};
@@ -177,14 +190,62 @@ Wiring.osmBuild = (function () {
     const tmp = new THREE.Color();
     const domes = [];
     const units = [];
+    const R = Wiring.buildingRoof;
+    // triangles of a roof form (y in m above the base) into a store: flat normals, the roof colour
+    const pushTris = (store, tris, base, rc) => {
+      for (let i = 0; i < tris.length; i += 9) {
+        const v = [0, 3, 6].map((o) => [tris[i + o], base + tris[i + o + 1] * MM, tris[i + o + 2]]);
+        const n = new THREE.Vector3(v[1][0] - v[0][0], v[1][1] - v[0][1], v[1][2] - v[0][2])
+          .cross(new THREE.Vector3(v[2][0] - v[0][0], v[2][1] - v[0][1], v[2][2] - v[0][2])).normalize();
+        v.forEach((p) => {
+          store.pos.push(p[0], p[1], p[2]);
+          store.nrm.push(n.x, n.y, n.z);
+          if (rc) store.col.push(rc[0], rc[1], rc[2]);
+        });
+      }
+    };
+    // vertical faces (gable and row ends, the sides of a complex's parts) into a wall store: the
+    // facade texture by bay along the face and storey up it, the building's tint
+    const pushWall = (store, tris, base, look, tint) => {
+      const at = store.pos.length;
+      pushTris(store, tris, base, [tint.r, tint.g, tint.b]);
+      for (let i = at; i < store.pos.length; i += 3) {
+        const nx = store.nrm[i];
+        const nz = store.nrm[i + 2];
+        store.uv.push((store.pos[i] * -nz + store.pos[i + 2] * nx) / look.bay, (store.pos[i + 1] - base) / look.storey);
+      }
+    };
+    // a box of a complex's part: rectangle a0..a1 x b0..b1 of the building frame (m), y0..y1 m
+    const boxFaces = (ob, blk) => {
+      const P = (a, b, y) => [ob.c[0] + (ob.u[0] * a + ob.v[0] * b) * MM, y, ob.c[1] + (ob.u[1] * a + ob.v[1] * b) * MM];
+      const [a0, a1] = blk.a;
+      const [b0, b1] = blk.b;
+      const q = (p1, p2, p3, p4) => p1.concat(p2, p3, p1, p3, p4);
+      const top = q(P(a0, b0, blk.y1), P(a0, b1, blk.y1), P(a1, b1, blk.y1), P(a1, b0, blk.y1));
+      const sides = [].concat(
+        q(P(a0, b0, blk.y0), P(a1, b0, blk.y0), P(a1, b0, blk.y1), P(a0, b0, blk.y1)),
+        q(P(a1, b0, blk.y0), P(a1, b1, blk.y0), P(a1, b1, blk.y1), P(a1, b0, blk.y1)),
+        q(P(a1, b1, blk.y0), P(a0, b1, blk.y0), P(a0, b1, blk.y1), P(a1, b1, blk.y1)),
+        q(P(a0, b1, blk.y0), P(a0, b0, blk.y0), P(a0, b0, blk.y1), P(a0, b1, blk.y1)));
+      return { top, sides };
+    };
     features.areas.forEach((a) => {
       const t = a.tags;
       if (!t.building && t.aeroway !== 'hangar' && t.aeroway !== 'terminal') return;
       if (t['building:part'] || t.location === 'underground') return;
       const area = Math.abs(S.ringArea(a.rings[0]));
       if (area < 4e6) return;
-      const h = heightOf(a, rules, area);
-      if (h.height <= h.min) return;
+      const h = heightOf(a, rules, area, measured);
+      const shape = h.shape || null;
+      // an open complex: only its parts stand, the outline is ground
+      const outline = !(shape && shape.kind === 'levels' && shape.open);
+      if (h.height <= h.min && outline) return;
+      const ob = shape ? R.frameOf(a.rings[0], shape) : null;
+      const shaped = shape ? R.faces(shape, ob, MM) : null;
+      // a gable or sawtooth too far from its rectangle stands flat at its mean height
+      if (shape && !shaped && (shape.kind === 'gable' || shape.kind === 'sawtooth')) {
+        h.height = (shape.kind === 'gable' ? (shape.h + shape.ridge) / 2 : (shape.low + shape.high) / 2) * MM;
+      }
       const look = LOOKS[h.look] || LOOKS.industrial;
       // on the terrain: the lowest ground under its outline
       const base = Math.min(...a.rings[0].map(([x, z]) => H(x, z)));
@@ -197,7 +258,7 @@ Wiring.osmBuild = (function () {
       }
       if (mapped) tmp.copy(mapped);
       else tmp.set(look.tints[Math.floor(hash(a.id) * look.tints.length)]);
-      if (h.look !== 'roof') {
+      if (h.look !== 'roof' && outline) {
         const w = add(walls, h.look);
         a.rings.forEach((ring) => {
           const n = ring.length;
@@ -233,18 +294,36 @@ Wiring.osmBuild = (function () {
           }
         });
       }
-      // tanks: a shallow dome; large halls: north-light rows and rooftop units
+      // tanks: a shallow dome (measured, or a quarter of the radius); large halls: north-light
+      // rows and, unmeasured, rooftop units
       if (h.look === 'tank') {
-        domes.push({ ring: a.rings[0], top: base + h.height });
+        domes.push({ ring: a.rings[0], top: base + h.height, rise: shape && shape.kind === 'dome' ? shape.rise * MM : null, flat: !!shape && shape.kind !== 'dome' });
         return;
       }
-      const big = (h.look === 'hangar' || h.look === 'industrial') && area > 4e9 && t['roof:shape'] !== 'gabled';
-      if (big) units.push({ a, top: base + h.height, area });
+      const big = (h.look === 'hangar' || h.look === 'industrial') && area > 4e9 && t['roof:shape'] !== 'gabled' && (!shape || shape.kind === 'flat' || shape.kind === 'levels');
+      if (big && !shape) units.push({ a, top: base + h.height, area });
       const preset = big ? 'roof-sawtooth' : look.roof;
       const r = add(roofs, preset);
       const rc = roofColour(a, photo, material(preset).color) || [1, 1, 1];
       stats.total++;
       if (rc[0] !== 1 || rc[1] !== 1 || rc[2] !== 1) stats.photo++;
+      if (shape) stats.measured = (stats.measured || 0) + 1;
+      // the parts of a complex above its lowest level
+      if (shape && shape.kind === 'levels') {
+        R.blocks(shape, ob, MM).forEach((blk) => {
+          const f = boxFaces(ob, blk);
+          pushTris(r, f.top, base, rc);
+          pushWall(add(walls, h.look), f.sides, base, look, tmp);
+        });
+      }
+      // a gable or north-light rows over the building's rectangle
+      if (shaped) {
+        pushTris(r, shaped.roof, base, rc);
+        pushWall(add(walls, h.look), shaped.ends, base, look, tmp);
+        if (shaped.glass.length) pushTris(add(roofs, 'plastic-dark'), shaped.glass, base, [1, 1, 1]);
+        return;
+      }
+      if (!outline) return;
       const contour = a.rings[0].map(([x, z]) => new THREE.Vector2(x, z));
       const holes = a.rings.slice(1).map((ring) => ring.map(([x, z]) => new THREE.Vector2(x, z)));
       let faces = [];
@@ -296,12 +375,13 @@ Wiring.osmBuild = (function () {
     Object.keys(roofs).forEach((preset) => {
       if (roofs[preset].pos.length) meshes.push(new THREE.Mesh(geometry(roofs[preset], false), material(preset, { vertexColors: true })));
     });
-    // dome roofs: a spherical cap over each tank, rising an eighth of its diameter
+    // dome roofs: a spherical cap over each tank, rising as measured (else an eighth of its
+    // diameter); a tank measured flat gets a cap of 50 mm
     if (domes.length) {
       const parts = domes.map((d) => {
         const c = d.ring.reduce((m, [x, z]) => [m[0] + x / d.ring.length, m[1] + z / d.ring.length], [0, 0]);
         const r = d.ring.reduce((m, [x, z]) => m + Math.hypot(x - c[0], z - c[1]), 0) / d.ring.length;
-        const rise = r / 4;
+        const rise = d.flat ? 50 : d.rise || r / 4;
         const R = (r * r + rise * rise) / (2 * rise);
         const g = new THREE.SphereGeometry(R, 40, 6, 0, Math.PI * 2, 0, Math.asin(r / R));
         g.translate(c[0], d.top - (R - rise), c[1]);
@@ -658,8 +738,9 @@ Wiring.osmBuild = (function () {
 
   // Solids for sight tests (arrival-occlusion.js): each building's outline, its bottom and top
   // (mm, on the terrain height(x, z)), its height (m) and the plan bounds.
-  function solids(features, rules, height) {
+  function solids(features, rules, height, measured) {
     const S = Wiring.osmSite;
+    const R = Wiring.buildingRoof;
     const Hh = height || (() => 0);
     const out = [];
     features.areas.forEach((a) => {
@@ -668,19 +749,26 @@ Wiring.osmBuild = (function () {
       if (t['building:part'] || t.location === 'underground') return;
       const area = Math.abs(S.ringArea(a.rings[0]));
       if (area < 4e6) return;
-      const h = heightOf(a, rules, area);
+      const h = heightOf(a, rules, area, measured);
       if (h.look === 'roof') return;
       const base = Math.min(...a.rings[0].map(([x, z]) => Hh(x, z)));
-      out.push({ id: a.id, name: t.name || t.ref || '', ring: a.rings[0], b: S.bounds(a.rings[0]), bottom: base + h.min, top: base + h.height, height: h.height / 1000 });
+      const shape = h.shape && h.shape.kind !== 'flat' ? h.shape : null;
+      const ob = shape ? R.frameOf(a.rings[0], shape) : null;
+      const top = shape ? h.top : h.height;
+      out.push({
+        id: a.id, name: t.name || t.ref || '', ring: a.rings[0], b: S.bounds(a.rings[0]), bottom: base + h.min, top: base + top, height: top / 1000,
+        measured: !!h.shape, roofAt: shape ? (x, z) => base + R.heightAt(shape, ob, a.rings[0], x, z, MM) * MM : null
+      });
     });
     return out;
   }
 
-  function build(features, rules, material, height, photo) {
+  function build(features, rules, material, height, opts) {
     H = height || (() => 0);
+    const o = opts || {};
     const group = new THREE.Group();
     group.name = 'osm-built';
-    const roofs = buildings(features, rules, material, group, photo || null);
+    const roofs = buildings(features, rules, material, group, o.photo || null, o.measured || null);
     barriers(features, material, group);
     const counts = furniture(features, material, group);
     const L = lamps(features, material, group);

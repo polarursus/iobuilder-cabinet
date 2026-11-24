@@ -84,6 +84,7 @@ Wiring.cabinet3dRender = (function () {
     let terrain = null;
     let aircraft = null;
     let ortho = null;
+    let measuredBuildings = null;
     let skyEnv = null;
     let probe = null;
     let probeTimer = 0;
@@ -110,7 +111,7 @@ Wiring.cabinet3dRender = (function () {
     }
 
     function build() {
-      const scenery = Wiring.sceneryGeom.build(S, S.north, osmRaw, { terrain, aircraft, ortho });
+      const scenery = Wiring.sceneryGeom.build(S, S.north, osmRaw, { terrain, aircraft, ortho, buildings: measuredBuildings });
       // the photo's pixel copies served the build (paint check, roof colours)
       if (ortho) ortho.release();
       scenery.group.applyMatrix4(frame);
@@ -378,9 +379,10 @@ Wiring.cabinet3dRender = (function () {
           Wiring.osmSite.load(S.osm.file),
           S.osm.detail && S.osm.detail.file ? Wiring.osmSite.load(S.osm.detail.file).catch(() => null) : null
         ]).then(([main, detail]) => { osmRaw = { main, detail }; }, () => { osmRaw = null; }) : null,
-        S.terrain && S.terrain.file && Wiring.siteTerrain && !terrain ? Wiring.siteTerrain.load(S.terrain.file).then((t) => { terrain = t; }) : null,
+        S.terrain && S.terrain.file && Wiring.siteTerrain && !terrain ? Wiring.siteTerrain.load(S.terrain.file, S.location).then((t) => { terrain = t; }) : null,
         S.osm && S.osm.traffic && S.osm.traffic.model && Wiring.sceneryAircraftModel && !aircraft ? Wiring.sceneryAircraftModel.load(S.osm.traffic.model).then((m) => { aircraft = m; }) : null,
-        S.ortho && S.ortho.file && Wiring.siteOrtho && !ortho ? Wiring.siteOrtho.load(S.ortho.file, { gain: S.ortho.gain }).then((x) => { ortho = x; }, () => { ortho = null; }) : null
+        S.ortho && S.ortho.file && Wiring.siteOrtho && !ortho ? Wiring.siteOrtho.load(S.ortho.file, { gain: S.ortho.gain, location: S.location }).then((x) => { ortho = x; }, () => { ortho = null; }) : null,
+        S.terrain && S.terrain.buildings && !measuredBuildings ? fetch(S.terrain.buildings, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((x) => { measuredBuildings = x; }, () => { measuredBuildings = null; }) : null
       ]));
       busy = busy || loadAddons().then(sources).then(() => {
         if (!built) built = build();

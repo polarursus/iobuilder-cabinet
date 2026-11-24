@@ -140,7 +140,11 @@ Wiring.scenery = (function () {
     terrain: {
       file: 'projects/lh-mvp/site-terrain/terrain.json',
       dgm: ['dgm1_32_466_5542.tif', 'dgm1_32_466_5543.tif', 'dgm1_32_467_5542.tif', 'dgm1_32_467_5543.tif', 'dgm1_32_468_5542.tif', 'dgm1_32_468_5543.tif'],
-      glo30: 'glo30_N50_E008.tif', utmZone: 32, near: 320, mid: 1500, far: 30000
+      glo30: 'glo30_N50_E008.tif', utmZone: 32, near: 320, mid: 1500, far: 30000,
+      // the Hessen DOM1 surface model over the same 2 km square as the orthophoto: the buildings'
+      // heights and roof forms (tools/building-heights.js), measured into buildings
+      dom: ['dom1_32_466700_5542500.tif', 'dom1_32_466700_5543500.tif', 'dom1_32_467700_5542500.tif', 'dom1_32_467700_5543500.tif'],
+      buildings: 'projects/lh-mvp/site-terrain/buildings.json'
     },
     // Orthophoto (tools/ortho-build.py; sources, licence and hashes in site-ortho/SOURCE.txt): four
     // 1 km squares of the Hessen DOP20 (0.2 m, ETRS89 / UTM 32N, E 466700-468700, N 5542500-5544500)

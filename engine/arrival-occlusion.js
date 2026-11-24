@@ -1,13 +1,15 @@
 window.Wiring = window.Wiring || {};
 
 // Line-of-sight tests for the arrival (arrival-sim.js run option `occluded`): from the lens to a
-// tyre, against the buildings (prisms on their outline, osm-build.js solids), the parked aircraft
+// tyre, against the buildings (prisms on their outline, osm-build.js solids; a measured roof form,
+// building-roof.js, sampled every 2 m along the sight), the parked aircraft
 // and the arriving one (boxes for the fuselage, the engines and the gear legs with their wheels,
 // in the aircraft frame of the type) and the terrain (sampled along the sight every 4 m). Plan mm.
 //   create({ buildings, stands: [{ at, dir }], height(x, z), aircraft: { wheelbase, track } })
 //     -> occluded(from [x, y, z], to [x, y, z], pose { nose, heading } of the arriving aircraft,
 //        opts { noBuildings })
-//        -> null or { kind: 'building' | 'aircraft' | 'terrain', id, name, height }
+//        -> null or { kind: 'building' | 'aircraft' | 'terrain', id, name, height (m, the roof
+//           where the sight meets it), measured }
 Wiring.arrivalOcclusion = (function () {
   'use strict';
 
@@ -69,7 +71,7 @@ Wiring.arrivalOcclusion = (function () {
     function hitsBuilding(p, q, bld) {
       const xs = [p[0], q[0]];
       const zs = [p[2], q[2]];
-      if (Math.max(...xs) < bld.b[0] || Math.min(...xs) > bld.b[2] || Math.max(...zs) < bld.b[1] || Math.min(...zs) > bld.b[3]) return false;
+      if (Math.max(...xs) < bld.b[0] || Math.min(...xs) > bld.b[2] || Math.max(...zs) < bld.b[1] || Math.min(...zs) > bld.b[3]) return null;
       // parameters where the plan segment crosses the outline, then each inside stretch's heights
       const ts = [0, 1];
       const ring = bld.ring;
@@ -92,9 +94,21 @@ Wiring.arrivalOcclusion = (function () {
         if (!S.inRing([p[0] + dx * tm, p[2] + dz * tm], ring)) continue;
         const y0 = p[1] + (q[1] - p[1]) * ts[i - 1];
         const y1 = p[1] + (q[1] - p[1]) * ts[i];
-        if (Math.max(y0, y1) >= bld.bottom && Math.min(y0, y1) <= bld.top) return true;
+        if (Math.max(y0, y1) < bld.bottom || Math.min(y0, y1) > bld.top) continue;
+        if (!bld.roofAt) return { roof: bld.top };
+        // a shaped roof (gable, dome, a complex's parts): the sight against the roof every 2 m
+        const len = Math.hypot(dx, dz) * (ts[i] - ts[i - 1]);
+        const n = Math.max(2, Math.ceil(len / (2 * MM)));
+        for (let k = 0; k <= n; k++) {
+          const t = ts[i - 1] + ((ts[i] - ts[i - 1]) * k) / n;
+          const x = p[0] + dx * t;
+          const z = p[2] + dz * t;
+          const y = p[1] + (q[1] - p[1]) * t;
+          const roof = bld.roofAt(x, z);
+          if (y >= bld.bottom && y <= roof) return { roof };
+        }
       }
-      return false;
+      return null;
     }
     function hitsTerrain(p, q) {
       const len = Math.hypot(q[0] - p[0], q[2] - p[2]);
@@ -111,7 +125,8 @@ Wiring.arrivalOcclusion = (function () {
       const skip = opts || {};
       if (!skip.noBuildings) {
         for (const bld of B) {
-          if (hitsBuilding(p, q, bld)) return { kind: 'building', id: bld.id, name: bld.name, height: bld.height };
+          const hit = hitsBuilding(p, q, bld);
+          if (hit) return { kind: 'building', id: bld.id, name: bld.name, height: (hit.roof - bld.bottom) / MM, measured: !!bld.measured };
         }
       }
       for (const st of o.stands || []) {

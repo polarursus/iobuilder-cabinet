@@ -216,7 +216,7 @@ Wiring.arrivalSim = (function () {
         const key = `${x.occl.kind}:${x.occl.id || ''}`;
         const last = out[out.length - 1];
         if (last && last.key === key && x.t - last.to <= dt * 1.5) last.to = x.t;
-        else out.push({ key, kind: x.occl.kind, id: x.occl.id, name: x.occl.name, height: x.occl.height, from: x.t, to: x.t, target: x.target });
+        else out.push({ key, kind: x.occl.kind, id: x.occl.id, name: x.occl.name, height: x.occl.height, measured: !!x.occl.measured, from: x.t, to: x.t, target: x.target });
       });
       return out;
     }

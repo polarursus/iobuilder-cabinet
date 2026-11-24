@@ -12,7 +12,7 @@ const path = require('path');
 const project = process.argv.find((a) => a.startsWith('projects/')) || 'projects/lh-mvp';
 process.env.CABINET_PROJECT = project;
 const modules = require('./lib/modules');
-const W = modules.load(['tower-params.js', 'tower-sight.js', 'scenery.js', 'osm-site.js', 'site-terrain.js', 'site-ortho.js', 'osm-build.js', 'scenery-traffic.js', 'arrival-occlusion.js', 'arrival-sim.js']);
+const W = modules.load(['tower-params.js', 'tower-sight.js', 'scenery.js', 'osm-site.js', 'site-terrain.js', 'site-ortho.js', 'building-roof.js', 'osm-build.js', 'scenery-traffic.js', 'arrival-occlusion.js', 'arrival-sim.js']);
 const S = W.scenery;
 const raw = JSON.parse(fs.readFileSync(path.join(modules.ROOT, S.osm.file), 'utf8'));
 const features = W.osmSite.parse(raw, S.location, S.north, S.osm.radius || 2000);
@@ -25,7 +25,7 @@ let height = () => 0;
 if (S.terrain) {
   const tf = path.join(modules.ROOT, S.terrain.file);
   const bin = fs.readFileSync(tf.replace(/\.json$/, '.bin'));
-  const T = W.siteTerrain.fromBuffers(JSON.parse(fs.readFileSync(tf, 'utf8')), bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length));
+  const T = W.siteTerrain.fromBuffers(JSON.parse(fs.readFileSync(tf, 'utf8')), bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length), S.location);
   height = T.plan(S.north);
 }
 // the orthophoto's levels (scenery.js ortho, decoded by Python's PIL): the stands it shows taken
@@ -38,14 +38,20 @@ if (S.ortho && W.siteOrtho && !process.argv.includes('--no-photo')) {
     data: require('child_process').execFileSync('python3', ['-I', '-c', decode, path.join(path.dirname(hf), lv.file)], { maxBuffer: 64 << 20 }),
     size: lv.size, half: lv.half, channels: 3
   }));
-  const sample = W.siteOrtho.sampler(levels);
+  // the levels' centre seen from the current location (a placement saved since the last build)
+  const k = (Math.PI / 180) * 6378137;
+  const shift = header.site ? [(header.site.lon - S.location.lon) * k * Math.cos((S.location.lat * Math.PI) / 180), (header.site.lat - S.location.lat) * k] : [0, 0];
+  const sample = W.siteOrtho.sampler(levels, shift);
   photo = (x, z) => sample(...toEN(x, z));
 }
+// the buildings measured from the surface model (scenery.js terrain.buildings), as in the page
+const measured = S.terrain && S.terrain.buildings && fs.existsSync(path.join(modules.ROOT, S.terrain.buildings))
+  ? JSON.parse(fs.readFileSync(path.join(modules.ROOT, S.terrain.buildings), 'utf8')).buildings : null;
 const P = W.towerParams;
 const sight = W.towerSight;
 const camera = { lens: W.site.lensHeight, travel: P.travel, over: P.limits.over, rate: 100, halfV: sight.halfV, halfH: sight.halfH, blocked: sight.blocked };
 const occluded = W.arrivalOcclusion.create({
-  buildings: W.osmBuild.solids(features, S.osm, height),
+  buildings: W.osmBuild.solids(features, S.osm, height, measured),
   stands: W.sceneryTraffic.stands(features, S.osm.traffic, photo),
   height, aircraft: { wheelbase: S.arrival.aircraft.wheelbase, track: 7.59 }
 });
@@ -79,6 +85,6 @@ sm.slews.forEach((x) => console.log(`  switch ${x.from} -> ${x.to} at ${x.t.toFi
 sm.edges.forEach((x) => console.log(`  the nose wheel ${x.leaves ? 'leaves' : 'enters'} the sector at t ${x.t.toFixed(1)} s, ${x.s.toFixed(0)} m along, E ${toEN(...x.at).map((v) => v.toFixed(0)).join(' N ')} (head ${x.head.toFixed(1)} deg)`));
 console.log(`In view (in sector, in the vertical field, head on target, sight clear): ${f1(sm.inView)} s of ${sm.duration.toFixed(1)} s; without buildings ${f1(sm.inViewNoBuildings)} s; without any occlusion ${f1(sm.inViewGeometric)} s`);
 sm.occluded.forEach((x) => {
-  const bld = x.kind === 'building' ? ` ${x.id}${x.name ? ` (${x.name})` : ''}, ${x.height.toFixed(1)} m` : x.kind === 'aircraft' ? ` ${x.id === 'arriving' ? 'the arriving aircraft itself' : `on stand line ${x.id}`}` : '';
+  const bld = x.kind === 'building' ? ` ${x.id}${x.name ? ` (${x.name})` : ''}, roof ${x.height.toFixed(1)} m where the sight meets it${x.measured ? ' (measured)' : ' (rule)'}` : x.kind === 'aircraft' ? ` ${x.id === 'arriving' ? 'the arriving aircraft itself' : `on stand line ${x.id}`}` : '';
   console.log(`  ${x.target} hidden ${x.from.toFixed(1)}..${x.to.toFixed(1)} s by ${x.kind}${bld}`);
 });

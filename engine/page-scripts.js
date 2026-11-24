@@ -121,6 +121,7 @@ Wiring.pageScripts = [
   'engine/arrival-occlusion.js',
   'engine/osm-site.js',
   'engine/osm-ground.js',
+  'engine/building-roof.js',
   'engine/osm-build.js',
   'engine/scenery-trees.js',
   'engine/scenery-traffic.js',

@@ -1,5 +1,6 @@
 Elevation sources of the rendered surroundings (display only), built by tools/terrain-build.js into
-terrain.json / terrain.bin (committed). The tiles below stay in raw/ (gitignored).
+terrain.json / terrain.bin and by tools/building-heights.js into buildings.json (committed). The
+tiles below stay in raw/ (gitignored).
 
 1. Hessen DGM1 (Digitales Gelaendemodell, 1 m grid), Hessische Verwaltung fuer Bodenmanagement und
    Geoinformation (HVBG). Licence: Datenlizenz Deutschland - Zero - Version 2.0,
@@ -29,3 +30,19 @@ terrain.json / terrain.bin (committed). The tiles below stay in raw/ (gitignored
    Notice for the derived terrain: produced using Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and
    (c) Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and
    ESA; all rights reserved.
+
+3. Hessen DOM1 (Digitales Oberflaechenmodell, 1 m grid), HVBG. Licence: Datenlizenz Deutschland -
+   Zero - Version 2.0, https://www.govdata.de/dl-de/zero-2-0 (stated in the service capabilities,
+   ows:Fees). ETRS89 / UTM 32N, heights DHHN2016. From the INSPIRE WCS 2.0.1
+   https://inspire-hessen.de/raster/dom1/ows (coverage dom1), one GetCoverage per 1 km square over
+   the same 2 km square as the orthophoto (E 466700-468700, N 5542500-5544500); the requests carried
+   only the square bounds. Fetched twice (the first copy was lost with a reboot); both fetches gave
+   the same bytes. Used by tools/building-heights.js (surface minus DGM1) for buildings.json.
+   dom1_32_466700_5542500.tif  4003360 bytes  sha256 998c6c5bbba28a4ac5f84a93e94386febf64d32fe94c1f47e46cf3aed8697364  fetched 2026-11-24T21:00:36Z
+     ?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=dom1&SUBSET=E(466700,467700)&SUBSET=N(5542500,5543500)&FORMAT=image/tiff
+   dom1_32_466700_5543500.tif  4003360 bytes  sha256 0a52bd37148ccfce8932b24540f51589116b93cb0920b878236e24911a933174  fetched 2026-11-24T21:00:36Z
+     ?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=dom1&SUBSET=E(466700,467700)&SUBSET=N(5543500,5544500)&FORMAT=image/tiff
+   dom1_32_467700_5542500.tif  4003360 bytes  sha256 6d8d993977fdc6b2103f380b2cffcbc099e04eb44815850232141deb3f1ba140  fetched 2026-11-24T21:00:37Z
+     ?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=dom1&SUBSET=E(467700,468700)&SUBSET=N(5542500,5543500)&FORMAT=image/tiff
+   dom1_32_467700_5543500.tif  4003360 bytes  sha256 d0b184f61cb7b713abda3ac4d03b1843d2f965e419fe404f5a5018e9664c7b79  fetched 2026-11-24T21:00:38Z
+     ?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=dom1&SUBSET=E(467700,468700)&SUBSET=N(5543500,5544500)&FORMAT=image/tiff
