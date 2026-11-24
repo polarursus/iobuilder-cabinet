@@ -117,6 +117,8 @@ Wiring.pageScripts = [
   'engine/cabinet3d-sky.js',
   'engine/cabinet3d-precip.js',
   'engine/cabinet3d-fog.js',
+  'engine/cabinet3d-reflect.js',
+  'engine/cabinet3d-render-pipeline.js',
   'engine/cabinet3d-render.js',
   'engine/cabinet3d-panel.js',
   'engine/cabinet3d-env-panel.js',
