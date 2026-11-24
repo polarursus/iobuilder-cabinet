@@ -106,7 +106,7 @@ Wiring.towerNotes = (function () {
       `Built from below, every tube slid on from above, the upper tube outside the lower one, so no joint faces up: plinth with ${P.plinth.lugs.n} lugs, the body tube ${P.body.od} x ${P.body.wall} steel (hose and conduit stubs) over the lugs, the head tube ${H.od} x ${H.wall} steel with its welded lid; both white powder coat. The head top is cut at ${H.roof.deg} deg, high over the window, so rain runs off at the back, away from the window.`,
       `Static joints: ${P.screws.n} captive M${P.screws.d} screws of the body tube into the tapped lugs; the head tube on its PPS rim with countersunk screws into heat-set inserts (fixed guards: the screws stay on the tube when it is off). No door, no door switch and no tower closed sensor: the tower opens only with tools, after lockout; the body tube cannot come off while the head is on.`,
       `The head tube hangs ${Math.round(P.body.y1 - H.skirtY0)} mm over the body tube top; a PPS ring in its bottom keeps an ${P.gap} mm gap over ${H.skirtRing.h} mm and gives the skirt its rounded edge. Rain runs off the skirt edge outside the body, and the overpressure air leaks out through this gap, which keeps it dry and free of ice.`,
-      'Service: drive off and locked out, unscrew the head and lift it off (window, mirror, camera, PTC); undo the hose and the conduit at the tower stubs, unscrew the body tube and lift it off (cable loop, limit switches, decks, drive).',
+      'Service: drive off and locked out, unscrew the head and lift it off (window, mirror, camera, PTC); undo the hose and the conduit at the tower stubs, unscrew the body tube and lift it off with two people (cable loop, limit switches, decks, drive) (user 2026-11-24).',
       `The inner frame (floor, posts, decks, top cap, riser) stands on the plinth on its own within r ${P.body.frameR} (the lining face is at r ${P.body.lin}, the rest is room for the tube's tolerance), so the body tube slides over it.`
     ] },
     { title: 'User decisions of 2026-11-23', items: [
@@ -129,7 +129,7 @@ Wiring.towerNotes = (function () {
       'No butt joint with a PPS collar; printed parts stay PPS.'
     ] },
     { title: 'Rotating head without fencing (user 2026-11-23)', items: [
-      'Nothing that stabs, cuts or pinches on the rotating part: the window sits in a pocket inside the tube (its top wall is the rain hood, no lip), the screws are countersunk and flush, the lid is welded on and ground flush, the skirt edge is the rounded PPS ring, corners are rounded.',
+      'Nothing that stabs, cuts or pinches on the rotating part: the window sits in a pocket inside the tube (its top wall is the rain hood, no lip), the head tube screws are low rounded button heads, the lid is welded on and ground flush, the skirt edge is the rounded PPS ring, corners are rounded.',
       `No closing gap within reach: the PPS ring in the skirt keeps a constant ${P.gap} mm gap to the body tube over ${H.skirtRing.h} mm, the skirt runs ${Math.round(P.body.y1 - P.head.skirtY0)} mm over the body tube; EN ISO 13857 asks 20 mm of depth for a slot of 6-8 mm (to confirm).`,
       'The head turns within its own cylinder: no part of it sweeps past a fixed object. Keep any other fixed object at head height either away from the head or at least 500 mm from it (EN ISO 13854, body).',
       'Drive measures to settle in the risk assessment: limited speed and torque (force at the head surface, ISO/TS 15066 as a reference), stop on a following error, mechanical end stops beyond the limit switches; STO from the emergency stop and the box door.'
@@ -171,7 +171,7 @@ Wiring.towerNotes = (function () {
     { title: 'Open questions', kind: 'question', items: [
       'Rotating joint: brush seal or lip seal in the head floor gap (stage 1: the open joint leaks most of the flow). Booster: a 92 mm high-pressure fan for about 145 Pa at 40 m3/h (check the chosen fan on its curve), or a wider return path (the cable conduit takes about a third of it).',
       'Loop air in winter: with the joint sealed the loop is not refreshed by dry outside air; keep its dew point low (desiccant in the box), else the pane needs about 40 W at -20 C, more than the 15-20 W PTC.',
-      `Rotating tube: 193.7 x 4.0 steel with a turned aluminium D200 journal ring for the 61840 (drawn D200 x 3); the head adds about ${f1(head.m)} kg and ${f1(head.J)} kgm2, which lowers the torsional resonance.`,
+      `Rotating tube: 193.7 x 4.0 steel with a turned steel D200 journal ring for the 61840 (drawn D200 x 3); the head adds about ${f1(head.m)} kg and ${f1(head.J)} kgm2, which lowers the torsional resonance.`,
       `Tube sources: no online price was found for thin-wall steel tube ${P.body.od} x ${P.body.wall} and ${H.od} x ${H.wall} (Timar Vasker lists ${H.od} x 6.3 and 457 x 6.3 line pipe per metre, to order): ask for quotes. A head tube of about 368-381 mm (not an EN size) would bring the head below 400 mm.`,
       'Tube laser: the largest diameter it takes decides whether the body and head tubes, the 7 deg cut and the window pocket opening can be cut in house.',
       `Skirt: is ${Math.round(P.body.y1 - H.skirtY0)} mm overlap with the ${P.gap} mm gap over the ${H.skirtRing.h} mm PPS ring right for wind-driven rain and ice?`,

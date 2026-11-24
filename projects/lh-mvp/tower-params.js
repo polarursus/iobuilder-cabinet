@@ -27,11 +27,12 @@ Wiring.towerParams = (function () {
 
   // Body: one stationary steel tube 355.6 x 4.0, white powder coat, screwed to the plinth lugs;
   // it carries the hose and conduit stubs and comes off after the head. Its lining face (r 154.8)
-  // leaves r 150 for the inner frame against the tube's tolerance. Head: steel tube 406.4 x 4.0,
-  // white powder coat, over the body; a PPS ring in the skirt bottom closes the 21.4 mm between
-  // them to the 8 mm gap.
+  // leaves r 150 for the inner frame against the tube's tolerance. Head: thin steel tube
+  // 406.4 x 2.0 (steel on steel keeps the skirt gap over temperature), white powder coat, over the
+  // body; a PPS ring in the skirt bottom closes the 23.4 mm between them to the 8 mm gap and holds
+  // the thin tube round there.
   const body = Object.assign(steelTube(355.6, 4.0), { y0: 20, y1: up(881), screwY: 60, frameR: 150 });
-  const headTube = steelTube(406.4, 4.0);
+  const headTube = steelTube(406.4, 2.0);
 
   const P = {
     sheet, insul, gap, dz, chainLift: 375 + dz,
@@ -60,7 +61,7 @@ Wiring.towerParams = (function () {
       floorY: up(885.7), floorT: 4, floorRin: 164, floorRout: headTube.rIn - 1, rimT: 9, rimTop: up(905),
       rIn: headTube.rIn, rOut: headTube.rOut, lin: headTube.lin, od: headTube.od, wall: headTube.wall, skirtY0: up(781),
       skirtRing: { rIn: body.rOut + gap, h: 30 },
-      wallY0: up(889.7), innerTop: up(1225), tubeTop: up(1257), top: up(1260), lidT: 3, screwY: up(897),
+      wallY0: up(889.7), innerTop: up(1225), tubeTop: up(1257), top: up(1259), lidT: 2, screwY: up(897),
       roof: { deg: 7, phi: 180 }
     },
     // Window recessed into the head tube: nothing on the rotating head stands out of the tube
@@ -71,7 +72,7 @@ Wiring.towerParams = (function () {
     win: null,
     // Metal tube in one piece (replaces the printed PoC tube): outside D200 at the 61840 bearing
     // (the PoC tube runs D203 and steps to a D200 journal from Y 839 through the bearing's inner
-    // ring into the platform). Drawn D200 x 3; to buy: a 193.7 x 4.0 tube with a turned aluminium
+    // ring into the platform). Drawn D200 x 3; to buy: a 193.7 x 4.0 steel tube with a turned steel
     // journal ring (DECISIONS). From the PoC tube: its top, its base disc (12 mm, D11 centre
     // hole, on the spacer over the gearbox output) and its arched cut-outs, two rows of five.
     // An opening is a radial cut w wide across (mm) with semicircular ends of radius w / 2.
@@ -107,7 +108,7 @@ Wiring.towerParams = (function () {
     // head, 180 the window.
     feed: {
       floorSlot: { rIn: 166, rOut: 172.5, phi: [-150, 300], spokes: [-120, -60, 0, 60, 120], spokeW: 10 },
-      ring: { rIn: 160, rOut: 178, h: 95, t: 2 },
+      ring: { rIn: 160, rOut: 180, h: 95, t: 2 },
       bypass: { phi: [-40, 80], holes: 26, d: 8 },
       rise: null,
       slotT: 8, nozzleH: 14

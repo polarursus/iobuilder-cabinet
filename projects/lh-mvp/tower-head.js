@@ -69,12 +69,12 @@ Wiring.siteParts.head = (function () {
   });
   add({
     id: 'head-lid', material: 'powder-white', label: 'Head lid: flat steel plate welded on the sloped cut', colour: '#e4edf6',
-    dims: `${H.lidT} mm steel ellipse (sheet laser) welded on by hand, ${H.roof.deg} deg, high over the window: ${Math.round(drop)} mm lower at the back, where the rain runs off; powder coated with the tube`,
+    dims: `${H.lidT} mm steel ellipse (sheet laser), TIG stitch-welded on by hand and ground, ${H.roof.deg} deg, high over the window: ${Math.round(drop)} mm lower at the back, where the rain runs off; powder coated with the tube`,
     prims: [{ ring: { rIn: 0, rOut: lidR, y0: H.tubeTop, y1: H.tubeTop + H.lidT, slope: slope(true) } }]
   });
   const Q = P.screws;
   add({
-    id: 'head-screws', material: 'steel-dark', label: 'Countersunk captive screws, head tube to the PPS rim', colour: '#3b3f44', dims: `${Q.n} x M${Q.d} at Y ${Math.round(H.screwY)} into heat-set inserts, heads flush with the tube`,
+    id: 'head-screws', material: 'steel-dark', label: 'Captive button-head screws, head tube to the PPS rim', colour: '#3b3f44', dims: `${Q.n} x M5 ISO 7380 low rounded button heads at Y ${Math.round(H.screwY)} into heat-set inserts (the 2 mm wall takes no countersink)`,
     prims: Array.from({ length: Q.n }, (_, i) => {
       const phi = Q.phi0 + (360 * i) / Q.n;
       const [ax, az] = P.at(rimIn, phi);

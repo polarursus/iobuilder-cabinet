@@ -43,7 +43,7 @@ Wiring.site = (function () {
   const ports = {
     hose: {
       id: 75, od: 105, stubIn: 37.5, stubOut: 40, flange: 54, boxY: 376, towerY: 340,
-      bulkhead: { thread: 'M88 x 4', hole: 89, flangeD: 120, flangeT: 6, nutD: 110, nutT: 12, material: 'PPS' }
+      bulkhead: { thread: 'M88 x 4', hole: 89, flangeD: 120, flangeT: 6, nutD: 102, nutT: 12, material: 'PPS' }
     },
     conduit: { id: 56, od: 66, stubIn: 28, stubOut: 31, flange: 43, boxY: 280, towerY: 240 }
   };
@@ -61,8 +61,9 @@ Wiring.site = (function () {
   // Air in the box (user 2026-11-23): the climate unit blows freely into the box; the booster fan
   // -GQ1 sits against the hose stub and draws through a 120 x 70 mm duct on the hose axis whose
   // mouth faces the unit's cold outlet with an open gap, not sealed to the unit: 80 mm from the
-  // bare wall, 60 mm from the face of the 20 mm lining (cabinet.js DUCT_MOUTH).
-  const duct = { w: 120, h: 70, gap: 80 };
+  // bare wall, 60 mm from the face of the 20 mm lining (cabinet.js DUCT_MOUTH). 110 mm wide, so it
+  // passes -TB2 behind it and the -EB3 bracket in front of it with 6.5 and 10 mm.
+  const duct = { w: 110, h: 70, gap: 80 };
   const booster = { d: 110, l: 62 };
 
   // Site point of an enclosure-frame position and the drawing coordinates cabinet.js uses

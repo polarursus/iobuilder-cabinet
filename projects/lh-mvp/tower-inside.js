@@ -41,7 +41,7 @@ Wiring.siteParts.inside = (function () {
   const A = U.arches;
   add({
     id: 'tower-tube-metal', material: 'aluminium', label: 'Rotating tube, metal in one piece, arched openings as on the PoC tube', colour: '#aeb8c2', moves: 'rotating',
-    dims: `D${U.rOut * 2} x ${U.wall} drawn (to buy: 193.7 x 4.0 steel tube, arches on the tube laser, a turned aluminium D200 journal ring for the 61840; base disc from the sheet laser, turned to the tube bore and screwed radially), Y ${U.y0}..${U.y1}, ${U.base} mm base disc; ${A.rows.length} x ${A.openings.length} arched openings ${A.openings.map((o) => o.w).join(' / ')} mm wide, Y ${A.rows.map((r) => r.join('..')).join(' and ')}`,
+    dims: `D${U.rOut * 2} x ${U.wall} drawn (to buy: 193.7 x 4.0 steel tube, arches on the tube laser, a turned steel D200 journal ring for the 61840; base disc from the sheet laser, turned to the tube bore and screwed radially), Y ${U.y0}..${U.y1}, ${U.base} mm base disc; ${A.rows.length} x ${A.openings.length} arched openings ${A.openings.map((o) => o.w).join(' / ')} mm wide, Y ${A.rows.map((r) => r.join('..')).join(' and ')}`,
     prims: [{ ring: { rIn: U.rOut - U.wall, rOut: U.rOut, y0: U.y0 + U.base, y1: U.y1, cuts: archCuts(U.rOut - U.wall / 2) } }, { ring: { rIn: U.hole, rOut: U.rOut, y0: U.y0, y1: U.y0 + U.base } }]
   });
 
