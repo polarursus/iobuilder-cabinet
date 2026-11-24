@@ -79,16 +79,31 @@ Wiring.scenery = (function () {
         unclassified: 6, residential: 6, living_street: 5, service: 4.5, track: 3, pedestrian: 4, footway: 2, cycleway: 2, path: 1.5, steps: 2
       },
       roadMaterial: { footway: 'paving', path: 'paving', track: 'paving', pedestrian: 'paving', steps: 'paving' },
+      // taxiways concrete; asphalt shoulders only where an edge meets the grass
       taxiway: { width: 23, material: 'concrete', shoulder: 7.5, shoulderMaterial: 'asphalt' },
+      // service roads on the aprons or near a taxiway are lane paint on the pavement
+      airside: { roads: ['service'], near: 60 },
+      // wheel tracks along the taxi and stand lines, stains where aircraft stand, near the unit
+      tyreMarks: { radius: 300 },
+      stains: { radius: 300 },
       taxilane: { width: 15, material: 'concrete' },
       runway: { width: 45, material: 'asphalt', shoulder: 7.5 },
-      // The large unlabelled buildings by the aprons are hangars.
-      buildings: { levelHeight: 3.5, rules: [{ match: { building: 'yes' }, minArea: 15000, height: 28, look: 'hangar' }] },
+      // The large unlabelled buildings by the aprons are hangars; the large single-storey
+      // warehouses (the cargo halls west, mapped with one level and no height) are tall halls.
+      buildings: {
+        levelHeight: 3.5,
+        rules: [
+          { match: { building: 'yes' }, minArea: 15000, height: 28, look: 'hangar' },
+          { match: { building: 'warehouse' }, minArea: 5000, maxLevels: 2, height: 14, look: 'industrial' }
+        ]
+      },
       trees: { woodArea: 45, max: 25000 },
       // Aircraft on the stands within 800 m (the A320 model, near and far level of detail); a
       // service van parked on the strip north of the unit.
       traffic: {
         radius: 800, occupancy: 0.6, keepClear: 25,
+        // cars in the landside parking, ground equipment along the airside aisles, near the unit
+        fill: { radius: 300, cars: 0.85, gse: 0.7 },
         model: { near: 'cad/aircraft/a320-lh.glb', far: 'cad/aircraft/a320-lh-far.glb', info: 'cad/aircraft/a320-lh.json', nearRange: 250 },
         vehicles: [{ kind: 'van', en: [-4, 14], heading: 340 }]
       },

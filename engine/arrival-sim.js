@@ -16,13 +16,16 @@ window.Wiring = window.Wiring || {};
 //                frame (phi from +Z towards +X, head angle = phi - 180) }
 //     sequence   tyre names tracked in turn; the switches fall half-way between the moments the
 //                tyres pass closest to the camera
-//     dt         s }
+//     dt         s
+//     occluded   optional (from, to, pose, opts) -> null | { kind, id, name, height }: the line of
+//                sight test (arrival-occlusion.js) }
 // The nose wheel follows the path; the main gear trails it at the wheelbase (it cuts the corner
 // like a towed axle). A sample: t, s (m along), v (m/s), nose and main [x, z], heading [fx, fz],
 // target, tyre [x, y, z] mm, head (deg), rate (deg/s), accel (deg/s2), dist (m), elev (deg, the
 // tyre centre against the horizontal optical axis), edgeLow (deg, its lower edge), fill (tyre
 // diameter / frame height), inSector,
-// inField (vertically), blocked, cmd (the head limited to the planning rate).
+// inField (vertically), blocked, occl (what hides the tyre), cmd (the head limited to the planning
+// rate).
 Wiring.arrivalSim = (function () {
   'use strict';
 
@@ -169,6 +172,20 @@ Wiring.arrivalSim = (function () {
         inField: Math.abs(g.elev) <= C.halfV
       });
     });
+    // line of sight to the tracked tyre (o.occluded, arrival-occlusion.js): the sight ends a metre
+    // short of the tyre centre, outside its own gear
+    if (o.occluded) {
+      const p0 = [C.at[0], C.lens, C.at[1]];
+      samples.forEach((x) => {
+        const q = x.tyre;
+        const d = Math.hypot(p0[0] - q[0], p0[1] - q[1], p0[2] - q[2]) || 1;
+        const k = 1000 / d;
+        const end = [q[0] + (p0[0] - q[0]) * k, q[1] + (p0[1] - q[1]) * k, q[2] + (p0[2] - q[2]) * k];
+        const pose = { nose: x.nose, heading: x.heading };
+        x.occl = o.occluded(p0, end, pose);
+        x.occlNoBuildings = x.occl && x.occl.kind === 'building' ? o.occluded(p0, end, pose, { noBuildings: true }) : x.occl;
+      });
+    }
     // needed rate and acceleration within each tracked stretch (a switch is a slew, not tracking)
     const H = samples.map((x) => x.head);
     samples.forEach((x, i) => {
@@ -191,19 +208,33 @@ Wiring.arrivalSim = (function () {
       x.cmd = cmd;
       x.onTarget = Math.abs(cmd - x.head) < C.halfH;
     });
-    // summary
+    // summary: the occluders, each with its stretch of time
+    function occlusionList(list) {
+      const out = [];
+      list.forEach((x) => {
+        if (!x.occl) return;
+        const key = `${x.occl.kind}:${x.occl.id || ''}`;
+        const last = out[out.length - 1];
+        if (last && last.key === key && x.t - last.to <= dt * 1.5) last.to = x.t;
+        else out.push({ key, kind: x.occl.kind, id: x.occl.id, name: x.occl.name, height: x.occl.height, from: x.t, to: x.t, target: x.target });
+      });
+      return out;
+    }
     const tracked = samples.filter((x) => x.rate !== null);
     const peak = (f) => tracked.reduce((m, x) => (f(x) !== null && Math.abs(f(x)) > Math.abs(m.v) ? { v: f(x), x } : m), { v: 0, x: null });
     const pr = peak((x) => x.rate);
     const pa = peak((x) => x.accel);
-    const view = (x) => x.inSector && x.inField && !x.blocked && x.onTarget;
+    const viewBase = (x) => x.inSector && x.inField && !x.blocked && x.onTarget;
+    const view = (x) => viewBase(x) && !x.occl;
+    const viewNoBuildings = (x) => viewBase(x) && !x.occlNoBuildings;
     const perTyre = {};
     seq.forEach((name) => {
       const mine = samples.filter((x) => x.target === name);
       const seen = mine.filter(view);
       perTyre[name] = {
         from: mine.length ? mine[0].t : null, to: mine.length ? mine[mine.length - 1].t : null,
-        inView: seen.length * dt, closest: closest[seq.indexOf(name)].d,
+        inView: seen.length * dt, inViewNoBuildings: mine.filter(viewNoBuildings).length * dt,
+        occluded: occlusionList(mine), closest: closest[seq.indexOf(name)].d,
         fillAtClosest: Math.max(0, ...mine.map((x) => x.fill)),
         elevRange: mine.length ? [Math.min(...mine.map((x) => x.elev)), Math.max(...mine.map((x) => x.elev))] : null,
         lowEdgeOut: mine.filter((x) => x.edgeLow < -C.halfV).length * dt
@@ -228,7 +259,9 @@ Wiring.arrivalSim = (function () {
       peakRate: pr.v, peakRateAt: pr.x ? { t: pr.x.t, target: pr.x.target, dist: pr.x.dist } : null,
       peakAccel: pa.v, peakAccelAt: pa.x ? { t: pa.x.t, target: pa.x.target } : null,
       headRange: [Math.min(...H), Math.max(...H)], perTyre, switches, slews, edges,
-      inView: samples.filter(view).length * dt, overRate: Math.abs(pr.v) > C.rate
+      inView: samples.filter(view).length * dt, inViewNoBuildings: samples.filter(viewNoBuildings).length * dt,
+      inViewGeometric: samples.filter(viewBase).length * dt, occluded: occlusionList(samples),
+      overRate: Math.abs(pr.v) > C.rate
     };
     return { samples, summary, dt };
   }
@@ -244,6 +277,7 @@ Wiring.arrivalSim = (function () {
     return {
       path: path(ways, a.from ? o.plan(a.from[0], a.from[1]) : null, a.to ? o.plan(a.to[0], a.to[1]) : null),
       height: o.height, speed: a.speed, aircraft: a.aircraft, sequence: a.sequence, dt: a.dt || 0.05,
+      occluded: o.occluded || null,
       camera: Object.assign({ at: [0, 0] }, o.camera, a.camera || {})
     };
   }

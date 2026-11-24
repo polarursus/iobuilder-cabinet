@@ -10,7 +10,7 @@ const path = require('path');
 const project = process.argv.find((a) => a.startsWith('projects/')) || 'projects/lh-mvp';
 process.env.CABINET_PROJECT = project;
 const modules = require('./lib/modules');
-const W = modules.load(['tower-params.js', 'tower-sight.js', 'scenery.js', 'osm-site.js', 'site-terrain.js', 'arrival-sim.js']);
+const W = modules.load(['tower-params.js', 'tower-sight.js', 'scenery.js', 'osm-site.js', 'site-terrain.js', 'osm-build.js', 'scenery-traffic.js', 'arrival-occlusion.js', 'arrival-sim.js']);
 const S = W.scenery;
 const raw = JSON.parse(fs.readFileSync(path.join(modules.ROOT, S.osm.file), 'utf8'));
 const features = W.osmSite.parse(raw, S.location, S.north, S.osm.radius || 2000);
@@ -29,7 +29,12 @@ if (S.terrain) {
 const P = W.towerParams;
 const sight = W.towerSight;
 const camera = { lens: W.site.lensHeight, travel: P.travel, over: P.limits.over, rate: 100, halfV: sight.halfV, halfH: sight.halfH, blocked: sight.blocked };
-const o = W.arrivalSim.configure({ spec: S.arrival, features, plan, height, camera });
+const occluded = W.arrivalOcclusion.create({
+  buildings: W.osmBuild.solids(features, S.osm, height),
+  stands: W.sceneryTraffic.stands(features, S.osm.traffic),
+  height, aircraft: { wheelbase: S.arrival.aircraft.wheelbase, track: 7.59 }
+});
+const o = W.arrivalSim.configure({ spec: S.arrival, features, plan, height, camera, occluded });
 const r = W.arrivalSim.run(o);
 const sm = r.summary;
 const f1 = (v) => (v === null || v === undefined ? '-' : v.toFixed(1));
@@ -54,7 +59,11 @@ console.log(`  from E ${toEN(...first.nose).map((v) => v.toFixed(0)).join(' N ')
 console.log(`Head angle ${f1(sm.headRange[0])}..${f1(sm.headRange[1])} deg`);
 console.log(`Peak rate ${f1(sm.peakRate)} deg/s (${sm.peakRateAt ? `${sm.peakRateAt.target} at t ${sm.peakRateAt.t.toFixed(1)} s, ${sm.peakRateAt.dist.toFixed(0)} m` : '-'}) against the planning ${camera.rate} deg/s${sm.overRate ? ': OVER' : ''}`);
 console.log(`Peak acceleration ${f1(sm.peakAccel)} deg/s2 (${sm.peakAccelAt ? `${sm.peakAccelAt.target} at t ${sm.peakAccelAt.t.toFixed(1)} s` : '-'})`);
-Object.entries(sm.perTyre).forEach(([k, v]) => console.log(`  ${k}: tracked ${f1(v.from)}..${f1(v.to)} s, in view ${f1(v.inView)} s, closest ${f1(v.closest)} m, fill at most ${(v.fillAtClosest * 100).toFixed(0)} % of the frame height, centre ${v.elevRange ? `${v.elevRange[0].toFixed(2)}..${v.elevRange[1].toFixed(2)}` : '-'} deg against the +-${sight.halfV.toFixed(2)} deg field${v.lowEdgeOut > 0 ? `; the lower edge is outside the field for ${v.lowEdgeOut.toFixed(1)} s${S.arrival.notes && S.arrival.notes.lowerEdge ? `: ${S.arrival.notes.lowerEdge}` : ''}` : ''}`));
+Object.entries(sm.perTyre).forEach(([k, v]) => console.log(`  ${k}: tracked ${f1(v.from)}..${f1(v.to)} s, in view ${f1(v.inView)} s (without buildings ${f1(v.inViewNoBuildings)} s), closest ${f1(v.closest)} m, fill at most ${(v.fillAtClosest * 100).toFixed(0)} % of the frame height, centre ${v.elevRange ? `${v.elevRange[0].toFixed(2)}..${v.elevRange[1].toFixed(2)}` : '-'} deg against the +-${sight.halfV.toFixed(2)} deg field${v.lowEdgeOut > 0 ? `; the lower edge is outside the field for ${v.lowEdgeOut.toFixed(1)} s${S.arrival.notes && S.arrival.notes.lowerEdge ? `: ${S.arrival.notes.lowerEdge}` : ''}` : ''}`));
 sm.slews.forEach((x) => console.log(`  switch ${x.from} -> ${x.to} at ${x.t.toFixed(1)} s: ${x.jump.toFixed(1)} deg, ${x.time.toFixed(2)} s at ${camera.rate} deg/s`));
 sm.edges.forEach((x) => console.log(`  the nose wheel ${x.leaves ? 'leaves' : 'enters'} the sector at t ${x.t.toFixed(1)} s, ${x.s.toFixed(0)} m along, E ${toEN(...x.at).map((v) => v.toFixed(0)).join(' N ')} (head ${x.head.toFixed(1)} deg)`));
-console.log(`In view (in sector, in the vertical field, head on target): ${f1(sm.inView)} s of ${sm.duration.toFixed(1)} s`);
+console.log(`In view (in sector, in the vertical field, head on target, sight clear): ${f1(sm.inView)} s of ${sm.duration.toFixed(1)} s; without buildings ${f1(sm.inViewNoBuildings)} s; without any occlusion ${f1(sm.inViewGeometric)} s`);
+sm.occluded.forEach((x) => {
+  const bld = x.kind === 'building' ? ` ${x.id}${x.name ? ` (${x.name})` : ''}, ${x.height.toFixed(1)} m` : x.kind === 'aircraft' ? ` ${x.id === 'arriving' ? 'the arriving aircraft itself' : `on stand line ${x.id}`}` : '';
+  console.log(`  ${x.target} hidden ${x.from.toFixed(1)}..${x.to.toFixed(1)} s by ${x.kind}${bld}`);
+});

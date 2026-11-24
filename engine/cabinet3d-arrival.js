@@ -28,7 +28,12 @@ Wiring.cabinet3dArrival = (function () {
     const camera = { lens, travel: P.travel, over: P.limits.over, rate: (A.camera && A.camera.rate) || 100, halfV: sight.halfV, halfH: sight.halfH, blocked: sight.blocked };
     let result;
     try {
-      result = Wiring.arrivalSim.run(Wiring.arrivalSim.configure({ spec: A, features: o.site.features, plan: o.site.plan, height: o.site.height, camera }));
+      const occluded = Wiring.arrivalOcclusion ? Wiring.arrivalOcclusion.create({
+        buildings: Wiring.osmBuild.solids(o.site.features, o.spec.osm, o.site.height),
+        stands: o.site.traffic.stands || [], height: o.site.height,
+        aircraft: { wheelbase: A.aircraft.wheelbase, track: A.aircraft.track || 7.59 }
+      }) : null;
+      result = Wiring.arrivalSim.run(Wiring.arrivalSim.configure({ spec: A, features: o.site.features, plan: o.site.plan, height: o.site.height, camera, occluded }));
     } catch (err) {
       if (o.say) o.say(`Arrival: ${err.message}`);
       return null;
@@ -107,8 +112,10 @@ Wiring.cabinet3dArrival = (function () {
       ring.visible = true;
       const autoShadow = r.shadowMap.autoUpdate;
       r.shadowMap.autoUpdate = false;
-      // the camera looks out through its own window: the unit is left out
-      const hidden = Object.values(stage.sections).concat(ray).map((x) => [x, x.visible]);
+      // the camera looks out through its own window: only the surroundings, the sky and the lights
+      let top = o.group;
+      while (top.parent && top.parent !== stage.scene) top = top.parent;
+      const hidden = stage.scene.children.filter((c) => c !== top && !c.isLight && !c.userData.sky).concat(ray).map((x) => [x, x.visible]);
       hidden.forEach(([x]) => { x.visible = false; });
       r.render(stage.scene, headCam);
       hidden.forEach(([x, v]) => { x.visible = v; });
@@ -160,7 +167,8 @@ Wiring.cabinet3dArrival = (function () {
         ['Accel', `${fmt(x.accel, 2)} deg/s2 needed`],
         ['Distance', `${fmt(x.dist, 1)} m, centre ${fmt(x.elev, 2)} deg to the axis (field +-${sight.halfV.toFixed(2)})`],
         ['Lower edge', `${fmt(x.edgeLow, 2)} deg${x.edgeLow < -sight.halfV ? `: outside the field${notes.lowerEdge ? `; ${notes.lowerEdge}` : ''}` : ', in the field'}`],
-        ['Frame', `tyre ${fmt(x.fill * 100, 0)} % of the frame height${x.fill >= 1 ? ', fills it' : ''}; ${x.inSector && x.inField && !x.blocked ? (x.onTarget ? 'in view' : 'head catching up') : 'not in view'}`]
+        ['Sight', x.occl ? `hidden by ${x.occl.kind === 'building' ? `building ${x.occl.name || x.occl.id} (${fmt(x.occl.height, 1)} m)` : x.occl.kind === 'aircraft' ? (x.occl.id === 'arriving' ? 'the aircraft itself' : 'a parked aircraft') : 'the terrain'}` : 'clear'],
+        ['Frame', `tyre ${fmt(x.fill * 100, 0)} % of the frame height${x.fill >= 1 ? ', fills it' : ''}; ${x.inSector && x.inField && !x.blocked && !x.occl ? (x.onTarget ? 'in view' : 'head catching up') : 'not in view'}`]
       ];
       readout.innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
       slider.value = String(Math.round((x.t / T) * 1000));
@@ -307,12 +315,14 @@ Wiring.cabinet3dArrival = (function () {
     }
     playBtn.disabled = reduced;
 
-    const tyreLines = Object.entries(sm.perTyre).map(([k, v]) => `${k}: in view ${fmt(v.inView, 1)} s, closest ${fmt(v.closest, 0)} m, up to ${fmt(v.fillAtClosest * 100, 0)} % of the frame height`);
+    const tyreLines = Object.entries(sm.perTyre).map(([k, v]) => `${k}: in view ${fmt(v.inView, 1)} s (${fmt(v.inViewNoBuildings, 1)} s without buildings), closest ${fmt(v.closest, 0)} m, up to ${fmt(v.fillAtClosest * 100, 0)} % of the frame height`);
+    const hidden = (sm.occluded || []).map((x) => `${x.target} ${fmt(x.from, 1)}-${fmt(x.to, 1)} s by ${x.kind === 'building' ? (x.name || `building ${x.id}`) : x.kind === 'aircraft' ? 'an aircraft' : 'the terrain'}`);
     const edges = sm.edges.length ? sm.edges.map((x) => `the path ${x.leaves ? 'leaves' : 'enters'} the sector at ${fmt(x.s, 0)} m (t ${fmt(x.t, 1)} s)`).join('; ') : `the whole path stays inside the +-${P.travel} deg sector`;
     summary.innerHTML = [
       `${A.aircraft.type || 'Aircraft'}: ${fmt(sm.length, 0)} m in ${fmt(T, 0)} s at ${fmt(sm.speedRange[0] / Wiring.arrivalSim.KT, 1)} to ${fmt(sm.speedRange[1] / Wiring.arrivalSim.KT, 1)} kt (tightest radius ${fmt(sm.minRadius, 0)} m).`,
       `Head ${fmt(sm.headRange[0], 1)} to ${fmt(sm.headRange[1], 1)} deg; peak rate ${fmt(Math.abs(sm.peakRate), 1)} deg/s (planning ${camera.rate}), peak acceleration ${fmt(Math.abs(sm.peakAccel), 1)} deg/s2.`,
       `${tyreLines.join('; ')}.`,
+      `Sight: in view ${fmt(sm.inView, 1)} of ${fmt(T, 1)} s (${fmt(sm.inViewNoBuildings, 1)} s without buildings, ${fmt(sm.inViewGeometric, 1)} s with nothing in the way)${hidden.length ? `; hidden: ${hidden.join(', ')}` : ''}.`,
       `Switches: ${sm.slews.map((x) => `${x.from} to ${x.to} ${fmt(Math.abs(x.jump), 1)} deg`).join(', ') || 'none'}; ${edges}.`
     ].map((p) => `<p>${p}</p>`).join('');
 
