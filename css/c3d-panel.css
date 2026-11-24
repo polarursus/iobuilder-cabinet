@@ -147,6 +147,12 @@
 .c3d-ide .c3d-sub::after { content: ''; flex: 1 1 auto; border-top: 1px solid var(--ide-line-soft); }
 .c3d-ide .c3d-sub:first-child { margin-top: 0; }
 .c3d-ide .c3d-note { margin: 2px 4px 0; color: var(--ide-fg-dim); font-size: 11.5px; line-height: 1.4; }
+/* Arrival: head angle chart, readout pairs and the run's summary */
+.c3d-ide .c3d-arrival-chart { display: block; width: 100%; height: 100px; margin: 6px 0 4px; border: 1px solid var(--ide-line); border-radius: 4px; background: var(--ide-bg); }
+.c3d-ide .c3d-arrival-readout { display: grid; grid-template-columns: max-content 1fr; gap: 1px 8px; margin: 4px; font-size: 11.5px; line-height: 1.35; }
+.c3d-ide .c3d-arrival-readout dt { color: var(--ide-fg-dim); }
+.c3d-ide .c3d-arrival-readout dd { margin: 0; font-family: 'Roboto Mono', monospace; font-size: 11px; }
+.c3d-ide .c3d-arrival-summary p { margin: 0 0 4px; }
 
 /* Switch rows: the whole row toggles; aria-pressed drives the switch on the right. */
 .c3d-ide .c3d-switch, .c3d-ide [data-site-layers] > button {

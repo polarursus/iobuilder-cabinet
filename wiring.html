@@ -213,7 +213,7 @@
                     <button type="button" class="c3d-switch" data-render="scenery" aria-pressed="true" hidden title="The surroundings of the rendered view (shown while Render is on)"><i class="mdi mdi-airport" aria-hidden="true"></i><span>Surroundings (rendered)</span></button>
                     <div data-site-layers>
                       <button type="button" class="c3d-switch" data-toggle="air" title="Air paths: supply blue, return orange"><i class="mdi mdi-weather-windy" aria-hidden="true"></i><span>Air paths</span></button>
-                      <button type="button" class="c3d-switch" data-toggle="motion" title="Colour the site parts by motion, sweep the rotating parts across their working sector and turn the fans"><i class="mdi mdi-rotate-3d-variant" aria-hidden="true"></i><span>Motion</span></button>
+                      <button type="button" class="c3d-switch" data-toggle="motion" title="With Render on: play the arrival, the aircraft taxiing past and the head tracking its tyres (Arrival section). Otherwise, or with Sweep chosen there: colour the site parts by motion and sweep the rotating parts across their working sector. The fans turn either way"><i class="mdi mdi-rotate-3d-variant" aria-hidden="true"></i><span>Motion</span></button>
                     </div>
                   </div>
                 </div>
@@ -255,6 +255,33 @@
                   <div class="prow"><span class="plabel">Apart</span>
                     <span class="pctl"><input type="range" class="c3d-range" id="c3d-explode" data-explode="t" min="0" max="1000" value="0" aria-label="Pull the parts apart" title="Pull the parts apart along the vertical axis, in the order they come off: 0 assembled, right end fully apart"></span></div>
                   <p class="c3d-note c3d-explode-note" aria-live="polite" hidden></p>
+                </div>
+              </details>
+              <details class="c3d-sec" data-sec="arrival" hidden open>
+                <summary class="sec-head"><i class="mdi mdi-airplane-landing" aria-hidden="true"></i><span>Arrival</span></summary>
+                <div class="sec-body">
+                  <div class="prow"><span class="plabel">Timeline</span>
+                    <span class="pctl">
+                      <button type="button" class="btn" data-arrival="play" aria-pressed="false" title="Play or pause the arrival (the same as the Motion switch): the aircraft taxis along the path and the camera head tracks its tyres"><i class="mdi mdi-play" aria-hidden="true"></i><span>Play</span></button>
+                      <button type="button" class="btn" data-arrival="loop" aria-pressed="true" title="Start again at the end"><i class="mdi mdi-repeat" aria-hidden="true"></i><span>Loop</span></button>
+                    </span></div>
+                  <div class="prow"><span class="plabel">Time</span>
+                    <span class="pctl"><input type="range" class="c3d-range" data-arrival="time" min="0" max="1000" value="0" aria-label="Time along the arrival" title="Move along the arrival"></span></div>
+                  <div class="prow"><span class="plabel">Speed</span>
+                    <span class="pctl c3d-seg" role="group" aria-label="Playback speed">
+                      <button type="button" class="btn" data-arrival-speed="1" aria-pressed="true" title="Real time">1x</button>
+                      <button type="button" class="btn" data-arrival-speed="4" aria-pressed="false" title="Four times faster">4x</button>
+                      <button type="button" class="btn" data-arrival-speed="10" aria-pressed="false" title="Ten times faster">10x</button>
+                    </span></div>
+                  <div class="prow"><span class="plabel">Motion</span>
+                    <span class="pctl c3d-seg" role="group" aria-label="What Motion plays">
+                      <button type="button" class="btn" data-arrival-mode="arrival" aria-pressed="true" title="Motion plays the arrival">Arrival</button>
+                      <button type="button" class="btn" data-arrival-mode="sweep" aria-pressed="false" title="Motion sweeps the head across its working sector and back, with the motion colours">Sweep</button>
+                    </span></div>
+                  <button type="button" class="c3d-switch" data-arrival="inset" aria-pressed="true" title="Show what the camera sees, in the corner of the view"><i class="mdi mdi-camera-outline" aria-hidden="true"></i><span>Camera view</span></button>
+                  <canvas class="c3d-arrival-chart" data-arrival="chart" width="560" height="200" aria-label="Head angle over the arrival: light the needed angle, dark the head, dashed the travel and the limit switches"></canvas>
+                  <dl class="c3d-arrival-readout" data-arrival="readout"></dl>
+                  <div class="c3d-note c3d-arrival-summary" data-arrival="summary"></div>
                 </div>
               </details>
               <details class="c3d-sec" data-sec="wiring" data-needs="routes" open>

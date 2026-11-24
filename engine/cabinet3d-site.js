@@ -134,10 +134,15 @@ Wiring.cabinet3dSite = (function () {
       if (turnDoor) turnDoor(!!state.dooropen);
       if (!site) return;
       stage.sections.air.visible = !!state.air;
-      // Models load later; colouring runs again on every apply so they follow.
-      if (state.motion || coloured) setMotion(!!state.motion);
-      coloured = !!state.motion;
-      sweep(!!state.motion);
+      // Motion: a driver that takes it over (the arrival of the rendered view, stage.motionDriver)
+      // plays instead of the sweep, without the motion colours. Models load later; colouring
+      // runs again on every apply so they follow.
+      const driver = stage.motionDriver && stage.motionDriver.active() ? stage.motionDriver : null;
+      const colour = !!state.motion && !driver;
+      if (colour || coloured) setMotion(colour);
+      coloured = colour;
+      sweep(!!state.motion && !driver);
+      if (driver) driver.set(!!state.motion);
       Object.entries(stage.layerGroups || {}).forEach(([key, g]) => { g.visible = !!state[`layer:${key}`]; });
     }
 

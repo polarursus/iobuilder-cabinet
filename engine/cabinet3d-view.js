@@ -103,6 +103,9 @@ Wiring.cabinet3dView = (function () {
     root.querySelectorAll('[data-view]').forEach((btn) => {
       btn.addEventListener('click', () => onView(btn.dataset.view));
     });
+    // for modules that change what a toggle does (the arrival takes over Motion)
+    stage.viewState = state;
+    stage.reapply = () => applyVisibility(stage, state);
     root.querySelectorAll('[data-toggle]').forEach((btn) => {
       btn.setAttribute('aria-pressed', String(state[btn.dataset.toggle]));
       btn.addEventListener('click', () => {
