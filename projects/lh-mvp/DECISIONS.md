@@ -928,3 +928,17 @@ tube of 355.6 or 406.4 mm.
 | `site-open-tube-laser` | The tube laser's largest diameter: whether the 355.6 and 406.4 mm tubes, the 7 deg cut and the window pocket opening can be cut in house. | tower-*.js |
 | `site-open-platform-joint` | The head floor ring meets the PoC platform only at its inner edge (r 164, the platform r 163.3): the joint to the platform (which is remade in metal) is to design. | tower-head.js |
 | `site-open-sim-tower` | The air study runs on the old tower: rerun after the box change (the tower now has one body tube, the riser, top cap, head floor slot, ring plenum and window moved; tower-sim.js follows the new parts). | tower-sim.js |
+
+### Hose bulkhead drawn (2026-11-24)
+
+The hose stub is drawn from site.js `hose.bulkhead` (`site-hose-bulkhead`) at the lowered ports
+(`site-box-ports-low`, hose box Y 376, conduit Y 280). DRAFT.
+
+| Id | Decision | Why | Where | Source |
+|---|---|---|---|---|
+| `box-hose-bulkhead-drawn` | Right wall: a D89 hole, the PPS M88 x 4 bulkhead body (88 mm) from the inner nut through the wall to 30 mm outside, the D120 x 6 flange outside on its EPDM gasket, the D110 x 12 nut inside (square envelope drawn) at x 582-594. The booster stack follows from the wall inwards: seat plate 120 x 120 x 6 mm (x 594-600, D89 hole) clamped by the nut, four 7 mm posts of the seat with heat-set M4 inserts at the fan's 82.5 mm holes (x 580-594), a 2 mm gasket on the nut face, the Delta at x 554.6-580, a 2 mm gasket, the transition at x 497.6-552.6 and its socket at x 477.6-497.6; the suction duct now runs x 80-497.6 (417.6 mm). Clearances: nut to the conduit stub 10 mm, seat to the conduit stub 5 mm, outside flange to the conduit stub 5 mm; the transition 3 mm from the drive's bottom clearance and the duct 14 mm below it (both were inside it before the ports moved); -EB3 5 mm (transition) and 3 mm (socket). | Replaces the D80 stub and the 12 mm seat of `box-gq1-stack`. | cabinet.js hose-hole, hose-flange, hose-bulkhead-flange, hose-nut, GQ1-seat, GQ1 stack | Claude draft, from the tower agent's bulkhead |
+
+| Id | Open item | Where |
+|---|---|---|
+| `box-open-nut-posts` | The fan's 82.5 mm holes lie 58.3 mm from the hose axis and the D110 nut reaches 55 mm: a 7 mm seat post at a fan hole overlaps the nut rim by about 1.6 mm. A nut of D104 or less leaves room for the posts (site.js `nutD`, tower agent), or the fan stands off on the nut through a printed adapter ring. | hose-nut, GQ1-seat |
+| `box-open-duct-tb2` | With the lowered ports the suction duct passes 1.5 mm in front of the top 24 mm of -TB2 (x 367-397); its 2 mm wall touches the supply's front. Options: the hose axis forward or up (site.js), or -TB2 elsewhere on R3. | cold-duct, TB2 |

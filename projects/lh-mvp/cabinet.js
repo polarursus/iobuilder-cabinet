@@ -48,11 +48,16 @@ Wiring.cabinet = (function () {
   const DUCT_MOUTH = LINING + 60;
   // Mounting plate NSYMM86 on the backstuds (offset from the back wall assumed, to measure).
   const PLATE = { w: 550, h: 750, x: 25, y: 25, standoff: 15 };
-  // Booster stack on the hose stub, from the bare right wall inwards (user 2026-11-24 draft):
-  // PPS seat clamped by the stub's inner nut, silicone gasket, the Delta, gasket, PPS transition
-  // from the 120 x 70 mm duct to the 92 mm fan face with a socket that takes the duct end.
-  const STACK = { seat: 12, gasket: 2, transition: 55, socket: 20, wall: 2 };
-  const FAN1_X1 = B.w - STACK.seat - STACK.gasket;
+  // Hose stub: a PPS bulkhead (site.js hose.bulkhead): threaded body through the wall hole,
+  // flange outside on an EPDM gasket, round nut inside.
+  const BULK = hose.bulkhead;
+  // Booster stack on the hose stub, from the bare right wall inwards (2026-11-24 draft): a PPS
+  // seat plate clamped to the wall by the bulkhead nut, four posts of the seat at the fan's
+  // 82.5 mm holes beside the nut, a silicone gasket on the nut face, the Delta, a gasket, the PPS
+  // transition from the 120 x 70 mm duct to the 92 mm fan face with a socket for the duct end.
+  const STACK = { seat: 6, seatSize: 120, gasket: 2, transition: 55, socket: 20, wall: 2, post: 7 };
+  const NUT_X0 = B.w - STACK.seat - BULK.nutT;
+  const FAN1_X1 = NUT_X0 - STACK.gasket;
   const FAN1_X0 = FAN1_X1 - booster.depth;
   const TRANS_X0 = FAN1_X0 - STACK.gasket - STACK.transition;
   const HOSE_Y = S.encY(hose.boxY);
@@ -259,8 +264,10 @@ Wiring.cabinet = (function () {
       // Booster stack on the hose stub (user 2026-11-24 draft), from the wall inwards: the seat
       // (four heat-set M4 inserts on 82.5 mm), gaskets, the Delta, the transition and its socket
       // round the duct end (2 mm walls, drawn as four strips so the duct stays open).
-      encBox('GQ1-seat', 'GQ1 seat (PPS)', [B.w - STACK.seat, B.w], [HOSE_Y - 50, HOSE_Y + 50], [HOSE_Z - 50, HOSE_Z + 50], { where: 'on the bare right wall, clamped by the inner nut of the hose stub', note: 'PPS print, 100 x 100 x 12 mm, recess for the stub nut, 4 heat-set M4 inserts on 82.5 mm' }),
-      encBox('GQ1-gasket', 'GQ1 gasket', [FAN1_X1, FAN1_X1 + STACK.gasket], [HOSE_Y - 46, HOSE_Y + 46], [HOSE_Z - 46, HOSE_Z + 46], { where: 'between the seat and the fan', note: '2 mm silicone gasket' }),
+      encBox('GQ1-seat', 'GQ1 seat (PPS)', [B.w - STACK.seat, B.w], [HOSE_Y - STACK.seatSize / 2, HOSE_Y + STACK.seatSize / 2], [HOSE_Z - STACK.seatSize / 2, HOSE_Z + STACK.seatSize / 2], { where: 'on the bare right wall, clamped by the bulkhead nut', note: `PPS print, ${STACK.seatSize} x ${STACK.seatSize} x ${STACK.seat} mm plate with a D${BULK.hole} hole for the bulkhead` }),
+      encBox('hose-nut', 'hose bulkhead nut (PPS)', [NUT_X0, B.w - STACK.seat], [HOSE_Y - BULK.nutD / 2, HOSE_Y + BULK.nutD / 2], [HOSE_Z - BULK.nutD / 2, HOSE_Z + BULK.nutD / 2], { where: 'on the bulkhead thread inside, clamping the booster seat', note: `round PPS nut D${BULK.nutD} x ${BULK.nutT} mm on the ${BULK.thread} thread (square envelope drawn)` }),
+      ...[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([a, b]) => encBox('GQ1-seat', 'GQ1 seat (PPS)', [FAN1_X1, B.w - STACK.seat], [HOSE_Y + a * 41.25 - STACK.post / 2, HOSE_Y + a * 41.25 + STACK.post / 2], [HOSE_Z + b * 41.25 - STACK.post / 2, HOSE_Z + b * 41.25 + STACK.post / 2], { where: 'post of the seat at a fan hole', note: `PPS post ${STACK.post} mm with a heat-set M4 insert, ${B.w - STACK.seat - FAN1_X1} mm tall` })),
+      encBox('GQ1-gasket', 'GQ1 gasket', [FAN1_X1, NUT_X0], [HOSE_Y - 46, HOSE_Y + 46], [HOSE_Z - 46, HOSE_Z + 46], { where: 'between the bulkhead nut and the fan', note: '2 mm silicone gasket' }),
       encBox('GQ1', 'GQ1 booster', [FAN1_X0, FAN1_X1], [HOSE_Y - 46, HOSE_Y + 46], [HOSE_Z - 46, HOSE_Z + 46], { group: 'cooling', where: 'on the hose stub seat, on rubber mounts (Noctua NA-SAV2 class)', note: 'Delta AFC0912D-AF00 (user 2026-11-23), 92 x 92 x 25.4 mm, 12 V 0.75 A, 131 Pa, 174 m3/h, four 4.5 mm holes on 82.5 mm' }),
       encBox('GQ1-gasket', 'GQ1 gasket', [FAN1_X0 - STACK.gasket, FAN1_X0], [HOSE_Y - 46, HOSE_Y + 46], [HOSE_Z - 46, HOSE_Z + 46], { where: 'between the fan and the transition', note: '2 mm silicone gasket' }),
       encBox('GQ1-transition', 'GQ1 transition (PPS)', [TRANS_X0, FAN1_X0 - STACK.gasket], [HOSE_Y - 46, HOSE_Y + 46], [DUCT_Z0, DUCT_Z0 + S.duct.w], { where: 'between the suction duct and the fan', note: 'PPS print, 120 x 70 mm to the 92 x 92 mm fan face over 55 mm (envelope drawn)' }),
@@ -310,7 +317,11 @@ Wiring.cabinet = (function () {
       { ref: 'EC1', wall: 'left', z: A.zEnc, y: S.encY(B.base + A.bottom + A.h), w: A.w, h: A.h, in: 2, out: A.d, tag: 'OC 8708YF', note: `outside on the left wall, away from the tower, ${A.bottom} mm above the box bottom on the cradle; cut-outs from its drawing (missing)` },
       { ref: 'EC1-ret', label: 'EC1 return air in', tag: 'placeholder', wall: 'left', inside: true, z: UNIT_RET.z, y: UNIT_RET.y, w: UNIT_RET.w, h: UNIT_RET.h, in: 3, out: 0, fill: '#e8a87c', note: 'placeholder: position and size from the cut-out drawing (missing)' },
       { ref: 'EC1-cold', label: 'EC1 cold air out', tag: 'placeholder', wall: 'left', inside: true, z: UNIT_COLD.z, y: UNIT_COLD.y, w: UNIT_COLD.w, h: UNIT_COLD.h, in: 3, out: 0, fill: '#6fa8dc', note: 'placeholder: at the hose height so the duct runs straight; position and size from the cut-out drawing (missing)' },
-      stub('hose-flange', hose, 'air hose stub', 'cold air to the tower', 2),
+      // Hose bulkhead: the D89 hole in the wall, the threaded body from the nut out to the hose, and
+      // the flange outside on its EPDM gasket.
+      { ref: 'hose-hole', label: 'hose bulkhead hole', tag: `D${BULK.hole}`, wall: 'right', round: true, z: HOSE_Z - BULK.hole / 2, y: HOSE_Y - BULK.hole / 2, w: BULK.hole, h: BULK.hole, in: 0, out: 1.5, note: `D${BULK.hole} hole in the right wall for the ${BULK.thread} bulkhead (site.js)` },
+      { ref: 'hose-flange', label: 'air hose bulkhead (PPS)', tag: BULK.thread, wall: 'right', round: true, z: HOSE_Z - 44, y: HOSE_Y - 44, w: 88, h: 88, in: STACK.seat + BULK.nutT, out: B.z0 - S.stubs.box, note: `PPS bulkhead ${BULK.thread} for the ${hose.id} / ${hose.od} mm hose at Y ${hose.boxY} (site.js): through the seat and the nut inside, ${B.z0 - S.stubs.box} mm out to the hose` },
+      { ref: 'hose-bulkhead-flange', label: 'hose bulkhead flange', tag: `D${BULK.flangeD}`, wall: 'right', round: true, z: HOSE_Z - BULK.flangeD / 2, y: HOSE_Y - BULK.flangeD / 2, w: BULK.flangeD, h: BULK.flangeD, in: 0, out: BULK.flangeT, note: `PPS flange D${BULK.flangeD} x ${BULK.flangeT} mm outside on an EPDM gasket` },
       stub('conduit-flange', conduit, 'conduit stub', 'cables and return air', 46),
       // EMC bond of the tower cables at the conduit entry: the tinned copper braid sleeve over the
       // signal bundle is clamped 360 deg on bare wall metal beside the stub, and the earth stud
