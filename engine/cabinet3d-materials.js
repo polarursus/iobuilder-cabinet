@@ -265,7 +265,7 @@ Wiring.cabinet3dMaterials = (function () {
       const see = opacity !== undefined && opacity < 1;
       const m = new THREE.MeshStandardMaterial({
         color: c, roughness: roughness === undefined ? 0.55 : roughness, metalness: p.metalness || 0,
-        envMapIntensity: p.env === undefined ? 1 : p.env, side: THREE.DoubleSide,
+        envMapIntensity: p.env === undefined ? 1 : p.env, side: THREE.DoubleSide, dithering: true,
         transparent: see, opacity: see ? opacity : 1, depthWrite: !see
       });
       m.userData.preset = name;

@@ -21,7 +21,7 @@ Wiring.surroundings = (function () {
     parts: [].concat(SP.shell, SP.head, SP.inside, SP.poc, SP.context, SP.sight, [reserve]),
     labels: Wiring.towerNotes.labels,
     air: Wiring.towerAir,
-    section: { point: [0, 0, 0], normal: [1, 0, 0], title: 'through the tower axis' },
+    section: { point: [0, 0, 0], normal: [-1, 0, 0], title: 'through the tower axis' },
     // Motion sweep: the rotating parts turn about the tower axis across the working sector.
     motion: { axis: [0, 0], sweep: Wiring.towerParams.sector, period: 8 },
     layers: [

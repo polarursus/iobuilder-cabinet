@@ -53,9 +53,13 @@ Wiring.cabinet3dRender = (function () {
       'vec3 srgb( vec3 c ) {',
       '\treturn mix( pow( c, vec3( 0.41666 ) ) * 1.055 - vec3( 0.055 ), c * 12.92, vec3( lessThanEqual( c, vec3( 0.0031308 ) ) ) );',
       '}',
+      // Triangular noise of about one 8-bit step, so smooth skies and fog do not band.
+      'float hash( vec2 p ) { return fract( sin( dot( p, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }',
       'void main() {',
       '\tvec4 t = texture2D( tDiffuse, vUv );',
-      '\tgl_FragColor = vec4( srgb( aces( t.rgb ) ), 1.0 );',
+      '\tvec3 c = srgb( aces( t.rgb ) );',
+      '\tfloat n = hash( gl_FragCoord.xy ) + hash( gl_FragCoord.yx + 17.0 ) - 1.0;',
+      '\tgl_FragColor = vec4( c + n / 255.0, 1.0 );',
       '}'
     ].join('\n')
   };
