@@ -1,0 +1,275 @@
+window.Wiring = window.Wiring || {};
+
+// Surface materials of the cabinet 3D view: named presets of physically based materials
+// (MeshStandardMaterial: colour, roughness, metalness) with a small procedural detail texture
+// (canvas, 256 px, one per pattern, shared, mipmapped), mapped from three sides in the object's
+// own frame (triplanar), so converted models without texture coordinates take it too and the
+// pattern moves with its part. Every material draws both sides: open CAD shells and inside-out
+// bodies then still show their surface. Materials are shared by preset, colour and options.
+//   key       a preset name, or { default, colours: { rrggbb: preset } } for a converted model
+//             whose source colours stand for different materials
+//   where     the library part (parts/devices.js material), a site part (material), a fan entry,
+//             or the project (settings view3d.materials: { refs: { ref: key }, kinds: { kind:
+//             key }, presets: { name: { colour, roughness, metalness, env, texture, detail,
+//             scale, opacity } } }); refs win over the part, the part over the kind default
+// A preset without a colour keeps the part's own colour (the element-type colour of a box, the
+// source colour of a model). Colours are sRGB hex; three converts them (colour management on).
+Wiring.cabinet3dMaterials = (function () {
+  'use strict';
+
+  const SIZE = 256;
+  // env: how strongly the studio room lights the surface (metals live on it, plastics less so).
+  const PRESETS = {
+    plastic: { roughness: 0.55, env: 0.7, texture: 'grain', detail: 0.05, scale: 30 },
+    'plastic-light': { colour: '#d6d9dc', roughness: 0.6, env: 0.7, texture: 'grain', detail: 0.05, scale: 30 },
+    'plastic-white': { colour: '#eceeea', roughness: 0.55, env: 0.7, texture: 'grain', detail: 0.04, scale: 30 },
+    'plastic-dark': { colour: '#3a3d42', roughness: 0.5, env: 0.8, texture: 'grain', detail: 0.08, scale: 30 },
+    'fan-black': { colour: '#2b2e33', roughness: 0.55, env: 0.8, texture: 'grain', detail: 0.08, scale: 20 },
+    'powder-ral7035': { colour: '#cbd0cc', roughness: 0.6, env: 0.7, texture: 'powder', detail: 0.06, scale: 24 },
+    'powder-white': { colour: '#ecebe6', roughness: 0.55, env: 0.7, texture: 'powder', detail: 0.05, scale: 24 },
+    powder: { roughness: 0.55, env: 0.7, texture: 'powder', detail: 0.05, scale: 24 },
+    'stainless-brushed': { colour: '#d3d7db', metalness: 0.8, roughness: 0.34, env: 1.7, texture: 'brushed', detail: 0.08, scale: 40 },
+    aluminium: { colour: '#d6dadf', metalness: 0.75, roughness: 0.4, env: 1.6, texture: 'brushed', detail: 0.05, scale: 40 },
+    galvanised: { colour: '#c4cbd2', metalness: 0.7, roughness: 0.45, env: 1.5, texture: 'spangle', detail: 0.06, scale: 120 },
+    'steel-dark': { colour: '#6a7078', metalness: 0.75, roughness: 0.4, env: 1.4 },
+    'foam-black': { colour: '#2c2e31', roughness: 0.95, env: 0.5, texture: 'foam', detail: 0.35, scale: 16 },
+    epdm: { colour: '#2a2c2f', roughness: 0.85, env: 0.6, texture: 'grain', detail: 0.1, scale: 10 },
+    glass: { colour: '#dcedf4', roughness: 0.04, env: 1.8, opacity: 0.22 },
+    mirror: { colour: '#e9eef2', metalness: 1, roughness: 0.04, env: 1.8 },
+    'pcb-mask': { colour: '#1e5a3a', roughness: 0.38, env: 0.9, texture: 'weave', detail: 0.12, scale: 5 },
+    enig: { colour: '#d9b56b', metalness: 1, roughness: 0.28, env: 1.6 },
+    copper: { colour: '#c47a4b', metalness: 0.9, roughness: 0.34, env: 1.5, texture: 'brushed', detail: 0.06, scale: 20 }
+  };
+  // Defaults by the kind of item (meta.kind of cabinet3d.js, 'site', 'model', 'enclosure').
+  const KINDS = { plate: 'galvanised', rail: 'galvanised', duct: 'plastic-light', enclosure: 'powder-ral7035' };
+  const FALLBACK = 'plastic';
+
+  const settings = () => (Wiring.settings ? Wiring.settings.get('view3d.materials', {}) : {}) || {};
+  const presetOf = (name) => Object.assign({}, PRESETS[name] || PRESETS[FALLBACK], (settings().presets || {})[name] || {});
+
+  // Preset name of an item: the project's ref override, the part's own key, the kind default.
+  function keyFor(ref, kind, own) {
+    const s = settings();
+    if (ref && s.refs && s.refs[ref]) return s.refs[ref];
+    if (own) return own;
+    return (s.kinds && s.kinds[kind]) || KINDS[kind] || FALLBACK;
+  }
+
+  // Preset name of one source colour of a model ('rrggbb').
+  function forColour(key, hex) {
+    if (!key || typeof key === 'string') return key || FALLBACK;
+    return (key.colours && key.colours[hex]) || key.default || FALLBACK;
+  }
+
+  /* Procedural detail textures: grey values about mid-grey, tiling seamlessly. */
+
+  function rng(seed) {
+    let s = seed >>> 0;
+    return () => {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+  }
+
+  // Box blur with wrap-around, radius r, on a SIZE x SIZE float field.
+  function blur(f, r) {
+    const out = new Float32Array(f.length);
+    const tmp = new Float32Array(f.length);
+    const n = 2 * r + 1;
+    for (let y = 0; y < SIZE; y++) {
+      for (let x = 0; x < SIZE; x++) {
+        let s = 0;
+        for (let k = -r; k <= r; k++) s += f[y * SIZE + ((x + k + SIZE) % SIZE)];
+        tmp[y * SIZE + x] = s / n;
+      }
+    }
+    for (let y = 0; y < SIZE; y++) {
+      for (let x = 0; x < SIZE; x++) {
+        let s = 0;
+        for (let k = -r; k <= r; k++) s += tmp[((y + k + SIZE) % SIZE) * SIZE + x];
+        out[y * SIZE + x] = s / n;
+      }
+    }
+    return out;
+  }
+
+  function noise(rand, r) {
+    const f = new Float32Array(SIZE * SIZE);
+    for (let i = 0; i < f.length; i++) f[i] = rand();
+    return r ? blur(f, r) : f;
+  }
+
+  // Distances to the nearest and second nearest of n seeds, wrapped.
+  function cells(rand, n) {
+    const seeds = Array.from({ length: n }, () => [rand() * SIZE, rand() * SIZE, rand()]);
+    const d1 = new Float32Array(SIZE * SIZE);
+    const d2 = new Float32Array(SIZE * SIZE);
+    const id = new Float32Array(SIZE * SIZE);
+    for (let y = 0; y < SIZE; y++) {
+      for (let x = 0; x < SIZE; x++) {
+        let a = Infinity;
+        let b = Infinity;
+        let v = 0;
+        for (const [sx, sy, sv] of seeds) {
+          const dx = Math.min(Math.abs(x - sx), SIZE - Math.abs(x - sx));
+          const dy = Math.min(Math.abs(y - sy), SIZE - Math.abs(y - sy));
+          const d = Math.hypot(dx, dy);
+          if (d < a) {
+            b = a;
+            a = d;
+            v = sv;
+          } else if (d < b) b = d;
+        }
+        const i = y * SIZE + x;
+        d1[i] = a;
+        d2[i] = b;
+        id[i] = v;
+      }
+    }
+    return { d1, d2, id };
+  }
+
+  const PATTERNS = {
+    grain: (rand) => noise(rand, 1),
+    powder: (rand) => {
+      const a = noise(rand, 3);
+      const b = noise(rand, 1);
+      return a.map((v, i) => 0.5 + (v - 0.5) * 2.2 + (b[i] - 0.5) * 0.35);
+    },
+    brushed: (rand) => {
+      const f = new Float32Array(SIZE * SIZE);
+      for (let y = 0; y < SIZE; y++) {
+        const row = 0.5 + (rand() - 0.5) * 0.7;
+        for (let x = 0; x < SIZE; x++) f[y * SIZE + x] = row;
+      }
+      const fine = noise(rand, 0);
+      const out = blur(f, 0);
+      for (let i = 0; i < out.length; i++) out[i] = out[i] * 0.85 + fine[i] * 0.15;
+      return out;
+    },
+    spangle: (rand) => {
+      const c = cells(rand, 46);
+      const fine = noise(rand, 1);
+      return c.id.map((v, i) => 0.5 + (v - 0.5) * 0.6 + (fine[i] - 0.5) * 0.25 - (c.d2[i] - c.d1[i] < 1.2 ? 0.08 : 0));
+    },
+    foam: (rand) => {
+      const c = cells(rand, 140);
+      return c.d1.map((v, i) => {
+        const edge = Math.min(1, (c.d2[i] - v) / 3);
+        return 0.25 + 0.55 * edge + (c.id[i] - 0.5) * 0.1;
+      });
+    },
+    weave: () => {
+      const f = new Float32Array(SIZE * SIZE);
+      const p = SIZE / 8;
+      for (let y = 0; y < SIZE; y++) {
+        for (let x = 0; x < SIZE; x++) {
+          const over = (Math.floor(x / p) + Math.floor(y / p)) % 2 === 0;
+          const s = over ? Math.sin((Math.PI * (y % p)) / p) : Math.sin((Math.PI * (x % p)) / p);
+          f[y * SIZE + x] = 0.35 + 0.3 * s;
+        }
+      }
+      return f;
+    }
+  };
+
+  const textures = new Map();
+  function texture(name) {
+    if (!textures.has(name)) {
+      const f = PATTERNS[name](rng(name.length * 7919 + 17));
+      const canvas = document.createElement('canvas');
+      canvas.width = SIZE;
+      canvas.height = SIZE;
+      const ctx = canvas.getContext('2d');
+      const img = ctx.createImageData(SIZE, SIZE);
+      for (let i = 0; i < f.length; i++) {
+        const v = Math.max(0, Math.min(255, Math.round(f[i] * 255)));
+        img.data[4 * i] = v;
+        img.data[4 * i + 1] = v;
+        img.data[4 * i + 2] = v;
+        img.data[4 * i + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.anisotropy = 4;
+      textures.set(name, tex);
+    }
+    return textures.get(name);
+  }
+
+  // The detail texture, sampled on the three planes of the object frame and blended by the
+  // normal, shades the colour and the roughness a little.
+  function triplanar(mat, tex, scale, detail) {
+    mat.onBeforeCompile = (shader) => {
+      shader.uniforms.triMap = { value: tex };
+      shader.uniforms.triScale = { value: 1 / scale };
+      shader.uniforms.triDetail = { value: detail };
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vTriPos;\nvarying vec3 vTriNormal;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\n\tvTriPos = transformed;\n\tvTriNormal = objectNormal;');
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform sampler2D triMap;\nuniform float triScale;\nuniform float triDetail;\nvarying vec3 vTriPos;\nvarying vec3 vTriNormal;')
+        .replace('#include <map_fragment>', [
+          '#include <map_fragment>',
+          '\tvec3 triW = pow( abs( normalize( vTriNormal ) ), vec3( 4.0 ) );',
+          '\ttriW /= triW.x + triW.y + triW.z + 1e-5;',
+          '\tfloat triT = texture2D( triMap, vTriPos.zy * triScale ).r * triW.x + texture2D( triMap, vTriPos.xz * triScale ).r * triW.y + texture2D( triMap, vTriPos.xy * triScale ).r * triW.z;',
+          '\tdiffuseColor.rgb *= 1.0 + ( triT - 0.5 ) * 2.0 * triDetail;'
+        ].join('\n'))
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n\troughnessFactor = clamp( roughnessFactor + ( triT - 0.5 ) * triDetail, 0.03, 1.0 );');
+    };
+    mat.customProgramCacheKey = () => 'triplanar';
+  }
+
+  const cache = new Map();
+
+  // Shared material of a preset in a colour (sRGB hex or a THREE.Color; used when the preset has
+  // none). opts: { opacity, shade (factor on the colour), roughness }.
+  function material(name, colour, opts) {
+    const o = opts || {};
+    const p = presetOf(name);
+    const c = new THREE.Color(p.colour || colour || '#b8bdc4');
+    if (o.shade) c.multiplyScalar(o.shade);
+    const opacity = o.opacity !== undefined && o.opacity < 1 ? o.opacity : p.opacity;
+    const roughness = o.roughness !== undefined ? o.roughness : p.roughness;
+    const key = `${name}|${c.getHexString()}|${opacity || 1}|${roughness}`;
+    if (!cache.has(key)) {
+      const see = opacity !== undefined && opacity < 1;
+      const m = new THREE.MeshStandardMaterial({
+        color: c, roughness: roughness === undefined ? 0.55 : roughness, metalness: p.metalness || 0,
+        envMapIntensity: p.env === undefined ? 1 : p.env, side: THREE.DoubleSide,
+        transparent: see, opacity: see ? opacity : 1, depthWrite: !see
+      });
+      m.userData.preset = name;
+      if (p.texture && PATTERNS[p.texture]) triplanar(m, texture(p.texture), p.scale || 30, p.detail || 0.05);
+      cache.set(key, m);
+    }
+    return cache.get(key);
+  }
+
+  // Material of a cabinet item: ref and kind from its meta, the part's own key, its colour.
+  function forItem(item, opts) {
+    const meta = item.meta || {};
+    return material(keyFor(item.ref || meta.ref, meta.kind || item.kind, item.material), item.fill, opts);
+  }
+
+  // Material of a converted model's mesh: the manifest entry's key, the box it replaces (ref,
+  // kind) and the mesh's source colour ('rrggbb', as written by the converter).
+  function forModel(entry, meta, hex) {
+    const own = entry.material;
+    const key = keyFor(entry.ref || (meta && meta.ref), entry.part ? 'part' : meta && meta.kind === 'rail' ? 'rail' : 'model', typeof own === 'string' ? own : null);
+    const name = typeof own === 'object' && own ? forColour(own, hex) : forColour(key, hex);
+    return material(name, `#${hex}`);
+  }
+
+  // Source colour of a loaded glTF mesh as the converter wrote it (the factor read as sRGB).
+  function sourceHex(mat) {
+    const c = mat && mat.color;
+    if (!c) return 'b8bdc4';
+    return [c.r, c.g, c.b].map((v) => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, '0')).join('');
+  }
+
+  return { material, forItem, forModel, keyFor, sourceHex, presets: () => Object.keys(PRESETS) };
+})();

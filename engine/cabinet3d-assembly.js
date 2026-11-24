@@ -5,7 +5,7 @@ window.Wiring = window.Wiring || {};
 // frame (mm, Y up) and the frame's place in the cabinet's world frame:
 //   frame     { rotY: degrees about Y, offset: [x, y, z] }: world = rotY(p) + offset
 //   parts     [{ id, label, group, moves ('rotating', 'stationary', 'flexible'), layer, colour,
-//               alpha, edges, dims, note, prims (engine/assembly-geom.js specs: box, cyl, pipe,
+//               alpha, edges, dims, note, material (surface preset, cabinet3d-materials.js), prims (engine/assembly-geom.js specs: box, cyl, pipe,
 //               ring, plate, tube, mesh), model: { file,
 //               opacity } (a converted model under cad/, in the assembly frame), bbox: [min, max]
 //               (assembly frame; required with a model, else taken from the prims), lift: mm
@@ -111,7 +111,7 @@ Wiring.cabinet3dAssembly = (function () {
       const prims = part.prims || [{ box: [local.min[0], local.max[0], local.min[1], local.max[1], local.min[2], local.max[2]] }];
       ctx.items.push({
         section: 'site', kind: 'site', ref: part.id, fill: part.colour || '#c9ced6', alpha: part.model ? Math.min(part.alpha === undefined ? 0.35 : part.alpha, 0.35) : part.alpha,
-        edges: part.edges, prims, frame: P.matrix, box, noBounds: part.frame === false,
+        edges: part.edges, prims, frame: P.matrix, box, noBounds: part.frame === false, material: part.material,
         meta: { kind: 'entry', ref: part.id, label: part.label || part.id, where: [where, part.moves].filter(Boolean).join(', '), size, note: [part.dims, part.note].filter(Boolean).join('; '), kicker: part.kicker || where, listGroup: 'site', moves: part.moves || '', layer: part.layer || '' }
       });
     });
@@ -132,7 +132,7 @@ Wiring.cabinet3dAssembly = (function () {
   function models() {
     const S = site();
     if (!S) return [];
-    return (S.parts || []).filter((p) => p.model).map((p) => ({ ref: p.id, file: p.model.file, frame: transform(lifted(S.frame || {}, p.lift)).matrix, opacity: p.model.opacity }));
+    return (S.parts || []).filter((p) => p.model).map((p) => ({ ref: p.id, file: p.model.file, frame: transform(lifted(S.frame || {}, p.lift)).matrix, opacity: p.model.opacity, material: p.material }));
   }
 
   // Open items the site assembly adds to the project's list.

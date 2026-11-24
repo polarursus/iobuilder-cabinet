@@ -53,6 +53,7 @@ Wiring.cabinet3dSim = (function () {
       data[4 * i + 3] = 255;
     }
     const tex = new THREE.DataTexture(data, slice.nu, slice.nv, THREE.RGBAFormat);
+    tex.encoding = THREE.sRGBEncoding;
     tex.magFilter = THREE.NearestFilter;
     tex.minFilter = THREE.NearestFilter;
     tex.needsUpdate = true;
@@ -70,7 +71,7 @@ Wiring.cabinet3dSim = (function () {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute([...pts[0], ...pts[1], ...pts[2], ...pts[0], ...pts[2], ...pts[3]], 3));
     geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1], 2));
-    const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: texture(slice, range), transparent: true, opacity: OPACITY, side: THREE.DoubleSide, depthWrite: false }));
+    const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: texture(slice, range), transparent: true, opacity: OPACITY, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }));
     mesh.raycast = () => {};
     // Arrows about every 12 mm; full length at the reference speed (the 95th percentile of the
     // speeds in the plane, at least 0.3 m/s), shorter by the square root below it.

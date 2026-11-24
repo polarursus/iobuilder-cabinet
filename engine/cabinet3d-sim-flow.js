@@ -18,6 +18,11 @@ Wiring.cabinet3dSimFlow = (function () {
   const STALL_SPEED = 0.02;
   const STALL_TIME = 1.2;
   const INLET_SHARE = 0.5;
+  // sRGB byte to linear, for the vertex colours (the view encodes its output to sRGB).
+  const LINEAR = new Float32Array(256).map((_, i) => {
+    const c = i / 255;
+    return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  });
 
   function create(stage, opts) {
     const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -112,9 +117,9 @@ Wiring.cabinet3dSimFlow = (function () {
 
     function setColour(arr, at, t, f) {
       const c = colourAt((t - range.lo) / (range.hi - range.lo));
-      arr[at] = (c[0] / 255) * f;
-      arr[at + 1] = (c[1] / 255) * f;
-      arr[at + 2] = (c[2] / 255) * f;
+      arr[at] = LINEAR[c[0]] * f;
+      arr[at + 1] = LINEAR[c[1]] * f;
+      arr[at + 2] = LINEAR[c[2]] * f;
     }
 
     // One step of the particles: move by the field velocity in sub-steps of at most half a
@@ -228,7 +233,7 @@ Wiring.cabinet3dSimFlow = (function () {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
       g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
-      const lines = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9 }));
+      const lines = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9, toneMapped: false }));
       lines.raycast = () => {};
       return lines;
     }
@@ -254,11 +259,11 @@ Wiring.cabinet3dSimFlow = (function () {
         const hg = new THREE.BufferGeometry();
         hg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(COUNT * 3), 3));
         hg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(COUNT * 3), 3));
-        heads = new THREE.Points(hg, new THREE.PointsMaterial({ size: 3, sizeAttenuation: false, vertexColors: true }));
+        heads = new THREE.Points(hg, new THREE.PointsMaterial({ size: 3, sizeAttenuation: false, vertexColors: true, toneMapped: false }));
         const sg = new THREE.BufferGeometry();
         sg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(COUNT * 6), 3));
         sg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(COUNT * 6), 3));
-        streaks = new THREE.LineSegments(sg, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.8 }));
+        streaks = new THREE.LineSegments(sg, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.8, toneMapped: false }));
         [heads, streaks].forEach((o) => { o.raycast = () => {}; o.frustumCulled = false; group.add(o); });
         for (let i = 0; i < COUNT; i++) respawn(i);
         last = 0;

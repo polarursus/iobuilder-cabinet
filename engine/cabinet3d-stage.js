@@ -10,6 +10,8 @@ Wiring.cabinet3dStage = (function () {
   // (a small z keeps the camera off the vertical, where the orbit controls have no heading).
   const VIEWS = { front: [0, 0, 1], side: [-1, 0, 0], iso: [1, 0.75, 1.35], top: [0, 1, 0.001] };
 
+  const EXPOSURE = 1.0;
+
   // The near plane follows the viewing distance: with near at 1 mm the depth buffer cannot tell
   // a 2 mm wall from the lining behind it a few metres away, and the lining shows through.
   function fitClip(stage) {
@@ -59,17 +61,23 @@ Wiring.cabinet3dStage = (function () {
   function create(host) {
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = EXPOSURE;
     host.appendChild(renderer.domElement);
     const labelRenderer = new THREE.CSS2DRenderer();
     labelRenderer.domElement.className = 'label-layer';
     host.appendChild(labelRenderer.domElement);
 
+    // Image-based light from the studio room for the physically based materials
+    // (cabinet3d-materials.js); a low hemisphere and a key light give the shapes their sides.
     const scene = new THREE.Scene();
-    scene.add(new THREE.AmbientLight(0xffffff, 0.62));
-    const key = new THREE.DirectionalLight(0xffffff, 0.45);
+    if (Wiring.studioRoom) scene.environment = Wiring.studioRoom.environment(renderer, 'cabinet');
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x80868e, 0.35));
+    const key = new THREE.DirectionalLight(0xffffff, 0.95);
     key.position.set(0.6, 1, 1.3);
     scene.add(key);
-    const fill = new THREE.DirectionalLight(0xffffff, 0.15);
+    const fill = new THREE.DirectionalLight(0xffffff, 0.25);
     fill.position.set(-1, 0.3, 0.4);
     scene.add(fill);
 

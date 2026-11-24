@@ -86,7 +86,8 @@ Wiring.cabinet3dView = (function () {
 
   function applyTheme(stage) {
     const bg = getComputedStyle(document.documentElement).getPropertyValue('--scene-bg').trim();
-    stage.renderer.setClearColor(bg || '#f4f6f8');
+    if (Wiring.studioRoom) Wiring.studioRoom.clearColour(stage.renderer, bg || '#f4f6f8');
+    else stage.renderer.setClearColor(bg || '#f4f6f8');
     stage.requestRender();
   }
 

@@ -6,7 +6,8 @@ window.Wiring = window.Wiring || {};
 //   { ref, blow: '+x' | '-x' | '+y' | '-y' | '+z' | '-z' (where the air goes, in the cabinet's 3D
 //     frame: x across the width, y up, z towards the door), size, depth, blades (default: from the
 //     box), at: 'outlet' | 'inlet' | 'centre' (where the fan sits along the box, default centre),
-//     sleeve: true (the rest of the box along the axis drawn see-through), link (the name of the
+//     sleeve: true (the rest of the box along the axis drawn see-through), material (surface
+//     preset of the frame and rotor, cabinet3d-materials.js; default plastic), link (the name of the
 //     run's link that carries the fan's air in a flow result), m3h (the flow at the nominal speed,
 //     default 40) }
 // The box stays the picking proxy (hidden, userData.model points to the fan, as for a STEP
@@ -21,6 +22,8 @@ Wiring.cabinet3dFans = (function () {
   const MAX_TURNS = 2;
   const DEFAULT_M3H = 40;
   const ROTOR_SHADE = 0.45;
+  // Rotor of a fan in a named surface: a little darker and glossier than the frame.
+  const ROTOR_SHADE_PBR = 0.8;
 
   const materials = new Map();
   function lambert(colour, alpha) {
@@ -63,8 +66,10 @@ Wiring.cabinet3dFans = (function () {
     const depth = Math.min(entry.depth || size.getComponent(axis), size.getComponent(axis));
     const geo = Wiring.fanGeom.build({ size: fanSize, depth, blades: entry.blades, holes: entry.holes });
     const base = new THREE.Color(entry.colour || fill || '#c6e3ee');
-    const frameMat = lambert(base);
-    const rotorMat = lambert(base.clone().multiplyScalar(ROTOR_SHADE));
+    const M = Wiring.cabinet3dMaterials;
+    const key = M ? M.keyFor(entry.ref, 'fan', entry.material) : null;
+    const frameMat = M ? M.material(key, base) : lambert(base);
+    const rotorMat = M ? M.material(key, base, { shade: ROTOR_SHADE_PBR, roughness: 0.35 }) : lambert(base.clone().multiplyScalar(ROTOR_SHADE));
     const group = new THREE.Group();
     const add = (parent, g, mat, withEdges) => {
       const mesh = new THREE.Mesh(g, mat);
@@ -107,7 +112,7 @@ Wiring.cabinet3dFans = (function () {
         const g = new THREE.CylinderGeometry(r, r, len, round ? 40 : 4, 1, true);
         if (!round) g.rotateY(Math.PI / 4);
         g.userData.open = true;
-        const sleeve = new THREE.Mesh(g, lambert(base, 0.28));
+        const sleeve = new THREE.Mesh(g, M ? M.material('plastic', base, { opacity: 0.28 }) : lambert(base, 0.28));
         sleeve.raycast = () => {};
         sleeve.position.y = sign * ((rest[0] + rest[1]) / 2 - at);
         group.add(sleeve);

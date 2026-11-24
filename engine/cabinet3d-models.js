@@ -19,6 +19,8 @@ window.Wiring = window.Wiring || {};
 //   frame  column-major world matrix of a model converted in a site assembly's frame
 //          (cabinet3d-assembly.js); the model stands there instead of being fitted to a box.
 //   opacity  below 1 draws the model see-through.
+//   material surface preset of the part (cabinet3d-materials.js), from the library part or the
+//          model entry.
 Wiring.cabinetModels = (function () {
   'use strict';
 
@@ -27,11 +29,11 @@ Wiring.cabinetModels = (function () {
   const used = (Wiring.cabinet && Wiring.cabinet.parts) || {};
   const out = [];
   const byRef = (map) => Object.keys(map || {}).forEach((ref) => Wiring.parts.devicesOf(ref)
-    .forEach((part) => (part.models || []).forEach((m) => out.push(Object.assign({ ref }, m)))));
+    .forEach((part) => (part.models || []).forEach((m) => out.push(Object.assign({ ref, material: part.material }, m)))));
 
   byRef(project.devices);
   Object.entries(lib.terminals || {}).forEach(([type, t]) => {
-    if (t.model && used[type]) out.push(Object.assign({ part: type }, t.model));
+    if (t.model && used[type]) out.push(Object.assign({ part: type, material: t.material }, t.model));
   });
   Object.entries(lib.jumpers || {}).forEach(([code, j]) => {
     if (j.model) out.push(Object.assign({ part: `JUMPER-${code}` }, j.model));

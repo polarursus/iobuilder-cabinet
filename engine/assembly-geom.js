@@ -216,13 +216,17 @@ Wiring.assemblyGeom = (function () {
 
   const materials = new Map();
 
-  function material(colour, alpha) {
-    const key = `${colour}|${alpha === undefined ? 1 : alpha}`;
-    if (!materials.has(key)) {
+  // A named surface (cabinet3d-materials.js) when the part or the primitive gives one, or the
+  // project or engine default for site parts; plain Lambert without the materials module.
+  function material(colour, alpha, key) {
+    const M = Wiring.cabinet3dMaterials;
+    if (M) return M.material(key || M.keyFor(null, 'site'), colour, { opacity: alpha });
+    const cacheKey = `${colour}|${alpha === undefined ? 1 : alpha}`;
+    if (!materials.has(cacheKey)) {
       const see = alpha !== undefined && alpha < 1;
-      materials.set(key, new THREE.MeshLambertMaterial({ color: colour, side: THREE.DoubleSide, transparent: see, opacity: see ? alpha : 1, depthWrite: !see }));
+      materials.set(cacheKey, new THREE.MeshLambertMaterial({ color: colour, side: THREE.DoubleSide, transparent: see, opacity: see ? alpha : 1, depthWrite: !see }));
     }
-    return materials.get(key);
+    return materials.get(cacheKey);
   }
 
   function edgeMaterial() {
@@ -237,7 +241,9 @@ Wiring.assemblyGeom = (function () {
     const m = new THREE.Matrix4().fromArray(item.frame);
     item.prims.forEach((spec) => build(spec).forEach((g) => {
       g.applyMatrix4(m);
-      const mesh = new THREE.Mesh(g, material(spec.colour || item.fill, spec.alpha !== undefined ? spec.alpha : item.alpha));
+      const own = spec.material || item.material;
+      const key = Wiring.cabinet3dMaterials ? Wiring.cabinet3dMaterials.keyFor(item.ref, 'site', own) : own;
+      const mesh = new THREE.Mesh(g, material(spec.colour || item.fill, spec.alpha !== undefined ? spec.alpha : item.alpha, key));
       if (item.edges !== false) mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 28), edgeMaterial()));
       group.add(mesh);
     }));

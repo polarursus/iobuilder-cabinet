@@ -240,6 +240,7 @@ Wiring.cabinet3dMarks = (function () {
       g.restore();
     }
     const texture = new THREE.CanvasTexture(canvas);
+    texture.encoding = THREE.sRGBEncoding;
     texture.anisotropy = 4;
     textures.set(key, texture);
     return texture;
@@ -252,7 +253,7 @@ Wiring.cabinet3dMarks = (function () {
 
   function makeFlat(spec) {
     const map = textTexture(spec.text, spec.w, spec.h, spec.style, { vertical: spec.vertical });
-    const mat = new THREE.MeshBasicMaterial(map ? { map } : { color: spec.style.bg });
+    const mat = new THREE.MeshBasicMaterial(map ? { map, toneMapped: false } : { color: spec.style.bg, toneMapped: false });
     const mesh = noRaycast(new THREE.Mesh(new THREE.PlaneGeometry(spec.w, spec.h), mat));
     mesh.position.fromArray(spec.at);
     return mesh;

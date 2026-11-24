@@ -100,6 +100,7 @@ Wiring.cfdOverlay = (function () {
       data[o + 3] = 255;
     }
     const tex = new THREE.DataTexture(data, A, B, THREE.RGBAFormat);
+    tex.encoding = THREE.sRGBEncoding;
     tex.magFilter = THREE.NearestFilter;
     tex.minFilter = THREE.NearestFilter;
     tex.needsUpdate = true;
@@ -116,7 +117,7 @@ Wiring.cfdOverlay = (function () {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute([...pts[0], ...pts[1], ...pts[2], ...pts[0], ...pts[2], ...pts[3]], 3));
     geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1], 2));
-    const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: SLICE_OPACITY, side: THREE.DoubleSide, depthWrite: false }));
+    const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: SLICE_OPACITY, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }));
     mesh.raycast = () => {};
     return { mesh, at };
   }

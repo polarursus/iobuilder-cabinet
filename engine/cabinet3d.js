@@ -400,7 +400,7 @@ Wiring.cabinet3d = (function () {
         color: item.fill, transparent: true, opacity: dashed ? 0.08 : 0.05, depthWrite: false
       }))));
     } else {
-      obj = new THREE.Mesh(geo, material(`solid${item.fill}`, () => new THREE.MeshLambertMaterial({ color: item.fill })));
+      obj = new THREE.Mesh(geo, Wiring.cabinet3dMaterials ? Wiring.cabinet3dMaterials.forItem(item) : material(`solid${item.fill}`, () => new THREE.MeshLambertMaterial({ color: item.fill })));
       obj.add(new THREE.LineSegments(edges, material('edge', () => new THREE.LineBasicMaterial({ color: EDGE, transparent: true, opacity: 0.7 }))));
     }
     obj.position.fromArray(centre(item.box));
@@ -408,8 +408,10 @@ Wiring.cabinet3d = (function () {
     return obj;
   }
 
+  // Enclosure panels: see-through, in the enclosure material when the materials are loaded.
   function panel(w, h, colour, opacity) {
-    return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({
+    const M = Wiring.cabinet3dMaterials;
+    return new THREE.Mesh(new THREE.PlaneGeometry(w, h), M ? M.material(M.keyFor(null, 'enclosure'), colour, { opacity }) : new THREE.MeshBasicMaterial({
       color: colour, transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false
     }));
   }

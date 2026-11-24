@@ -199,8 +199,9 @@ Wiring.cabinet3dMeter = (function () {
     canvas.width = TEX.w;
     canvas.height = TEX.h;
     const texture = new THREE.CanvasTexture(canvas);
+    texture.encoding = THREE.sRGBEncoding;
     texture.anisotropy = 4;
-    const faceMaterial = new THREE.MeshBasicMaterial({ map: texture });
+    const faceMaterial = new THREE.MeshBasicMaterial({ map: texture, toneMapped: false });
 
     const group = new THREE.Group();
     group.visible = false;

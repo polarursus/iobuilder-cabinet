@@ -38,7 +38,10 @@ Wiring.section3d = (function () {
 
   function loadThree() {
     if (!loading) {
-      loading = SCRIPTS.reduce((p, s) => p.then(() => (s.ready() ? null : loadScript(s.src))), Promise.resolve());
+      // Colour management on: sRGB colours are turned linear for the lighting and the views
+      // encode their output back to sRGB (cabinet3d-stage.js, board-3d.js).
+      loading = SCRIPTS.reduce((p, s) => p.then(() => (s.ready() ? null : loadScript(s.src))), Promise.resolve())
+        .then(() => { THREE.ColorManagement.legacyMode = false; });
       // A failed load is tried again on the next visit.
       loading.catch(() => { loading = null; });
     }

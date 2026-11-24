@@ -11,28 +11,6 @@ window.Wiring = window.Wiring || {};
 Wiring.board3d = (function () {
   'use strict';
 
-  // Neutral studio for image-based light: a grey room with a few emissive panels above and
-  // around, turned into a prefiltered environment map (built in, nothing downloaded).
-  function studioEnvironment(renderer) {
-    const room = new THREE.Scene();
-    const box = new THREE.Mesh(new THREE.BoxGeometry(10, 10, 10), new THREE.MeshBasicMaterial({ color: 0x5a5f66, side: THREE.BackSide }));
-    room.add(box);
-    const panel = (w, h, x, y, z, rx, ry, level) => {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(level, level, level), side: THREE.DoubleSide }));
-      m.position.set(x, y, z);
-      m.rotation.set(rx, ry, 0);
-      room.add(m);
-    };
-    panel(6, 6, 0, 4.9, 0, Math.PI / 2, 0, 3.0);
-    panel(4, 3, -4.9, 1.5, 0, 0, Math.PI / 2, 1.6);
-    panel(4, 3, 4.9, 1.5, 0, 0, -Math.PI / 2, 1.2);
-    panel(5, 3, 0, 1.5, 4.9, 0, Math.PI, 1.4);
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const tex = pmrem.fromScene(room, 0.04).texture;
-    pmrem.dispose();
-    return tex;
-  }
-
   function boardToGlb(outline) {
     const m = new THREE.Matrix4();
     m.set(1, 0, 0, outline.x0, 0, 0, 1, 0, 0, -1, 0, outline.y1, 0, 0, 0, 1);
@@ -52,7 +30,7 @@ Wiring.board3d = (function () {
     // The exporter's copper and pads are fully metallic, which reflects only its surroundings:
     // without an environment they render near black and the mask over them muddy. A small room
     // of bright panels, prefiltered once, gives them something to reflect.
-    scene.environment = studioEnvironment(renderer);
+    scene.environment = Wiring.studioRoom.environment(renderer, 'board');
     scene.add(new THREE.HemisphereLight(0xffffff, 0x6f767e, 0.35));
     const sun = new THREE.DirectionalLight(0xffffff, 0.9);
     sun.position.set(1, 2, 1.5);
@@ -70,7 +48,7 @@ Wiring.board3d = (function () {
     };
     controls.addEventListener('change', render);
     const bg = getComputedStyle(document.documentElement).getPropertyValue('--scene-bg').trim();
-    renderer.setClearColor(bg || '#f4f6f8');
+    Wiring.studioRoom.clearColour(renderer, bg || '#f4f6f8');
 
     function resize() {
       const w = host.clientWidth;

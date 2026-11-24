@@ -95,6 +95,8 @@ Wiring.pageScripts = [
   'engine/schematic.js',
   'engine/schematic-view.js',
   'engine/cabinet3d-models.js',
+  'engine/studio-room.js',
+  'engine/cabinet3d-materials.js',
   'engine/assembly-geom.js',
   'engine/cabinet3d-air.js',
   'engine/cabinet3d-site.js',
