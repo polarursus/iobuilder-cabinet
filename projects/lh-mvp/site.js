@@ -20,7 +20,8 @@ Wiring.site = (function () {
 
   // Box: Schneider Spacial S3D NSYS3D8640P, 800 x 600 x 400 (H x W x D), its bottom on the base
   // frame at the reserve height (flood gap, IP66 is not immersion-proof).
-  const tower = { shellOut: 224, axis: [0, 0] };
+  // shellOut: outer radius of the stationary body tube (355.6 x 4.0 steel, tower-params.js).
+  const tower = { shellOut: 177.8, axis: [0, 0] };
   const box = { gap: 200, base: reserve, w: 600, h: 800, d: 400 };
   box.z0 = tower.shellOut + box.gap;
   box.z1 = box.z0 + box.w;
@@ -34,9 +35,17 @@ Wiring.site = (function () {
   // Hose (cold supply) and conduit (cables and return air) on the tower axis plane (site X 0,
   // the middle of the box depth): box stub height, tower stub height, sizes. The hose sits above
   // the conduit, both above the reserve with their whole stub.
+  // The box hose end at 376 mm keeps the booster transition on its axis out of the drive's 50 mm
+  // bottom clearance; the box conduit end at 280 mm keeps the hose stub's inner nut clear of the
+  // conduit stub. The box hose stub is a PPS bulkhead: coarse M88 x 4 thread through a D89
+  // hole, flange outside on an EPDM gasket, a round PPS nut inside that clamps the booster seat
+  // against the bare wall (user 2026-11-24 draft: no new holes in the box).
   const ports = {
-    hose: { id: 75, od: 105, stubIn: 37.5, stubOut: 40, flange: 54, boxY: 400, towerY: 340 },
-    conduit: { id: 56, od: 66, stubIn: 28, stubOut: 31, flange: 43, boxY: 290, towerY: 240 }
+    hose: {
+      id: 75, od: 105, stubIn: 37.5, stubOut: 40, flange: 54, boxY: 376, towerY: 340,
+      bulkhead: { thread: 'M88 x 4', hole: 89, flangeD: 120, flangeT: 6, nutD: 110, nutT: 12, material: 'PPS' }
+    },
+    conduit: { id: 56, od: 66, stubIn: 28, stubOut: 31, flange: 43, boxY: 280, towerY: 240 }
   };
   // Stub ends: 30 mm out of the box wall, 28 mm out of the tower shell.
   const stubs = { box: box.z0 - 30, tower: tower.shellOut + 28 };

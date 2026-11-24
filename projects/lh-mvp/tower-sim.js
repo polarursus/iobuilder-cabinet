@@ -88,8 +88,7 @@ Wiring.siteSim = (function () {
   const B = S.box;
   const boxIn = [-B.d / 2, B.d / 2, B.base, B.y1, B.z0, B.z1];
   const envelope = [
-    ring(0, P.base.rOut, P.plinth.top, P.base.y1),
-    ring(0, P.shellTube.rOut, P.shellTube.y0, P.shellTube.y1),
+    ring(0, P.body.rOut, P.plinth.top, P.body.y1),
     ring(0, H.rOut, H.skirtY0, H.tubeTop, { slope: roof }),
     { box: boxIn }
   ];
@@ -226,47 +225,47 @@ Wiring.siteSim = (function () {
   const part = (id, material, extra) => Object.assign({ part: id, material }, extra || {});
   // Side wall of the riser at its arc edge phi, 2 mm thick on the inside of the arc; local +x
   // is towards larger phi, so the wall grows outwards (away from the riser air).
-  const riserWall = (phi) => (phi < 0
-    ? { box: [0, 2, R.y0, R.y1, R.rIn, R.rOut], rotY: phi, grow: 'lo' }
-    : { box: [-2, 0, R.y0, R.y1, R.rIn, R.rOut], rotY: phi, grow: 'hi' });
+  const riserWall = (g, phi) => (phi < 0
+    ? { box: [0, 2, g.y0, g.y1, g.rIn, g.rOut], rotY: phi, grow: 'lo' }
+    : { box: [-2, 0, g.y0, g.y1, g.rIn, g.rOut], rotY: phi, grow: 'hi' });
 
   const steps = [
     part('tower-floor', 'foam'),
-    part('tower-base-lining', 'foam'),
-    part('tower-shell-lining', 'foam'),
-    part('tower-base-tube', 'aluminium'),
-    part('tower-shell-tube', 'aluminium'),
-    // Fit of the screwed overlap between the base and the shell tube: the EPDM band.
-    { paint: [ring(P.base.rOut, P.shellTube.rIn, P.shellTube.y0, P.base.y1)], material: 'epdm', label: 'EPDM band in the tube overlap' },
+    part('tower-body-lining', 'foam'),
+    part('tower-body-tube', 'steel'),
+    part('tower-plinth-lugs', 'steel'),
     part('tower-joints', 'steel'),
     part('tower-top-cap', 'cap'),
     part('tower-bottom-deck', 'aluminium'),
     part('tower-top-deck', 'aluminium'),
     part('tower-posts', 'aluminium'),
-    // Return-air holes of the bottom deck (not drawn; placeholder): 4 x D46 on r 135, between
-    // the posts and away from the riser.
+    // Return-air holes of the bottom deck (not drawn; placeholder): 4 x D34 on r 125, between
+    // the posts, the limit switches and the riser.
     { carve: [60, 120, 240, 300].map((phi) => {
-      const [x, z] = P.at(135, phi);
-      return { cyl: { r: 23, a: [x, D.bottomY - 1, z], b: [x, D.bottomY + D.t + 1, z] } };
+      const [x, z] = P.at(125, phi);
+      return { cyl: { r: 17, a: [x, D.bottomY - 1, z], b: [x, D.bottomY + D.t + 1, z] } };
     }), label: 'Bottom deck return-air holes (placeholder)' },
-    // Supply riser: the drawing gives its outside; air inside, 2 mm plastic walls (placeholder).
-    { carve: [ring(R.rIn, R.rOut, R.y0, R.y1, { phi: [-R.half, 2 * R.half] })], label: 'Supply riser, inside' },
-    { paint: [
-      Object.assign(ring(R.rIn, R.rIn + 2, R.y0, R.y1, { phi: [-R.half, 2 * R.half] }), { grow: 'lo' }),
-      Object.assign(ring(R.rOut - 2, R.rOut, R.y0, R.y1, { phi: [-R.half, 2 * R.half] }), { grow: 'hi' }),
-      Object.assign(ring(R.rIn, R.rOut, R.y0, R.y0 + 2, { phi: [-R.half, 2 * R.half] }), { grow: 'lo' }),
-      riserWall(-R.half), riserWall(R.half)
-    ], material: 'plastic', label: 'Supply riser walls (2 mm plastic, placeholder)', part: 'tower-supply-riser' },
-    // Skirt gap between the shell tube and the head tube, and the rotating-joint gap between
-    // the top cap and the head floor: still air (the leak through them is a lumped patch).
-    { paint: [ring(P.shellTube.rOut, H.rIn, H.skirtY0, P.shellTube.y1)], material: 'gap', label: 'Skirt gap, still air' },
+    // Supply riser in its segments (PPS): the drawing gives their outside; air inside, 2 mm
+    // plastic walls; the bottom closed.
+    { carve: R.segments.map((g) => ring(g.rIn, g.rOut, g.y0, g.y1, { phi: [-g.half, 2 * g.half] })), label: 'Supply riser, inside' },
+    { paint: [].concat(...R.segments.map((g) => [
+      Object.assign(ring(g.rIn, g.rIn + 2, g.y0, g.y1, { phi: [-g.half, 2 * g.half] }), { grow: 'lo' }),
+      Object.assign(ring(g.rOut - 2, g.rOut, g.y0, g.y1, { phi: [-g.half, 2 * g.half] }), { grow: 'hi' }),
+      riserWall(g, -g.half), riserWall(g, g.half)
+    ]), Object.assign(ring(R.segments[0].rIn, R.segments[0].rOut, R.y0, R.y0 + 2, { phi: [-R.segments[0].half, 2 * R.segments[0].half] }), { grow: 'lo' })), material: 'plastic', label: 'Supply riser walls (2 mm PPS)', part: 'tower-supply-riser' },
+    // Skirt gap between the body tube and the head tube with its PPS ring, and the
+    // rotating-joint gap between the top cap and the head floor: still air (the leak through
+    // them is a lumped patch).
+    { paint: [ring(P.body.rOut, H.rIn, H.skirtY0, P.body.y1)], material: 'gap', label: 'Skirt gap, still air' },
+    part('head-skirt-ring', 'plastic'),
     { paint: [ring(C.rIn - 4, H.rIn, C.y1, H.floorY)], material: 'cap', label: 'Rotating joint gap, closed (lumped leak)' },
     part('head-floor', 'aluminium'),
     // Head floor on the PoC platform: the 3 mm between the platform and the floor ring closed.
-    { paint: [ring(P.posts.r - 12, H.floorRin + 2, H.floorY, H.floorY + H.floorT)], material: 'aluminium', label: 'Head floor to platform joint' },
+    { paint: [ring(H.floorRin - 4, H.floorRin + 2, H.floorY, H.floorY + H.floorT)], material: 'aluminium', label: 'Head floor to platform joint' },
+    part('head-rim', 'plastic'),
     part('head-lining', 'foam'),
-    part('head-tube', 'aluminium'),
-    part('head-lid', 'aluminium'),
+    part('head-tube', 'steel'),
+    part('head-lid', 'steel'),
     part('head-screws', 'steel'),
     part('head-window-sleeve', 'foam'),
     part('head-window-pocket', 'aluminium'),
@@ -278,7 +277,7 @@ Wiring.siteSim = (function () {
     // transfer; the bypass holes and the slot are patches on its top faces.
     { paint: [
       ring(FD.ring.rIn, FD.ring.rOut, H.wallY0, ringTop),
-      { box: [-FD.rise.half, FD.rise.half, ringTop, frameBottom, -FD.ring.rIn - 22, FD.rise.z1] },
+      { box: [-FD.rise.half, FD.rise.half, ringTop, frameBottom, -Math.floor(Math.sqrt(FD.ring.rOut ** 2 - FD.rise.half ** 2)), FD.rise.z1] },
       { box: [-FD.rise.half, FD.rise.half, frameBottom, nozzle.y0, FD.rise.z0, FD.rise.z1] },
       { box: [-nozzle.half, nozzle.half, nozzle.y0, nozzle.y1, paneIn + 1, FD.rise.z1] }
     ], material: 'duct', label: 'Air-curtain feed (ring plenum, riser box, nozzle)', part: 'head-nozzle' },
@@ -291,7 +290,6 @@ Wiring.siteSim = (function () {
     part('tower-limit-switches', 'plastic'),
     part('tower-limit-cam', 'plastic'),
     part('tower-tb3', 'electronics'),
-    part('tower-bond-braids', 'copper'),
     part('tower-bond-point', 'steel'),
     part('tower-bond-braid-still', 'copper'),
     part('tower-bond-braid-loop', 'copper'),
@@ -310,14 +308,14 @@ Wiring.siteSim = (function () {
     part('poc-mirror-mount', 'printed'),
     part('poc-mirror', 'mirror'),
     // Port stubs: air from the riser (supply) and the motor space (return) to the tube skin.
-    { carve: [{ cyl: { r: sp.rIn, a: [0, sp.y, R.rIn + 4], b: [0, sp.y, P.base.rOut] } }], label: 'Hose stub, inside', zone: 'riser' },
-    { carve: [{ cyl: { r: rp.rIn, a: [0, rp.y, P.shell.rIn - 4], b: [0, rp.y, P.base.rOut] } }], label: 'Conduit stub, inside' },
+    { carve: [{ cyl: { r: sp.rIn, a: [0, sp.y, R.segments[0].rIn + 4], b: [0, sp.y, P.body.rOut] } }], label: 'Hose stub, inside', zone: 'riser' },
+    { carve: [{ cyl: { r: rp.rIn, a: [0, rp.y, P.shell.rIn - 4], b: [0, rp.y, P.body.rOut] } }], label: 'Conduit stub, inside' },
     // Window pocket: outside air, sheltered, from the tube skin back to the pane.
     { outside: [{ box: [-W.pocketHalf, W.pocketHalf, W.yc - W.pocketHalf, W.yc + W.pocketHalf, -H.rOut - 4, W.frameZ0] }, { box: [-W.clearHalf, W.clearHalf, W.yc - W.clearHalf, W.yc + W.clearHalf, W.frameZ0 - 1, W.paneZ] }], material: 'pocket' },
     // Beyond the stub ends: the hose and the conduit (port cells).
-    { force: [{ cyl: { r: sp.rIn, a: [0, sp.y, P.base.rOut], b: [0, sp.y, P.base.rOut + 40] } }, { cyl: { r: rp.rIn, a: [0, rp.y, P.base.rOut], b: [0, rp.y, P.base.rOut + 40] } }], material: 'port', only: ['outside', 'air', 'aluminium'] },
+    { force: [{ cyl: { r: sp.rIn, a: [0, sp.y, P.body.rOut], b: [0, sp.y, P.body.rOut + 40] } }, { cyl: { r: rp.rIn, a: [0, rp.y, P.body.rOut], b: [0, rp.y, P.body.rOut + 40] } }], material: 'port', only: ['outside', 'air', 'aluminium'] },
     // Under the floor: the plinth at its own temperature.
-    { force: [ring(0, P.base.rOut + 2, -10, P.plinth.top + 0.2)], material: 'plinth' }
+    { force: [ring(0, P.body.rOut + 2, -10, P.plinth.top + 0.2)], material: 'plinth' }
   ].concat(boxSteps());
 
   // Fluid zones by the cell centre; riser is the air connected to the hose stub (the supply
@@ -381,8 +379,8 @@ Wiring.siteSim = (function () {
   }
   const patches = {
     ports: {
-      hose: { at: [0, sp.y, P.base.rOut], r: sp.rIn, axis: 2, title: 'hose stub' },
-      conduit: { at: [0, rp.y, P.base.rOut], r: rp.rIn, axis: 2, title: 'conduit stub' }
+      hose: { at: [0, sp.y, P.body.rOut], r: sp.rIn, axis: 2, title: 'hose stub' },
+      conduit: { at: [0, rp.y, P.body.rOut], r: rp.rIn, axis: 2, title: 'conduit stub' }
     },
     faces: linkFaces(),
     cells: ventCells(),

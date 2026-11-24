@@ -2,8 +2,9 @@ window.Wiring = window.Wiring || {};
 Wiring.siteParts = Wiring.siteParts || {};
 
 // Inside the stationary tower: the metal tube (replaces the printed PoC tube), port stubs (the
-// booster fan GQ1 sits in the box, cabinet.js), cable runs and the cable loop for the +-180 deg
-// travel, limit switches and their cam, 12 V converter TB3, NTCs and the ZXS20 gearbox
+// booster fan GQ1 sits in the box, cabinet.js), cable runs and the cable loop under the tube's
+// base disc for the +-90 deg travel, limit switches and their cam, 12 V converter TB3, NTCs and
+// the ZXS20 gearbox
 // (simplified from the vendor drawing, no STEP). After Tower/src/parts-links.js of the tower sketch (2026-11-23).
 Wiring.siteParts.inside = (function () {
   'use strict';
@@ -39,15 +40,16 @@ Wiring.siteParts.inside = (function () {
   };
   const A = U.arches;
   add({
-    id: 'tower-tube-metal', material: 'aluminium', label: 'Rotating tube, metal in one piece (aluminium assumed), arched openings as on the PoC tube', colour: '#aeb8c2', moves: 'rotating',
-    dims: `D${U.rOut * 2} x ${U.wall} wall, Y ${U.y0}..${U.y1}, ${U.base} mm base disc; ${A.rows.length} x ${A.openings.length} arched openings ${A.openings.map((o) => o.w).join(' / ')} mm wide, Y ${A.rows.map((r) => r.join('..')).join(' and ')}`,
+    id: 'tower-tube-metal', material: 'aluminium', label: 'Rotating tube, metal in one piece, arched openings as on the PoC tube', colour: '#aeb8c2', moves: 'rotating',
+    dims: `D${U.rOut * 2} x ${U.wall} drawn (to buy: 193.7 x 4.0 steel tube, arches on the tube laser, a turned aluminium D200 journal ring for the 61840; base disc from the sheet laser, turned to the tube bore and screwed radially), Y ${U.y0}..${U.y1}, ${U.base} mm base disc; ${A.rows.length} x ${A.openings.length} arched openings ${A.openings.map((o) => o.w).join(' / ')} mm wide, Y ${A.rows.map((r) => r.join('..')).join(' and ')}`,
     prims: [{ ring: { rIn: U.rOut - U.wall, rOut: U.rOut, y0: U.y0 + U.base, y1: U.y1, cuts: archCuts(U.rOut - U.wall / 2) } }, { ring: { rIn: U.hole, rOut: U.rOut, y0: U.y0, y1: U.y0 + U.base } }]
   });
 
-  // Port stubs through the shell wall towards the box.
-  const riserMid = (P.riser.rIn + P.riser.rOut) / 2;
+  // Port stubs through the body tube towards the box: the supply stub ends in the lower riser.
+  const low = P.riser.segments[0];
+  const riserMid = (low.rIn + low.rOut) / 2;
   add({
-    id: 'tower-port-stubs', material: 'aluminium', label: 'Tower port stubs', colour: '#6d7680', dims: `supply at Y ${sp.y}, return at Y ${rp.y}`,
+    id: 'tower-port-stubs', material: 'aluminium', label: 'Tower port stubs', colour: '#6d7680', dims: `supply at Y ${sp.y}, return at Y ${rp.y}; galvanised 76.1 x 2 / 60.3 x 2 tube, clamped in the wall by PPS flange pairs on EPDM gaskets`,
     prims: [
       { pipe: { rIn: sp.rIn, rOut: sp.rStub, a: [0, sp.y, riserMid], b: [0, sp.y, stubOut] } },
       { pipe: { rIn: sp.rStub, rOut: sp.rStub + 14, a: [0, sp.y, rO], b: [0, sp.y, rO + 4] } },
@@ -56,38 +58,53 @@ Wiring.siteParts.inside = (function () {
     ]
   });
 
-  // Cable runs: motor to the conduit, conduit up the wall to the loop's fixed end.
+  // Cable loop under the tube's base disc, between the bottom deck and the disc: a flat spiral
+  // band of one turn from a PPS hub hanging from the disc to a PPS post on the bottom deck; the
+  // camera, window and PTC cables come down inside the tube through a grommet in the disc and
+  // leave through the deck beside the post into the motor space and the conduit.
   const L = P.loop;
+  const deckTop = P.deck.bottomY + P.deck.t;
   const fixed = P.at(L.rOut, L.fixedPhi);
-  const wall = P.at(160, -25);
-  add({
-    id: 'tower-cables', label: 'Cable runs (motor, loop)', colour: '#d0782b',
-    prims: [
-      { tube: { r: 7, curve: true, points: [[0, rp.y, P.shell.rIn - 6], [-30, rp.y + 20, 172], [wall[0], rp.y + 80, wall[1]], [wall[0], L.y - 40, wall[1]], [fixed[0], L.y, fixed[1]]] } },
-      { tube: { r: 6, curve: true, points: [[-6, 262 + dz, 40], [-6, 240 + dz, 90], [-3, rp.y + 8, 150], [0, rp.y, P.shell.rIn - 6]] } }
-    ]
-  });
-  // Cable loop: flat spiral from the tube to the fixed end, for 360 deg of travel (+-180).
+  const post = P.at(L.rOut + 6, L.fixedPhi);
   const loop = [];
   for (let i = 0; i <= 96; i++) {
     const u = i / 96;
     const [x, z] = P.at(L.rIn + (L.rOut - L.rIn) * u, L.fixedPhi - 360 * L.turns * (1 - u));
     loop.push([x, L.y, z]);
   }
-  add({ id: 'tower-cable-loop', label: 'Cable loop to the rotating part (camera data, 12 V, T/RH, NTCs, PTC)', colour: '#d0782b', moves: 'flexible', dims: `spiral r ${L.rIn}..${L.rOut}, ${L.turns} turns for +-${P.travel} deg travel, at Y ${L.y}`, prims: [{ tube: { r: 5, curve: true, points: loop } }] });
+  add({ id: 'tower-cable-loop', label: 'Cable loop to the rotating part under the base disc (camera data, 12 V, T/RH, NTCs, PTC)', colour: '#d0782b', moves: 'flexible', dims: `flat spiral band r ${L.rIn}..${L.rOut}, ${L.turns} turn for +-${P.travel} deg travel, ${L.h} mm high at Y ${Math.round(L.y)}`, prims: [{ tube: { r: 5, curve: true, points: loop } }] });
+  add({
+    id: 'tower-loop-hub', material: 'plastic-dark', label: 'Cable loop hub (PPS) under the base disc', colour: '#3a3d42', moves: 'rotating',
+    dims: `ring r ${L.rIn - 8}..${L.rIn - 2} hanging from the disc to Y ${Math.round(L.y - L.h / 2)}, clamps the band's inner end`,
+    prims: [{ ring: { rIn: L.rIn - 8, rOut: L.rIn - 2, y0: L.y - L.h / 2, y1: U.y0 } }]
+  });
+  add({
+    id: 'tower-loop-post', material: 'plastic-dark', label: 'Cable loop post (PPS) on the bottom deck', colour: '#3a3d42',
+    dims: 'clamps the band\'s outer end; the cables pass the deck beside it',
+    prims: [{ box: [post[0] - 6, post[0] + 6, deckTop, L.y + L.h / 2, post[1] - 6, post[1] + 6] }]
+  });
 
-  // Bonding braid from the head to the tower base bond point: up the wall beside the cables
-  // (stationary), along the cable loop (flexible, the loop takes the travel), then inside the
-  // rotating tube along its wall and over the platform to the head floor (rotating), clear of
-  // the lens and the mirror mount; nothing of it crosses between a turning and a still part.
+  // Cable runs: motor to the conduit, conduit up through the bottom deck to the loop's fixed end.
+  const thru = P.at(L.rOut + 4, L.fixedPhi + 6);
+  add({
+    id: 'tower-cables', label: 'Cable runs (motor, loop)', colour: '#d0782b',
+    prims: [
+      { tube: { r: 7, curve: true, points: [[0, rp.y, P.shell.rIn - 6], [-20, rp.y + 30, 135], [thru[0], P.deck.bottomY - 20, thru[1]], [thru[0], deckTop + 6, thru[1]], [fixed[0], L.y, fixed[1]]] } },
+      { tube: { r: 6, curve: true, points: [[-6, 262 + dz, 40], [-6, 240 + dz, 90], [-3, rp.y + 8, 130], [0, rp.y, P.shell.rIn - 6]] } }
+    ]
+  });
+
+  // Bonding braid from the head to the tower base bond point: from the bond point up through the
+  // bottom deck to the loop's fixed end (stationary), along the cable loop (flexible, the loop
+  // takes the travel), then through the base disc and up inside the rotating tube wall and over
+  // the platform to the head floor (rotating).
   const BD = P.bond;
   const q = (r, phi, y) => { const [x, z] = P.at(r, phi); return [x, y, z]; };
   const bp = BD.point;
-  const wallPhi = bp.phi + 2;
   add({
     id: 'tower-bond-braid-still', material: 'copper', label: 'Bonding braid, tower base to the cable loop', colour: '#b87333',
-    dims: '16 mm2 tinned copper braid beside the cable run, from the bond point to the fixed end of the cable loop',
-    prims: [{ tube: { r: BD.braidR, curve: true, points: [q(P.base.lin - 12, bp.phi, bp.y), q(BD.wallR, wallPhi, bp.y + 10), q(BD.wallR, wallPhi, L.y - 40), q(L.rOut, L.fixedPhi, L.y + BD.loopDy)] } }]
+    dims: '16 mm2 tinned copper braid beside the cable run, from the bond point through the bottom deck to the fixed end of the cable loop',
+    prims: [{ tube: { r: BD.braidR, curve: true, points: [q(P.shell.rIn - 12, bp.phi, bp.y), q(135, bp.phi - 6, bp.y + 50), q(L.rOut + 8, L.fixedPhi + 10, P.deck.bottomY - 10), q(L.rOut + 8, L.fixedPhi + 10, deckTop + 6), q(L.rOut, L.fixedPhi, L.y + BD.loopDy)] } }]
   });
   const braidLoop = [];
   for (let i = 0; i <= 96; i++) {
@@ -98,28 +115,28 @@ Wiring.siteParts.inside = (function () {
   const up1 = [];
   for (let i = 0; i <= 12; i++) {
     const u = i / 12;
-    up1.push(q(BD.tubeR, L.fixedPhi + (BD.headPhi - L.fixedPhi) * u, L.y + BD.loopDy + (U.y1 - 4 - L.y - BD.loopDy) * u));
+    up1.push(q(BD.tubeR, L.fixedPhi + (BD.headPhi - L.fixedPhi) * u, U.y0 + U.base + 6 + (U.y1 - 4 - U.y0 - U.base - 6) * u));
   }
   add({
     id: 'tower-bond-braid-head', material: 'copper', label: 'Bonding braid inside the rotating tube to the head floor', colour: '#b87333', moves: 'rotating',
-    dims: `through the tube wall at the loop's inner end, up along the inside of the tube wall (r ${BD.tubeR}, clear of the lens), over the platform to the head floor at phi ${BD.headPhi} deg`,
-    prims: [{ tube: { r: BD.braidR, curve: true, points: [q(L.rIn, L.fixedPhi, L.y + BD.loopDy), ...up1, q(BD.tubeR, BD.headPhi, P.head.wallY0 + 3), q(P.head.floorRin + 6, BD.headPhi, P.head.wallY0 + 3)] } }]
+    dims: `from the loop's inner end through a grommet in the base disc, up along the inside of the tube wall (r ${BD.tubeR}, clear of the camera and the lens), over the platform to the head floor at phi ${BD.headPhi} deg`,
+    prims: [{ tube: { r: BD.braidR, curve: true, points: [q(L.rIn, L.fixedPhi, L.y + BD.loopDy), q(L.rIn + 14, L.fixedPhi, U.y0 - 4), q(BD.tubeR, L.fixedPhi, U.y0 + U.base + 6), ...up1, q(BD.tubeR, BD.headPhi, P.head.wallY0 + 3), q(P.head.floorRin + 6, BD.headPhi, P.head.wallY0 + 3)] } }]
   });
 
   // Limit switches where the cam stands at each end of travel plus the overtravel.
-  const deckTop = P.deck.bottomY + P.deck.t;
   const C = P.limits;
   const ends = [C.camPhi - P.travel - C.over, C.camPhi + P.travel + C.over];
-  add({ id: 'tower-limit-switches', label: `Limit switches BG1 / BG2 (+-${P.travel + C.over} deg)`, colour: '#f0c22c', dims: `at ${ends.join(' and ')} deg, the cam at ${C.camPhi} deg at home; exact positions follow the cam and the switch travel`, prims: ends.map((phi) => ({ box: [-9, 9, deckTop, deckTop + 40, 113, 143], rotY: phi })) });
-  add({ id: 'tower-limit-cam', label: 'Limit cam on the tube base disc', colour: '#f0c22c', moves: 'rotating', prims: [{ box: [-8, 8, P.tube.y0 + P.tube.base, P.tube.y0 + P.tube.base + 12, P.tube.rOut - 10, 113], rotY: C.camPhi }] });
+  add({ id: 'tower-limit-switches', label: `Limit switches BG1 / BG2 (+-${P.travel + C.over} deg)`, colour: '#f0c22c', dims: `at ${ends.join(' and ')} deg, the cam at ${C.camPhi} deg at home; brackets from aluminium angle or PPS`, prims: ends.map((phi) => ({ box: [-9, 9, deckTop, deckTop + 40, 113, 143], rotY: phi })) });
+  add({ id: 'tower-limit-cam', label: 'Limit cam on the tube base disc (sheet laser, screwed)', colour: '#f0c22c', moves: 'rotating', prims: [{ box: [-8, 8, P.tube.y0 + P.tube.base, P.tube.y0 + P.tube.base + 12, P.tube.rOut - 10, 113], rotY: C.camPhi }] });
 
-  // 12 V converter TB3 on a short DIN rail under the bottom deck (above the bottom reserve).
+  // 12 V converter TB3 on a short DIN rail under the bottom deck, on the far face of the motor
+  // frame (above the bottom reserve).
   const by = P.deck.bottomY;
-  add({ id: 'tower-tb3', label: 'Camera supply TB3, 12 V converter', colour: '#5f7364', dims: 'DIN module about 52 x 90 x 55', prims: [{ box: [-26, 26, by - 100, by - 10, 117, 172], rotY: 110 }, { box: [-60, 60, by - 60, by - 25, 172, 179], rotY: 110 }] });
+  add({ id: 'tower-tb3', label: 'Camera supply TB3, 12 V converter', colour: '#5f7364', dims: 'DIN module about 52 x 90 x 55 on a rail bracket of aluminium angle under the bottom deck', prims: [{ box: [-26, 26, by - 100, by - 10, 88, 140], rotY: 180 }, { box: [-30, 30, by - 60, by - 25, 140, 146], rotY: 180 }] });
 
   // Tower T/RH probe -BT3 in the motor space air (one RH point per unit: box and motor space,
   // user 2026-11-22); the loop air is the same at the pane, whose NTC gives the glass side.
-  const [px, pz] = P.at(150, -130);
+  const [px, pz] = P.at(140, -110);
   add({ id: 'tower-trh-motor', label: 'BT3 T/RH probe, motor space air', colour: '#ff9b1f', dims: `D12 x 40 probe at Y ${Math.round(P.deck.bottomY - 60)}, -KF2 X46`, prims: [{ cyl: { r: 6, a: [px, P.deck.bottomY - 80, pz], b: [px, P.deck.bottomY - 40, pz] } }] });
   add({ id: 'tower-ntc-motor', label: 'NTC on motor / gearbox', colour: '#ff9b1f', dims: 'D6 bead', prims: [{ cyl: { r: 4, a: [46, 336 + dz, 0], b: [56, 336 + dz, 0] } }] });
   add({ id: 'tower-ntc-camera', label: 'NTC on the camera body', colour: '#ff9b1f', moves: 'rotating', dims: 'D6 bead', prims: [{ cyl: { r: 4, a: [56, 575 + dz, 10], b: [64, 575 + dz, 10] } }] });

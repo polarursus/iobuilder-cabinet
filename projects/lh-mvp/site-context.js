@@ -72,7 +72,7 @@ Wiring.siteParts.context = (function () {
   // Footprint: the plan outline of the whole unit (tower head with its lid, box with the sun
   // shield, climate unit and cradle, outside probe) on the ground, as a band and a faint fill.
   const T = Wiring.towerParams;
-  const lidR = T.head.rOut + 1 + T.sheet;
+  const lidR = T.head.rOut;
   const fx0 = Math.min(-T.plinth.plate / 2, -lidR, -hx - so - over, mx - 60);
   const fx1 = Math.max(T.plinth.plate / 2, lidR, hx + so + over);
   const fz0 = Math.min(-T.plinth.plate / 2, -lidR);

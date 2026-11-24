@@ -49,8 +49,8 @@ Wiring.towerNetwork = (function () {
     const dH = h.gapH / 1000;
     const aH = 2 * Math.PI * h.rGap * dH;
     const dV = P.gap / 1000;
-    const aV = 2 * Math.PI * (P.shellTube.rOut + P.gap / 2) / 1000 * dV;
-    const lenV = (P.shellTube.y1 - P.head.skirtY0) / 1000;
+    const aV = 2 * Math.PI * (P.body.rOut + P.gap / 2) / 1000 * dV;
+    const lenV = P.head.skirtRing.h / 1000;
     const drop = (q) => {
       const vh = q / aH;
       const vv = q / aV;
@@ -136,10 +136,12 @@ Wiring.towerNetwork = (function () {
       lid: Math.PI * m(H.rOut + 3) ** 2,
       headWall: 2 * Math.PI * rHead * hHead - pocket,
       headSil: 2 * rHead * hHead,
-      skirt: ring(H.rOut, H.skirtY0, P.shellTube.y1),
-      shell: ring(P.shellTube.rOut, P.base.y1, H.skirtY0),
-      baseA: ring(P.base.rOut, P.deck.bottomY + P.deck.t, P.base.y1),
-      baseM: ring(P.base.rOut, P.floorTop, P.deck.bottomY + P.deck.t),
+      skirt: ring(H.rOut, H.skirtY0, P.body.y1),
+      // The body tube's outside: the annulus part above the bottom deck in two pieces (shell
+      // and baseA, split at the old base tube top), the motor space part below it.
+      shell: ring(P.body.rOut, 470, H.skirtY0),
+      baseA: ring(P.body.rOut, P.deck.bottomY + P.deck.t, 470),
+      baseM: ring(P.body.rOut, P.floorTop, P.deck.bottomY + P.deck.t),
       floor: Math.PI * m(P.shell.rIn) ** 2,
       pane, clear,
       tubeWall: ring(P.tube.rOut, P.tube.y0, P.tube.y1),
