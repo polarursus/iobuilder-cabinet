@@ -135,3 +135,15 @@ PMREM, also used by the board view), ACES tone mapping and sRGB output with colo
 A part names its preset (`material` in parts/devices.js, on a site part or a fan entry, or by
 source colour of a model); `settings.view3d.materials` overrides by ref and kind. Data overlays and
 label faces are not tone mapped. No texture files: patterns are generated.
+
+## Rendered view
+
+The 3D toolbar's Render toggle (off by default; `engine/cabinet3d-render.js`) draws the site's
+scenery (`engine/scenery-geom.js`, data in the project's `scenery.js`: display only, no sim input,
+no lengths) under the chosen weather's sky (`engine/cabinet3d-sky.js`), a sun computed in the page
+from the project's place and the weather's time (`engine/sun-position.js`) with soft shadows,
+ambient occlusion and anti-aliasing. The weather keys are the flow study's case ids, so a run of
+the air result picks its weather. Vendored for it: three@0.147.0 post-processing add-ons and
+RGBELoader (MIT, `vendor/three-0.147.0/`, package LICENSE beside them) and the sky
+`vendor/polyhaven/qwantani_noon_puresky_2k.hdr` (Qwantani Noon (Pure Sky), Greg Zaal and Jarod
+Guest, Poly Haven, CC0). The place is never sent anywhere; nothing else is downloaded.
