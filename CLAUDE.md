@@ -196,7 +196,10 @@ the view shows the OpenStreetMap credit while it is drawn). The engine turns it 
 `engine/scenery-grass.js` (instanced blades near the camera on the grass near the site, swaying with
 the wind) and `engine/scenery-traffic.js` (generic white airliners on the stands, tugs, carts,
 vans); what each kind is drawn with, widths, heights and shares stay in the project's `osm` rules.
-Entries of the project scenery marked `generic` are the stand-in without the extract.
+Entries of the project scenery marked `generic` are the stand-in without the extract. `osm.detail`
+names a second extract for the near field (lh-mvp: site-osm/detail.json, 400 m: parking spaces,
+signs, gates and other street furniture), merged with the first (each element once) and drawn
+within its radius.
 
 `terrain` in scenery.js lists elevation tiles (lh-mvp: six Hessen DGM1 1 km tiles and the GLO-30 tile
 N50 E008, in `projects/lh-mvp/site-terrain/raw/`, gitignored; sources, licences and hashes in its
