@@ -198,6 +198,21 @@ the wind) and `engine/scenery-traffic.js` (generic white airliners on the stands
 vans); what each kind is drawn with, widths, heights and shares stay in the project's `osm` rules.
 Entries of the project scenery marked `generic` are the stand-in without the extract.
 
+`terrain` in scenery.js lists elevation tiles (lh-mvp: six Hessen DGM1 1 km tiles and the GLO-30 tile
+N50 E008, in `projects/lh-mvp/site-terrain/raw/`, gitignored; sources, licences and hashes in its
+SOURCE.txt); `node tools/terrain-build.js projects/<id>` builds the committed terrain.json / .bin
+(three grids around the site point). `engine/site-terrain.js` reads them; every flat ground piece
+is cut on one shared triangulation of the ground and laid on it (osm-ground.js `tin`), everything
+else stands on it. Aircraft come from the user's model when the project names one
+(`traffic.model`): `/opt/blender/blender -b --factory-startup --python tools/aircraft-to-glb.py --
+<model.fbx> cad/aircraft <name>` writes the near and far GLB and the gear JSON
+(`engine/scenery-aircraft-model.js` draws them). `arrival` in scenery.js gives a taxi-in path by OSM
+way ids: `engine/arrival-sim.js` simulates it and the camera head tracking the tyres in turn,
+`engine/cabinet3d-arrival.js` plays it (Arrival section: timeline, chart, readout, the camera's
+view inset), and `node tools/arrival-report.js projects/<id>` prints the engineering readout. With
+Render on, Motion plays the arrival (the sweep of the sector stays a choice in the Arrival
+section); the site frame's north follows from the project's home bearing (scenery.js `home`).
+
 three.js is r187 as ES modules: the import map in wiring.html maps `three`, `three/addons/`,
 `three-mesh-bvh` and `three-gpu-pathtracer` into vendor/, and `engine/three-boot.js` (core,
 OrbitControls, GLTFLoader, CSS2DRenderer), `engine/three-render-boot.js` (render add-ons) and
@@ -211,4 +226,5 @@ jsDelivr listing, Poly Haven and ambientCG; the texture list with URLs, sizes an
 (`vendor/three-0.187.0/`), three-mesh-bvh@0.9.18, three-gpu-pathtracer@0.0.28, CC0 maps from Poly
 Haven (brushed_concrete_03 2k, clean_asphalt 1k, sparse_grass 1k) and ambientCG (Metal012,
 Metal027, Rubber004, 1K). The place was sent once, in the user-approved Overpass query of the
-OpenStreetMap extract; nothing else is sent or downloaded at run time.
+OpenStreetMap extract, and only as tile bounds to the Hessen DGM1 service and the GLO-30 degree
+cell; nothing else is sent or downloaded at run time.
