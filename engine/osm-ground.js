@@ -41,12 +41,11 @@ Wiring.osmGround = (function () {
         const pos = h ? h.drape(flatPos) : flatPos;
         const g = new THREE.BufferGeometry();
         g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-        if (h) g.computeVertexNormals();
-        else {
-          const nrm = new Float32Array(pos.length);
-          for (let i = 1; i < nrm.length; i += 3) nrm[i] = 1;
-          g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
-        }
+        // straight up also on the terrain (its slopes stay under a few per cent): the planes of
+        // the draping cells would otherwise shade, and mirror the sky, cell by cell
+        const nrm = new Float32Array(pos.length);
+        for (let i = 1; i < nrm.length; i += 3) nrm[i] = 1;
+        g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
         g.computeBoundingSphere();
         g.userData.open = true;
         const m = new THREE.Mesh(g, material(key.split('|')[0]));

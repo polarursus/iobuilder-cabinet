@@ -102,8 +102,11 @@ Wiring.sceneryGeom = (function () {
       if (!T) return geometry;
       const src = geometry.index ? geometry.toNonIndexed() : geometry;
       const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.Float32BufferAttribute(T.drape(Array.from(src.attributes.position.array)), 3));
-      g.computeVertexNormals();
+      const pos = T.drape(Array.from(src.attributes.position.array));
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      const nrm = new Float32Array(pos.length);
+      for (let i = 1; i < nrm.length; i += 3) nrm[i] = 1;
+      g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
       g.computeBoundingSphere();
       return g;
     };
