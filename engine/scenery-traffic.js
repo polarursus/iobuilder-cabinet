@@ -192,7 +192,10 @@ Wiring.sceneryTraffic = (function () {
   const VEHICLES = {
     tug: () => ({ paint: boxes([[5.6, 1.1, 2.5, 0, 0.45, 0], [1.4, 0.9, 1.6, -1.8, 1.55, 0]]), glass: boxes([[1.3, 0.55, 1.62, -1.8, 1.75, 0]]), dark: wheels(4, 2.0, 2.4, 0.5) }),
     cart: () => ({ paint: boxes([[3.0, 0.15, 1.5, 0, 0.55, 0], [3.0, 1.2, 0.05, 0, 0.7, 0.72], [3.0, 1.2, 0.05, 0, 0.7, -0.72], [0.05, 1.2, 1.5, 1.48, 0.7, 0]]), glass: boxes([[3.0, 0.06, 1.55, 0, 1.92, 0]]), dark: wheels(4, 1.0, 1.3, 0.25) }),
-    van: () => ({ paint: boxes([[5.4, 1.9, 2.0, 0, 0.45, 0]]), glass: boxes([[0.06, 0.7, 1.8, 2.71, 1.45, 0], [1.2, 0.55, 2.02, 1.9, 1.55, 0]]), dark: wheels(4, 1.8, 1.7, 0.35) })
+    van: () => ({ paint: boxes([[5.4, 1.9, 2.0, 0, 0.45, 0]]), glass: boxes([[0.06, 0.7, 1.8, 2.71, 1.45, 0], [1.2, 0.55, 2.02, 1.9, 1.55, 0]]), dark: wheels(4, 1.8, 1.7, 0.35) }),
+    car: () => ({ paint: boxes([[4.4, 0.75, 1.8, 0, 0.3, 0], [2.3, 0.55, 1.62, -0.25, 1.05, 0]]), glass: boxes([[2.1, 0.45, 1.66, -0.25, 1.08, 0]]), dark: wheels(4, 2.7, 1.55, 0.32) }),
+    dolly: () => ({ paint: boxes([[3.4, 0.2, 2.4, 0, 0.42, 0], [0.4, 0.5, 0.4, 1.9, 0.2, 0]]), dark: wheels(4, 2.6, 2.0, 0.22) }),
+    container: () => ({ paint: boxes([[1.53, 1.63, 2.0, 0, 0.62, 0]]) })
   };
   function wheels(n, base, track, r) {
     const list = [];
@@ -332,6 +335,8 @@ Wiring.sceneryTraffic = (function () {
       const dir = v.heading !== undefined && E.dir ? E.dir(v.heading) : v.dir || [1, 0];
       if (gse[v.kind] && at) gse[v.kind].push(place(at[0], at[1], dir, MM));
     });
+    // parked cars and ground equipment in the parking places near the site
+    const filled = r.fill ? fill(features, r.fill, place, H, gse) : { cars: [], dollies: [], containers: [] };
     Object.keys(gse).forEach((kind) => {
       if (!gse[kind].length) return;
       const v = VEHICLES[kind]();
@@ -339,8 +344,104 @@ Wiring.sceneryTraffic = (function () {
       instanced(v.glass, kind === 'cart' ? mats.dark : mats.glass, gse[kind]);
       instanced(v.dark, mats.dark, gse[kind]);
     });
-    return { group, stands: list, update: (camera) => { if (lod) lod.update(camera); } };
+    if (filled.cars.length) {
+      const car = VEHICLES.car();
+      const body = new THREE.InstancedMesh(car.paint, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3, metalness: 0.4, side: THREE.DoubleSide }), filled.cars.length);
+      const palette = ['#f2f2f0', '#c9ccd0', '#8e9399', '#2b2e33', '#1a1c1f', '#2f4a73', '#7a1f22', '#4d5a46', '#d8d2c4'];
+      const c = new THREE.Color();
+      filled.cars.forEach((x, i) => {
+        body.setMatrixAt(i, x.m);
+        body.setColorAt(i, c.set(palette[Math.floor(x.k * palette.length) % palette.length]));
+      });
+      body.castShadow = true;
+      body.receiveShadow = true;
+      body.raycast = () => {};
+      body.computeBoundingSphere();
+      group.add(body);
+      instanced(car.glass, mats.glass, filled.cars.map((x) => x.m));
+      instanced(car.dark, mats.dark, filled.cars.map((x) => x.m));
+    }
+    if (filled.dollies.length) {
+      const d = VEHICLES.dolly();
+      instanced(d.paint, mats.cart, filled.dollies);
+      instanced(d.dark, mats.dark, filled.dollies);
+    }
+    if (filled.containers.length) instanced(VEHICLES.container().paint, mats.metal, filled.containers);
+    return { group, stands: list, filled: { cars: filled.cars.length, dollies: filled.dollies.length, containers: filled.containers.length, carts: gse.cart.length }, update: (camera) => { if (lod) lod.update(camera); } };
   }
 
-  return { build, airliner };
+  // Parking places near the site filled, by a fixed seed: cars in the mapped parking spaces and
+  // along landside parking aisles, ground equipment (container dollies, some loaded, and baggage
+  // carts) along airside aisles (an aisle on an apron or near a taxiway). Display only.
+  function fill(features, f, place, H, gse) {
+    const S = Wiring.osmSite;
+    const R = (f.radius || 300) * MM;
+    const near = (p) => Math.hypot(p[0], p[1]) < R;
+    const aprons = features.areas.filter((a) => a.tags.aeroway === 'apron').map((a) => Object.assign({ b: S.bounds(a.rings[0]) }, a));
+    const air = features.lines.filter((l) => /^(taxiway|taxilane)$/.test(l.tags.aeroway || ''));
+    const airside = (p) => aprons.some((a) => p[0] >= a.b[0] && p[0] <= a.b[2] && p[1] >= a.b[1] && p[1] <= a.b[3] && S.inArea(p, a)) || air.some((l) => S.distToLine(p, l.points).d < 40 * MM);
+    let seed = 12345;
+    const rnd = () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    const out = { cars: [], dollies: [], containers: [] };
+    const taken = [];
+    const free = (p, d) => !taken.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < d);
+    // mapped spaces: a car across the space's long side
+    features.areas.forEach((a) => {
+      if (a.tags.amenity !== 'parking_space') return;
+      const ring = a.rings[0];
+      const c = ring.reduce((m, [x, z]) => [m[0] + x / ring.length, m[1] + z / ring.length], [0, 0]);
+      if (!near(c) || rnd() > (f.cars || 0.85)) return;
+      let best = [1, 0];
+      let len = 0;
+      ring.forEach((p, i) => {
+        const q = ring[(i + 1) % ring.length];
+        const l = Math.hypot(q[0] - p[0], q[1] - p[1]);
+        if (l > len) {
+          len = l;
+          best = [(q[0] - p[0]) / l, (q[1] - p[1]) / l];
+        }
+      });
+      taken.push(c);
+      out.cars.push({ m: place(c[0], c[1], rnd() < 0.5 ? best : [-best[0], -best[1]], MM), k: rnd() });
+    });
+    // aisles: bays on both sides, nose to the aisle
+    features.lines.forEach((l) => {
+      if (l.tags.service !== 'parking_aisle' || !l.points.some(near)) return;
+      const side = airside(l.points[Math.floor(l.points.length / 2)]);
+      const w = (parseFloat(l.tags.width) || 5) * MM;
+      const pitch = (side ? 2.9 : 2.6) * MM;
+      for (let i = 1; i < l.points.length; i++) {
+        const a = l.points[i - 1];
+        const b = l.points[i];
+        const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        const d = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
+        const n = [-d[1], d[0]];
+        for (let s = pitch / 2; s < len; s += pitch) {
+          [1, -1].forEach((sg) => {
+            const off = w / 2 + (side ? 3.0 : 2.6) * MM;
+            const p = [a[0] + d[0] * s + n[0] * off * sg, a[1] + d[1] * s + n[1] * off * sg];
+            if (!near(p) || !free(p, 2200)) return;
+            taken.push(p);
+            if (side) {
+              const r = rnd();
+              if (r > (f.gse || 0.7)) return;
+              if (r < 0.45) {
+                const m = place(p[0], p[1], [n[0] * sg, n[1] * sg], MM);
+                out.dollies.push(m);
+                if (rnd() < 0.55) out.containers.push(m);
+              } else gse.cart.push(place(p[0], p[1], [n[0] * sg, n[1] * sg], MM));
+            } else if (rnd() < (f.cars || 0.85)) {
+              out.cars.push({ m: place(p[0], p[1], [-n[0] * sg, -n[1] * sg], MM), k: rnd() });
+            }
+          });
+        }
+      }
+    });
+    return out;
+  }
+
+  return { build, airliner, stands };
 })();
