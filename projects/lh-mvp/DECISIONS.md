@@ -967,3 +967,13 @@ The hose stub is drawn from site.js `hose.bulkhead` (`site-hose-bulkhead`) at th
 | Id | Decision | Why | Where | Source |
 |---|---|---|---|---|
 | `site-riser-joint` | The riser widens to 120 deg under the top deck and steps out in two steps, so no joint passes less than the top segment: r 108..150 over 40 deg (Y 290..740, 3782 mm2), r 108..172 over 120 deg (Y 740..790), r 130..172 over 120 deg (Y 790..810), r 155..172 over 120 deg (Y 810..853, 5821 mm2); the narrowest joint passes 5821 mm2 (about 4400 mm2 inside 2 mm walls) against about 1500 mm2 before. Printed in three parts: the lower run in two of about 225 mm, the funnel and the top in one (113 mm high, 298 mm across). The posts move from +-45 to +-70 deg to clear it (6.5 deg to the funnel); the lining is cut over 122 deg from Y 740 to the top cap. tower-sim.js reads the same segments, so the default run carries the wide joint and the `riserJoint=wide` what-if is no longer needed; its return-air holes move to 55, 115, 245 and 305 deg, clear of the moved posts. Supersedes the segments of `site-riser-narrow` and the post angles of `site-frame-narrow`. | `site-sim-steel-tower-check`: the 1500 mm2 joint throttled the loop to 23.6 m3/h; as wide as the top segment it carried 39.1 m3/h. | tower-params.js riser, posts; tower-shell.js; tower-air.js; tower-sim.js | Claude, draft |
+
+## 3D view: environment and controls (2026-11-24)
+
+DRAFT. Project data of the shared environment (`view-environment`) and the panel.
+
+| Id | Decision | Why | Where | Source |
+|---|---|---|---|---|
+| `view-env-cases` | The environments of the study cases, the points the sliders snap to until the estimator lists the runs: summer peak 10 July 13:30 local summer time, +45 C, 20 % RH, clear, wind 1 m/s, 30 km; humid summer the same moment, +32 C, 70 % RH, cloud 0.35, 8 km; winter night 14 January 22:00, -20 C, 80 % RH, clear, wind 5 m/s; winter fog 10 December 20:00, 0 C, 95 % RH, overcast, wind 2 m/s, 120 m. Clock: Central European Time with EU summer time; prevailing wind from 240 deg. The page opens in the summer peak environment. | The air study's cases (site-net-cases) with the sun moment of view-render-sun. | scenery.js env, caseEnv, timezone, windFrom | Claude, from the study cases |
+| `view-section-flipped` | The first section plane through the tower axis keeps the other side (normal -X in the site frame): the default view shows the flipped half of the earlier one. | User. | surroundings.js section | user |
+| `view-layer-icons` | The site layers carry their icons: footprint, sight line, reserve, PoC frame. | The panel's layer switches. | surroundings.js layers | Claude |

@@ -111,7 +111,7 @@ to `projects/<id>/sim/`, which is generated and never committed: `<run>.json` pl
 field `<run>.field.json/.bin` (about 10 MB per run at 5 mm); each run summary carries `lossByPart`
 (W per part and face direction). What-if grids: `tools/sim-export.js --option key=value --tag name`
 (for example `--option boxLining=20 --tag lined20`) writes `grid-<h>mm-<tag>.*` and leaves
-`runs.json` alone. The 3D toolbar's Air result overlay
+`runs.json` alone. The 3D panel's Air result overlay
 (`engine/sim-results.js`, `engine/cabinet3d-sim.js`) reads them by GET, cuts the field exactly at
 the section plane (air cells only) and, with Flow, animates particles on the kept side
 (`engine/cabinet3d-sim-flow.js`; still streamlines under reduced motion). After any change to the
@@ -135,7 +135,7 @@ take a change of these routes.
 A project's `settings.view3d.fans` (project.js) draws the listed devices as axial fans in place of
 their boxes (`engine/fan-geom.js`, `engine/cabinet3d-fans.js`; the box stays the hidden picking
 proxy); the blades turn while the air result shows Flow or Motion is on, at a speed from the
-run's link flow. `settings.view3d.explode` gives the site assembly an exploded view on the toolbar
+run's link flow. `settings.view3d.explode` gives the site assembly an exploded view on the panel's
 slider (`engine/cabinet3d-explode.js`): rules by part id, id prefix or group, each with a step,
 lift = step x spacing x slider; the air result is hidden while the parts are apart.
 
@@ -149,14 +149,27 @@ A part names its preset (`material` in parts/devices.js, on a site part or a fan
 source colour of a model); `settings.view3d.materials` overrides by ref and kind. Data overlays and
 label faces are not tone mapped. No texture files: patterns are generated.
 
-## Rendered view
+## 3D controls and rendered view
 
-The 3D toolbar's Render toggle (off by default; `engine/cabinet3d-render.js`) draws the site's
-scenery (`engine/scenery-geom.js`, data in the project's `scenery.js`: display only, no sim input,
-no lengths) under the chosen weather's sky (`engine/cabinet3d-sky.js`), a sun computed in the page
-from the project's place and the weather's time (`engine/sun-position.js`) with soft shadows,
-ambient occlusion and anti-aliasing. The weather keys are the flow study's case ids, so a run of
-the air result picks its weather. Vendored for it: three@0.147.0 post-processing add-ons and
-RGBELoader (MIT, `vendor/three-0.147.0/`, package LICENSE beside them) and the sky
+The 3D view's controls are a side panel in the IO Builder IDE style (`css/c3d-panel.css`: the
+iobuilder-design skill's tokens, scoped to `.c3d-ide`, following the app's light or dark state;
+Roboto, Roboto Mono and Material Design Icons vendored in `vendor/fonts/` and `vendor/mdi-7.4.47/`
+with their licences; `engine/cabinet3d-panel.js` makes it a drawer below 1200 px): View, Layers,
+Environment, Air, Section, Explode and Wiring, with an air status strip above the view that says
+whether the air shown is computed, estimated or from the fast model. One outside environment,
+`Wiring.siteEnv` (`engine/site-env.js`: date, hour, temperature, humidity, cloud, precipitation,
+wind, visibility), drives both the rendered view and the air estimate; the Environment sliders
+(`engine/cabinet3d-env-panel.js`) snap to the computed runs (`Wiring.simEstimate.snapPoints()`,
+else the project's `scenery.js` caseEnv by case id), choosing a run sets the environment, and any
+other environment shows `Wiring.simEstimate.estimate(env)` with Compute this
+(`Wiring.simRuns.request`). View > Render (off by default; `engine/cabinet3d-render.js`) draws
+the site's surroundings (`engine/scenery-geom.js`, data in the project's `scenery.js`: display
+only, no sim input, no lengths) under a sky dome (`engine/cabinet3d-sky.js`: the HDR sky by day,
+dawn and dusk colours, night with stars, overcast blend), the sun from the place and the local
+time (`engine/sun-position.js`, `engine/cabinet3d-weather.js`) with soft shadows, rain and snow
+(`engine/cabinet3d-precip.js`), wet, snowy and frosted surfaces (the materials' weather uniforms),
+ambient occlusion, height fog with lamp halos (`engine/cabinet3d-fog.js`), ACES tone mapping and
+dithering. Vendored for it: three@0.147.0 post-processing add-ons and RGBELoader (MIT,
+`vendor/three-0.147.0/`, package LICENSE beside them) and the sky
 `vendor/polyhaven/qwantani_noon_puresky_2k.hdr` (Qwantani Noon (Pure Sky), Greg Zaal and Jarod
 Guest, Poly Haven, CC0). The place is never sent anywhere; nothing else is downloaded.
