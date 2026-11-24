@@ -152,8 +152,8 @@ Wiring.scenery = (function () {
     // summer cases on 10 July at the solar noon (13:31 local summer time); the winter cases at
     // night, with the study's ambient, humidity and wind; fog at 120 m visibility.
     caseEnv: {
-      'summer-peak': { dayOfYear: 191, hour: 13.5, tOut: 45, rh: 20, cloud: 0, precip: { kind: 'none', rate: 0 }, wind: 1, visibility: 30 },
-      'summer-humid': { dayOfYear: 191, hour: 13.5, tOut: 32, rh: 70, cloud: 0.35, precip: { kind: 'none', rate: 0 }, wind: 1, visibility: 8 },
+      'summer-peak': { dayOfYear: 222, hour: 17, tOut: 45, rh: 20, cloud: 0, precip: { kind: 'none', rate: 0 }, wind: 1, visibility: 30 },
+      'summer-humid': { dayOfYear: 222, hour: 17, tOut: 32, rh: 70, cloud: 0.35, precip: { kind: 'none', rate: 0 }, wind: 1, visibility: 8 },
       'winter-night': { dayOfYear: 14, hour: 22, tOut: -20, rh: 80, cloud: 0, precip: { kind: 'none', rate: 0 }, wind: 5, visibility: 30 },
       'winter-fog': { dayOfYear: 344, hour: 20, tOut: 0, rh: 95, cloud: 1, precip: { kind: 'none', rate: 0 }, wind: 2, visibility: 0.12 }
     }
