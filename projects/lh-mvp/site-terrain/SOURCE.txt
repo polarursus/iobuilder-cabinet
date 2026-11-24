@@ -1,0 +1,31 @@
+Elevation sources of the rendered surroundings (display only), built by tools/terrain-build.js into
+terrain.json / terrain.bin (committed). The tiles below stay in raw/ (gitignored).
+
+1. Hessen DGM1 (Digitales Gelaendemodell, 1 m grid), Hessische Verwaltung fuer Bodenmanagement und
+   Geoinformation (HVBG). Licence: Datenlizenz Deutschland - Zero - Version 2.0,
+   https://www.govdata.de/dl-de/zero-2-0 (stated in the service capabilities, ows:Fees). ETRS89 / UTM 32N
+   (EPSG:25832), heights DHHN2016. Fetched 2026-11-24T14:33:05Z from the INSPIRE WCS 2.0.1
+   https://inspire-hessen.de/raster/dgm1/ows (coverage he_dgm1), one GetCoverage per 1 km tile; the
+   requests carried only the tile bounds (whole kilometres), nothing else:
+   dgm1_32_466_5542.tif  4003464 bytes  sha256 66bec3dc2219b4affb30701cc375d7399fd139cd2c36a035f0e30962753c1293
+     ?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=he_dgm1&SUBSET=E(466000,467000)&SUBSET=N(5542000,5543000)&FORMAT=image/tiff
+   dgm1_32_466_5543.tif  4003464 bytes  sha256 ecef923cffcd4b7f9d8a4256551bad1458e3ec7fcaf078f504a01612166ddb23
+     ?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=he_dgm1&SUBSET=E(466000,467000)&SUBSET=N(5543000,5544000)&FORMAT=image/tiff
+   dgm1_32_467_5542.tif  4003464 bytes  sha256 bce83281b1ae3fb9c4f5d6ebff6d1a55d340477c266b8a8b8d8a868e8514058c
+     ?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=he_dgm1&SUBSET=E(467000,468000)&SUBSET=N(5542000,5543000)&FORMAT=image/tiff
+   dgm1_32_467_5543.tif  4003464 bytes  sha256 492906f6a0fa15fddb6de1fb3ca447dd29f98f4d5e56c8d974dd0bbd728bb515
+     ?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=he_dgm1&SUBSET=E(467000,468000)&SUBSET=N(5543000,5544000)&FORMAT=image/tiff
+   dgm1_32_468_5542.tif  4003464 bytes  sha256 91dad6f055059ae99b73d7bcb02c7171df801b9013fe9ce0e4500a3d54a19352
+     ?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=he_dgm1&SUBSET=E(468000,469000)&SUBSET=N(5542000,5543000)&FORMAT=image/tiff
+   dgm1_32_468_5543.tif  4003464 bytes  sha256 a1dd1866d135017c208ff04d1ab3941205a1c3b867aa99c8a146dca34b4bed53
+     ?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=he_dgm1&SUBSET=E(468000,469000)&SUBSET=N(5543000,5544000)&FORMAT=image/tiff
+
+2. Copernicus DEM GLO-30 (surface model, 1 arc second), tile N50 E008, from the public open-data
+   bucket of the Copernicus DEM on AWS (registry.opendata.aws/copernicus-dem, managed by Sinergise):
+   https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N50_00_E008_00_DEM/Copernicus_DSM_COG_10_N50_00_E008_00_DEM.tif
+   glo30_N50_E008.tif  30741998 bytes  sha256 7d33346d923e6a12e57de4a205e5b31dc310e27a5b45816ef11298918470f983  md5 82aef78b810248bc51ffe2004b996977 (= the S3 ETag)
+   Fetched 2026-11-24T14:33:11Z. Licence: free of charge (Copernicus DEM licence,
+   https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM).
+   Notice for the derived terrain: produced using Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and
+   (c) Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and
+   ESA; all rights reserved.

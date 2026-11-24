@@ -32,3 +32,7 @@ projects/*/pcb/view/
 # and the solver build folder.
 projects/*/sim/
 tools/sim/build/
+
+# Elevation source tiles of the rendered surroundings (tools/terrain-build.js builds the committed
+# terrain grids from them; sources, licences and hashes in site-terrain/SOURCE.txt).
+projects/*/site-terrain/raw/
