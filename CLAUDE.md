@@ -199,7 +199,10 @@ vans); what each kind is drawn with, widths, heights and shares stay in the proj
 Entries of the project scenery marked `generic` are the stand-in without the extract. `osm.detail`
 names a second extract for the near field (lh-mvp: site-osm/detail.json, 400 m: parking spaces,
 signs, gates and other street furniture), merged with the first (each element once) and drawn
-within its radius.
+within its radius; lh-mvp also keeps site-osm/surface.json (surface and area polygons near the
+unit). The ground rules: shoulders only against grass, airside roads as lane paint, wheel tracks,
+stains and parked cars and equipment near the site (scenery.js osm airside, tyreMarks, stains,
+traffic.fill).
 
 `terrain` in scenery.js lists elevation tiles (lh-mvp: six Hessen DGM1 1 km tiles and the GLO-30 tile
 N50 E008, in `projects/lh-mvp/site-terrain/raw/`, gitignored; sources, licences and hashes in its
@@ -212,7 +215,8 @@ else stands on it. Aircraft come from the user's model when the project names on
 (`engine/scenery-aircraft-model.js` draws them). `arrival` in scenery.js gives a taxi-in path by OSM
 way ids: `engine/arrival-sim.js` simulates it and the camera head tracking the tyres in turn,
 `engine/cabinet3d-arrival.js` plays it (Arrival section: timeline, chart, readout, the camera's
-view inset), and `node tools/arrival-report.js projects/<id>` prints the engineering readout. With
+view inset; line of sight against buildings, aircraft and terrain in `engine/arrival-occlusion.js`),
+and `node tools/arrival-report.js projects/<id>` prints the engineering readout. With
 Render on, Motion plays the arrival (the sweep of the sector stays a choice in the Arrival
 section); the site frame's north follows from the project's home bearing (scenery.js `home`).
 
