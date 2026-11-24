@@ -136,8 +136,9 @@ take a change of these routes. Every run records the site inputs it depends on (
 `engine/sim-results.js` marks a run whose record no longer fits the current site as `stale`
 (`siteClimate.siteChanged`), the estimate leaves it out (`staleRuns()` lists it) and the Air result
 lists it last, marked stale; such a run has to be computed again. A place moved within 0.01 deg keeps
-the runs; the record holds no geometry, so after a change of the tower or the box the on-demand runs
-have to be computed again by hand.
+the runs. Every run also records the fingerprints of its geometry and model (`tools/lib/sim-geometry.js`:
+the export writes them into the grid description and runs.json, the solver echoes them in its summary,
+collect puts the study's current ones on the index as `fingerprint`); a run whose own differ is stale.
 
 ## 3D fans and exploded view
 
