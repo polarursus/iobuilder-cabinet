@@ -28,7 +28,9 @@ Wiring.surroundings = (function () {
       { key: 'footprint', title: 'Footprint', on: true, icon: 'mdi-vector-square' },
       { key: 'sight', title: 'Sight line', on: false, icon: 'mdi-eye-outline' },
       { key: 'reserve', title: 'Reserve', on: false, icon: 'mdi-waves-arrow-up' },
-      { key: 'poc-frame', title: 'PoC frame', on: false, icon: 'mdi-cube-scan' }
+      { key: 'poc-frame', title: 'PoC frame', on: false, icon: 'mdi-cube-scan' },
+      { key: 'scan-optics', title: 'Scanned optics', on: true, icon: 'mdi-camera-iris' },
+      { key: 'poc-optics', title: 'PoC optics', on: false, icon: 'mdi-camera-outline' }
     ],
     notes: Wiring.towerNotes.notes,
     openItems: Wiring.towerNotes.openItems
