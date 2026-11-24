@@ -362,7 +362,11 @@ Wiring.siteSim = (function () {
   // (towerNetwork.feed). Faces: the ends of the links (the air faces against the booster, the
   // conduit stub in the box, the unit openings and the fans; the tower stubs), one cell deep.
   // Cells: the two breathers in the box bottom.
-  const take = { phi: [-R.half, R.half], y0: C.chBottom - 2, y1: H.floorY, rIn: C.chIn - 6, rOut: C.chOut + 6 };
+  // The transfer takes the riser air from the top 20 mm of its last segment and the channel
+  // above it: the 6.5 mm channel between the PoC platform and the body tube is finer than the
+  // grid, so it is lumped with the feed.
+  const topSeg = R.segments ? R.segments[R.segments.length - 1] : R;
+  const take = { phi: [-topSeg.half, topSeg.half], y0: C.chBottom - 20, y1: H.floorY, rIn: topSeg.rIn - 2, rOut: C.chOut + 6 };
   const DIR = { xMinus: 0, xPlus: 1, yMinus: 2, yPlus: 3, zMinus: 4, zPlus: 5 };
   function linkFaces() {
     const d = itemBox('cold-duct');
