@@ -39,13 +39,26 @@ Wiring.cabinet = (function () {
   const UNIT_COLD = { z: S.encZ(-S.duct.w / 2), y: S.encY(hose.boxY + S.duct.h / 2), w: S.duct.w, h: S.duct.h };
   // Lining cut-outs round the unit openings, stepped to flare towards the box: the wall layer
   // (the first 10 mm of the foam) keeps 30 mm round the opening, the face layer 45 mm. Above the
-  // return opening the margin is 20 mm in both layers: the unit's top edge outside and -GQ3
-  // inside limit it there.
+  // return opening the margin is 20 mm in both layers: the unit's top edge outside limits it
+  // there (above it the wall is not shaded by the unit).
   const CUT_WALL = 30;
   const CUT_FACE = 45;
   const CUT_RET_TOP = 20;
   // The booster suction duct's mouth stands 60 mm from the face of the left lining.
   const DUCT_MOUTH = LINING + 60;
+  // Mounting plate NSYMM86 on the backstuds (offset from the back wall assumed, to measure).
+  const PLATE = { w: 550, h: 750, x: 25, y: 25, standoff: 15 };
+  // Booster stack on the hose stub, from the bare right wall inwards (user 2026-11-24 draft):
+  // PPS seat clamped by the stub's inner nut, silicone gasket, the Delta, gasket, PPS transition
+  // from the 120 x 70 mm duct to the 92 mm fan face with a socket that takes the duct end.
+  const STACK = { seat: 12, gasket: 2, transition: 55, socket: 20, wall: 2 };
+  const FAN1_X1 = B.w - STACK.seat - STACK.gasket;
+  const FAN1_X0 = FAN1_X1 - booster.depth;
+  const TRANS_X0 = FAN1_X0 - STACK.gasket - STACK.transition;
+  const HOSE_Y = S.encY(hose.boxY);
+  const HOSE_Z = S.encZ(0);
+  const DUCT_Y0 = S.encY(hose.boxY + S.duct.h / 2);
+  const DUCT_Z0 = S.encZ(-S.duct.w / 2);
 
   // Terminal blocks of one designation in a row, closed by its end plate.
   const block = (ref, types, end) => types.map((part) => ({ ref, part })).concat(end ? [{ ref, part: end }] : []);
@@ -64,6 +77,11 @@ Wiring.cabinet = (function () {
     note: `stub D${port.stubOut * 2} for the ${port.id} / ${port.od} mm run at Y ${port.boxY} (site.js)`
   });
 
+  // A box given by its enclosure coordinates (x from the left wall, y from the box top, z from
+  // the back wall) as a part fixed on the mounting plate (plate x, y and the raise above it).
+  const encBox = (ref, label, [x0, x1], [y0, y1], [z0, z1], extra) => Object.assign({
+    ref, label, x: x0 - PLATE.x, y: y0 - PLATE.y, w: x1 - x0, h: y1 - y0, raise: z0 - PLATE.standoff, d: z1 - z0
+  }, extra || {});
   // Opening round a unit opening with a margin (top: the margin above it), in side wall terms.
   const cutAround = (o, margin, top) => ({ z0: o.z - margin, z1: o.z + o.w + margin, y0: o.y - top, y1: o.y + o.h + margin });
   // One layer of side wall lining (x, w across the wall) over the flat part of the wall, with
@@ -93,7 +111,7 @@ Wiring.cabinet = (function () {
     },
     // NSYMM86: 750 x 550 mm by the S3D rule (plate B-50 x A-50), on the four M8 backstuds,
     // centred. Its offset from the back wall is assumed, to measure.
-    plate: { w: 550, h: 750, x: 25, y: 25, standoff: 15 },
+    plate: PLATE,
     // Door lock rods (3 mm double bar), gasket and the gutter-shaped front frame: assumed.
     doorClearance: 25,
     // The door is hinged on the climate unit side (left, assumed; the hinge side is open) and is
@@ -215,9 +233,44 @@ Wiring.cabinet = (function () {
       },
       {
         ref: 'GQ2', label: 'GQ2 box fan 1', group: 'cooling', x: 447, y: 232, w: 92, h: 25, d: 92, raise: 25,
-        where: 'on a bracket under -KF5, blowing up along it',
-        note: 'placeholder, 92 x 92 x 25 mm 12 V 4-wire PC fan (Arctic P9 Max class): -KF2 X20, box circulation across -KF5 (0.5-0.8 m/s needed)'
+        where: 'on a PPS tray under -KF5, 25 mm off the plate, blowing up along it',
+        note: 'placeholder, 92 x 92 x 25 mm 12 V 4-wire PC fan (Arctic P9 Max class): -KF2 X20, box circulation across -KF5 (0.5-0.8 m/s needed); on rubber mounts in the tray'
       },
+      // PPS L-bracket of -GQ2 (user 2026-11-24 draft): a foot on the plate (2 x M5 into the plate)
+      // above the drive's top clearance, a leg and an open frame under the fan (its corners on
+      // rubber mounts, the 88 mm intake left open).
+      encBox('GQ2-mount', 'GQ2 tray (PPS)', [480, 556], [282, 302], [15, 20], { where: 'foot on the mounting plate, 2 x M5', note: 'PPS print, 76 x 20 x 5 mm foot' }),
+      encBox('GQ2-mount', 'GQ2 tray (PPS)', [480, 556], [282, 286], [20, 40], { where: 'leg of the tray', note: 'PPS print' }),
+      encBox('GQ2-mount', 'GQ2 tray (PPS)', [472, 564], [282, 286], [40, 46], { where: 'tray frame, back strip', note: 'PPS print: frame 92 x 92 x 4 mm open over the intake' }),
+      encBox('GQ2-mount', 'GQ2 tray (PPS)', [472, 564], [282, 286], [126, 132], { where: 'tray frame, front strip', note: 'PPS print' }),
+      encBox('GQ2-mount', 'GQ2 tray (PPS)', [472, 478], [282, 286], [46, 126], { where: 'tray frame, left strip', note: 'PPS print' }),
+      encBox('GQ2-mount', 'GQ2 tray (PPS)', [558, 564], [282, 286], [46, 126], { where: 'tray frame, right strip', note: 'PPS print' }),
+      // -GQ3 (user 2026-11-24: off the left wall onto the plate): on a PPS cradle over the top of
+      // duct V1, in front of it; its intake faces the left lining 35 mm away, its outlet blows
+      // across the box clear of V1. Two posts stand in the V1 channel on its base (2 x M5 through
+      // the base into the plate) under a lid cut back about 96 mm; the cradle base and two side
+      // walls hold the fan by its frame (rubber mounts), so both faces stay open.
+      encBox('GQ3', 'GQ3 box fan 2', [55, 80], [65, 157], [85, 177], { group: 'cooling', where: 'on a PPS cradle over the top of duct V1, in front of it', note: 'placeholder, 92 x 92 x 25 mm 12 V 4-wire PC fan (Arctic P9 Max class): -KF2 X22, box circulation of the hot top zone; intake 35 mm off the left lining, outlet blowing across the box clear of V1' }),
+      encBox('GQ3-mount', 'GQ3 cradle (PPS)', [27, 33], [67, 103], [17, 80], { where: 'post in duct V1, M5 through the duct base', note: 'PPS print, 6 x 36 mm post' }),
+      encBox('GQ3-mount', 'GQ3 cradle (PPS)', [57, 63], [67, 103], [17, 80], { where: 'post in duct V1, M5 through the duct base', note: 'PPS print, 6 x 36 mm post' }),
+      encBox('GQ3-mount', 'GQ3 cradle (PPS)', [25, 80], [61, 161], [80, 85], { where: 'cradle base over V1', note: 'PPS print, 55 x 100 x 5 mm' }),
+      encBox('GQ3-mount', 'GQ3 cradle (PPS)', [55, 80], [61, 65], [85, 177], { where: 'cradle side wall, top', note: 'PPS print, 25 x 4 x 92 mm' }),
+      encBox('GQ3-mount', 'GQ3 cradle (PPS)', [55, 80], [157, 161], [85, 177], { where: 'cradle side wall, bottom', note: 'PPS print, 25 x 4 x 92 mm' }),
+      // Booster stack on the hose stub (user 2026-11-24 draft), from the wall inwards: the seat
+      // (four heat-set M4 inserts on 82.5 mm), gaskets, the Delta, the transition and its socket
+      // round the duct end (2 mm walls, drawn as four strips so the duct stays open).
+      encBox('GQ1-seat', 'GQ1 seat (PPS)', [B.w - STACK.seat, B.w], [HOSE_Y - 50, HOSE_Y + 50], [HOSE_Z - 50, HOSE_Z + 50], { where: 'on the bare right wall, clamped by the inner nut of the hose stub', note: 'PPS print, 100 x 100 x 12 mm, recess for the stub nut, 4 heat-set M4 inserts on 82.5 mm' }),
+      encBox('GQ1-gasket', 'GQ1 gasket', [FAN1_X1, FAN1_X1 + STACK.gasket], [HOSE_Y - 46, HOSE_Y + 46], [HOSE_Z - 46, HOSE_Z + 46], { where: 'between the seat and the fan', note: '2 mm silicone gasket' }),
+      encBox('GQ1', 'GQ1 booster', [FAN1_X0, FAN1_X1], [HOSE_Y - 46, HOSE_Y + 46], [HOSE_Z - 46, HOSE_Z + 46], { group: 'cooling', where: 'on the hose stub seat, on rubber mounts (Noctua NA-SAV2 class)', note: 'Delta AFC0912D-AF00 (user 2026-11-23), 92 x 92 x 25.4 mm, 12 V 0.75 A, 131 Pa, 174 m3/h, four 4.5 mm holes on 82.5 mm' }),
+      encBox('GQ1-gasket', 'GQ1 gasket', [FAN1_X0 - STACK.gasket, FAN1_X0], [HOSE_Y - 46, HOSE_Y + 46], [HOSE_Z - 46, HOSE_Z + 46], { where: 'between the fan and the transition', note: '2 mm silicone gasket' }),
+      encBox('GQ1-transition', 'GQ1 transition (PPS)', [TRANS_X0, FAN1_X0 - STACK.gasket], [HOSE_Y - 46, HOSE_Y + 46], [DUCT_Z0, DUCT_Z0 + S.duct.w], { where: 'between the suction duct and the fan', note: 'PPS print, 120 x 70 mm to the 92 x 92 mm fan face over 55 mm (envelope drawn)' }),
+      encBox('GQ1-transition', 'GQ1 transition (PPS)', [TRANS_X0 - STACK.socket, TRANS_X0], [DUCT_Y0 - STACK.wall, DUCT_Y0], [DUCT_Z0 - STACK.wall, DUCT_Z0 + S.duct.w + STACK.wall], { where: 'socket round the duct end, top', note: 'PPS print, 20 mm socket' }),
+      encBox('GQ1-transition', 'GQ1 transition (PPS)', [TRANS_X0 - STACK.socket, TRANS_X0], [DUCT_Y0 + S.duct.h, DUCT_Y0 + S.duct.h + STACK.wall], [DUCT_Z0 - STACK.wall, DUCT_Z0 + S.duct.w + STACK.wall], { where: 'socket round the duct end, bottom', note: 'PPS print' }),
+      encBox('GQ1-transition', 'GQ1 transition (PPS)', [TRANS_X0 - STACK.socket, TRANS_X0], [DUCT_Y0, DUCT_Y0 + S.duct.h], [DUCT_Z0 - STACK.wall, DUCT_Z0], { where: 'socket round the duct end, back', note: 'PPS print' }),
+      encBox('GQ1-transition', 'GQ1 transition (PPS)', [TRANS_X0 - STACK.socket, TRANS_X0], [DUCT_Y0, DUCT_Y0 + S.duct.h], [DUCT_Z0 + S.duct.w, DUCT_Z0 + S.duct.w + STACK.wall], { where: 'socket round the duct end, front', note: 'PPS print' }),
+      // The mouth end of the suction duct rests on a PPS stand-off standing in duct D6 (M5 through
+      // its base into the plate, lid cut out round it) up to the back of the suction duct.
+      encBox('duct-standoff', 'suction duct stand-off (PPS)', [75, 95], [585, 605], [15, DUCT_Z0], { where: 'in duct D6, M5 through its base into the plate', note: 'PPS print, 20 x 20 mm post, 125 mm up to the back of the suction duct' }),
       {
         ref: 'BT6', label: 'BT6 NTC1', group: 'field', x: 362, y: 70, w: 8, h: 8, d: 20, raise: 60,
         where: 'on a holder in the air of the hot zone near -KF5 and -KF1',
@@ -225,7 +278,14 @@ Wiring.cabinet = (function () {
       }
     ],
 
-    fixings: [],
+    // M5 rivet nuts in the mounting plate for the PPS mounts (7 mm holes, plate coordinates).
+    fixings: [
+      { id: 'GQ3-1', x: 5, y: 60, dia: 7, thread: 'M5', use: '-GQ3 cradle post, through the V1 base' },
+      { id: 'GQ3-2', x: 35, y: 60, dia: 7, thread: 'M5', use: '-GQ3 cradle post, through the V1 base' },
+      { id: 'GQ2-1', x: 465, y: 267, dia: 7, thread: 'M5', use: '-GQ2 tray foot' },
+      { id: 'GQ2-2', x: 521, y: 267, dia: 7, thread: 'M5', use: '-GQ2 tray foot' },
+      { id: 'SD-1', x: 60, y: 570, dia: 7, thread: 'M5', use: 'suction duct stand-off, through the D6 base' }
+    ],
 
     // Door items: x, y = centre of the front; dia = round front; depth = reach into the box.
     door: [
@@ -250,9 +310,6 @@ Wiring.cabinet = (function () {
       { ref: 'EC1', wall: 'left', z: A.zEnc, y: S.encY(B.base + A.bottom + A.h), w: A.w, h: A.h, in: 2, out: A.d, tag: 'OC 8708YF', note: `outside on the left wall, away from the tower, ${A.bottom} mm above the box bottom on the cradle; cut-outs from its drawing (missing)` },
       { ref: 'EC1-ret', label: 'EC1 return air in', tag: 'placeholder', wall: 'left', inside: true, z: UNIT_RET.z, y: UNIT_RET.y, w: UNIT_RET.w, h: UNIT_RET.h, in: 3, out: 0, fill: '#e8a87c', note: 'placeholder: position and size from the cut-out drawing (missing)' },
       { ref: 'EC1-cold', label: 'EC1 cold air out', tag: 'placeholder', wall: 'left', inside: true, z: UNIT_COLD.z, y: UNIT_COLD.y, w: UNIT_COLD.w, h: UNIT_COLD.h, in: 3, out: 0, fill: '#6fa8dc', note: 'placeholder: at the hose height so the duct runs straight; position and size from the cut-out drawing (missing)' },
-      // -GQ3 stands 10 mm in front of the front face of ducts D1 and V1 (z 75), so its outlet face
-      // blows clear across the box.
-      { ref: 'GQ3', group: 'cooling', label: 'GQ3 box fan 2', tag: 'X22', wall: 'left', inside: true, z: 85, y: 50, w: 92, h: 92, in: 25, out: 0, note: 'placeholder, 92 x 92 x 25 mm 12 V 4-wire PC fan (Arctic P9 Max class): -KF2 X22, box circulation of the hot top zone; in front of ducts D1 and V1 so its outlet is not blocked' },
       stub('hose-flange', hose, 'air hose stub', 'cold air to the tower', 2),
       stub('conduit-flange', conduit, 'conduit stub', 'cables and return air', 46),
       // EMC bond of the tower cables at the conduit entry: the tinned copper braid sleeve over the
@@ -260,10 +317,6 @@ Wiring.cabinet = (function () {
       // -XE2 takes PE from -XE1 and the 6 mm2 bonding conductor to the tower frame.
       { ref: 'braid-bond', label: 'braid sleeve bond', tag: 'SK 35-D', wall: 'right', inside: true, z: S.encZ(0) + conduit.stubOut + 15, y: S.encY(conduit.boxY) - 15, w: 35, h: 30, in: 20, out: 0, fill: '#c9a227', note: 'Phoenix SK 35-D shield clamp on bare metal of the right wall (paint removed): 360 deg contact of the braid sleeve over the tower signal bundle at the box wall (placement proposal)' },
       { ref: 'XE2', tag: 'M6, tower bond', wall: 'right', inside: true, round: true, z: S.encZ(0) + conduit.stubOut + 60, y: S.encY(conduit.boxY) - 10, w: 20, h: 20, in: 25, out: 0, note: 'M6 earth stud on bare metal next to the conduit stub: PE from -XE1 (wire 77) and the 6 mm2 bonding conductor to the tower frame (wire 78) (placement proposal)' },
-      // Booster fan -GQ1 against the hose stub (-KF2 X21): it takes the cold air through the duct
-      // from in front of the unit's outlet into the hose. On the bare wall through a cut-out in the
-      // lining, centred on the hose axis.
-      { ref: 'GQ1', wall: 'right', inside: true, z: S.encZ(0) - booster.size / 2, y: S.encY(hose.boxY) - booster.size / 2, w: booster.size, h: booster.size, in: booster.depth, out: 0, tag: 'booster, X21', note: 'Delta AFC0912D-AF00 (user 2026-11-23), 92 x 92 x 25.4 mm, 12 V 0.75 A, 131 Pa, 174 m3/h, on the hose stub, fixed through its four 4.5 mm holes on 82.5 mm; the 120 x 70 mm suction duct meets its 92 mm frame through a transition (open)' },
       { ref: 'BT7', group: 'field', label: 'BT7 NTC2', tag: 'NTC2, cold outlet', wall: 'left', inside: true, z: S.encZ(70), y: S.encY(hose.boxY + 30), w: 10, h: 10, in: 25, out: 0, note: 'NTC2, 10k temperature point at the climate unit cold outlet (-KF2 X45.3/4)' },
       { ref: 'BG3', tag: 'X31', wall: 'top', inside: true, x: 545, z: 355, w: 30, h: 40, in: 60, out: 0, note: 'door contact at the top of the frame, lock side: intrusion signal only, NC to -KF2 DI2 (placement proposal; size from the former safety switch)' },
       { ref: 'glands', label: 'cable gland plate', tag: 'S3D standard, size assumed', wall: 'bottom', x: 300, z: 200, w: 495, h: 220, in: 2, out: 2, note: 'factory gland plate in the bottom; 495 x 220 mm assumed; the box bottom is the top of the flood gap' },
@@ -296,16 +349,17 @@ Wiring.cabinet = (function () {
     ],
 
     // Suction duct of the booster on the hose axis (site.js duct): its mouth faces the -EC1 cold
-    // outlet with an open gap, so the unit blows freely into the box; it ends at the booster.
+    // outlet with an open gap, so the unit blows freely into the box; it ends in the socket of the
+    // booster transition and rests on a stand-off near its mouth.
     // Path OPEN: the outlet position comes with the cut-out drawing.
     airDucts: [
-      { ref: 'cold-duct', title: 'booster suction duct (path OPEN)', x: DUCT_MOUTH, y: S.encY(hose.boxY + S.duct.h / 2), w: B.w - DUCT_MOUTH - booster.depth, h: S.duct.h, z: S.encZ(-S.duct.w / 2), d: S.duct.w, note: `${S.duct.w} x ${S.duct.h} mm on the hose axis; mouth ${DUCT_MOUTH - LINING} mm from the face of the left lining in front of the unit outlet (open gap), into the booster -GQ1` }
+      { ref: 'cold-duct', title: 'booster suction duct (path OPEN)', x: DUCT_MOUTH, y: S.encY(hose.boxY + S.duct.h / 2), w: TRANS_X0 - DUCT_MOUTH, h: S.duct.h, z: S.encZ(-S.duct.w / 2), d: S.duct.w, note: `${S.duct.w} x ${S.duct.h} mm on the hose axis; mouth ${DUCT_MOUTH - LINING} mm from the face of the left lining in front of the unit outlet (open gap); its other end in the socket of the booster transition` }
     ],
 
     // Lining pieces (engine/cabinet3d.js layoutAir), enclosure coordinates. The cut-outs round
-    // the climate unit's openings are drawn (stepped). Cut-outs, not drawn: -GQ3 and the door
-    // braid stud (left wall; -BT7 stands in the outlet cut-out); the hose and conduit stubs,
-    // -GQ1, the braid sleeve bond and -XE2 (right wall); -BG3 (top); the glands, the breathers
+    // the climate unit's openings are drawn (stepped). Cut-outs, not drawn: the door braid stud
+    // (left wall; -BT7 stands in the outlet cut-out); the hose and conduit stubs, the -GQ1 seat,
+    // the braid sleeve bond and -XE2 (right wall); -BG3 (top); the glands, the breathers
     // (open through the lining), -RF1, -BL1, the gland plate braid and the -EB3 bracket
     // (bottom); the backstuds and the plate braid (back); -SF1 (door).
     lining: [

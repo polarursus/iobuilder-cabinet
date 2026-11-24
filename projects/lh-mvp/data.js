@@ -636,15 +636,15 @@ Wiring.data = {
     {
       id: 'GQ2', name: 'Box fan 1', type: 'box circulation fan across -KF5 (0.5-0.8 m/s needed); 12 V 4-wire PC fan with PWM and tach', group: 'cooling',
       x: 2100, y: 1440, w: 190, h: 140,
-      part: 'Arctic P9 Max class (type open; 92 x 92 x 25 mm, cabinet.js)', source: '-KF2 X20 (PC fan header, always powered, F06 PTC 0.5 A on +12 V; speed and stop by PWM); on a bracket under -KF5, blowing up along it', state: 'planned',
+      part: 'Arctic P9 Max class (type open; 92 x 92 x 25 mm, cabinet.js)', source: '-KF2 X20 (PC fan header, always powered, F06 PTC 0.5 A on +12 V; speed and stop by PWM); on a PPS tray under -KF5, 25 mm off the plate, blowing up along it', state: 'planned',
       pins: [
         { id: 'PWR', side: 'l', at: 90, label: 'fan lead (PWM, tach)', kind: 'conn' }
       ]
     },
     {
-      id: 'GQ3', name: 'Box fan 2', type: 'box circulation fan in the hot top zone; 12 V 4-wire PC fan with PWM and tach', group: 'cooling', location: 'wall',
+      id: 'GQ3', name: 'Box fan 2', type: 'box circulation fan in the hot top zone; 12 V 4-wire PC fan with PWM and tach', group: 'cooling',
       x: 1580, y: 1140, w: 190, h: 140,
-      part: 'Arctic P9 Max class (type open; 92 x 92 x 25 mm, cabinet.js)', source: '-KF2 X22 (PC fan header, always powered, F07 PTC 0.5 A on +12 V; speed and stop by PWM); on the inner face of the left wall', state: 'planned',
+      part: 'Arctic P9 Max class (type open; 92 x 92 x 25 mm, cabinet.js)', source: '-KF2 X22 (PC fan header, always powered, F07 PTC 0.5 A on +12 V; speed and stop by PWM); on a PPS cradle over the top of duct V1 on the mounting plate, blowing across the box (user 2026-11-24)', state: 'planned',
       pins: [
         { id: 'PWR', side: 'l', at: 90, label: 'fan lead (PWM, tach)', kind: 'conn' }
       ]

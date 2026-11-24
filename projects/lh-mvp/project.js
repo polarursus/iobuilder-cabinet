@@ -21,17 +21,24 @@ Wiring.project = {
       // PC fans (Arctic P9 Max class), -GQ1 the Delta AFC0912D-AF00 (92 x 92 x 25.4 mm); blow:
       // where the air goes in the 3D frame (x towards the tower wall, y up, z towards the door),
       // from cabinet.js and the air study links (tower-sim.js): -GQ1 on the hose stub blows into
-      // the hose, -GQ2 under -KF5 blows up along it, -GQ3 on the left wall blows across the box.
-      // link: the study's link of the fan.
+      // the hose, -GQ2 under -KF5 blows up along it, -GQ3 on its cradle over duct V1 blows across
+      // the box. link: the study's link of the fan.
       fans: [
         { ref: 'GQ1', blow: '+x', size: 92, depth: 25.4, link: 'hose', material: 'fan-black' },
         { ref: 'GQ2', blow: '+y', size: 92, depth: 25, link: '-GQ2', material: 'fan-black' },
         { ref: 'GQ3', blow: '+x', size: 92, depth: 25, link: '-GQ3', material: 'fan-black' }
       ],
       // Surfaces of the 3D view (engine/cabinet3d-materials.js) for parts without a library part:
-      // the climate unit in brushed stainless steel; the S3D enclosure (RAL 7035), the galvanised
-      // mounting plate and rails and the grey ducts are the engine defaults.
-      materials: { refs: { EC1: 'stainless-brushed' } },
+      // the climate unit in brushed stainless steel, the PPS fan mounts and the gaskets dark grey;
+      // the S3D enclosure (RAL 7035), the galvanised mounting plate and rails and the grey ducts
+      // are the engine defaults.
+      materials: {
+        refs: {
+          EC1: 'stainless-brushed',
+          'GQ1-seat': 'plastic-dark', 'GQ1-gasket': 'plastic-dark', 'GQ1-transition': 'plastic-dark',
+          'GQ2-mount': 'plastic-dark', 'GQ3-mount': 'plastic-dark', 'duct-standoff': 'plastic-dark'
+        }
+      },
       // Exploded view of the tower (engine/cabinet3d-explode.js): lift = step x spacing x slider.
       // The order is the way the tower comes apart from above: lid, head tube with its window,
       // air-curtain feed, head floor and mirror, shell tube, top cap, platform, bearing, top deck,
