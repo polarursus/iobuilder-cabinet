@@ -4,12 +4,12 @@ window.Wiring = window.Wiring || {};
 // image of the scene (three-gpu-pathtracer through engine/three-photo-boot.js), refined sample by
 // sample while the camera stands still; while it moves, the rendered view shows and the tracing
 // waits STILL_MS after the last move. The tracer takes the scene's meshes and their standard
-// materials (colour, roughness, metalness, opacity), lit by the HDR sky turned to the computed
-// sun with its own sun clipped, and a directional light for the computed sun. It does not take
+// materials (colour, roughness, metalness, opacity), lit by the rendered view's sky and clouds
+// (without the sun disc) and a directional light for the computed sun. It does not take
 // the section plane, the overlays (air result, paths), the texture sets (they live in shader code
-// of the rendered view; the ground gets flat colours), fog, rain or the drawn night sky: the note
-// says so. Labels stay on top.
-//   create(stage, ctx) -> { start(look, sunDir, hdr), stop(), moved(), draw(), active(), tracing(),
+// of the rendered view; the ground gets flat colours), the grass blades and trees, fog, rain or
+// snow: the note says so. Labels stay on top.
+//   create(stage, ctx) -> { start(look, sunDir, sky), stop(), moved(), draw(), active(), tracing(),
 //     done(), samples() }
 //   ctx: { hide: () => [Object3D], ground: () => [Mesh], groundColour(mesh) -> Color, say(text) }
 Wiring.cabinet3dPhoto = (function () {
@@ -18,7 +18,6 @@ Wiring.cabinet3dPhoto = (function () {
   const BOOT = './three-photo-boot.js';
   const STILL_MS = 400;
   const MAX_SAMPLES = 512;
-  const SUN_CLIP = 12;
 
   let boot = null;
   const loadTracer = () => {
@@ -28,33 +27,6 @@ Wiring.cabinet3dPhoto = (function () {
     }
     return boot;
   };
-
-  // The HDR sky (sky.load: half float equirect, sun column) with its sun clipped and the columns
-  // turned so the sun stands at the azimuth of the computed sun (world direction).
-  function photoSky(hdr, sunDir) {
-    const img = hdr.texture.image;
-    const { width, height, data } = img;
-    const want = Math.atan2(sunDir.z, sunDir.x) / (2 * Math.PI) + 0.5;
-    const shift = Math.round((want - hdr.sunU) * width);
-    const out = new Uint16Array(data.length);
-    const H = THREE.DataUtils;
-    for (let row = 0; row < height; row++) {
-      for (let col = 0; col < width; col++) {
-        const s = 4 * (row * width + col);
-        const d = 4 * (row * width + ((((col + shift) % width) + width) % width));
-        for (let k = 0; k < 3; k++) out[d + k] = H.toHalfFloat(Math.min(H.fromHalfFloat(data[s + k]), SUN_CLIP) * 0.5);
-        out[d + 3] = H.toHalfFloat(1);
-      }
-    }
-    const tex = new THREE.DataTexture(out, width, height, THREE.RGBAFormat, THREE.HalfFloatType);
-    tex.mapping = THREE.EquirectangularReflectionMapping;
-    tex.flipY = hdr.texture.flipY;
-    tex.magFilter = THREE.LinearFilter;
-    tex.minFilter = THREE.LinearFilter;
-    tex.generateMipmaps = false;
-    tex.needsUpdate = true;
-    return tex;
-  }
 
   function create(stage, ctx) {
     const { renderer, scene, camera } = stage;
@@ -77,7 +49,9 @@ Wiring.cabinet3dPhoto = (function () {
       saved = null;
     }
 
-    function start(look, sunDir, hdr) {
+    // sky: the rendered view's sky as an equirectangular texture without its sun disc
+    // (cabinet3d-sky.js snapshot), or null.
+    function start(look, sunDir, sky) {
       if (on) return Promise.resolve();
       on = true;
       ctx.say('Photo: loading the path tracer');
@@ -106,17 +80,17 @@ Wiring.cabinet3dPhoto = (function () {
             saved.swapped.push([m, m.material]);
             m.material = new THREE.MeshStandardMaterial({ color: ctx.groundColour(m), roughness: Math.max(0.15, 0.9 - 0.7 * look.surface.wet), metalness: 0 });
           });
-          if (hdr) {
-            saved.sky = photoSky(hdr, sunDir);
+          if (sky) {
+            saved.sky = sky;
             scene.environment = saved.sky;
             scene.background = saved.sky;
           }
           scene.add(light);
           renderer.toneMappingExposure = look.exposure;
           tracer.setScene(scene, camera);
-          const unsupported = look.day < 0.5 || look.cloud > 0.3 || look.precip.kind !== 'none' || look.fog.density > 2e-6;
+          const unsupported = look.precip.kind !== 'none' || look.fog.density > 2e-6;
           const cut = stage.cut && stage.cut.isOn && stage.cut.isOn();
-          ctx.say(`Photo: path traced while the camera stands still${cut ? '; the section plane is not traced (the whole unit shows)' : ''}${unsupported ? '; the clear day sky is traced, not the weather or the night' : ''}; texture sets, the air result and the overlays are not traced`);
+          ctx.say(`Photo: path traced while the camera stands still${cut ? '; the section plane is not traced (the whole unit shows)' : ''}${unsupported ? '; rain, snow and fog are not traced' : ''}; texture sets, grass, trees, the air result and the overlays are not traced`);
           resolve();
         }, 30);
       }));
