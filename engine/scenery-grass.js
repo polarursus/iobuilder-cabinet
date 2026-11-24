@@ -5,8 +5,13 @@ window.Wiring = window.Wiring || {};
 // Full density within FULL of the camera, thinning out to nothing at FADE (the textured grass
 // ground carries on beyond). The blades lean and sway with the wind (vertex shader: lean grows
 // with the square of the height, gusts travel across the field); still under reduced motion.
-//   build(areas, rules, height(x, z) mm) -> { group, update(camera), setWind(dirPlan [x, z], speed m/s), tick(t),
-//     animated() }
+//   build(areas, rules, height(x, z) mm, photo) -> { group, update(camera), setWind(dirPlan [x, z],
+//     speed m/s), tick(t), animated() }
+// With the site's orthophoto (photo: (x, z) plan mm -> [r, g, b] sRGB 0..255, or null) the blades
+// take the colour the photo shows where they stand (read on a PHOTO_GRID of each tile while the
+// site is built), so they match the ground and the season of the photo, and grow only where the
+// photo looks like vegetation, green or dry ((r + g) / 2 - b at least PLANT): a grey or bare patch
+// the map calls grass stays bare. The dryness then leaves them alone.
 Wiring.sceneryGrass = (function () {
   'use strict';
 
@@ -14,6 +19,9 @@ Wiring.sceneryGrass = (function () {
   const TILE = 12 * MM;
   const FULL = 22 * MM;
   const FADE = 55 * MM;
+  const PHOTO_GRID = 4;
+  const PLANT = 12;
+  const lin = (v) => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
 
   // One clump: blades of three segments and a tip, metres scaled to mm by the instance matrix.
   function clump() {
@@ -66,7 +74,7 @@ Wiring.sceneryGrass = (function () {
     return g;
   }
 
-  function build(areas, rules, height) {
+  function build(areas, rules, height, photo) {
     const H = height || (() => 0);
     const r = Object.assign({ radius: 400, density: 9 }, rules || {});
     const S = Wiring.osmSite;
@@ -118,6 +126,25 @@ Wiring.sceneryGrass = (function () {
       });
     });
     const list = [...tiles.values()];
+    // the photo's colour over each tile, as a factor on the blades' own average colour
+    const own = new THREE.Color('#3f5a22').lerp(new THREE.Color('#9aa75a'), 0.4);
+    if (photo) {
+      list.forEach((t) => {
+        const g = new Float32Array(PHOTO_GRID * PHOTO_GRID * 3).fill(-1);
+        for (let j = 0; j < PHOTO_GRID; j++) {
+          for (let i = 0; i < PHOTO_GRID; i++) {
+            const c = photo(t.x + ((i + 0.5) * TILE) / PHOTO_GRID, t.z + ((j + 0.5) * TILE) / PHOTO_GRID);
+            if (!c) continue;
+            if ((c[0] + c[1]) / 2 - c[2] < PLANT) {
+              g.fill(-2, 3 * (j * PHOTO_GRID + i), 3 * (j * PHOTO_GRID + i) + 3);
+              continue;
+            }
+            [own.r, own.g, own.b].forEach((o, k) => { g[3 * (j * PHOTO_GRID + i) + k] = Math.max(0.2, Math.min(4, lin(c[k] / 255) / o)); });
+          }
+        }
+        t.photo = g;
+      });
+    }
     let seed = 7;
     const rnd = () => {
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -132,6 +159,10 @@ Wiring.sceneryGrass = (function () {
       for (let i = 0; i < n; i++) {
         const p = [t.x + rnd() * TILE, t.z + rnd() * TILE];
         if (!t.areas.some((a) => S.inArea(p, a))) continue;
+        if (t.photo) {
+          const cell = 3 * (Math.min(PHOTO_GRID - 1, Math.floor(((p[1] - t.z) / TILE) * PHOTO_GRID)) * PHOTO_GRID + Math.min(PHOTO_GRID - 1, Math.floor(((p[0] - t.x) / TILE) * PHOTO_GRID)));
+          if (t.photo[cell] === -2) continue;
+        }
         const s = (0.7 + 0.6 * rnd()) * MM;
         q.setFromAxisAngle(up, rnd() * Math.PI * 2);
         mats.push(mx.compose(new THREE.Vector3(p[0], H(p[0], p[1]) - 60, p[1]), q, new THREE.Vector3(s, s * (0.8 + 0.5 * rnd()), s)).clone());
@@ -140,7 +171,14 @@ Wiring.sceneryGrass = (function () {
       const c = new THREE.Color();
       mats.forEach((x, i) => {
         m.setMatrixAt(i, x);
-        m.setColorAt(i, c.setHSL(0.2 + 0.06 * rnd(), 0.3, 0.8 + 0.35 * rnd()));
+        const gi = t.photo ? Math.min(PHOTO_GRID - 1, Math.floor(((x.elements[12] - t.x) / TILE) * PHOTO_GRID)) : 0;
+        const gj = t.photo ? Math.min(PHOTO_GRID - 1, Math.floor(((x.elements[14] - t.z) / TILE) * PHOTO_GRID)) : 0;
+        const k = 3 * (gj * PHOTO_GRID + gi);
+        if (t.photo && t.photo[k] >= 0) {
+          const v = 0.85 + 0.3 * rnd();
+          c.setRGB(t.photo[k] * v, t.photo[k + 1] * v, t.photo[k + 2] * v);
+        } else c.setHSL(0.2 + 0.06 * rnd(), 0.3, 0.8 + 0.35 * rnd());
+        m.setColorAt(i, c);
       });
       m.count = mats.length;
       m.userData.full = mats.length;
@@ -178,7 +216,7 @@ Wiring.sceneryGrass = (function () {
       tick: (t) => { wind.time.value = t; },
       // dryness 0..1: the blades' green turns to straw
       setDryness: (d) => {
-        const k = Math.max(0, Math.min(1, d));
+        const k = photo ? 0 : Math.max(0, Math.min(1, d));
         material.color.setRGB(1 + 0.45 * k, 1 + 0.12 * k, 1 - 0.2 * k);
       }
     };

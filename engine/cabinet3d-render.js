@@ -380,7 +380,7 @@ Wiring.cabinet3dRender = (function () {
         ]).then(([main, detail]) => { osmRaw = { main, detail }; }, () => { osmRaw = null; }) : null,
         S.terrain && S.terrain.file && Wiring.siteTerrain && !terrain ? Wiring.siteTerrain.load(S.terrain.file).then((t) => { terrain = t; }) : null,
         S.osm && S.osm.traffic && S.osm.traffic.model && Wiring.sceneryAircraftModel && !aircraft ? Wiring.sceneryAircraftModel.load(S.osm.traffic.model).then((m) => { aircraft = m; }) : null,
-        S.ortho && S.ortho.file && Wiring.siteOrtho && !ortho ? Wiring.siteOrtho.load(S.ortho.file).then((x) => { ortho = x; }, () => { ortho = null; }) : null
+        S.ortho && S.ortho.file && Wiring.siteOrtho && !ortho ? Wiring.siteOrtho.load(S.ortho.file, { gain: S.ortho.gain }).then((x) => { ortho = x; }, () => { ortho = null; }) : null
       ]));
       busy = busy || loadAddons().then(sources).then(() => {
         if (!built) built = build();

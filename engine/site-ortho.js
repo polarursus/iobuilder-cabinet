@@ -6,9 +6,11 @@ window.Wiring = window.Wiring || {};
 // The ground materials take their colour from it (cabinet3d-pbr.js, keeping their own fine detail,
 // roughness and normals); the builders read it on the CPU (sample) to check the mapped paint and
 // to colour the roofs.
-//   load(url)      -> promise of the ortho { header, levels, sample(E, N), release() }; E, N in
+//   load(url, opts) -> promise of the ortho { header, levels, sample(E, N), release() }; E, N in
 //                   metres east and north of the site point; sample gives [r, g, b] (sRGB 0..255)
-//                   of the finest level that covers the point, or null, and its pixel size m
+//                   of the finest level that covers the point, or null, and its pixel size m;
+//                   opts.gain scales the photo's colour as an albedo (aerial photos are
+//                   stretched bright; the gain brings paving to its measured lightness)
 //   sampler(levels) the same read over pixel arrays (the Node tools)
 //   active()       the loaded ortho or null
 //   uniforms       shared by every ground material; setFrame(matrix) maps world to east-north
@@ -68,7 +70,7 @@ Wiring.siteOrtho = (function () {
     });
   }
 
-  function load(url) {
+  function load(url, opts) {
     const base = url.replace(/[^/]*$/, '');
     return fetch(url, { cache: 'no-store' }).then((r) => {
       if (!r.ok) throw new Error(`${url}: ${r.status}`);
@@ -96,6 +98,7 @@ Wiring.siteOrtho = (function () {
         const halves = [0, 1, 2].map((k) => levels[Math.min(k, levels.length - 1)].half);
         u.orthoHalf.value.set(halves[0], halves[1], halves[2]);
         u.orthoOn.value = shown ? 1 : 0;
+        u.orthoGain.value = opts && opts.gain ? opts.gain : 1;
 
         const sample = sampler(pixels);
         current = {

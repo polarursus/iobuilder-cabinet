@@ -98,8 +98,9 @@ Wiring.scenery = (function () {
         ]
       },
       trees: { woodArea: 45, max: 25000 },
-      // Aircraft on the stands within 800 m (the A320 model, near and far level of detail); a
-      // service van parked on the strip north of the unit.
+      // Aircraft on the stands within 800 m (the A320 model, near and far level of detail): with
+      // the orthophoto, the stands it shows an aircraft on; the generic vehicles (stand tugs and
+      // carts, fill, the van on the strip north of the unit) only without the photo.
       traffic: {
         radius: 800, occupancy: 0.6, keepClear: 25,
         // cars in the landside parking, ground equipment along the airside aisles, near the unit
@@ -155,7 +156,9 @@ Wiring.scenery = (function () {
       ],
       tileSize: 1000, pixel: 0.2, utmZone: 32,
       levels: [{ half: 204.8, size: 2048 }, { half: 409.6, size: 2048 }, { half: 950, size: 2048 }],
-      quality: 84
+      quality: 84,
+      // the photo's concrete (about sRGB 185) brought to the apron's lightness (158, cabinet3d-pbr.js)
+      gain: 0.72
     },
     // Clock: Central European Time with the EU summer time rule; the prevailing wind comes from
     // the south-west (deg from north), for the drift of rain and snow.
