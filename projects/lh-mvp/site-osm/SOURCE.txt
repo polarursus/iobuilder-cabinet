@@ -1,0 +1,14 @@
+OpenStreetMap extract of the site surroundings for the rendered 3D view (display only).
+
+Data: (c) OpenStreetMap contributors, available under the Open Database License (ODbL) 1.0,
+https://www.openstreetmap.org/copyright . The view shows "(c) OpenStreetMap contributors" while
+the surroundings are drawn. This extract is a database under the ODbL: shared further, it stays
+under the ODbL with the same attribution.
+
+File:    osm.json, 5324491 bytes, sha256 52e13d6876180d091ce304d27bb7568f9b967a7aa40fb6c6079d3446cf2e6a51
+Source:  Overpass API, https://overpass-api.de/api/interpreter (one POST of query.overpassql)
+Fetched: 2026-11-24T12:35:45Z (osm3s timestamp_osm_base 2026-11-24T12:35:34Z, Overpass API 0.7.62.11)
+Query:   query.overpassql (2 km around the site location of scenery.js: aeroways, buildings,
+         roads, land use and cover, trees and woods, barriers, masts and towers, street lamps)
+Elements: 9529 (4379 aviation ground lights, 1095 buildings, 912 service roads, 372 taxiways,
+         300 stand lines, 23 aprons, 4 runways, ...)
