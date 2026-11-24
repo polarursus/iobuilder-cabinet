@@ -216,7 +216,11 @@ traffic.fill).
 `terrain` in scenery.js lists elevation tiles (lh-mvp: six Hessen DGM1 1 km tiles and the GLO-30 tile
 N50 E008, in `projects/lh-mvp/site-terrain/raw/`, gitignored; sources, licences and hashes in its
 SOURCE.txt); `node tools/terrain-build.js projects/<id>` builds the committed terrain.json / .bin
-(three grids around the site point). `engine/site-terrain.js` reads them; every flat ground piece
+(three grids around the site point). `terrain.dom` lists surface model tiles (lh-mvp: four Hessen
+DOM1 squares over the orthophoto's square) and `node tools/building-heights.js projects/<id>`
+measures every mapped building in them into the committed `terrain.buildings` (heights and roof
+forms per way id, engine/building-roof.js; DECISIONS view-building-heights): measured buildings
+replace the rule heights in the view and in the arrival's line of sight. `engine/site-terrain.js` reads them; every flat ground piece
 is cut on one shared triangulation of the ground and laid on it (osm-ground.js `tin`), everything
 else stands on it. Aircraft come from the user's model when the project names one
 (`traffic.model`): `/opt/blender/blender -b --factory-startup --python tools/aircraft-to-glb.py --
@@ -241,9 +245,12 @@ site point moves, run it and `node tools/terrain-build.js` again (both are centr
 only where the photo shows it (`engine/ortho-paint.js`), roofs take the photo's colour, stands are
 taken where it shows an aircraft, the generic vehicles stay out, grass blades take its colour
 and grow only where it shows vegetation (DECISIONS view-ortho). The Place section (`engine/cabinet3d-place.js`) moves and turns the unit
-on the map with live latitude, longitude and home bearing; the page cannot write the project, so
-it gives the scenery.js lines to copy, and until they are saved the sun and the air runs' stale
-marks follow the placement in memory (DECISIONS view-place-tool).
+on the map with live latitude, longitude and home bearing; Save writes the location and HOME lines
+of the project's scenery.js through serve.py (`POST /api/site/place`, tools/site_place.py: those
+two lines only, checked ranges, atomic, a backup outside the repository; serve.py must be restarted
+to take a change of the route) and reloads the page; until saved the sun and the air runs' stale
+marks follow the placement in memory (DECISIONS view-place-tool, view-place-save). The terrain and
+photo levels follow a saved point shifted until their tools are run again.
 
 three.js is r187 as ES modules: the import map in wiring.html maps `three`, `three/addons/`,
 `three-mesh-bvh` and `three-gpu-pathtracer` into vendor/, and `engine/three-boot.js` (core,
