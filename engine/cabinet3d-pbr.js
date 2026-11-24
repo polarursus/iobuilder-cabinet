@@ -142,7 +142,10 @@ Wiring.cabinet3dPbr = (function () {
         '\tvec2 pbrG = abs( fract( vTriPos.xz / pbrJoint + 0.5 ) - 0.5 ) * pbrJoint;',
         '\tfloat pbrD = min( pbrG.x, pbrG.y );',
         '\tfloat pbrFw = max( fwidth( pbrD ), 0.5 );',
-        '\tdiffuseColor.rgb *= mix( 0.55, 1.0, smoothstep( 5.0, 5.0 + pbrFw * 1.5, pbrD ) );'
+        // the joints fade out where a pixel covers more than a few percent of a slab (moire)
+        '\tfloat pbrFoot = length( fwidth( vTriPos.xz ) ) / pbrJoint;',
+        '\tfloat pbrJ = ( 1.0 - smoothstep( 5.0, 5.0 + pbrFw * 1.5, pbrD ) ) * ( 1.0 - smoothstep( 0.02, 0.07, pbrFoot ) );',
+        '\tdiffuseColor.rgb *= 1.0 - 0.45 * pbrJ;'
       ].join('\n');
     }
     const roughness = s.rough ? '\troughnessFactor = clamp( mix( roughnessFactor, pbrTap( pbrRough, pbrUvX ).g * pbrW.x + pbrTap( pbrRough, pbrUvY ).g * pbrW.y + pbrTap( pbrRough, pbrUvZ ).g * pbrW.z, pbrRoughMix ), 0.04, 1.0 );' : '';

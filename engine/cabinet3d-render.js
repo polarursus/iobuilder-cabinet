@@ -202,6 +202,8 @@ Wiring.cabinet3dRender = (function () {
       b.sun.position.copy(sunDir);
       b.sun.shadow.camera.far = Math.min(SHADOW_MAX, Math.max(b.scenery.site ? SHADOW_SITE : SHADOW_RANGE, 6 * camera.position.distanceTo(stage.controls.target)));
       if (sceneryOn) b.scenery.update(camera);
+      // grass that came into view starts swaying
+      if (!raf) animate();
       const wet = sceneryOn ? look.surface.wet : 0;
       b.pipeline.draw({
         look, sunDir, groundY, animated: b.animating, lamps: sceneryOn && look.lights > 0.01 ? b.lamps : [], sun: b.sun, sunRadius: SUN_DISC,
