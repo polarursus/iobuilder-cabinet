@@ -1058,3 +1058,9 @@ the tube rows against the 204 x 2.0 rotating tube.
 | Id | Open item | Where |
 |---|---|---|
 | `scan-open-cradle` | Camera cradle for the real stack (the PoC cradle sits where the a9 III body now is). | tower-poc.js |
+
+### The UP Squared drawn on -KF2 (2026-11-24)
+
+| Id | Decision | Why | Where | Source |
+|---|---|---|---|---|
+| `cab-r3-up-model` | The cabinet 3D view draws -KF1 as the UP Squared 7100 model of the Boards section (cad/KF1_up-squared-7100/up-squared-7100.glb, in metres), upside down on J1: the registry attachment frame of board KF2 moved by the -KF2 placement (left edge x 115, bottom edge y 563, underside z 35 in the enclosure), so the model translation is (120.08, 598.1, -50.8) mm with the 1000 scale of the frame (engine `3d-board-attachments`). The two -KF1 boxes stay as the picking proxy and the box-mode fallback. Checked against the as-built stack: model x 108.15-206.12, y 618-704, z 19.83-67.4 against the boxes x 108.1-205, y 618-703.6, z 19.8-67.4, so the heatsink top is 52.4 mm and the lowest I/O part 4.8 mm above the plate (15.2 mm below the -KF2 underside), with the component side on the 11 mm standoffs (21.6-32.6 mm). CN8 sits in the J1 socket. Elsewhere the least vertical gap to a -KF2 part is about 1.6 mm on a 2 mm grid; the board agent's own height map gives 3.1 mm. The model is 31 mm from D1, and its DC jack face is 43.2 mm from V1 (the angled plugs need 35-40 mm). cad/models.json lists the GLB with its own hash; its source is the AAEON STEP meshed through KiCad, which is not in cad/, so the converter keeps the entry while the GLB is there. | User: the 3D should show the UP as built. | cad/models.json; registry boards KF2 attachments KF1 | DRAFT; user (request), Claude |

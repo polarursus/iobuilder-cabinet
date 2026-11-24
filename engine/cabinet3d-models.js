@@ -31,6 +31,36 @@ Wiring.cabinetModels = (function () {
   const byRef = (map) => Object.keys(map || {}).forEach((ref) => Wiring.parts.devicesOf(ref)
     .forEach((part) => (part.models || []).forEach((m) => out.push(Object.assign({ ref, material: part.material }, m)))));
 
+  // Attachments of the project's boards (registry boards[].attachments with a model, such as a
+  // computer stacked on a board) on the board's device in the cabinet: the attachment frame maps
+  // the model into the board frame (outline coordinates from its bottom left corner, z up from
+  // the board underside), and the board's plate item puts that frame in the enclosure (its left
+  // edge, its bottom edge and its underside on the standoffs). The attachment's id is the device
+  // whose boxes the model replaces.
+  function boardAttachments() {
+    const cab = Wiring.cabinet;
+    const reg = Wiring.projectRegistry;
+    const id = Wiring.project && Wiring.project.id;
+    if (!cab || !cab.plate || !cab.enclosure || !reg || !id) return [];
+    const entry = (reg.projects || []).find((p) => p.id === id);
+    const list = [];
+    ((entry && entry.boards) || []).forEach((board) => {
+      const f = (cab.free || []).find((it) => it.ref === board.ref);
+      if (!f) return;
+      const x0 = cab.plate.x + f.x;
+      const y0 = cab.enclosure.h - (cab.plate.y + f.y + f.h);
+      const z0 = cab.plate.standoff + (f.raise || 0);
+      (board.attachments || []).filter((a) => a.model && Array.isArray(a.frame) && a.frame.length === 16).forEach((a) => {
+        const frame = a.frame.slice();
+        frame[12] += x0;
+        frame[13] += y0;
+        frame[14] += z0;
+        list.push({ ref: a.id, file: String(a.model).replace(/^cad\//, ''), frame, material: a.material });
+      });
+    });
+    return list;
+  }
+
   byRef(project.devices);
   Object.entries(lib.terminals || {}).forEach(([type, t]) => {
     if (t.model && used[type]) out.push(Object.assign({ part: type, material: t.material }, t.model));
@@ -39,6 +69,7 @@ Wiring.cabinetModels = (function () {
     if (j.model) out.push(Object.assign({ part: `JUMPER-${code}` }, j.model));
   });
   byRef(project.rails);
+  boardAttachments().forEach((m) => out.push(m));
   // Parts of a site assembly drawn by converted models, placed in the assembly frame.
   if (Wiring.cabinet3dAssembly) Wiring.cabinet3dAssembly.models().forEach((m) => out.push(m));
   return out;
