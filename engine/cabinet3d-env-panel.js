@@ -94,7 +94,7 @@ Wiring.cabinet3dEnvPanel = (function () {
         }
       }
       const cases = (S && S.caseEnv) || {};
-      points = ((index && index.runs) || []).map((r) => {
+      points = ((index && index.runs) || []).filter((r) => !r.stale).map((r) => {
         const key = Object.keys(cases).find((k) => r.id === k || r.id.startsWith(`${k}.`));
         return key ? { run: r.id, env: cases[key], label: `${r.group}: ${r.label}` } : null;
       }).filter(Boolean);
