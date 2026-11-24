@@ -24,6 +24,9 @@ Wiring.siteSim = (function () {
   // walls and door, mm (the back wall behind the mounting plate takes at most 10 mm), in place
   // of the lining drawn in cabinet.js (layout entries 'lining'); 0 = the unlined box.
   const OPT = Wiring.siteSimOptions || {};
+  // riserJoint=wide (what-if): each riser segment as wide in phi as the one above it, so a joint
+  // passes the upper segment's whole cross-section.
+  const SEG = (P.riser.segments || []).map((g, i, all) => (OPT.riserJoint === 'wide' && all[i + 1] ? Object.assign({}, g, { half: Math.max(g.half, all[i + 1].half) }) : g));
   const H = P.head;
   const W = P.win;
   const R = P.riser;
@@ -267,14 +270,14 @@ Wiring.siteSim = (function () {
     // Supply riser in its segments (PPS): the drawing gives their outside; air inside, 2 mm
     // plastic walls; the bottom closed, and at each joint between two segments the part of
     // either cross-section the other does not cover.
-    { carve: R.segments.map((g) => ring(g.rIn, g.rOut, g.y0, g.y1, { phi: [-g.half, 2 * g.half] })), label: 'Supply riser, inside' },
-    { paint: [].concat(...R.segments.map((g) => [
+    { carve: SEG.map((g) => ring(g.rIn, g.rOut, g.y0, g.y1, { phi: [-g.half, 2 * g.half] })), label: 'Supply riser, inside' },
+    { paint: [].concat(...SEG.map((g) => [
       Object.assign(ring(g.rIn, g.rIn + 2, g.y0, g.y1, { phi: [-g.half, 2 * g.half] }), { grow: 'lo' }),
       Object.assign(ring(g.rOut - 2, g.rOut, g.y0, g.y1, { phi: [-g.half, 2 * g.half] }), { grow: 'hi' }),
       riserWall(g, -g.half), riserWall(g, g.half)
-    ]), Object.assign(ring(R.segments[0].rIn, R.segments[0].rOut, R.y0, R.y0 + 2, { phi: [-R.segments[0].half, 2 * R.segments[0].half] }), { grow: 'lo' }),
-    ...R.segments.slice(1).flatMap((b, i) => {
-      const a = R.segments[i];
+    ]), Object.assign(ring(SEG[0].rIn, SEG[0].rOut, R.y0, R.y0 + 2, { phi: [-SEG[0].half, 2 * SEG[0].half] }), { grow: 'lo' }),
+    ...SEG.slice(1).flatMap((b, i) => {
+      const a = SEG[i];
       return riserCaps(a, b, b.y0, 'lo').concat(riserCaps(b, a, b.y0, 'hi'));
     })), material: 'plastic', label: 'Supply riser walls (2 mm PPS)', part: 'tower-supply-riser' },
     // Skirt gap between the body tube and the head tube with its PPS ring, and the
