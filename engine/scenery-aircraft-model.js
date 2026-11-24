@@ -20,8 +20,13 @@ Wiring.sceneryAircraftModel = (function () {
       g.applyMatrix4(o.matrixWorld);
       g.computeBoundingSphere();
       const m = o.material;
+      // opaque and both sides drawn: a blended material writes no depth and shows through
       [].concat(m).forEach((x) => {
         x.side = THREE.DoubleSide;
+        x.transparent = false;
+        x.depthWrite = true;
+        x.alphaTest = 0;
+        x.opacity = 1;
         if (x.map) x.map.anisotropy = 8;
       });
       out.push({ geometry: g, material: m });

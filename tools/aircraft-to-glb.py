@@ -132,6 +132,26 @@ for img in list(bpy.data.images):
         bpy.data.images.remove(img)
 
 
+# Opaque surfaces: the model's colour textures carry an alpha channel wired to the shader's alpha
+# (unused texture space is transparent), which the glTF export turns into blended materials that
+# write no depth, so the aircraft is drawn see-through. The alpha links are cut and the materials
+# made opaque (the model has no glass that needs blending).
+for m in bpy.data.materials:
+    if not m.use_nodes or not m.node_tree:
+        continue
+    for n in m.node_tree.nodes:
+        if n.type == 'BSDF_PRINCIPLED' and 'Alpha' in n.inputs:
+            for link in list(n.inputs['Alpha'].links):
+                m.node_tree.links.remove(link)
+            n.inputs['Alpha'].default_value = 1.0
+    for attr, value in (('blend_method', 'OPAQUE'), ('surface_render_method', 'DITHERED')):
+        if hasattr(m, attr):
+            try:
+                setattr(m, attr, value)
+            except (TypeError, ValueError):
+                pass
+
+
 def cap(px):
     for img in bpy.data.images:
         w, h = img.size
