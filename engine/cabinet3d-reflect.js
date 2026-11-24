@@ -80,9 +80,14 @@ Wiring.cabinet3dReflect = (function () {
       renderer.clippingPlanes = [below];
       const shown = hide.map((o) => o.visible);
       hide.forEach((o) => { o.visible = false; });
+      // The sun's shadow maps of the view are reused: drawing them again for the mirror camera
+      // would cost a second shadow pass and fit the cascades to the wrong view.
+      const autoShadow = renderer.shadowMap.autoUpdate;
+      renderer.shadowMap.autoUpdate = false;
       renderer.setRenderTarget(target);
       renderer.clear(true, true, true);
       renderer.render(scene, mirror);
+      renderer.shadowMap.autoUpdate = autoShadow;
       hide.forEach((o, i) => { o.visible = shown[i]; });
       renderer.clippingPlanes = kept;
     }
