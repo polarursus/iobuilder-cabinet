@@ -13,7 +13,10 @@ window.Wiring = window.Wiring || {};
 //             target (the average wanted, sRGB): a replaced colour is scaled by target / mean, so
 //             a warm photo of concrete reads as the light grey of an apron }
 //   load(renderer) -> promise; ready(name); uniforms(name) for a material (shared textures)
-//   chunks(name)   GLSL: { vertexPars, vertex, fragmentPars, colour, roughness, normal }
+//   chunks(name, ortho)  GLSL: { vertexPars, vertex, fragmentPars, colour, roughness, normal };
+//             ortho: the ground takes its colour from the site's orthophoto (site-ortho.js) where
+//             it covers, the set's colour map then only adding its fine light and dark detail,
+//             and the set's drawn joints give way to the photographed ones
 Wiring.cabinet3dPbr = (function () {
   'use strict';
 
@@ -97,7 +100,9 @@ Wiring.cabinet3dPbr = (function () {
       pbrNormalScale: { value: s.normal || 0 },
       pbrRoughMix: { value: s.roughMix || 0 },
       pbrJoint: { value: s.joints || 0 },
-      pbrGain: gainOf(name)
+      pbrGain: gainOf(name),
+      // 1 / luminance of the colour map's average: the map's detail as a factor about 1
+      pbrMeanInv: { value: s.mean ? 1 / Math.max(1e-3, 0.2126 * linear(s.mean[0]) + 0.7152 * linear(s.mean[1]) + 0.0722 * linear(s.mean[2])) : 1 }
     };
   }
 
@@ -105,7 +110,7 @@ Wiring.cabinet3dPbr = (function () {
     'uniform sampler2D pbrCol;',
     'uniform sampler2D pbrRough;',
     'uniform sampler2D pbrNorm;',
-    'uniform float pbrTile, pbrNormalScale, pbrRoughMix, pbrJoint;',
+    'uniform float pbrTile, pbrNormalScale, pbrRoughMix, pbrJoint, pbrMeanInv;',
     'uniform vec3 pbrGain;',
     'varying mat3 vPbrNM;',
     'float pbrHash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }',
@@ -130,8 +135,9 @@ Wiring.cabinet3dPbr = (function () {
     '}'
   ].join('\n');
 
-  function chunks(name) {
+  function chunks(name, ortho) {
     const s = SETS[name];
+    const O = ortho && Wiring.siteOrtho ? Wiring.siteOrtho.CHUNKS : null;
     const setup = [
       '\tvec3 pbrN = normalize( vTriNormal );',
       '\tvec3 pbrW = pow( abs( pbrN ), vec3( 4.0 ) );',
@@ -140,13 +146,21 @@ Wiring.cabinet3dPbr = (function () {
       '\tvec2 pbrUvY = vTriPos.xz * pbrTile;',
       '\tvec2 pbrUvZ = vTriPos.xy * pbrTile;'
     ].join('\n');
-    let colour = setup;
+    let colour = `${setup}\n\tfloat pbrOrthoA = 0.0;`;
     if (s.colour) {
       colour += '\n' + [
         '\tvec3 pbrC = pbrTap( pbrCol, pbrUvX ).rgb * pbrW.x + pbrTap( pbrCol, pbrUvY ).rgb * pbrW.y + pbrTap( pbrCol, pbrUvZ ).rgb * pbrW.z;',
         '\tfloat pbrMacro = 0.86 + 0.28 * pbrNoise( vTriPos.xz * pbrTile * 0.031 + vTriPos.y * 0.0001 );',
         s.colour === 'replace' ? '\tdiffuseColor.rgb *= pbrC * pbrGain * pbrMacro;' : '\tdiffuseColor.rgb *= ( 0.7 + 0.6 * dot( pbrC, vec3( 0.299, 0.587, 0.114 ) ) ) * mix( 1.0, pbrMacro, 0.5 );'
       ].join('\n');
+      if (O) {
+        colour += '\n' + [
+          '\tvec4 pbrOrtho = orthoColour( vOrthoEN );',
+          '\tpbrOrthoA = pbrOrtho.a;',
+          '\tfloat pbrDetail = mix( 1.0, dot( pbrC, vec3( 0.2126, 0.7152, 0.0722 ) ) * pbrMeanInv, 0.6 );',
+          '\tdiffuseColor.rgb = mix( diffuseColor.rgb, pbrOrtho.rgb * pbrDetail, pbrOrthoA );'
+        ].join('\n');
+      }
     }
     if (s.joints) {
       colour += '\n' + [
@@ -156,7 +170,7 @@ Wiring.cabinet3dPbr = (function () {
         // the joints fade out where a pixel covers more than a few percent of a slab (moire)
         '\tfloat pbrFoot = length( fwidth( vTriPos.xz ) ) / pbrJoint;',
         '\tfloat pbrJ = ( 1.0 - smoothstep( 9.0, 9.0 + pbrFw * 1.5, pbrD ) ) * ( 1.0 - smoothstep( 0.02, 0.07, pbrFoot ) );',
-        '\tdiffuseColor.rgb *= 1.0 - 0.58 * pbrJ;'
+        '\tdiffuseColor.rgb *= 1.0 - 0.58 * pbrJ * ( 1.0 - pbrOrthoA );'
       ].join('\n');
     }
     const roughness = s.rough ? '\troughnessFactor = clamp( mix( roughnessFactor, pbrTap( pbrRough, pbrUvX ).g * pbrW.x + pbrTap( pbrRough, pbrUvY ).g * pbrW.y + pbrTap( pbrRough, pbrUvZ ).g * pbrW.z, pbrRoughMix ), 0.04, 1.0 );' : '';
@@ -174,9 +188,9 @@ Wiring.cabinet3dPbr = (function () {
     ].join('\n') : '';
     const R = s.reflect && Wiring.cabinet3dReflect ? Wiring.cabinet3dReflect.CHUNKS : null;
     return {
-      vertexPars: `varying mat3 vPbrNM;${R ? `\n${R.vertexPars}` : ''}`,
-      vertex: `\tvPbrNM = normalMatrix;${R ? `\n${R.vertex}` : ''}`,
-      fragmentPars: `${COMMON}${R ? `\n${R.fragmentPars}` : ''}`,
+      vertexPars: `varying mat3 vPbrNM;${R ? `\n${R.vertexPars}` : ''}${O ? `\n${O.vertexPars}` : ''}`,
+      vertex: `\tvPbrNM = normalMatrix;${R ? `\n${R.vertex}` : ''}${O ? `\n${O.vertex}` : ''}`,
+      fragmentPars: `${COMMON}${R ? `\n${R.fragmentPars}` : ''}${O ? `\n${O.fragmentPars}` : ''}`,
       colour,
       roughness,
       normal,

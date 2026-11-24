@@ -140,6 +140,22 @@ Wiring.scenery = (function () {
       dgm: ['dgm1_32_466_5542.tif', 'dgm1_32_466_5543.tif', 'dgm1_32_467_5542.tif', 'dgm1_32_467_5543.tif', 'dgm1_32_468_5542.tif', 'dgm1_32_468_5543.tif'],
       glo30: 'glo30_N50_E008.tif', utmZone: 32, near: 320, mid: 1500, far: 30000
     },
+    // Orthophoto (tools/ortho-build.py; sources, licence and hashes in site-ortho/SOURCE.txt): four
+    // 1 km squares of the Hessen DOP20 (0.2 m, ETRS89 / UTM 32N, E 466700-468700, N 5542500-5544500)
+    // in raw/ (not in git), resampled into the site's east-north plane as square texture levels
+    // around the site point (half size m, pixels); the ground takes its colour from them.
+    ortho: {
+      file: 'projects/lh-mvp/site-ortho/ortho.json',
+      tiles: [
+        { file: 'dop20_32_466700_5542500.jp2', e: 466700, n: 5542500 },
+        { file: 'dop20_32_466700_5543500.jp2', e: 466700, n: 5543500 },
+        { file: 'dop20_32_467700_5542500.jp2', e: 467700, n: 5542500 },
+        { file: 'dop20_32_467700_5543500.jp2', e: 467700, n: 5543500 }
+      ],
+      tileSize: 1000, pixel: 0.2, utmZone: 32,
+      levels: [{ half: 204.8, size: 2048 }, { half: 409.6, size: 2048 }, { half: 950, size: 2048 }],
+      quality: 84
+    },
     // Clock: Central European Time with the EU summer time rule; the prevailing wind comes from
     // the south-west (deg from north), for the drift of rain and snow.
     timezone: { utc: 1, dst: 'eu' },

@@ -114,6 +114,8 @@ Wiring.pageScripts = [
   'engine/site-env.js',
   'engine/cabinet3d-weather.js',
   'engine/site-terrain.js',
+  'engine/site-ortho.js',
+  'engine/ortho-paint.js',
   'engine/scenery-aircraft-model.js',
   'engine/arrival-sim.js',
   'engine/arrival-occlusion.js',

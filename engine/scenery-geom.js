@@ -75,7 +75,8 @@ Wiring.sceneryGeom = (function () {
     return g;
   }
 
-  // extras: { terrain (site-terrain.js), aircraft (the loaded aircraft model) }
+  // extras: { terrain (site-terrain.js), aircraft (the loaded aircraft model), ortho (the site's
+  // orthophoto, site-ortho.js: the ground's colour, the paint check and the roof colours) }
   function build(spec, northVec, osmRaw, extras) {
     const X = extras || {};
     const north = northVec || [0, 1];
@@ -85,6 +86,7 @@ Wiring.sceneryGeom = (function () {
     const group = new THREE.Group();
     group.name = 'scenery';
     // Materials of their own (context): the section plane clips only the unit's.
+    const groundOpts = { context: true, ground: true };
     const add = (g, preset, colour, opts) => {
       const mesh = new THREE.Mesh(g, M().material(preset, colour, Object.assign({ context: true }, opts || {})));
       mesh.raycast = noRaycast;
@@ -119,8 +121,8 @@ Wiring.sceneryGeom = (function () {
       const sq = new THREE.PlaneGeometry(2 * L, 2 * L, 1, 1);
       sq.rotateX(-Math.PI / 2);
       sq.translate(0, -60, 0);
-      ground.push(add(lift(sq), (spec.terrain && spec.terrain.surfaces && spec.terrain.surfaces.near) || 'paving'));
-      const t = X.terrain.mesh(n, (preset) => M().material(preset, null, { context: true }), Object.assign({ farOnly: true, hole: L / 1000 }, spec.terrain && spec.terrain.surfaces));
+      ground.push(add(lift(sq), (spec.terrain && spec.terrain.surfaces && spec.terrain.surfaces.near) || 'paving', null, groundOpts));
+      const t = X.terrain.mesh(n, (preset) => M().material(preset, null, groundOpts), Object.assign({ farOnly: true, hole: L / 1000 }, spec.terrain && spec.terrain.surfaces));
       t.children.forEach((m) => ground.push(m));
       group.add(t);
       // the ground the unit stands on, at the site height, over the deeper terrain grid
@@ -131,7 +133,7 @@ Wiring.sceneryGeom = (function () {
         const g = new THREE.PlaneGeometry(w, w, cells, cells);
         g.rotateX(-Math.PI / 2);
         g.translate(0, pad.y === undefined ? -5 : pad.y, 0);
-        ground.push(add(lift(g), pad.material || 'concrete', null, pad.scale ? { scale: pad.scale } : undefined));
+        ground.push(add(lift(g), pad.material || 'concrete', null, Object.assign({ scale: pad.scale }, groundOpts)));
       }
     } else if (base) {
       const g = new THREE.CircleGeometry(base.radius, 128);
@@ -223,8 +225,17 @@ Wiring.sceneryGeom = (function () {
       if (site) site.built.setWeather(w);
     }
 
+    // world to east-north metres for the orthophoto on the ground (follows the group)
+    const toEN = new THREE.Matrix4().set(east[0] / 1000, 0, east[1] / 1000, 0, 0, 1, 0, 0, n[0] / 1000, 0, n[1] / 1000, 0, 0, 0, 0, 1);
+    const inv = new THREE.Matrix4();
+    const syncOrtho = () => {
+      if (!X.ortho || !Wiring.siteOrtho) return;
+      group.updateMatrixWorld();
+      Wiring.siteOrtho.setFrame(inv.copy(group.matrixWorld).invert().premultiply(toEN));
+    };
+
     return {
-      group, masts, setWeather, lamps: lampsWorld, ground, site,
+      group, masts, setWeather, lamps: lampsWorld, ground, site, syncOrtho,
       setWind: (dir, speed) => {
         if (!site) return;
         site.built.setWind(dir, speed);
@@ -252,7 +263,10 @@ Wiring.sceneryGeom = (function () {
     let features = Wiring.osmSite.parse(raw.main || raw, spec.location, n, o.radius || 2000);
     if (raw.detail && o.detail) features = Wiring.osmSite.merge(features, Wiring.osmSite.parse(raw.detail, spec.location, n, o.detail.radius || 300));
     const material = (preset) => M().material(preset, null, { context: true });
-    const flatGround = Wiring.osmGround.build(features, o, material, { north: n, east, height: X.terrain ? H : null, tin: T });
+    const groundMaterial = (preset) => M().material(preset, null, { context: true, ground: true });
+    // the orthophoto at a point of the plan (mm), or null
+    const photo = X.ortho ? (x, z) => X.ortho.sample((x * east[0] + z * east[1]) / 1000, (x * n[0] + z * n[1]) / 1000) : null;
+    const flatGround = Wiring.osmGround.build(features, o, groundMaterial, { north: n, east, height: X.terrain ? H : null, tin: T, photo });
     flatGround.meshes.forEach((m) => {
       group.add(m);
       ground.push(m);
@@ -270,7 +284,7 @@ Wiring.sceneryGeom = (function () {
     const grassAreas = features.areas.filter((a) => ['landuse', 'natural', 'leisure', 'landcover'].some((k) => k in a.tags && surfaces[`${k}=${a.tags[k]}`] === 'grass'));
     const grass = Wiring.sceneryGrass.build(grassAreas, o.grass, H);
     group.add(built.group, trees.group, traffic.group, grass.group);
-    return { features, built, trees, traffic, grass, glow: built.glow, plan, dir, height: H };
+    return { features, built, trees, traffic, grass, glow: built.glow, plan, dir, height: H, paintCheck: flatGround.paintCheck, photo };
   }
 
   return { build };

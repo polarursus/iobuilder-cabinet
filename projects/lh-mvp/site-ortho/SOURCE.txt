@@ -1,0 +1,24 @@
+Orthophoto of the rendered surroundings (display only), built by tools/ortho-build.py into
+ortho.json and ortho-0.jpg .. ortho-2.jpg (committed: three square levels in the site's east-north
+plane around the site point, 0.2 m, 0.4 m and 0.93 m per pixel). The tiles below stay in raw/
+(gitignored).
+
+Hessen DOP20 (Digitale Orthophotos, 0.2 m ground resolution, red, green, blue and near infrared),
+Hessische Verwaltung fuer Bodenmanagement und Geoinformation (HVBG). Licence: Datenlizenz
+Deutschland - Zero - Version 2.0, https://www.govdata.de/dl-de/zero-2-0 (stated by the service
+itself: ows:Fees of the WCS capabilities and Fees of the WMS capabilities of
+https://inspire-hessen.de/raster/dop20/ows). ETRS89 / UTM 32N (EPSG:25832). Fetched from the
+INSPIRE WCS 2.0.1 https://inspire-hessen.de/raster/dop20/ows (coverage he_dop20), one GetCoverage
+per 1 km square, the four squares together a 2 km square centred on the site point (rounded to
+100 m); the requests carried only the square's bounds, nothing else. JPEG 2000 as delivered by the
+service (four bands; the build keeps red, green and blue). The embedded GeoJP2 tie point is one
+pixel (0.2 m) east of the requested bound; the build places each square at its requested bounds,
+which agree with the coverage grid (pixel edges on whole metres).
+   dop20_32_466700_5542500.jp2  18447167 bytes  sha256 c32c44491c6cee25bafadd6c3b770078b616896eb22ff084839bbac602869f87  fetched 2026-11-24T16:59:56Z
+     ?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=he_dop20&SUBSET=E(466700,467700)&SUBSET=N(5542500,5543500)&FORMAT=image/jp2
+   dop20_32_466700_5543500.jp2  22730681 bytes  sha256 c050a7f0afb791474b3c1b849a0e652ffbdfd966f3ce69b69ee4a2e7c319af4e  fetched 2026-11-24T17:00:02Z
+     ?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=he_dop20&SUBSET=E(466700,467700)&SUBSET=N(5543500,5544500)&FORMAT=image/jp2
+   dop20_32_467700_5542500.jp2  16762478 bytes  sha256 34cf0ca67ee5c2dd7653c2f587b6be6e66b00ac6abb0873fc9300bfb0b46cb51  fetched 2026-11-24T17:00:07Z
+     ?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=he_dop20&SUBSET=E(467700,468700)&SUBSET=N(5542500,5543500)&FORMAT=image/jp2
+   dop20_32_467700_5543500.jp2  21690664 bytes  sha256 deb13306d2a896d1061f2453cfcfbd908a4d2a9199dadebc2ab784c54af22065  fetched 2026-11-24T17:00:12Z
+     ?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=he_dop20&SUBSET=E(467700,468700)&SUBSET=N(5543500,5544500)&FORMAT=image/jp2

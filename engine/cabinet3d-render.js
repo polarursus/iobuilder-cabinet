@@ -83,6 +83,7 @@ Wiring.cabinet3dRender = (function () {
     let osmRaw = null;
     let terrain = null;
     let aircraft = null;
+    let ortho = null;
     let skyEnv = null;
     let probe = null;
     let probeTimer = 0;
@@ -109,7 +110,9 @@ Wiring.cabinet3dRender = (function () {
     }
 
     function build() {
-      const scenery = Wiring.sceneryGeom.build(S, S.north, osmRaw, { terrain, aircraft });
+      const scenery = Wiring.sceneryGeom.build(S, S.north, osmRaw, { terrain, aircraft, ortho });
+      // the photo's pixel copies served the build (paint check, roof colours)
+      if (ortho) ortho.release();
       scenery.group.applyMatrix4(frame);
       const sun = new THREE.SunLight(0xfff4e5, LIGHT);
       sun.castShadow = true;
@@ -205,6 +208,7 @@ Wiring.cabinet3dRender = (function () {
       b.sun.position.copy(sunDir);
       b.sun.shadow.camera.far = Math.min(SHADOW_MAX, Math.max(b.scenery.site ? SHADOW_SITE : SHADOW_RANGE, 6 * camera.position.distanceTo(stage.controls.target)));
       if (sceneryOn) b.scenery.update(camera);
+      if (b.scenery.syncOrtho) b.scenery.syncOrtho();
       // grass that came into view starts swaying
       if (!raf) animate();
       const wet = sceneryOn ? look.surface.wet : 0;
@@ -366,14 +370,16 @@ Wiring.cabinet3dRender = (function () {
       const mine = ++version;
       toggle.setAttribute('aria-pressed', 'true');
       say('Loading the render passes, the sky, the textures and the site map');
-      // the site map, its terrain and the aircraft model, before the surroundings are built
+      // the site map, its terrain, its orthophoto and the aircraft model, before the surroundings
+      // are built (without the photo the ground keeps its texture sets)
       const sources = () => (built ? null : Promise.all([
         S.osm && S.osm.file && !osmRaw ? Promise.all([
           Wiring.osmSite.load(S.osm.file),
           S.osm.detail && S.osm.detail.file ? Wiring.osmSite.load(S.osm.detail.file).catch(() => null) : null
         ]).then(([main, detail]) => { osmRaw = { main, detail }; }, () => { osmRaw = null; }) : null,
         S.terrain && S.terrain.file && Wiring.siteTerrain && !terrain ? Wiring.siteTerrain.load(S.terrain.file).then((t) => { terrain = t; }) : null,
-        S.osm && S.osm.traffic && S.osm.traffic.model && Wiring.sceneryAircraftModel && !aircraft ? Wiring.sceneryAircraftModel.load(S.osm.traffic.model).then((m) => { aircraft = m; }) : null
+        S.osm && S.osm.traffic && S.osm.traffic.model && Wiring.sceneryAircraftModel && !aircraft ? Wiring.sceneryAircraftModel.load(S.osm.traffic.model).then((m) => { aircraft = m; }) : null,
+        S.ortho && S.ortho.file && Wiring.siteOrtho && !ortho ? Wiring.siteOrtho.load(S.ortho.file).then((x) => { ortho = x; }, () => { ortho = null; }) : null
       ]));
       busy = busy || loadAddons().then(sources).then(() => {
         if (!built) built = build();

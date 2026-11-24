@@ -38,3 +38,7 @@ tools/sim/build/
 # Elevation source tiles of the rendered surroundings (tools/terrain-build.js builds the committed
 # terrain grids from them; sources, licences and hashes in site-terrain/SOURCE.txt).
 projects/*/site-terrain/raw/
+
+# Orthophoto tiles of the rendered surroundings (tools/ortho-build.py builds the committed texture
+# levels from them; sources, licence and hashes in site-ortho/SOURCE.txt).
+projects/*/site-ortho/raw/

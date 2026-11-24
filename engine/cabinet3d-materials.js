@@ -272,12 +272,14 @@ Wiring.cabinet3dMaterials = (function () {
   let rendered = false;
   const P = () => Wiring.cabinet3dPbr;
   const usePbr = (set) => rendered && !!set && !!P() && P().ready(set);
+  // ground pieces of the surroundings take the site's orthophoto as their colour when one is loaded
+  const useOrtho = (ground) => !!ground && !!Wiring.siteOrtho && !!Wiring.siteOrtho.active();
 
-  function decorate(mat, tex, scale, detail, set) {
+  function decorate(mat, tex, scale, detail, set, ground) {
     mat.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, weather);
       if (usePbr(set)) {
-        decoratePbr(shader, set);
+        decoratePbr(shader, set, useOrtho(ground));
         return;
       }
       if (tex) {
@@ -304,12 +306,12 @@ Wiring.cabinet3dMaterials = (function () {
         ].join('\n'))
         .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n\tmetalnessFactor *= 1.0 - max( wxS, 0.6 * wxF );');
     };
-    mat.customProgramCacheKey = () => (usePbr(set) ? `pbr-${set}` : tex ? 'triplanar-wx' : 'wx');
+    mat.customProgramCacheKey = () => (usePbr(set) ? `pbr-${set}${useOrtho(ground) ? '-ortho' : ''}` : tex ? 'triplanar-wx' : 'wx');
   }
 
-  function decoratePbr(shader, set) {
-    const c = P().chunks(set);
-    Object.assign(shader.uniforms, P().uniforms(set), c.reflect ? Wiring.cabinet3dReflect.uniforms() : {});
+  function decoratePbr(shader, set, ortho) {
+    const c = P().chunks(set, ortho);
+    Object.assign(shader.uniforms, P().uniforms(set), c.reflect ? Wiring.cabinet3dReflect.uniforms() : {}, ortho ? Wiring.siteOrtho.uniforms : {});
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>\nvarying vec3 vTriPos;\nvarying vec3 vTriNormal;\nvarying vec3 vWxNormal;\n${c.vertexPars}`)
       .replace('#include <project_vertex>', `#include <project_vertex>\n\tvTriPos = transformed;\n\tvTriNormal = objectNormal;\n\tvWxNormal = normalize( mat3( modelMatrix ) * objectNormal );\n${c.vertex}`);
@@ -332,7 +334,8 @@ Wiring.cabinet3dMaterials = (function () {
 
   // Shared material of a preset in a colour (sRGB hex or a THREE.Color; used when the preset has
   // none). opts: { opacity, shade (factor on the colour), roughness, scale (mm per pattern tile),
-  // context (an instance of its own for the surroundings) }.
+  // context (an instance of its own for the surroundings), ground (a ground piece of the
+  // surroundings: coloured by the site's orthophoto where there is one) }.
   function material(name, colour, opts) {
     const o = opts || {};
     const p = presetOf(name);
@@ -342,7 +345,7 @@ Wiring.cabinet3dMaterials = (function () {
     const roughness = o.roughness !== undefined ? o.roughness : p.roughness;
     const scale = o.scale || p.scale || 30;
     // Context (the surroundings) has its own instances: the section plane clips the unit's.
-    const key = `${name}|${c.getHexString()}|${opacity || 1}|${roughness}|${scale}${o.context ? '|ctx' : ''}`;
+    const key = `${name}|${c.getHexString()}|${opacity || 1}|${roughness}|${scale}${o.context ? '|ctx' : ''}${o.ground ? '|ground' : ''}`;
     if (!cache.has(key)) {
       const see = opacity !== undefined && opacity < 1;
       const m = new THREE.MeshStandardMaterial({
@@ -351,8 +354,8 @@ Wiring.cabinet3dMaterials = (function () {
         transparent: see, opacity: see ? opacity : 1, depthWrite: !see
       });
       m.userData.preset = name;
-      if (p.texture && PATTERNS[p.texture]) decorate(m, texture(p.texture), scale, p.detail || 0.05, p.set);
-      else decorate(m, null, 0, 0, p.set);
+      if (p.texture && PATTERNS[p.texture]) decorate(m, texture(p.texture), scale, p.detail || 0.05, p.set, o.ground);
+      else decorate(m, null, 0, 0, p.set, o.ground);
       cache.set(key, m);
     }
     return cache.get(key);

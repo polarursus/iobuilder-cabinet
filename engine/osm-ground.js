@@ -6,13 +6,17 @@ window.Wiring = window.Wiring || {};
 // centre line, aiming point, touchdown zone and side stripes, after the ICAO pattern). Pieces of
 // the same surface and layer are merged into one mesh; the layers stack a few millimetres apart
 // below the site ground (LAYER), so overlaps resolve by kind, not by depth precision alone.
-//   build(features, rules, material(preset), opts) -> { meshes: [Mesh], aprons: [area] }; opts:
-//   { north, east, height(x, z) mm: the terrain, tin: tin(height) shared with the other ground }
+//   build(features, rules, material(preset), opts) -> { meshes: [Mesh], aprons: [area], paintCheck
+//   (totals of the photo check, m, or null) }; opts: { north, east, height(x, z) mm: the terrain,
+//   tin: tin(height) shared with the other ground, photo }
 //   rules (project): surfaces { 'key=value': preset }, roads { highway: width m }, taxiway,
 //   taxilane, runway { width m, material, shoulder m, shoulderMaterial }, paint { yellow, white }
 //   presets, unpaved [presets the shoulders border], airside { roads: [highway kinds], near m }:
 //   those roads on an apron or near a taxiway or runway are drawn as dashed lane edges on the
 //   pavement, tyreMarks { radius m, material }: the wheel tracks along taxiways and stand lines.
+// With the site's orthophoto (opts.photo: (x, z) plan mm -> [r, g, b] with .pixel, or null) the
+// paint lines are checked against it (ortho-paint.js: drawn where and as the photo shows them),
+// and the wheel tracks and stains are left to the photo.
 Wiring.osmGround = (function () {
   'use strict';
 
@@ -430,6 +434,10 @@ Wiring.osmGround = (function () {
     const T = h ? (o.tin || tin(h)) : null;
     const yellow = (rules.paint && rules.paint.yellow) || 'paint-yellow';
     const white = (rules.paint && rules.paint.white) || 'paint-white';
+    const photo = o.photo || null;
+    const paintCheck = photo && Wiring.orthoPaint ? {} : null;
+    // a paint line, drawn where the photo shows it (all of it without a photo)
+    const paint = (key, kind, y, pts, w) => (paintCheck ? Wiring.orthoPaint.confirm(pts, kind, photo, paintCheck) : [pts]).forEach((q) => ribbon(sp, key, y, q, w));
     // Areas: land use under natural cover under grass under water, aprons on the taxiways.
     const aprons = [];
     const unpaved = [];
@@ -449,7 +457,7 @@ Wiring.osmGround = (function () {
     // parking spaces: their outline painted
     features.areas.forEach((a) => {
       if (a.tags.amenity !== 'parking_space') return;
-      a.rings.forEach((ring) => ribbon(sp, `${white}|marking`, LAYER.marking, ring.concat([ring[0]]), 0.12 * MM));
+      a.rings.forEach((ring) => paint(`${white}|marking`, 'white', LAYER.marking, ring.concat([ring[0]]), 0.12 * MM));
     });
     const roads = rules.roads || {};
     const texts = [];
@@ -465,7 +473,7 @@ Wiring.osmGround = (function () {
         || airLines.some((q) => S().distToLine(p, q.points).d < nearAir)));
     };
     // tyre marks along the lines aircraft follow, near the site (transparent, darkening)
-    const marks = rules.tyreMarks;
+    const marks = photo ? null : rules.tyreMarks;
     const markNear = (pts) => marks && pts.some((p) => Math.hypot(p[0], p[1]) < (marks.radius || 300) * MM);
     const tyreMarks = (pts) => {
       if (!markNear(pts)) return;
@@ -478,7 +486,7 @@ Wiring.osmGround = (function () {
       if (t.highway && roads[t.highway] && t.tunnel !== 'yes' && t.area !== 'yes') {
         const w = (wTag || roads[t.highway]) * MM;
         if (airside(l)) {
-          [1, -1].forEach((side) => dashes(offset(l.points, (side * w) / 2), 3 * MM, 3 * MM, 0).forEach((p) => ribbon(sp, `${white}|marking`, LAYER.marking, p, 0.12 * MM)));
+          [1, -1].forEach((side) => dashes(offset(l.points, (side * w) / 2), 3 * MM, 3 * MM, 0).forEach((p) => paint(`${white}|marking`, 'white', LAYER.marking, p, 0.12 * MM)));
         } else {
           ribbon(sp, `${(rules.roadMaterial || {})[t.highway] || 'asphalt'}|road`, LAYER.road, l.points, w);
         }
@@ -493,10 +501,10 @@ Wiring.osmGround = (function () {
           });
         }
         tyreMarks(l.points);
-        ribbon(sp, `${yellow}|centre`, LAYER.centre, l.points, 0.15 * MM);
+        paint(`${yellow}|centre`, 'yellow', LAYER.centre, l.points, 0.15 * MM);
         // edge lines (two 0.15 m lines 0.15 m apart, 0.5 m in from the edge) where it is not on an apron
         [1, -1].forEach((side) => [0.5, 0.8].forEach((inset) => {
-          outside(offset(l.points, side * (w / 2 - inset * MM)), aprons, 5 * MM).forEach((p) => ribbon(sp, `${yellow}|edge`, LAYER.edge, p, 0.15 * MM));
+          outside(offset(l.points, side * (w / 2 - inset * MM)), aprons, 5 * MM).forEach((p) => paint(`${yellow}|edge`, 'yellow', LAYER.edge, p, 0.15 * MM));
         }));
       } else if (t.aeroway === 'runway') {
         const r = rules.runway || {};
@@ -505,7 +513,7 @@ Wiring.osmGround = (function () {
         ribbon(sp, `${r.material || 'asphalt'}|runway`, LAYER.runway, l.points, w);
         runwayPaint(sp, Object.assign({ north: o.north, east: o.east }, l), w, `${white}|marking`, texts);
       } else if (t.aeroway === 'parking_position') {
-        ribbon(sp, `${yellow}|centre`, LAYER.centre, l.points, 0.15 * MM);
+        paint(`${yellow}|centre`, 'yellow', LAYER.centre, l.points, 0.15 * MM);
         tyreMarks(l.points);
       }
     });
@@ -524,16 +532,16 @@ Wiring.osmGround = (function () {
       [0, 0.3, 0.9, 1.2].forEach((s, i) => {
         const c = [best.r.at[0] + d[0] * s * MM, best.r.at[1] + d[1] * s * MM];
         const line = [[c[0] - across[0] * w / 2, c[1] - across[1] * w / 2], [c[0] + across[0] * w / 2, c[1] + across[1] * w / 2]];
-        (i < 2 ? [line] : dashes(line, 0.9 * MM, 0.9 * MM, 0)).forEach((p) => ribbon(sp, `${yellow}|centre`, LAYER.centre + 1, p, 0.15 * MM));
+        (i < 2 ? [line] : dashes(line, 0.9 * MM, 0.9 * MM, 0)).forEach((p) => paint(`${yellow}|centre`, 'yellow', LAYER.centre + 1, p, 0.15 * MM));
       });
     });
     const meshes = sp.meshes(material, T);
     texts.forEach((t) => meshes.push(textMesh(t, LAYER.marking + 1, h)));
-    if (rules.stains) {
+    if (rules.stains && !photo) {
       const st = stains(features, airLines, rules.stains, h);
       if (st) meshes.push(st);
     }
-    return { meshes, aprons };
+    return { meshes, aprons, paintCheck };
   }
 
   return { build, LAYER, ribbon, soup, tin };
