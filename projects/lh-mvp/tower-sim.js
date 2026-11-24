@@ -48,6 +48,9 @@ Wiring.siteSim = (function () {
     air: { kind: 'fluid' },
     aluminium: { k: 160, eps: 0.15 },
     steel: { k: 50, eps: 0.3 },
+    // Tower body, head tube and lid: steel with white powder coat (solar absorptance 0.3, long
+    // wave emittance 0.9 on both faces).
+    whiteSteel: { k: 50, eps: 0.9, alpha: 0.3 },
     foam: { k: 0.034, eps: 0.9 },
     cap: { k: 0.035, eps: 0.9 },
     epdm: { k: 0.25, eps: 0.9 },
@@ -167,8 +170,9 @@ Wiring.siteSim = (function () {
         return { box: [v[0], v[1], y0, y0 + deep, v[4], v[5]] };
       });
       const g3 = itemBox('GQ3');
-      const fanCut = { box: [g3[0] - 10, g3[1] + 10, g3[2] - 10, g3[3] + 10, z1 - deep, z1] };
-      out.push({ carve: [hole('EC1-ret'), hole('EC1-cold'), fanCut].concat(vents), label: 'Lining cut-outs (unit, -GQ3, breathers)' });
+      // -GQ3 gets a cut-out only where it sits on the wall.
+      const fanCut = g3[5] > z1 - deep ? [{ box: [g3[0] - 10, g3[1] + 10, g3[2] - 10, g3[3] + 10, z1 - deep, z1] }] : [];
+      out.push({ carve: [hole('EC1-ret'), hole('EC1-cold')].concat(fanCut, vents), label: 'Lining cut-outs (unit, breathers, -GQ3 on the wall)' });
     }
     // Parts by layout kind, in layout order (a later part paints over an earlier one).
     const groups = new Map();
@@ -229,10 +233,25 @@ Wiring.siteSim = (function () {
     ? { box: [0, 2, g.y0, g.y1, g.rIn, g.rOut], rotY: phi, grow: 'lo' }
     : { box: [-2, 0, g.y0, g.y1, g.rIn, g.rOut], rotY: phi, grow: 'hi' });
 
+  // Caps at a riser joint (height y): the cross-section of segment a outside segment b, 2 mm,
+  // on the side of a (lo: a is below, hi: a is above).
+  const riserCaps = (a, b, y, grow) => {
+    const band = (r0, r1, p0, p1) => (r1 - r0 > 0.5 && p1 - p0 > 0.5
+      ? [Object.assign(ring(r0, r1, grow === 'lo' ? y - 2 : y, grow === 'lo' ? y : y + 2, { phi: [p0, p1 - p0] }), { grow })] : []);
+    const rI = Math.max(a.rIn, b.rIn);
+    const rO = Math.min(a.rOut, b.rOut);
+    return [].concat(
+      band(a.rIn, Math.min(a.rOut, b.rIn), -a.half, a.half),
+      band(Math.max(a.rIn, b.rOut), a.rOut, -a.half, a.half),
+      band(rI, rO, -a.half, Math.min(a.half, -b.half)),
+      band(rI, rO, Math.max(-a.half, b.half), a.half)
+    );
+  };
+
   const steps = [
     part('tower-floor', 'foam'),
     part('tower-body-lining', 'foam'),
-    part('tower-body-tube', 'steel'),
+    part('tower-body-tube', 'whiteSteel'),
     part('tower-plinth-lugs', 'steel'),
     part('tower-joints', 'steel'),
     part('tower-top-cap', 'cap'),
@@ -246,13 +265,18 @@ Wiring.siteSim = (function () {
       return { cyl: { r: 17, a: [x, D.bottomY - 1, z], b: [x, D.bottomY + D.t + 1, z] } };
     }), label: 'Bottom deck return-air holes (placeholder)' },
     // Supply riser in its segments (PPS): the drawing gives their outside; air inside, 2 mm
-    // plastic walls; the bottom closed.
+    // plastic walls; the bottom closed, and at each joint between two segments the part of
+    // either cross-section the other does not cover.
     { carve: R.segments.map((g) => ring(g.rIn, g.rOut, g.y0, g.y1, { phi: [-g.half, 2 * g.half] })), label: 'Supply riser, inside' },
     { paint: [].concat(...R.segments.map((g) => [
       Object.assign(ring(g.rIn, g.rIn + 2, g.y0, g.y1, { phi: [-g.half, 2 * g.half] }), { grow: 'lo' }),
       Object.assign(ring(g.rOut - 2, g.rOut, g.y0, g.y1, { phi: [-g.half, 2 * g.half] }), { grow: 'hi' }),
       riserWall(g, -g.half), riserWall(g, g.half)
-    ]), Object.assign(ring(R.segments[0].rIn, R.segments[0].rOut, R.y0, R.y0 + 2, { phi: [-R.segments[0].half, 2 * R.segments[0].half] }), { grow: 'lo' })), material: 'plastic', label: 'Supply riser walls (2 mm PPS)', part: 'tower-supply-riser' },
+    ]), Object.assign(ring(R.segments[0].rIn, R.segments[0].rOut, R.y0, R.y0 + 2, { phi: [-R.segments[0].half, 2 * R.segments[0].half] }), { grow: 'lo' }),
+    ...R.segments.slice(1).flatMap((b, i) => {
+      const a = R.segments[i];
+      return riserCaps(a, b, b.y0, 'lo').concat(riserCaps(b, a, b.y0, 'hi'));
+    })), material: 'plastic', label: 'Supply riser walls (2 mm PPS)', part: 'tower-supply-riser' },
     // Skirt gap between the body tube and the head tube with its PPS ring, and the
     // rotating-joint gap between the top cap and the head floor: still air (the leak through
     // them is a lumped patch).
@@ -264,8 +288,8 @@ Wiring.siteSim = (function () {
     { paint: [ring(H.floorRin - 4, H.floorRin + 2, H.floorY, H.floorY + H.floorT)], material: 'aluminium', label: 'Head floor to platform joint' },
     part('head-rim', 'plastic'),
     part('head-lining', 'foam'),
-    part('head-tube', 'steel'),
-    part('head-lid', 'steel'),
+    part('head-tube', 'whiteSteel'),
+    part('head-lid', 'whiteSteel'),
     part('head-screws', 'steel'),
     part('head-window-sleeve', 'foam'),
     part('head-window-pocket', 'aluminium'),
@@ -364,7 +388,8 @@ Wiring.siteSim = (function () {
       unitOut: inBox(slab(cold, 2, B.z1, -12), DIR.zPlus, 'climate unit cold outlet'),
       gq2In: inBox(slab(g2, 1, g2[2], -12), DIR.yPlus, '-GQ2 intake'),
       gq2Out: inBox(slab(g2, 1, g2[3], 12), DIR.yMinus, '-GQ2 outlet'),
-      gq3In: inBox(slab(g3, 1, g3[3], 12), DIR.yMinus, '-GQ3 intake'),
+      // -GQ3 on its cradle off the wall: in at its face towards the far wall, out into the box.
+      gq3In: inBox(slab(g3, 2, g3[5], 12), DIR.zMinus, '-GQ3 intake'),
       gq3Out: inBox(slab(g3, 2, g3[4], -12), DIR.zPlus, '-GQ3 outlet'),
       // -EB3: in under its body, out at its top (outlet direction assumed).
       eb3In: inBox(slab(eb3Body(), 1, eb3Body()[2], -12), DIR.yPlus, '-EB3 intake'),

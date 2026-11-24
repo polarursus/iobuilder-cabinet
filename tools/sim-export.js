@@ -83,7 +83,7 @@ function writePngs(dir, h, res, cfg, tag) {
   const { grid, mat } = res;
   const colour = (m) => {
     const b = res.materials[m].base;
-    const table = { outside: [255, 255, 255], pocket: [210, 230, 255], plinth: [120, 120, 120], port: [255, 0, 255], air: [180, 220, 250], aluminium: [140, 140, 150], steel: [90, 90, 100], foam: [235, 215, 140], cap: [210, 210, 180], epdm: [40, 40, 40], gap: [200, 240, 200], glass: [60, 200, 230], plastic: [150, 100, 200], duct: [100, 160, 220], cable: [210, 120, 40], sensor: [255, 150, 30], electronics: [90, 120, 100], heater: [170, 60, 40], motor: [60, 60, 70], gearbox: [80, 85, 95], camera: [30, 30, 35], lens: [220, 220, 200], mirror: [200, 230, 250], printed: [50, 55, 60], platform: [120, 150, 190], shaded: [235, 235, 235], boxSteel: [170, 175, 180], plate: [150, 160, 150], device: [70, 110, 90], wireDuct: [190, 190, 200] };
+    const table = { outside: [255, 255, 255], pocket: [210, 230, 255], plinth: [120, 120, 120], port: [255, 0, 255], air: [180, 220, 250], aluminium: [140, 140, 150], steel: [90, 90, 100], foam: [235, 215, 140], cap: [210, 210, 180], epdm: [40, 40, 40], gap: [200, 240, 200], glass: [60, 200, 230], plastic: [150, 100, 200], duct: [100, 160, 220], cable: [210, 120, 40], sensor: [255, 150, 30], electronics: [90, 120, 100], heater: [170, 60, 40], motor: [60, 60, 70], gearbox: [80, 85, 95], camera: [30, 30, 35], lens: [220, 220, 200], mirror: [200, 230, 250], printed: [50, 55, 60], platform: [120, 150, 190], shaded: [235, 235, 235], whiteSteel: [215, 215, 222], boxSteel: [170, 175, 180], plate: [150, 160, 150], device: [70, 110, 90], wireDuct: [190, 190, 200] };
     return table[b] || [255, 0, 0];
   };
   const S = 2;
