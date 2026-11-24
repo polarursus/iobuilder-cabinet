@@ -21,7 +21,7 @@ Wiring.cabinet3dRender = (function () {
   const BOOT = './three-render-boot.js';
   const FAR = 1.6e6;
   // With a mapped site the ground reaches the horizon.
-  const SITE_FAR = 1.2e7;
+  const SITE_FAR = 4e7;
   const WORK_FAR = 50000;
   // The sun's cascades cover the view out to a few times the orbit distance, between these.
   const SHADOW_RANGE = 30000;
@@ -81,6 +81,8 @@ Wiring.cabinet3dRender = (function () {
     let accRaf = 0;
     let plainRequest = null;
     let osmRaw = null;
+    let terrain = null;
+    let aircraft = null;
     let skyEnv = null;
     let probe = null;
     let probeTimer = 0;
@@ -107,7 +109,7 @@ Wiring.cabinet3dRender = (function () {
     }
 
     function build() {
-      const scenery = Wiring.sceneryGeom.build(S, S.north, osmRaw);
+      const scenery = Wiring.sceneryGeom.build(S, S.north, osmRaw, { terrain, aircraft });
       scenery.group.applyMatrix4(frame);
       const sun = new THREE.SunLight(0xfff4e5, LIGHT);
       sun.castShadow = true;
@@ -131,6 +133,7 @@ Wiring.cabinet3dRender = (function () {
       const photo = Wiring.cabinet3dPhoto.create(stage, {
         hide: () => [sky.dome, precip.group, sun]
           .concat(scenery.site ? [scenery.site.grass.group, scenery.site.trees.group, scenery.site.traffic.group, scenery.site.glow] : [])
+          .concat(scenery.group.children.filter((c) => c.name === 'arrival'))
           .concat(stage.cut && stage.cut.objects ? stage.cut.objects() : [])
           .concat(scene.children.filter((o) => /^(sim-|cfd-)/.test(o.name) || o.userData.meter)),
         ground: () => scenery.ground,
@@ -206,9 +209,10 @@ Wiring.cabinet3dRender = (function () {
       if (!raf) animate();
       const wet = sceneryOn ? look.surface.wet : 0;
       b.pipeline.draw({
-        look, sunDir, groundY, animated: b.animating, lamps: sceneryOn && look.lights > 0.01 ? b.lamps : [], sun: b.sun, sunRadius: SUN_DISC,
+        look, sunDir, groundY, animated: b.animating || !!(b.arrival && b.arrival.playing()), lamps: sceneryOn && look.lights > 0.01 ? b.lamps : [], sun: b.sun, sunRadius: SUN_DISC,
         reflect: { pass: b.reflect, y: groundY + PAVED_Y, wet, hide: b.scenery.ground.concat(b.precip.group) }
       });
+      if (b.arrival && sceneryOn) b.arrival.afterRender();
       // While the view stands still the next frames refine the image (accumulation).
       if (!b.pipeline.done()) nextFrame();
     }
@@ -325,6 +329,10 @@ Wiring.cabinet3dRender = (function () {
         on = false;
         toggle.setAttribute('aria-pressed', 'false');
         if (built) setPhoto(false);
+        if (built && built.arrival) {
+          built.arrival.dispose();
+          built.arrival = null;
+        }
         if (photoBtn) photoBtn.disabled = true;
         stage.renderHook = null;
         hookRequests(false);
@@ -357,9 +365,13 @@ Wiring.cabinet3dRender = (function () {
       const mine = ++version;
       toggle.setAttribute('aria-pressed', 'true');
       say('Loading the render passes, the sky, the textures and the site map');
-      busy = busy || loadAddons().then(() => (S.osm && S.osm.file && !osmRaw && !built
-        ? Wiring.osmSite.load(S.osm.file).then((raw) => { osmRaw = raw; }, () => { osmRaw = null; })
-        : null)).then(() => {
+      // the site map, its terrain and the aircraft model, before the surroundings are built
+      const sources = () => (built ? null : Promise.all([
+        S.osm && S.osm.file && !osmRaw ? Wiring.osmSite.load(S.osm.file).then((raw) => { osmRaw = raw; }, () => { osmRaw = null; }) : null,
+        S.terrain && S.terrain.file && Wiring.siteTerrain && !terrain ? Wiring.siteTerrain.load(S.terrain.file).then((t) => { terrain = t; }) : null,
+        S.osm && S.osm.traffic && S.osm.traffic.model && Wiring.sceneryAircraftModel && !aircraft ? Wiring.sceneryAircraftModel.load(S.osm.traffic.model).then((m) => { aircraft = m; }) : null
+      ]));
+      busy = busy || loadAddons().then(sources).then(() => {
         if (!built) built = build();
         const jobs = [];
         if (M && M.loadTextures) jobs.push(M.loadTextures());
@@ -388,6 +400,9 @@ Wiring.cabinet3dRender = (function () {
         stage.renderHook = renderFrame;
         hookRequests(true);
         if (photoBtn) photoBtn.disabled = false;
+        if (!built.arrival && built.scenery.site && S.arrival && Wiring.cabinet3dArrival) {
+          built.arrival = Wiring.cabinet3dArrival.attach(stage, container, { spec: S, site: built.scenery.site, group: built.scenery.group, frame, model: aircraft, say });
+        }
         applyEnv(env.get());
         if (built.sky.environment()) {
           skyEnv = built.sky.environment();

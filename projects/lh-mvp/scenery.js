@@ -5,25 +5,27 @@ window.Wiring = window.Wiring || {};
 // or any other calculation, no lengths, and not part of the unit's geometry (hard rule 10 is about
 // the unit). The site comes from an OpenStreetMap extract around the place (site-osm/, ODbL,
 // fetched once with the user's approval; see site-osm/SOURCE.txt); the entries marked generic are
-// the stand-in used without it. No marks of any company: aircraft and vehicles are generic.
-// Sun of the study: the summer cases give 62 deg elevation and the sun on the window
-// (tower-network.js CASES, July at noon); at this place the noon sun stands at 62 deg on
-// 10 July, azimuth 180 deg, and the 600 W/m2 on the window need the window to face the sun, so
-// the window (towards -Z at home) faces south: north is +Z in the site frame.
+// the stand-in used without it. The aircraft are the user's Lufthansa A320 model (cad/aircraft/),
+// the vehicles generic.
+// Orientation (user, 2026-11-24, from the annotated map): the camera's home direction (the window,
+// towards -Z in the site frame) points west-south-west at the taxiway, bearing HOME; the box
+// stands east of the tower. The site frame's north follows from it.
 Wiring.scenery = (function () {
   'use strict';
 
   const KM = 1e6;
   const M = 1000;
+  const HOME = 251;
+  const R = Math.PI / 180;
 
   return {
     location: { lat: 50.04267, lon: 8.548963 },
-    north: [0, 1],
+    home: HOME,
+    // -Z has bearing HOME: north = (-sin HOME, -cos HOME) in the site plan [x, z]
+    north: [-Math.sin(HOME * R), -Math.cos(HOME * R)],
     ground: { radius: 1.2 * KM, material: 'grass' },
     areas: [
-      // Concrete pad the unit stands on (5 m slabs): the map leaves this corner beside the apron
-      // unmapped. The rest is the stand-in apron and taxiway on the south.
-      { outline: [[-15 * M, -8 * M], [15 * M, -8 * M], [15 * M, 12 * M], [-15 * M, 12 * M]], material: 'concrete', scale: 5 * M, y: -3 },
+      // Stand-in apron and taxiway, without the map.
       { generic: true, outline: [[-60 * M, -18 * M], [60 * M, -18 * M], [60 * M, 30 * M], [-60 * M, 30 * M]], material: 'concrete', scale: 5 * M },
       { generic: true, outline: [[-400 * M, -46 * M], [400 * M, -46 * M], [400 * M, -24 * M], [-400 * M, -24 * M]], material: 'asphalt' }
     ],
@@ -37,8 +39,8 @@ Wiring.scenery = (function () {
       { generic: true, from: [-200 * M, -45.4 * M], to: [200 * M, -45.4 * M], spacing: 30 * M, colour: '#2d6cff', height: 350 }
     ],
     masts: [
-      { at: [-55 * M, 28 * M], height: 20 * M, aim: [-6 * M, -4 * M] },
-      { at: [55 * M, 28 * M], height: 20 * M, aim: [6 * M, -4 * M] }
+      { generic: true, at: [-55 * M, 28 * M], height: 20 * M, aim: [-6 * M, -4 * M] },
+      { generic: true, at: [55 * M, 28 * M], height: 20 * M, aim: [6 * M, -4 * M] }
     ],
     // Stand-in hangar silhouettes on the horizon (azimuth from north, deg), without the map.
     hangars: [
@@ -56,6 +58,8 @@ Wiring.scenery = (function () {
       file: 'projects/lh-mvp/site-osm/osm.json',
       radius: 2000,
       ground: { radius: 8 * KM, material: 'paving', y: -60 },
+      // the paved strip the unit stands on (unmapped between the taxiway and the apron)
+      pad: { half: 8, material: 'concrete', scale: 5 * M },
       surfaces: {
         'aeroway=apron': 'concrete',
         'landuse=grass': 'grass', 'landuse=meadow': 'grass', 'natural=grassland': 'grass', 'landuse=village_green': 'grass',
@@ -73,15 +77,49 @@ Wiring.scenery = (function () {
         unclassified: 6, residential: 6, living_street: 5, service: 4.5, track: 3, pedestrian: 4, footway: 2, cycleway: 2, path: 1.5, steps: 2
       },
       roadMaterial: { footway: 'paving', path: 'paving', track: 'paving', pedestrian: 'paving', steps: 'paving' },
-      taxiway: { width: 23, material: 'asphalt' },
+      taxiway: { width: 23, material: 'concrete', shoulder: 7.5, shoulderMaterial: 'asphalt' },
       taxilane: { width: 15, material: 'concrete' },
       runway: { width: 45, material: 'asphalt', shoulder: 7.5 },
       // The large unlabelled buildings by the aprons are hangars.
       buildings: { levelHeight: 3.5, rules: [{ match: { building: 'yes' }, minArea: 15000, height: 28, look: 'hangar' }] },
       trees: { woodArea: 45, max: 25000 },
-      // Aircraft on the stands within 800 m; a service van parked west of the unit.
-      traffic: { radius: 800, occupancy: 0.6, keepClear: 25, vehicles: [{ kind: 'van', at: [12 * M, 7 * M], dir: [0, 1] }] },
+      // Aircraft on the stands within 800 m (the A320 model, near and far level of detail); a
+      // service van parked on the strip north of the unit.
+      traffic: {
+        radius: 800, occupancy: 0.6, keepClear: 25,
+        model: { near: 'cad/aircraft/a320-lh.glb', far: 'cad/aircraft/a320-lh-far.glb', info: 'cad/aircraft/a320-lh.json', nearRange: 250 },
+        vehicles: [{ kind: 'van', en: [-4, 14], heading: 340 }]
+      },
       grass: { radius: 400, density: 9 }
+    },
+    // Arrivals (engine/arrival-sim.js, cabinet3d-arrival.js): an A320 taxiing in along taxiway P
+    // from the north-west curve, south past the unit, into N11 (the user's red line), the camera
+    // head tracking its tyres. OSM way ids in order; from / to in east-north metres.
+    arrival: {
+      ways: [1234109290, 1234109289, 48448644, 287097707, 576265298, 186830861],
+      from: [-400, 205], to: [-10, -150],
+      speed: { straight: 10, turn: 5, turnRadius: [150, 400], accel: 0.4 },
+      // A320-200: wheelbase and main gear track, tyres 30 x 8.8 R15 (nose) and 46 x 17 R20 (main),
+      // twin wheels 0.54 m (nose) and 0.93 m (main) apart; x forward, y up, z right (m)
+      aircraft: {
+        type: 'A320-200', wheelbase: 12.64,
+        tyres: {
+          nose: { at: [0, 0.381, -0.27], d: 0.762 },
+          'main-left': { at: [-12.64, 0.584, -4.26], d: 1.168 },
+          'main-right': { at: [-12.64, 0.584, 3.33], d: 1.168 }
+        }
+      },
+      // nose gear, then the near (left) main gear's outboard tyre, then the far gear's inboard one
+      sequence: ['nose', 'main-left', 'main-right'],
+      dt: 0.05
+    },
+    // Terrain (tools/terrain-build.js; sources, licences and hashes in site-terrain/SOURCE.txt):
+    // the Hessen DGM1 tiles around the site and the GLO-30 tile for the horizon, in raw/ (not in
+    // git), built into terrain.json / terrain.bin.
+    terrain: {
+      file: 'projects/lh-mvp/site-terrain/terrain.json',
+      dgm: ['dgm1_32_466_5542.tif', 'dgm1_32_466_5543.tif', 'dgm1_32_467_5542.tif', 'dgm1_32_467_5543.tif', 'dgm1_32_468_5542.tif', 'dgm1_32_468_5543.tif'],
+      glo30: 'glo30_N50_E008.tif', utmZone: 32, near: 320, mid: 1500, far: 30000
     },
     // Clock: Central European Time with the EU summer time rule; the prevailing wind comes from
     // the south-west (deg from north), for the drift of rain and snow.
