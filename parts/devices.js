@@ -14,10 +14,13 @@ Wiring.partsLibrary = Wiring.partsLibrary || {};
 //   models   converted manufacturer models under cad/ that replace the boxes of the device
 //            (engine/cabinet3d-models.js describes axes, plane, anchor and fit); approximate:
 //            the model only stands in for the real part.
+//   material surface of the device in the 3D view (engine/cabinet3d-materials.js presets), or
+//            { default, colours: { rrggbb: preset } } by the model's source colours
 Wiring.partsLibrary.devices = {
   // Acti9 iC60N 1P: cage openings in the top and bottom faces, the front one for the cable, the
   // rear one for a comb busbar or a second conductor.
   'schneider-acti9-ic60n-1p': {
+    material: 'plastic-white',
     size: { w: 18, h: 91, d: 78.5 },
     entries: {
       1: { dir: 'up', at: [[9, 85.3, 28.5], [9, 85.3, 20]] },
@@ -46,6 +49,7 @@ Wiring.partsLibrary.devices = {
   // module, y away from the rail, z across it; the end with three screws (contacts 11, 12, 14)
   // is up, the coil end (A1, A2) down.
   'finder-38-51-7-024-0050': {
+    material: 'plastic-light',
     size: { w: 6.2, h: 87.8, d: 75.6, railAt: 46.6 },
     entries: {
       12: { dir: 'up', at: [[3.1, 85.5, 5.5]] },
@@ -84,15 +88,18 @@ Wiring.partsLibrary.devices = {
   // = the board outline from its bottom left corner (y up), z = 0 on the board underside, so the
   // underside lands on the standoffs; the stacked UP Squared is not in the model.
   'iobuilder-kf2-rev01': {
+    material: { default: 'plastic-dark', colours: { '143324': 'pcb-mask' } },
     models: [{ file: 'KF2_kf2-rev0.1/kf2.glb', plane: 0 }]
   },
   // The same board, rev 0.2 STEP: 240 x 152 x 1.6 mm, 6 layers, same model frame.
   'iobuilder-kf2-rev02': {
+    material: { default: 'plastic-dark', colours: { '143324': 'pcb-mask' } },
     models: [{ file: 'KF2_kf2-rev0.2/kf2.glb', plane: 0 }]
   },
   // Rev 0.3 STEP: 270 x 152 x 1.6 mm with the stepped notch in the left edge for the UP I/O,
   // same model frame; the UP stacked upside down on J1 is not in the model.
   'iobuilder-kf2-rev03': {
+    material: { default: 'plastic-dark', colours: { '143324': 'pcb-mask' } },
     models: [{ file: 'KF2_kf2-rev0.3/kf2.glb', plane: 0 }]
   },
   // A6 400 W drive: power plug with front wire entries (L1, L2, spare, U, V, W, PE from the top
@@ -100,6 +107,7 @@ Wiring.partsLibrary.devices = {
   // EtherCAT on the front panel, PE stud under the housing. Model y 79.7..-90.3 = the 170 mm
   // housing; the CN5 plug stands 14.8 mm above it.
   'stepperonline-a6-ec400h2b1-m17-sto': {
+    material: 'plastic-dark',
     entries: {
       L1: { dir: 'front', at: [[14, 58.5, 140]] },
       L2: { dir: 'front', at: [[14, 52, 140]] },
@@ -159,6 +167,7 @@ Wiring.partsLibrary.devices = {
     entries: { i: { dir: 'in', at: [[0, 15.5, 13]] } }
   },
   'schneider-nsyamrd40357sb': {
+    material: 'galvanised',
     models: [{ file: 'RAIL_NSYAMRD40357SB/NSYAMRD40357SB_TS35x7.5_L385_MCADUE0000079_3D-simplified.glb', axes: ['x', '-z', 'y'], fit: 'stretch' }]
   }
 };

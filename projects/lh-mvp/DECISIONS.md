@@ -832,3 +832,11 @@ Follows the board commits 321528d and 5f3b4df; cabinet data commit 1ca30ba. DRAF
 | `cab-open-x48-8pole` | Closed 2026-11-24 (Claude, draft): X48 stays 6-pole. The two 0.25 mm2 returns on pins 3 and 6 share one 0.5 mm2 ferrule (`cab-r3-x48-ferrule`), which is within the 15EDGKM range; an 8-pole header would not fit the full top edge without a layout change. | -KF2 X48 |
 
 CN8 pin 29 (now MCU_RECOVERY_REQ) is not named in the cabinet data; only the board rows above name it.
+
+## 3D view: surfaces (2026-11-24)
+
+DRAFT. Surface presets of the lh-mvp parts (engine `view-materials`).
+
+| Id | Decision | Why | Where | Source |
+|---|---|---|---|---|
+| `view-materials-mvp` | Box: S3D enclosure panels RAL 7035 powder coat (engine default), mounting plate and DIN rails galvanised, ducts light grey plastic, -EC1 climate unit brushed stainless steel (project override by ref), -GQ1 to -GQ3 black fan plastic, -FC1 to -FC6 white plastic (Acti9), -KF3 light grey plastic (Finder 38.51), -TA1 dark plastic, -KF2 green solder mask with dark components; the other boxes keep their element-type colour in plastic. Tower: base, shell and head tubes, lid, window pocket, the D200 rotating tube, decks, posts, head floor, window frame, port stubs and the PoC motor frame and bearing housing aluminium (finish open; the air study takes bare aluminium); linings, the insulated floor and the window sleeve black closed-cell foam; plinth, spigot, base frame and climate unit cradle galvanised; screws and joints dark steel; bonding braids and the bond point copper; the front pane glass; the PoC mirror a mirror; the sun shield white powder coat (see-through as drawn); the supply hose EPDM, the return conduit dark plastic. Other site parts keep their drawn colour in plastic. | The layers must read at a glance in the section and the exploded view: thin light aluminium walls, black foam linings, the plain box. | parts/devices.js; project.js settings.view3d.materials and fans; tower-shell.js, tower-head.js, tower-inside.js, tower-poc.js, site-context.js (material) | user asked; assignment by Claude |

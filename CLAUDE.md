@@ -125,3 +125,13 @@ proxy); the blades turn while the air result shows Flow or Motion is on, at a sp
 run's link flow. `settings.view3d.explode` gives the site assembly an exploded view on the toolbar
 slider (`engine/cabinet3d-explode.js`): rules by part id, id prefix or group, each with a step,
 lift = step x spacing x slider; the air result is hidden while the parts are apart.
+
+## 3D materials
+
+The cabinet 3D view draws its solids with named surface presets (`engine/cabinet3d-materials.js`:
+MeshStandardMaterial, a procedural 256 px detail texture per pattern mapped from three sides in
+the object's own frame, both sides drawn) under an own studio room light (`engine/studio-room.js`,
+PMREM, also used by the board view), ACES tone mapping and sRGB output with colour management on.
+A part names its preset (`material` in parts/devices.js, on a site part or a fan entry, or by
+source colour of a model); `settings.view3d.materials` overrides by ref and kind. Data overlays and
+label faces are not tone mapped. No texture files: patterns are generated.

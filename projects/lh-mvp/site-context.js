@@ -24,7 +24,7 @@ Wiring.siteParts.context = (function () {
   [-hx + 30, hx - 30].forEach((x) => legsZ.forEach((z) => frame.push(sq(x, z, 0, B.base - 60), foot(x, z))));
   [-hx + 30, hx - 30].forEach((x) => frame.push({ box: [x - 30, x + 30, B.base - 60, B.base, B.z0, B.z1] }));
   legsZ.forEach((z) => frame.push({ box: [-hx, hx, B.base - 60, B.base, z - 30, z + 30] }));
-  add({ id: 'site-base-frame', label: 'Galvanised base frame', colour: '#a9afb4', dims: `60x60 SHS, top at Y ${B.base} (flood gap under the box)`, prims: frame });
+  add({ id: 'site-base-frame', material: 'galvanised', label: 'Galvanised base frame', colour: '#a9afb4', dims: `60x60 SHS, top at Y ${B.base} (flood gap under the box)`, prims: frame });
 
   const acZ1 = B.z1 + A.d;
   const shelf = B.base + A.bottom;
@@ -36,7 +36,7 @@ Wiring.siteParts.context = (function () {
     cradle.push({ box: [x - 20, x + 20, B.base, shelf - 8, acZ1 - 40, acZ1] });
   });
   cradle.push({ box: [cx - A.w / 2 - 10, cx + A.w / 2 + 10, shelf - 8, shelf, B.z1, acZ1 + 10] });
-  add({ id: 'site-ac-cradle', label: 'Cradle for the climate unit', colour: '#a9afb4', dims: `shelf at Y ${shelf}`, prims: cradle });
+  add({ id: 'site-ac-cradle', material: 'galvanised', label: 'Cradle for the climate unit', colour: '#a9afb4', dims: `shelf at Y ${shelf}`, prims: cradle });
 
   // Sun shield 40 mm off the box: roof (also over the unit), back, tower side with the hose and
   // conduit holes. No shield on the door side: it would cover the door (open item).
@@ -49,7 +49,7 @@ Wiring.siteParts.context = (function () {
   const hp = S.ports.hose;
   const cp = S.ports.conduit;
   add({
-    id: 'site-sun-shield', label: 'White sun shield, 40 mm off the box', colour: '#ffffff', alpha: 0.75, dims: `${t} mm Al, ${gap} mm air gap, on the four rear lugs NSYAEFPFSC`,
+    id: 'site-sun-shield', material: 'powder', label: 'White sun shield, 40 mm off the box', colour: '#ffffff', alpha: 0.75, dims: `${t} mm Al, ${gap} mm air gap, on the four rear lugs NSYAEFPFSC`,
     prims: [
       { box: [-hx - so - over, hx + so + over, B.y1 + gap, B.y1 + so, B.z0 - so - over, acZ1 + over] },
       { box: [-hx - so, -hx - gap, sy0, B.y1, B.z0, B.z1] },
@@ -94,8 +94,8 @@ Wiring.siteParts.context = (function () {
 
   // Hose and conduit between the box stubs and the tower stubs (site.js run).
   const conduitRun = S.run('conduit');
-  parts.push({ id: 'link-supply-hose', label: 'Supply hose, flexible, insulated', group: 'link', moves: 'stationary', kicker: 'Box to tower', colour: '#30405a', dims: `ID ${hp.id}, OD ${hp.od}, box Y ${hp.boxY} to tower Y ${hp.towerY}`, prims: [{ tube: { r: hp.od / 2, curve: true, points: S.run('hose') } }] });
-  parts.push({ id: 'link-return-conduit', label: 'Return conduit: cables + return air', group: 'link', moves: 'stationary', kicker: 'Box to tower', colour: '#1f2023', dims: `ID ${cp.id}, OD ${cp.od}, open inside at both ends, box Y ${cp.boxY} to tower Y ${cp.towerY}`, prims: [{ tube: { r: cp.od / 2, curve: true, points: conduitRun } }] });
+  parts.push({ id: 'link-supply-hose', material: 'epdm', label: 'Supply hose, flexible, insulated', group: 'link', moves: 'stationary', kicker: 'Box to tower', colour: '#30405a', dims: `ID ${hp.id}, OD ${hp.od}, box Y ${hp.boxY} to tower Y ${hp.towerY}`, prims: [{ tube: { r: hp.od / 2, curve: true, points: S.run('hose') } }] });
+  parts.push({ id: 'link-return-conduit', material: 'plastic-dark', label: 'Return conduit: cables + return air', group: 'link', moves: 'stationary', kicker: 'Box to tower', colour: '#1f2023', dims: `ID ${cp.id}, OD ${cp.od}, open inside at both ends, box Y ${cp.boxY} to tower Y ${cp.towerY}`, prims: [{ tube: { r: cp.od / 2, curve: true, points: conduitRun } }] });
   parts.push({ id: 'link-conduit-cables', label: 'Cables in the conduit', group: 'link', moves: 'stationary', kicker: 'Box to tower', colour: '#d0782b', dims: 'about 9 cables', prims: [{ tube: { r: 11, curve: true, points: conduitRun.map((p) => [p[0], p[1] - 13, p[2]]) } }] });
   return parts;
 })();

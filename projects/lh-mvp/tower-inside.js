@@ -39,7 +39,7 @@ Wiring.siteParts.inside = (function () {
   };
   const A = U.arches;
   add({
-    id: 'tower-tube-metal', label: 'Rotating tube, metal in one piece (aluminium assumed), arched openings as on the PoC tube', colour: '#aeb8c2', moves: 'rotating',
+    id: 'tower-tube-metal', material: 'aluminium', label: 'Rotating tube, metal in one piece (aluminium assumed), arched openings as on the PoC tube', colour: '#aeb8c2', moves: 'rotating',
     dims: `D${U.rOut * 2} x ${U.wall} wall, Y ${U.y0}..${U.y1}, ${U.base} mm base disc; ${A.rows.length} x ${A.openings.length} arched openings ${A.openings.map((o) => o.w).join(' / ')} mm wide, Y ${A.rows.map((r) => r.join('..')).join(' and ')}`,
     prims: [{ ring: { rIn: U.rOut - U.wall, rOut: U.rOut, y0: U.y0 + U.base, y1: U.y1, cuts: archCuts(U.rOut - U.wall / 2) } }, { ring: { rIn: U.hole, rOut: U.rOut, y0: U.y0, y1: U.y0 + U.base } }]
   });
@@ -47,7 +47,7 @@ Wiring.siteParts.inside = (function () {
   // Port stubs through the shell wall towards the box.
   const riserMid = (P.riser.rIn + P.riser.rOut) / 2;
   add({
-    id: 'tower-port-stubs', label: 'Tower port stubs', colour: '#6d7680', dims: `supply at Y ${sp.y}, return at Y ${rp.y}`,
+    id: 'tower-port-stubs', material: 'aluminium', label: 'Tower port stubs', colour: '#6d7680', dims: `supply at Y ${sp.y}, return at Y ${rp.y}`,
     prims: [
       { pipe: { rIn: sp.rIn, rOut: sp.rStub, a: [0, sp.y, riserMid], b: [0, sp.y, stubOut] } },
       { pipe: { rIn: sp.rStub, rOut: sp.rStub + 14, a: [0, sp.y, rO], b: [0, sp.y, rO + 4] } },
@@ -85,7 +85,7 @@ Wiring.siteParts.inside = (function () {
   const bp = BD.point;
   const wallPhi = bp.phi + 2;
   add({
-    id: 'tower-bond-braid-still', label: 'Bonding braid, tower base to the cable loop', colour: '#b87333',
+    id: 'tower-bond-braid-still', material: 'copper', label: 'Bonding braid, tower base to the cable loop', colour: '#b87333',
     dims: '16 mm2 tinned copper braid beside the cable run, from the bond point to the fixed end of the cable loop',
     prims: [{ tube: { r: BD.braidR, curve: true, points: [q(P.base.lin - 12, bp.phi, bp.y), q(BD.wallR, wallPhi, bp.y + 10), q(BD.wallR, wallPhi, L.y - 40), q(L.rOut, L.fixedPhi, L.y + BD.loopDy)] } }]
   });
@@ -94,14 +94,14 @@ Wiring.siteParts.inside = (function () {
     const u = 1 - i / 96;
     braidLoop.push(q(L.rIn + (L.rOut - L.rIn) * u, L.fixedPhi - 360 * L.turns * (1 - u), L.y + BD.loopDy));
   }
-  add({ id: 'tower-bond-braid-loop', label: 'Bonding braid in the cable loop', colour: '#b87333', moves: 'flexible', dims: 'rides on the cable loop, so the loop takes the +-90 deg travel for it too', prims: [{ tube: { r: BD.braidR, curve: true, points: braidLoop } }] });
+  add({ id: 'tower-bond-braid-loop', material: 'copper', label: 'Bonding braid in the cable loop', colour: '#b87333', moves: 'flexible', dims: 'rides on the cable loop, so the loop takes the +-90 deg travel for it too', prims: [{ tube: { r: BD.braidR, curve: true, points: braidLoop } }] });
   const up1 = [];
   for (let i = 0; i <= 12; i++) {
     const u = i / 12;
     up1.push(q(BD.tubeR, L.fixedPhi + (BD.headPhi - L.fixedPhi) * u, L.y + BD.loopDy + (U.y1 - 4 - L.y - BD.loopDy) * u));
   }
   add({
-    id: 'tower-bond-braid-head', label: 'Bonding braid inside the rotating tube to the head floor', colour: '#b87333', moves: 'rotating',
+    id: 'tower-bond-braid-head', material: 'copper', label: 'Bonding braid inside the rotating tube to the head floor', colour: '#b87333', moves: 'rotating',
     dims: `through the tube wall at the loop's inner end, up along the inside of the tube wall (r ${BD.tubeR}, clear of the lens), over the platform to the head floor at phi ${BD.headPhi} deg`,
     prims: [{ tube: { r: BD.braidR, curve: true, points: [q(L.rIn, L.fixedPhi, L.y + BD.loopDy), ...up1, q(BD.tubeR, BD.headPhi, P.head.wallY0 + 3), q(P.head.floorRin + 6, BD.headPhi, P.head.wallY0 + 3)] } }]
   });

@@ -33,7 +33,7 @@ Wiring.siteParts.head = (function () {
   const FS = FD.floorSlot;
   const slotLen = 2 * Math.PI * (FS.rIn + FS.rOut) / 2 * FS.phi[1] / 360;
   add({
-    id: 'head-floor', label: 'Head floor ring with upturned rim and the feed arc slot', colour: '#9fb7cf',
+    id: 'head-floor', material: 'aluminium', label: 'Head floor ring with upturned rim and the feed arc slot', colour: '#9fb7cf',
     dims: `r ${H.floorRin}..${H.floorRout} x ${H.floorT}, rim to Y ${Math.round(H.rimTop)}; arc slot r ${FS.rIn}..${FS.rOut} over ${FS.phi[1]} deg at the back (${Math.round(slotLen)} mm long, ${FS.spokes.length} spokes of ${FS.spokeW} mm, rounded edges), over the riser top at every head angle of the travel`,
     prims: [
       { ring: { rIn: H.floorRin, rOut: FS.rIn, y0: H.floorY, y1: H.floorY + H.floorT } },
@@ -44,7 +44,7 @@ Wiring.siteParts.head = (function () {
     ]
   });
   add({
-    id: 'head-tube', edges: false, label: 'Head tube: hangs over the shell tube as a skirt', colour: '#e4edf6',
+    id: 'head-tube', material: 'aluminium', edges: false, label: 'Head tube: hangs over the shell tube as a skirt', colour: '#e4edf6',
     dims: `D${H.rOut * 2} x ${sheet} Al, Y ${Math.round(H.skirtY0)}..${Math.round(H.tubeTop)} over the window, cut at ${H.roof.deg} deg; skirt ${Math.round(T.y1 - H.skirtY0)} mm below the shell top, ${P.gap} mm gap, hemmed bottom edge`,
     prims: [
       { ring: { rIn: H.rIn, rOut: H.rOut, y0: H.skirtY0, y1: H.tubeTop, cuts: cutTube((H.rIn + H.rOut) / 2), slope: slope() } },
@@ -52,7 +52,7 @@ Wiring.siteParts.head = (function () {
     ]
   });
   add({
-    id: 'head-lining', edges: false, label: 'Head lining', colour: '#ead889', dims: `${insul} mm closed-cell foam, wall and under the lid`,
+    id: 'head-lining', material: 'foam-black', edges: false, label: 'Head lining', colour: '#ead889', dims: `${insul} mm closed-cell foam, wall and under the lid`,
     prims: [
       { ring: { rIn: H.lin, rOut: rimIn, y0: H.wallY0, y1: H.rimTop, cuts: cut((H.lin + rimIn) / 2) } },
       { ring: { rIn: H.lin, rOut: H.rIn, y0: H.rimTop, y1: H.innerTop, cuts: cut((H.lin + H.rIn) / 2), slope: slope() } },
@@ -60,13 +60,13 @@ Wiring.siteParts.head = (function () {
     ]
   });
   add({
-    id: 'head-lid', label: 'Sloped head lid, pressed on from above', colour: '#e4edf6',
+    id: 'head-lid', material: 'aluminium', label: 'Sloped head lid, pressed on from above', colour: '#e4edf6',
     dims: `D${lidR * 2}, ${H.roof.deg} deg, high over the window: ${Math.round(drop)} mm lower at the back, where the rain runs off; rim ${Math.round(H.top - H.lidRim)} mm over the tube`,
     prims: [{ ring: { rIn: 0, rOut: lidR, y0: H.tubeTop, y1: H.top, slope: slope(true) } }, { ring: { rIn: H.rOut + 1, rOut: lidR, y0: H.lidRim, y1: H.tubeTop, slope: slope(true) } }]
   });
   const Q = P.screws;
   add({
-    id: 'head-screws', label: 'Countersunk captive screws, head tube to the floor rim', colour: '#3b3f44', dims: `${Q.n} x M${Q.d} at Y ${Math.round(H.screwY)}, heads flush with the tube`,
+    id: 'head-screws', material: 'steel-dark', label: 'Countersunk captive screws, head tube to the floor rim', colour: '#3b3f44', dims: `${Q.n} x M${Q.d} at Y ${Math.round(H.screwY)}, heads flush with the tube`,
     prims: Array.from({ length: Q.n }, (_, i) => {
       const phi = Q.phi0 + (360 * i) / Q.n;
       const [ax, az] = P.at(rimIn, phi);
@@ -79,16 +79,16 @@ Wiring.siteParts.head = (function () {
   const yc = W.yc;
   const outline = P.rect(-W.frameHalf, W.frameHalf, yc - W.frameHalf, yc + W.frameHalf);
   add({
-    id: 'head-window-frame', label: 'Metal window frame (bezel + pane seat)', colour: '#8d969f',
+    id: 'head-window-frame', material: 'aluminium', label: 'Metal window frame (bezel + pane seat)', colour: '#8d969f',
     dims: `${W.frameHalf * 2} x ${W.frameHalf * 2}, clear ${W.clearHalf * 2} x ${W.clearHalf * 2}`,
     prims: [
       { plate: { outline, holes: [P.rect(-W.clearHalf, W.clearHalf, yc - W.clearHalf, yc + W.clearHalf)], axis: 'z', at: W.frameZ0, t: W.seatZ - W.frameZ0 } },
       { plate: { outline, holes: [P.rect(-W.paneHalf, W.paneHalf, yc - W.paneHalf, yc + W.paneHalf)], axis: 'z', at: W.seatZ, t: W.frameZ1 - W.seatZ } }
     ]
   });
-  add({ id: 'head-window-pane', label: 'Optical pane (single)', colour: '#bfe6f5', alpha: 0.35, dims: `${W.paneHalf * 2} x ${W.paneHalf * 2} x ${W.paneT}, outer face recessed ${W.paneZ - W.frameZ0} mm`, prims: [{ box: [-W.paneHalf, W.paneHalf, yc - W.paneHalf, yc + W.paneHalf, W.paneZ, W.paneZ + W.paneT] }] });
+  add({ id: 'head-window-pane', material: 'glass', label: 'Optical pane (single)', colour: '#bfe6f5', alpha: 0.35, dims: `${W.paneHalf * 2} x ${W.paneHalf * 2} x ${W.paneT}, outer face recessed ${W.paneZ - W.frameZ0} mm`, prims: [{ box: [-W.paneHalf, W.paneHalf, yc - W.paneHalf, yc + W.paneHalf, W.paneZ, W.paneZ + W.paneT] }] });
   add({
-    id: 'head-window-sleeve', label: 'Insulated sleeve, inner wall to outer wall', colour: '#efe2ad',
+    id: 'head-window-sleeve', material: 'foam-black', label: 'Insulated sleeve, inner wall to outer wall', colour: '#efe2ad',
     dims: `${W.sleeveIn * 2} x ${W.sleeveIn * 2} clear, ${W.sleeveOut - W.sleeveIn} mm wall, ${W.sleeveZ1 - W.sleeveZ0} mm long`,
     prims: [{ plate: { outline: P.rect(-W.sleeveOut, W.sleeveOut, yc - W.sleeveOut, yc + W.sleeveOut), holes: [P.rect(-W.sleeveIn, W.sleeveIn, yc - W.sleeveIn, yc + W.sleeveIn)], axis: 'z', at: W.sleeveZ0, t: W.sleeveZ1 - W.sleeveZ0 } }]
   });
@@ -102,7 +102,7 @@ Wiring.siteParts.head = (function () {
   const zEdge = -Math.sqrt(rS * rS - ph * ph);
   const side = (x) => ({ plate: { outline: [[zEdge, yc - ph], [W.frameZ0, yc - ph], [W.frameZ0, yc + ph], [zEdge, yc + ph]], axis: 'x', at: x, t: sheet } });
   add({
-    id: 'head-window-pocket', label: 'Window pocket: the window sits inside the tube, the top wall is the rain hood', colour: '#e4edf6',
+    id: 'head-window-pocket', material: 'aluminium', label: 'Window pocket: the window sits inside the tube, the top wall is the rain hood', colour: '#e4edf6',
     dims: `${ph * 2} x ${ph * 2} opening, ${Math.round(-rS - W.frameZ0)} mm deep at the centre; the sill drains outwards (slope not drawn); nothing stands out of the tube`,
     prims: [lid(yc + ph), lid(yc - ph - sheet), side(ph), side(-ph - sheet)]
   });
@@ -153,7 +153,7 @@ Wiring.siteParts.head = (function () {
   // top to the tube under a notch of the lining, between the screws.
   const BD = P.bond;
   add({
-    id: 'head-bond-braids', label: 'Bonding braids: head tube to the head floor rim', colour: '#b87333',
+    id: 'head-bond-braids', material: 'copper', label: 'Bonding braids: head tube to the head floor rim', colour: '#b87333',
     dims: `${BD.headJoints.length} flat tinned copper braids, 16 mm2, under a lining notch at phi ${BD.headJoints.join(' and ')} deg; inside the head, nothing outside`,
     prims: BD.headJoints.map((phi) => {
       const p = (r, y) => { const [x, z] = P.at(r, phi); return [x, y, z]; };
