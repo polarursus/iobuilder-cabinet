@@ -10,6 +10,16 @@ Wiring.cabinet3dStage = (function () {
   // (a small z keeps the camera off the vertical, where the orbit controls have no heading).
   const VIEWS = { front: [0, 0, 1], side: [-1, 0, 0], iso: [1, 0.75, 1.35], top: [0, 1, 0.001] };
 
+  // The near plane follows the viewing distance: with near at 1 mm the depth buffer cannot tell
+  // a 2 mm wall from the lining behind it a few metres away, and the lining shows through.
+  function fitClip(stage) {
+    const { camera, controls } = stage;
+    const near = Math.min(60, Math.max(1, camera.position.distanceTo(controls.target) / 150));
+    if (Math.abs(near - camera.near) / camera.near < 0.05) return;
+    camera.near = near;
+    camera.updateProjectionMatrix();
+  }
+
   function render(stage) {
     stage.beforeRender.forEach((fn) => fn());
     stage.renderer.render(stage.scene, stage.camera);
@@ -71,7 +81,10 @@ Wiring.cabinet3dStage = (function () {
       queued: false, paused: false, dirty: false
     };
     stage.requestRender = () => requestRender(stage);
-    controls.addEventListener('change', () => requestRender(stage));
+    controls.addEventListener('change', () => {
+      fitClip(stage);
+      requestRender(stage);
+    });
     if (Wiring.cabinet3dZoom) Wiring.cabinet3dZoom.attach(stage);
     return stage;
   }

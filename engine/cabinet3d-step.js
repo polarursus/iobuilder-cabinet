@@ -53,22 +53,34 @@ Wiring.cabinet3dStep = (function () {
     return matrix.determinant() > 0.5 ? { matrix, rows } : null;
   }
 
-  // Lambert materials keep the models in the same light as the boxes; one per colour.
+  // Models keep their source colour per mesh (userData.sourceHex); each placed instance takes the
+  // surface of its part (cabinet3d-materials.js), drawn on both sides: converted STEP models hold
+  // open shells and inside-out bodies whose far side would otherwise vanish.
   const materials = new Map();
-  function lambert(colour) {
-    const key = colour.getHexString();
-    if (!materials.has(key)) materials.set(key, new THREE.MeshLambertMaterial({ color: colour }));
-    return materials.get(key);
+  function fallback(hex) {
+    if (!materials.has(hex)) materials.set(hex, new THREE.MeshLambertMaterial({ color: `#${hex}`, side: THREE.DoubleSide }));
+    return materials.get(hex);
   }
+  const M = () => Wiring.cabinet3dMaterials;
+  const hexOf = (mat) => (M() ? M().sourceHex(mat) : (mat && mat.color ? mat.color.getHexString() : 'b8bcc4'));
 
   function prepare(scene) {
     scene.traverse((o) => {
       if (!o.isMesh) return;
-      o.material = lambert(o.material && o.material.color ? o.material.color : new THREE.Color(0xb8bcc4));
+      o.userData.sourceHex = hexOf(o.material);
+      o.material = fallback(o.userData.sourceHex);
       // Picking goes through the box the model replaces, which is far cheaper.
       o.raycast = () => {};
     });
     return scene;
+  }
+
+  function surface(holder, entry, meta) {
+    if (!M()) return holder;
+    holder.traverse((o) => {
+      if (o.isMesh && o.userData.sourceHex) o.material = M().forModel(entry, meta, o.userData.sourceHex);
+    });
+    return holder;
   }
 
   // Boxes a manifest entry replaces, as groups that each get one model instance: all boxes
@@ -105,7 +117,7 @@ Wiring.cabinet3dStep = (function () {
   // One model instance fitted to the union box of its targets; returned unattached.
   function place(entry, scene, targets) {
     if (entry.frame) {
-      const holder = placeNative(entry, scene);
+      const holder = surface(placeNative(entry, scene), entry, null);
       return typeof entry.opacity === 'number' && entry.opacity < 1 ? seeThrough(holder, entry.opacity) : holder;
     }
     const rot = rotation(entry.axes);
@@ -115,7 +127,7 @@ Wiring.cabinet3dStep = (function () {
     const meta = targets[0].userData.meta;
     const mount = meta.mount;
 
-    const inner = scene.clone(true);
+    const inner = surface(scene.clone(true), entry, meta);
     inner.applyMatrix4(rot.matrix);
     const holder = new THREE.Group();
     holder.add(inner);
