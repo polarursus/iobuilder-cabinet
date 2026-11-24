@@ -161,7 +161,7 @@ function collect(ctx) {
     summaries.set(r.id, summary);
     const d = cfg.describe(r, summary);
     return Object.assign({ id: r.id, title: summary.title, group: d.group, label: d.label, line: d.line, converged: summary.converged, cellMm: summary.cellMm, summary: `${r.id}.json`, field: `${r.id}.field.json`, compare: d.compare },
-      r.case ? { case: r.case } : {}, r.variant ? { variant: r.variant } : {}, r.env ? { env: r.env } : {});
+      r.case ? { case: r.case } : {}, r.variant ? { variant: r.variant } : {}, r.env ? { env: r.env } : {}, r.site ? { site: r.site } : {});
   });
   const index = Object.assign({ generated: new Date().toISOString(), runs: items, validation }, cfg.index(items, validation, summaries));
   fs.writeFileSync(path.join(ctx.dir, 'index.json'), JSON.stringify(index, null, 1));

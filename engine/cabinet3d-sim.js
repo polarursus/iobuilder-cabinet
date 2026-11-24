@@ -15,6 +15,8 @@ Wiring.cabinet3dSim = (function () {
   const ARROW_COLOUR = 0x1d2733;
   const OPACITY = 0.88;
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // A run's name in the legend; a stale run says why.
+  const runName = (run) => (run.stale ? `${run.title} (stale: ${run.stale})` : run.title);
 
   function colourAt(t) {
     if (Wiring.cfdOverlay && Wiring.cfdOverlay.colourAt) return Wiring.cfdOverlay.colourAt(t);
@@ -187,7 +189,7 @@ Wiring.cabinet3dSim = (function () {
       const f = current.field;
       const pl = planeOf();
       const name = `${AXES[pl.axis].toUpperCase()} ${Math.round(pl.at)} mm`;
-      const cells = `${current.run.title} (${f.cellMm} mm cells)`;
+      const cells = `${runName(current.run)} (${f.cellMm} mm cells)`;
       if (flowOn && flow) {
         flow.show(f, f.range, pl, frame);
         flowLegend();
@@ -215,7 +217,7 @@ Wiring.cabinet3dSim = (function () {
       const f = current.field;
       const pl = planeOf();
       const side = pl.cut ? ` on the kept side of the plane ${AXES[pl.axis].toUpperCase()} ${Math.round(pl.at)} mm` : '';
-      legend(`${current.run.title} (${f.cellMm} mm cells); ${flow.reduced ? 'streamlines of the air' : 'the air moving at half speed'}${side}, coloured by its temperature`, f.range);
+      legend(`${runName(current.run)} (${f.cellMm} mm cells); ${flow.reduced ? 'streamlines of the air' : 'the air moving at half speed'}${side}, coloured by its temperature`, f.range);
     }
 
     function load() {
@@ -270,16 +272,26 @@ Wiring.cabinet3dSim = (function () {
       container.querySelectorAll('[data-sim-run]').forEach((li) => li.classList.toggle('is-shown', enabled && current && li.dataset.simRun === current.run.id));
     }
 
+    // The runs by group; runs whose site changed since they were computed (stale) come last in
+    // their own group, marked, with the reason as the option's title.
     function fillPicker(idx, pick) {
       const groups = [];
+      const staleGroup = { title: 'Stale: the site changed since', runs: [] };
       idx.runs.forEach((r) => {
+        if (r.stale) return staleGroup.runs.push(r);
         let g = groups.find((x) => x.title === r.group);
         if (!g) groups.push(g = { title: r.group, runs: [] });
         g.runs.push(r);
       });
-      select.innerHTML = groups.map((g) => `<optgroup label="${esc(g.title)}">${g.runs.map((r) => `<option value="${esc(r.id)}">${esc(r.label)}</option>`).join('')}</optgroup>`).join('');
+      if (staleGroup.runs.length) groups.push(staleGroup);
+      const option = (r) => (r.stale
+        ? `<option value="${esc(r.id)}" title="${esc(r.stale)}">${esc(`${r.label} (stale)`)}</option>`
+        : `<option value="${esc(r.id)}">${esc(r.label)}</option>`);
+      select.innerHTML = groups.map((g) => `<optgroup label="${esc(g.title)}">${g.runs.map(option).join('')}</optgroup>`).join('');
+      const fresh = idx.runs.filter((r) => !r.stale);
       const has = (id) => id && idx.runs.some((r) => r.id === id);
-      select.value = has(pick) ? pick : has(idx.default) ? idx.default : idx.runs[0].id;
+      const hasFresh = (id) => id && fresh.some((r) => r.id === id);
+      select.value = has(pick) ? pick : hasFresh(idx.default) ? idx.default : (fresh[0] || idx.runs[0]).id;
     }
 
     // A run computed on demand (Wiring.simRuns): the picker lists it and shows it.

@@ -176,5 +176,33 @@ Wiring.siteClimate = (function () {
     return w > 1 ? 'heating' : w < -1 ? 'cooling' : 'idle';
   }
 
-  return { caseOf, network, valuesOf, envOfCase, params, regimeLabel, keys: KEYS, dewPoint, notModelled: NOT_MODELLED };
+  // The site inputs a run at env depends on (scenery.js): with the sun up, the place, the time
+  // zone, the home bearing and the north it gives; with the sun down, none of them.
+  function siteKey(env) {
+    if (!env || !sunOf(env)) return { sun: false };
+    const sc = scenery();
+    const tz = sc.timezone || { utc: 1, dst: 'eu' };
+    return {
+      sun: true, home: typeof sc.home === 'number' ? sc.home : null, north: (sc.north || [0, 1]).map((v) => Math.round(v * 1e5) / 1e5),
+      lat: sc.location.lat, lon: sc.location.lon, timezone: { utc: tz.utc, dst: tz.dst || null }
+    };
+  }
+
+  // Why a run recorded with rec (siteKey when it was computed) no longer fits the site, or null.
+  function siteChanged(rec, env) {
+    if (!env) return null;
+    const now = siteKey(env);
+    if (!rec) return now.sun ? 'computed before its site inputs were recorded' : null;
+    if (!rec.sun && !now.sun) return null;
+    if (!rec.sun || !now.sun) return 'the sun at its moment differs at the current place';
+    const near = (a, b, tol) => (a === null || b === null ? a === b : Math.abs(a - b) <= tol);
+    const why = [];
+    if (!near(rec.home, now.home, 0.01)) why.push(`home bearing ${rec.home} deg then, ${now.home} deg now`);
+    else if (!(rec.north || []).every((v, i) => near(v, now.north[i], 1e-4))) why.push('north of the site frame');
+    if (!near(rec.lat, now.lat, 1e-5) || !near(rec.lon, now.lon, 1e-5)) why.push('place');
+    if (!rec.timezone || rec.timezone.utc !== now.timezone.utc || rec.timezone.dst !== now.timezone.dst) why.push('time zone');
+    return why.length ? `site changed since it was computed: ${why.join(', ')}` : null;
+  }
+
+  return { caseOf, network, valuesOf, envOfCase, params, regimeLabel, siteKey, siteChanged, keys: KEYS, dewPoint, notModelled: NOT_MODELLED };
 })();

@@ -110,7 +110,7 @@ function main() {
     }
     index.runs = (index.runs || []).filter((r) => r.id !== id).concat([{
       id, title: run.title, group: d.group, label: d.label, line: d.line, converged: summary.converged, cellMm: summary.cellMm,
-      summary: `ondemand/${o.job}.json`, field: `ondemand/${o.job}.field.json`, env, regime: run.regime, job: o.job, created: new Date().toISOString()
+      summary: `ondemand/${o.job}.json`, field: `ondemand/${o.job}.field.json`, env, site: run.site || null, regime: run.regime, job: o.job, created: new Date().toISOString()
     }]);
     index.generated = new Date().toISOString();
     const tmp = `${indexFile}.tmp`;

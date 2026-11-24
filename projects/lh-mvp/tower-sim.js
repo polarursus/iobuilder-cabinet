@@ -551,14 +551,15 @@ Wiring.siteSim = (function () {
     };
   }
 
-  // A run at an outside environment (Wiring.siteEnv fields), through site-climate.js; the env is
-  // kept on the run for the estimator and the page.
+  // A run at an outside environment (Wiring.siteEnv fields), through site-climate.js; the env and
+  // the site inputs it depends on (site, siteClimate.siteKey) are kept on the run for the
+  // estimator and the page.
   function runForEnv(env, id) {
     const C = Wiring.siteClimate;
     const c = C.caseOf(env);
     const hour = `${Math.floor(env.hour)}:${String(Math.round((env.hour % 1) * 60)).padStart(2, '0')}`;
     const title = `On demand: day ${env.dayOfYear} ${hour}, ${env.tOut} C, ${env.rh} % RH, cloud ${Math.round(env.cloud * 100)} %, wind ${env.wind} m/s${env.precip && env.precip.kind !== 'none' ? `, ${env.precip.kind} ${env.precip.rate} mm/h` : ''}`;
-    return Object.assign(runOf(Object.assign({}, c, { id: 'env' }), id, title), { env: JSON.parse(JSON.stringify(env)), regime: c.regime });
+    return Object.assign(runOf(Object.assign({}, c, { id: 'env' }), id, title), { env: JSON.parse(JSON.stringify(env)), site: C.siteKey(env), regime: c.regime });
   }
 
   function runs() {
@@ -571,7 +572,7 @@ Wiring.siteSim = (function () {
     };
     const list = N.CASES.map((c) => {
       const env = envOf(c.id);
-      return Object.assign(runOf(withDir(c, env), `${c.id}.coupled`, `${c.title}; box and tower, cold in at the top, brush seal`), env ? { env } : {});
+      return Object.assign(runOf(withDir(c, env), `${c.id}.coupled`, `${c.title}; box and tower, cold in at the top, brush seal`), env ? { env, site: Wiring.siteClimate.siteKey(env) } : {});
     });
     const night = list.find((r) => r.case === 'winter-night');
     const variant = (suffix, label, change) => {

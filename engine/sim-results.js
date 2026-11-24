@@ -22,14 +22,31 @@ Wiring.simResults = (function () {
     return fetch(url, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null), () => null);
   }
 
+  // Why a run no longer fits the site it was computed for (the site inputs recorded with it
+  // against the current ones, by the project's climate model siteChanged(site, env)), or null.
+  function staleOf(run) {
+    const M = Wiring.siteClimate;
+    if (!M || typeof M.siteChanged !== 'function') return null;
+    const env = run.env || (run.case && M.envOfCase ? M.envOfCase(run.case) : null);
+    try {
+      return M.siteChanged(run.site || null, env) || null;
+    } catch (err) {
+      return null;
+    }
+  }
+
   // Index of the results, or null when the project has none; the runs computed on demand
-  // (<dir>/ondemand/index.json, tools/sim-env-run.js) follow the study's runs.
+  // (<dir>/ondemand/index.json, tools/sim-env-run.js) follow the study's runs. A run whose site
+  // changed since it was computed carries the reason as stale.
   function loadIndex() {
     if (!indexPromise) {
       indexPromise = !dir() ? Promise.resolve(null) : Promise.all([getJson(`${dir()}/index.json`), getJson(`${dir()}/ondemand/index.json`)]).then(([main, extra]) => {
         if (!main && !extra) return null;
         const index = Object.assign({ runs: [] }, main || {});
-        index.runs = (index.runs || []).concat((extra && extra.runs) || []);
+        index.runs = (index.runs || []).concat((extra && extra.runs) || []).map((r) => {
+          const stale = staleOf(r);
+          return stale ? Object.assign({}, r, { stale }) : r;
+        });
         return index;
       });
     }
@@ -165,5 +182,5 @@ Wiring.simResults = (function () {
     return { axis, layer, at, u: ua, v: va, nu, nv, T, U, V };
   }
 
-  return { dir, loadIndex, reload, loadRun, loadSummary, plane };
+  return { dir, loadIndex, reload, loadRun, loadSummary, plane, staleOf };
 })();

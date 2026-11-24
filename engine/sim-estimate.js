@@ -12,13 +12,15 @@ window.Wiring = window.Wiring || {};
 //   values    the model's keys (pane margins, mirror, lens, camera, motor, unit power, loop)
 //             plus unitMode (the model's regimeLabel); note: what the estimate leaves out
 // snapPoints() lists the computed runs with their env; calibrate(points) takes { id, title, env,
-// summary } directly (Node); load() reads them by GET (Wiring.simResults).
+// summary } directly (Node); load() reads them by GET (Wiring.simResults) and leaves out the runs
+// whose site changed since they were computed (stale), which staleRuns() lists with the reason.
 Wiring.simEstimate = (function () {
   'use strict';
 
   const SPAN_TOL = 0.35;
   const model = () => Wiring.siteClimate;
   let points = [];
+  let stale = [];
   let loaded = null;
 
   const same = (a, b, tol) => Math.abs(a - b) <= tol;
@@ -49,7 +51,8 @@ Wiring.simEstimate = (function () {
     if (loaded && !force) return loaded;
     loaded = (force && R.reload ? R.reload() : R.loadIndex()).then((index) => {
       const runs = ((index && index.runs) || []).filter((r) => !r.variant).map((r) => Object.assign({}, r, { env: r.env || (r.case ? M.envOfCase(r.case) : null) })).filter((r) => r.env);
-      return Promise.all(runs.map((r) => R.loadSummary(r).then((summary) => Object.assign({}, r, { summary }), () => null)));
+      stale = runs.filter((r) => r.stale).map((r) => ({ id: r.id, title: r.title, reason: r.stale }));
+      return Promise.all(runs.filter((r) => !r.stale).map((r) => R.loadSummary(r).then((summary) => Object.assign({}, r, { summary }), () => null)));
     }).then((list) => calibrate(list.filter(Boolean)));
     return loaded;
   }
@@ -108,5 +111,5 @@ Wiring.simEstimate = (function () {
     });
   }
 
-  return { load, ready: () => loaded || load(), calibrate, snapPoints, estimate, leaveOneOut };
+  return { load, ready: () => loaded || load(), calibrate, snapPoints, staleRuns: () => stale.slice(), estimate, leaveOneOut };
 })();

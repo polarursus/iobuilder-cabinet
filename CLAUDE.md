@@ -128,7 +128,11 @@ local server for an 8 mm run: `POST /api/sim/run?project=<id>`, then `GET` or `D
 checked, `node tools/sim-env-run.js` started with an argument list). Its runs go to
 `projects/<id>/sim/ondemand/` with their own `index.json`, which the Air result lists after the
 study's runs; `runs.json` and the study's index stay as they are. serve.py must be restarted to
-take a change of these routes.
+take a change of these routes. Every run records the site inputs it depends on (`site`:
+`siteClimate.siteKey(env)`, the place, time zone, home bearing and north while the sun is up);
+`engine/sim-results.js` marks a run whose record no longer fits the current site as `stale`
+(`siteClimate.siteChanged`), the estimate leaves it out (`staleRuns()` lists it) and the Air result
+lists it last, marked stale; such a run has to be computed again.
 
 ## 3D fans and exploded view
 
