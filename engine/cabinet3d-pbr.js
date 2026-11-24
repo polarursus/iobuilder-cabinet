@@ -22,6 +22,9 @@ Wiring.cabinet3dPbr = (function () {
   const SETS = {
     concrete: { col: `${PH}brushed_concrete_03_diff_2k.jpg`, rough: `${PH}brushed_concrete_03_rough_2k.jpg`, nor: `${PH}brushed_concrete_03_nor_gl_2k.jpg`, tile: 2000, colour: 'replace', normal: 1, roughMix: 1, joints: 5000, mean: [107, 93, 77], target: [158, 156, 150], reflect: true },
     asphalt: { col: `${PH}clean_asphalt_diff_1k.jpg`, rough: `${PH}clean_asphalt_rough_1k.jpg`, nor: `${PH}clean_asphalt_nor_gl_1k.jpg`, tile: 2100, colour: 'replace', normal: 1, roughMix: 1, mean: [69, 70, 70], target: [76, 76, 78], reflect: true },
+    paving: { col: `${PH}brushed_concrete_03_diff_2k.jpg`, rough: `${PH}brushed_concrete_03_rough_2k.jpg`, nor: `${PH}brushed_concrete_03_nor_gl_2k.jpg`, tile: 2600, colour: 'replace', normal: 0.8, roughMix: 1, mean: [107, 93, 77], target: [138, 137, 133], reflect: true },
+    field: { col: `${PH}sparse_grass_diff_1k.jpg`, rough: `${PH}sparse_grass_rough_1k.jpg`, nor: `${PH}sparse_grass_nor_gl_1k.jpg`, tile: 2400, colour: 'replace', normal: 1, roughMix: 1, mean: [79, 61, 21], target: [118, 112, 66] },
+    'forest-floor': { col: `${PH}sparse_grass_diff_1k.jpg`, rough: `${PH}sparse_grass_rough_1k.jpg`, nor: `${PH}sparse_grass_nor_gl_1k.jpg`, tile: 1800, colour: 'replace', normal: 1, roughMix: 1, mean: [79, 61, 21], target: [62, 70, 38] },
     grass: { col: `${PH}sparse_grass_diff_1k.jpg`, rough: `${PH}sparse_grass_rough_1k.jpg`, nor: `${PH}sparse_grass_nor_gl_1k.jpg`, tile: 2000, colour: 'replace', normal: 1, roughMix: 1, mean: [79, 61, 21], target: [92, 108, 52] },
     brushed: { col: `${AC}Metal012/Metal012_1K-JPG_Color.jpg`, rough: `${AC}Metal012/Metal012_1K-JPG_Roughness.jpg`, nor: `${AC}Metal012/Metal012_1K-JPG_NormalGL.jpg`, tile: 900, colour: 'modulate', normal: 0.6, roughMix: 0.3 },
     powder: { rough: `${AC}Metal027/Metal027_1K-JPG_Roughness.jpg`, nor: `${AC}Metal027/Metal027_1K-JPG_NormalGL.jpg`, tile: 700, normal: 0.45, roughMix: 0.45 },
@@ -46,10 +49,16 @@ Wiring.cabinet3dPbr = (function () {
       }, undefined, () => reject(new Error(`${url} did not load`)));
     });
     const jobs = [];
+    const seen = new Set();
+    const once = (url, colour) => {
+      if (!url || seen.has(url)) return;
+      seen.add(url);
+      jobs.push(one(url, colour));
+    };
     Object.values(SETS).forEach((s) => {
-      if (s.col) jobs.push(one(s.col, true));
-      if (s.rough) jobs.push(one(s.rough, false));
-      if (s.nor) jobs.push(one(s.nor, false));
+      once(s.col, true);
+      once(s.rough, false);
+      once(s.nor, false);
     });
     loading = Promise.all(jobs);
     loading.catch(() => { loading = null; });

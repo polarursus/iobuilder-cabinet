@@ -11,8 +11,13 @@ window.Wiring = window.Wiring || {};
 //   masts    [{ at: [x, z], height, aim: [x, z], colour }]   light masts, lit by night
 //   hangars  [{ azimuth, distance, width, depth, height }]   distant building silhouettes
 //            (azimuth in degrees from north towards east; north from the render settings)
-// build(spec, north) returns { group, masts: [THREE.SpotLight], lamps(), ground: [the flat
-// pieces], setWeather({ lights }) }:
+//   osm      { file, radius (m), ground, surfaces, roads, taxiway, runway, buildings, trees,
+//            traffic, grass }  the site from an OpenStreetMap extract (osm-site.js, osm-ground.js,
+//            osm-build.js, scenery-trees.js, scenery-traffic.js, scenery-grass.js); while it is
+//            drawn, osm.ground replaces ground and entries marked generic: true are left out
+// build(spec, north, osmRaw) returns { group, masts: [THREE.SpotLight], lamps(), ground: [the flat
+// pieces], setWeather({ lights }), setWind(dirPlan, speed), update(camera), tick(seconds),
+// animated(), site (null without the extract): { trees, grass, traffic, glow } }:
 // lights 0..1 the glow of the edge lights and the mast lamps; lamps() lists them in world
 // coordinates for the fog halos ({ position, colour, radius, power }). Wet, snowy and frosted
 // surfaces come from the materials' weather (cabinet3d-materials.js), not from here.
@@ -70,7 +75,7 @@ Wiring.sceneryGeom = (function () {
     return g;
   }
 
-  function build(spec, northVec) {
+  function build(spec, northVec, osmRaw) {
     const north = northVec || [0, 1];
     const nl = Math.hypot(north[0], north[1]) || 1;
     const n = [north[0] / nl, north[1] / nl];
@@ -87,14 +92,17 @@ Wiring.sceneryGeom = (function () {
     };
     // The flat ground pieces, which the wet-ground reflection leaves out of its mirror image.
     const ground = [];
-    if (spec.ground) {
-      const g = new THREE.CircleGeometry(spec.ground.radius, 96);
+    const site = spec.osm && osmRaw && Wiring.osmSite ? buildSite(spec, osmRaw, n, east, group, ground) : null;
+    const keep = (item) => !(site && item.generic);
+    const base = site && spec.osm.ground ? spec.osm.ground : spec.ground;
+    if (base) {
+      const g = new THREE.CircleGeometry(base.radius, 128);
       g.rotateX(-Math.PI / 2);
-      g.translate(0, spec.ground.y === undefined ? -20 : spec.ground.y, 0);
-      ground.push(add(g, spec.ground.material || 'grass'));
+      g.translate(0, base.y === undefined ? -20 : base.y, 0);
+      ground.push(add(g, base.material || 'grass'));
     }
-    (spec.areas || []).forEach((a) => ground.push(add(flat(a.outline, a.y === undefined ? -4 : a.y), a.material || 'concrete', a.colour, a.scale ? { scale: a.scale } : undefined)));
-    (spec.lines || []).forEach((l) => ground.push(add(band(l.points, l.width || 150, l.y === undefined ? -1 : l.y), l.material || 'paint-yellow', l.colour)));
+    (spec.areas || []).filter(keep).forEach((a) => ground.push(add(flat(a.outline, a.y === undefined ? -4 : a.y), a.material || 'concrete', a.colour, a.scale ? { scale: a.scale } : undefined)));
+    (spec.lines || []).filter(keep).forEach((l) => ground.push(add(band(l.points, l.width || 150, l.y === undefined ? -1 : l.y), l.material || 'paint-yellow', l.colour)));
 
     // Edge lights: a short post with a lamp head that glows by night.
     const lamps = [];
@@ -106,7 +114,7 @@ Wiring.sceneryGeom = (function () {
     };
     const halo = (x, y, z, colour, radius, power) => halos.push({ local: new THREE.Vector3(x, y, z), position: new THREE.Vector3(), colour: new THREE.Color(colour), radius, power });
     const post = new THREE.CylinderGeometry(25, 30, 1, 10);
-    (spec.lights || []).forEach((row) => {
+    (spec.lights || []).filter(keep).forEach((row) => {
       const mat = lampMaterial(row.colour || '#2f6bff');
       const h = row.height || 350;
       const dx = row.to[0] - row.from[0];
@@ -149,7 +157,7 @@ Wiring.sceneryGeom = (function () {
     });
 
     // Distant hangars, their long side facing the site.
-    (spec.hangars || []).forEach((h) => {
+    (spec.hangars || []).filter(keep).forEach((h) => {
       const a = h.azimuth * R;
       const dir = [Math.cos(a) * n[0] + Math.sin(a) * east[0], Math.cos(a) * n[1] + Math.sin(a) * east[1]];
       const mesh = add(hangar(h), h.material || 'cladding', h.colour);
@@ -172,9 +180,44 @@ Wiring.sceneryGeom = (function () {
       const glow = w && typeof w.lights === 'number' ? w.lights : 0;
       lamps.forEach((m) => { m.emissiveIntensity = 0.15 + 2.5 * glow; });
       masts.forEach((s) => { s.intensity = 0.25 * Math.PI * glow; });
+      if (site) site.built.setWeather(w);
     }
 
-    return { group, masts, setWeather, lamps: lampsWorld, ground };
+    return {
+      group, masts, setWeather, lamps: lampsWorld, ground, site,
+      setWind: (dir, speed) => {
+        if (!site) return;
+        site.built.setWind(dir, speed);
+        site.grass.setWind(dir, speed);
+      },
+      update: (camera) => {
+        if (!site) return;
+        site.trees.update(camera);
+        site.grass.update(camera);
+      },
+      tick: (t) => { if (site) site.grass.tick(t); },
+      animated: () => !!site && site.grass.animated()
+    };
+  }
+
+  // The site from the OpenStreetMap extract: ground, buildings, lights, trees, aircraft, grass.
+  function buildSite(spec, raw, n, east, group, ground) {
+    const o = spec.osm;
+    const features = Wiring.osmSite.parse(raw, spec.location, n, o.radius || 2000);
+    const material = (preset) => M().material(preset, null, { context: true });
+    const flatGround = Wiring.osmGround.build(features, o, material, { north: n, east });
+    flatGround.meshes.forEach((m) => {
+      group.add(m);
+      ground.push(m);
+    });
+    const built = Wiring.osmBuild.build(features, o, material);
+    const trees = Wiring.sceneryTrees.build(features, o.trees);
+    const traffic = Wiring.sceneryTraffic.build(features, o.traffic);
+    const surfaces = o.surfaces || {};
+    const grassAreas = features.areas.filter((a) => ['landuse', 'natural', 'leisure', 'landcover'].some((k) => k in a.tags && surfaces[`${k}=${a.tags[k]}`] === 'grass'));
+    const grass = Wiring.sceneryGrass.build(grassAreas, o.grass);
+    group.add(built.group, trees.group, traffic.group, grass.group);
+    return { features, built, trees, traffic, grass, glow: built.glow };
   }
 
   return { build };

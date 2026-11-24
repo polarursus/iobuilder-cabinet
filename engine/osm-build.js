@@ -1,0 +1,471 @@
+window.Wiring = window.Wiring || {};
+
+// Built things of an OpenStreetMap site (features from osm-site.js, plan mm): buildings extruded
+// to their height (height, else levels x levelHeight, else a default by building type or a rule
+// of the project), with walls textured by look (office, residential, industrial, hangar, tank;
+// canvas textures with window bays and storeys, tinted per building) and flat roofs; fences,
+// walls, hedges and barriers along their lines; aviation ground lights, street lamps, masts and
+// windsocks, whose lamps glow by night as soft points (they feed the bloom).
+//   build(features, rules, material(preset)) -> { group, glow: Points, setWeather({ lights }),
+//     setWind(dirPlan [x, z], speed m/s) }
+Wiring.osmBuild = (function () {
+  'use strict';
+
+  const MM = 1000;
+  const TYPES = {
+    hangar: { height: 24, look: 'hangar' }, warehouse: { height: 11, look: 'industrial' },
+    industrial: { height: 10, look: 'industrial' }, storage_tank: { height: 14, look: 'tank' },
+    silo: { height: 18, look: 'tank' }, transportation: { height: 14, look: 'office' },
+    office: { height: 16, look: 'office' }, commercial: { height: 12, look: 'office' },
+    retail: { height: 8, look: 'office' }, hotel: { height: 24, look: 'office' },
+    terminal: { height: 22, look: 'office' }, apartments: { height: 15, look: 'residential' },
+    residential: { height: 9, look: 'residential' }, house: { height: 7, look: 'residential' },
+    detached: { height: 7, look: 'residential' }, semidetached_house: { height: 7, look: 'residential' },
+    garage: { height: 3, look: 'industrial' }, garages: { height: 3, look: 'industrial' },
+    shed: { height: 3, look: 'industrial' }, service: { height: 4, look: 'industrial' },
+    container: { height: 2.6, look: 'industrial' }, fire_station: { height: 9, look: 'industrial' },
+    roof: { height: 5, look: 'roof' }, parking: { height: 9, look: 'industrial' },
+    yes: { height: 8, look: 'industrial' }
+  };
+  // Wall bay (u, mm) and storey (v, mm) of each look, its tints (sRGB) and its roofs.
+  const LOOKS = {
+    office: { bay: 3000, storey: 3600, tints: ['#d9d6cf', '#c9cdd2', '#e4e1da', '#b9bfc6'], roof: 'roof' },
+    residential: { bay: 3600, storey: 2900, tints: ['#efe8dc', '#e8dcc6', '#f3efe8', '#dcc9ad', '#e7e2d8'], roof: 'roof' },
+    industrial: { bay: 4000, storey: 4000, tints: ['#cfd3d6', '#bcc4cb', '#d9dcdc', '#aab4bd'], roof: 'roof-light' },
+    hangar: { bay: 4000, storey: 4000, tints: ['#d3d7da', '#c3cbd2', '#dde0e1'], roof: 'roof-light' },
+    tank: { bay: 5000, storey: 2500, tints: ['#eeeeea', '#e2e4e2'], roof: 'roof-light' }
+  };
+  const LIGHT_COLOURS = { blue: '#3f7bff', green: '#3fe27a', white: '#fff1d2', red: '#ff3a26', yellow: '#ffc24a', amber: '#ffb040' };
+
+  const hash = (v) => {
+    let h = 2166136261;
+    const s = String(v);
+    for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+    return ((h >>> 0) % 100000) / 100000;
+  };
+
+  // Wall textures: colour (greyscale, tinted per building by vertex colour) and roughness.
+  function wallTextures(look) {
+    const N = 256;
+    const make = () => {
+      const c = document.createElement('canvas');
+      c.width = N;
+      c.height = N;
+      return [c, c.getContext('2d')];
+    };
+    const [cc, g] = make();
+    const [rc, r] = make();
+    g.fillStyle = '#ffffff';
+    g.fillRect(0, 0, N, N);
+    r.fillStyle = '#c8c8c8';
+    r.fillRect(0, 0, N, N);
+    const win = (x, y, w, h, frame) => {
+      g.fillStyle = '#3b4652';
+      g.fillRect(x, y, w, h);
+      g.fillStyle = 'rgba(160, 185, 205, 0.35)';
+      g.fillRect(x, y, w, h * 0.45);
+      r.fillStyle = '#181818';
+      r.fillRect(x, y, w, h);
+      if (frame) {
+        g.fillStyle = '#9aa0a6';
+        g.fillRect(x + w / 2 - 2, y, 4, h);
+      }
+    };
+    if (look === 'office') {
+      g.fillStyle = '#e9e9e9';
+      g.fillRect(0, 0, N, N);
+      win(14, 40, 228, 150, true);
+      g.fillStyle = '#c8c8c8';
+      g.fillRect(0, 236, N, 20);
+    } else if (look === 'residential') {
+      win(80, 70, 96, 120, true);
+      g.fillStyle = '#d7d7d7';
+      g.fillRect(74, 190, 108, 10);
+    } else if (look === 'industrial' || look === 'hangar') {
+      for (let x = 0; x < N; x += 16) {
+        g.fillStyle = 'rgba(0, 0, 0, 0.09)';
+        g.fillRect(x, 0, 3, N);
+        g.fillStyle = 'rgba(255, 255, 255, 0.25)';
+        g.fillRect(x + 3, 0, 2, N);
+      }
+      r.fillStyle = '#9a9a9a';
+      r.fillRect(0, 0, N, N);
+      if (look === 'industrial') win(60, 40, 136, 50, false);
+    } else if (look === 'tank') {
+      g.fillStyle = 'rgba(0, 0, 0, 0.12)';
+      g.fillRect(0, 0, N, 3);
+      g.fillRect(0, 0, 3, N);
+      r.fillStyle = '#8c8c8c';
+      r.fillRect(0, 0, N, N);
+    }
+    const tex = (c, srgb) => {
+      const t = new THREE.CanvasTexture(c);
+      t.wrapS = THREE.RepeatWrapping;
+      t.wrapT = THREE.RepeatWrapping;
+      t.anisotropy = 8;
+      t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+      return t;
+    };
+    return { map: tex(cc, true), rough: tex(rc, false) };
+  }
+
+  function heightOf(a, rules, area) {
+    const t = a.tags;
+    const b = rules.buildings || {};
+    const ids = b.ids || {};
+    if (ids[a.id]) return ids[a.id];
+    const type = t.building && t.building !== 'yes' ? t.building : t.aeroway === 'hangar' ? 'hangar' : t.aeroway === 'terminal' ? 'terminal' : t.building || 'yes';
+    const base = Object.assign({}, TYPES[type] || TYPES.yes, (b.types || {})[type] || {});
+    (b.rules || []).forEach((r) => {
+      const ok = Object.keys(r.match || {}).every((k) => t[k] === r.match[k]) && area >= (r.minArea || 0) * 1e6;
+      if (ok) Object.assign(base, r.height ? { height: r.height } : {}, r.look ? { look: r.look } : {});
+    });
+    const level = b.levelHeight || 3.5;
+    let h = parseFloat(t.height);
+    if (!h && t['building:levels']) h = parseFloat(t['building:levels']) * level + 1;
+    if (!h) h = base.height;
+    const min = parseFloat(t.min_height) || (t['building:min_level'] ? parseFloat(t['building:min_level']) * level : 0);
+    return { height: h * MM, min: min * MM, look: base.look };
+  }
+
+  function buildings(features, rules, material, group) {
+    const S = Wiring.osmSite;
+    const walls = {};
+    const roofs = {};
+    const add = (store, key) => store[key] || (store[key] = { pos: [], nrm: [], uv: [], col: [] });
+    const tmp = new THREE.Color();
+    features.areas.forEach((a) => {
+      const t = a.tags;
+      if (!t.building && t.aeroway !== 'hangar' && t.aeroway !== 'terminal') return;
+      if (t['building:part'] || t.location === 'underground') return;
+      const area = Math.abs(S.ringArea(a.rings[0]));
+      if (area < 4e6) return;
+      const h = heightOf(a, rules, area);
+      if (h.height <= h.min) return;
+      const look = LOOKS[h.look] || LOOKS.industrial;
+      tmp.set(look.tints[Math.floor(hash(a.id) * look.tints.length)]);
+      if (h.look !== 'roof') {
+        const w = add(walls, h.look);
+        a.rings.forEach((ring) => {
+          const n = ring.length;
+          let s = 0;
+          for (let i = 0; i < n; i++) {
+            const p = ring[i];
+            const q = ring[(i + 1) % n];
+            const dx = q[0] - p[0];
+            const dz = q[1] - p[1];
+            const l = Math.hypot(dx, dz);
+            if (l < 1) continue;
+            let nx = dz / l;
+            let nz = -dx / l;
+            const mid = [(p[0] + q[0]) / 2 + nx * 50, (p[1] + q[1]) / 2 + nz * 50];
+            if (S.inRing(mid, a.rings[0]) && !a.rings.slice(1).some((r) => S.inRing(mid, r))) {
+              nx = -nx;
+              nz = -nz;
+            }
+            const u0 = s / look.bay;
+            const u1 = (s + l) / look.bay;
+            s += l;
+            const v0 = h.min / look.storey;
+            const v1 = h.height / look.storey;
+            const P = [[p[0], h.min, p[1], u0, v0], [q[0], h.min, q[1], u1, v0], [q[0], h.height, q[1], u1, v1], [p[0], h.height, p[1], u0, v1]];
+            // P0 P1 P2 faces the left side of p -> q; turned when outside is on the right
+            const order = -dz * nx + dx * nz > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2];
+            order.forEach((k) => {
+              w.pos.push(P[k][0], P[k][1], P[k][2]);
+              w.nrm.push(nx, 0, nz);
+              w.uv.push(P[k][3], P[k][4]);
+              w.col.push(tmp.r, tmp.g, tmp.b);
+            });
+          }
+        });
+      }
+      const r = add(roofs, look.roof);
+      const contour = a.rings[0].map(([x, z]) => new THREE.Vector2(x, z));
+      const holes = a.rings.slice(1).map((ring) => ring.map(([x, z]) => new THREE.Vector2(x, z)));
+      let faces = [];
+      try {
+        faces = THREE.ShapeUtils.triangulateShape(contour, holes);
+      } catch (e) {
+        faces = [];
+      }
+      const all = a.rings.flat();
+      faces.forEach(([i, j, k]) => {
+        const A = all[i];
+        const B = all[j];
+        const C = all[k];
+        const up = (B[1] - A[1]) * (C[0] - A[0]) - (B[0] - A[0]) * (C[1] - A[1]) >= 0;
+        [A, up ? B : C, up ? C : B].forEach((v) => {
+          r.pos.push(v[0], h.height, v[1]);
+          r.nrm.push(0, 1, 0);
+        });
+        if (h.look === 'roof') {
+          [A, up ? C : B, up ? B : C].forEach((v) => {
+            r.pos.push(v[0], h.height - 300, v[1]);
+            r.nrm.push(0, -1, 0);
+          });
+        }
+      });
+    });
+    const geometry = (b, uv) => {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(b.pos, 3));
+      g.setAttribute('normal', new THREE.Float32BufferAttribute(b.nrm, 3));
+      if (uv) {
+        g.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2));
+        g.setAttribute('color', new THREE.Float32BufferAttribute(b.col, 3));
+      }
+      g.computeBoundingSphere();
+      g.userData.open = true;
+      return g;
+    };
+    const meshes = [];
+    Object.keys(walls).forEach((look) => {
+      if (!walls[look].pos.length) return;
+      const tx = wallTextures(look);
+      const mat = new THREE.MeshStandardMaterial({
+        map: tx.map, roughnessMap: tx.rough, roughness: 1, metalness: look === 'hangar' || look === 'industrial' ? 0.25 : 0,
+        vertexColors: true, side: THREE.DoubleSide
+      });
+      meshes.push(new THREE.Mesh(geometry(walls[look], true), mat));
+    });
+    Object.keys(roofs).forEach((preset) => {
+      if (roofs[preset].pos.length) meshes.push(new THREE.Mesh(geometry(roofs[preset], false), material(preset)));
+    });
+    meshes.forEach((m) => {
+      m.castShadow = true;
+      m.receiveShadow = true;
+      m.raycast = () => {};
+      group.add(m);
+    });
+  }
+
+  // A vertical band along a line (fence fabric, wall, hedge), optionally a box with a top.
+  function barriers(features, material, group) {
+    const kinds = {
+      fence: { h: 2400, w: 0, preset: null },
+      wall: { h: 2200, w: 250, preset: 'concrete-wall' },
+      hedge: { h: 1600, w: 1000, preset: 'hedge' },
+      jersey_barrier: { h: 800, w: 600, preset: 'concrete-wall' }
+    };
+    const buf = {};
+    const posts = [];
+    features.lines.forEach((l) => {
+      const k = kinds[l.tags.barrier];
+      if (!k) return;
+      const b = buf[l.tags.barrier] || (buf[l.tags.barrier] = { pos: [], nrm: [] });
+      const quad = (a, c, y0, y1, n) => {
+        const P = [[a[0], y0, a[1]], [c[0], y0, c[1]], [c[0], y1, c[1]], [a[0], y1, a[1]]];
+        [0, 1, 2, 0, 2, 3].forEach((i) => {
+          b.pos.push(...P[i]);
+          b.nrm.push(n[0], n[1], n[2]);
+        });
+      };
+      let since = 0;
+      for (let i = 1; i < l.points.length; i++) {
+        const p = l.points[i - 1];
+        const q = l.points[i];
+        const dx = q[0] - p[0];
+        const dz = q[1] - p[1];
+        const len = Math.hypot(dx, dz);
+        if (len < 1) continue;
+        const n = [dz / len, 0, -dx / len];
+        if (!k.w) {
+          quad(p, q, 0, k.h, n);
+          for (let s = (3000 - since) % 3000; s < len; s += 3000) posts.push([p[0] + (dx * s) / len, p[1] + (dz * s) / len, k.h]);
+          since = (since + len) % 3000;
+        } else {
+          const o = [n[0] * k.w / 2, n[2] * k.w / 2];
+          const pa = [p[0] + o[0], p[1] + o[1]];
+          const qa = [q[0] + o[0], q[1] + o[1]];
+          const pb = [p[0] - o[0], p[1] - o[1]];
+          const qb = [q[0] - o[0], q[1] - o[1]];
+          quad(pa, qa, 0, k.h, n);
+          quad(qb, pb, 0, k.h, [-n[0], 0, -n[2]]);
+          const top = [[pa[0], k.h, pa[1]], [qa[0], k.h, qa[1]], [qb[0], k.h, qb[1]], [pb[0], k.h, pb[1]]];
+          [0, 2, 1, 0, 3, 2].forEach((j) => {
+            b.pos.push(...top[j]);
+            b.nrm.push(0, 1, 0);
+          });
+        }
+      }
+    });
+    Object.keys(buf).forEach((kind) => {
+      const b = buf[kind];
+      if (!b.pos.length) return;
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(b.pos, 3));
+      g.setAttribute('normal', new THREE.Float32BufferAttribute(b.nrm, 3));
+      g.computeBoundingSphere();
+      g.userData.open = true;
+      const mat = kind === 'fence'
+        ? new THREE.MeshStandardMaterial({ color: 0x8d949a, metalness: 0.5, roughness: 0.5, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide })
+        : material(kinds[kind].preset);
+      const m = new THREE.Mesh(g, mat);
+      m.castShadow = kind !== 'fence';
+      m.receiveShadow = true;
+      m.raycast = () => {};
+      group.add(m);
+    });
+    if (posts.length) {
+      const g = new THREE.CylinderGeometry(30, 30, 1, 6);
+      g.translate(0, 0.5, 0);
+      const m = new THREE.InstancedMesh(g, material('galvanised'), posts.length);
+      const mx = new THREE.Matrix4();
+      posts.forEach(([x, z, h], i) => m.setMatrixAt(i, mx.makeScale(1, h, 1).setPosition(x, 0, z)));
+      m.castShadow = true;
+      m.raycast = () => {};
+      group.add(m);
+    }
+  }
+
+  // Lamps: fixtures (instanced) and their glow points.
+  function lamps(features, material, group) {
+    const fixtures = [];
+    const poles = [];
+    const socks = [];
+    features.nodes.forEach((n) => {
+      const t = n.tags;
+      if (t.aeroway === 'navigationaid' && t.light_source === 'aviation') {
+        const colour = LIGHT_COLOURS[String(t['light:colour'] || 'white').split(';')[0]] || LIGHT_COLOURS.white;
+        const inset = /^(txc|rwc|tdz)$/.test(t.navigationaid || '');
+        const approach = t.navigationaid === 'als';
+        fixtures.push({ at: n.at, h: inset ? 20 : approach ? 700 : 380, colour, size: inset ? 900 : 1400 });
+      } else if (t.highway === 'street_lamp') {
+        const h = (parseFloat(t.height) || 8) * MM;
+        poles.push({ at: n.at, h, r: 70 });
+        fixtures.push({ at: n.at, h, colour: '#ffd9a0', size: 4000, head: true });
+      } else if (t.man_made === 'mast' || t.man_made === 'tower' || t.man_made === 'lighting') {
+        const h = (parseFloat(t.height) || (t.man_made === 'tower' ? 30 : 25)) * MM;
+        poles.push({ at: n.at, h, r: t.man_made === 'tower' ? 1500 : 250 });
+        fixtures.push({ at: n.at, h: h + 300, colour: '#ff3a26', size: 1600, head: true });
+      } else if (t.aeroway === 'windsock') {
+        poles.push({ at: n.at, h: 6000, r: 60 });
+        socks.push(n.at);
+      }
+    });
+    if (poles.length) {
+      const g = new THREE.CylinderGeometry(0.6, 1, 1, 8);
+      g.translate(0, 0.5, 0);
+      const m = new THREE.InstancedMesh(g, material('galvanised'), poles.length);
+      const mx = new THREE.Matrix4();
+      poles.forEach((p, i) => m.setMatrixAt(i, mx.makeScale(p.r, p.h, p.r).setPosition(p.at[0], 0, p.at[1])));
+      m.castShadow = true;
+      m.raycast = () => {};
+      group.add(m);
+    }
+    // fixtures: a small housing whose lens glows in its colour by night
+    let glowLevel = { value: 0 };
+    if (fixtures.length) {
+      const g = new THREE.CylinderGeometry(150, 170, 1, 6, 1, true);
+      g.translate(0, -0.5, 0);
+      const mat = new THREE.MeshStandardMaterial({ color: 0x5d6166, roughness: 0.5, metalness: 0.3 });
+      mat.onBeforeCompile = (shader) => {
+        shader.uniforms.lampGlow = glowLevel;
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <common>', '#include <common>\nuniform float lampGlow;')
+          .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n#ifdef USE_INSTANCING_COLOR\n\ttotalEmissiveRadiance = vColor * ( 0.15 + 6.0 * lampGlow );\n#endif');
+      };
+      const m = new THREE.InstancedMesh(g, mat, fixtures.length);
+      const mx = new THREE.Matrix4();
+      const c = new THREE.Color();
+      fixtures.forEach((f, i) => {
+        m.setMatrixAt(i, mx.makeScale(f.head ? 3 : 1, Math.max(80, f.head ? 300 : f.h), f.head ? 3 : 1).setPosition(f.at[0], f.h, f.at[1]));
+        m.setColorAt(i, c.set(f.colour));
+      });
+      m.raycast = () => {};
+      group.add(m);
+    }
+    // glow points (additive, sized in world units)
+    const pos = new Float32Array(fixtures.length * 3);
+    const col = new Float32Array(fixtures.length * 3);
+    const size = new Float32Array(fixtures.length);
+    const c = new THREE.Color();
+    fixtures.forEach((f, i) => {
+      pos.set([f.at[0], f.h + 60, f.at[1]], i * 3);
+      c.set(f.colour);
+      col.set([c.r, c.g, c.b], i * 3);
+      size[i] = f.size;
+    });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    g.setAttribute('size', new THREE.BufferAttribute(size, 1));
+    const uniforms = { glow: { value: 0 }, scale: { value: 500 } };
+    const points = new THREE.Points(g, new THREE.ShaderMaterial({
+      uniforms,
+      vertexShader: [
+        'attribute float size;',
+        'attribute vec3 color;',
+        'uniform float scale;',
+        'varying vec3 vCol;',
+        'void main() {',
+        '\tvCol = color;',
+        '\tvec4 mv = modelViewMatrix * vec4( position, 1.0 );',
+        '\tgl_PointSize = clamp( size * scale / -mv.z, 2.0, 96.0 );',
+        '\tgl_Position = projectionMatrix * mv;',
+        '}'
+      ].join('\n'),
+      fragmentShader: [
+        'uniform float glow;',
+        'varying vec3 vCol;',
+        'void main() {',
+        '\tvec2 d = gl_PointCoord * 2.0 - 1.0;',
+        '\tfloat r = dot( d, d );',
+        '\tif ( r > 1.0 ) discard;',
+        '\tfloat a = exp( -r * 5.0 ) * 1.4 + exp( -r * 40.0 ) * 6.0;',
+        '\tgl_FragColor = vec4( vCol * a * glow, 1.0 );',
+        '}'
+      ].join('\n'),
+      blending: THREE.AdditiveBlending, depthWrite: false, transparent: true
+    }));
+    points.frustumCulled = false;
+    points.visible = false;
+    points.raycast = () => {};
+    points.onBeforeRender = (renderer, scene, camera) => {
+      const h = renderer.getDrawingBufferSize(new THREE.Vector2()).y;
+      uniforms.scale.value = h / (2 * Math.tan((camera.fov * Math.PI) / 360));
+    };
+    group.add(points);
+    // windsocks: an orange cone pointing downwind
+    const sockGroup = new THREE.Group();
+    if (socks.length) {
+      const g2 = new THREE.CylinderGeometry(150, 450, 3600, 14, 1, true);
+      g2.rotateZ(-Math.PI / 2);
+      g2.translate(1800, 0, 0);
+      const mat = new THREE.MeshStandardMaterial({ color: 0xff6a1a, roughness: 0.8, side: THREE.DoubleSide });
+      socks.forEach((at) => {
+        const s = new THREE.Mesh(g2, mat);
+        s.position.set(at[0], 5600, at[1]);
+        s.castShadow = true;
+        s.raycast = () => {};
+        sockGroup.add(s);
+      });
+      group.add(sockGroup);
+    }
+    return {
+      points,
+      setGlow: (v) => {
+        uniforms.glow.value = v;
+        glowLevel.value = v;
+        points.visible = v > 0.01;
+      },
+      setWind: (dir, speed) => {
+        const yaw = Math.atan2(-dir[1], dir[0]);
+        const droop = Math.max(0, 1 - speed / 8) * 0.9;
+        sockGroup.children.forEach((s) => s.rotation.set(0, yaw, -droop));
+      }
+    };
+  }
+
+  function build(features, rules, material) {
+    const group = new THREE.Group();
+    group.name = 'osm-built';
+    buildings(features, rules, material, group);
+    barriers(features, material, group);
+    const L = lamps(features, material, group);
+    return { group, glow: L.points, setWeather: (w) => L.setGlow(w && w.lights ? w.lights : 0), setWind: L.setWind };
+  }
+
+  return { build, TYPES, LOOKS };
+})();

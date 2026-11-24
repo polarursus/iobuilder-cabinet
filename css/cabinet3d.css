@@ -33,6 +33,14 @@
 }
 
 .c3d .c3d-view canvas { display: block; }
+/* Map data credit over the rendered view while the mapped surroundings show. */
+.c3d .c3d-attrib {
+  position: absolute; right: 6px; bottom: 6px; z-index: 3; margin: 0; padding: 1px 6px;
+  font: 11px/1.4 sans-serif; color: #2b3036; background: rgba(255, 255, 255, 0.72); border-radius: 3px;
+  pointer-events: auto;
+}
+.c3d .c3d-attrib[hidden] { display: none; }
+.c3d .c3d-attrib a { color: inherit; }
 /* Own stacking context: CSS2DRenderer gives every label a z-index, the card must stay above. */
 .c3d .label-layer { position: absolute; top: 0; left: 0; z-index: 1; pointer-events: none; }
 .c3d .c3d-error { margin: 24px; color: var(--accent); font-family: var(--font-mono); font-size: 13px; }

@@ -44,7 +44,17 @@ Wiring.cabinet3dMaterials = (function () {
     concrete: { colour: '#ffffff', roughness: 0.85, env: 0.6, texture: 'slab', detail: 0.25, scale: 5000, set: 'concrete' },
     asphalt: { colour: '#ffffff', roughness: 0.8, env: 0.6, texture: 'grain', detail: 0.1, scale: 400, set: 'asphalt' },
     grass: { colour: '#ffffff', roughness: 0.95, env: 0.5, texture: 'turf', detail: 0.3, scale: 900, set: 'grass' },
+    paving: { colour: '#ffffff', roughness: 0.85, env: 0.6, texture: 'grain', detail: 0.15, scale: 600, set: 'paving' },
+    field: { colour: '#ffffff', roughness: 0.95, env: 0.5, texture: 'turf', detail: 0.3, scale: 900, set: 'field' },
+    'forest-floor': { colour: '#ffffff', roughness: 0.95, env: 0.4, texture: 'turf', detail: 0.3, scale: 900, set: 'forest-floor' },
+    water: { colour: '#25343b', roughness: 0.06, env: 1.2 },
     'paint-yellow': { colour: '#e2b324', roughness: 0.55, env: 0.6 },
+    'paint-white': { colour: '#e9e9e4', roughness: 0.55, env: 0.6 },
+    // Buildings and barriers of the surroundings (osm-build.js).
+    roof: { colour: '#5a5e63', roughness: 0.8, env: 0.6, texture: 'grain', detail: 0.12, scale: 800 },
+    'roof-light': { colour: '#aeb2b5', metalness: 0.2, roughness: 0.6, env: 0.8, texture: 'grain', detail: 0.08, scale: 800 },
+    'concrete-wall': { colour: '#b9b6ae', roughness: 0.85, env: 0.6, texture: 'grain', detail: 0.2, scale: 600 },
+    hedge: { colour: '#3e5a2b', roughness: 0.95, env: 0.4, texture: 'turf', detail: 0.45, scale: 500 },
     cladding: { colour: '#959ca3', metalness: 0.35, roughness: 0.6, env: 0.8 }
   };
   // Defaults by the kind of item (meta.kind of cabinet3d.js, 'site', 'model', 'enclosure').
