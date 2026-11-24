@@ -367,6 +367,11 @@ Wiring.osmGround = (function () {
       polygon(sp, `${s.preset}|${layer}`, layer, a.rings);
       if (s.kind === 'apron') aprons.push(Object.assign({ b: S().bounds(a.rings[0]) }, a));
     });
+    // parking spaces: their outline painted
+    features.areas.forEach((a) => {
+      if (a.tags.amenity !== 'parking_space') return;
+      a.rings.forEach((ring) => ribbon(sp, `${white}|marking`, LAYER.marking, ring.concat([ring[0]]), 0.12 * MM));
+    });
     const roads = rules.roads || {};
     const texts = [];
     features.lines.forEach((l) => {

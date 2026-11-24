@@ -4,8 +4,9 @@ window.Wiring = window.Wiring || {};
 // to their height (height, else levels x levelHeight, else a default by building type or a rule
 // of the project), with walls textured by look (office, residential, industrial, hangar, tank;
 // canvas textures with window bays and storeys, tinted per building) and flat roofs; fences,
-// walls, hedges and barriers along their lines; aviation ground lights, street lamps, masts and
-// windsocks, whose lamps glow by night as soft points (they feed the bloom).
+// walls, hedges, kerbs, guard rails and barriers along their lines; street furniture (signs,
+// traffic signals, lift gates, gates, bollards, street cabinets); aviation ground lights, street
+// lamps, masts and windsocks, whose lamps glow by night as soft points (they feed the bloom).
 //   build(features, rules, material(preset), height(x, z) mm) -> { group, glow: Points, setWeather({ lights }),
 //     setWind(dirPlan [x, z], speed m/s) }
 Wiring.osmBuild = (function () {
@@ -251,7 +252,10 @@ Wiring.osmBuild = (function () {
       fence: { h: 2400, w: 0, preset: null },
       wall: { h: 2200, w: 250, preset: 'concrete-wall' },
       hedge: { h: 1600, w: 1000, preset: 'hedge' },
-      jersey_barrier: { h: 800, w: 600, preset: 'concrete-wall' }
+      jersey_barrier: { h: 800, w: 600, preset: 'concrete-wall' },
+      retaining_wall: { h: 900, w: 300, preset: 'concrete-wall' },
+      kerb: { h: 120, w: 150, preset: 'concrete-wall' },
+      guard_rail: { h: 750, w: 80, preset: 'galvanised' }
     };
     const buf = {};
     const posts = [];
@@ -465,14 +469,88 @@ Wiring.osmBuild = (function () {
     };
   }
 
+  // Street furniture from nodes: stop, give-way and traffic signs, traffic signals, lift gates,
+  // gates, bollards and street cabinets. A sign faces along the nearest road; a lift gate's boom
+  // lies across it.
+  function furniture(features, material, group) {
+    const S = Wiring.osmSite;
+    const roads = features.lines.filter((l) => l.tags.highway);
+    const along = (at) => {
+      let best = null;
+      roads.forEach((l) => {
+        const r = S.distToLine(at, l.points);
+        if (r.d < 25 * MM && (!best || r.d < best.d)) best = r;
+      });
+      return best ? best.dir : [1, 0];
+    };
+    const parts = { pole: [], plateRed: [], plateWhite: [], plateBlue: [], signal: [], boom: [], post: [], cabinet: [], bollard: [] };
+    const mx = (x, y, z, sx, sy, sz, yaw) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw || 0), new THREE.Vector3(sx, sy, sz));
+    features.nodes.forEach((n) => {
+      const t = n.tags;
+      const [x, z] = n.at;
+      const g = H(x, z);
+      const d = along(n.at);
+      const yaw = Math.atan2(-d[1], d[0]);
+      const sign = (plate, size, top) => {
+        parts.pole.push(mx(x, g, z, 30, top, 30));
+        parts[plate].push(mx(x, g + top - size / 2, z, size, size, 30, yaw + Math.PI / 2));
+      };
+      if (t.highway === 'stop') sign('plateRed', 750, 2300);
+      else if (t.highway === 'give_way') sign('plateWhite', 800, 2300);
+      else if (t.traffic_sign) sign(/^DE:2[0-9]{2}/.test(t.traffic_sign) || t.traffic_sign === 'maxspeed' ? 'plateWhite' : 'plateBlue', 600, 2300);
+      else if (t.highway === 'traffic_signals') {
+        parts.pole.push(mx(x, g, z, 45, 3200, 45));
+        parts.signal.push(mx(x, g + 2500, z, 300, 900, 250, yaw + Math.PI / 2));
+      } else if (t.barrier === 'lift_gate') {
+        parts.post.push(mx(x, g, z, 250, 1000, 250));
+        parts.boom.push(mx(x + (-d[1]) * 2000, g + 950, z + d[0] * 2000, 4000, 80, 80, yaw + Math.PI / 2));
+      } else if (t.barrier === 'gate' || t.barrier === 'border_control') {
+        parts.post.push(mx(x, g, z, 150, 2400, 150));
+      } else if (t.barrier === 'bollard') {
+        parts.bollard.push(mx(x, g, z, 120, 1000, 120));
+      } else if (t.man_made === 'street_cabinet') {
+        parts.cabinet.push(mx(x, g, z, 1000, 1300, 450, yaw));
+      }
+    });
+    const cyl = new THREE.CylinderGeometry(0.5, 0.5, 1, 10);
+    cyl.translate(0, 0.5, 0);
+    const box = new THREE.BoxGeometry(1, 1, 1);
+    const boxUp = box.clone().translate(0, 0.5, 0);
+    const disc = new THREE.CylinderGeometry(0.5, 0.5, 1, 24);
+    disc.rotateX(Math.PI / 2);
+    const mats = {
+      pole: material('galvanised'), post: material('galvanised'),
+      plateRed: new THREE.MeshStandardMaterial({ color: 0xc8102e, roughness: 0.5 }),
+      plateWhite: new THREE.MeshStandardMaterial({ color: 0xf2f2ee, roughness: 0.5 }),
+      plateBlue: new THREE.MeshStandardMaterial({ color: 0x1f4e9c, roughness: 0.5 }),
+      signal: new THREE.MeshStandardMaterial({ color: 0x23262a, roughness: 0.6 }),
+      boom: new THREE.MeshStandardMaterial({ color: 0xf4f4f0, roughness: 0.5 }),
+      cabinet: new THREE.MeshStandardMaterial({ color: 0x9aa3a8, roughness: 0.6, metalness: 0.2 }),
+      bollard: new THREE.MeshStandardMaterial({ color: 0xe8b923, roughness: 0.6 })
+    };
+    const geo = { pole: cyl, post: cyl, bollard: cyl, plateRed: disc, plateWhite: disc, plateBlue: disc, signal: box, boom: box, cabinet: boxUp };
+    Object.entries(parts).forEach(([k, list]) => {
+      if (!list.length) return;
+      const m = new THREE.InstancedMesh(geo[k], mats[k], list.length);
+      list.forEach((x, i) => m.setMatrixAt(i, x));
+      m.computeBoundingSphere();
+      m.castShadow = true;
+      m.receiveShadow = true;
+      m.raycast = () => {};
+      group.add(m);
+    });
+    return Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, v.length]));
+  }
+
   function build(features, rules, material, height) {
     H = height || (() => 0);
     const group = new THREE.Group();
     group.name = 'osm-built';
     buildings(features, rules, material, group);
     barriers(features, material, group);
+    const counts = furniture(features, material, group);
     const L = lamps(features, material, group);
-    return { group, glow: L.points, setWeather: (w) => L.setGlow(w && w.lights ? w.lights : 0), setWind: L.setWind };
+    return { group, glow: L.points, furniture: counts, setWeather: (w) => L.setGlow(w && w.lights ? w.lights : 0), setWind: L.setWind };
   }
 
   return { build, TYPES, LOOKS };

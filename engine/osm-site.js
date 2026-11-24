@@ -12,6 +12,7 @@ window.Wiring = window.Wiring || {};
 //     lines  [{ id, tags, points }]
 //     nodes  [{ id, tags, at: [x, z] }]
 //   Features whose bounds lie wholly beyond radius (m) are left out.
+//   merge(a, b)                       -> the features of b added to a, each element once
 // Helpers: ringArea, inRing, inArea (outer and holes), bounds, distToLine.
 Wiring.osmSite = (function () {
   'use strict';
@@ -165,5 +166,17 @@ Wiring.osmSite = (function () {
     return out;
   }
 
-  return { load, parse, ringArea, inRing, inArea, bounds, distToLine };
+  // Features of a second extract added to the first, each element once (by its id).
+  function merge(a, b) {
+    const out = { areas: a.areas.slice(), lines: a.lines.slice(), nodes: a.nodes.slice() };
+    ['areas', 'lines', 'nodes'].forEach((k) => {
+      const seen = new Set(out[k].map((f) => String(f.id)));
+      b[k].forEach((f) => {
+        if (!seen.has(String(f.id))) out[k].push(f);
+      });
+    });
+    return out;
+  }
+
+  return { load, parse, merge, ringArea, inRing, inArea, bounds, distToLine };
 })();

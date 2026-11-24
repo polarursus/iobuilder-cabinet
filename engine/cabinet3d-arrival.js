@@ -34,6 +34,7 @@ Wiring.cabinet3dArrival = (function () {
       return null;
     }
     const S = result.samples;
+    const notes = A.notes || {};
     const sm = result.summary;
     const T = sm.duration;
     box.hidden = false;
@@ -158,6 +159,7 @@ Wiring.cabinet3dArrival = (function () {
         ['Rate', `${fmt(x.rate, 2)} deg/s needed (planning ${camera.rate})`],
         ['Accel', `${fmt(x.accel, 2)} deg/s2 needed`],
         ['Distance', `${fmt(x.dist, 1)} m, centre ${fmt(x.elev, 2)} deg to the axis (field +-${sight.halfV.toFixed(2)})`],
+        ['Lower edge', `${fmt(x.edgeLow, 2)} deg${x.edgeLow < -sight.halfV ? `: outside the field${notes.lowerEdge ? `; ${notes.lowerEdge}` : ''}` : ', in the field'}`],
         ['Frame', `tyre ${fmt(x.fill * 100, 0)} % of the frame height${x.fill >= 1 ? ', fills it' : ''}; ${x.inSector && x.inField && !x.blocked ? (x.onTarget ? 'in view' : 'head catching up') : 'not in view'}`]
       ];
       readout.innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');

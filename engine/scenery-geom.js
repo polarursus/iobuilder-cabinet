@@ -244,7 +244,9 @@ Wiring.sceneryGeom = (function () {
   // The site from the OpenStreetMap extract: ground, buildings, lights, trees, aircraft, grass.
   function buildSite(spec, raw, n, east, group, ground, H, X, T) {
     const o = spec.osm;
-    const features = Wiring.osmSite.parse(raw, spec.location, n, o.radius || 2000);
+    // raw: the extract, or { main, detail } with the near-field detail (drawn within detail.radius)
+    let features = Wiring.osmSite.parse(raw.main || raw, spec.location, n, o.radius || 2000);
+    if (raw.detail && o.detail) features = Wiring.osmSite.merge(features, Wiring.osmSite.parse(raw.detail, spec.location, n, o.detail.radius || 300));
     const material = (preset) => M().material(preset, null, { context: true });
     const flatGround = Wiring.osmGround.build(features, o, material, { north: n, east, height: X.terrain ? H : null, tin: T });
     flatGround.meshes.forEach((m) => {

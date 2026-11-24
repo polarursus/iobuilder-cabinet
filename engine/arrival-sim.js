@@ -20,7 +20,8 @@ window.Wiring = window.Wiring || {};
 // The nose wheel follows the path; the main gear trails it at the wheelbase (it cuts the corner
 // like a towed axle). A sample: t, s (m along), v (m/s), nose and main [x, z], heading [fx, fz],
 // target, tyre [x, y, z] mm, head (deg), rate (deg/s), accel (deg/s2), dist (m), elev (deg, the
-// tyre centre against the horizontal optical axis), fill (tyre diameter / frame height), inSector,
+// tyre centre against the horizontal optical axis), edgeLow (deg, its lower edge), fill (tyre
+// diameter / frame height), inSector,
 // inField (vertically), blocked, cmd (the head limited to the planning rate).
 Wiring.arrivalSim = (function () {
   'use strict';
@@ -138,9 +139,10 @@ Wiring.arrivalSim = (function () {
       const dy = ty.y - C.lens;
       const dist = Math.hypot(horiz, dy) / 1000;
       const elev = Math.atan2(dy, horiz) * D;
+      const edgeLow = Math.atan2(dy - (ty.d * 1000) / 2, horiz) * D;
       const frameH = 2 * dist * Math.tan(C.halfV / D);
       const blocked = (C.blocked || []).some(([a, b]) => [-360, 0, 360].some((k) => phi + k >= a && phi + k <= b));
-      return { phi, head, dist, elev, fill: ty.d / frameH, blocked };
+      return { phi, head, dist, elev, edgeLow, fill: ty.d / frameH, blocked };
     };
     // the moments each tyre passes closest
     const seq = o.sequence;
@@ -203,7 +205,8 @@ Wiring.arrivalSim = (function () {
         from: mine.length ? mine[0].t : null, to: mine.length ? mine[mine.length - 1].t : null,
         inView: seen.length * dt, closest: closest[seq.indexOf(name)].d,
         fillAtClosest: Math.max(0, ...mine.map((x) => x.fill)),
-        elevRange: mine.length ? [Math.min(...mine.map((x) => x.elev)), Math.max(...mine.map((x) => x.elev))] : null
+        elevRange: mine.length ? [Math.min(...mine.map((x) => x.elev)), Math.max(...mine.map((x) => x.elev))] : null,
+        lowEdgeOut: mine.filter((x) => x.edgeLow < -C.halfV).length * dt
       };
     });
     // where the path leaves (or enters) the sector, for the nose wheel's line of sight

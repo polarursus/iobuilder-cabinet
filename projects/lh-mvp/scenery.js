@@ -57,6 +57,8 @@ Wiring.scenery = (function () {
     osm: {
       file: 'projects/lh-mvp/site-osm/osm.json',
       radius: 2000,
+      // the second extract (user, 2026-11-24): the near-field detail, drawn within 300 m
+      detail: { file: 'projects/lh-mvp/site-osm/detail.json', radius: 300 },
       ground: { radius: 8 * KM, material: 'paving', y: -60 },
       // the paved strip the unit stands on (unmapped between the taxiway and the apron)
       pad: { half: 8, material: 'concrete', scale: 5 * M },
@@ -111,6 +113,8 @@ Wiring.scenery = (function () {
       },
       // nose gear, then the near (left) main gear's outboard tyre, then the far gear's inboard one
       sequence: ['nose', 'main-left', 'main-right'],
+      // the camera has no tilt; the tyre's lower edge does not matter for the inspection (user)
+      notes: { lowerEdge: 'not needed (user)' },
       dt: 0.05
     },
     // Terrain (tools/terrain-build.js; sources, licences and hashes in site-terrain/SOURCE.txt):

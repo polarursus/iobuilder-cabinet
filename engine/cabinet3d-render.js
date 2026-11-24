@@ -367,7 +367,10 @@ Wiring.cabinet3dRender = (function () {
       say('Loading the render passes, the sky, the textures and the site map');
       // the site map, its terrain and the aircraft model, before the surroundings are built
       const sources = () => (built ? null : Promise.all([
-        S.osm && S.osm.file && !osmRaw ? Wiring.osmSite.load(S.osm.file).then((raw) => { osmRaw = raw; }, () => { osmRaw = null; }) : null,
+        S.osm && S.osm.file && !osmRaw ? Promise.all([
+          Wiring.osmSite.load(S.osm.file),
+          S.osm.detail && S.osm.detail.file ? Wiring.osmSite.load(S.osm.detail.file).catch(() => null) : null
+        ]).then(([main, detail]) => { osmRaw = { main, detail }; }, () => { osmRaw = null; }) : null,
         S.terrain && S.terrain.file && Wiring.siteTerrain && !terrain ? Wiring.siteTerrain.load(S.terrain.file).then((t) => { terrain = t; }) : null,
         S.osm && S.osm.traffic && S.osm.traffic.model && Wiring.sceneryAircraftModel && !aircraft ? Wiring.sceneryAircraftModel.load(S.osm.traffic.model).then((m) => { aircraft = m; }) : null
       ]));
