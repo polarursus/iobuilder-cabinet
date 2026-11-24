@@ -102,7 +102,10 @@ the project's Node-only `tower-sim.js` and its results folder). `tools/sim/` is 
 menu runner (it remembers the last choice; 7 = build, export, validate, run all, collect; flags
 `--build --export --validate --all --run <id> --collect --cell 4 --coarse 8 --jobs 2` for scripts).
 `tools/sim-export.js` voxelises the site parts (`tools/lib/voxel-prims.js`, `glb-voxel.js`,
-`sim-grid.js`). The lh-mvp study models the box and the tower in one domain: `tower-sim.js` builds
+`sim-grid.js`; a step may take another model file such as a scan's light copy (`model`), fill a
+scan with open ends layer by layer across an axis (`fill: { slices: 1 }`), keep a box of it as
+its own part (`clip`, `id`, `label`) and set a material per primitive (`materialOf`)). The lh-mvp
+study models the box and the tower in one domain: `tower-sim.js` builds
 the box from the 3D cabinet layout (`tools/lib/sim-project.js` loads the engine modules it needs);
 the climate unit, booster, hose, conduit and box fans are lumped links (`tools/sim/src/links.cpp`),
 the box breather is a vent. Each run is solved on an 8 mm grid, then on a finer one from it
@@ -132,7 +135,9 @@ take a change of these routes. Every run records the site inputs it depends on (
 `siteClimate.siteKey(env)`, the place, time zone, home bearing and north while the sun is up);
 `engine/sim-results.js` marks a run whose record no longer fits the current site as `stale`
 (`siteClimate.siteChanged`), the estimate leaves it out (`staleRuns()` lists it) and the Air result
-lists it last, marked stale; such a run has to be computed again.
+lists it last, marked stale; such a run has to be computed again. A place moved within 0.01 deg keeps
+the runs; the record holds no geometry, so after a change of the tower or the box the on-demand runs
+have to be computed again by hand.
 
 ## 3D fans and exploded view
 
