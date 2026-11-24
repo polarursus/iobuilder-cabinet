@@ -22,7 +22,7 @@ Wiring.scenery = (function () {
     areas: [
       // Apron the unit stands on (5 m slabs) and the taxiway beyond a grass strip, on the south.
       { outline: [[-60 * M, -18 * M], [60 * M, -18 * M], [60 * M, 30 * M], [-60 * M, 30 * M]], material: 'concrete', scale: 5 * M },
-      { outline: [[-400 * M, -46 * M], [400 * M, -46 * M], [400 * M, -24 * M], [-400 * M, -24 * M]], material: 'concrete', colour: '#a7a59f', scale: 7.5 * M }
+      { outline: [[-400 * M, -46 * M], [400 * M, -46 * M], [400 * M, -24 * M], [-400 * M, -24 * M]], material: 'asphalt' }
     ],
     lines: [
       { points: [[-400 * M, -35 * M], [400 * M, -35 * M]], width: 150 },

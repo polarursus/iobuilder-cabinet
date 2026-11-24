@@ -18,30 +18,32 @@ Wiring.cabinet3dMaterials = (function () {
   'use strict';
 
   const SIZE = 256;
-  // env: how strongly the studio room lights the surface (metals live on it, plastics less so).
+  // env: how strongly the studio room lights the surface (metals live on it, plastics less so);
+  // set: the photographic texture set of the rendered view (cabinet3d-pbr.js).
   const PRESETS = {
     plastic: { roughness: 0.55, env: 0.7, texture: 'grain', detail: 0.05, scale: 30 },
     'plastic-light': { colour: '#d6d9dc', roughness: 0.6, env: 0.7, texture: 'grain', detail: 0.05, scale: 30 },
     'plastic-white': { colour: '#eceeea', roughness: 0.55, env: 0.7, texture: 'grain', detail: 0.04, scale: 30 },
     'plastic-dark': { colour: '#3a3d42', roughness: 0.5, env: 0.8, texture: 'grain', detail: 0.08, scale: 30 },
     'fan-black': { colour: '#2b2e33', roughness: 0.55, env: 0.8, texture: 'grain', detail: 0.08, scale: 20 },
-    'powder-ral7035': { colour: '#cbd0cc', roughness: 0.6, env: 0.7, texture: 'powder', detail: 0.06, scale: 24 },
-    'powder-white': { colour: '#ecebe6', roughness: 0.55, env: 0.7, texture: 'powder', detail: 0.05, scale: 24 },
-    powder: { roughness: 0.55, env: 0.7, texture: 'powder', detail: 0.05, scale: 24 },
-    'stainless-brushed': { colour: '#d3d7db', metalness: 0.7, roughness: 0.36, env: 1.6, texture: 'brushed', detail: 0.08, scale: 40 },
-    aluminium: { colour: '#d6dadf', metalness: 0.55, roughness: 0.42, env: 1.5, texture: 'brushed', detail: 0.05, scale: 40 },
-    galvanised: { colour: '#c4cbd2', metalness: 0.7, roughness: 0.45, env: 1.5, texture: 'spangle', detail: 0.06, scale: 120 },
-    'steel-dark': { colour: '#6a7078', metalness: 0.75, roughness: 0.4, env: 1.4 },
+    'powder-ral7035': { colour: '#cbd0cc', roughness: 0.6, env: 0.7, texture: 'powder', detail: 0.06, scale: 24, set: 'powder' },
+    'powder-white': { colour: '#ecebe6', roughness: 0.55, env: 0.7, texture: 'powder', detail: 0.05, scale: 24, set: 'powder' },
+    powder: { roughness: 0.55, env: 0.7, texture: 'powder', detail: 0.05, scale: 24, set: 'powder' },
+    'stainless-brushed': { colour: '#d3d7db', metalness: 0.7, roughness: 0.36, env: 1.6, texture: 'brushed', detail: 0.08, scale: 40, set: 'brushed' },
+    aluminium: { colour: '#d6dadf', metalness: 0.55, roughness: 0.42, env: 1.5, texture: 'brushed', detail: 0.05, scale: 40, set: 'brushed' },
+    galvanised: { colour: '#c4cbd2', metalness: 0.7, roughness: 0.45, env: 1.5, texture: 'spangle', detail: 0.06, scale: 120, set: 'brushed' },
+    'steel-dark': { colour: '#6a7078', metalness: 0.75, roughness: 0.4, env: 1.4, set: 'brushed' },
     'foam-black': { colour: '#2c2e31', roughness: 0.95, env: 0.5, texture: 'foam', detail: 0.35, scale: 16 },
-    epdm: { colour: '#2a2c2f', roughness: 0.85, env: 0.6, texture: 'grain', detail: 0.1, scale: 10 },
+    epdm: { colour: '#2a2c2f', roughness: 0.85, env: 0.6, texture: 'grain', detail: 0.1, scale: 10, set: 'rubber' },
     glass: { colour: '#dcedf4', roughness: 0.04, env: 1.8, opacity: 0.22 },
     mirror: { colour: '#e9eef2', metalness: 1, roughness: 0.04, env: 1.8 },
     'pcb-mask': { colour: '#1e5a3a', roughness: 0.38, env: 0.9, texture: 'weave', detail: 0.12, scale: 5 },
     enig: { colour: '#d9b56b', metalness: 1, roughness: 0.28, env: 1.6 },
     copper: { colour: '#c47a4b', metalness: 0.9, roughness: 0.34, env: 1.5, texture: 'brushed', detail: 0.06, scale: 20 },
     // Ground scenery (scenery-geom.js).
-    concrete: { colour: '#a09d96', roughness: 0.85, env: 0.6, texture: 'slab', detail: 0.25, scale: 5000 },
-    grass: { colour: '#6f8a4a', roughness: 0.95, env: 0.5, texture: 'turf', detail: 0.3, scale: 900 },
+    concrete: { colour: '#ffffff', roughness: 0.85, env: 0.6, texture: 'slab', detail: 0.25, scale: 5000, set: 'concrete' },
+    asphalt: { colour: '#ffffff', roughness: 0.8, env: 0.6, texture: 'grain', detail: 0.1, scale: 400, set: 'asphalt' },
+    grass: { colour: '#ffffff', roughness: 0.95, env: 0.5, texture: 'turf', detail: 0.3, scale: 900, set: 'grass' },
     'paint-yellow': { colour: '#e2b324', roughness: 0.55, env: 0.6 },
     cladding: { colour: '#959ca3', metalness: 0.35, roughness: 0.6, env: 0.8 }
   };
@@ -219,6 +221,20 @@ Wiring.cabinet3dMaterials = (function () {
     return textures.get(name);
   }
 
+  // Wet (darker and glossy, mostly upward faces), snow on upward faces, frost as a pale rough film.
+  const WEATHER = [
+    '\tfloat wxUp = clamp( ( normalize( vWxNormal ).y - 0.3 ) / 0.55, 0.0, 1.0 );',
+    '\tfloat wxS = wxSnow * wxUp;',
+    '\tfloat wxW = wxWet * ( 0.45 + 0.55 * wxUp ) * ( 1.0 - wxS );',
+    '\tfloat wxF = wxFrost * ( 0.35 + 0.65 * wxUp ) * ( 1.0 - wxS );',
+    '\tdiffuseColor.rgb *= 1.0 - 0.5 * wxW;',
+    '\troughnessFactor = mix( roughnessFactor, 0.15, wxW );',
+    '\tdiffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.82, 0.87, 0.92 ), 0.55 * wxF );',
+    '\troughnessFactor = mix( roughnessFactor, 0.92, wxF );',
+    '\tdiffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.78, 0.8, 0.84 ), wxS );',
+    '\troughnessFactor = mix( roughnessFactor, 0.85, wxS );'
+  ].join('\n');
+
   // Weather of the rendered view, the same uniforms in every material: wet (darker and glossier,
   // most on upward faces), snow (settles on upward faces), frost (a pale rough film). All zero in
   // the working view.
@@ -227,9 +243,19 @@ Wiring.cabinet3dMaterials = (function () {
   // Shader additions of every material: the weather, and when tex is given the detail texture,
   // sampled on the three planes of the object frame and blended by the normal, shading the colour
   // and the roughness a little.
-  function decorate(mat, tex, scale, detail) {
+  // While Render is on (setRendered) a preset with a texture set takes the set in place of its
+  // procedural detail; the programs differ by that state, so the switch recompiles them.
+  let rendered = false;
+  const P = () => Wiring.cabinet3dPbr;
+  const usePbr = (set) => rendered && !!set && !!P() && P().ready(set);
+
+  function decorate(mat, tex, scale, detail, set) {
     mat.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, weather);
+      if (usePbr(set)) {
+        decoratePbr(shader, set);
+        return;
+      }
       if (tex) {
         shader.uniforms.triMap = { value: tex };
         shader.uniforms.triScale = { value: 1 / scale };
@@ -250,20 +276,26 @@ Wiring.cabinet3dMaterials = (function () {
         .replace('#include <roughnessmap_fragment>', [
           '#include <roughnessmap_fragment>',
           tex ? '\troughnessFactor = clamp( roughnessFactor + ( triT - 0.5 ) * triDetail, 0.03, 1.0 );' : '',
-          '\tfloat wxUp = clamp( ( normalize( vWxNormal ).y - 0.3 ) / 0.55, 0.0, 1.0 );',
-          '\tfloat wxS = wxSnow * wxUp;',
-          '\tfloat wxW = wxWet * ( 0.45 + 0.55 * wxUp ) * ( 1.0 - wxS );',
-          '\tfloat wxF = wxFrost * ( 0.35 + 0.65 * wxUp ) * ( 1.0 - wxS );',
-          '\tdiffuseColor.rgb *= 1.0 - 0.38 * wxW;',
-          '\troughnessFactor = mix( roughnessFactor, 0.1, wxW );',
-          '\tdiffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.82, 0.87, 0.92 ), 0.55 * wxF );',
-          '\troughnessFactor = mix( roughnessFactor, 0.92, wxF );',
-          '\tdiffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.78, 0.8, 0.84 ), wxS );',
-          '\troughnessFactor = mix( roughnessFactor, 0.85, wxS );'
+          WEATHER
         ].join('\n'))
         .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n\tmetalnessFactor *= 1.0 - max( wxS, 0.6 * wxF );');
     };
-    mat.customProgramCacheKey = () => (tex ? 'triplanar-wx' : 'wx');
+    mat.customProgramCacheKey = () => (usePbr(set) ? `pbr-${set}` : tex ? 'triplanar-wx' : 'wx');
+  }
+
+  function decoratePbr(shader, set) {
+    const c = P().chunks(set);
+    Object.assign(shader.uniforms, P().uniforms(set), c.reflect ? Wiring.cabinet3dReflect.uniforms() : {});
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>\nvarying vec3 vTriPos;\nvarying vec3 vTriNormal;\nvarying vec3 vWxNormal;\n${c.vertexPars}`)
+      .replace('#include <project_vertex>', `#include <project_vertex>\n\tvTriPos = transformed;\n\tvTriNormal = objectNormal;\n\tvWxNormal = normalize( mat3( modelMatrix ) * objectNormal );\n${c.vertex}`);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>\nuniform float wxWet, wxSnow, wxFrost;\nvarying vec3 vTriPos;\nvarying vec3 vTriNormal;\nvarying vec3 vWxNormal;\n${c.fragmentPars}`)
+      .replace('#include <map_fragment>', `#include <map_fragment>\n${c.colour}`)
+      .replace('#include <roughnessmap_fragment>', ['#include <roughnessmap_fragment>', c.roughness, WEATHER].join('\n'))
+      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n\tmetalnessFactor *= 1.0 - max( wxS, 0.6 * wxF );')
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${c.normal}`)
+      .replace('#include <opaque_fragment>', `${c.output}\n#include <opaque_fragment>`);
   }
 
   function setWeather(w) {
@@ -295,8 +327,8 @@ Wiring.cabinet3dMaterials = (function () {
         transparent: see, opacity: see ? opacity : 1, depthWrite: !see
       });
       m.userData.preset = name;
-      if (p.texture && PATTERNS[p.texture]) decorate(m, texture(p.texture), scale, p.detail || 0.05);
-      else decorate(m, null);
+      if (p.texture && PATTERNS[p.texture]) decorate(m, texture(p.texture), scale, p.detail || 0.05, p.set);
+      else decorate(m, null, 0, 0, p.set);
       cache.set(key, m);
     }
     return cache.get(key);
@@ -326,5 +358,12 @@ Wiring.cabinet3dMaterials = (function () {
 
   const has = (name) => !!PRESETS[name] || !!(settings().presets || {})[name];
 
-  return { material, forItem, forModel, keyFor, sourceHex, has, setWeather, presets: () => Object.keys(PRESETS) };
+  // Render on or off: the texture sets in or out (the caller recompiles the materials).
+  function setRendered(on) {
+    rendered = !!on;
+  }
+
+  const loadTextures = () => (P() ? P().load(Wiring.section3d && Wiring.section3d.stage() ? Wiring.section3d.stage().renderer : null) : Promise.resolve());
+
+  return { material, forItem, forModel, keyFor, sourceHex, has, setWeather, setRendered, loadTextures, presets: () => Object.keys(PRESETS) };
 })();
