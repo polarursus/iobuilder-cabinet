@@ -24,14 +24,17 @@ Wiring.cabinet3dReflect = (function () {
     vertex: '\tvReflectWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;',
     fragmentPars: 'uniform sampler2D reflectMap;\nuniform mat4 reflectMatrix;\nuniform float reflectOn;\nvarying vec3 vReflectWorld;',
     // Before the light leaves the fragment: Schlick Fresnel of water on the surface.
+    // Water stands in the low spots (a slow noise): there the mirror is sharp and strong, between
+    // them the film is thin and the image blurred and weak.
     output: [
       '\tif ( reflectOn > 0.0 && wxW > 0.01 ) {',
       '\t\tvec4 rc = reflectMatrix * vec4( vReflectWorld, 1.0 );',
-      '\t\tvec2 ruv = rc.xy / rc.w + normal.xy * 0.02;',
-      '\t\tfloat rlod = clamp( roughnessFactor * 7.0, 0.0, 6.0 );',
+      '\t\tfloat puddle = smoothstep( 0.45, 0.75, pbrNoise( vReflectWorld.xz * 0.00035 ) * 0.7 + pbrNoise( vReflectWorld.xz * 0.0013 ) * 0.3 ) * wxW;',
+      '\t\tvec2 ruv = rc.xy / rc.w + normal.xz * 0.015 * ( 1.0 - puddle );',
+      '\t\tfloat rlod = clamp( roughnessFactor * 7.0 + 2.5 * ( 1.0 - puddle ), 0.0, 6.5 );',
       '\t\tvec3 rcol = textureLod( reflectMap, ruv, rlod ).rgb;',
       '\t\tfloat rf = 0.02 + 0.98 * pow( 1.0 - saturate( dot( normal, normalize( vViewPosition ) ) ), 5.0 );',
-      '\t\toutgoingLight = mix( outgoingLight, rcol, saturate( rf * wxW * 1.4 ) );',
+      '\t\toutgoingLight = mix( outgoingLight, rcol, saturate( rf * wxW * ( 0.3 + 0.6 * puddle ) ) );',
       '\t}'
     ].join('\n')
   };

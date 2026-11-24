@@ -19,10 +19,14 @@ Wiring.cabinet3dRender = (function () {
   'use strict';
 
   const BOOT = './three-render-boot.js';
-  const DEFAULT_SKY = 'vendor/polyhaven/qwantani_noon_puresky_2k.hdr';
   const FAR = 1.6e6;
+  // With a mapped site the ground reaches the horizon.
+  const SITE_FAR = 1.2e7;
   const WORK_FAR = 50000;
+  // The sun's cascades cover the view out to a few times the orbit distance, between these.
   const SHADOW_RANGE = 30000;
+  const SHADOW_MAX = 600000;
+  const SHADOW_SITE = 90000;
   const SUN_DISC = 0.0047;
   // Height of the paved ground in the site frame (scenery areas), the plane of its mirror image.
   const PAVED_Y = -4;
@@ -56,6 +60,7 @@ Wiring.cabinet3dRender = (function () {
     const photoBtn = box.querySelector('[data-render="photo"]');
     const photoTitle = photoBtn ? photoBtn.title : '';
     const sceneryBtn = container.querySelector('[data-render="scenery"]');
+    const attribution = container.querySelector('[data-attribution]');
     if (sceneryBtn) sceneryBtn.hidden = false;
     const note = box.querySelector('.c3d-render-note');
     const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -67,7 +72,6 @@ Wiring.cabinet3dRender = (function () {
     const groundY = new THREE.Vector3(0, 0, 0).applyMatrix4(frame).y;
     let on = false;
     let built = null;
-    let hdr = null;
     let busy = null;
     let version = 0;
     let look = null;
@@ -76,6 +80,11 @@ Wiring.cabinet3dRender = (function () {
     let last = 0;
     let accRaf = 0;
     let plainRequest = null;
+    let osmRaw = null;
+    let skyEnv = null;
+    let probe = null;
+    let probeTimer = 0;
+    let probeLast = 0;
 
     const say = (text) => {
       if (!note) return;
@@ -98,7 +107,7 @@ Wiring.cabinet3dRender = (function () {
     }
 
     function build() {
-      const scenery = Wiring.sceneryGeom.build(S, S.north);
+      const scenery = Wiring.sceneryGeom.build(S, S.north, osmRaw);
       scenery.group.applyMatrix4(frame);
       const sun = new THREE.SunLight(0xfff4e5, LIGHT);
       sun.castShadow = true;
@@ -109,10 +118,10 @@ Wiring.cabinet3dRender = (function () {
       sun.shadow.normalBias = 3;
       sun.shadow.radius = 2;
       const sky = Wiring.cabinet3dSky.create(renderer);
+      // The sky's light feeds the reflection probe, which lights the scene.
       sky.onEnvironment((tex) => {
-        if (!on) return;
-        scene.environment = tex;
-        stage.requestRender();
+        skyEnv = tex;
+        if (on) scheduleProbe();
       });
       const precip = Wiring.cabinet3dPrecip.create(stage, groundY);
       const reflect = Wiring.cabinet3dReflect.create(stage);
@@ -121,6 +130,7 @@ Wiring.cabinet3dRender = (function () {
       const P = Wiring.cabinet3dPbr;
       const photo = Wiring.cabinet3dPhoto.create(stage, {
         hide: () => [sky.dome, precip.group, sun]
+          .concat(scenery.site ? [scenery.site.grass.group, scenery.site.trees.group, scenery.site.glow] : [])
           .concat(stage.cut && stage.cut.objects ? stage.cut.objects() : [])
           .concat(scene.children.filter((o) => /^(sim-|cfd-)/.test(o.name) || o.userData.meter)),
         ground: () => scenery.ground,
@@ -134,11 +144,52 @@ Wiring.cabinet3dRender = (function () {
       return { pipeline: Wiring.cabinet3dRenderPipeline.create(stage), scenery, lamps: scenery.lamps(), sun, sky, precip, reflect, photo, saved: null };
     }
 
+    // Reflection probe: the surroundings seen from beside the unit (the unit, the weather and the
+    // overlays left out), prefiltered, as the scene's image-based light: metal and glass mirror
+    // the apron, the buildings and the sky, and the ground's bounce lights the unit from below.
+    // Taken again after a change of the environment, at most every PROBE_MS.
+    const PROBE_MS = 2500;
+    const probeAt = new THREE.Vector3(0, 1800, 0).applyMatrix4(frame);
+    function updateProbe() {
+      probeTimer = 0;
+      if (!on || !built || !skyEnv) return;
+      probeLast = performance.now();
+      if (!probe) {
+        const target = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType });
+        probe = { target, camera: new THREE.CubeCamera(50, SITE_FAR, target), pmrem: new THREE.PMREMGenerator(renderer), env: null };
+        probe.camera.position.copy(probeAt);
+        scene.add(probe.camera);
+      }
+      const hide = Object.values(stage.sections).concat(built.precip.group, stage.cut && stage.cut.objects ? stage.cut.objects() : [])
+        .concat(scene.children.filter((o) => /^(sim-|cfd-)/.test(o.name) || o.userData.meter));
+      const shown = hide.map((o) => o.visible);
+      hide.forEach((o) => { o.visible = false; });
+      const autoShadow = renderer.shadowMap.autoUpdate;
+      renderer.shadowMap.autoUpdate = false;
+      const kept = renderer.getRenderTarget();
+      scene.environment = skyEnv;
+      probe.camera.update(renderer, scene);
+      renderer.setRenderTarget(kept);
+      renderer.shadowMap.autoUpdate = autoShadow;
+      hide.forEach((o, i) => { o.visible = shown[i]; });
+      const env = probe.pmrem.fromCubemap(probe.target.texture);
+      if (probe.env) probe.env.dispose();
+      probe.env = env;
+      scene.environment = env.texture;
+      stage.requestRender();
+    }
+    function scheduleProbe() {
+      if (probeTimer) return;
+      probeTimer = setTimeout(updateProbe, Math.max(30, PROBE_MS - (performance.now() - probeLast)));
+    }
+
     const sunDir = new THREE.Vector3(0, 1, 0);
 
     function renderFrame() {
       const b = built;
       camera.updateMatrixWorld();
+      // the sky's drifting clouds come in bands, one per frame
+      if (b.sky.bakeStep()) nextFrame();
       if (b.photo.tracing()) {
         b.photo.draw();
         const k = b.photo.samples();
@@ -149,9 +200,11 @@ Wiring.cabinet3dRender = (function () {
       const cut = stage.cut && stage.cut.isOn && stage.cut.isOn();
       b.sun.castShadow = b.sun.visible && !cut;
       b.sun.position.copy(sunDir);
+      b.sun.shadow.camera.far = Math.min(SHADOW_MAX, Math.max(b.scenery.site ? SHADOW_SITE : SHADOW_RANGE, 6 * camera.position.distanceTo(stage.controls.target)));
+      if (sceneryOn) b.scenery.update(camera);
       const wet = sceneryOn ? look.surface.wet : 0;
       b.pipeline.draw({
-        look, sunDir, groundY, lamps: sceneryOn && look.lights > 0.01 ? b.lamps : [], sun: b.sun, sunRadius: SUN_DISC,
+        look, sunDir, groundY, animated: b.animating, lamps: sceneryOn && look.lights > 0.01 ? b.lamps : [], sun: b.sun, sunRadius: SUN_DISC,
         reflect: { pass: b.reflect, y: groundY + PAVED_Y, wet, hide: b.scenery.ground.concat(b.precip.group) }
       });
       // While the view stands still the next frames refine the image (accumulation).
@@ -190,7 +243,7 @@ Wiring.cabinet3dRender = (function () {
       if (!built || !photoBtn) return;
       photoBtn.setAttribute('aria-pressed', String(value));
       if (value) {
-        built.photo.start(look, sunDir, hdr).then(() => stage.requestRender());
+        built.photo.start(look, sunDir, built.sky.snapshot()).then(() => stage.requestRender());
       } else {
         built.photo.stop();
         photoBtn.title = photoTitle;
@@ -199,17 +252,34 @@ Wiring.cabinet3dRender = (function () {
       }
     }
 
+    // Rain, snow and the swaying grass move on their own: their frames keep the accumulation
+    // going with a floor on the new frame's weight (cabinet3d-render-pipeline.js) instead of
+    // starting it again.
+    const drifting = () => !!look && look.cloud > 0.01 && look.precip.wind > 0;
+    const moving = () => !!built && ((sceneryOn && (built.precip.active() || built.scenery.animated())) || drifting());
+    const windWorld = new THREE.Vector3();
     function tick(now) {
       raf = 0;
       if (!on || !built) return;
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
       last = now;
-      if (!stage.paused && built.precip.tick(dt)) stage.requestRender();
-      if (built.precip.active() && !reduced) raf = requestAnimationFrame(tick);
+      if (!stage.paused) {
+        const own = sceneryOn && (built.precip.active() || built.scenery.animated());
+        if (built.precip.active()) built.precip.tick(dt);
+        built.scenery.tick(now / 1000);
+        windWorld.set(look.precip.windTo[0], 0, look.precip.windTo[1]).transformDirection(frame).multiplyScalar(look.precip.wind);
+        const drift = drifting() && built.sky.tick(now / 1000, [windWorld.x, windWorld.z]);
+        if (own || drift || built.sky.pending()) {
+          built.animating = true;
+          if (plainRequest) plainRequest();
+        }
+      }
+      if (moving() && !reduced) raf = requestAnimationFrame(tick);
+      else built.animating = false;
     }
 
     function animate() {
-      if (raf || reduced || !built || !built.precip.active()) return;
+      if (raf || reduced || !moving()) return;
       last = 0;
       raf = requestAnimationFrame(tick);
     }
@@ -219,17 +289,20 @@ Wiring.cabinet3dRender = (function () {
       if (photoBtn && photoBtn.getAttribute('aria-pressed') === 'true') setPhoto(false);
       look = Wiring.renderWeather.look(e, S);
       sunDir.set(look.sun.dir[0], look.sun.dir[1], look.sun.dir[2]).transformDirection(frame);
-      built.sky.update(look, sunDir, hdr);
+      built.sky.update(look, sunDir);
       const sun = built.sun;
       sun.visible = look.sun.intensity > 0.003;
       sun.intensity = look.sun.intensity * LIGHT;
       sun.color.setRGB(look.sun.colour[0], look.sun.colour[1], look.sun.colour[2]);
       const L = stage.lights;
-      L.hemi.intensity = look.ambient * LIGHT;
+      // The sky's image-based light carries the daylight; the hemisphere light only lifts the night.
+      L.hemi.intensity = look.ambient * LIGHT * (0.15 + 0.85 * (1 - look.day));
       L.hemi.color.setRGB(look.fog.colour[0], look.fog.colour[1], look.fog.colour[2]).lerp(new THREE.Color(1, 1, 1), 0.5);
       L.key.intensity = 0;
       L.fill.intensity = 0;
       built.scenery.setWeather({ lights: look.lights });
+      const windPlan = new THREE.Vector3(look.precip.windTo[0], 0, look.precip.windTo[1]);
+      built.scenery.setWind([windPlan.x, windPlan.z], look.precip.wind);
       if (M && M.setWeather) M.setWeather(look.surface);
       const windTo = new THREE.Vector3(look.precip.windTo[0], 0, look.precip.windTo[1]).transformDirection(frame);
       built.precip.set(look.precip, look.precip.wind, [windTo.x, windTo.z]);
@@ -261,6 +334,7 @@ Wiring.cabinet3dRender = (function () {
           const s = built.saved;
           scene.remove(built.scenery.group, built.sun, built.sky.dome, built.precip.group);
           scene.environment = s.environment;
+          if (attribution) attribution.hidden = true;
           renderer.shadowMap.enabled = false;
           camera.far = WORK_FAR;
           camera.updateProjectionMatrix();
@@ -280,11 +354,12 @@ Wiring.cabinet3dRender = (function () {
       on = true;
       const mine = ++version;
       toggle.setAttribute('aria-pressed', 'true');
-      say('Loading the render passes, the sky and the textures');
-      busy = busy || loadAddons().then(() => {
+      say('Loading the render passes, the sky, the textures and the site map');
+      busy = busy || loadAddons().then(() => (S.osm && S.osm.file && !osmRaw && !built
+        ? Wiring.osmSite.load(S.osm.file).then((raw) => { osmRaw = raw; }, () => { osmRaw = null; })
+        : null)).then(() => {
         if (!built) built = build();
         const jobs = [];
-        if (!hdr) jobs.push(Wiring.cabinet3dSky.load(S.sky || DEFAULT_SKY).then((h) => { hdr = h; }));
         if (M && M.loadTextures) jobs.push(M.loadTextures());
         return Promise.all(jobs);
       });
@@ -301,8 +376,9 @@ Wiring.cabinet3dRender = (function () {
         scene.add(built.scenery.group, built.sun, built.sky.dome, built.precip.group);
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFShadowMap;
-        camera.far = FAR;
+        camera.far = built.scenery.site ? SITE_FAR : FAR;
         camera.updateProjectionMatrix();
+        if (attribution) attribution.hidden = !(built.scenery.site && sceneryOn);
         if (M && M.setRendered) M.setRendered(true);
         recompile();
         setShadowFlags();
@@ -311,7 +387,11 @@ Wiring.cabinet3dRender = (function () {
         hookRequests(true);
         if (photoBtn) photoBtn.disabled = false;
         applyEnv(env.get());
-        if (built.sky.environment()) scene.environment = built.sky.environment();
+        if (built.sky.environment()) {
+          skyEnv = built.sky.environment();
+          scene.environment = skyEnv;
+          scheduleProbe();
+        }
       }, (err) => {
         busy = null;
         if (mine !== version) return;
@@ -328,6 +408,9 @@ Wiring.cabinet3dRender = (function () {
         sceneryOn = !sceneryOn;
         sceneryBtn.setAttribute('aria-pressed', String(sceneryOn));
         if (built) built.scenery.group.visible = sceneryOn;
+        if (attribution) attribution.hidden = !(on && built && built.scenery.site && sceneryOn);
+        if (on) scheduleProbe();
+        animate();
         stage.requestRender();
       });
     }
@@ -343,6 +426,7 @@ Wiring.cabinet3dRender = (function () {
       frames: () => (built ? built.pipeline.frames() : 0),
       scene: () => (built ? { scenery: built.scenery, sun: built.sun, sky: built.sky, sunDir, passes: built.pipeline.passes() } : null),
       photo: (value) => setPhoto(value),
+      grade: (g) => { if (built) built.pipeline.setGrade(g); stage.requestRender(); },
       photoSamples: () => (built ? built.photo.samples() : 0)
     };
   }

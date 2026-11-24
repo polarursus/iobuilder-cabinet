@@ -11,50 +11,62 @@ window.Wiring = window.Wiring || {};
 //   5 temporal accumulation: while nothing moves, each frame is drawn with a sub-pixel camera
 //     offset (Halton) and the sun moved within its disc, and averaged with the frames before, up
 //     to FRAMES; the edges, soft shadows and the occlusion noise settle
-//   6 ACES tone mapping to sRGB with dithering, then FXAA while the view moves (no accumulation)
+//   6 tone mapping (PBR Neutral by default) and a gentle grade to sRGB with dithering, then FXAA while
+//     the view moves (no accumulation)
 // Wet paved ground first gets its mirror image (cabinet3d-reflect.js), with the same jitter.
 // create(stage) -> { draw(frame), reset(), done(), dispose() }; frame: { look, sunDir (world),
 // groundY, lamps, sun (the light, moved for the jitter), sunRadius (rad), reflect: { pass, y,
-// wet, hide } }.
+// wet, hide }, animated }.
 Wiring.cabinet3dRenderPipeline = (function () {
   'use strict';
 
   const FRAMES = 48;
+  const ANIMATED_WEIGHT = 0.25;
 
-  // Tone mapping (three's ACES fit with its exposure scale), sRGB, and triangular noise of about
-  // one 8-bit step against banding.
-  const OUTPUT_SHADER = {
-    uniforms: { tDiffuse: { value: null }, exposure: { value: 1 } },
-    vertexShader: 'varying vec2 vUv;\nvoid main() {\n\tvUv = uv;\n\tgl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );\n}',
+  // Tone mapping (three's Khronos PBR Neutral, AgX or ACES fit, from its shader chunk, with the
+  // exposure applied first), a gentle grade (saturation, cool shadows and warm highlights by
+  // `warmth`, contrast about the middle of the sRGB range, a faint vignette), sRGB, and
+  // triangular noise of about one 8-bit step against banding.
+  const TONES = { aces: 0, agx: 1, neutral: 2 };
+  const GRADE = { tone: 'neutral', saturation: 1.0, contrast: 1.04, warmth: 0.5, vignette: 0.12 };
+  const VERTEX = 'varying vec2 vUv;\nvoid main() {\n\tvUv = uv;\n\tgl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );\n}';
+  const outputShader = () => ({
+    uniforms: {
+      tDiffuse: { value: null }, exposure: { value: 1 }, tone: { value: TONES[GRADE.tone] }, saturation: { value: GRADE.saturation },
+      contrast: { value: GRADE.contrast }, warmth: { value: GRADE.warmth }, vignette: { value: GRADE.vignette }
+    },
+    vertexShader: VERTEX,
     fragmentShader: [
       'uniform sampler2D tDiffuse;',
-      'uniform float exposure;',
+      'uniform float exposure, saturation, contrast, warmth, vignette;',
+      'uniform int tone;',
       'varying vec2 vUv;',
-      'vec3 fit( vec3 v ) {',
-      '\tvec3 a = v * ( v + 0.0245786 ) - 0.000090537;',
-      '\tvec3 b = v * ( 0.983729 * v + 0.4329510 ) + 0.238081;',
-      '\treturn a / b;',
-      '}',
-      'vec3 aces( vec3 c ) {',
-      '\tconst mat3 inM = mat3( vec3( 0.59719, 0.07600, 0.02840 ), vec3( 0.35458, 0.90834, 0.13383 ), vec3( 0.04823, 0.01566, 0.83777 ) );',
-      '\tconst mat3 outM = mat3( vec3( 1.60475, -0.10208, -0.00327 ), vec3( -0.53108, 1.10813, -0.07276 ), vec3( -0.07367, -0.00605, 1.07602 ) );',
-      '\treturn clamp( outM * fit( inM * ( c * exposure / 0.6 ) ), 0.0, 1.0 );',
-      '}',
+      THREE.ShaderChunk.tonemapping_pars_fragment.replace('uniform float toneMappingExposure;', 'const float toneMappingExposure = 1.0;'),
       'vec3 srgb( vec3 c ) {',
       '\treturn mix( pow( c, vec3( 0.41666 ) ) * 1.055 - vec3( 0.055 ), c * 12.92, vec3( lessThanEqual( c, vec3( 0.0031308 ) ) ) );',
       '}',
       'float hash( vec2 p ) { return fract( sin( dot( p, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }',
       'void main() {',
-      '\tvec3 c = srgb( aces( texture2D( tDiffuse, vUv ).rgb ) );',
+      '\tvec3 c = max( texture2D( tDiffuse, vUv ).rgb, 0.0 ) * exposure;',
+      '\tvec3 t = tone == 1 ? AgXToneMapping( c ) : tone == 2 ? NeutralToneMapping( c ) : ACESFilmicToneMapping( c );',
+      '\tfloat l = dot( t, vec3( 0.2126, 0.7152, 0.0722 ) );',
+      '\tt = max( mix( vec3( l ), t, saturation ), 0.0 );',
+      '\tvec3 cool = vec3( 1.0 - 0.03 * warmth, 1.0, 1.0 + 0.04 * warmth );',
+      '\tvec3 warm = vec3( 1.0 + 0.035 * warmth, 1.0 + 0.008 * warmth, 1.0 - 0.04 * warmth );',
+      '\tt *= mix( cool, warm, smoothstep( 0.04, 0.5, l ) );',
+      '\tvec3 o = srgb( clamp( t, 0.0, 1.0 ) );',
+      '\to = ( o - 0.5 ) * contrast + 0.5;',
+      '\tvec2 q = vUv - 0.5;',
+      '\to *= 1.0 - vignette * dot( q, q ) * 1.6;',
       '\tfloat n = hash( gl_FragCoord.xy ) + hash( gl_FragCoord.yx + 17.0 ) - 1.0;',
-      '\tgl_FragColor = vec4( c + n / 255.0, 1.0 );',
+      '\tgl_FragColor = vec4( o + n / 255.0, 1.0 );',
       '}'
     ].join('\n')
-  };
+  });
 
   const ACCUMULATE_SHADER = {
     uniforms: { tNew: { value: null }, tAcc: { value: null }, weight: { value: 1 } },
-    vertexShader: OUTPUT_SHADER.vertexShader,
+    vertexShader: VERTEX,
     fragmentShader: [
       'uniform sampler2D tNew;',
       'uniform sampler2D tAcc;',
@@ -98,11 +110,14 @@ Wiring.cabinet3dRenderPipeline = (function () {
     const fog = Wiring.cabinet3dFog.create(depth);
     const bloom = new THREE.UnrealBloomPass(new THREE.Vector2(size.x, size.y), 0.28, 0.45, 1.6);
     const acc = new THREE.ShaderPass(ACCUMULATE_SHADER);
-    const output = new THREE.ShaderPass(OUTPUT_SHADER);
+    const output = new THREE.ShaderPass(outputShader());
+    // three adds its own copy of the tone mapping chunk to materials it tone maps
+    output.material.toneMapped = false;
     const fxaa = new THREE.ShaderPass(THREE.FXAAShader);
     fxaa.material.uniforms.resolution.value.set(1 / size.x, 1 / size.y);
 
     let n = 0;
+    let count = 0;
     const current = new THREE.Vector2();
     const sunSave = new THREE.Vector3();
     const jitterAxis = new THREE.Vector3();
@@ -131,8 +146,11 @@ Wiring.cabinet3dRenderPipeline = (function () {
     function draw(f) {
       resize();
       const still = n > 0;
-      if (still) camera.setViewOffset(size.x, size.y, halton(n, 2), halton(n, 3), size.x, size.y);
-      if (f.sun) jitterSun(f.sun, f.sunDir, f.sunRadius, n);
+      // the jitter sequence runs on while moving things keep the accumulation going
+      count++;
+      const k = n >= FRAMES ? 1 + (count % FRAMES) : n;
+      if (still) camera.setViewOffset(size.x, size.y, halton(k, 2), halton(k, 3), size.x, size.y);
+      if (f.sun) jitterSun(f.sun, f.sunDir, f.sunRadius, k);
       camera.updateMatrixWorld();
       if (f.reflect) f.reflect.pass.render(f.reflect.y, f.reflect.wet, f.reflect.hide);
 
@@ -146,7 +164,9 @@ Wiring.cabinet3dRenderPipeline = (function () {
 
       acc.uniforms.tNew.value = b.texture;
       acc.uniforms.tAcc.value = accRead.texture;
-      acc.uniforms.weight.value = 1 / (n + 1);
+      // Frames of things moving on their own (f.animated: rain, grass) keep a floor on their
+      // weight, so the moving parts follow while the rest still settles.
+      acc.uniforms.weight.value = f.animated ? Math.max(ANIMATED_WEIGHT, 1 / (n + 1)) : 1 / (n + 1);
       acc.render(renderer, accWrite, null);
       const t = accRead;
       accRead = accWrite;
@@ -175,7 +195,15 @@ Wiring.cabinet3dRenderPipeline = (function () {
       [acc, output, fxaa, fog.pass].forEach((p) => p.dispose());
     }
 
-    return { draw, reset: () => { n = 0; }, done: () => n >= FRAMES, frames: () => n, dispose, passes: () => ({ gtao, bloom, fog }) };
+    // grade: { tone: 'agx' | 'neutral' | 'aces', saturation, contrast, warmth, vignette }
+    function setGrade(g) {
+      const u = output.uniforms;
+      if (g.tone && g.tone in TONES) u.tone.value = TONES[g.tone];
+      ['saturation', 'contrast', 'warmth', 'vignette'].forEach((k) => { if (typeof g[k] === 'number') u[k].value = g[k]; });
+      n = 0;
+    }
+
+    return { draw, reset: () => { n = 0; }, done: () => n >= FRAMES, frames: () => n, dispose, setGrade, passes: () => ({ gtao, bloom, fog, output }) };
   }
 
   return { create, FRAMES };
