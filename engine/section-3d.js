@@ -60,7 +60,10 @@ Wiring.section3d = (function () {
         view.hide();
       }
     }, (err) => {
-      setStatus(`three.js did not load (${err.message}); expected in vendor/three-0.187.0/.`);
+      // Browsers do not load ES modules from file:// pages.
+      setStatus(location.protocol === 'file:'
+        ? 'The 3D view needs the local server (three.js loads as ES modules): open the page through ./wiring.sh'
+        : `three.js did not load (${err.message}); expected in vendor/three-0.187.0/.`);
       Wiring.shell.setBadge('3d', 'error', 'error', err.message);
     });
   }
