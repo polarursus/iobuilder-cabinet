@@ -21,6 +21,8 @@ import threading
 import urllib.parse
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+from sim_jobs import SimJobs  # noqa: E402
 DATA_DIR = os.path.join(ROOT, "data")
 REGISTRY = os.path.join(ROOT, "projects", "registry.js")
 PROJECT_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
@@ -31,6 +33,7 @@ MAX_BODY = 5 * 1024 * 1024
 MAX_CLIENTS = 200
 
 lock = threading.Lock()
+MAX_SIM_BODY = 4096
 
 
 class StateFileError(Exception):
@@ -156,7 +159,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _query_value(self, name):
+        query = urllib.parse.parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "")
+        values = query.get(name)
+        return values[0] if values else None
+
     def do_GET(self):
+        if self._route().startswith("/api/sim/jobs/"):
+            self._send_json(*sim_jobs.status(self._route().rsplit("/", 1)[1]))
+            return
         if self._route() == "/api/state":
             paths = self._project()
             if paths is None:
@@ -226,6 +237,28 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             write_atomic(paths["state"], doc)
         self._send_json(200, {"rev": doc["rev"], "fileId": doc["fileId"], "project": paths["id"]})
 
+    def do_POST(self):
+        # On-demand air study runs (tools/sim_jobs.py); nothing else takes a POST.
+        if self._route() != "/api/sim/run":
+            self._send_json(404, {"error": "not found"})
+            return
+        length = int(self.headers.get("Content-Length") or 0)
+        if length <= 0 or length > MAX_SIM_BODY:
+            self._send_json(400, {"error": "the environment must come as a small JSON body"})
+            return
+        try:
+            env = json.loads(self.rfile.read(length).decode("utf-8"))
+        except (ValueError, UnicodeDecodeError):
+            self._send_json(400, {"error": "the body is not JSON"})
+            return
+        self._send_json(*sim_jobs.start(self._query_value("project"), env))
+
+    def do_DELETE(self):
+        if not self._route().startswith("/api/sim/jobs/"):
+            self._send_json(404, {"error": "not found"})
+            return
+        self._send_json(*sim_jobs.cancel(self._route().rsplit("/", 1)[1]))
+
     def end_headers(self):
         if self._route().endswith((".html", ".js", ".css")):
             self.send_header("Cache-Control", "no-cache")
@@ -234,6 +267,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, fmt, *args):
         if self.command == "PUT" or (len(args) > 1 and str(args[1]).startswith(("4", "5"))):
             sys.stderr.write("%s %s\n" % (self.log_date_time_string(), fmt % args))
+
+
+sim_jobs = SimJobs(ROOT, read_registry)
 
 
 def stop(signum, frame):

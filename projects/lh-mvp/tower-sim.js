@@ -500,7 +500,10 @@ Wiring.siteSim = (function () {
   const BOX_FANS = { m3h: 40, heatW: 2.5 };
   const BREATHER = { C: 2.5 / 3600 / 5 };
   const BOX_LOADS = { KF5: 30, KF1: 15, KF2: 5.4, TF1: 10, TB1: 7, TB2: 3.5, TA1: 8, QA1: 2.6, PG1: 1, RF1: 0.5, KF3: 0.5, FB1: 1.5 };
-  function runs() {
+  // One run of the study from a case in the form of tower-network.js CASES (tAmb, rh, wind, sky,
+  // ground, plinth, sun { dni, elev, diffuse, window, dir? }, tSupply, dpIn); the sun's direction
+  // is the case's (an environment, site-climate.js) or the noon sun on the window.
+  function runOf(c, id, title) {
     const N = Wiring.towerNetwork;
     const feed = N.feed();
     const hyd = Object.assign({}, N.HYD, { gapH: 0.3 });
@@ -516,38 +519,51 @@ Wiring.siteSim = (function () {
     const fan = (name, a, b) => ({ name, a, b, mode: 'fixed', m3h: BOX_FANS.m3h, heatW: BOX_FANS.heatW });
     // A heater-only unit: no cooling capacity.
     const heater = (set) => ({ name: '-EB3', a: 'eb3In', b: 'eb3Out', mode: 'unit', m3h: EB3.m3h, unit: { setCool: 99, setHeat: set, gain: EB3.gain, coolL35L35: 0, coolL35L50: 0, heatW: EB3.heatW } });
-    const list = N.CASES.map((c) => {
-      const tK = c.tAmb + 273.15;
-      const sun = c.sun;
-      const el = sun ? sun.elev * Math.PI / 180 : 0;
-      const az = Math.PI;
-      const horiz = sun ? sun.dni * Math.sin(el) + sun.diffuse : 0;
-      return {
-        id: `${c.id}.coupled`,
-        title: `${c.title}; box and tower, cold in at the top, brush seal`,
-        case: c.id, arrangement: 'top-down', joint: 'sealed', coupled: true,
-        ambient: { T: c.tAmb, rh: c.rh, wind: c.wind, ho: 5.7 + 3.8 * c.wind, hr: 4 * 0.9 * SIGMA * tK * tK * tK, sky: c.tAmb + c.sky, ground: c.ground, plinth: c.plinth, alpha: 0.35 },
-        sun: sun ? {
-          dir: [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)], dni: sun.dni, diffuse: sun.diffuse,
-          horiz, diffVert: 0.5 * sun.diffuse + 0.5 * 0.2 * horiz, ground: 0.5 * 0.2 * horiz, window: sun.window, paneAbs: 0.06, paneTrans: 0.85
-        } : null,
-        pocket: { hFactor: 0.7 },
-        supply: { T: c.tSupply, m3h: N.FLOW.m3h },
-        leak: { curve: curve((p) => N.leakFlow(p, hyd), 0.01, 3000, 64), gapH: hyd.gapH },
-        transfer: { dir: 1, R2: feed.R, slotArea: feed.areas.slot, slotShare: feed.share },
-        links: [
-          { name: 'hose', a: 'boxHose', b: 'towerHose', mode: 'law', R2: hoseR2, fan: { p0: BOOSTER.p0, qFreeM3h: BOOSTER.qFreeM3h }, ua: HOSE.ua, heatW: BOOSTER.heatW },
-          { name: 'conduit', a: 'towerConduit', b: 'boxConduit', mode: 'law', R2: conduitR2, ua: CONDUIT.ua },
-          { name: 'climate unit', a: 'unitIn', b: 'unitOut', mode: 'unit', m3h: UNIT.m3h, unit: UNIT },
-          fan('-GQ2', 'gq2In', 'gq2Out'),
-          fan('-GQ3', 'gq3In', 'gq3Out'),
-          heater(EB3.setHeat)
-        ],
-        vents: [{ name: 'breather 1', cells: 'vent', C: BREATHER.C / 2 }, { name: 'breather 2', cells: 'vent2', C: BREATHER.C / 2 }],
-        loads: Object.assign({ 'poc-motor-a6m60': N.LOADS.motor, 'poc-camera': N.LOADS.camera, 'tower-tb3': N.LOADS.tb3, 'head-ptc-heater': 0 }, boxLoads),
-        dew: { in: c.dpIn, out: N.dewPoint(c.tAmb, c.rh) }
-      };
-    });
+    const tK = c.tAmb + 273.15;
+    const sun = c.sun;
+    const el = sun ? sun.elev * Math.PI / 180 : 0;
+    const az = Math.PI;
+    const horiz = sun ? sun.dni * Math.sin(el) + sun.diffuse : 0;
+    return {
+      id, title,
+      case: c.id, arrangement: 'top-down', joint: 'sealed', coupled: true,
+      ambient: { T: c.tAmb, rh: c.rh, wind: c.wind, ho: 5.7 + 3.8 * c.wind, hr: 4 * 0.9 * SIGMA * tK * tK * tK, sky: c.tAmb + c.sky, ground: c.ground, plinth: c.plinth, alpha: 0.35 },
+      sun: sun ? {
+        dir: sun.dir || [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)], dni: sun.dni, diffuse: sun.diffuse,
+        horiz, diffVert: 0.5 * sun.diffuse + 0.5 * 0.2 * horiz, ground: 0.5 * 0.2 * horiz, window: sun.window, paneAbs: 0.06, paneTrans: 0.85
+      } : null,
+      pocket: { hFactor: 0.7 },
+      supply: { T: c.tSupply, m3h: N.FLOW.m3h },
+      leak: { curve: curve((p) => N.leakFlow(p, hyd), 0.01, 3000, 64), gapH: hyd.gapH },
+      transfer: { dir: 1, R2: feed.R, slotArea: feed.areas.slot, slotShare: feed.share },
+      links: [
+        { name: 'hose', a: 'boxHose', b: 'towerHose', mode: 'law', R2: hoseR2, fan: { p0: BOOSTER.p0, qFreeM3h: BOOSTER.qFreeM3h }, ua: HOSE.ua, heatW: BOOSTER.heatW },
+        { name: 'conduit', a: 'towerConduit', b: 'boxConduit', mode: 'law', R2: conduitR2, ua: CONDUIT.ua },
+        { name: 'climate unit', a: 'unitIn', b: 'unitOut', mode: 'unit', m3h: UNIT.m3h, unit: UNIT },
+        fan('-GQ2', 'gq2In', 'gq2Out'),
+        fan('-GQ3', 'gq3In', 'gq3Out'),
+        heater(EB3.setHeat)
+      ],
+      vents: [{ name: 'breather 1', cells: 'vent', C: BREATHER.C / 2 }, { name: 'breather 2', cells: 'vent2', C: BREATHER.C / 2 }],
+      loads: Object.assign({ 'poc-motor-a6m60': N.LOADS.motor, 'poc-camera': N.LOADS.camera, 'tower-tb3': N.LOADS.tb3, 'head-ptc-heater': 0 }, boxLoads),
+      dew: { in: c.dpIn, out: N.dewPoint(c.tAmb, c.rh) }
+    };
+  }
+
+  // A run at an outside environment (Wiring.siteEnv fields), through site-climate.js; the env is
+  // kept on the run for the estimator and the page.
+  function runForEnv(env, id) {
+    const C = Wiring.siteClimate;
+    const c = C.caseOf(env);
+    const hour = `${Math.floor(env.hour)}:${String(Math.round((env.hour % 1) * 60)).padStart(2, '0')}`;
+    const title = `On demand: day ${env.dayOfYear} ${hour}, ${env.tOut} C, ${env.rh} % RH, cloud ${Math.round(env.cloud * 100)} %, wind ${env.wind} m/s${env.precip && env.precip.kind !== 'none' ? `, ${env.precip.kind} ${env.precip.rate} mm/h` : ''}`;
+    return Object.assign(runOf(Object.assign({}, c, { id: 'env' }), id, title), { env: JSON.parse(JSON.stringify(env)), regime: c.regime });
+  }
+
+  function runs() {
+    const N = Wiring.towerNetwork;
+    const envOf = (id) => (Wiring.siteClimate ? Wiring.siteClimate.envOfCase(id) : null);
+    const list = N.CASES.map((c) => Object.assign(runOf(c, `${c.id}.coupled`, `${c.title}; box and tower, cold in at the top, brush seal`), envOf(c.id) ? { env: envOf(c.id) } : {}));
     const night = list.find((r) => r.case === 'winter-night');
     const variant = (suffix, label, change) => {
       const r = JSON.parse(JSON.stringify(night));
@@ -607,7 +623,7 @@ Wiring.siteSim = (function () {
       + `box ${sign(d.boxPa)} Pa, tower stub ${sign(d.hose.pB)} Pa, channel ${f0(d.channelPa)} Pa; box air ${f1(d.boxAir)} C (warmest ${f1(d.boxMax)}), next to the devices ${hot}; `
       + `pane inside ${f1(d.paneIn)} C (coldest ${f1(d.paneMin)}, ${sign(d.marginIn)} K over the loop dew point), outside ${f1(d.paneOut)} C (${sign(d.marginOut)} K over the outside dew point); camera ${f1(d.camera)} C, motor ${f1(d.motor)} C, head air ${f1(d.head)} C; `
       + `T/RH probe ${f1(d.probe)} C (${f0(rhAt(d.probe, d.dewIn))} % RH)${s.converged ? '' : '; NOT converged'}.`;
-    return { group: c.title.split(':')[0], label: `box and tower, cold in at the top, brush seal${run.variant ? `; ${run.variant}` : ''}`, line, compare: digest(s) };
+    return { group: c ? c.title.split(':')[0] : 'On demand', label: c ? `box and tower, cold in at the top, brush seal${run.variant ? `; ${run.variant}` : ''}` : run.title.replace(/^On demand: /, ''), line, compare: digest(s) };
   }
   function index(items, validation, summaries) {
     const notes = [
@@ -629,5 +645,5 @@ Wiring.siteSim = (function () {
     return { title: 'Air study: box and tower in one 3D model', notes, default: rows.length ? `${rows[0][0].id}.coupled` : undefined, section: { axis: 'x', at: 0 } };
   }
 
-  return { materials, envelope, steps, zones, patches, contacts, grid, report, slices, runs, describe, index, lensY: S.lensHeight };
+  return { materials, envelope, steps, zones, patches, contacts, grid, report, slices, runs, runForEnv, describe, index, lensY: S.lensHeight };
 })();

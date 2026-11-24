@@ -20,7 +20,7 @@ Wiring.projectRegistry = {
       "title": "Digitize R MVP electrical box (draft)",
       "files": ["project.js", "parts.js", "site.js", "data.js", "sheets.js", "cabinet.js", "schematic-pages.js",
         "tower-params.js", "tower-shell.js", "tower-head.js", "tower-inside.js", "tower-poc.js", "site-context.js",
-        "tower-sight.js", "tower-air.js", "tower-network.js", "tower-notes.js", "surroundings.js", "scenery.js"],
+        "tower-sight.js", "tower-air.js", "tower-network.js", "tower-notes.js", "surroundings.js", "scenery.js", "site-climate.js"],
       "boards": [
         {
           "id": "KF2", "ref": "KF2", "title": "-KF2 industrial control board",

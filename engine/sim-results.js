@@ -22,10 +22,30 @@ Wiring.simResults = (function () {
     return fetch(url, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null), () => null);
   }
 
-  // Index of the results, or null when the project has none.
+  // Index of the results, or null when the project has none; the runs computed on demand
+  // (<dir>/ondemand/index.json, tools/sim-env-run.js) follow the study's runs.
   function loadIndex() {
-    if (!indexPromise) indexPromise = dir() ? getJson(`${dir()}/index.json`) : Promise.resolve(null);
+    if (!indexPromise) {
+      indexPromise = !dir() ? Promise.resolve(null) : Promise.all([getJson(`${dir()}/index.json`), getJson(`${dir()}/ondemand/index.json`)]).then(([main, extra]) => {
+        if (!main && !extra) return null;
+        const index = Object.assign({ runs: [] }, main || {});
+        index.runs = (index.runs || []).concat((extra && extra.runs) || []);
+        return index;
+      });
+    }
     return indexPromise;
+  }
+
+  // Forgets what was loaded (after an on-demand run), then loads the index again.
+  function reload() {
+    indexPromise = null;
+    runs.clear();
+    return loadIndex();
+  }
+
+  // Summary of one run of the index, without its field.
+  function loadSummary(run) {
+    return getJson(`${dir()}/${run.summary}`);
   }
 
   // Field of one run: lookups by cell, no copy of the stored values.
@@ -145,5 +165,5 @@ Wiring.simResults = (function () {
     return { axis, layer, at, u: ua, v: va, nu, nv, T, U, V };
   }
 
-  return { dir, loadIndex, loadRun, plane };
+  return { dir, loadIndex, reload, loadRun, loadSummary, plane };
 })();

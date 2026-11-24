@@ -160,7 +160,8 @@ function collect(ctx) {
     const summary = JSON.parse(fs.readFileSync(path.join(ctx.dir, `${r.id}.json`), 'utf8'));
     summaries.set(r.id, summary);
     const d = cfg.describe(r, summary);
-    return { id: r.id, title: summary.title, group: d.group, label: d.label, line: d.line, converged: summary.converged, cellMm: summary.cellMm, summary: `${r.id}.json`, field: `${r.id}.field.json`, compare: d.compare };
+    return Object.assign({ id: r.id, title: summary.title, group: d.group, label: d.label, line: d.line, converged: summary.converged, cellMm: summary.cellMm, summary: `${r.id}.json`, field: `${r.id}.field.json`, compare: d.compare },
+      r.case ? { case: r.case } : {}, r.variant ? { variant: r.variant } : {}, r.env ? { env: r.env } : {});
   });
   const index = Object.assign({ generated: new Date().toISOString(), runs: items, validation }, cfg.index(items, validation, summaries));
   fs.writeFileSync(path.join(ctx.dir, 'index.json'), JSON.stringify(index, null, 1));

@@ -270,9 +270,7 @@ Wiring.cabinet3dSim = (function () {
       container.querySelectorAll('[data-sim-run]').forEach((li) => li.classList.toggle('is-shown', enabled && current && li.dataset.simRun === current.run.id));
     }
 
-    R.loadIndex().then((idx) => {
-      if (!idx || !idx.runs || !idx.runs.length) return;
-      index = idx;
+    function fillPicker(idx, pick) {
       const groups = [];
       idx.runs.forEach((r) => {
         let g = groups.find((x) => x.title === r.group);
@@ -280,7 +278,24 @@ Wiring.cabinet3dSim = (function () {
         g.runs.push(r);
       });
       select.innerHTML = groups.map((g) => `<optgroup label="${esc(g.title)}">${g.runs.map((r) => `<option value="${esc(r.id)}">${esc(r.label)}</option>`).join('')}</optgroup>`).join('');
-      select.value = idx.default && idx.runs.some((r) => r.id === idx.default) ? idx.default : idx.runs[0].id;
+      const has = (id) => id && idx.runs.some((r) => r.id === id);
+      select.value = has(pick) ? pick : has(idx.default) ? idx.default : idx.runs[0].id;
+    }
+
+    // A run computed on demand (Wiring.simRuns): the picker lists it and shows it.
+    window.addEventListener('sim-runs-changed', (e) => {
+      R.loadIndex().then((idx) => {
+        if (!index || !idx || !idx.runs || !idx.runs.length) return;
+        index = idx;
+        fillPicker(idx, e.detail && e.detail.run);
+        if (enabled) load();
+      });
+    });
+
+    R.loadIndex().then((idx) => {
+      if (!idx || !idx.runs || !idx.runs.length) return;
+      index = idx;
+      fillPicker(idx);
       box.hidden = false;
       addNotes();
       toggle.addEventListener('click', () => setEnabled(!enabled));
