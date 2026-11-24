@@ -1,16 +1,19 @@
 window.Wiring = window.Wiring || {};
 
-// Generic aircraft and ground vehicles of the rendered view, built from primitives: plain white
-// airliners of two generic sizes (no livery, no marks, no particular model: a lathed fuselage
-// with an upswept tail, swept wings with two under-wing engines, tailplane, fin and gear; window
-// rows and doors painted on a canvas), a pushback tug, a train of baggage carts and a service
-// van. Aircraft stand on OpenStreetMap stand lines (aeroway=parking_position, osm-site.js) within
+// Aircraft and ground vehicles of the rendered view: the project's aircraft model when it gives
+// one (scenery-aircraft-model.js), else generic airliners built from primitives (two sizes,
+// plain white with a grey belly: a lathed fuselage with an upswept tail, swept wings with two
+// under-wing engines, tailplane, fin and gear; window rows and doors painted on a canvas); a
+// pushback tug, a train of baggage carts and a service van. Aircraft stand on OpenStreetMap stand
+// lines (aeroway=parking_position, osm-site.js) within
 // the radius around the site: the nose wheel on the end of the line away from the taxiway, the
 // nose along its last part; a stand is taken by a fixed share (occupancy, decided by its id), the
 // size from the room to the next stand, none where it would reach the site or another aircraft.
-//   build(features, rules) -> { group, stands: [{ at, dir, size }] }
-//   rules: { radius m, occupancy 0..1, keepClear m, vehicles: [{ kind: tug | cart | van, at: [x, z] mm,
-//   dir: [x, z] (where its front points) }] }
+//   build(features, rules, env) -> { group, stands: [{ at, dir, size }], update(camera) }
+//   rules: { radius m, occupancy 0..1, keepClear m, model: { nearRange m }, vehicles: [{ kind: tug |
+//   cart | van, en: [E, N] m or at: [x, z] mm, heading deg or dir: [x, z] (where its front points) }] }
+//   With env.model (the user's aircraft model) every placed aircraft is that model instead of the
+//   generic airliner.
 Wiring.sceneryTraffic = (function () {
   'use strict';
 
@@ -251,10 +254,15 @@ Wiring.sceneryTraffic = (function () {
     return placed;
   }
 
-  function build(features, rules) {
+  // env: { height(x, z) mm (the ground), plan(E, N) -> [x, z] mm, dir(bearing deg) -> [x, z],
+  // model: the loaded aircraft model (scenery-aircraft-model.js) or null }
+  function build(features, rules, env) {
     const group = new THREE.Group();
     group.name = 'traffic';
     const r = rules || {};
+    const E = env || {};
+    const H = E.height || (() => 0);
+    let lod = null;
     const list = stands(features, r);
     // Both sides drawn: the primitives are not all wound alike.
     const mats = {
@@ -281,20 +289,27 @@ Wiring.sceneryTraffic = (function () {
     };
     const place = (x, z, dir, scale) => {
       const yaw = Math.atan2(-dir[1], dir[0]);
-      return new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw), new THREE.Vector3(scale, scale, scale));
+      return new THREE.Matrix4().compose(new THREE.Vector3(x, H(x, z), z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw), new THREE.Vector3(scale, scale, scale));
     };
+    // with the model, every stand gets it (near and far level of detail)
+    if (E.model) {
+      lod = Wiring.sceneryAircraftModel.instanced(E.model, list.map((st) => place(st.at[0], st.at[1], st.dir, MM)), (r.model && r.model.nearRange ? r.model.nearRange : 250) * MM);
+      group.add(lod.group);
+    }
     const gse = { tug: [], cart: [], van: [] };
     ['narrow', 'wide'].forEach((size) => {
       const mine = list.filter((s) => s.size === size);
       if (!mine.length) return;
-      const a = airliner(SIZES[size]);
-      const mx = mine.map((s) => place(s.at[0], s.at[1], s.dir, MM));
-      instanced(a.body, mats.body, mx);
-      instanced(a.fin, mats.white, mx);
-      instanced(a.wings, mats.grey, mx);
-      instanced(a.engines, mats.white, mx);
-      instanced(a.gear, mats.metal, mx);
-      instanced(a.dark, mats.dark, mx);
+      if (!E.model) {
+        const a = airliner(SIZES[size]);
+        const mx = mine.map((st) => place(st.at[0], st.at[1], st.dir, MM));
+        instanced(a.body, mats.body, mx);
+        instanced(a.fin, mats.white, mx);
+        instanced(a.wings, mats.grey, mx);
+        instanced(a.engines, mats.white, mx);
+        instanced(a.gear, mats.metal, mx);
+        instanced(a.dark, mats.dark, mx);
+      }
       // a tug ahead of the nose and carts beside the aft hold on some stands
       mine.forEach((s) => {
         const h = hash(`${s.id}gse`);
@@ -313,7 +328,9 @@ Wiring.sceneryTraffic = (function () {
       });
     });
     (r.vehicles || []).forEach((v) => {
-      if (gse[v.kind]) gse[v.kind].push(place(v.at[0], v.at[1], v.dir || [1, 0], MM));
+      const at = v.en && E.plan ? E.plan(v.en[0], v.en[1]) : v.at;
+      const dir = v.heading !== undefined && E.dir ? E.dir(v.heading) : v.dir || [1, 0];
+      if (gse[v.kind] && at) gse[v.kind].push(place(at[0], at[1], dir, MM));
     });
     Object.keys(gse).forEach((kind) => {
       if (!gse[kind].length) return;
@@ -322,7 +339,7 @@ Wiring.sceneryTraffic = (function () {
       instanced(v.glass, kind === 'cart' ? mats.dark : mats.glass, gse[kind]);
       instanced(v.dark, mats.dark, gse[kind]);
     });
-    return { group, stands: list };
+    return { group, stands: list, update: (camera) => { if (lod) lod.update(camera); } };
   }
 
   return { build, airliner };

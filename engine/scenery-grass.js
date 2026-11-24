@@ -5,7 +5,7 @@ window.Wiring = window.Wiring || {};
 // Full density within FULL of the camera, thinning out to nothing at FADE (the textured grass
 // ground carries on beyond). The blades lean and sway with the wind (vertex shader: lean grows
 // with the square of the height, gusts travel across the field); still under reduced motion.
-//   build(areas, rules) -> { group, update(camera), setWind(dirPlan [x, z], speed m/s), tick(t),
+//   build(areas, rules, height(x, z) mm) -> { group, update(camera), setWind(dirPlan [x, z], speed m/s), tick(t),
 //     animated() }
 Wiring.sceneryGrass = (function () {
   'use strict';
@@ -66,7 +66,8 @@ Wiring.sceneryGrass = (function () {
     return g;
   }
 
-  function build(areas, rules) {
+  function build(areas, rules, height) {
+    const H = height || (() => 0);
     const r = Object.assign({ radius: 400, density: 9 }, rules || {});
     const S = Wiring.osmSite;
     const group = new THREE.Group();
@@ -133,7 +134,7 @@ Wiring.sceneryGrass = (function () {
         if (!t.areas.some((a) => S.inArea(p, a))) continue;
         const s = (0.7 + 0.6 * rnd()) * MM;
         q.setFromAxisAngle(up, rnd() * Math.PI * 2);
-        mats.push(mx.compose(new THREE.Vector3(p[0], -30, p[1]), q, new THREE.Vector3(s, s * (0.8 + 0.5 * rnd()), s)).clone());
+        mats.push(mx.compose(new THREE.Vector3(p[0], H(p[0], p[1]) - 60, p[1]), q, new THREE.Vector3(s, s * (0.8 + 0.5 * rnd()), s)).clone());
       }
       const m = new THREE.InstancedMesh(geo, material, Math.max(1, mats.length));
       const c = new THREE.Color();
@@ -152,7 +153,7 @@ Wiring.sceneryGrass = (function () {
     function update(camera) {
       group.updateMatrixWorld();
       list.forEach((t) => {
-        t.world.set(t.x + TILE / 2, 0, t.z + TILE / 2).applyMatrix4(group.matrixWorld);
+        t.world.set(t.x + TILE / 2, H(t.x + TILE / 2, t.z + TILE / 2), t.z + TILE / 2).applyMatrix4(group.matrixWorld);
         const d = Math.max(0, t.world.distanceTo(camera.position) - TILE * 0.7);
         if (d > FADE) {
           if (t.mesh) t.mesh.visible = false;

@@ -6,7 +6,8 @@ window.Wiring = window.Wiring || {};
 // centre line, aiming point, touchdown zone and side stripes, after the ICAO pattern). Pieces of
 // the same surface and layer are merged into one mesh; the layers stack a few millimetres apart
 // below the site ground (LAYER), so overlaps resolve by kind, not by depth precision alone.
-//   build(features, rules, material(preset), opts) -> { meshes: [Mesh], aprons: [area] }
+//   build(features, rules, material(preset), opts) -> { meshes: [Mesh], aprons: [area] }; opts:
+//   { north, east, height(x, z) mm: the terrain, tin: tin(height) shared with the other ground }
 //   rules (project): surfaces { 'key=value': preset }, roads { highway: width m }, taxiway,
 //   taxilane, runway { width m, material }, paint { yellow, white } presets.
 Wiring.osmGround = (function () {
@@ -33,15 +34,19 @@ Wiring.osmGround = (function () {
       tri(key, y, a, b, c);
       tri(key, y, a, c, d);
     };
-    function meshes(material) {
+    function meshes(material, h) {
       const out = [];
-      parts.forEach((pos, key) => {
-        if (!pos.length) return;
+      parts.forEach((flatPos, key) => {
+        if (!flatPos.length) return;
+        const pos = h ? h.drape(flatPos) : flatPos;
         const g = new THREE.BufferGeometry();
         g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-        const nrm = new Float32Array(pos.length);
-        for (let i = 1; i < nrm.length; i += 3) nrm[i] = 1;
-        g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
+        if (h) g.computeVertexNormals();
+        else {
+          const nrm = new Float32Array(pos.length);
+          for (let i = 1; i < nrm.length; i += 3) nrm[i] = 1;
+          g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
+        }
         g.computeBoundingSphere();
         g.userData.open = true;
         const m = new THREE.Mesh(g, material(key.split('|')[0]));
@@ -52,6 +57,87 @@ Wiring.osmGround = (function () {
       return out;
     }
     return { tri, quad, meshes };
+  }
+
+  // Draping on the terrain: a triangulated grid of the ground (square cells, each cut along the
+  // same diagonal; small cells near the site, coarser in square bands farther out) on which every
+  // flat piece is cut cell by cell and laid onto the cell's two planes. Each layer then lies
+  // exactly parallel to the others, so their few millimetres apart hold at any distance. Cells:
+  // 4 m within about 200 m of the site, 16 m within 800 m, 64 m beyond.
+  //   tin(h)       -> { drape(pos [x, y, z, ...]) -> pos }; h(x, z) mm; y keeps the layer offset
+  // [half size of the band's square, cell] mm; each half size a whole number of its own and the
+  // next band's cells, so the bands tile without overlap
+  const BANDS = [[208000, 4000], [832000, 16000], [2432000, 64000], [8064000, 128000]];
+  function tin(h) {
+    const corners = new Map();
+    const at = (x, z) => {
+      const k = `${x},${z}`;
+      if (!corners.has(k)) corners.set(k, h(x, z));
+      return corners.get(k);
+    };
+    const clip = (poly, a, b, c) => {
+      // keep a x + b z <= c
+      const out = [];
+      for (let i = 0; i < poly.length; i++) {
+        const p = poly[i];
+        const q = poly[(i + 1) % poly.length];
+        const dp = a * p[0] + b * p[2] - c;
+        const dq = a * q[0] + b * q[2] - c;
+        if (dp <= 0) out.push(p);
+        if ((dp < 0 && dq > 0) || (dp > 0 && dq < 0)) {
+          const t = dp / (dp - dq);
+          out.push([p[0] + (q[0] - p[0]) * t, p[1], p[2] + (q[2] - p[2]) * t]);
+        }
+      }
+      return out;
+    };
+    function drape(pos) {
+      const out = [];
+      const emit = (poly, plane) => {
+        if (poly.length < 3) return;
+        const y = (q) => q[1] + plane(q[0], q[2]);
+        for (let k = 1; k < poly.length - 1; k++) {
+          [poly[0], poly[k], poly[k + 1]].forEach((q) => out.push(q[0], y(q), q[2]));
+        }
+      };
+      for (let i = 0; i < pos.length; i += 9) {
+        const tri = [[pos[i], pos[i + 1], pos[i + 2]], [pos[i + 3], pos[i + 4], pos[i + 5]], [pos[i + 6], pos[i + 7], pos[i + 8]]];
+        const xs = tri.map((q) => q[0]);
+        const zs = tri.map((q) => q[2]);
+        const bb = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
+        let inner = 0;
+        let placed = false;
+        BANDS.forEach(([L, c]) => {
+          // the cells of this band: inside +-L, outside the band within it
+          const x0 = Math.floor(Math.max(bb[0], -L) / c) * c;
+          const z0 = Math.floor(Math.max(bb[1], -L) / c) * c;
+          for (let x = x0; x < Math.min(bb[2], L); x += c) {
+            for (let z = z0; z < Math.min(bb[3], L); z += c) {
+              if (inner && x >= -inner && x + c <= inner && z >= -inner && z + c <= inner) continue;
+              let poly = clip(tri, 1, 0, x + c);
+              poly = clip(poly, -1, 0, -x);
+              poly = clip(poly, 0, 1, z + c);
+              poly = clip(poly, 0, -1, -z);
+              if (poly.length < 3) continue;
+              placed = true;
+              const h00 = at(x, z);
+              const h10 = at(x + c, z);
+              const h01 = at(x, z + c);
+              const h11 = at(x + c, z + c);
+              // the diagonal from (x, z) to (x + c, z + c): below it the plane of 00 10 11, above 00 11 01
+              const lower = clip(poly, -1, 1, z - x);
+              const upper = clip(poly, 1, -1, x - z);
+              emit(lower, (px, pz) => h00 + ((h10 - h00) * (px - x)) / c + ((h11 - h10) * (pz - z)) / c);
+              emit(upper, (px, pz) => h00 + ((h11 - h01) * (px - x)) / c + ((h01 - h00) * (pz - z)) / c);
+            }
+          }
+          inner = L;
+        });
+        if (!placed) tri.forEach((q) => out.push(q[0], q[1], q[2]));
+      }
+      return out;
+    }
+    return { drape };
   }
 
   function polygon(sp, key, y, rings) {
@@ -212,7 +298,7 @@ Wiring.osmGround = (function () {
   }
 
   // Designation text: a canvas texture on a quad, upright for the approaching pilot.
-  function textMesh(t, y) {
+  function textMesh(t, y, h) {
     const c = document.createElement('canvas');
     c.width = 256;
     c.height = 384;
@@ -230,8 +316,12 @@ Wiring.osmGround = (function () {
     tex.anisotropy = 8;
     const right = [-t.along[1], t.along[0]];
     const w = t.size[0] / 2;
-    const h = t.size[1] / 2;
-    const corner = (u, v) => [t.at[0] + right[0] * u * w + t.along[0] * v * h, y, t.at[1] + right[1] * u * w + t.along[1] * v * h];
+    const hh = t.size[1] / 2;
+    const corner = (u, v) => {
+      const x = t.at[0] + right[0] * u * w + t.along[0] * v * hh;
+      const z = t.at[1] + right[1] * u * w + t.along[1] * v * hh;
+      return [x, y + (h ? h(x, z) : 0), z];
+    };
     const pos = [corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)].flat();
     const g3 = new THREE.BufferGeometry();
     g3.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -261,6 +351,8 @@ Wiring.osmGround = (function () {
   function build(features, rules, material, opts) {
     const sp = soup();
     const o = opts || {};
+    const h = o.height || null;
+    const T = h ? (o.tin || tin(h)) : null;
     const yellow = (rules.paint && rules.paint.yellow) || 'paint-yellow';
     const white = (rules.paint && rules.paint.white) || 'paint-white';
     // Areas: land use under natural cover under grass under water, aprons on the taxiways.
@@ -287,6 +379,7 @@ Wiring.osmGround = (function () {
         const r = rules[t.aeroway] || rules.taxiway || {};
         const w = (wTag || r.width || 23) * MM;
         ribbon(sp, `${r.material || 'asphalt'}|taxiway`, LAYER.taxiway, l.points, w);
+        if (r.shoulder) ribbon(sp, `${r.shoulderMaterial || 'asphalt'}|shoulder-taxiway`, LAYER.taxiway - 3, l.points, w + 2 * r.shoulder * MM);
         ribbon(sp, `${yellow}|centre`, LAYER.centre, l.points, 0.15 * MM);
         // edge lines (two 0.15 m lines 0.15 m apart, 0.5 m in from the edge) where it is not on an apron
         [1, -1].forEach((side) => [0.5, 0.8].forEach((inset) => {
@@ -320,10 +413,10 @@ Wiring.osmGround = (function () {
         (i < 2 ? [line] : dashes(line, 0.9 * MM, 0.9 * MM, 0)).forEach((p) => ribbon(sp, `${yellow}|centre`, LAYER.centre + 1, p, 0.15 * MM));
       });
     });
-    const meshes = sp.meshes(material);
-    texts.forEach((t) => meshes.push(textMesh(t, LAYER.marking + 1)));
+    const meshes = sp.meshes(material, T);
+    texts.forEach((t) => meshes.push(textMesh(t, LAYER.marking + 1, h)));
     return { meshes, aprons };
   }
 
-  return { build, LAYER, ribbon, soup };
+  return { build, LAYER, ribbon, soup, tin };
 })();

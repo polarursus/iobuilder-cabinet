@@ -6,7 +6,7 @@ window.Wiring = window.Wiring || {};
 // canvas textures with window bays and storeys, tinted per building) and flat roofs; fences,
 // walls, hedges and barriers along their lines; aviation ground lights, street lamps, masts and
 // windsocks, whose lamps glow by night as soft points (they feed the bloom).
-//   build(features, rules, material(preset)) -> { group, glow: Points, setWeather({ lights }),
+//   build(features, rules, material(preset), height(x, z) mm) -> { group, glow: Points, setWeather({ lights }),
 //     setWind(dirPlan [x, z], speed m/s) }
 Wiring.osmBuild = (function () {
   'use strict';
@@ -128,6 +128,9 @@ Wiring.osmBuild = (function () {
     return { height: h * MM, min: min * MM, look: base.look };
   }
 
+  // Terrain under the site plan (mm), set by build().
+  let H = () => 0;
+
   function buildings(features, rules, material, group) {
     const S = Wiring.osmSite;
     const walls = {};
@@ -143,6 +146,8 @@ Wiring.osmBuild = (function () {
       const h = heightOf(a, rules, area);
       if (h.height <= h.min) return;
       const look = LOOKS[h.look] || LOOKS.industrial;
+      // on the terrain: the lowest ground under its outline
+      const base = Math.min(...a.rings[0].map(([x, z]) => H(x, z)));
       tmp.set(look.tints[Math.floor(hash(a.id) * look.tints.length)]);
       if (h.look !== 'roof') {
         const w = add(walls, h.look);
@@ -168,7 +173,7 @@ Wiring.osmBuild = (function () {
             s += l;
             const v0 = h.min / look.storey;
             const v1 = h.height / look.storey;
-            const P = [[p[0], h.min, p[1], u0, v0], [q[0], h.min, q[1], u1, v0], [q[0], h.height, q[1], u1, v1], [p[0], h.height, p[1], u0, v1]];
+            const P = [[p[0], base + h.min, p[1], u0, v0], [q[0], base + h.min, q[1], u1, v0], [q[0], base + h.height, q[1], u1, v1], [p[0], base + h.height, p[1], u0, v1]];
             // P0 P1 P2 faces the left side of p -> q; turned when outside is on the right
             const order = -dz * nx + dx * nz > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2];
             order.forEach((k) => {
@@ -196,12 +201,12 @@ Wiring.osmBuild = (function () {
         const C = all[k];
         const up = (B[1] - A[1]) * (C[0] - A[0]) - (B[0] - A[0]) * (C[1] - A[1]) >= 0;
         [A, up ? B : C, up ? C : B].forEach((v) => {
-          r.pos.push(v[0], h.height, v[1]);
+          r.pos.push(v[0], base + h.height, v[1]);
           r.nrm.push(0, 1, 0);
         });
         if (h.look === 'roof') {
           [A, up ? C : B, up ? B : C].forEach((v) => {
-            r.pos.push(v[0], h.height - 300, v[1]);
+            r.pos.push(v[0], base + h.height - 300, v[1]);
             r.nrm.push(0, -1, 0);
           });
         }
@@ -255,7 +260,9 @@ Wiring.osmBuild = (function () {
       if (!k) return;
       const b = buf[l.tags.barrier] || (buf[l.tags.barrier] = { pos: [], nrm: [] });
       const quad = (a, c, y0, y1, n) => {
-        const P = [[a[0], y0, a[1]], [c[0], y0, c[1]], [c[0], y1, c[1]], [a[0], y1, a[1]]];
+        const ha = H(a[0], a[1]);
+        const hc = H(c[0], c[1]);
+        const P = [[a[0], ha + y0, a[1]], [c[0], hc + y0, c[1]], [c[0], hc + y1, c[1]], [a[0], ha + y1, a[1]]];
         [0, 1, 2, 0, 2, 3].forEach((i) => {
           b.pos.push(...P[i]);
           b.nrm.push(n[0], n[1], n[2]);
@@ -282,7 +289,7 @@ Wiring.osmBuild = (function () {
           const qb = [q[0] - o[0], q[1] - o[1]];
           quad(pa, qa, 0, k.h, n);
           quad(qb, pb, 0, k.h, [-n[0], 0, -n[2]]);
-          const top = [[pa[0], k.h, pa[1]], [qa[0], k.h, qa[1]], [qb[0], k.h, qb[1]], [pb[0], k.h, pb[1]]];
+          const top = [pa, qa, qb, pb].map((q) => [q[0], H(q[0], q[1]) + k.h, q[1]]);
           [0, 2, 1, 0, 3, 2].forEach((j) => {
             b.pos.push(...top[j]);
             b.nrm.push(0, 1, 0);
@@ -312,7 +319,7 @@ Wiring.osmBuild = (function () {
       g.translate(0, 0.5, 0);
       const m = new THREE.InstancedMesh(g, material('galvanised'), posts.length);
       const mx = new THREE.Matrix4();
-      posts.forEach(([x, z, h], i) => m.setMatrixAt(i, mx.makeScale(1, h, 1).setPosition(x, 0, z)));
+      posts.forEach(([x, z, h], i) => m.setMatrixAt(i, mx.makeScale(1, h, 1).setPosition(x, H(x, z), z)));
       m.castShadow = true;
       m.raycast = () => {};
       group.add(m);
@@ -349,7 +356,7 @@ Wiring.osmBuild = (function () {
       g.translate(0, 0.5, 0);
       const m = new THREE.InstancedMesh(g, material('galvanised'), poles.length);
       const mx = new THREE.Matrix4();
-      poles.forEach((p, i) => m.setMatrixAt(i, mx.makeScale(p.r, p.h, p.r).setPosition(p.at[0], 0, p.at[1])));
+      poles.forEach((p, i) => m.setMatrixAt(i, mx.makeScale(p.r, p.h, p.r).setPosition(p.at[0], H(p.at[0], p.at[1]), p.at[1])));
       m.castShadow = true;
       m.raycast = () => {};
       group.add(m);
@@ -370,7 +377,7 @@ Wiring.osmBuild = (function () {
       const mx = new THREE.Matrix4();
       const c = new THREE.Color();
       fixtures.forEach((f, i) => {
-        m.setMatrixAt(i, mx.makeScale(f.head ? 3 : 1, Math.max(80, f.head ? 300 : f.h), f.head ? 3 : 1).setPosition(f.at[0], f.h, f.at[1]));
+        m.setMatrixAt(i, mx.makeScale(f.head ? 3 : 1, Math.max(80, f.head ? 300 : f.h), f.head ? 3 : 1).setPosition(f.at[0], f.h + H(f.at[0], f.at[1]), f.at[1]));
         m.setColorAt(i, c.set(f.colour));
       });
       m.raycast = () => {};
@@ -382,7 +389,7 @@ Wiring.osmBuild = (function () {
     const size = new Float32Array(fixtures.length);
     const c = new THREE.Color();
     fixtures.forEach((f, i) => {
-      pos.set([f.at[0], f.h + 60, f.at[1]], i * 3);
+      pos.set([f.at[0], f.h + 60 + H(f.at[0], f.at[1]), f.at[1]], i * 3);
       c.set(f.colour);
       col.set([c.r, c.g, c.b], i * 3);
       size[i] = f.size;
@@ -436,7 +443,7 @@ Wiring.osmBuild = (function () {
       const mat = new THREE.MeshStandardMaterial({ color: 0xff6a1a, roughness: 0.8, side: THREE.DoubleSide });
       socks.forEach((at) => {
         const s = new THREE.Mesh(g2, mat);
-        s.position.set(at[0], 5600, at[1]);
+        s.position.set(at[0], 5600 + H(at[0], at[1]), at[1]);
         s.castShadow = true;
         s.raycast = () => {};
         sockGroup.add(s);
@@ -458,7 +465,8 @@ Wiring.osmBuild = (function () {
     };
   }
 
-  function build(features, rules, material) {
+  function build(features, rules, material, height) {
+    H = height || (() => 0);
     const group = new THREE.Group();
     group.name = 'osm-built';
     buildings(features, rules, material, group);

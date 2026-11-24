@@ -6,7 +6,7 @@ window.Wiring = window.Wiring || {};
 // the camera, tree by tree: near, a trunk and three lumpy crowns (or stacked cones for needle
 // trees), instanced in square tiles of TILE mm that show only within reach and cast shadows;
 // far, one low crown, all trees in one instanced mesh per kind.
-//   build(features, rules) -> { group, update(camera) }
+//   build(features, rules, height(x, z) mm) -> { group, update(camera) }
 Wiring.sceneryTrees = (function () {
   'use strict';
 
@@ -138,7 +138,8 @@ Wiring.sceneryTrees = (function () {
     return m;
   }
 
-  function build(features, rules) {
+  function build(features, rules, height) {
+    const H = height || (() => 0);
     seed = 1;
     const group = new THREE.Group();
     group.name = 'trees';
@@ -156,7 +157,7 @@ Wiring.sceneryTrees = (function () {
       list.forEach((t, k) => {
         const w = t.h * (0.85 + 0.3 * ((t.k * 0.618) % 1));
         q.setFromAxisAngle(up, (t.k * 2.39996) % (2 * Math.PI));
-        mx.compose(new THREE.Vector3(t.at[0], 0, t.at[1]), q, new THREE.Vector3(w, t.h, w));
+        mx.compose(new THREE.Vector3(t.at[0], H(t.at[0], t.at[1]) - 100, t.at[1]), q, new THREE.Vector3(w, t.h, w));
         m.setMatrixAt(k, mx);
         m.setColorAt(k, c.setHSL(0.27 + 0.05 * ((t.k * 0.37) % 1), 0.35, 0.85 + 0.25 * ((t.k * 0.71) % 1)));
       });
