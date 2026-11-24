@@ -13,20 +13,22 @@ Wiring.towerNotes = (function () {
   const f0 = (v) => String(Math.round(v));
   const f1 = (v) => String(Math.round(v * 10) / 10);
 
-  // Metal tube mass and inertia about the axis: the 193.7 x 4.0 steel tube to buy (7850 kg/m3),
-  // aluminium base disc (2700 kg/m3).
+  // Metal tube mass and inertia about the axis: the 204 x 2.0 stainless tube to buy (7900 kg/m3)
+  // up to the journal step, the turned steel journal ring (7850), aluminium base disc (2700).
   const U = P.tube;
   const ring = (ro, ri, len, rho) => {
     const m = Math.PI * (ro * ro - ri * ri) * len * 1e-9 * (rho || 2700);
     return { m, J: m * ((ro * ro + ri * ri) * 1e-6) / 2 };
   };
-  const full = ring(193.7 / 2, 193.7 / 2 - 4, U.y1 - U.y0 - U.base, 7850);
+  const J = U.journal;
+  const full = ring(U.rOut, U.rOut - U.wall, J.y0 - U.y0 - U.base, 7900);
   // The arched openings take their share of the wall away.
   const open = U.arches.rows.reduce((s, [y0, y1]) => s + U.arches.openings.reduce((t, o) => t + o.w * (y1 - y0 - o.w) + Math.PI * o.w * o.w / 4, 0), 0);
-  const kept = 1 - open / (2 * Math.PI * (U.rOut - U.wall / 2) * (U.y1 - U.y0 - U.base));
+  const kept = 1 - open / (2 * Math.PI * (U.rOut - U.wall / 2) * (J.y0 - U.y0 - U.base));
   const wall = { m: full.m * kept, J: full.J * kept };
-  const base = ring(U.rOut, U.hole, U.base);
-  const tube = { m: wall.m + base.m, J: wall.J + base.J };
+  const base = ring(U.rOut - U.wall, U.hole, U.base);
+  const journal = ring(J.rOut, J.rIn, U.y1 - J.y0, 7850);
+  const tube = { m: wall.m + base.m + journal.m, J: wall.J + base.J + journal.J };
   // Head: mesh estimate of the tower sketch (its parts table, 14 head parts), with its double
   // wall, top and skirt ring swapped for the steel head tube and welded lid (7850 kg/m3), the
   // aluminium floor ring (2700), the PPS rim and skirt ring (1350) and the lining (elastomer foam
@@ -145,7 +147,7 @@ Wiring.towerNotes = (function () {
       `Hose ID ${S.ports.hose.id} / OD ${S.ports.hose.od}: box Y ${S.ports.hose.boxY}, tower Y ${S.ports.hose.towerY}. Conduit ID ${S.ports.conduit.id} / OD ${S.ports.conduit.od}: box Y ${S.ports.conduit.boxY}, tower Y ${S.ports.conduit.towerY}.`,
       `Box bottom at Y ${S.box.base} (flood gap), top at Y ${S.box.y1}, sun shield roof at Y ${S.box.y1 + 42}.`,
       `Footprint (plan outline of the whole unit, layer Footprint): ${F.w} x ${F.l} mm = ${F.area.toFixed(2)} m2; on the ground stand the tower plinth ${P.plinth.plate} x ${P.plinth.plate} and the base frame feet.`,
-      `Head about ${f1(head.m)} kg, J about ${f1(head.J)} kgm2 (sketch mesh estimate with the steel head tube and lid); rotating tube about ${f1(tube.m)} kg, J about ${(Math.round(tube.J * 1000) / 1000)} kgm2 (193.7 x 4.0 steel with the arches, ${U.base} mm aluminium base disc); the PoC printed tube was about 0.03 kgm2. Camera, lens, mirror and platform are not included.`
+      `Head about ${f1(head.m)} kg, J about ${f1(head.J)} kgm2 (sketch mesh estimate with the steel head tube and lid); rotating tube about ${f1(tube.m)} kg, J about ${(Math.round(tube.J * 1000) / 1000)} kgm2 (204 x 2.0 stainless with the arches, steel journal ring, ${U.base} mm aluminium base disc); the PoC printed tube was about 0.03 kgm2. Camera, lens, mirror and platform are not included.`
     ] },
     { title: 'Lens height and the drive chain', items: [
       `On-axis PoC chain (motor below the gearbox, camera and 600 mm lens looking up into the mirror): ${f0(S.lensHeight - P.motorBottom)} mm from the motor bottom to the lens axis, so the lowest lens height with the motor above the reserve is about ${f0(onAxis)} mm (drawn ${S.lensHeight}). It stays there (user 2026-11-23).`
@@ -171,7 +173,7 @@ Wiring.towerNotes = (function () {
     { title: 'Open questions', kind: 'question', items: [
       'Rotating joint: brush seal or lip seal in the head floor gap (stage 1: the open joint leaks most of the flow). Booster: a 92 mm high-pressure fan for about 145 Pa at 40 m3/h (check the chosen fan on its curve), or a wider return path (the cable conduit takes about a third of it).',
       'Loop air in winter: with the joint sealed the loop is not refreshed by dry outside air; keep its dew point low (desiccant in the box), else the pane needs about 40 W at -20 C, more than the 15-20 W PTC.',
-      `Rotating tube: 193.7 x 4.0 steel with a turned steel D200 journal ring for the 61840 (drawn D200 x 3); the head adds about ${f1(head.m)} kg and ${f1(head.J)} kgm2, which lowers the torsional resonance.`,
+      `Rotating tube: 204 x 2.0 stainless (bore D200; the PoC's D187 bore is the proven minimum for the camera stack) with a turned steel D200 journal ring, bore D172, for the 61840; price and stock on quote; the head adds about ${f1(head.m)} kg and ${f1(head.J)} kgm2, which lowers the torsional resonance.`,
       `Tube sources: no online price was found for thin-wall steel tube ${P.body.od} x ${P.body.wall} and ${H.od} x ${H.wall} (Timar Vasker lists ${H.od} x 6.3 and 457 x 6.3 line pipe per metre, to order): ask for quotes. A head tube of about 368-381 mm (not an EN size) would bring the head below 400 mm.`,
       'Tube laser: the largest diameter it takes decides whether the body and head tubes, the 7 deg cut and the window pocket opening can be cut in house.',
       `Skirt: is ${Math.round(P.body.y1 - H.skirtY0)} mm overlap with the ${P.gap} mm gap over the ${H.skirtRing.h} mm PPS ring right for wind-driven rain and ice?`,
@@ -198,7 +200,7 @@ Wiring.towerNotes = (function () {
     { text: 'Window in a pocket: one pane + air curtain', sub: `lens height ${S.lensHeight}`, at: [2, S.lensHeight - 35, P.win.frameZ0 - 5] },
     { text: '45 deg mirror (PoC)', at: [2, 1110 + dz, -12] },
     { text: 'FE 600 mm lens (PoC)', at: [2, 950 + dz, 60] },
-    { text: 'Metal tube, rotating', sub: '193.7 x 4.0 steel to buy', at: [2, 790 + dz, 104] },
+    { text: 'Metal tube, rotating', sub: '204 x 2.0 stainless to buy', at: [2, 790 + dz, 104] },
     { text: 'Cable loop under the base disc', sub: `+-${P.travel} deg`, at: [2, P.loop.y, -70] },
     { text: 'Body tube, steel', sub: `${P.body.od} x ${P.body.wall}, ${P.insul} mm lining`, at: [2, 600, -(P.body.lin + 2)] },
     { text: 'Body tube on the plinth lugs', sub: 'captive screws', at: [2, P.body.screwY, -(P.body.rOut + 2)] },

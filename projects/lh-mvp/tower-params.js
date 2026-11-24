@@ -5,8 +5,8 @@ window.Wiring = window.Wiring || {};
 // 2026-11-23 and 2026-11-24: stationary body with a rotating head, +-90 deg of travel, the optical
 // axis at the window at site.lensHeight, nothing open or electrical below site.reserve; no
 // service door: the tower is a stack of bought steel tubes slid on from above, the head tube
-// hanging over the body tube as a skirt; the camera tube (D200) and its 61840 bearing are given
-// and everything else is as narrow as they allow.
+// hanging over the body tube as a skirt; the camera tube (D204, D200 journal) and its 61840
+// bearing are given and everything else is as narrow as they allow.
 // The PoC drive and optics stand where the PoC model has them, lifted 375 mm (chainLift); the
 // heights that follow the drive chain move with dz when the lens height changes.
 Wiring.towerParams = (function () {
@@ -71,14 +71,16 @@ Wiring.towerParams = (function () {
     // the rain hood, its sill drains outwards. The pane is a 6.6 x 6.6 in square camera filter
     // glass (user 2026-11-23) held by a 4 mm bezel lip per side.
     win: null,
-    // Metal tube in one piece (replaces the printed PoC tube): outside D200 at the 61840 bearing
-    // (the PoC tube runs D203 and steps to a D200 journal from Y 839 through the bearing's inner
-    // ring into the platform). Drawn D200 x 3; to buy: a 193.7 x 4.0 steel tube with a turned steel
-    // journal ring (DECISIONS). From the PoC tube: its top, its base disc (12 mm, D11 centre
-    // hole, on the spacer over the gearbox output) and its arched cut-outs, two rows of five.
+    // Metal tube (replaces the printed PoC tube): a bought 204 x 2.0 stainless tube, bore D200,
+    // at least the D187 bore that carries the camera stack in the PoC, up to the journal step at
+    // Y 839; there a turned steel journal ring (D200, bore D172: the stack goes in from below
+    // through it) runs on through the 61840 inner ring into the platform up to the tube top.
+    // From the PoC tube: its top, the journal step, its base disc (12 mm, D11 centre hole, on the
+    // spacer over the gearbox output) and its arched cut-outs, two rows of five.
     // An opening is a radial cut w wide across (mm) with semicircular ends of radius w / 2.
     tube: {
-      rOut: 100, wall: 3, y0: up(400.7), y1: up(883.7), base: 12, hole: 11,
+      rOut: 102, wall: 2, y0: up(400.7), y1: up(883.7), base: 12, hole: 11,
+      journal: { y0: up(839), rOut: 100, rIn: 86 },
       arches: {
         rows: [[up(437), up(621)], [up(647), up(831)]],
         openings: [{ phi: 0, w: 69.4 }, { phi: 68.9, w: 105.3 }, { phi: 142.9, w: 105.3 }, { phi: 217, w: 105.3 }, { phi: 291.1, w: 105.3 }],

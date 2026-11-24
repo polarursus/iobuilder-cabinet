@@ -39,10 +39,15 @@ Wiring.siteParts.inside = (function () {
     return cuts;
   };
   const A = U.arches;
+  const J = U.journal;
   add({
-    id: 'tower-tube-metal', material: 'aluminium', label: 'Rotating tube, metal in one piece, arched openings as on the PoC tube', colour: '#aeb8c2', moves: 'rotating',
-    dims: `D${U.rOut * 2} x ${U.wall} drawn (to buy: 193.7 x 4.0 steel tube, arches on the tube laser, a turned steel D200 journal ring for the 61840; base disc from the sheet laser, turned to the tube bore and screwed radially), Y ${U.y0}..${U.y1}, ${U.base} mm base disc; ${A.rows.length} x ${A.openings.length} arched openings ${A.openings.map((o) => o.w).join(' / ')} mm wide, Y ${A.rows.map((r) => r.join('..')).join(' and ')}`,
-    prims: [{ ring: { rIn: U.rOut - U.wall, rOut: U.rOut, y0: U.y0 + U.base, y1: U.y1, cuts: archCuts(U.rOut - U.wall / 2) } }, { ring: { rIn: U.hole, rOut: U.rOut, y0: U.y0, y1: U.y0 + U.base } }]
+    id: 'tower-tube-metal', material: 'stainless-brushed', label: 'Rotating tube, 204 x 2.0 stainless with a steel journal ring, arched openings as on the PoC tube', colour: '#aeb8c2', moves: 'rotating',
+    dims: `${U.rOut * 2} x ${U.wall} stainless tube (1.4307 welded, bought; arches on the tube laser), Y ${U.y0}..${J.y0}; turned steel journal ring D${J.rOut * 2}, bore D${J.rIn * 2}, for the 61840, Y ${J.y0}..${U.y1}, screwed radially; ${U.base} mm base disc from the sheet laser, turned to the tube bore and screwed radially; ${A.rows.length} x ${A.openings.length} arched openings ${A.openings.map((o) => o.w).join(' / ')} mm wide, Y ${A.rows.map((r) => r.join('..')).join(' and ')}`,
+    prims: [
+      { ring: { rIn: U.rOut - U.wall, rOut: U.rOut, y0: U.y0 + U.base, y1: J.y0, cuts: archCuts(U.rOut - U.wall / 2) } },
+      { ring: { rIn: J.rIn, rOut: J.rOut, y0: J.y0, y1: U.y1 }, material: 'steel-dark' },
+      { ring: { rIn: U.hole, rOut: U.rOut, y0: U.y0, y1: U.y0 + U.base }, material: 'aluminium' }
+    ]
   });
 
   // Port stubs through the body tube towards the box: the supply stub ends in the lower riser.
