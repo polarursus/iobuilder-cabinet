@@ -117,6 +117,19 @@ the section plane (air cells only) and, with Flow, animates particles on the kep
 (`engine/cabinet3d-sim-flow.js`; still streamlines under reduced motion). After any change to the
 tower geometry or the cabinet layout (`cabinet.js`), run the study again before quoting its numbers.
 
+Between the computed runs, `projects/lh-mvp/site-climate.js` (`Wiring.siteClimate`) maps an outside
+environment (the `Wiring.siteEnv` fields) to a solver case and to the stage 1 network, and
+`engine/sim-estimate.js` (`Wiring.simEstimate`: `snapPoints()`, `estimate(env)`, `leaveOneOut()`)
+adds to the network the residual (solver minus network) of the computed runs of the same unit
+regime, weighted by inverse squared distance; it answers computed, calibrated, extrapolated or
+uncalibrated with its basis runs. `engine/sim-runs.js` (`Wiring.simRuns.request(env)`) asks the
+local server for an 8 mm run: `POST /api/sim/run?project=<id>`, then `GET` or `DELETE
+/api/sim/jobs/<id>` (`tools/sim_jobs.py` in serve.py: one job at a time at nice 10, the env
+checked, `node tools/sim-env-run.js` started with an argument list). Its runs go to
+`projects/<id>/sim/ondemand/` with their own `index.json`, which the Air result lists after the
+study's runs; `runs.json` and the study's index stay as they are. serve.py must be restarted to
+take a change of these routes.
+
 ## 3D fans and exploded view
 
 A project's `settings.view3d.fans` (project.js) draws the listed devices as axial fans in place of
