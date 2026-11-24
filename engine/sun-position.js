@@ -4,6 +4,7 @@ window.Wiring = window.Wiring || {};
 // tenths of a degree): position(lat, lon, date) -> { elevation, azimuth } in degrees, azimuth
 // from north towards east. direction(azimuth, elevation, north) gives the unit vector towards the
 // sun in a Y-up frame whose north is the horizontal vector north [x, z] (east = north x up).
+// dateOf(dayOfYear, hour, zone) turns a local clock time into the moment; dayLabel names the day.
 Wiring.sunPosition = (function () {
   'use strict';
 
@@ -38,5 +39,30 @@ Wiring.sunPosition = (function () {
     return [h * (Math.cos(a) * nx + Math.sin(a) * ex), Math.sin(e), h * (Math.cos(a) * nz + Math.sin(a) * ez)];
   }
 
-  return { position, direction };
+  // Last Sunday of a month (0-based) at 01:00 UTC, the EU summer time switch.
+  function lastSunday(year, month) {
+    const d = new Date(Date.UTC(year, month + 1, 0, 1));
+    d.setUTCDate(d.getUTCDate() - d.getUTCDay());
+    return d.getTime();
+  }
+
+  // The moment of a local clock time: day of the year (1..365), hour (0..24) and the zone
+  // { utc: offset in hours, dst: 'eu' or none } in a non-leap year (2026 by default).
+  function dateOf(dayOfYear, hour, zone, year) {
+    const y = year || 2026;
+    const z = zone || { utc: 0 };
+    const local = Date.UTC(y, 0, 1) + (dayOfYear - 1) * 86400000 + hour * 3600000;
+    let utc = local - (z.utc || 0) * 3600000;
+    if (z.dst === 'eu' && utc >= lastSunday(y, 2) && utc < lastSunday(y, 9)) utc -= 3600000;
+    return new Date(utc);
+  }
+
+  // Month day label of a day of the year, for example '10 Jul'.
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function dayLabel(dayOfYear) {
+    const d = new Date(Date.UTC(2026, 0, 1) + (dayOfYear - 1) * 86400000);
+    return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
+  }
+
+  return { position, direction, dateOf, dayLabel };
 })();

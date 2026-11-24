@@ -39,15 +39,10 @@ Wiring.cabinet3dMaterials = (function () {
     'pcb-mask': { colour: '#1e5a3a', roughness: 0.38, env: 0.9, texture: 'weave', detail: 0.12, scale: 5 },
     enig: { colour: '#d9b56b', metalness: 1, roughness: 0.28, env: 1.6 },
     copper: { colour: '#c47a4b', metalness: 0.9, roughness: 0.34, env: 1.5, texture: 'brushed', detail: 0.06, scale: 20 },
-    // Ground scenery (scenery-geom.js) and its weather variants.
-    concrete: { colour: '#aeaba3', roughness: 0.85, env: 0.6, texture: 'slab', detail: 0.25, scale: 5000 },
-    'concrete-frost': { colour: '#c9d0d4', roughness: 0.9, env: 0.7, texture: 'slab', detail: 0.2, scale: 5000 },
-    'concrete-wet': { colour: '#8c8984', roughness: 0.22, env: 1.1, texture: 'slab', detail: 0.25, scale: 5000 },
+    // Ground scenery (scenery-geom.js).
+    concrete: { colour: '#a09d96', roughness: 0.85, env: 0.6, texture: 'slab', detail: 0.25, scale: 5000 },
     grass: { colour: '#6f8a4a', roughness: 0.95, env: 0.5, texture: 'turf', detail: 0.3, scale: 900 },
-    'grass-frost': { colour: '#a9b5b2', roughness: 0.95, env: 0.6, texture: 'turf', detail: 0.25, scale: 900 },
-    'grass-wet': { colour: '#5a733c', roughness: 0.7, env: 0.7, texture: 'turf', detail: 0.3, scale: 900 },
     'paint-yellow': { colour: '#e2b324', roughness: 0.55, env: 0.6 },
-    'paint-yellow-frost': { colour: '#ece2bb', roughness: 0.9, env: 0.6 },
     cladding: { colour: '#959ca3', metalness: 0.35, roughness: 0.6, env: 0.8 }
   };
   // Defaults by the kind of item (meta.kind of cabinet3d.js, 'site', 'model', 'enclosure').
@@ -224,28 +219,57 @@ Wiring.cabinet3dMaterials = (function () {
     return textures.get(name);
   }
 
-  // The detail texture, sampled on the three planes of the object frame and blended by the
-  // normal, shades the colour and the roughness a little.
-  function triplanar(mat, tex, scale, detail) {
+  // Weather of the rendered view, the same uniforms in every material: wet (darker and glossier,
+  // most on upward faces), snow (settles on upward faces), frost (a pale rough film). All zero in
+  // the working view.
+  const weather = { wxWet: { value: 0 }, wxSnow: { value: 0 }, wxFrost: { value: 0 } };
+
+  // Shader additions of every material: the weather, and when tex is given the detail texture,
+  // sampled on the three planes of the object frame and blended by the normal, shading the colour
+  // and the roughness a little.
+  function decorate(mat, tex, scale, detail) {
     mat.onBeforeCompile = (shader) => {
-      shader.uniforms.triMap = { value: tex };
-      shader.uniforms.triScale = { value: 1 / scale };
-      shader.uniforms.triDetail = { value: detail };
+      Object.assign(shader.uniforms, weather);
+      if (tex) {
+        shader.uniforms.triMap = { value: tex };
+        shader.uniforms.triScale = { value: 1 / scale };
+        shader.uniforms.triDetail = { value: detail };
+      }
       shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vTriPos;\nvarying vec3 vTriNormal;')
-        .replace('#include <project_vertex>', '#include <project_vertex>\n\tvTriPos = transformed;\n\tvTriNormal = objectNormal;');
+        .replace('#include <common>', '#include <common>\nvarying vec3 vTriPos;\nvarying vec3 vTriNormal;\nvarying vec3 vWxNormal;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\n\tvTriPos = transformed;\n\tvTriNormal = objectNormal;\n\tvWxNormal = normalize( mat3( modelMatrix ) * objectNormal );');
+      const tri = tex ? [
+        '\tvec3 triW = pow( abs( normalize( vTriNormal ) ), vec3( 4.0 ) );',
+        '\ttriW /= triW.x + triW.y + triW.z + 1e-5;',
+        '\tfloat triT = texture2D( triMap, vTriPos.zy * triScale ).r * triW.x + texture2D( triMap, vTriPos.xz * triScale ).r * triW.y + texture2D( triMap, vTriPos.xy * triScale ).r * triW.z;',
+        '\tdiffuseColor.rgb *= 1.0 + ( triT - 0.5 ) * 2.0 * triDetail;'
+      ].join('\n') : '';
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform sampler2D triMap;\nuniform float triScale;\nuniform float triDetail;\nvarying vec3 vTriPos;\nvarying vec3 vTriNormal;')
-        .replace('#include <map_fragment>', [
-          '#include <map_fragment>',
-          '\tvec3 triW = pow( abs( normalize( vTriNormal ) ), vec3( 4.0 ) );',
-          '\ttriW /= triW.x + triW.y + triW.z + 1e-5;',
-          '\tfloat triT = texture2D( triMap, vTriPos.zy * triScale ).r * triW.x + texture2D( triMap, vTriPos.xz * triScale ).r * triW.y + texture2D( triMap, vTriPos.xy * triScale ).r * triW.z;',
-          '\tdiffuseColor.rgb *= 1.0 + ( triT - 0.5 ) * 2.0 * triDetail;'
+        .replace('#include <common>', `#include <common>\nuniform float wxWet, wxSnow, wxFrost;\nvarying vec3 vTriPos;\nvarying vec3 vTriNormal;\nvarying vec3 vWxNormal;${tex ? '\nuniform sampler2D triMap;\nuniform float triScale;\nuniform float triDetail;' : ''}`)
+        .replace('#include <map_fragment>', `#include <map_fragment>\n${tri}`)
+        .replace('#include <roughnessmap_fragment>', [
+          '#include <roughnessmap_fragment>',
+          tex ? '\troughnessFactor = clamp( roughnessFactor + ( triT - 0.5 ) * triDetail, 0.03, 1.0 );' : '',
+          '\tfloat wxUp = clamp( ( normalize( vWxNormal ).y - 0.3 ) / 0.55, 0.0, 1.0 );',
+          '\tfloat wxS = wxSnow * wxUp;',
+          '\tfloat wxW = wxWet * ( 0.45 + 0.55 * wxUp ) * ( 1.0 - wxS );',
+          '\tfloat wxF = wxFrost * ( 0.35 + 0.65 * wxUp ) * ( 1.0 - wxS );',
+          '\tdiffuseColor.rgb *= 1.0 - 0.38 * wxW;',
+          '\troughnessFactor = mix( roughnessFactor, 0.1, wxW );',
+          '\tdiffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.82, 0.87, 0.92 ), 0.55 * wxF );',
+          '\troughnessFactor = mix( roughnessFactor, 0.92, wxF );',
+          '\tdiffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.78, 0.8, 0.84 ), wxS );',
+          '\troughnessFactor = mix( roughnessFactor, 0.85, wxS );'
         ].join('\n'))
-        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n\troughnessFactor = clamp( roughnessFactor + ( triT - 0.5 ) * triDetail, 0.03, 1.0 );');
+        .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n\tmetalnessFactor *= 1.0 - max( wxS, 0.6 * wxF );');
     };
-    mat.customProgramCacheKey = () => 'triplanar';
+    mat.customProgramCacheKey = () => (tex ? 'triplanar-wx' : 'wx');
+  }
+
+  function setWeather(w) {
+    weather.wxWet.value = (w && w.wet) || 0;
+    weather.wxSnow.value = (w && w.snow) || 0;
+    weather.wxFrost.value = (w && w.frost) || 0;
   }
 
   const cache = new Map();
@@ -269,7 +293,8 @@ Wiring.cabinet3dMaterials = (function () {
         transparent: see, opacity: see ? opacity : 1, depthWrite: !see
       });
       m.userData.preset = name;
-      if (p.texture && PATTERNS[p.texture]) triplanar(m, texture(p.texture), scale, p.detail || 0.05);
+      if (p.texture && PATTERNS[p.texture]) decorate(m, texture(p.texture), scale, p.detail || 0.05);
+      else decorate(m, null);
       cache.set(key, m);
     }
     return cache.get(key);
@@ -299,5 +324,5 @@ Wiring.cabinet3dMaterials = (function () {
 
   const has = (name) => !!PRESETS[name] || !!(settings().presets || {})[name];
 
-  return { material, forItem, forModel, keyFor, sourceHex, has, presets: () => Object.keys(PRESETS) };
+  return { material, forItem, forModel, keyFor, sourceHex, has, setWeather, presets: () => Object.keys(PRESETS) };
 })();

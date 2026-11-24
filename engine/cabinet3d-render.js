@@ -1,22 +1,18 @@
 window.Wiring = window.Wiring || {};
 
-// Rendered look of the cabinet 3D view: the toolbar group [data-render-group] has Render (off by
-// default) and a weather picker. Off, the working view stays exactly as it was. On, the frame is
-// drawn through passes (three.js add-ons in vendor/, loaded on the first switch on): the scene
-// with the site's scenery (Wiring.scenery, scenery-geom.js) under the sky of the chosen weather
-// (cabinet3d-sky.js), the sun from the place and time (sun-position.js) with soft shadows fitted
-// to the site bounds, ambient occlusion (SSAOPass, its beauty target with a stencil buffer so the
-// section caps stay), ACES tone mapping to sRGB and anti-aliasing (4x multisampling, FXAA where
-// WebGL 2 is missing). Wiring.scenery: { location: { lat, lon }, north: [x, z] (site frame),
-// sky (HDR file, default the vendored one), weather: { key: { title, time (ISO, UTC), sky:
-// 'clear' | 'night' | 'fog', skyColours ({ zenith, horizon, ground, stars } over the drawn sky's
-// defaults), sun (share of the full sun), haze (0..1), visibility (m, fog),
-// ground ('dry' | 'frost' | 'wet'), lights (0..1), ambient, exposure } }, defaultWeather, plus
-// the scenery-geom.js data }. The weather keys are the flow study's case ids: choosing a run of
-// the air result picks the weather whose key starts its id. The place is used here only, for the
-// sun. While the section plane is on, the sun casts no shadow (shadow maps are not clipped, so
-// the cut-away half would shade the rest); the note says so. A failure switches Render off and
-// says why.
+// Rendered look of the cabinet 3D view: View > Render (off by default) in the side panel. Off, the
+// working view stays exactly as it was. On, the frame is drawn through passes (three.js add-ons in
+// vendor/, loaded on the first switch on): the scene with the site's surroundings (Wiring.scenery,
+// scenery-geom.js; Layers > Surroundings) under the sky of the shared site environment
+// (Wiring.siteEnv, turned into a look by cabinet3d-weather.js: sky dome and its image-based light
+// in cabinet3d-sky.js), the sun computed from the place and the time with soft shadows fitted to
+// the view bounds, rain or snow (cabinet3d-precip.js), wet, snowy or frosted surfaces (the
+// materials' weather), then ambient occlusion (SSAOPass; its beauty target is half float with a
+// stencil buffer, so the section caps stay), height fog with the sun's in-scattering and lamp
+// halos (cabinet3d-fog.js), ACES tone mapping to sRGB with dithering, and anti-aliasing (4x
+// multisampling; FXAA where WebGL 2 is missing). While the section plane is on, the sun casts no
+// shadow (shadow maps are not clipped, so the cut-away half would shade the rest). A failure
+// switches Render off and says why.
 Wiring.cabinet3dRender = (function () {
   'use strict';
 
@@ -24,12 +20,6 @@ Wiring.cabinet3dRender = (function () {
   const DEFAULT_SKY = 'vendor/polyhaven/qwantani_noon_puresky_2k.hdr';
   const FAR = 1.6e6;
   const WORK_FAR = 50000;
-  const SUN = 1.0;
-  const CLEAR_VISIBILITY = 3500;
-  const SKIES = {
-    night: { zenith: [0.004, 0.006, 0.016], horizon: [0.02, 0.024, 0.035], ground: [0.012, 0.012, 0.014], stars: 1 },
-    fog: { zenith: [0.5, 0.52, 0.54], horizon: [0.56, 0.58, 0.6], ground: [0.4, 0.41, 0.42], stars: 0 }
-  };
 
   // Tone mapping (three's ACES fit, with its exposure scale) and sRGB, for the last pass to a
   // target: the renderer applies neither when it draws into a target.
@@ -80,10 +70,10 @@ Wiring.cabinet3dRender = (function () {
     return addonsLoading;
   }
 
-  // Not part of the normal and depth pass of the ambient occlusion: lines, points, see-through and
-  // unlit surfaces (overlays, section caps and their stencil writers).
+  // Not part of the normal and depth pass of the ambient occlusion: the sky, lines, points,
+  // see-through and unlit surfaces (overlays, section caps and their stencil writers).
   function skipInNormals(o) {
-    if (o.isPoints || o.isLine || o.isSprite) return true;
+    if (o.isPoints || o.isLine || o.isSprite || o.userData.sky) return true;
     if (!o.isMesh) return false;
     const m = o.material;
     return !m || Array.isArray(m) || m.transparent || m.colorWrite === false || !!m.isMeshBasicMaterial;
@@ -94,25 +84,28 @@ Wiring.cabinet3dRender = (function () {
     if (!box) return null;
     box.hidden = true;
     const S = Wiring.scenery;
-    const weathers = (S && S.weather) || null;
-    if (!S || !weathers || !model.site || !S.location) return null;
+    const env = Wiring.siteEnv;
+    if (!S || !S.location || !model.site || !env) return null;
     box.hidden = false;
     const toggle = box.querySelector('[data-render="toggle"]');
-    const select = box.querySelector('[data-render="weather"]');
+    const sceneryBtn = container.querySelector('[data-render="scenery"]');
+    if (sceneryBtn) sceneryBtn.hidden = false;
     const note = box.querySelector('.c3d-render-note');
-    const keys = Object.keys(weathers);
-    select.innerHTML = keys.map((k) => `<option value="${k}">${String(weathers[k].title || k).replace(/[&<>"]/g, '')}</option>`).join('');
-    let weather = S.defaultWeather && weathers[S.defaultWeather] ? S.defaultWeather : keys[0];
-    select.value = weather;
+    const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const M = Wiring.cabinet3dMaterials;
 
     const { renderer, scene, camera } = stage;
     const frame = new THREE.Matrix4().fromArray(model.site.frame);
+    const groundY = new THREE.Vector3(0, 0, 0).applyMatrix4(frame).y;
     let on = false;
     let built = null;
     let hdr = null;
     let busy = null;
-    let exposure = 1;
     let version = 0;
+    let look = null;
+    let sceneryOn = true;
+    let raf = 0;
+    let last = 0;
 
     const say = (text) => {
       if (!note) return;
@@ -158,6 +151,8 @@ Wiring.cabinet3dRender = (function () {
         });
       };
       composer.addPass(ssao);
+      const fog = Wiring.cabinet3dFog.create(ssao.normalRenderTarget.depthTexture);
+      composer.addPass(fog.pass);
       const output = new THREE.ShaderPass(OUTPUT_SHADER);
       composer.addPass(output);
       const fxaa = new THREE.ShaderPass(THREE.FXAAShader);
@@ -166,13 +161,19 @@ Wiring.cabinet3dRender = (function () {
 
       const scenery = Wiring.sceneryGeom.build(S, S.north);
       scenery.group.applyMatrix4(frame);
-      const sun = new THREE.DirectionalLight(0xfff4e5, SUN);
+      const sun = new THREE.DirectionalLight(0xfff4e5, 1);
       sun.castShadow = true;
       sun.shadow.mapSize.set(2048, 2048);
       sun.shadow.bias = -0.0004;
       sun.shadow.normalBias = 2;
-      scene.add(sun.target);
-      return { composer, ssao, output, fxaa, scenery, sun, size: new THREE.Vector2(), fit: '', saved: null };
+      const sky = Wiring.cabinet3dSky.create(renderer);
+      sky.onEnvironment((tex) => {
+        if (!on) return;
+        scene.environment = tex;
+        stage.requestRender();
+      });
+      const precip = Wiring.cabinet3dPrecip.create(stage, groundY);
+      return { composer, ssao, fog, output, fxaa, scenery, lamps: scenery.lamps(), sun, sky, precip, size: new THREE.Vector2(), fit: '', saved: null };
     }
 
     // Shadow camera around the bounds of the view (they grow with the exploded view).
@@ -180,7 +181,7 @@ Wiring.cabinet3dRender = (function () {
     const sunDir = new THREE.Vector3(0, 1, 0);
     function fitShadow() {
       stage.bounds.getBoundingSphere(sphere);
-      const key = `${sphere.center.x.toFixed(0)}|${sphere.center.y.toFixed(0)}|${sphere.center.z.toFixed(0)}|${sphere.radius.toFixed(0)}|${sunDir.x.toFixed(3)}|${sunDir.z.toFixed(3)}`;
+      const key = `${sphere.center.x.toFixed(0)}|${sphere.center.y.toFixed(0)}|${sphere.center.z.toFixed(0)}|${sphere.radius.toFixed(0)}|${sunDir.x.toFixed(3)}|${sunDir.y.toFixed(3)}|${sunDir.z.toFixed(3)}`;
       if (key === built.fit) return;
       built.fit = key;
       const r = sphere.radius * 1.15;
@@ -205,6 +206,7 @@ Wiring.cabinet3dRender = (function () {
         b.composer.setSize(b.size.x, b.size.y);
         b.fxaa.material.uniforms.resolution.value.set(1 / b.size.x, 1 / b.size.y);
       }
+      camera.updateMatrixWorld();
       const u = b.ssao.ssaoMaterial.uniforms;
       u.cameraNear.value = camera.near;
       u.cameraFar.value = camera.far;
@@ -212,44 +214,59 @@ Wiring.cabinet3dRender = (function () {
       u.cameraInverseProjectionMatrix.value.copy(camera.projectionMatrixInverse);
       b.ssao.minDistance = 0.5 / (camera.far - camera.near);
       b.ssao.maxDistance = 250 / (camera.far - camera.near);
-      b.output.uniforms.exposure.value = exposure;
+      if (look) {
+        b.output.uniforms.exposure.value = look.exposure;
+        b.fog.update(stage, look, groundY, sunDir, sceneryOn ? b.lamps : []);
+      }
       const cut = stage.cut && stage.cut.isOn && stage.cut.isOn();
       b.sun.castShadow = b.sun.visible && !cut;
       if (b.sun.castShadow) fitShadow();
       b.composer.render();
     }
 
-    function applyWeather() {
+    function tick(now) {
+      raf = 0;
       if (!on || !built) return;
-      const w = weathers[weather];
-      const P = Wiring.sunPosition;
-      const sp = P.position(S.location.lat, S.location.lon, new Date(w.time));
-      const d = P.direction(sp.azimuth, sp.elevation, S.north || [0, 1]);
-      sunDir.set(d[0], d[1], d[2]).transformDirection(frame);
-      const clear = (w.sky || 'clear') === 'clear';
-      const drawn = Object.assign({}, SKIES[w.sky] || SKIES.fog, w.skyColours || {});
-      const sky = clear && hdr ? Wiring.cabinet3dSky.day(renderer, hdr, [sunDir.x, sunDir.y, sunDir.z], w.haze || 0)
-        : Wiring.cabinet3dSky.gradient(renderer, drawn);
-      const fogColour = new THREE.Color().setRGB(...(w.sky === 'fog' ? drawn.horizon : [0.62, 0.66, 0.7]));
-      scene.background = w.sky === 'fog' ? fogColour : sky.background;
-      scene.environment = sky.environment;
-      // Visibility in metres: the weather's, else from the haze; a clear day still fades the
-      // horizon a little (aerial perspective).
-      const vis = w.visibility || (w.haze ? 6000 * (1 - w.haze) + 1500 : CLEAR_VISIBILITY);
-      scene.fog = vis ? new THREE.FogExp2(fogColour, 1.98 / (vis * 1000)) : null;
-      built.sun.visible = clear && sp.elevation > 0;
-      built.sun.intensity = SUN * (w.sun === undefined ? 1 : w.sun);
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+      last = now;
+      if (!stage.paused && built.precip.tick(dt)) stage.requestRender();
+      if (built.precip.active() && !reduced) raf = requestAnimationFrame(tick);
+    }
+
+    function animate() {
+      if (raf || reduced || !built || !built.precip.active()) return;
+      last = 0;
+      raf = requestAnimationFrame(tick);
+    }
+
+    function applyEnv(e) {
+      if (!on || !built) return;
+      look = Wiring.renderWeather.look(e, S);
+      sunDir.set(look.sun.dir[0], look.sun.dir[1], look.sun.dir[2]).transformDirection(frame);
+      built.sky.update(look, sunDir, hdr);
+      const sun = built.sun;
+      sun.visible = look.sun.intensity > 0.003;
+      sun.intensity = look.sun.intensity;
+      sun.color.setRGB(look.sun.colour[0], look.sun.colour[1], look.sun.colour[2]);
       built.fit = '';
       const L = stage.lights;
-      L.hemi.intensity = w.ambient === undefined ? 0.2 : w.ambient;
+      L.hemi.intensity = look.ambient;
+      L.hemi.color.setRGB(look.fog.colour[0], look.fog.colour[1], look.fog.colour[2]).lerp(new THREE.Color(1, 1, 1), 0.5);
       L.key.intensity = 0;
       L.fill.intensity = 0;
-      built.scenery.setWeather({ ground: w.ground, lights: w.lights || 0 });
-      exposure = w.exposure || 1;
-      setShadowFlags();
-      const where = built.sun.visible ? `; sun ${Math.round(sp.elevation)} deg up, azimuth ${Math.round(sp.azimuth)} deg` : '';
-      say(`${w.title || weather}${where}`);
+      built.scenery.setWeather({ lights: look.lights });
+      if (M && M.setWeather) M.setWeather(look.surface);
+      const windTo = new THREE.Vector3(look.precip.windTo[0], 0, look.precip.windTo[1]).transformDirection(frame);
+      built.precip.set(look.precip, look.precip.wind, [windTo.x, windTo.z]);
+      animate();
+      describe();
       stage.requestRender();
+    }
+
+    function describe() {
+      if (!look) return;
+      const cut = stage.cut && stage.cut.isOn && stage.cut.isOn();
+      say(`Sun ${Math.round(look.sun.elevation)} deg ${look.sun.elevation >= 0 ? 'up' : 'below the horizon'}, azimuth ${Math.round(look.sun.azimuth)} deg${cut && built.sun.visible ? '; no sun shadows while the section is on' : ''}`);
     }
 
     function setOn(value) {
@@ -258,16 +275,22 @@ Wiring.cabinet3dRender = (function () {
         on = false;
         toggle.setAttribute('aria-pressed', 'false');
         stage.renderHook = null;
-        if (built) {
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
+        if (built && built.saved) {
           const s = built.saved;
-          scene.remove(built.scenery.group, built.sun, built.sun.target);
+          scene.remove(built.scenery.group, built.sun, built.sun.target, built.sky.dome, built.precip.group);
           scene.background = null;
           scene.environment = s.environment;
           scene.fog = null;
           renderer.shadowMap.enabled = false;
           camera.far = WORK_FAR;
           camera.updateProjectionMatrix();
-          ['hemi', 'key', 'fill'].forEach((k) => { stage.lights[k].intensity = s.lights[k]; });
+          ['hemi', 'key', 'fill'].forEach((k) => {
+            stage.lights[k].intensity = s.lights[k];
+            stage.lights[k].color.copy(s.colours[k]);
+          });
+          if (M && M.setWeather) M.setWeather(null);
           recompile();
           if (stage.cut && stage.cut.refresh) stage.cut.refresh();
         }
@@ -287,16 +310,26 @@ Wiring.cabinet3dRender = (function () {
       busy.then(() => {
         busy = null;
         if (!on || mine !== version) return;
-        built.saved = { environment: scene.environment, lights: { hemi: stage.lights.hemi.intensity, key: stage.lights.key.intensity, fill: stage.lights.fill.intensity } };
-        scene.add(built.scenery.group, built.sun, built.sun.target);
+        const L = stage.lights;
+        built.saved = {
+          environment: scene.environment,
+          lights: { hemi: L.hemi.intensity, key: L.key.intensity, fill: L.fill.intensity },
+          colours: { hemi: L.hemi.color.clone(), key: L.key.color.clone(), fill: L.fill.color.clone() }
+        };
+        built.scenery.group.visible = sceneryOn;
+        scene.add(built.scenery.group, built.sun, built.sun.target, built.sky.dome, built.precip.group);
+        scene.background = null;
+        scene.fog = null;
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         camera.far = FAR;
         camera.updateProjectionMatrix();
         recompile();
+        setShadowFlags();
         if (stage.cut && stage.cut.refresh) stage.cut.refresh();
         stage.renderHook = renderFrame;
-        applyWeather();
+        applyEnv(env.get());
+        if (built.sky.environment()) scene.environment = built.sky.environment();
       }, (err) => {
         busy = null;
         if (mine !== version) return;
@@ -306,41 +339,24 @@ Wiring.cabinet3dRender = (function () {
       });
     }
 
-    function pick(key) {
-      if (!weathers[key] || key === weather) return;
-      weather = key;
-      select.value = key;
-      applyWeather();
-    }
-
     toggle.addEventListener('click', () => setOn(!on));
-    select.addEventListener('change', () => pick(select.value));
-    // The air result's run names its study case: its weather follows.
-    const runSelect = container.querySelector('[data-sim="run"]');
-    const followRun = () => {
-      const id = runSelect && runSelect.value;
-      if (!id) return;
-      const key = keys.find((k) => id === k || id.startsWith(`${k}.`));
-      if (key) pick(key);
-    };
-    if (runSelect) runSelect.addEventListener('change', followRun);
-    const simToggle = container.querySelector('[data-sim="toggle"]');
-    if (simToggle) simToggle.addEventListener('click', followRun);
-    // A section switched on or off changes the shadows and the note.
-    if (stage.cut && stage.cut.onChange) {
-      stage.cut.onChange((st) => {
-        if (!on || !built) return;
-        const w = weathers[weather];
-        say(`${w.title || weather}${st.on && built.sun.visible ? '; no sun shadows while the section is on' : ''}`);
+    if (sceneryBtn) {
+      sceneryBtn.addEventListener('click', () => {
+        sceneryOn = !sceneryOn;
+        sceneryBtn.setAttribute('aria-pressed', String(sceneryOn));
+        if (built) built.scenery.group.visible = sceneryOn;
+        stage.requestRender();
       });
     }
+    env.onChange((e) => applyEnv(e));
+    // A section switched on or off changes the shadows and the note.
+    if (stage.cut && stage.cut.onChange) stage.cut.onChange(() => { if (on && built) describe(); });
 
     return {
       isOn: () => on,
       set: setOn,
-      weather: () => weather,
-      pick,
-      ready: () => on && !busy && !!built
+      ready: () => on && !busy && !!built && !!look,
+      look: () => look
     };
   }
 

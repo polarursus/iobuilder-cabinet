@@ -46,17 +46,22 @@ Wiring.scenery = (function () {
       { azimuth: 330, distance: 0.8 * KM, width: 140 * M, depth: 90 * M, height: 34 * M },
       { azimuth: 82, distance: 0.9 * KM, width: 60 * M, depth: 50 * M, height: 18 * M }
     ],
-    // The cases of the air study (tower-network.js CASES, DECISIONS site-net-cases); keys are
-    // the case ids, so a run of the air result picks its weather.
-    defaultWeather: 'summer-peak',
-    weather: {
-      'summer-peak': { title: 'Summer peak: +45 C, clear sky, sun on the window', time: '2026-07-10T11:31:00Z', sky: 'clear', sun: 1, ground: 'dry', ambient: 0.15 },
-      'summer-humid': { title: 'Humid summer: +32 C, 70 % RH, hazy sun', time: '2026-07-10T11:31:00Z', sky: 'clear', sun: 0.53, haze: 0.55, ground: 'dry', ambient: 0.3, exposure: 1.05 },
-      'winter-night': { title: 'Winter night: -20 C, clear and dark, frost', time: '2026-01-14T21:00:00Z', sky: 'night', ground: 'frost', lights: 1, ambient: 0.1, exposure: 1.25 },
-      'winter-fog': {
-        title: 'Winter fog: 0 C, 95 % RH, overcast night', time: '2026-12-10T19:00:00Z', sky: 'fog', visibility: 120, ground: 'wet', lights: 1, ambient: 0.3, exposure: 1.1,
-        skyColours: { zenith: [0.05, 0.05, 0.055], horizon: [0.09, 0.085, 0.08], ground: [0.05, 0.05, 0.05] }
-      }
+    // Clock: Central European Time with the EU summer time rule; the prevailing wind comes from
+    // the south-west (deg from north), for the drift of rain and snow.
+    timezone: { utc: 1, dst: 'eu' },
+    windFrom: 240,
+    // The environment the page opens with: the summer peak case.
+    env: { dayOfYear: 191, hour: 13.5, tOut: 45, rh: 20, cloud: 0, precip: { kind: 'none', rate: 0 }, wind: 1, visibility: 30 },
+    // Environment of each case of the air study (tower-network.js CASES, DECISIONS
+    // site-net-cases), keyed by the case id that starts every run id: the points the sliders snap
+    // to while the estimator (Wiring.simEstimate) is not there. Sun times as view-render-sun:
+    // summer cases on 10 July at the solar noon (13:31 local summer time); the winter cases at
+    // night, with the study's ambient, humidity and wind; fog at 120 m visibility.
+    caseEnv: {
+      'summer-peak': { dayOfYear: 191, hour: 13.5, tOut: 45, rh: 20, cloud: 0, precip: { kind: 'none', rate: 0 }, wind: 1, visibility: 30 },
+      'summer-humid': { dayOfYear: 191, hour: 13.5, tOut: 32, rh: 70, cloud: 0.35, precip: { kind: 'none', rate: 0 }, wind: 1, visibility: 8 },
+      'winter-night': { dayOfYear: 14, hour: 22, tOut: -20, rh: 80, cloud: 0, precip: { kind: 'none', rate: 0 }, wind: 5, visibility: 30 },
+      'winter-fog': { dayOfYear: 344, hour: 20, tOut: 0, rh: 95, cloud: 1, precip: { kind: 'none', rate: 0 }, wind: 2, visibility: 0.12 }
     }
   };
 })();
