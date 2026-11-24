@@ -29,6 +29,7 @@ Wiring.cabinet3dView = (function () {
       label.visible = state.labels && stage.sections[label.userData.section].visible && (!stub || stub.visible);
     });
     if (stage.explode) stage.explode.apply(state);
+    if (stage.cut && stage.cut.clip) stage.cut.clip();
     stage.requestRender();
   }
 

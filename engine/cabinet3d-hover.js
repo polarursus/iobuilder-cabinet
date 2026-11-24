@@ -256,6 +256,8 @@ Wiring.cabinet3dHover = (function () {
     function setTint(objects) {
       tinted.forEach((o) => { o.material = o.userData.baseMaterial; });
       tinted = objects.flatMap(meshesOf);
+      // The tint clips with the section plane like the parts it stands in for.
+      tint.clippingPlanes = stage.clipPlanes || null;
       tinted.forEach((o) => {
         if (!o.userData.baseMaterial) o.userData.baseMaterial = o.material;
         o.material = tint;

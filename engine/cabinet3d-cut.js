@@ -111,12 +111,12 @@ Wiring.cabinet3dCut = (function () {
     function buildCaps() {
       clearCaps();
       const byColour = new Map();
-      stage.scene.traverse((o) => {
+      Object.values(stage.sections).forEach((section) => section.traverse((o) => {
         if (!cappable(o)) return;
         const key = o.material.color.getHex();
         if (!byColour.has(key)) byColour.set(key, []);
         byColour.get(key).push(o);
-      });
+      }));
       let g = 0;
       byColour.forEach((parts, hex) => {
         const order = CAP_ORDER + 2 * g;
@@ -221,7 +221,7 @@ Wiring.cabinet3dCut = (function () {
       g.setComponent(other, (bounds.min.getComponent(other) + bounds.max.getComponent(other)) / 2);
       grip.position.copy(g);
       helper.visible = on;
-      stage.renderer.clippingPlanes = on ? [plane] : [];
+      clip(on);
       stage.cutPlane = on ? plane : null;
       const lo = bounds.min.getComponent(axis);
       const hi = bounds.max.getComponent(axis);
@@ -231,6 +231,24 @@ Wiring.cabinet3dCut = (function () {
       box.querySelectorAll('[data-cut-axis]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.cutAxis) === axis)));
       notify();
       stage.requestRender();
+    }
+
+    // The plane cuts the unit only: the materials of the scene sections (enclosure, parts, site
+    // assembly, wires, marks, air paths) and the cap writers clip, through per-material clipping;
+    // the surroundings, the sky, the weather and the overlays at the scene root are never cut.
+    // stage.clipPlanes lets later materials (the hover tint) clip the same way.
+    const clipList = [plane];
+    stage.renderer.localClippingEnabled = true;
+    function clip(enable) {
+      const planes = enable ? clipList : null;
+      Object.values(stage.sections).forEach((section) => section.traverse((o) => {
+        [].concat(o.material || []).forEach((m) => {
+          if (m && m.clippingPlanes !== planes) m.clippingPlanes = planes;
+        });
+      }));
+      backWriter.clippingPlanes = planes;
+      frontWriter.clippingPlanes = planes;
+      stage.clipPlanes = planes;
     }
 
     function setOn(value) {
@@ -341,9 +359,12 @@ Wiring.cabinet3dCut = (function () {
       refresh: () => {
         if (!on) return;
         setSides(true);
+        clip(true);
         buildCaps();
         stage.requestRender();
       },
+      // Materials swapped in since (motion colours, models): they clip too.
+      clip: () => { if (on) clip(true); },
       isOn: () => on,
       // The bounds changed (parts moved apart): the plane, its caps quad and the slider follow.
       redraw: () => {

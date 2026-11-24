@@ -11,7 +11,8 @@ window.Wiring = window.Wiring || {};
 //   masts    [{ at: [x, z], height, aim: [x, z], colour }]   light masts, lit by night
 //   hangars  [{ azimuth, distance, width, depth, height }]   distant building silhouettes
 //            (azimuth in degrees from north towards east; north from the render settings)
-// build(spec, north) returns { group, masts: [THREE.SpotLight], lamps(), setWeather({ lights }) }:
+// build(spec, north) returns { group, masts: [THREE.SpotLight], lamps(), ground: [the flat
+// pieces], setWeather({ lights }) }:
 // lights 0..1 the glow of the edge lights and the mast lamps; lamps() lists them in world
 // coordinates for the fog halos ({ position, colour, radius, power }). Wet, snowy and frosted
 // surfaces come from the materials' weather (cabinet3d-materials.js), not from here.
@@ -76,21 +77,24 @@ Wiring.sceneryGeom = (function () {
     const east = [-n[1], n[0]];
     const group = new THREE.Group();
     group.name = 'scenery';
+    // Materials of their own (context): the section plane clips only the unit's.
     const add = (g, preset, colour, opts) => {
-      const mesh = new THREE.Mesh(g, M().material(preset, colour, opts));
+      const mesh = new THREE.Mesh(g, M().material(preset, colour, Object.assign({ context: true }, opts || {})));
       mesh.raycast = noRaycast;
       mesh.receiveShadow = true;
       group.add(mesh);
       return mesh;
     };
+    // The flat ground pieces, which the wet-ground reflection leaves out of its mirror image.
+    const ground = [];
     if (spec.ground) {
       const g = new THREE.CircleGeometry(spec.ground.radius, 96);
       g.rotateX(-Math.PI / 2);
-      g.translate(0, spec.ground.y === undefined ? -6 : spec.ground.y, 0);
-      add(g, spec.ground.material || 'grass');
+      g.translate(0, spec.ground.y === undefined ? -20 : spec.ground.y, 0);
+      ground.push(add(g, spec.ground.material || 'grass'));
     }
-    (spec.areas || []).forEach((a) => add(flat(a.outline, a.y === undefined ? -4 : a.y), a.material || 'concrete', a.colour, a.scale ? { scale: a.scale } : undefined));
-    (spec.lines || []).forEach((l) => add(band(l.points, l.width || 150, l.y === undefined ? -1 : l.y), l.material || 'paint-yellow', l.colour));
+    (spec.areas || []).forEach((a) => ground.push(add(flat(a.outline, a.y === undefined ? -4 : a.y), a.material || 'concrete', a.colour, a.scale ? { scale: a.scale } : undefined)));
+    (spec.lines || []).forEach((l) => ground.push(add(band(l.points, l.width || 150, l.y === undefined ? -1 : l.y), l.material || 'paint-yellow', l.colour)));
 
     // Edge lights: a short post with a lamp head that glows by night.
     const lamps = [];
@@ -125,7 +129,7 @@ Wiring.sceneryGeom = (function () {
     const masts = [];
     (spec.masts || []).forEach((m) => {
       const h = m.height || 20000;
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(120, 220, h, 12), M().material('galvanised'));
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(120, 220, h, 12), M().material('galvanised', null, { context: true }));
       pole.position.set(m.at[0], h / 2, m.at[1]);
       pole.raycast = noRaycast;
       pole.castShadow = true;
@@ -135,7 +139,9 @@ Wiring.sceneryGeom = (function () {
       head.raycast = noRaycast;
       group.add(head);
       halo(m.at[0], h - 300, m.at[1], m.colour || '#fff1d6', 5000, 1.4);
-      const spot = new THREE.SpotLight(m.colour || '#fff1d6', 0, h * 6, 0.75, 0.6, 1.5);
+      // No distance decay (the scene is in millimetres; three's physical decay would need
+      // candela times a million): the light holds to its range and fades at its end.
+      const spot = new THREE.SpotLight(m.colour || '#fff1d6', 0, h * 6, 0.75, 0.6, 0);
       spot.position.set(m.at[0], h - 400, m.at[1]);
       spot.target.position.set(m.aim[0], 0, m.aim[1]);
       group.add(spot, spot.target);
@@ -165,10 +171,10 @@ Wiring.sceneryGeom = (function () {
     function setWeather(w) {
       const glow = w && typeof w.lights === 'number' ? w.lights : 0;
       lamps.forEach((m) => { m.emissiveIntensity = 0.15 + 2.5 * glow; });
-      masts.forEach((s) => { s.intensity = 0.35 * glow; });
+      masts.forEach((s) => { s.intensity = 0.25 * Math.PI * glow; });
     }
 
-    return { group, masts, setWeather, lamps: lampsWorld };
+    return { group, masts, setWeather, lamps: lampsWorld, ground };
   }
 
   return { build };

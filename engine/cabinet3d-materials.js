@@ -275,7 +275,8 @@ Wiring.cabinet3dMaterials = (function () {
   const cache = new Map();
 
   // Shared material of a preset in a colour (sRGB hex or a THREE.Color; used when the preset has
-  // none). opts: { opacity, shade (factor on the colour), roughness, scale (mm per pattern tile) }.
+  // none). opts: { opacity, shade (factor on the colour), roughness, scale (mm per pattern tile),
+  // context (an instance of its own for the surroundings) }.
   function material(name, colour, opts) {
     const o = opts || {};
     const p = presetOf(name);
@@ -284,7 +285,8 @@ Wiring.cabinet3dMaterials = (function () {
     const opacity = o.opacity !== undefined && o.opacity < 1 ? o.opacity : p.opacity;
     const roughness = o.roughness !== undefined ? o.roughness : p.roughness;
     const scale = o.scale || p.scale || 30;
-    const key = `${name}|${c.getHexString()}|${opacity || 1}|${roughness}|${scale}`;
+    // Context (the surroundings) has its own instances: the section plane clips the unit's.
+    const key = `${name}|${c.getHexString()}|${opacity || 1}|${roughness}|${scale}${o.context ? '|ctx' : ''}`;
     if (!cache.has(key)) {
       const see = opacity !== undefined && opacity < 1;
       const m = new THREE.MeshStandardMaterial({
