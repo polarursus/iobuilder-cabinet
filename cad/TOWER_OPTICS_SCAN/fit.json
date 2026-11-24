@@ -1,0 +1,149 @@
+{
+ "note": "Fits of the optics scans onto the PoC poses (tools/scan-to-glb.js reads the matrices: scan frame to the site frame of projects/lh-mvp, mm, at the PoC lift). Camera and lens: axis from circle fits of the fully scanned barrel slices, axial position by the barrel radius profile against the PoC lens model, roll by the camera body silhouette against the PoC a7 III. Mirror: plate back face (RANSAC plane), outline centre and long axis against the PoC mirror plate (old export mesh 80), boss towards the mount.",
+ "cameraLens": {
+  "source": "~/Documents/LH/Engineering/A9III_600mm_f4_conv.stl",
+  "matrix": [
+   [
+    0.7418216707552301,
+    0.39485820235999003,
+    -0.542021778923095,
+    -247.67288249333163
+   ],
+   [
+    0.670122173138592,
+    -0.4060694356951529,
+    0.6213243005566669,
+    675.7538678535553
+   ],
+   [
+    0.025236518498599425,
+    -0.8241326431001613,
+    -0.5658343438770862,
+    -203.94590805339934
+   ],
+   [
+    0,
+    0,
+    0,
+    1
+   ]
+  ],
+  "residual": {
+   "axisFitRmsMm": 0.37,
+   "barrelProfileRmsMm": 2.3,
+   "barrelBins": 80,
+   "shiftMm": 1017.5,
+   "frontScanY": 1017.6,
+   "frontPocY": 1019.7,
+   "rearScanY": 490.6,
+   "rearPocCameraY": 514.8,
+   "rollDeg": 154.4,
+   "bodySilhouetteIoU": 0.343,
+   "iouAt180": 0.218
+  },
+  "clean": {
+   "triangles_in": 13686697,
+   "vertices_in": 6852672,
+   "vertices_welded": 6793326,
+   "boundary_edges": 25164,
+   "non_manifold_edges": 271,
+   "holes": 375,
+   "largest_holes_mm": [
+    994,
+    685.1,
+    578.5,
+    75.6,
+    72.2,
+    69.8,
+    63.8,
+    53.4
+   ],
+   "islands": 29,
+   "islands_kept": 2,
+   "faces_dropped_as_noise": 889,
+   "triangles_clean": 13567361,
+   "triangles_near": 300000,
+   "triangles_light": 40000,
+   "seconds": 417
+  }
+ },
+ "mirror": {
+  "source": "~/Documents/LH/Engineering/ST136.stl",
+  "matrix": [
+   [
+    -0.03857915721530715,
+    0.9981733834660756,
+    -0.046492420548336265,
+    -56.81887361327553
+   ],
+   [
+    0.7088813813072622,
+    -0.005453327541411878,
+    -0.7053066343475257,
+    1249.4187192733866
+   ],
+   [
+    -0.7042718479851832,
+    -0.06016774683011508,
+    -0.7073761420750082,
+    301.81199984922347
+   ],
+   [
+    0,
+    0,
+    0,
+    1
+   ]
+  ],
+  "residual": {
+   "planeRmsMm": 0.45,
+   "outlineScan": [
+    185.5,
+    136.5
+   ],
+   "outlinePoc": [
+    185.4,
+    132.4
+   ],
+   "bossScan": [
+    7.6,
+    -1.5,
+    17.1
+   ],
+   "fixingPoc": [
+    65.7,
+    0.4,
+    48
+   ]
+  },
+  "clean": {
+   "triangles_in": 2620932,
+   "vertices_in": 1315329,
+   "vertices_welded": 1284923,
+   "boundary_edges": 9088,
+   "non_manifold_edges": 20,
+   "holes": 18,
+   "largest_holes_mm": [
+    689.9,
+    373.2,
+    0.4,
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2
+   ],
+   "islands": 40,
+   "islands_kept": 2,
+   "faces_dropped_as_noise": 13272,
+   "triangles_clean": 2547383,
+   "triangles_near": 120000,
+   "triangles_light": 15000,
+   "seconds": 67
+  },
+  "extentX": [
+   -69.09961700439453,
+   68.2589340209961
+  ]
+ }
+}

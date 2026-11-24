@@ -636,6 +636,138 @@
     111.5239486694336
    ]
   },
+  "TOWER_OPTICS_SCAN/scan-camera-lens-light.glb": {
+   "source": "user file ~/Documents/LH/Engineering/A9III_600mm_f4_conv.stl (Revopoint scan of the Sony a9 III with the FE 600 mm F4 GM and the 1.4x teleconverter), cleaned and decimated by tools/scan-clean.py, placed on the PoC lens and camera by the fit in cad/TOWER_OPTICS_SCAN/fit.json",
+   "hash": "472a0ed486585d19f1fdea718a1c4f8d3b08f8135b28fccef8ff379b86d44785",
+   "bytes": 916176,
+   "triangles": 40000,
+   "min": [
+    -89.1868667602539,
+    490.6052551269531,
+    -82.7663803100586
+   ],
+   "max": [
+    82.48279571533203,
+    1017.5546264648438,
+    82.10266876220703
+   ],
+   "fit": {
+    "axisFitRmsMm": 0.37,
+    "barrelProfileRmsMm": 2.3,
+    "barrelBins": 80,
+    "shiftMm": 1017.5,
+    "frontScanY": 1017.6,
+    "frontPocY": 1019.7,
+    "rearScanY": 490.6,
+    "rearPocCameraY": 514.8,
+    "rollDeg": 154.4,
+    "bodySilhouetteIoU": 0.343,
+    "iouAt180": 0.218
+   }
+  },
+  "TOWER_OPTICS_SCAN/scan-camera-lens.glb": {
+   "source": "user file ~/Documents/LH/Engineering/A9III_600mm_f4_conv.stl (Revopoint scan of the Sony a9 III with the FE 600 mm F4 GM and the 1.4x teleconverter), cleaned and decimated by tools/scan-clean.py, placed on the PoC lens and camera by the fit in cad/TOWER_OPTICS_SCAN/fit.json",
+   "hash": "7efcb7b62e02c9644a41957b5eb0b1340ee3e362bdc31de779a0d336aa57b056",
+   "bytes": 7263840,
+   "triangles": 300000,
+   "min": [
+    -89.77833557128906,
+    490.6160888671875,
+    -82.64102172851562
+   ],
+   "max": [
+    82.57411193847656,
+    1017.5927734375,
+    82.49913787841797
+   ],
+   "fit": {
+    "axisFitRmsMm": 0.37,
+    "barrelProfileRmsMm": 2.3,
+    "barrelBins": 80,
+    "shiftMm": 1017.5,
+    "frontScanY": 1017.6,
+    "frontPocY": 1019.7,
+    "rearScanY": 490.6,
+    "rearPocCameraY": 514.8,
+    "rollDeg": 154.4,
+    "bodySilhouetteIoU": 0.343,
+    "iouAt180": 0.218
+   }
+  },
+  "TOWER_OPTICS_SCAN/scan-mirror-light.glb": {
+   "source": "user file ~/Documents/LH/Engineering/ST136.stl (scan of the 136 mm mirror with its back boss), cleaned and decimated by tools/scan-clean.py, placed on the PoC mirror by the fit in cad/TOWER_OPTICS_SCAN/fit.json",
+   "hash": "a43f854cbbf2d454113f1752279caa877912aef1b2fefba6803e854220bb40f0",
+   "bytes": 378700,
+   "triangles": 15000,
+   "min": [
+    -69.03947448730469,
+    1027.09716796875,
+    -69.92285919189453
+   ],
+   "max": [
+    68.37667083740234,
+    1164.5506591796875,
+    96.87571716308594
+   ],
+   "fit": {
+    "planeRmsMm": 0.45,
+    "outlineScan": [
+     185.5,
+     136.5
+    ],
+    "outlinePoc": [
+     185.4,
+     132.4
+    ],
+    "bossScan": [
+     7.6,
+     -1.5,
+     17.1
+    ],
+    "fixingPoc": [
+     65.7,
+     0.4,
+     48
+    ]
+   }
+  },
+  "TOWER_OPTICS_SCAN/scan-mirror.glb": {
+   "source": "user file ~/Documents/LH/Engineering/ST136.stl (scan of the 136 mm mirror with its back boss), cleaned and decimated by tools/scan-clean.py, placed on the PoC mirror by the fit in cad/TOWER_OPTICS_SCAN/fit.json",
+   "hash": "761752942f521ce489f18a9d9d711b5881f16707e488f855a5672b8d67d51e20",
+   "bytes": 2933952,
+   "triangles": 120000,
+   "min": [
+    -69.09961700439453,
+    1027.1072998046875,
+    -69.93228149414062
+   ],
+   "max": [
+    68.2589340209961,
+    1164.5936279296875,
+    96.89366149902344
+   ],
+   "fit": {
+    "planeRmsMm": 0.45,
+    "outlineScan": [
+     185.5,
+     136.5
+    ],
+    "outlinePoc": [
+     185.4,
+     132.4
+    ],
+    "bossScan": [
+     7.6,
+     -1.5,
+     17.1
+    ],
+    "fixingPoc": [
+     65.7,
+     0.4,
+     48
+    ]
+   }
+  },
   "WAGO_2002-1201/2002-1201_HI.glb": {
    "source": "WAGO_2002-1201/2002-1201_HI.stp",
    "hash": "844f5792a22b0581d11d8527afcbff7198f5bc764c4c05cc74afde79c1b22a14",

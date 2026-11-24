@@ -13,6 +13,8 @@ __pycache__/
 *.[sS][tT][pP]
 *.[iI][gG][sS]
 *.[iI][gG][eE][sS]
+# 3D scans (STL) stay outside the repo too; tools/scan-clean.py and tools/scan-to-glb.js make the .glb.
+*.[sS][tT][lL]
 
 # Saved state of the projects other than lh-poc (serve.py: data/projects/<id>/).
 data/projects/
