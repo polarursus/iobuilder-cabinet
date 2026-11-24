@@ -10,7 +10,7 @@ window.Wiring = window.Wiring || {};
 //   run       the computed run's id when state is 'computed'
 //   basis     [{ id, title, weight }] the runs whose residual went in
 //   values    the model's keys (pane margins, mirror, lens, camera, motor, unit power, loop)
-//             plus unitMode; note: what the estimate leaves out
+//             plus unitMode (the model's regimeLabel); note: what the estimate leaves out
 // snapPoints() lists the computed runs with their env; calibrate(points) takes { id, title, env,
 // summary } directly (Node); load() reads them by GET (Wiring.simResults).
 Wiring.simEstimate = (function () {
@@ -58,8 +58,10 @@ Wiring.simEstimate = (function () {
     return points.map((p) => ({ id: p.id, title: p.title, env: JSON.parse(JSON.stringify(p.env)), regime: p.regime }));
   }
 
+  // Label of the unit's mode: the project's (regimeLabel), else by the sign of its power.
   function unitMode(regime, w) {
-    if (regime === 'eb3') return 'heating, -EB3 on';
+    const M = model();
+    if (M && M.regimeLabel) return M.regimeLabel(regime, w);
     return w > 1 ? 'heating' : w < -1 ? 'cooling' : 'idle';
   }
 

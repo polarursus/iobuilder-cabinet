@@ -166,5 +166,11 @@ Wiring.siteClimate = (function () {
     return [c.tAmb / 12, c.horiz / 300, (c.sun ? c.sun.window : 0) / 300, c.wind / 3, env.rh / 40, c.sky / 10];
   }
 
-  return { caseOf, network, valuesOf, envOfCase, params, keys: KEYS, dewPoint, notModelled: NOT_MODELLED };
+  // Mode of the climate unit as the estimate names it.
+  function regimeLabel(regime, w) {
+    if (regime === 'eb3') return 'heating, -EB3 on';
+    return w > 1 ? 'heating' : w < -1 ? 'cooling' : 'idle';
+  }
+
+  return { caseOf, network, valuesOf, envOfCase, params, regimeLabel, keys: KEYS, dewPoint, notModelled: NOT_MODELLED };
 })();
