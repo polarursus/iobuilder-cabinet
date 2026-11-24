@@ -33,6 +33,9 @@ Wiring.partsLibrary.devices = {
   },
   // Mean Well XDR-120E: three screw terminals in the top face (+Vo, -Vo, -Vo) and three in the
   // bottom face (L, N, FG), near the front; pitch from the datasheet drawing.
+  // Model: Mean Well's XDR-120 STEP (cad/MEANWELL_XDR-120). Model x = depth, front face at -16.5
+  // and housing back at 99.5 (the DIN clip reaches 13 mm further back), y = width 17..47, z = up,
+  // housing -51.5..73.5; plane and anchors put the housing on the box (back on the rail top).
   'meanwell-xdr-120e': {
     size: { w: 30, h: 125.2, d: 116, railAt: 60 },
     entries: {
@@ -41,7 +44,8 @@ Wiring.partsLibrary.devices = {
       L: { dir: 'down', at: [[7.5, 0, 106]] },
       N: { dir: 'down', at: [[13.5, 0, 106]] },
       PE: { dir: 'down', at: [[19.5, 0, 106]] }
-    }
+    },
+    models: [{ file: 'MEANWELL_XDR-120/XDR-120.glb', axes: ['-y', 'z', '-x'], plane: 99.5, anchor: { x: 32, y: 11 } }]
   },
   // Finder 38.51: three box clamps at the top end on tiers that step down towards the front (12
   // on the highest, then 11, then 14), two at the bottom end (A2 on the lowest tier, A1 in front
@@ -70,8 +74,19 @@ Wiring.partsLibrary.devices = {
   },
   // Mean Well XDR-480-24: 48 x 125.2 x 125 mm (W x H x D) from the XDR-480 datasheet; the clip
   // position is taken from the XDR-120E of the same housing height (not measured).
+  // Model: Mean Well's XDR-480 STEP (cad/MEANWELL_XDR-480), the frame of the XDR-120 model: front
+  // face at x -25.5, housing back at 99.5 (clip 15 mm further back), width y -56..-8, housing
+  // z -50.5..74.5.
   'meanwell-xdr-480': {
-    size: { w: 48, h: 125.2, d: 125, railAt: 60 }
+    size: { w: 48, h: 125.2, d: 125, railAt: 60 },
+    models: [{ file: 'MEANWELL_XDR-480/XDR-480.glb', axes: ['-y', 'z', '-x'], plane: 99.5, anchor: { x: -32, y: 12 } }]
+  },
+  // Teltonika RUTC50 5G router: model from the Teltonika wiki, reduced (cad/TF1_RUTC50). Model
+  // x = length (Ethernet front at -x, antenna sockets at +x), y = width 130.4, z = height, the
+  // bottom at z -20.3. Turned so the Ethernet front faces +x along the rail and the bottom lies
+  // on the rail side; the box (size, rail kit) comes from the project.
+  'teltonika-rutc50': {
+    models: [{ file: 'TF1_RUTC50/RUTC50.glb', axes: ['-x', '-y', 'z'] }]
   },
   // Finder 22.74 modular contactor (4 pole, 32 A, 35 mm wide): 35 x 85 x 64.4 mm from the outline
   // drawing of the 22 series datasheet (60.4 mm housing + 4 mm clip); the clip is taken as centred.

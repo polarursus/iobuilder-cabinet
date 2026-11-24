@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-24T21:53:57.700Z",
+ "generated": "2026-11-24T22:22:29.657Z",
  "files": {
   "BG3_XCSZ13/XCSZ13_MCADID0003704_3D-CAD.glb": {
    "source": "BG3_XCSZ13/XCSZ13_MCADID0003704_3D-CAD.stp",
@@ -289,6 +289,38 @@
     27
    ]
   },
+  "MEANWELL_XDR-120/XDR-120.glb": {
+   "source": "MEANWELL_XDR-120/XDR-120.stp",
+   "hash": "9d931dc74ab826f204179a326282e770aecfd78a097af263f42e9e334fa9e97e",
+   "bytes": 12924924,
+   "triangles": 364093,
+   "min": [
+    -17.059757232666016,
+    14.736130714416504,
+    -57.99443054199219
+   ],
+   "max": [
+    112.54562377929688,
+    47.036136627197266,
+    73.44999694824219
+   ]
+  },
+  "MEANWELL_XDR-480/XDR-480.glb": {
+   "source": "MEANWELL_XDR-480/XDR-480.stp",
+   "hash": "4bdf40a3a602d9562fc6c0c597ad48c86ef4eabec0a2b7705f37dd2765a8fb80",
+   "bytes": 3281616,
+   "triangles": 109951,
+   "min": [
+    -25.624303817749023,
+    -57.813865661621094,
+    -57.09442901611328
+   ],
+   "max": [
+    114.4594497680664,
+    -7.913863182067871,
+    74.5999984741211
+   ]
+  },
   "PF1_XVGB2W/XVGB2W_MCADID0005159_3D-simplified.glb": {
    "source": "PF1_XVGB2W/XVGB2W_MCADID0005159_3D-simplified.stp",
    "hash": "5e766a9e3c4cddd86cc1a37481f5d6c79046efbc9a2811364d6f6e5f265d717b",
@@ -464,6 +496,26 @@
     131.93943786621094,
     122.9000015258789
    ]
+  },
+  "TF1_RUTC50/RUTC50.glb": {
+   "source": "Teltonika RUTC50 model from the Teltonika wiki (https://wiki.teltonika-networks.com/images/2/23/RUTC50_WIKI.glb, 25 590 900 bytes, sha256 fb893d34c8e5097fc5266e82702e6250db2c660059811938550b9f56c8f427c8, downloaded 2026-11-24, no licence stated on the page), reduced by tools/glb-reduce.py",
+   "hash": "e380ac684f4d9ef99ad473df4d05ee7bbe17d0bccad0cf89cf7ea3f826590121",
+   "bytes": 2206164,
+   "triangles": 59994,
+   "min": [
+    -53.70987713444238,
+    0.2744665339936967,
+    -20.568767626086792
+   ],
+   "max": [
+    53.52583911624854,
+    130.67905695225085,
+    22.532544775957486
+   ],
+   "reduced": {
+    "trianglesIn": 664267,
+    "ratio": 0.0903
+   }
   },
   "TOWER_LH-POC-ASSY3/poc-bearing-housing.glb": {
    "source": "TOWER_LH-POC-ASSY3/assy3-2026-10-12.step",

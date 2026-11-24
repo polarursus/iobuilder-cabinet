@@ -19,7 +19,8 @@ Wiring.projectParts = {
     TA1: 'stepperonline-a6-ec400h2b1-m17-sto',
     KF3: 'finder-38-51-7-024-0050',
     KF5: 'asrock-iep-6020e-5g',
-    KF2: 'iobuilder-kf2-rev03'
+    KF2: 'iobuilder-kf2-rev03',
+    TF1: 'teltonika-rutc50'
   },
   rails: {
     R1: 'schneider-nsyamrd40357sb',
