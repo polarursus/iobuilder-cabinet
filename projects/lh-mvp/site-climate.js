@@ -21,7 +21,7 @@ Wiring.siteClimate = (function () {
   // and the tower lose G W/K, the loads and fans give Q W, the sun on the shielded box S W per
   // W/m2 on the ground; the unit cools above 25.6 C and heats below 19.5 C at its intake (400 W),
   // -EB3 holds about 12 C at its intake when that is not enough.
-  const BOX = { G: 9.7, Q: 121, S: 0.022, cool: 25.6, heat: 19.5, heatW: 400, eb3: 12, eb3Band: 7, eb3W: 475 };
+  const BOX = { G: 9.7, Q: 120, S: 0.039, cool: 25.6, heat: 19.5, heatW: 400, eb3: 12, eb3Band: 7, eb3W: 475 };
   const LOOP = 41;
   // Air into the tower against the unit's intake (box) temperature: the unit's outlet and the
   // booster's heat.
