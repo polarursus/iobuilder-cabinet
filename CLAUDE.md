@@ -147,7 +147,9 @@ the object's own frame, both sides drawn) under an own studio room light (`engin
 PMREM, also used by the board view), ACES tone mapping and sRGB output with colour management on.
 A part names its preset (`material` in parts/devices.js, on a site part or a fan entry, or by
 source colour of a model); `settings.view3d.materials` overrides by ref and kind. Data overlays and
-label faces are not tone mapped. No texture files: patterns are generated.
+label faces are not tone mapped. The working view's patterns are generated; with Render on, a
+preset that names a texture set (`set`) takes photographic maps instead (`engine/cabinet3d-pbr.js`,
+below).
 
 ## 3D controls and rendered view
 
@@ -168,8 +170,29 @@ only, no sim input, no lengths) under a sky dome (`engine/cabinet3d-sky.js`: the
 dawn and dusk colours, night with stars, overcast blend), the sun from the place and the local
 time (`engine/sun-position.js`, `engine/cabinet3d-weather.js`) with soft shadows, rain and snow
 (`engine/cabinet3d-precip.js`), wet, snowy and frosted surfaces (the materials' weather uniforms),
-ambient occlusion, height fog with lamp halos (`engine/cabinet3d-fog.js`), ACES tone mapping and
-dithering. Vendored for it: three@0.147.0 post-processing add-ons and RGBELoader (MIT,
-`vendor/three-0.147.0/`, package LICENSE beside them) and the sky
-`vendor/polyhaven/qwantani_noon_puresky_2k.hdr` (Qwantani Noon (Pure Sky), Greg Zaal and Jarod
-Guest, Poly Haven, CC0). The place is never sent anywhere; nothing else is downloaded.
+photographic texture sets (`engine/cabinet3d-pbr.js`: concrete, asphalt, grass, brushed metal,
+powder coat, rubber; mapped from three sides with a second rotated read against tiling) and a
+mirror image on wet paving (`engine/cabinet3d-reflect.js`), drawn through
+`engine/cabinet3d-render-pipeline.js` (float depth with stencil, GTAO, height fog with lamp halos
+from `engine/cabinet3d-fog.js`, bloom, temporal accumulation while the view stands still, ACES
+with dithering, FXAA while moving) with cascaded sun shadows (three's SunLight). The section plane
+cuts only the unit: per-material clipping on the materials of `stage.sections`; the surroundings
+use their own `context` material instances. View > Photo (`engine/cabinet3d-photo.js`) path-traces
+the view with three-gpu-pathtracer while the camera stands still; it leaves out the section, the
+texture sets, the overlays and the weather, and its note says so.
+
+three.js is r187 as ES modules: the import map in wiring.html maps `three`, `three/addons/`,
+`three-mesh-bvh` and `three-gpu-pathtracer` into vendor/, and `engine/three-boot.js` (core,
+OrbitControls, GLTFLoader, CSS2DRenderer), `engine/three-render-boot.js` (render add-ons) and
+`engine/three-photo-boot.js` (path tracer) put them on the global `THREE` the engine uses. The
+page therefore needs the server (browsers do not load modules from file://). Light intensities
+are in three's physical units (`Wiring.cabinet3dStage.LIGHT` = pi), textures set `colorSpace`,
+and the renderer has a stencil and a reversed depth buffer (a shader that writes or reads depth
+checks `USE_REVERSED_DEPTH_BUFFER`). Vendored (MIT unless noted; hashes checked against the
+jsDelivr listing, Poly Haven and ambientCG; the texture list with URLs, sizes and sha256 in
+`vendor/textures/SOURCES.txt`): three@0.187.0 build and the examples/jsm files used
+(`vendor/three-0.187.0/`), three-mesh-bvh@0.9.18, three-gpu-pathtracer@0.0.28, CC0 maps from Poly
+Haven (brushed_concrete_03 2k, clean_asphalt 1k, sparse_grass 1k) and ambientCG (Metal012,
+Metal027, Rubber004, 1K), and the sky `vendor/polyhaven/qwantani_noon_puresky_2k.hdr` (Qwantani
+Noon (Pure Sky), Greg Zaal and Jarod Guest, Poly Haven, CC0). The place is never sent anywhere;
+nothing else is downloaded.
