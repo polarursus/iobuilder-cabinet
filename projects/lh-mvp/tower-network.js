@@ -37,8 +37,10 @@ Wiring.towerNetwork = (function () {
   ];
 
   // Loads and the flow: motor and gearbox losses while holding and sweeping, camera with live
-  // video, the 12 V converter; booster flow and the share that leaves through the skirt gap.
-  const LOADS = { motor: 15, camera: 5, tb3: 1.5 };
+  // video (Sony a9 III: 6.8 W shooting movies with the viewfinder, 6.6 W with the monitor, with
+  // the FE 28-70 mm in the Help Guide; the 600 mm F4 GM's focus and stabiliser draw more: 7 W),
+  // the 12 V converter; booster flow and the share that leaves through the skirt gap.
+  const LOADS = { motor: 15, camera: 7, tb3: 1.5 };
   const FLOW = { m3h: 40 };
 
   // Pressure balance of the tower: the booster delivers the flow; it leaves either through the

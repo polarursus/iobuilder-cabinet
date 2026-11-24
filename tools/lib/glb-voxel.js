@@ -3,7 +3,10 @@
 // is surface; the cells reachable from the margin of the part's box without crossing the
 // surface are outside; all the others are solid. Overlapping bodies and open seams smaller
 // than a cell do not matter. Positions are in the model's frame (mm), moved up by lift.
-//   cells(file, grid, lift) -> Int32Array of flat cell indices (i + nx * (j + ny * k))
+// A scan with openings larger than a cell (an unscanned lens front, part of a barrel) floods
+// inside; opts.slices (0, 1 or 2: an axis) floods each layer across that axis from its own
+// border instead, so a body whose every cross-section is closed comes out solid.
+//   cells(file, grid, lift, opts) -> Int32Array of flat cell indices (i + nx * (j + ny * k))
 //   grid: { nx, ny, nz, h, origin: [x0, y0, z0] }
 'use strict';
 
@@ -57,7 +60,7 @@ function triangles(file) {
   return out;
 }
 
-function cells(file, grid, lift) {
+function cells(file, grid, lift, opts) {
   const tris = triangles(file);
   const dy = lift || 0;
   const { nx, ny, nz, h, origin } = grid;
@@ -96,7 +99,8 @@ function cells(file, grid, lift) {
       }
     }
   });
-  // Outside: flood from the margin through cells without surface (6-connected).
+  // Outside: flood from the margin through cells without surface (6-connected), or with
+  // opts.slices only within each layer across that axis (4-connected, from the layer's border).
   const queue = new Int32Array(mark.length);
   let qh = 0;
   let qt = 0;
@@ -107,8 +111,10 @@ function cells(file, grid, lift) {
       queue[qt++] = c;
     }
   };
+  const axis = opts && [0, 1, 2].includes(opts.slices) ? opts.slices : -1;
+  const edge = (i, j, k) => [i, j, k].some((v, a) => a !== axis && (v === 0 || v === L[a] - 1));
   for (let k = 0; k < L[2]; k++) for (let j = 0; j < L[1]; j++) for (let i = 0; i < L[0]; i++) {
-    if (i === 0 || j === 0 || k === 0 || i === L[0] - 1 || j === L[1] - 1 || k === L[2] - 1) seed(i, j, k);
+    if (edge(i, j, k)) seed(i, j, k);
   }
   const sx = 1;
   const sy = L[0];
@@ -118,12 +124,12 @@ function cells(file, grid, lift) {
     const i = c % L[0];
     const j = Math.floor(c / L[0]) % L[1];
     const k = Math.floor(c / sz);
-    if (i > 0 && mark[c - sx] === 0) { mark[c - sx] = 2; queue[qt++] = c - sx; }
-    if (i < L[0] - 1 && mark[c + sx] === 0) { mark[c + sx] = 2; queue[qt++] = c + sx; }
-    if (j > 0 && mark[c - sy] === 0) { mark[c - sy] = 2; queue[qt++] = c - sy; }
-    if (j < L[1] - 1 && mark[c + sy] === 0) { mark[c + sy] = 2; queue[qt++] = c + sy; }
-    if (k > 0 && mark[c - sz] === 0) { mark[c - sz] = 2; queue[qt++] = c - sz; }
-    if (k < L[2] - 1 && mark[c + sz] === 0) { mark[c + sz] = 2; queue[qt++] = c + sz; }
+    if (axis !== 0 && i > 0 && mark[c - sx] === 0) { mark[c - sx] = 2; queue[qt++] = c - sx; }
+    if (axis !== 0 && i < L[0] - 1 && mark[c + sx] === 0) { mark[c + sx] = 2; queue[qt++] = c + sx; }
+    if (axis !== 1 && j > 0 && mark[c - sy] === 0) { mark[c - sy] = 2; queue[qt++] = c - sy; }
+    if (axis !== 1 && j < L[1] - 1 && mark[c + sy] === 0) { mark[c + sy] = 2; queue[qt++] = c + sy; }
+    if (axis !== 2 && k > 0 && mark[c - sz] === 0) { mark[c - sz] = 2; queue[qt++] = c - sz; }
+    if (axis !== 2 && k < L[2] - 1 && mark[c + sz] === 0) { mark[c + sz] = 2; queue[qt++] = c + sz; }
   }
   const out = [];
   for (let k = 0; k < L[2]; k++) for (let j = 0; j < L[1]; j++) for (let i = 0; i < L[0]; i++) {

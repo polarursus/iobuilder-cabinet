@@ -64,6 +64,8 @@ Wiring.siteSim = (function () {
     // walls; ring plenum, riser box and nozzle about 0.27 m2 inside; film 10 W/m2K at 38 m3/h,
     // with the flow to the power 0.8: assumptions).
     duct: { k: 0.2, eps: 0.9, stream: 'transfer', hIn: 10, areaIn: 0.27, qRefM3h: 38 },
+    // Rotating tube: stainless 1.4307 (about 15 W/mK), brushed (emittance 0.3 assumed).
+    stainless: { k: 15, eps: 0.3 },
     copper: { k: 380, eps: 0.3 },
     cable: { k: 0.4, eps: 0.9 },
     sensor: { k: 5, eps: 0.9 },
@@ -230,6 +232,10 @@ Wiring.siteSim = (function () {
   }
 
   const part = (id, material, extra) => Object.assign({ part: id, material }, extra || {});
+  // Scanned optics for the voxels: the light copies, the scanned body back (fit.json) and the
+  // split between the a9 III body and the teleconverter (the slices narrow from the body's
+  // 115 x 85 mm to the converter's r 39 there).
+  const SCAN = { stack: 'TOWER_OPTICS_SCAN/scan-camera-lens-light.glb', mirror: 'TOWER_OPTICS_SCAN/scan-mirror-light.glb', bodyY0: 490.6 + P.dz, lensY0: 578 + P.dz };
   // Side wall of the riser at its arc edge phi, 2 mm thick on the inside of the arc; local +x
   // is towards larger phi, so the wall grows outwards (away from the riser air).
   const riserWall = (g, phi) => (phi < 0
@@ -310,7 +316,8 @@ Wiring.siteSim = (function () {
     ], material: 'duct', label: 'Air-curtain feed (ring plenum, riser box, nozzle)', part: 'head-nozzle' },
     part('head-bond-braids', 'copper'),
     part('head-ntc-glass', 'sensor'),
-    part('tower-tube-metal', 'aluminium'),
+    // The tube stainless, its journal ring steel, its base disc aluminium.
+    part('tower-tube-metal', 'stainless', { materialOf: { 'steel-dark': 'steel', aluminium: 'aluminium' } }),
     part('tower-port-stubs', 'aluminium'),
     part('tower-cables', 'cable'),
     part('tower-cable-loop', 'cable'),
@@ -328,12 +335,19 @@ Wiring.siteSim = (function () {
     part('poc-motor-a6m60', 'motor'),
     part('poc-motor-frame', 'aluminium'),
     part('poc-spacer', 'printed'),
-    part('poc-camera', 'camera'),
-    part('poc-lens', 'lens'),
+    // The optics are the scans (light copies; tower-poc.js, cad/TOWER_OPTICS_SCAN): the stack's
+    // unscanned lens front and rear barrel would flood inside, every cross-section along the axis
+    // is closed, so it is filled layer by layer. Camera below SCAN.lensY0 (the a9 III body), lens
+    // above (1.4x teleconverter and the FE 600 mm F4 GM). Under the body the PoC cradle up to the
+    // scanned body back stands in for the new cradle (scan-open-cradle; printed, assumed); the
+    // PoC lens support (outside the new bore) is left out.
+    part('poc-camera', 'printed', { clip: [-1e4, 1e4, -1e4, SCAN.bodyY0, -1e4, 1e4], id: 'sim-camera-cradle', label: 'Camera cradle: the PoC cradle below the a9 III body (placeholder)' }),
+    part('scan-camera-lens', 'camera', { model: SCAN.stack, fill: { slices: 1 }, clip: [-1e4, 1e4, -1e4, SCAN.lensY0, -1e4, 1e4], id: 'scan-camera', label: 'Sony a9 III body (scan)' }),
+    part('scan-camera-lens', 'lens', { model: SCAN.stack, fill: { slices: 1 }, clip: [-1e4, 1e4, SCAN.lensY0 + 0.01, 1e4, -1e4, 1e4], id: 'scan-lens', label: '1.4x teleconverter and FE 600 mm F4 GM (scan)' }),
     part('poc-bearing-housing', 'steel'),
     part('poc-platform', 'platform'),
     part('poc-mirror-mount', 'printed'),
-    part('poc-mirror', 'mirror'),
+    part('scan-mirror', 'mirror', { model: SCAN.mirror }),
     // Port stubs: air from the riser (supply) and the motor space (return) to the tube skin.
     { carve: [{ cyl: { r: sp.rIn, a: [0, sp.y, R.segments[0].rIn + 4], b: [0, sp.y, P.body.rOut] } }], label: 'Hose stub, inside', zone: 'riser' },
     { carve: [{ cyl: { r: rp.rIn, a: [0, rp.y, P.shell.rIn - 4], b: [0, rp.y, P.body.rOut] } }], label: 'Conduit stub, inside' },
@@ -455,7 +469,7 @@ Wiring.siteSim = (function () {
   };
   const boxIds = Object.fromEntries(Object.entries(BOX_PARTS).map(([k, v]) => [k, v.id]));
   const report = {
-    parts: Object.assign({ camera: 'poc-camera', lens: 'poc-lens', motor: 'poc-motor-a6m60', gearbox: 'poc-zxs20-simplified', tb3: 'tower-tb3', mirror: 'poc-mirror', pane: 'head-window-pane', frame: 'head-window-frame', ntcGlass: 'head-ntc-glass', trhMotor: 'tower-trh-motor' }, boxIds),
+    parts: Object.assign({ camera: 'scan-camera', lens: 'scan-lens', motor: 'poc-motor-a6m60', gearbox: 'poc-zxs20-simplified', tb3: 'tower-tb3', mirror: 'scan-mirror', pane: 'head-window-pane', frame: 'head-window-frame', ntcGlass: 'head-ntc-glass', trhMotor: 'tower-trh-motor' }, boxIds),
     // Air temperature next to these parts: the loop T/RH probe in the motor space, the box
     // devices.
     airAround: Object.assign({ trhMotor: 'tower-trh-motor' }, boxIds),
@@ -546,7 +560,7 @@ Wiring.siteSim = (function () {
         heater(EB3.setHeat)
       ],
       vents: [{ name: 'breather 1', cells: 'vent', C: BREATHER.C / 2 }, { name: 'breather 2', cells: 'vent2', C: BREATHER.C / 2 }],
-      loads: Object.assign({ 'poc-motor-a6m60': N.LOADS.motor, 'poc-camera': N.LOADS.camera, 'tower-tb3': N.LOADS.tb3, 'head-ptc-heater': 0 }, boxLoads),
+      loads: Object.assign({ 'poc-motor-a6m60': N.LOADS.motor, 'scan-camera': N.LOADS.camera, 'tower-tb3': N.LOADS.tb3, 'head-ptc-heater': 0 }, boxLoads),
       dew: { in: c.dpIn, out: N.dewPoint(c.tAmb, c.rh) }
     };
   }

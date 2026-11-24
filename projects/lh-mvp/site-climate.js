@@ -189,6 +189,9 @@ Wiring.siteClimate = (function () {
   }
 
   // Why a run recorded with rec (siteKey when it was computed) no longer fits the site, or null.
+  // A move of the place within PLACE_TOL deg (about 1 km) does not change the sun the study
+  // needs, so it keeps the run; the bearing, north and time zone must match.
+  const PLACE_TOL = 0.01;
   function siteChanged(rec, env) {
     if (!env) return null;
     const now = siteKey(env);
@@ -199,7 +202,7 @@ Wiring.siteClimate = (function () {
     const why = [];
     if (!near(rec.home, now.home, 0.01)) why.push(`home bearing ${rec.home} deg then, ${now.home} deg now`);
     else if (!(rec.north || []).every((v, i) => near(v, now.north[i], 1e-4))) why.push('north of the site frame');
-    if (!near(rec.lat, now.lat, 1e-5) || !near(rec.lon, now.lon, 1e-5)) why.push('place');
+    if (!near(rec.lat, now.lat, PLACE_TOL) || !near(rec.lon, now.lon, PLACE_TOL)) why.push(`place moved more than ${PLACE_TOL} deg`);
     if (!rec.timezone || rec.timezone.utc !== now.timezone.utc || rec.timezone.dst !== now.timezone.dst) why.push('time zone');
     return why.length ? `site changed since it was computed: ${why.join(', ')}` : null;
   }

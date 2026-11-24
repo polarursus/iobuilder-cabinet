@@ -89,27 +89,41 @@ function build(opts) {
   const log = [];
   cfg.steps.forEach((step) => {
     if (step.part && !step.paint) {
+      // A site part: its model (step.model: another file, such as a light copy; step.fill: the
+      // voxeliser's options) or its primitives (step.materialOf: sim material by the
+      // primitive's own material, else step.material); step.clip keeps only the cells whose
+      // centre lies in that box; step.id and step.label name the result as its own part.
       const p = byId.get(step.part);
       if (!p) {
         log.push(`WARNING: no site part ${step.part}, skipped`);
         return;
       }
-      const pid = partId(p.id, p.label);
+      const pid = partId(step.id || p.id, step.label || p.label);
+      const keep = step.clip ? (c) => {
+        const i = c % grid.nx;
+        const j = Math.floor(c / grid.nx) % grid.ny;
+        const k = Math.floor(c / (grid.nx * grid.ny));
+        const x = grid.origin[0] + (i + 0.5) * grid.h;
+        const y = grid.origin[1] + (j + 0.5) * grid.h;
+        const z = grid.origin[2] + (k + 0.5) * grid.h;
+        const b = step.clip;
+        return x >= b[0] && x <= b[1] && y >= b[2] && y <= b[3] && z >= b[4] && z <= b[5];
+      } : () => true;
       let count = 0;
       if (p.model) {
-        const ids = glb.cells(path.join(cadDir, p.model.file), grid, p.lift || 0);
+        const ids = glb.cells(path.join(cadDir, step.model || p.model.file), grid, p.lift || 0, step.fill);
         const m = matId(step.material);
-        ids.forEach((c) => { mat[c] = m; part[c] = pid; });
-        count = ids.length;
+        ids.forEach((c) => { if (keep(c)) { mat[c] = m; part[c] = pid; count++; } });
       } else {
         // One material variant per primitive, after its own wall scale.
         (p.prims || []).forEach((spec) => {
           const t = prims.compile(spec, minT);
-          const m = matId(step.material, t ? t.scale : 1);
-          eachInside(grid, [spec], minT, (c) => { mat[c] = m; part[c] = pid; count++; });
+          const own = step.materialOf && spec.material ? step.materialOf[spec.material] : null;
+          const m = matId(own || step.material, t ? t.scale : 1);
+          eachInside(grid, [spec], minT, (c) => { if (keep(c)) { mat[c] = m; part[c] = pid; count++; } });
         });
       }
-      log.push(`${p.id}: ${count} cells ${step.material}`);
+      log.push(`${step.id || p.id}: ${count} cells ${step.material}${step.materialOf ? ` (${Object.entries(step.materialOf).map(([a, b]) => `${a} as ${b}`).join(', ')})` : ''}`);
     } else if (step.paint) {
       const pid = partId(step.part || `sim:${step.label}`, step.label);
       let count = 0;
