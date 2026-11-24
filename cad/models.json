@@ -987,6 +987,20 @@
     15.5,
     0
    ]
+  },
+  "aircraft/a320-lh-far.glb": {
+   "source": "user file ~/Documents/LH/A320/Lufthansa.fbx (with Textures/ and Liveries/), converted by tools/aircraft-to-glb.py (Blender 5.2)",
+   "hash": "c88f1b2d567c55827e2705719dcfe91e4d5dbd208cc03dbea2eb10ade3c2ae5c",
+   "bytes": 1358544,
+   "triangles": 26837,
+   "note": "A320-200 in metres, nose +X, Y up, origin on the ground under the nose gear; main gear moved 1.175 m forward to the type wheelbase 12.64 m; no licence note found next to the source files"
+  },
+  "aircraft/a320-lh.glb": {
+   "source": "user file ~/Documents/LH/A320/Lufthansa.fbx (with Textures/ and Liveries/), converted by tools/aircraft-to-glb.py (Blender 5.2)",
+   "hash": "e08071df726bb8300e3ea8d7bcffc7e1385e041965b997508c25dafa20aa6806",
+   "bytes": 11484516,
+   "triangles": 214711,
+   "note": "A320-200 in metres, nose +X, Y up, origin on the ground under the nose gear; main gear moved 1.175 m forward to the type wheelbase 12.64 m; no licence note found next to the source files"
   }
  }
 }

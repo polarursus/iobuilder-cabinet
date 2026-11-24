@@ -1,0 +1,60 @@
+{
+ "type": "A320-200",
+ "source": "Lufthansa.fbx",
+ "scale": 4.28923,
+ "length": 37.557,
+ "span": 35.811,
+ "height": 11.843,
+ "gear": {
+  "nose": {
+   "mesh": "Circle.015",
+   "centre": [
+    0.0,
+    0.362,
+    0.011
+   ],
+   "diameter": 0.694
+  },
+  "main": [
+   {
+    "mesh": "Circle.014",
+    "centre": [
+     -12.64,
+     0.644,
+     -3.705
+    ],
+    "diameter": 1.288
+   },
+   {
+    "mesh": "Circle.013",
+    "centre": [
+     -12.64,
+     0.644,
+     3.713
+    ],
+    "diameter": 1.288
+   }
+  ]
+ },
+ "mainGearMoved": {
+  "by": -1.175,
+  "meshes": [
+   "BezierCurve.017",
+   "BezierCurve.016",
+   "BezierCurve.015",
+   "BezierCurve.014",
+   "BezierCurve.013",
+   "BezierCurve.012",
+   "BezierCurve.011",
+   "BezierCurve.010",
+   "Circle.014",
+   "Circle.013",
+   "Cube.007",
+   "Cube.006"
+  ]
+ },
+ "triangles": {
+  "near": 214711,
+  "far": 26837
+ }
+}
