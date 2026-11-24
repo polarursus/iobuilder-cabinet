@@ -12,3 +12,14 @@ Query:   query.overpassql (2 km around the site location of scenery.js: aeroways
          roads, land use and cover, trees and woods, barriers, masts and towers, street lamps)
 Elements: 9529 (4379 aviation ground lights, 1095 buildings, 912 service roads, 372 taxiways,
          300 stand lines, 23 aprons, 4 runways, ...)
+
+Near-field detail (second query, approved by the user on 2026-11-24): barriers, parking areas and
+spaces, service roads and footways, every aeroway feature, street lamps and other lights, man_made
+features and traffic signs within 400 m of the site location (drawn within 300 m).
+File:    detail.json, 318984 bytes, sha256 58b7ac5e9f3d843b26856fb6cd916a7f117921b86b24e3c181d2b650d71c8d09
+Source:  Overpass API, https://overpass-api.de/api/interpreter (one POST of detail-query.overpassql)
+Fetched: 2026-11-24T15:53:32Z (osm3s timestamp_osm_base 2026-11-24T15:53:02Z, Overpass API 0.7.62.11)
+Elements: 418 (66 parking spaces, 79 service roads, 16 fences, 4 walls, 2 retaining walls, 7 gates,
+         1 lift gate, 9 stop signs, 3 traffic signals, 2 give-way signs, 2 traffic signs, 13 street
+         lamps, 96 aviation ground lights, 6 holding positions, ...); no kerbs, bollards, aeroway
+         signs, stop bars or floodlights are mapped there.
