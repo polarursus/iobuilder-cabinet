@@ -13,7 +13,8 @@ window.Wiring = window.Wiring || {};
 // accumulation while the view stands still, tone mapping). The section plane cuts only the unit
 // (cabinet3d-cut.js); while it is on the sun casts no shadow (shadow maps are not clipped, so the
 // cut-away half would shade the rest), which the note says. A failure switches Render off and
-// says why.
+// says why. View > Photo traces the view progressively while the camera stands still
+// (cabinet3d-photo.js).
 Wiring.cabinet3dRender = (function () {
   'use strict';
 
@@ -52,6 +53,8 @@ Wiring.cabinet3dRender = (function () {
     if (!S || !S.location || !model.site || !env) return null;
     box.hidden = false;
     const toggle = box.querySelector('[data-render="toggle"]');
+    const photoBtn = box.querySelector('[data-render="photo"]');
+    const photoTitle = photoBtn ? photoBtn.title : '';
     const sceneryBtn = container.querySelector('[data-render="scenery"]');
     if (sceneryBtn) sceneryBtn.hidden = false;
     const note = box.querySelector('.c3d-render-note');
@@ -113,7 +116,22 @@ Wiring.cabinet3dRender = (function () {
       });
       const precip = Wiring.cabinet3dPrecip.create(stage, groundY);
       const reflect = Wiring.cabinet3dReflect.create(stage);
-      return { pipeline: Wiring.cabinet3dRenderPipeline.create(stage), scenery, lamps: scenery.lamps(), sun, sky, precip, reflect, saved: null };
+      // Photo mode leaves out what the tracer cannot take; the ground gets the average colour of
+      // its texture set.
+      const P = Wiring.cabinet3dPbr;
+      const photo = Wiring.cabinet3dPhoto.create(stage, {
+        hide: () => [sky.dome, precip.group, sun]
+          .concat(stage.cut && stage.cut.objects ? stage.cut.objects() : [])
+          .concat(scene.children.filter((o) => /^(sim-|cfd-)/.test(o.name) || o.userData.meter)),
+        ground: () => scenery.ground,
+        groundColour: (m) => {
+          const set = P && P.SETS[m.material.userData.preset];
+          const t = set && set.target;
+          return t ? new THREE.Color(`rgb(${t[0]}, ${t[1]}, ${t[2]})`) : m.material.color.clone();
+        },
+        say
+      });
+      return { pipeline: Wiring.cabinet3dRenderPipeline.create(stage), scenery, lamps: scenery.lamps(), sun, sky, precip, reflect, photo, saved: null };
     }
 
     const sunDir = new THREE.Vector3(0, 1, 0);
@@ -121,6 +139,13 @@ Wiring.cabinet3dRender = (function () {
     function renderFrame() {
       const b = built;
       camera.updateMatrixWorld();
+      if (b.photo.tracing()) {
+        b.photo.draw();
+        const k = b.photo.samples();
+        if (photoBtn && k % 16 === 0) photoBtn.title = `Path-traced photo: ${k} samples`;
+        if (!b.photo.done()) nextFrame();
+        return;
+      }
       const cut = stage.cut && stage.cut.isOn && stage.cut.isOn();
       b.sun.castShadow = b.sun.visible && !cut;
       b.sun.position.copy(sunDir);
@@ -155,7 +180,24 @@ Wiring.cabinet3dRender = (function () {
         plainRequest = null;
       }
     }
-    stage.controls.addEventListener('change', () => { if (on && built) built.pipeline.reset(); });
+    stage.controls.addEventListener('change', () => {
+      if (!on || !built) return;
+      built.pipeline.reset();
+      built.photo.moved();
+    });
+
+    function setPhoto(value) {
+      if (!built || !photoBtn) return;
+      photoBtn.setAttribute('aria-pressed', String(value));
+      if (value) {
+        built.photo.start(look, sunDir, hdr).then(() => stage.requestRender());
+      } else {
+        built.photo.stop();
+        photoBtn.title = photoTitle;
+        describe();
+        stage.requestRender();
+      }
+    }
 
     function tick(now) {
       raf = 0;
@@ -174,6 +216,7 @@ Wiring.cabinet3dRender = (function () {
 
     function applyEnv(e) {
       if (!on || !built) return;
+      if (photoBtn && photoBtn.getAttribute('aria-pressed') === 'true') setPhoto(false);
       look = Wiring.renderWeather.look(e, S);
       sunDir.set(look.sun.dir[0], look.sun.dir[1], look.sun.dir[2]).transformDirection(frame);
       built.sky.update(look, sunDir, hdr);
@@ -206,6 +249,8 @@ Wiring.cabinet3dRender = (function () {
       if (!value) {
         on = false;
         toggle.setAttribute('aria-pressed', 'false');
+        if (built) setPhoto(false);
+        if (photoBtn) photoBtn.disabled = true;
         stage.renderHook = null;
         hookRequests(false);
         if (raf) cancelAnimationFrame(raf);
@@ -264,6 +309,7 @@ Wiring.cabinet3dRender = (function () {
         if (stage.cut && stage.cut.refresh) stage.cut.refresh();
         stage.renderHook = renderFrame;
         hookRequests(true);
+        if (photoBtn) photoBtn.disabled = false;
         applyEnv(env.get());
         if (built.sky.environment()) scene.environment = built.sky.environment();
       }, (err) => {
@@ -276,6 +322,7 @@ Wiring.cabinet3dRender = (function () {
     }
 
     toggle.addEventListener('click', () => setOn(!on));
+    if (photoBtn) photoBtn.addEventListener('click', () => setPhoto(photoBtn.getAttribute('aria-pressed') !== 'true'));
     if (sceneryBtn) {
       sceneryBtn.addEventListener('click', () => {
         sceneryOn = !sceneryOn;
@@ -294,7 +341,9 @@ Wiring.cabinet3dRender = (function () {
       ready: () => on && !busy && !!built && !!look,
       look: () => look,
       frames: () => (built ? built.pipeline.frames() : 0),
-      scene: () => (built ? { scenery: built.scenery, sun: built.sun, sky: built.sky, sunDir, passes: built.pipeline.passes() } : null)
+      scene: () => (built ? { scenery: built.scenery, sun: built.sun, sky: built.sky, sunDir, passes: built.pipeline.passes() } : null),
+      photo: (value) => setPhoto(value),
+      photoSamples: () => (built ? built.photo.samples() : 0)
     };
   }
 

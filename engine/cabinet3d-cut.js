@@ -365,6 +365,8 @@ Wiring.cabinet3dCut = (function () {
       },
       // Materials swapped in since (motion colours, models): they clip too.
       clip: () => { if (on) clip(true); },
+      // The plane's handle and the caps (left out of a path-traced photo).
+      objects: () => [helper, capRoot],
       isOn: () => on,
       // The bounds changed (parts moved apart): the plane, its caps quad and the slider follow.
       redraw: () => {
