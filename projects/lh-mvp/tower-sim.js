@@ -132,9 +132,10 @@ Wiring.siteSim = (function () {
   // gland plate: cell patches.
   const FANS = ['GQ1', 'GQ2', 'GQ3'];
   const LINKED = FANS.concat(['EB3', 'EC1']);
-  // Drawn only: the filter cassette round the suction duct and its filter, which the duct
-  // passes; the filter's pressure drop belongs to the booster link.
-  const DRAWN_ONLY = ['GQ1-cassette', 'GQ1-filter'];
+  // Drawn only: the cabin filter in its cassette, which the duct passes; its pressure drop
+  // belongs to the booster link (FILTER). The cassette round the duct is solid (printed PC FR).
+  const DRAWN_ONLY = ['GQ1-filter'];
+  const OWN_MATERIAL = { 'GQ1-cassette': 'plastic' };
   const BREATHERS = ['vent', 'vent-2'];
   // -EB3 (STEGO CR 027) stands 60 mm above the bare box floor on its rail: air in under its body.
   const EB3_GAP = 60;
@@ -189,7 +190,7 @@ Wiring.siteSim = (function () {
       const b = clipIn(siteBox(it.box));
       if (!b) return;
       const id = it.kind === 'device' ? `box-${it.ref}` : PART_OF[it.kind];
-      if (!groups.has(id)) groups.set(id, { material: MATERIAL_OF[it.kind], prims: [] });
+      if (!groups.has(id)) groups.set(id, { material: OWN_MATERIAL[it.ref] || MATERIAL_OF[it.kind], prims: [] });
       // The mounting plate keeps its front face (the parts stand on it) when it grows to a cell.
       groups.get(id).prims.push(it.kind === 'plate' ? { box: b, grow: 'lo' } : { box: b });
     });
@@ -241,6 +242,11 @@ Wiring.siteSim = (function () {
   const SCAN = { stack: 'TOWER_OPTICS_SCAN/scan-camera-lens-light.glb', mirror: 'TOWER_OPTICS_SCAN/scan-mirror-light.glb', bodyY0: 490.6 + P.dz, lensY0: 578 + P.dz };
   // Side wall of the riser at its arc edge phi, 2 mm thick on the inside of the arc; local +x
   // is towards larger phi, so the wall grows outwards (away from the riser air).
+  // The arc of a riser segment widened by 8 mm at radius r on either side.
+  const past = (g, r) => {
+    const d = (8 / r) * 180 / Math.PI;
+    return { phi: [-g.half - d, 2 * (g.half + d)] };
+  };
   const riserWall = (g, phi) => (phi < 0
     ? { box: [0, 2, g.y0, g.y1, g.rIn, g.rOut], rotY: phi, grow: 'lo' }
     : { box: [-2, 0, g.y0, g.y1, g.rIn, g.rOut], rotY: phi, grow: 'hi' });
@@ -280,11 +286,13 @@ Wiring.siteSim = (function () {
     // plastic walls; the bottom closed, and at each joint between two segments the part of
     // either cross-section the other does not cover.
     { carve: SEG.map((g) => ring(g.rIn, g.rOut, g.y0, g.y1, { phi: [-g.half, 2 * g.half] })), label: 'Supply riser, inside' },
+    // The inner and outer walls and the floor run on 8 mm past the side walls, so the corners
+    // stay closed on any grid up to 8 mm whatever its alignment.
     { paint: [].concat(...SEG.map((g) => [
-      Object.assign(ring(g.rIn, g.rIn + 2, g.y0, g.y1, { phi: [-g.half, 2 * g.half] }), { grow: 'lo' }),
-      Object.assign(ring(g.rOut - 2, g.rOut, g.y0, g.y1, { phi: [-g.half, 2 * g.half] }), { grow: 'hi' }),
+      Object.assign(ring(g.rIn, g.rIn + 2, g.y0, g.y1, past(g, g.rIn)), { grow: 'lo' }),
+      Object.assign(ring(g.rOut - 2, g.rOut, g.y0, g.y1, past(g, g.rOut)), { grow: 'hi' }),
       riserWall(g, -g.half), riserWall(g, g.half)
-    ]), Object.assign(ring(SEG[0].rIn, SEG[0].rOut, R.y0, R.y0 + 2, { phi: [-SEG[0].half, 2 * SEG[0].half] }), { grow: 'lo' }),
+    ]), Object.assign(ring(SEG[0].rIn, SEG[0].rOut, R.y0, R.y0 + 2, past(SEG[0], SEG[0].rIn)), { grow: 'lo' }),
     ...SEG.slice(1).flatMap((b, i) => {
       const a = SEG[i];
       return riserCaps(a, b, b.y0, 'lo').concat(riserCaps(b, a, b.y0, 'hi'));
@@ -509,6 +517,10 @@ Wiring.siteSim = (function () {
   const RHO = 1.16;
   const UNIT = { m3h: 300, setCool: 25, setHeat: 20, gain: 500, coolL35L35: 780, coolL35L50: 600, tiSlope: 0.015, heatW: 400 };
   const BOOSTER = { p0: 131, qFreeM3h: 174, heatW: 9 };
+  // Cabin filter at the booster suction (MANN-FILTER CU 1919, 194 x 215 mm, 0.27 m/s face
+  // velocity at 41 m3/h): pleated media, its drop about proportional to the flow; 15 Pa at
+  // 41 m3/h as the design case (scaled from cabin filter data: 7-20 Pa new, 30-50 Pa loaded).
+  const FILTER = { dpPa: OPT.filterDp !== undefined ? Number(OPT.filterDp) : 15, atM3h: 41 };
   // -EB3 thermostat: off at the dial value, on again 7 K lower (its switching difference): a
   // proportional band of 7 K below 12 C, full power at 5 C.
   const EB3 = { m3h: 35, setHeat: 12, gain: 475 / 7, heatW: 475 };
@@ -555,7 +567,8 @@ Wiring.siteSim = (function () {
       leak: { curve: curve((p) => N.leakFlow(p, hyd), 0.01, 3000, 64), gapH: hyd.gapH },
       transfer: { dir: 1, R2: feed.R, slotArea: feed.areas.slot, slotShare: feed.share },
       links: [
-        { name: 'hose', a: 'boxHose', b: 'towerHose', mode: 'law', R2: hoseR2, fan: { p0: BOOSTER.p0, qFreeM3h: BOOSTER.qFreeM3h }, ua: HOSE.ua, heatW: BOOSTER.heatW },
+        // The filter as the link's linear term, beside the solver's small default one.
+        { name: 'hose', a: 'boxHose', b: 'towerHose', mode: 'law', R2: hoseR2, R1: FILTER.dpPa / (FILTER.atM3h / 3600) + hoseR2 * 0.02 * 0.01, fan: { p0: BOOSTER.p0, qFreeM3h: BOOSTER.qFreeM3h }, ua: HOSE.ua, heatW: BOOSTER.heatW },
         { name: 'conduit', a: 'towerConduit', b: 'boxConduit', mode: 'law', R2: conduitR2, ua: CONDUIT.ua },
         { name: 'climate unit', a: 'unitIn', b: 'unitOut', mode: 'unit', m3h: UNIT.m3h, unit: UNIT },
         fan('-GQ2', 'gq2In', 'gq2Out'),
