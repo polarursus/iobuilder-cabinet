@@ -141,7 +141,7 @@ Wiring.cabinet = (function () {
     // D6 with 230 V and the motor cable for about 140 mm before it turns up into V2 (open item).
     ducts: [
       { id: 'D1', x: 0, y: 0, w: 550, h: 40, size: '40 x 60', carries: 'signals: -KF2, -KF1, -KF5, network, 24 V of the fans' },
-      { id: 'V1', x: 0, y: 40, w: 40, h: 710, size: '40 x 60', carries: '24 V and 12 V DC, bus 3 (-WG35), safety chain; no 230 V' },
+      { id: 'V1', x: 0, y: 40, w: 40, h: 710, size: '40 x 60', carries: '24 V and 12 V DC, bus 3 (-WG35), safety chain, the -TF1 antenna leads (bottom to R2); no 230 V' },
       { id: 'V2', x: 390, y: 40, w: 40, h: 510, size: '40 x 60', carries: 'tower signal bundle in its braid sleeve, -KF5 and drive I/O, EtherCAT; no 230 V, no motor cable' },
       { id: 'D4', x: 40, y: 270, w: 350, h: 40, size: '40 x 60', carries: '24 V and 12 V DC from R2 to -KF2, signals to -KF2' },
       { id: 'D6', x: 40, y: 550, w: 510, h: 40, size: '40 x 60', carries: '230 V of R3 and the drive feed, the motor cable from -TA1 to the conduit; the braided signal bundle crosses its right end (open)' }
@@ -158,25 +158,31 @@ Wiring.cabinet = (function () {
         ]
       },
       {
-        id: 'R2', title: '24 V supply, 24 V distribution, brake and limit switch terminals, brake relay, 5G router', x: 45, y: 425, length: 340, zone: [310, 550],
+        id: 'R2', title: '5G router, 24 V and 12 V supplies, 24 V distribution, brake terminals, brake relay', x: 45, y: 425, length: 340, zone: [310, 550],
         items: [
+          // -TF1 upright at the left end (user 2026-11-25: the antennas could not be plugged in
+          // when it lay along the rail): the 130.4 mm width along the rail, the 103.4 mm length
+          // upright, the Ethernet and power front up towards D4, the antenna sockets down; its
+          // sides carry no sockets.
+          placeholder('TF1', 'TF1 5G router', 130.4, 103.4, 42.6, 51.7, 'Teltonika RUTC50 (130.4 x 42.6 x 103.4 mm, W x H x D, Teltonika wiki) on its DIN rail kit, bottom face to the rail, upright: Ethernet and power front up, antenna sockets down; the kit and its position on the bottom are assumed (centred), the kit depth is not included'),
+          { gap: 10 },
           { part: 'END-STOP' },
           size('TB1', 'TB1 24 V 480 W'),
+          { gap: 5 },
+          // -TB2 beside -TB1 (user 2026-11-25: "move the 12 V power supply up one"), out from
+          // behind the booster suction duct.
+          size('TB2', 'TB2 12 V 120 W'),
           { gap: 15 },
           ...block('XD3', ['TB-2.5-Q', 'TB-2.5-Q', 'TB-2.5-Q', 'TB-2.5-Q'], 'END-PLATE-Q'),
           ...block('XD4', ['TB-2.5', 'TB-2.5'], 'END-PLATE'),
           ...block('RA1', ['TB-DIODE-V3'], 'END-PLATE-V3'),
           { gap: 2 },
           size('KF3', 'KF3'),
-          { gap: 4 },
-          ...block('XD5', ['TB-2.5', 'TB-2.5', 'TB-2.5', 'TB-2.5', 'TB-2.5', 'TB-2.5'], 'END-PLATE'),
-          { part: 'END-STOP' },
-          { gap: 10 },
-          placeholder('TF1', 'TF1 5G router', 103.4, 130.4, 42.6, 65.2, 'Teltonika RUTC50 (130.4 x 42.6 x 103.4 mm, W x H x D, Teltonika wiki) on its DIN rail kit, bottom face to the rail, 103.4 mm along the rail with the RJ45 ports towards duct V2; the kit and the orientation are assumed, the kit depth is not included')
+          { part: 'END-STOP' }
         ]
       },
       {
-        id: 'R3', title: 'Incoming supply, main switch, SPD, energy meter, RCCB, MCBs, N distribution, 12 V supply, drive contactor, PE and outgoing 230 V terminals', x: 45, y: 670, length: 500, zone: [590, 750],
+        id: 'R3', title: 'Incoming supply, main switch, SPD, energy meter, RCCB, MCBs, N distribution, drive contactor, PE and outgoing 230 V terminals, limit switch terminals', x: 45, y: 670, length: 500, zone: [590, 750],
         items: [
           { part: 'END-STOP' },
           ...block('XD1', ['TB-2.5', 'TB-2.5-N', 'TB-PE'], 'END-PLATE'),
@@ -194,12 +200,15 @@ Wiring.cabinet = (function () {
           { gap: 3 },
           ...block('XD9', ['TB-2.5-Q-N', 'TB-2.5-Q-N'], 'END-PLATE-Q'),
           { gap: 5 },
-          size('TB2', 'TB2 12 V 120 W'),
-          { gap: 5 },
           size('QA1', 'QA1 drive contactor'),
           { gap: 3 },
           ...block('XE1', ['TB-PE-Q', 'TB-PE-Q', 'TB-PE-Q'], 'END-PLATE-Q'),
           ...block('XD2', ['TB-2.5', 'TB-2.5-N', 'TB-PE', 'TB-2.5', 'TB-2.5-N', 'TB-PE'], 'END-PLATE'),
+          { part: 'END-STOP' },
+          // The 24 V limit switch terminals at the right end, apart from the 230 V ones, beside
+          // the conduit that brings the limit switch cables (moved from R2 for -TF1).
+          { gap: 10 },
+          ...block('XD5', ['TB-2.5', 'TB-2.5', 'TB-2.5', 'TB-2.5', 'TB-2.5', 'TB-2.5'], 'END-PLATE'),
           { part: 'END-STOP' }
         ]
       }
@@ -305,7 +314,25 @@ Wiring.cabinet = (function () {
       lug('lug1', 0, 0, true),
       lug('lug2', B.w - 42, 0, false),
       lug('lug3', 0, B.h - 74, false),
-      lug('lug4', B.w - 42, B.h - 74, false)
+      lug('lug4', B.w - 42, B.h - 74, false),
+      // Outdoor 5G antenna of -TF1 (user 2026-11-25: "we will have to bring the 5G antenna
+      // outside the housing"): Poynting MIMO-4-4 V2 on a 3 mm aluminium ground plate above the
+      // climate unit, outboard of the left wall and clear of the sun shield. Its top stays at the
+      // shield roof (box top + 39 mm, 1039 mm above the ground) so the lens view keeps its margin
+      // (site-fact-sight). The plate hangs on an arm bolted with the shield to the top left rear
+      // lug: no new hole in the box. Puck drawn as its 170 x 69 mm envelope (sources give 160-170
+      // x 65-69 mm).
+      { ref: 'TF1-ant', context: true, title: 'TF1 outdoor 5G antenna (Poynting MIMO-4-4 V2)', x: -205, y: -39, w: 170, h: 69, z: 15, d: 170, note: '4x4 MIMO 5G/LTE 617-6000 MHz, 6 dBi, IP69K, -40 to +80 C, four 2 m RTK-031 leads with SMA plugs; on the aluminium plate as its ground plane; top at the sun shield roof (1039 mm), 35 mm outboard of the left wall, 115 mm over the climate unit' },
+      { ref: 'TF1-ant-plate', context: true, label: false, title: 'antenna ground plate', x: -230, y: 30, w: 220, h: 3, z: -10, d: 220, note: '3 mm aluminium plate 220 x 220 mm: mounting and ground plane of the antenna (own part)' },
+      { ref: 'TF1-ant-arm', context: true, label: false, title: 'antenna arm', x: -10, y: 30, w: 52, h: 40, z: -16, d: 4, note: '40 x 4 mm aluminium flat bar from the ground plate to the top left rear lug, bolted with the sun shield (own part)' },
+      // The four antenna leads: under the plate to the back left corner, down the corner in the
+      // shaded gap behind the box, under the box and up into the bulkheads (sagging below them
+      // as a drip loop).
+      { ref: 'TF1-ant-lead', context: true, title: 'TF1 antenna leads, 4 x 2 m', x: -126, y: 33, w: 12, h: 12, z: -30, d: 130, labelAt: [-60, 60, -24], note: 'the four 2 m RTK-031 leads of the antenna, SMA plugs: about 0.2 m under the plate, 0.8 m down the back left corner behind the box (out of the sun), 0.3 m under the box to the bulkheads, the rest as a drip loop under them' },
+      { ref: 'TF1-ant-lead', context: true, label: false, x: -126, y: 33, w: 142, h: 12, z: -30, d: 12 },
+      { ref: 'TF1-ant-lead', context: true, label: false, x: 4, y: 45, w: 12, h: 755, z: -30, d: 12 },
+      { ref: 'TF1-ant-lead', context: true, label: false, x: 4, y: 806, w: 12, h: 12, z: -30, d: 244 },
+      { ref: 'TF1-ant-lead', context: true, label: false, x: 4, y: 806, w: 96, h: 12, z: 202, d: 12 }
     ],
 
     // Wall items (engine/cabinet3d.js layoutWalls): side walls z = edge from the back wall, y = top
@@ -341,6 +368,14 @@ Wiring.cabinet = (function () {
       // reads (tower-sim.js).
       { ref: 'vent', label: 'breather 1', tag: 'STEGO DA 084', wall: 'bottom', x: 280, z: 240, w: 65.5, h: 65.5, round: true, in: 15, out: 15.5, note: 'STEGO DA 084 (08400.0-02-9002, pack of 2), M40 x 1.5, cut-out 40.5 mm, hood 65.5 mm, IP55 installed vertically, IP54 otherwise: pressure reference of the box (about 40 l/min at 5 Pa needed; free area not published)' },
       { ref: 'vent-2', label: 'breather 2', tag: 'STEGO DA 084', wall: 'bottom', x: 350, z: 240, w: 65.5, h: 65.5, round: true, in: 15, out: 15.5, note: 'second STEGO DA 084 of the pack, beside the first: doubles the free area' },
+      // Antenna entry of -TF1: four IP68 SMA bulkheads (jack to jack, stainless) in the gland
+      // plate, left of -WD1 and in front of -RF1; inside, 1 m RG316 leads run to duct V1 along
+      // the left lining, up V1 and over to the antenna sockets of -TF1, away from D6, the motor
+      // cable and the drive. The floor lining is cut out round them.
+      ...[[75, 197], [97, 197], [75, 219], [97, 219]].map(([x, z], i) => ({
+        ref: `ant-${i + 1}`, label: `antenna bulkhead ${i + 1}`, tag: 'SMA IP68', wall: 'bottom', x, z, w: 10, h: 10, round: true, in: 12, out: 12,
+        note: 'Amphenol RF 132170-12SS SMA jack to jack bulkhead, stainless, IP68; outside the antenna lead, inside a 1 m RG316 lead to -TF1; outside joint wrapped in self-amalgamating tape'
+      })),
       { ref: 'BL1', tag: 'X32', wall: 'bottom', inside: true, x: 370, z: 330, w: 40, h: 40, in: 15, out: 0, note: 'water leak sensor on the floor, -KF2 X32 (placeholder size)' },
       // Cabinet heater -EB3 (user 2026-11-23): STEGO CR 027 (165 x 128 x 100 mm) on a short TS 35
       // rail on an angle bracket fixed through the floor lining to the box bottom in front of the

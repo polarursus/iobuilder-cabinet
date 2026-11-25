@@ -8,7 +8,8 @@ window.Wiring = window.Wiring || {};
 //   ref    device or rail whose boxes the model replaces (all boxes of the ref together)
 //   part   rail part type (cabinet.js parts) whose every box gets its own model instance
 //   axes   model axis that becomes world x, y, z ('-' flips it); world: x right, y up,
-//          z towards the door. Default: unchanged.
+//          z towards the door. Default: unchanged. A project that mounts a device turned
+//          against its library part gives that device's axes in projectParts.axes { ref: axes }.
 //   plane  model coordinate, along the axis that becomes the mounting normal, that lands on
 //          the mounting surface (outer face of a wall, the roof). Without it a model on the
 //          plate or a rail stands on that surface and other models are centred in their box.
@@ -28,8 +29,9 @@ Wiring.cabinetModels = (function () {
   const project = Wiring.projectParts || {};
   const used = (Wiring.cabinet && Wiring.cabinet.parts) || {};
   const out = [];
+  const turned = project.axes || {};
   const byRef = (map) => Object.keys(map || {}).forEach((ref) => Wiring.parts.devicesOf(ref)
-    .forEach((part) => (part.models || []).forEach((m) => out.push(Object.assign({ ref, material: part.material }, m)))));
+    .forEach((part) => (part.models || []).forEach((m) => out.push(Object.assign({ ref, material: part.material }, m, turned[ref] ? { axes: turned[ref] } : {})))));
 
   // Attachments of the project's boards (registry boards[].attachments with a model, such as a
   // computer stacked on a board) on the board's device in the cabinet: the attachment frame maps

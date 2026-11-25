@@ -22,6 +22,11 @@ Wiring.projectParts = {
     KF2: 'iobuilder-kf2-rev03',
     TF1: 'teltonika-rutc50'
   },
+  // Devices mounted turned against their library part: -TF1 stands on R2 with its length upright,
+  // the Ethernet and power front up and the antenna sockets down (cabinet.js R2).
+  axes: {
+    TF1: ['y', '-x', 'z']
+  },
   rails: {
     R1: 'schneider-nsyamrd40357sb',
     R2: 'schneider-nsyamrd40357sb',
