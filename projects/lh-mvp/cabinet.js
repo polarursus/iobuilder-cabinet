@@ -64,6 +64,18 @@ Wiring.cabinet = (function () {
   const HOSE_Z = S.encZ(0);
   const DUCT_Y0 = S.encY(hose.boxY + S.duct.h / 2);
   const DUCT_Z0 = S.encZ(-S.duct.w / 2);
+  // Filter cassette on the suction duct (PPS print): a MANN-FILTER CU 1919 cabin filter
+  // (194 x 215 x 30 mm, pleated) across the duct, its 194 mm upright and its 215 mm towards the
+  // door, in a box 3 mm thick with 1 mm play round the filter; inlet and outlet faces open only
+  // to the duct. It sits left of -EB3 (x 430) and of V2 (x 415), below R2's zone, above R3's
+  // devices and the floor lining, and the filter slides out towards the door.
+  const FILTER = { a: 194, b: 215, h: 30, wall: 3, play: 1 };
+  const FIL_X0 = 372;
+  const FIL_X1 = FIL_X0 + FILTER.h + 2 * (FILTER.wall + FILTER.play);
+  const FIL_Y1 = B.h - LINING - 3;
+  const FIL_Y0 = FIL_Y1 - FILTER.a - 2 * (FILTER.wall + FILTER.play);
+  const FIL_Z0 = DUCT_Z0 - 7;
+  const FIL_Z1 = FIL_Z0 + FILTER.b + 2 * (FILTER.wall + FILTER.play);
 
   // Terminal blocks of one designation in a row, closed by its end plate.
   const block = (ref, types, end) => types.map((part) => ({ ref, part })).concat(end ? [{ ref, part: end }] : []);
@@ -291,6 +303,13 @@ Wiring.cabinet = (function () {
       // The mouth end of the suction duct rests on a PPS stand-off standing in duct D6 (M5 through
       // its base into the plate, lid cut out round it) up to the back of the suction duct.
       encBox('duct-standoff', 'suction duct stand-off (PPS)', [75, 95], [585, 605], [15, DUCT_Z0], { where: 'in duct D6, M5 through its base into the plate', note: 'PPS print, 20 x 20 mm post, 125 mm up to the back of the suction duct' }),
+      // Filter cassette round the suction duct: four walls, the inlet and outlet faces round the
+      // duct opening, and the filter across it.
+      ...[[FIL_Y0, FIL_Y0 + FILTER.wall, FIL_Z0, FIL_Z1], [FIL_Y1 - FILTER.wall, FIL_Y1, FIL_Z0, FIL_Z1], [FIL_Y0, FIL_Y1, FIL_Z0, FIL_Z0 + FILTER.wall], [FIL_Y0, FIL_Y1, FIL_Z1 - FILTER.wall, FIL_Z1]]
+        .map(([y0, y1, z0, z1]) => encBox('GQ1-cassette', 'GQ1 filter cassette (PPS)', [FIL_X0, FIL_X1], [y0, y1], [z0, z1], { where: 'on the suction duct, left of -EB3', note: `PPS print: box for the cabin filter, ${FIL_X1 - FIL_X0} x ${FIL_Y1 - FIL_Y0} x ${FIL_Z1 - FIL_Z0} mm; the door-side wall is the lid the filter slides out through` })),
+      ...[FIL_X0, FIL_X1 - FILTER.wall].flatMap((x) => [[FIL_Y0, DUCT_Y0, FIL_Z0, FIL_Z1], [DUCT_Y0 + S.duct.h, FIL_Y1, FIL_Z0, FIL_Z1], [DUCT_Y0, DUCT_Y0 + S.duct.h, FIL_Z0, DUCT_Z0], [DUCT_Y0, DUCT_Y0 + S.duct.h, DUCT_Z0 + S.duct.w, FIL_Z1]]
+        .map(([y0, y1, z0, z1]) => encBox('GQ1-cassette', 'GQ1 filter cassette (PPS)', [x, x + FILTER.wall], [y0, y1], [z0, z1], { where: 'inlet and outlet face round the duct', note: 'PPS print' }))),
+      encBox('GQ1-filter', 'GQ1 cabin air filter', [FIL_X0 + FILTER.wall + FILTER.play, FIL_X1 - FILTER.wall - FILTER.play], [FIL_Y0 + FILTER.wall + FILTER.play, FIL_Y1 - FILTER.wall - FILTER.play], [FIL_Z0 + FILTER.wall + FILTER.play, FIL_Z1 - FILTER.wall - FILTER.play], { where: 'in the cassette across the suction duct', note: 'MANN-FILTER CU 1919 pollen filter (194 x 215 x 30 mm, pleated): the loop air to the tower passes it; changed once a year (user 2026-11-25: a car cabin filter, cheaper)' }),
       {
         ref: 'BT6', label: 'BT6 NTC1', group: 'field', x: 362, y: 70, w: 8, h: 8, d: 20, raise: 60,
         where: 'on a holder in the air of the hot zone near -KF5 and -KF1',
@@ -403,7 +422,7 @@ Wiring.cabinet = (function () {
     // booster transition and rests on a stand-off near its mouth.
     // Path OPEN: the outlet position comes with the cut-out drawing.
     airDucts: [
-      { ref: 'cold-duct', title: 'booster suction duct (path OPEN)', x: DUCT_MOUTH, y: S.encY(hose.boxY + S.duct.h / 2), w: TRANS_X0 - DUCT_MOUTH, h: S.duct.h, z: S.encZ(-S.duct.w / 2), d: S.duct.w, note: `${S.duct.w} x ${S.duct.h} mm on the hose axis; mouth ${DUCT_MOUTH - LINING} mm from the face of the left lining in front of the unit outlet (open gap); its other end in the socket of the booster transition` }
+      { ref: 'cold-duct', title: 'booster suction duct (path OPEN)', x: DUCT_MOUTH, y: S.encY(hose.boxY + S.duct.h / 2), w: TRANS_X0 - DUCT_MOUTH, h: S.duct.h, z: S.encZ(-S.duct.w / 2), d: S.duct.w, note: `${S.duct.w} x ${S.duct.h} mm on the hose axis; mouth ${DUCT_MOUTH - LINING} mm from the face of the left lining in front of the unit outlet (open gap); through the filter cassette at x ${FIL_X0}..${FIL_X1}; its other end in the socket of the booster transition` }
     ],
 
     // Lining pieces (engine/cabinet3d.js layoutAir), enclosure coordinates. The cut-outs round

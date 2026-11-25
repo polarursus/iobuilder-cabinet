@@ -132,6 +132,9 @@ Wiring.siteSim = (function () {
   // gland plate: cell patches.
   const FANS = ['GQ1', 'GQ2', 'GQ3'];
   const LINKED = FANS.concat(['EB3', 'EC1']);
+  // Drawn only: the filter cassette round the suction duct and its filter, which the duct
+  // passes; the filter's pressure drop belongs to the booster link.
+  const DRAWN_ONLY = ['GQ1-cassette', 'GQ1-filter'];
   const BREATHERS = ['vent', 'vent-2'];
   // -EB3 (STEGO CR 027) stands 60 mm above the bare box floor on its rail: air in under its body.
   const EB3_GAP = 60;
@@ -182,7 +185,7 @@ Wiring.siteSim = (function () {
     // Parts by layout kind, in layout order (a later part paints over an earlier one).
     const groups = new Map();
     boxItems().forEach((it) => {
-      if (!MATERIAL_OF[it.kind] || (it.ref && LINKED.includes(it.ref))) return;
+      if (!MATERIAL_OF[it.kind] || (it.ref && (LINKED.includes(it.ref) || DRAWN_ONLY.includes(it.ref)))) return;
       const b = clipIn(siteBox(it.box));
       if (!b) return;
       const id = it.kind === 'device' ? `box-${it.ref}` : PART_OF[it.kind];

@@ -10,9 +10,9 @@ window.Wiring = window.Wiring || {};
 //                   no price was found (source says so)
 //   perOrder        the line is for the whole order of two units, not per unit
 //   print           for a print: { filament, pieces, massG, hours } estimated from the drawn volume
-//                   (PPS-CF 1.3 g/cm3; walls drawn as printed, solid rings at the fill named) and
-//                   about 14 g/h on the H2D with a 0.4 mm hardened nozzle; the filament itself is
-//                   the one bought line 'filament-pps-cf'
+//                   (walls drawn as printed, solid rings at the fill named) at the filament's
+//                   density and print rate on the H2D (FILAMENTS); the filament itself is the
+//                   bought line 'filament-<name>' of its material
 //   proposal        a proposed item not yet in the drawing
 // Assumed Metal Industry scope (to confirm in their quote): all metal material including the
 // bought tubes (355.6 x 4.0 and 406.4 x 2.0 steel, 204 x 2.0 stainless, the galvanised stub
@@ -28,10 +28,23 @@ Wiring.bomTower = (function () {
     partNo: '', qtyPerUnit: 1, unit: 'pc', supplier: '', unitPriceEur: null, stock: '', leadTime: '', source: '', note: ''
   }, o);
   const mi = (id, description, note) => item({ id, group: 'metalwork', description, responsibility: 'metal-industry', supplier: 'Metal Industry', note: note || '' });
-  const print = (id, description, pieces, massG, note) => item({
-    id, group: 'prints', description, unit: 'set', responsibility: 'us', supplier: 'own print (Bambu H2D)',
-    print: { filament: 'PPS-CF', pieces, massG, hours: Math.round(massG / 14) }, note: note || ''
-  });
+  // Filaments by duty (user 2026-11-25: no chemical exposure, the aircraft move far away):
+  // density g/cm3 and the average print rate g/h assumed on the H2D (0.4 mm nozzle, hardened for
+  // the CF grade).
+  const FILAMENTS = {
+    ASA: { density: 1.07, rate: 20 },
+    'PAHT-CF': { density: 1.1, rate: 12 },
+    'PC FR': { density: 1.18, rate: 14 }
+  };
+  // A print of the drawn volume cm3 (walls as printed, solid parts at their fill) in a filament.
+  const print = (id, description, pieces, cm3, filament, note) => {
+    const f = FILAMENTS[filament];
+    const massG = Math.round(cm3 * f.density);
+    return item({
+      id, group: 'prints', description, unit: 'set', responsibility: 'us', supplier: 'own print (Bambu H2D)',
+      print: { filament, pieces, massG, hours: Math.round(massG / f.rate) }, note: note || ''
+    });
+  };
 
   const items = [
     // Metalwork: one line for the order, the parts it covers listed without own prices.
@@ -61,10 +74,9 @@ Wiring.bomTower = (function () {
 
     // Glass and its seat.
     item({
-      id: 'glass-pane', group: 'glass', description: 'Front pane: clear optical flat 6.6 x 6.6 in (167.6 mm) camera filter glass', partNo: 'Schneider 6.6x6.6 Optical Flat Clear (Adorama SR68120066)',
-      responsibility: 'bought', supplier: 'Adorama', unitPriceEur: Math.round(282 * 0.92), stock: 'not shown', leadTime: '',
-      source: 'adorama.com, 2026-11-25: 282 USD (10 % off); Formatt-Hitech 6.6x6.6 clear optical flat 214 USD at Hot Rod Cameras (availability on request); Tiffen 6.6x6.6 clear coated 385 USD at tiffen.com (sold out), 338.99 at Vocas (2 weeks)',
-      note: 'thickness not stated in the listings: the seat is drawn for 8 mm (site-pane-66); check before ordering'
+      id: 'glass-pane', group: 'glass', description: 'Front pane: NiSi 6.6 x 6.6 in Pure Clear cinema filter, 4 mm, uncoated (the PoC pane)', partNo: 'NiSi NIC-66-CLR',
+      responsibility: 'bought', supplier: 'Hot Rod Cameras / Adorama (US)', unitPriceEur: Math.round(59 * 0.92 * 100) / 100, stock: 'not shown (contact the shop)', leadTime: '',
+      source: 'hotrodcameras.com and adorama.com 2026-11-25: 59 USD list, 47.20 USD on sale; no EU listing with a price found', note: 'user 2026-11-25: nisi clear; uncoated: about 4 % reflected at each face'
     }),
     item({
       id: 'glass-gasket', group: 'glass', description: 'Pane seat gasket, EPDM sponge tape about 10 x 3 mm, both faces of the pane', qtyPerUnit: 1.4, unit: 'm',
@@ -84,25 +96,38 @@ Wiring.bomTower = (function () {
       source: 'frigopartners.com 30.89 EUR (in stock); aio.lv 22.49 EUR incl. taxes', note: 'one can for both units'
     }),
 
-    // Prints (PPS-CF, see the filament line).
-    print('print-riser', 'Supply riser duct, 2 mm walls: segment 1 (r 108..150 x 40 deg, 450 mm) split in two for the 325 mm build height, transition, step and top segments', 5, 600, 'drawn as four segments (site-riser-narrow); 462 cm3 of wall'),
-    print('print-feed', 'Air-curtain feed: ring plenum r 160..180 x 95 (2 mm walls) in three 120 deg arcs, riser box and flat nozzle', 5, 610, 'the D360 ring does not fit the 350 x 320 bed in one piece; 470 cm3 of wall'),
-    print('print-top-cap', 'Top cap ring r 165..173.5 x 30, four segments', 4, 160, '136 cm3 solid at 90 %'),
-    print('print-head-rim', 'Head rim ring r 191.2..200.2 x 15, five segments, heat-set inserts for the head tube screws', 5, 220, '169 cm3, printed solid'),
-    print('print-skirt-ring', 'Skirt ring r 185.8..200.9 x 30 in the skirt bottom, five segments', 5, 465, '550 cm3 at 65 % (4 walls, 40 % infill); outside duty'),
-    print('print-window-pocket', 'Window pocket (rain hood, side walls, sill), 2 mm walls', 1, 30, 'outside duty'),
-    print('print-port-flanges', 'Port stub flange pairs (supply D108, return D86), on EPDM gaskets', 4, 110, 'outside duty for the outer flanges'),
-    print('print-loop', 'Cable loop hub (ring r 40..46) and post', 2, 75, ''),
-    print('print-switch-brackets', 'Limit switch brackets (if not aluminium angle)', 2, 30, ''),
-    print('print-camera-cradle', 'Camera cradle for the a9 III with the 1.4x teleconverter (remake of the PoC cradle)', 1, 200, 'design open (scan-open-cradle); mass estimated'),
-    print('print-lens-clamp', 'Lens support clamp as the PoC', 1, 120, 'PoC design; mass estimated'),
-    print('print-mirror-mount', 'Mirror mount and fixing plug as the PoC', 2, 350, 'PoC part; that it is printed is assumed, to confirm; mass estimated'),
-    print('print-gearbox-spacer', 'Spacer on the gearbox output (PET-CF in the PoC)', 1, 40, ''),
+    // Prints: ASA for the parts in the sun and the unloaded ducts, PAHT-CF for the parts that carry
+    // a load or hold the optics, PC FR in the box (see the filament lines).
+    print('print-riser', 'Supply riser duct, 2 mm walls: segment 1 (r 108..150 x 40 deg, 450 mm) split in two for the 325 mm build height, transition, step and top segments', 5, 462, 'ASA', 'drawn as four segments (site-riser-narrow); no load, 40 K under the HDT'),
+    print('print-feed', 'Air-curtain feed: ring plenum r 160..180 x 95 (2 mm walls) in three 120 deg arcs, riser box and flat nozzle', 5, 470, 'ASA', 'the D360 ring does not fit the 350 x 320 bed in one piece'),
+    print('print-top-cap', 'Top cap ring r 165..173.5 x 30, four segments', 4, 123, 'ASA', '136 cm3 solid at 90 %'),
+    print('print-head-rim', 'Head rim ring r 191.2..200.2 x 15, five segments, heat-set inserts for the head tube screws', 5, 169, 'PAHT-CF', 'carries the head tube: stiff, low creep; printed solid'),
+    print('print-skirt-ring', 'Skirt ring r 185.8..200.9 x 30 in the skirt bottom, five segments', 5, 358, 'ASA', '550 cm3 at 65 % (4 walls, 40 % infill); outside in the sun: light grey or white'),
+    print('print-window-pocket', 'Window pocket (rain hood, side walls, sill), 2 mm walls', 1, 23, 'ASA', 'outside in the sun: light grey or white'),
+    print('print-port-flanges', 'Port stub flange pairs (supply D108, return D86), on EPDM gaskets', 4, 85, 'ASA', 'outer flanges in the sun'),
+    print('print-loop', 'Cable loop hub (ring r 40..46) and post', 2, 58, 'ASA', ''),
+    print('print-switch-brackets', 'Limit switch brackets (if not aluminium angle)', 2, 23, 'ASA', ''),
+    print('print-camera-cradle', 'Camera cradle for the a9 III with the 1.4x teleconverter (remake of the PoC cradle)', 1, 154, 'PAHT-CF', 'holds the camera: stiff, low creep; design open (scan-open-cradle); volume estimated'),
+    print('print-lens-clamp', 'Lens support clamp as the PoC', 1, 92, 'PAHT-CF', 'PoC design; volume estimated'),
+    print('print-mirror-mount', 'Mirror mount and fixing plug as the PoC', 2, 269, 'PAHT-CF', 'holds the mirror angle; that the PoC part is printed is assumed, to confirm; volume estimated'),
+    print('print-gearbox-spacer', 'Spacer on the gearbox output (PET-CF in the PoC)', 1, 31, 'PAHT-CF', ''),
     item({
-      id: 'filament-pps-cf', group: 'prints', description: 'Bambu Lab PPS-CF filament, 1.75 mm, 0.75 kg spool: the print masses above (3.01 kg) plus 15 % for purge, brims and reprints',
-      partNo: 'Bambu Lab PPS-CF black 0.75 kg', qtyPerUnit: 3.5, unit: 'kg', responsibility: 'bought', supplier: '3DJake (HU)',
-      unitPriceEur: HUF(NET(69902, 0.27)), stock: '0 at 3DJake HU ("in stock from February 05"); Bambu EU store not readable', leadTime: 'restock',
-      source: '3djake.com 2026-11-25: 52 426 HUF incl. VAT per 0.75 kg (69 902 HUF/kg)', note: 'about 215 h of printing per unit on one H2D'
+      id: 'filament-asa', group: 'prints', description: 'ASA filament 1.75 mm, 1 kg, light grey or white: the ASA prints above (1.71 kg) plus 15 %',
+      partNo: '3DJAKE ASA (CLP-ASA-...-1000-175)', qtyPerUnit: 2, unit: 'kg', responsibility: 'bought', supplier: '3DJake (HU)',
+      unitPriceEur: HUF(NET(6846, 0.27)), stock: '1168 in stock (black); white and light grey listed', leadTime: 'days',
+      source: '3djake.com 2026-11-25: 6 846 HUF incl. VAT per kg (sale, regular 9 780 HUF)', note: 'about 86 h of printing per unit; UV and weather resistant, HDT 100 C (0.45 MPa), 0.45 % moisture'
+    }),
+    item({
+      id: 'filament-paht-cf', group: 'prints', description: 'Bambu Lab PAHT-CF filament 1.75 mm, 0.5 kg spool: the PAHT-CF prints above (0.79 kg) plus 15 %',
+      partNo: 'Bambu Lab PAHT-CF black 0.5 kg', qtyPerUnit: 0.9, unit: 'kg', responsibility: 'bought', supplier: '3DJake (HU)',
+      unitPriceEur: HUF(NET(42247, 0.27)), stock: '271 in stock', leadTime: 'days',
+      source: '3djake.com 2026-11-25: 21 124 HUF incl. VAT per 0.5 kg (42 247 HUF/kg)', note: 'about 66 h of printing per unit; HDT 194 C (0.45 MPa), 0.88 % moisture (PA12 base), hardened nozzle, dry before use'
+    }),
+    item({
+      id: 'filament-pc-fr', group: 'prints', description: 'Bambu Lab PC FR filament 1.75 mm, 1 kg (UL 94 V-0): the prints in the box, here the filter cassette (0.11 kg) plus 15 %',
+      partNo: 'Bambu Lab PC FR 1 kg', qtyPerUnit: 0.13, unit: 'kg', responsibility: 'bought', supplier: '3DJake (HU)',
+      unitPriceEur: HUF(NET(20067, 0.27)), stock: '0 at 3DJake HU (pre-order)', leadTime: 'restock',
+      source: '3djake.com 2026-11-25: 20 067 HUF incl. VAT per kg (10 % off)', note: 'in stock alternative with V-0: FormFutura ABSpro Flame Retardant (PC-ABS), about 70 USD/kg excl. VAT at 3DJake; the box prints of the box BOM take the same filament'
     }),
 
     // Seals.
@@ -194,9 +219,10 @@ Wiring.bomTower = (function () {
 
     // Drive chain and optics of the PoC, rebought for the new units.
     item({
-      id: 'poc-bearing', group: 'poc-parts', description: '61840 deep groove ball bearing 200 x 250 x 24', partNo: 'SKF 61840 (or budget 6840 / 61840-EU)', responsibility: 'bought', supplier: 'RS / Simply Bearings',
-      unitPriceEur: Math.round(97.66 * 1.17), stock: 'budget part in stock; SKF temporarily out of stock at RS',
-      source: 'simplybearings.co.uk 61840-EU 97.66 GBP ex VAT; RS IE SKF 61840 MA 1013.82 EUR ex VAT (back order); RS BE SKF 61840 780.18 EUR (2024)', note: 'brand to decide'
+      id: 'poc-bearing', group: 'poc-parts', description: '61840-2RS deep groove ball bearing, sealed both sides, 200 x 250 x 24 (the PoC bearing)', partNo: 'NEU 61840 2RS',
+      responsibility: 'bought', supplier: 'csapagybolt.webshopod.hu', unitPriceEur: null, stock: 'not read', leadTime: '',
+      source: 'user 2026-11-25; the shop page could not be read (its TLS certificate has expired); for reference: budget 61840-2RS at Bearing Boys 237.13 GBP excl. VAT, in stock; ZEN 61840-2RS at 123bearing 135.94 USD, 8-10 days',
+      note: 'same 200 x 250 x 24 as the open 61840: the drawn seat (inner ring Y 842.7..866.7, housing 38 mm) stays'
     }),
     item({ id: 'poc-gearbox', group: 'poc-parts', description: 'ZXS20 gearbox with the cast-iron adapter, as the PoC', responsibility: 'bought', supplier: 'as the PoC purchase', unitPriceEur: null, source: 'not searched', note: '' }),
     item({ id: 'poc-motor', group: 'poc-parts', description: 'A6M60-400H2B1-M17 servo motor with brake', responsibility: 'bought', supplier: 'StepperOnline', unitPriceEur: 0, source: 'in the A6 servo kit line of the box BOM', note: 'listed here for the tower assembly only' }),
@@ -204,15 +230,14 @@ Wiring.bomTower = (function () {
     item({ id: 'poc-mirror', group: 'poc-parts', description: '136 mm 45 deg mirror with its back boss, as the PoC (tested by the customer)', responsibility: 'bought', supplier: 'as the PoC purchase', unitPriceEur: null, source: 'not searched', note: '' }),
     item({ id: 'poc-camera', group: 'poc-parts', description: 'Sony a9 III, FE 600 mm F4 GM, 1.4x teleconverter', unit: 'set', responsibility: 'bought', supplier: 'LH (customer supplied)', unitPriceEur: 0, source: 'site-camera-fov', note: 'not in our scope' }),
 
-    // Proposed: fine filter at the booster intake (box side of the loop).
+    // Filter of the loop air to the tower: a car cabin filter in a cassette on the suction duct.
     item({
-      id: 'filter-mat', group: 'air-filter', description: 'Fine filter mat M5 (ISO ePM10 >= 50 %) 173 x 173 x 12 mm in a PPS cassette at the booster intake', partNo: 'Rittal SK 3181.100 (pack of 5)',
-      qtyPerUnit: 0.2, unit: 'pack', responsibility: 'bought', supplier: 'Rittal distributor', unitPriceEur: null, stock: 'price on request (automa.net)',
-      source: 'rittal spec sheet 3181100: F5/M5, 173 x 173 x 12, 5 pcs', proposal: true, note: 'one mat per unit, changed every 6 months: a pack lasts a unit 2.5 years'
+      id: 'filter-cabin', group: 'air-filter', description: 'Cabin (pollen) filter 194 x 215 x 30 mm, pleated, in the cassette on the suction duct', partNo: 'MANN-FILTER CU 1919',
+      qtyPerUnit: 1, responsibility: 'bought', supplier: 'Spareto (HU prices)', unitPriceEur: Math.round(NET(7.55, 0.27) * 100) / 100, stock: 'dispatch next working day', leadTime: '1-8 days',
+      source: 'spareto.com 2026-11-25: CU 1919 7.55 EUR incl. 27 % VAT (CUK 1919 with carbon 14.63 EUR); fits Toyota Yaris, Corolla, RAV4 2005 on and others, so stocked widely', note: 'user 2026-11-25: a car cabin filter, cheaper; changed once a year'
     }),
-    print('filter-cassette', 'Filter cassette and widened intake for the booster transition, 173 mm mat frame with a slide-out lid', 2, 120, 'proposal; space against -TA1 and duct D6 to check in cabinet.js')
+    print('filter-cassette', 'Filter cassette on the suction duct: box 38 x 202 x 223 mm, 3 mm walls, inlet and outlet faces open to the duct, door-side lid', 1, 92, 'PC FR', 'in the box near the electronics: flame rated')
   ];
-  items.find((i) => i.id === 'filter-cassette').proposal = true;
 
   return { units: 2, items };
 })();

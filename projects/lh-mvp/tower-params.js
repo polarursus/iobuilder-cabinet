@@ -137,26 +137,28 @@ Wiring.towerParams = (function () {
     ]
   };
 
-  // Window of a square pane of the side (mm) at the lens height yc in a head tube of outer
-  // radius rOut: clear aperture inside the 4 mm bezel lip, a 20 mm frame border, the bezel plane
-  // where the frame corners stay 1 mm inside the tube, the pocket 12 mm beyond the clear
-  // aperture, the insulated sleeve round the frame back.
-  function winOf(yc, side, rOut) {
+  // Window of a square pane of the side and thickness paneT (mm) at the lens height yc in a head
+  // tube of outer radius rOut: clear aperture inside the 4 mm bezel lip, a 20 mm frame border,
+  // the bezel plane where the frame corners stay 1 mm inside the tube, the pane's outer face
+  // 14 mm behind it, the seat as deep as the pane plus 6 mm for the gaskets and the clamp, the
+  // pocket 12 mm beyond the clear aperture, the insulated sleeve round the frame back.
+  function winOf(yc, side, paneT, rOut) {
     const paneHalf = side / 2;
     const lip = 4;
     const clearHalf = paneHalf - lip;
     const frameHalf = paneHalf + 20;
     const frameZ0 = -Math.floor(Math.sqrt((rOut - 1) ** 2 - frameHalf ** 2) - 1);
     const seatZ = frameZ0 + 14;
-    const frameZ1 = frameZ0 + 28;
+    const frameZ1 = seatZ + paneT + 6;
     return {
-      yc, side, lip, clearHalf, paneHalf, paneT: 8, paneZ: seatZ,
+      yc, side, lip, clearHalf, paneHalf, paneT, paneZ: seatZ,
       frameHalf, frameZ0, frameZ1, seatZ,
       sleeveIn: clearHalf + 2, sleeveOut: clearHalf + 22, sleeveZ0: frameZ1, sleeveZ1: frameZ1 + 30,
       cutY0: yc - frameHalf - 4, cutY1: yc + frameHalf + 2, cutHalf: frameHalf + 2, pocketHalf: clearHalf + 12
     };
   }
-  P.win = winOf(S.lensHeight, 6.6 * 25.4, headTube.rOut);
+  // The PoC's pane (user 2026-11-25): NiSi 6.6 x 6.6 in Pure Clear cinema filter, 4 mm, uncoated.
+  P.win = winOf(S.lensHeight, 6.6 * 25.4, 4, headTube.rOut);
   P.feed.rise = { half: 50, z0: P.win.frameZ1, z1: P.win.frameZ1 + 20 };
 
   // Polar point: phi from +Z towards +X, degrees.
