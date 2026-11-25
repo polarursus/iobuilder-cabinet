@@ -8,6 +8,7 @@ Wiring.bomView = (function () {
 
   const GROUP_BY = [
     { key: 'group', title: 'Category' },
+    { key: 'responsibility', title: 'Responsibility and supplier' },
     { key: 'supplier', title: 'Supplier' },
     { key: 'status', title: 'Status' },
     { key: 'none', title: 'No grouping' }
@@ -19,16 +20,27 @@ Wiring.bomView = (function () {
   const FILTER_FIELDS = ['search', 'group', 'supplier', 'status', 'price'];
   // Supplier key of rows with an empty supplier field; a trimmed name never starts with a space.
   const NO_SUPPLIER = ' none';
+  // Joins the responsibility and the supplier in a group id; neither contains it.
+  const SEP = '\u0001';
+
+  // The responsibilities of the defaults ([{ id, title }]) give the order and the titles.
+  const responsibilities = () => ((Wiring.bomDefaults || {}).responsibilities || []);
+
+  // The groupings offered: by responsibility only when the defaults name responsibilities.
+  function groupByOptions() {
+    return GROUP_BY.filter((g) => g.key !== 'responsibility' || responsibilities().length);
+  }
 
   function defaults() {
-    return { search: '', group: '', supplier: '', status: '', price: '', groupBy: 'group' };
+    const by = (Wiring.bomDefaults || {}).groupBy;
+    return { search: '', group: '', supplier: '', status: '', price: '', groupBy: groupByOptions().some((g) => g.key === by) ? by : 'group' };
   }
 
   function normalize(view) {
     const src = view && typeof view === 'object' ? view : {};
     const v = defaults();
     FILTER_FIELDS.forEach((k) => { if (typeof src[k] === 'string') v[k] = src[k]; });
-    if (GROUP_BY.some((g) => g.key === src.groupBy)) v.groupBy = src.groupBy;
+    if (groupByOptions().some((g) => g.key === src.groupBy)) v.groupBy = src.groupBy;
     if (!PRICE_FILTERS.some((p) => p.value === v.price)) v.price = '';
     return v;
   }
@@ -41,6 +53,11 @@ Wiring.bomView = (function () {
 
   function supplierTitle(key) {
     return key === NO_SUPPLIER ? 'No supplier' : key;
+  }
+
+  function responsibilityTitle(id) {
+    const r = responsibilities().find((x) => x.id === id);
+    return r ? r.title : (id || 'No responsibility');
   }
 
   function isFiltered(view) {
@@ -61,11 +78,12 @@ Wiring.bomView = (function () {
     if (view.price === 'unpriced' && row.lineHuf !== null) return false;
     const terms = fold(view.search).split(/\s+/).filter(Boolean);
     if (!terms.length) return true;
-    const hay = fold([row.item, row.spec, row.mfrPart, row.supplier, row.note, row.group, row.status, row.url].join(' '));
+    const hay = fold([row.item, row.spec, row.mfrPart, row.supplier, row.note, row.group, row.status, row.url, responsibilityTitle(row.responsibility), row.source, row.stock].join(' '));
     return terms.every((t) => hay.includes(t));
   }
 
   function groupIdOf(row, by) {
+    if (by === 'responsibility') return `${row.responsibility || ''}${SEP}${supplierKey(row)}`;
     if (by === 'supplier') return supplierKey(row);
     if (by === 'status') return row.status;
     if (by === 'group') return row.group;
@@ -73,6 +91,10 @@ Wiring.bomView = (function () {
   }
 
   function groupTitle(id, by) {
+    if (by === 'responsibility') {
+      const [resp, sup] = String(id).split(SEP);
+      return `${responsibilityTitle(resp)} \u00b7 ${supplierTitle(sup)}`;
+    }
     if (by === 'supplier') return supplierTitle(id);
     if (by === 'none') return 'All items';
     return id;
@@ -86,10 +108,18 @@ Wiring.bomView = (function () {
       const known = Wiring.bom.STATUSES.filter((s) => ids.has(s));
       return known.concat([...ids].filter((s) => !known.includes(s)).sort());
     }
-    if (by === 'supplier') {
+    const bySupplier = (a, b) => {
+      if (a === NO_SUPPLIER || b === NO_SUPPLIER) return a === b ? 0 : a === NO_SUPPLIER ? 1 : -1;
+      return a.localeCompare(b, 'hu', { sensitivity: 'base' });
+    };
+    if (by === 'supplier') return [...ids].sort(bySupplier);
+    if (by === 'responsibility') {
+      const order = responsibilities().map((r) => r.id);
+      const rank = (id) => { const i = order.indexOf(id); return i < 0 ? order.length : i; };
       return [...ids].sort((a, b) => {
-        if (a === NO_SUPPLIER || b === NO_SUPPLIER) return a === NO_SUPPLIER ? 1 : -1;
-        return a.localeCompare(b, 'hu', { sensitivity: 'base' });
+        const [ra, sa] = a.split(SEP);
+        const [rb, sb] = b.split(SEP);
+        return rank(ra) - rank(rb) || ra.localeCompare(rb) || bySupplier(sa, sb);
       });
     }
     return [...ids];
@@ -115,6 +145,6 @@ Wiring.bomView = (function () {
 
   return {
     GROUP_BY, PRICE_FILTERS, NO_SUPPLIER, normalize, matches, options, isFiltered, clearFilters,
-    groupIdOf, groupTitle, groupOrder, supplierKey
+    groupIdOf, groupTitle, groupOrder, supplierKey, responsibilityTitle, groupByOptions
   };
 })();

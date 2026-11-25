@@ -37,7 +37,7 @@ Wiring.bomFilters = (function () {
     fillSelect(q(bar, 'supplier'), opts.supplier, view.supplier, 'All suppliers');
     fillSelect(q(bar, 'status'), opts.status, view.status, 'All statuses');
     fillSelect(q(bar, 'price'), V.PRICE_FILTERS, view.price, 'All rows');
-    fillSelect(q(bar, 'groupBy'), V.GROUP_BY.map((g) => ({ value: g.key, label: g.title })), view.groupBy, null);
+    fillSelect(q(bar, 'groupBy'), V.groupByOptions().map((g) => ({ value: g.key, label: g.title })), view.groupBy, null);
     const search = q(bar, 'search');
     if (document.activeElement !== search && search.value !== view.search) search.value = view.search;
 

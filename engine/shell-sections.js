@@ -30,7 +30,8 @@ Wiring.shellSections = (function () {
   ];
 
   // Sections that need the enclosure layout, and those that also need the conductor routes; a
-  // project without them does not list them.
+  // project without them does not list them, except the bill of materials as a cost estimate
+  // (settings hasBom).
   const LAYOUT_ROUTES = new Set(['3d', 'material', 'bom', 'cabinet', 'thermal']);
   const ROUTED_ROUTES = new Set(['material', 'bom', 'thermal']);
 
@@ -65,7 +66,8 @@ Wiring.shellSections = (function () {
     // The Boards section only for a project that lists boards in the registry.
     const boards = ((Wiring.projectLoader && Wiring.projectLoader.entry.boards) || []).length;
     const fixed = FIXED.filter((f) => (Wiring.settings.hasLayout() || !LAYOUT_ROUTES.has(f.route))
-      && (Wiring.settings.hasRoutes() || !ROUTED_ROUTES.has(f.route)) && (boards || f.route !== 'board'));
+      && (Wiring.settings.hasRoutes() || !ROUTED_ROUTES.has(f.route) || (f.route === 'bom' && Wiring.settings.hasBom()))
+      && (boards || f.route !== 'board'));
     cached = sheets.concat(fixed.map((f) => Object.assign({ aliases: [] }, f)));
     return cached;
   }

@@ -32,5 +32,9 @@ Wiring.settings = (function () {
   // so there are no lengths, thermal model or purchasing quantities either.
   const hasRoutes = () => hasLayout() && project().layout !== 'placement';
 
-  return { get, merged, wallRole, hasLayout, hasRoutes };
+  // A bill of materials: with routes, or as a cost estimate of a placement layout whose project
+  // gives BOM defaults (its wire and cable quantities are then estimates, not orders).
+  const hasBom = () => hasRoutes() || (hasLayout() && !!Wiring.bomDefaults);
+
+  return { get, merged, wallRole, hasLayout, hasRoutes, hasBom };
 })();

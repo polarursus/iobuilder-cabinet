@@ -153,6 +153,17 @@ input[aria-invalid="true"] { border-color: var(--error) !important; box-shadow: 
 }
 
 .grid-bom .is-auto { color: var(--muted); }
+.bom-est {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 0 5px;
+  border-radius: 2px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+}
 .grid-bom .unit { font-family: var(--font-sans); font-size: 12.5px; color: var(--muted); }
 .open-link { font-weight: 600; color: var(--info); text-decoration: none; }
 .open-link:hover { text-decoration: underline; }
@@ -187,6 +198,7 @@ input[aria-invalid="true"] { border-color: var(--error) !important; box-shadow: 
 }
 
 .bom-status.st-to_order { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.bom-status.st-estimate { color: var(--muted); border-style: dashed; }
 .bom-status.st-ordered { background: var(--info-soft); color: var(--info); border-color: transparent; }
 .bom-status.st-received, .bom-status.st-in_stock { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
 
@@ -278,3 +290,5 @@ input[aria-invalid="true"] { border-color: var(--error) !important; box-shadow: 
 .bom-form-error { margin: 10px 0 0; color: var(--error); font-weight: 600; }
 .bom-form-actions { display: flex; gap: 8px; margin-top: 14px; }
 .bom-form-actions .block-action { margin-left: 0; height: 32px; }
+
+.bom-mode { margin-top: 4px; color: var(--warn); font-weight: 600; }

@@ -2,6 +2,10 @@ window.Wiring = window.Wiring || {};
 
 // Purchasing list: rows derived from the drawing (devices, cabinet parts, wire, cables,
 // ferrules, markers) plus defaults and user-added rows. Edits are kept per row key.
+// Quantities are per unit; the defaults may order several units (units), and a row with
+// perOrder counts once for the whole order. Without conductor routes (a placement layout) the
+// wire and cable rows are estimates: their quantities come from the defaults, they are not
+// orderable and their status reads "estimate".
 Wiring.bom = (function () {
   'use strict';
 
@@ -14,11 +18,14 @@ Wiring.bom = (function () {
   const CABLE_RESERVE = Wiring.settings.get('purchasing.cableReserve', 1.2);
   const STATUSES = ['to order', 'ordered', 'received', 'in stock'];
   const CURRENCIES = ['HUF', 'EUR', 'USD'];
-  const TEXT_FIELDS = ['item', 'spec', 'mfrPart', 'supplier', 'url', 'note', 'unit', 'group'];
+  const TEXT_FIELDS = ['item', 'spec', 'mfrPart', 'supplier', 'url', 'note', 'unit', 'group', 'stock', 'leadTime', 'source'];
   const NUMBER_FIELDS = ['price', 'pack', 'qty'];
   // Fields whose saved edit can differ from the default; status and the quantity override are
   // the user's own state and are never reset.
-  const DEFAULT_FIELDS = ['item', 'spec', 'mfrPart', 'supplier', 'url', 'note', 'price', 'currency', 'pack'];
+  const DEFAULT_FIELDS = ['item', 'spec', 'mfrPart', 'supplier', 'url', 'note', 'price', 'currency', 'pack', 'stock', 'leadTime', 'source'];
+  const ESTIMATE = 'estimate';
+  // Groups whose quantities need conductor lengths.
+  const LENGTH_GROUPS = ['Wire', 'Cables'];
   // Saved exchange rates (HUF per EUR, HUF per USD) that can override Wiring.bomDefaults.
   const RATE_FIELDS = ['rate', 'usdRate'];
 
@@ -41,16 +48,23 @@ Wiring.bom = (function () {
 
     mat.fuses.forEach((f) => add(`fuse:${f.rating}`, 'Fuses', `Fuse 5 × 20 mm ${f.rating} time-lag`, `${f.refs.join(', ')} + ${f.spare} spare`, f.count + f.spare, 'pcs'));
 
+    // Without routes the lengths are not known: the quantity is the estimate of the defaults.
+    const routed = Wiring.settings.hasRoutes();
+    const UNROUTED = 'length not known until the conductors are routed';
     mat.wires.forEach((w) => add(
       `wire:${w.key}`, 'Wire', `${w.wireType} ${M.fmtNum(w.mm2)} mm² ${w.color}`,
-      `${M.COLOR_NAMES[w.color] || ''}; ${M.fmtNum(Math.round(w.required * 10) / 10)} m incl. 20 %${w.onHand ? `, ${M.fmtNum(w.onHand)} m on hand` : ''}`,
+      routed
+        ? `${M.COLOR_NAMES[w.color] || ''}; ${M.fmtNum(Math.round(w.required * 10) / 10)} m incl. 20 %${w.onHand ? `, ${M.fmtNum(w.onHand)} m on hand` : ''}`
+        : `${M.COLOR_NAMES[w.color] || ''}; ${UNROUTED}`,
       w.toOrder, 'm'
     ));
 
     // Cut-to-length cables are bought in whole metres with the order reserve.
-    mat.cables.forEach((c) => (c.soldPerMetre
-      ? add(`cable:${c.id}`, 'Cables', `-${c.id} ${c.name}`, `${c.spec}; ${M.fmtNum(Math.round(c.length * (CABLE_RESERVE * 10)) / 10)} m incl. ${Math.round((CABLE_RESERVE - 1) * 100)} %`, Math.ceil(c.length * CABLE_RESERVE), 'm')
-      : add(`cable:${c.id}`, 'Cables', `-${c.id} ${c.name}`, `${c.spec}; ${M.fmtLen(c.length)}`, 1, 'pcs')));
+    mat.cables.forEach((c) => {
+      if (!routed) add(`cable:${c.id}`, 'Cables', `-${c.id} ${c.name}`, c.soldPerMetre ? `${c.spec}; ${UNROUTED}` : c.spec, c.soldPerMetre ? 0 : 1, c.soldPerMetre ? 'm' : 'pcs');
+      else if (c.soldPerMetre) add(`cable:${c.id}`, 'Cables', `-${c.id} ${c.name}`, `${c.spec}; ${M.fmtNum(Math.round(c.length * (CABLE_RESERVE * 10)) / 10)} m incl. ${Math.round((CABLE_RESERVE - 1) * 100)} %`, Math.ceil(c.length * CABLE_RESERVE), 'm');
+      else add(`cable:${c.id}`, 'Cables', `-${c.id} ${c.name}`, `${c.spec}; ${M.fmtLen(c.length)}`, 1, 'pcs');
+    });
 
     mat.ferrules.forEach((f) => add(
       `ferrule:${f.twin ? 'twin' : 'single'}:${f.size}`, 'Ferrules and markers',
@@ -126,6 +140,11 @@ Wiring.bom = (function () {
     return /^https?:\/\/\S+$/i.test(String(url || '').trim());
   }
 
+  // Number of units the list is for (the defaults' units, at least 1).
+  function unitCount() {
+    return Math.max(1, Math.round(num((Wiring.bomDefaults || {}).units) || 1));
+  }
+
   function build(model, mat, bomState) {
     const defaults = Wiring.bomDefaults;
     const state = Object.assign(emptyBom(), bomState || {});
@@ -133,17 +152,25 @@ Wiring.bom = (function () {
     const rate = num(state.rate) || defaults.rate;
     const usdRate = num(state.usdRate) || defaults.usdRate;
     const rates = { HUF: 1, EUR: rate, USD: usdRate };
+    const unitsOrdered = unitCount();
+    const routed = Wiring.settings.hasRoutes();
     const rows = derivedRows(model, mat).concat(customRows(state)).map((r) => {
       const edit = editOf(state, r.key);
-      const merged = Object.assign({ status: 'to order', currency: 'HUF' }, defaults.rows[r.key] || {}, edit || {});
+      const def = defaults.rows[r.key] || {};
+      const merged = Object.assign({ status: 'to order', currency: 'HUF' }, def, edit || {});
       const row = Object.assign({}, r, merged, customPlace(r, merged));
       row.item = merged.item !== undefined && merged.item !== '' ? merged.item : r.item;
       row.spec = merged.spec !== undefined && merged.spec !== '' ? merged.spec : r.spec;
+      row.estimate = !!merged.estimate || (!routed && !r.custom && LENGTH_GROUPS.includes(r.group));
+      if (row.estimate && !(edit && edit.status) && !def.status) row.status = ESTIMATE;
+      row.responsibility = String(merged.responsibility || defaults.responsibility || '');
+      row.perOrder = !!merged.perOrder;
       row.qtyOverride = num(merged.qty);
       row.qty = row.qtyOverride !== null ? row.qtyOverride : r.autoQty;
+      row.qtyAll = row.perOrder ? row.qty : row.qty * unitsOrdered;
       row.price = num(merged.price);
       row.pack = num(merged.pack);
-      row.units = row.pack && row.pack > 1 ? Math.ceil(row.qty / row.pack) : row.qty;
+      row.units = row.pack && row.pack > 1 ? Math.ceil(row.qtyAll / row.pack) : row.qtyAll;
       row.lineHuf = row.price === null ? null : row.price * row.units * rateOf(rates, row.currency);
       row.urlOk = isSafeUrl(row.url);
       row.changed = changedFields(r, defaults, edit);
@@ -162,8 +189,11 @@ Wiring.bom = (function () {
       rates,
       rateChanges,
       vat: defaults.vat,
+      units: unitsOrdered,
       totals: {
         net,
+        perUnit: net / unitsOrdered,
+        estimateNet: priced.filter((r) => r.estimate).reduce((a, r) => a + r.lineHuf, 0),
         gross: net * (1 + defaults.vat),
         openNet: toOrder.filter((r) => r.lineHuf !== null).reduce((a, r) => a + r.lineHuf, 0),
         unpriced: rows.filter((r) => r.lineHuf === null && r.qty > 0).length,
@@ -252,7 +282,7 @@ Wiring.bom = (function () {
   }
 
   return {
-    build, applyEdit, resetEdits, resetAllEdits, setStatus, addCustom, removeCustom, emptyBom, rateOf,
-    GROUPS, STATUSES, CURRENCIES
+    build, applyEdit, resetEdits, resetAllEdits, setStatus, addCustom, removeCustom, emptyBom, rateOf, unitCount,
+    GROUPS, STATUSES, CURRENCIES, ESTIMATE
   };
 })();
