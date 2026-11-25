@@ -72,7 +72,7 @@ Wiring.bomDefaults = (function () {
       // Metal Industry parts without an own price are inside its package line.
       price: it.unitPriceEur === null && (mi || printed) ? 0 : it.unitPriceEur, currency: 'EUR',
       stock: it.stock || '', leadTime: it.leadTime || '', source: it.source || '',
-      note: [mi && it.unitPriceEur === null ? 'in the Metal Industry package line' : '', printed ? 'material in the PPS-CF filament line; the print time is own work' : '',
+      note: [mi && it.unitPriceEur === null ? 'in the Metal Industry package line' : '', printed ? 'material in its filament line (ASA, PAHT-CF or PC FR); the print time is own work' : '',
         it.id === 'mi-package' ? '8000 EUR for both units together, 4000 EUR per unit (user 2026-11-25)' : '', it.note]
         .filter(Boolean).join('; ')
     };
@@ -108,7 +108,7 @@ Wiring.bomDefaults = (function () {
       { id: 'breather', group: 'Enclosure and mechanics', item: 'Breather STEGO DA 084, pack of 2', spec: 'two pressure compensation devices in the gland plate (box-breather)', qty: 1, unit: 'pack' },
       { id: 'lining-19', group: 'Enclosure and mechanics', item: 'Box lining K-Flex ST self-adhesive 19 mm', spec: 'sides, top, bottom and door, 1.55 m2 per box with offcuts (box-lining); the tower takes 1.6 m2 of the same rolls', qty: 1.55, unit: 'm2' },
       { id: 'lining-10', group: 'Enclosure and mechanics', item: 'Box lining K-Flex ST self-adhesive 10 mm', spec: 'back wall behind the plate, 0.48 m2 per box (box-lining)', qty: 0.48, unit: 'm2' },
-      { id: 'box-prints', group: 'Enclosure and mechanics', item: 'Box prints in PPS-CF: booster seat, posts and transition, hose bulkhead nut and flange, fan mounts -GQ2 / -GQ3, duct standoff', spec: 'printed in house; filament estimate', qty: 0.6, unit: 'kg' },
+      { id: 'box-prints', group: 'Enclosure and mechanics', item: 'Box prints in PC FR (UL 94 V-0): booster seat, posts and transition, hose bulkhead nut and flange, fan mounts -GQ2 / -GQ3, duct standoff', spec: 'printed in house; filament estimate', qty: 0.6, unit: 'kg' },
       { id: 'qb1-lock', group: 'Devices', item: 'Padlock adaptor for the -QB1 switch-disconnector, Schneider A9A26970', spec: 'pack of 10: locks -QB1 in the off position (EN 60204-1 5.3)', qty: 1 },
       { id: 'kf2-pcb', group: 'Devices', item: '-KF2 printed circuit board rev 0.3 and its assembly', spec: '270 x 152 mm, 6 layers, assembled at JLCPCB (the parts are in the -KF2 row)', qty: 1 },
       { id: 'wall-lugs', group: 'Enclosure and mechanics', item: 'Wall fixing lugs Schneider NSYAEFPFSC, set of 4', spec: 'the four rear lugs that carry the sun shield and the antenna arm (cab-outside-context)', qty: 1, unit: 'set' },
@@ -168,7 +168,7 @@ Wiring.bomDefaults = (function () {
       'extra:breather': eur(gbp(11.2), { mfrPart: 'STEGO DA 084, 08400.0-02-9002 (pack of 2)', supplier: 'RS UK', stock: 'Farnell 466 packs', source: 'box-breather (DECISIONS): RS UK about 11.2 GBP per pack; Farnell about 19.6 USD per pack' }),
       'extra:lining-19': eur(Math.round((75 / 1.19 / 6) * 100) / 100, { mfrPart: 'K-Flex ST SK 19 mm, 6 m2 roll', supplier: 'Kaufland.de / eBay', responsibility: 'us', stock: 'listed', source: 'box-lining (DECISIONS): 6 m2 roll about 73-78 EUR incl. VAT', note: 'insulation is IO Builder work (user 2026-11-25)' }),
       'extra:lining-10': eur(Math.round((139 / 1.19 / 10) * 100) / 100, { mfrPart: 'K-Flex ST SK 10 mm, 10 m2 roll', supplier: 'isolierdiscounter.de', responsibility: 'us', stock: '1-3 working days', source: 'box-lining (DECISIONS): 10 m2 roll 139 EUR incl. VAT', note: 'one roll covers both units' }),
-      'extra:box-prints': eur(Math.round((69902 / 1.27 / 400) * 100) / 100, { mfrPart: 'Bambu Lab PPS-CF (as the tower prints)', supplier: '3DJake (HU)', responsibility: 'us', stock: '0 at 3DJake HU (in stock from February 05)', leadTime: 'restock', source: 'bom-tower.js filament line: 52 426 HUF incl. VAT per 0.75 kg', note: 'mass estimated from the drawn parts, not weighed' }),
+      'extra:box-prints': eur(Math.round((20067 / 1.27 / 400) * 100) / 100, { mfrPart: 'Bambu Lab PC FR (UL 94 V-0), flame rated for the box', supplier: '3DJake (HU)', responsibility: 'us', stock: 'out of stock at 3DJake HU (pre-order); FormFutura ABSpro FR (V-0) as the alternative', leadTime: 'pre-order', source: 'bom-tower.js filament line: 20 067 HUF/kg incl. VAT (user 2026-11-25: no chemical exposure, filaments by duty)', note: 'mass estimated from the drawn parts, not weighed' }),
       'extra:qb1-lock': eur(33.9, { mfrPart: 'Schneider A9A26970 (pack of 10)', supplier: 'Lumenet', url: 'https://lumenet.hu/schneider-electric-acti-9-ic60-a9a26970-reteszelo-kiegeszito-10db', pack: 10, stock: 'supplier stock, ships fast', source: 'Lumenet 17 223 Ft gross per pack of 10 (2026-11-25)', note: 'one pack for both units' }),
       'extra:kf2-pcb': { price: null, supplier: 'JLCPCB', source: 'not quoted', note: 'JLC quote needed (PCB, stencil, assembly and the extended-part fees)' },
       'extra:wall-lugs': eur(9.67, { mfrPart: 'Schneider NSYAEFPFSC (set of 4)', supplier: 'RS IE', stock: '85 (listing)', leadTime: '2 working days', source: 'ie.rs-online.com 9.67 EUR ex VAT (search copy, 2026-11-25); RS UK 9.35 GBP', note: 'if the S3D does not ship with them' }),
