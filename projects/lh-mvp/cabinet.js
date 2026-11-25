@@ -209,7 +209,11 @@ Wiring.cabinet = (function () {
           // the conduit that brings the limit switch cables (moved from R2 for -TF1).
           { gap: 10 },
           ...block('XD5', ['TB-2.5', 'TB-2.5', 'TB-2.5', 'TB-2.5', 'TB-2.5', 'TB-2.5'], 'END-PLATE'),
-          { part: 'END-STOP' }
+          { part: 'END-STOP' },
+          // Level relay of the leak sensor -BL1 (its probe lies on the box floor), with the 24 V
+          // terminals and near the floor (user 2026-11-25).
+          { gap: 5 },
+          placeholder('BL1', 'BL1 leak relay', 17.6, 90, 64, 45, 'ELKO EP HRH-5 level relay, 1 module (90 x 17.6 x 64 mm assumed from the ELKO 1-module housing)')
         ]
       }
     ],

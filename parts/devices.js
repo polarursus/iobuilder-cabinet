@@ -81,6 +81,15 @@ Wiring.partsLibrary.devices = {
     size: { w: 48, h: 125.2, d: 125, railAt: 60 },
     models: [{ file: 'MEANWELL_XDR-480/XDR-480.glb', axes: ['-y', 'z', '-x'], plane: 99.5, anchor: { x: -32, y: 12 } }]
   },
+  // Mean Well XDR-480E-24: 48 x 125.2 x 125 mm (W x H x D, XDR-480E datasheet 2026-04-10, case
+  // 303), the housing of the XDR-480; DC output 4-pole on the top (+V +V -V -V), AC input L N FG
+  // at the bottom, DC OK and parallel link on a front plug. Drawn with the XDR-480 model (no E
+  // model): its terminal blocks sit about 12 / 13.5 mm from the top / bottom, the E drawing
+  // gives about 10 / 20 mm.
+  'meanwell-xdr-480e': {
+    size: { w: 48, h: 125.2, d: 125, railAt: 60 },
+    models: [{ file: 'MEANWELL_XDR-480/XDR-480.glb', axes: ['-y', 'z', '-x'], plane: 99.5, anchor: { x: -32, y: 12 }, approximate: true }]
+  },
   // Teltonika RUTC50 5G router: model from the Teltonika wiki, reduced (cad/TF1_RUTC50). Model
   // x = length (Ethernet front at -x, antenna sockets at +x), y = width 130.4, z = height, the
   // bottom at z -20.3. Turned so the Ethernet front faces +x along the rail and the bottom lies

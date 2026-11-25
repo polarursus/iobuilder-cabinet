@@ -47,7 +47,7 @@ Wiring.data = {
     {
       id: 'QB1', name: 'Main switch', type: '2-pole load-break switch, lockable in the off position (EN 60204-1 5.3)', group: 'protection',
       x: 470, y: 80, w: 190, h: 165,
-      part: 'type open', source: 'supply disconnecting device; handle lockable with a padlock', state: 'planned',
+      part: 'Schneider Acti9 iSW A9S65240 (2P 40 A) with the padlock adaptor A9A26970 (user 2026-11-25)', source: 'supply disconnecting device; handle lockable with a padlock', state: 'planned',
       pins: [
         { id: '1', side: 'l', at: 90, label: '1 (L)' },
         { id: '3', side: 'l', at: 115, label: '3 (N)' },
@@ -58,7 +58,7 @@ Wiring.data = {
     {
       id: 'FA1', name: 'Surge protective device', type: 'type 2 SPD, 1+N, for TN systems', group: 'protection',
       x: 470, y: 300, w: 190, h: 165,
-      part: 'type open', source: 'after the main switch, before the RCCB', state: 'planned',
+      part: 'Schneider Acti9 iPRD20 1P+N 350 V, A9L20500 (user 2026-11-25)', source: 'after the main switch, before the RCCB', state: 'planned',
       pins: [
         { id: 'L', side: 'l', at: 90, label: 'L' },
         { id: 'N', side: 'l', at: 115, label: 'N' },
@@ -81,7 +81,7 @@ Wiring.data = {
     {
       id: 'PG1', name: 'Energy meter', type: 'single-phase DIN-rail energy meter with Modbus RTU (the power part of the sensor suite)', group: 'protection',
       x: 680, y: 80, w: 190, h: 215,
-      part: 'type open', source: 'measures the whole unit; read over RS-485 by the motion and cabinet control PC', state: 'planned',
+      part: 'Eastron SDM120 Modbus (user 2026-11-25)', source: 'measures the whole unit; read over RS-485 by the motion and cabinet control PC', state: 'planned',
       pins: [
         { id: 'Lin', side: 'l', at: 90, label: 'L in' },
         { id: 'N', side: 'l', at: 115, label: 'N' },
@@ -223,9 +223,9 @@ Wiring.data = {
       ]
     },
     {
-      id: 'TB1', name: 'Power supply 24 V DC', type: '24 V DIN-rail supply, 480 W / 20 A class, start-up rated at -25 C', group: 'supply',
+      id: 'TB1', name: 'Power supply 24 V DC', type: '24 V DIN-rail supply, 480 W / 20 A, working -40 to +70 C (full load from -30 C to +50 C)', group: 'supply',
       x: 1330, y: 60, w: 190, h: 190,
-      part: 'Mean Well XDR-480-24 (proposal, same family as the lh-poc supplies)', source: 'feeds the 24 V side of the control board -KF2; the 480 W class was chosen for the about 255 W board peak with the 12 V made on the board (user 2026-11-23); with the 12 V on -TB2 the 24 V input peak is about 180 W at most (kf2-board.json power_budget: 24 V loads 170.9 W, board logic and losses up to 11.5 W); datasheet: 48 x 125.2 x 125 mm, -40 to +85 C', state: 'planned',
+      part: 'Mean Well XDR-480E-24 (user 2026-11-25, in place of the XDR-480-24): 48 x 125.2 x 125 mm, DC output 4-pole on the top, AC input L N FG at the bottom, DC OK relay contact', source: 'feeds the 24 V side of the control board -KF2; the 480 W class was chosen for the about 255 W board peak with the 12 V made on the board (user 2026-11-23); with the 12 V on -TB2 the 24 V input peak is about 180 W at most (kf2-board.json power_budget: 24 V loads 170.9 W, board logic and losses up to 11.5 W); XDR-480E datasheet (2026-04-10): 48 x 125.2 x 125 mm, -40 to +70 C, 100 % load from -30 to +50 C, 15 mm side clearance next to a heat source', state: 'planned',
       pins: [
         { id: 'L', side: 'l', at: 90, label: 'L' },
         { id: 'N', side: 'l', at: 115, label: 'N' },
@@ -520,7 +520,7 @@ Wiring.data = {
     {
       id: 'BT6', name: 'NTC1, box hot zone', type: 'NTC 10k (B3435) temperature probe on a holder in the air at the top near -KF5 and -KF1', group: 'field',
       x: 2560, y: 60, w: 190, h: 140,
-      part: 'not chosen', source: 'measuring point: box hot zone; -KF2 X45.1/2', state: 'planned',
+      part: 'TEWA TT05-10KC8-1S-T105-1500: NTC 10k, B 3435, 1 %, 1.5 m lead (user 2026-11-25)', source: 'measuring point: box hot zone; -KF2 X45.1/2', state: 'planned',
       pins: [
         { id: 'T', side: 'l', at: 90, label: 'NTC leads', kind: 'conn' }
       ]
@@ -528,7 +528,7 @@ Wiring.data = {
     {
       id: 'BT7', name: 'NTC2, climate unit cold outlet', type: 'NTC 10k temperature probe in the cold air at the climate unit outlet', group: 'field', location: 'wall',
       x: 2560, y: 240, w: 190, h: 140,
-      part: 'not chosen', source: 'measuring point: climate unit cold outlet (hose take-off); -KF2 X45.3/4', state: 'planned',
+      part: 'TEWA TT05-10KC8-1S-T105-1500: NTC 10k, B 3435, 1 %, 1.5 m lead (user 2026-11-25)', source: 'measuring point: climate unit cold outlet (hose take-off); -KF2 X45.3/4', state: 'planned',
       pins: [
         { id: 'T', side: 'l', at: 90, label: 'NTC leads', kind: 'conn' }
       ]
@@ -568,7 +568,7 @@ Wiring.data = {
     {
       id: 'BL1', name: 'Water leak sensor', type: 'water leak sensor at the bottom of the box, NC output (closed = dry), 24 V supplied by -KF2', group: 'field',
       x: 2560, y: 1440, w: 190, h: 140,
-      part: 'type open', source: '-KF2 X32 (DI3): pin 1 sensor supply, pin 2 signal, pin 3 M', state: 'planned',
+      part: 'Finder 072.11 floor probe on the box floor with an ELKO EP HRH-5 level relay on R3 (24-240 V AC/DC on A1/A2, probes H, D, C, changeover 15-16-18) (user 2026-11-25); that the probe suits the relay and the setting for a contact closed when dry are to check', source: '-KF2 X32 (DI3): pin 1 sensor supply, pin 2 signal, pin 3 M', state: 'planned',
       pins: [
         { id: 'SIG', side: 'l', at: 90, label: 'supply and signal', kind: 'conn' }
       ]
@@ -986,7 +986,7 @@ Wiring.data = {
     { topic: 'Fans and window heater', text: '-GQ1 booster (X21), -GQ2 box fan 1 (X20) and -GQ3 box fan 2 (X22): 12 V 4-wire PC fans, always powered (-GQ2 and -GQ3 Arctic P9 Max class on F06 and F07 PTC 0.5 A, -GQ1 the Delta AFC0912D-AF00 on F08 PTC 1.85 A), speed by PWM; the box fans must stop at 0 % PWM, the Delta runs on at about 650 rpm. The Delta is rated -10 to +60 C: after a long power cut in frost it may start below its rating, so the firmware holds it until the box is above -10 C (open). Its supply is thin (DigiKey 11 pieces, then about 40 weeks): second source Same Sky CFM-9225BG-150-502-22. -EB2 window heater (X17): self-regulating 24 V PTC 15-20 W with a bimetal, forced on when the watchdog trips; confirm the PTC and its cold inrush (up to about 8 A) against F09 T4A.' },
     { topic: 'Climate unit bus and alarm', text: '-EC1 is the far end of RS-485 bus 3 after -PG1 (cable -WG34): its Modbus terminal, address, baud rate, parity and termination are open; the bus 3 shield ends on X42 pin 5, which the board bonds to the mounting plate through the H5 standoff and to M through 4.7 nF 1 kV parallel to 1M. DI1 (X30) expects the -EC1 alarm contact closed in normal operation: confirm the contact and whether it is still wanted. The -BG3 signal contact must be NC for DI2 (closed = door closed).' },
     { topic: 'Safety chain', text: 'User 2026-11-23: no safety function beyond what the regulation requires. The tower opens only with tools, after lockout at the main switch -QB1; no door interlock and no service mode with motion while the tower is open. The emergency stop -SF1 (Machinery Regulation Annex III 1.2.4.3) is the only safety device: contact 11-12 in series with the -QA1 coil (-KF2 X18 + to SF1.11, SF1.12 to QA1.A1) is the credited stop function, stop category 0, Category 1, PL c, with -QA1 as the well-tried component (its NC mirror contact on DI4); contact 21-22 opens the STO feed of both STO inputs as an extra measure, not credited, because the drive manual gives its STO no safety rating; STO COM stays. The box door contact -BG3 is a plain intrusion signal on DI2. To be confirmed by the risk assessment of the MVP (unfenced operation).' },
-    { topic: 'Power supplies', text: '-TB2 Mean Well XDR-120E-12 (12 V 10 A) feeds -KF2 X02 (user 2026-11-23: 12 V off the board, as in lh-poc); X02 pinout 1 +12 V, 2 GND (kf2-board.json rev 0.3). Confirm the XDR-120E-12 temperature range against the -20 C design target, and that its overload current (constant current 10.5-13 A, 2.1-2.6 x the rating of F13 T5A) opens the board fuses in time. -TB1 XDR-480-24 was sized for the about 255 W peak with the 12 V made on the board; the 24 V peak is now about 180 W at most: whether -TB1 stays in the 480 W class is open.' },
+    { topic: 'Power supplies', text: '-TB2 Mean Well XDR-120E-12 (12 V 10 A) feeds -KF2 X02 (user 2026-11-23: 12 V off the board, as in lh-poc); X02 pinout 1 +12 V, 2 GND (kf2-board.json rev 0.3). Confirm the XDR-120E-12 temperature range against the -20 C design target, and that its overload current (constant current 10.5-13 A, 2.1-2.6 x the rating of F13 T5A) opens the board fuses in time. -TB1 is the XDR-480E-24 (user 2026-11-25; same housing as the XDR-480-24, -40 to +70 C); it was sized for the about 255 W peak with the 12 V made on the board, the 24 V peak is now about 180 W at most: whether -TB1 stays in the 480 W class is open. -TB1 and -TB2 stand 5 mm apart; the XDR-480E datasheet recommends 15 mm next to a heat source when loaded permanently at full power.' },
     { topic: 'EMC', text: 'User 2026-11-23: take every EMC measure. Drawn: mains filter -RF1 (16 A) after -QB1/-FA1; shielded motor and encoder cables clamped 360 deg on the bare plate under the drive and at the motor; the tower signal cables (encoder, limit switches, camera supply and data, heater, tower probe, NTC leads) in one tinned copper braid sleeve inside the conduit, bonded 360 deg at the box wall (clamp beside the conduit stub) and at the tower stub; the motor cable runs outside that sleeve; a 6 mm2 bonding conductor (wire 78) from the earth stud -XE2 at the conduit entry to the tower frame -XE3; earth braids door-body, gland plate-body and mounting plate-body; the drive on the bare plate; shielded I2C, NTC and RS-485 cables with the shield at the box end only, the outside probe 360 deg through the EMC nut of -XF1. Open: the conduit enters at the level of the mains rail R3, so the signal bundle shares the right end of duct D6 with 230 V and the motor cable for about 120 mm (divider in D6, or the conduit above D6); the A6 manual asks 30 cm between the motor cable and signal or encoder cables, which one conduit cannot give (second conduit for the motor cable?); the A6 manual asks a type B RCD of at least 100 mA, -FB1 is 30 mA type F; the 5G antenna cables and bulkheads (antennas not placed) away from the motor cable and the drive; the EMC nut of -XF1 (order number not found); whether the -EC1 Modbus connector is outside the box (then an EMC gland).' },
     { topic: 'Cabinet heater', text: '-EB3 STEGO CR 027 (475-550 W PTC fan heater with its own thermostat, user 2026-11-23) on -FC6 C6; the box has no spare MCB left. Its thermostat is set to +12 C as a reserve: with the 20 mm box lining the 400 W heater of the climate unit alone holds about 19.6 C (air study). Open: the heater bracket on the box bottom, and the clearances above the outlet from the STEGO instructions. With every load on at once the box draws about 14.2 A at 230 V: the site supply, -WD1 and -QB1 need at least 16 A and -FB1 at least 25 A. No heater alarm goes to the board: the CR 027 has no contact, and the box temperature is measured anyway.' },
     { topic: 'Ratings', text: 'MCB, fuse and conductor ratings are open until the loads are known; -FC6 is C6 for the cabinet heater.' }
