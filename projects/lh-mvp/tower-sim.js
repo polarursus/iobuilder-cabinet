@@ -313,12 +313,12 @@ Wiring.siteSim = (function () {
     // rotating-joint gap between the top cap and the head floor: still air (the leak through
     // them is a lumped patch).
     { paint: [ring(P.body.rOut, H.rIn, H.skirtY0, P.body.y1)], material: 'gap', label: 'Skirt gap, still air' },
-    part('head-skirt-ring', 'plastic'),
+    part('head-skirt-ring', 'aluminium'),
     { paint: [ring(C.rIn - 4, H.rIn, C.y1, H.floorY)], material: 'cap', label: 'Rotating joint gap, closed (lumped leak)' },
     part('head-floor', 'aluminium'),
     // Head floor on the PoC platform: the 3 mm between the platform and the floor ring closed.
     { paint: [ring(H.floorRin - 4, H.floorRin + 2, H.floorY, H.floorY + H.floorT)], material: 'aluminium', label: 'Head floor to platform joint' },
-    part('head-rim', 'plastic'),
+    part('head-rim', 'aluminium'),
     part('head-lining', 'foam'),
     part('head-tube', 'whiteSteel'),
     part('head-lid', 'whiteSteel'),
@@ -357,19 +357,20 @@ Wiring.siteSim = (function () {
     part('poc-zxs20-simplified', 'gearbox'),
     part('poc-motor-a6m60', 'motor'),
     part('poc-motor-frame', 'aluminium'),
-    part('poc-spacer', 'printed'),
+    part('poc-spacer', 'aluminium'),
     // The optics are the scans (light copies; tower-poc.js, cad/TOWER_OPTICS_SCAN): the stack's
     // unscanned lens front and rear barrel would flood inside, every cross-section along the axis
     // is closed, so it is filled layer by layer. Camera below SCAN.lensY0 (the a9 III body), lens
     // above (1.4x teleconverter and the FE 600 mm F4 GM). Under the body the PoC cradle up to the
-    // scanned body back stands in for the new cradle (scan-open-cradle; printed, assumed); the
-    // PoC lens support (outside the new bore) is left out.
-    part('poc-camera', 'printed', { clip: [-1e4, 1e4, -1e4, SCAN.bodyY0, -1e4, 1e4], id: 'sim-camera-cradle', label: 'Camera cradle: the PoC cradle below the a9 III body (placeholder)' }),
+    // scanned body back stands in for the new cradle (scan-open-cradle), in aluminium as the
+    // user's print rule makes the optics holders metal (print-rule-metal); the PoC lens support
+    // (outside the new bore) is left out, the new lens clamp is not drawn yet.
+    part('poc-camera', 'aluminium', { clip: [-1e4, 1e4, -1e4, SCAN.bodyY0, -1e4, 1e4], id: 'sim-camera-cradle', label: 'Camera cradle: the PoC cradle below the a9 III body (placeholder)' }),
     part('scan-camera-lens', 'camera', { model: SCAN.stack, fill: { slices: 1 }, clip: [-1e4, 1e4, -1e4, SCAN.lensY0, -1e4, 1e4], id: 'scan-camera', label: 'Sony a9 III body (scan)' }),
     part('scan-camera-lens', 'lens', { model: SCAN.stack, fill: { slices: 1 }, clip: [-1e4, 1e4, SCAN.lensY0 + 0.01, 1e4, -1e4, 1e4], id: 'scan-lens', label: '1.4x teleconverter and FE 600 mm F4 GM (scan)' }),
     part('poc-bearing-housing', 'steel'),
     part('poc-platform', 'platform'),
-    part('poc-mirror-mount', 'printed'),
+    part('poc-mirror-mount', 'aluminium'),
     part('scan-mirror', 'mirror', { model: SCAN.mirror }),
     // Port stubs: air from the riser (supply) and the motor space (return) to the tube skin.
     { carve: [{ cyl: { r: sp.rIn, a: [0, sp.y, R.segments[0].rIn + 4], b: [0, sp.y, P.body.rOut] } }], label: 'Hose stub, inside', zone: 'riser' },
