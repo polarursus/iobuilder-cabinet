@@ -103,12 +103,24 @@ Wiring.siteSim = (function () {
 
   // The box from the 3D cabinet layout (engine/cabinet3d.js, enclosure frame: x along the width
   // from the far wall, y up from the box bottom, z from the back wall to the door).
+  // What-if placements, the project files unchanged (sim-export --option, enclosure frame, JSON):
+  // boxPlace '{"TF1":[x0,x1,y0,y1,z0,z1]}' puts the item of a ref in that box, boxShift
+  // '{"XD3":[dx,dy,dz]}' moves every item of a ref.
+  const optJson = (v) => (typeof v === 'string' && v ? JSON.parse(v) : v || {});
+  const PLACE = optJson(OPT.boxPlace);
+  const SHIFT = optJson(OPT.boxShift);
   let layoutItems = null;
   function boxItems() {
     if (!layoutItems) {
       if (!Wiring.cabinet3d || !Wiring.cabinetCalc) throw new Error('tower-sim: the 3D cabinet layout modules are not loaded');
       const model = Wiring.cabinet3d.layout(Wiring.cabinet, Wiring.cabinetCalc.compute(Wiring.cabinet), Wiring.data.devices);
-      layoutItems = model.items.filter((it) => it.box && it.section !== 'site' && it.section !== 'wires');
+      layoutItems = model.items.filter((it) => it.box && it.section !== 'site' && it.section !== 'wires').map((it) => {
+        const p = it.ref && PLACE[it.ref];
+        const d = it.ref && SHIFT[it.ref];
+        if (p) return Object.assign({}, it, { box: { min: [p[0], p[2], p[4]], max: [p[1], p[3], p[5]] } });
+        if (d) return Object.assign({}, it, { box: { min: it.box.min.map((v, k) => v + d[k]), max: it.box.max.map((v, k) => v + d[k]) } });
+        return it;
+      });
     }
     return layoutItems;
   }
