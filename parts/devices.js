@@ -106,7 +106,8 @@ Wiring.partsLibrary.devices = {
   // which edge stands along the rail and which is the depth is assumed (narrow side along the
   // rail, 170 mm tall), the clip centred. Placeholder until the drawing is read.
   'asrock-iep-6020e-5g': {
-    size: { w: 72, h: 170, d: 134, railAt: 85 }
+    size: { w: 72, h: 170, d: 134, railAt: 85 },
+    models: [{ file: 'PARAM_iep-6020e/iep-6020e.glb' }]
   },
   // IO Builder -KF2 control board, rev 0.1 STEP from KiCad: board 270 x 180 x 1.6 mm, model x, y
   // = the board outline from its bottom left corner (y up), z = 0 on the board underside, so the
@@ -193,5 +194,53 @@ Wiring.partsLibrary.devices = {
   'schneider-nsyamrd40357sb': {
     material: 'galvanised',
     models: [{ file: 'RAIL_NSYAMRD40357SB/NSYAMRD40357SB_TS35x7.5_L385_MCADUE0000079_3D-simplified.glb', axes: ['x', '-z', 'y'], fit: 'stretch' }]
-  }
+  },
+  // Schneider Acti9 iSW 2P 40 A switch-disconnector A9S65240: Schneider's simplified STEP
+  // (document MCADFD0000469, linked from the A9S65240 page of Schneider's Norwegian e-catalogue),
+  // 35.4 x 93.9 x 75 mm, the frame of the iC60N model (z towards the front, handle up).
+  'schneider-acti9-isw-2p-40a': {
+    material: 'plastic-white',
+    size: { w: 36, h: 94, d: 75 },
+    models: [{ file: 'QB1_A9S65240/MCADFD0000469_3D-simplified.glb' }]
+  },
+  // Schneider Acti9 iPRD20 1P+N surge arrester A9L20500: the iPRD 1P+N simplified STEP (document
+  // MCADFD0001115, the iPRD 1PN-2P family), 36 x 88.7 x 69.1 mm, same frame.
+  'schneider-acti9-iprd20-1pn': {
+    material: 'plastic-white',
+    size: { w: 36, h: 89, d: 69 },
+    models: [{ file: 'FA1_A9L20500/MCADFD0001115_3D-simplified.glb' }]
+  },
+  // Parametric models (tools/param-models.js) of parts without downloadable manufacturer CAD,
+  // built in the frame of the box they replace; the anchors put the box centre of a wall item's
+  // model on the box centre.
+  'eastron-sdm120-modbus': {
+    size: { w: 17.5, h: 119, d: 62 },
+    models: [{ file: 'PARAM_sdm120/sdm120.glb' }]
+  },
+  'seifert-oc-8708': {
+    models: [{ file: 'PARAM_oc-8708/oc-8708.glb', anchor: { x: 153.5, y: 292.5, z: 152.5 } }]
+  },
+  'stego-cr-027': {
+    models: [{ file: 'PARAM_cr-027/cr-027.glb', anchor: { x: 64, y: 112.5, z: 55 } }]
+  },
+  'stego-da-084': {
+    models: [{ file: 'PARAM_da-084/da-084.glb', anchor: { x: 32.75, y: -0.25, z: 32.75 } }]
+  },
+  'gland-m20': {
+    models: [{ file: 'PARAM_gland-m20/gland-m20.glb', anchor: { x: 14, y: -5, z: 14 } }]
+  },
+  'sma-bulkhead-ip68': {
+    models: [{ file: 'PARAM_sma-bulkhead/sma-bulkhead.glb', anchor: { x: 5, y: 0, z: 5 } }]
+  },
+  'schaffner-fn2090-16-06': {
+    models: [{ file: 'PARAM_fn2090/fn2090.glb', anchor: { x: 56.75, y: 22.7, z: 28.75 } }]
+  },
+  'mann-cu-1919': {
+    models: [{ file: 'PARAM_cu-1919/cu-1919.glb' }]
+  },
+  'duct-40x60-x550': { material: 'plastic-light', models: [{ file: 'PARAM_duct-40x60-x550/duct-40x60-x550.glb' }] },
+  'duct-40x60-x510': { material: 'plastic-light', models: [{ file: 'PARAM_duct-40x60-x510/duct-40x60-x510.glb' }] },
+  'duct-40x60-x350': { material: 'plastic-light', models: [{ file: 'PARAM_duct-40x60-x350/duct-40x60-x350.glb' }] },
+  'duct-40x60-y710': { material: 'plastic-light', models: [{ file: 'PARAM_duct-40x60-y710/duct-40x60-y710.glb' }] },
+  'duct-40x60-y510': { material: 'plastic-light', models: [{ file: 'PARAM_duct-40x60-y510/duct-40x60-y510.glb' }] }
 };

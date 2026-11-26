@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-24T22:22:29.657Z",
+ "generated": "2026-11-26T17:03:22.340Z",
  "files": {
   "BG3_XCSZ13/XCSZ13_MCADID0003704_3D-CAD.glb": {
    "source": "BG3_XCSZ13/XCSZ13_MCADID0003704_3D-CAD.stp",
@@ -31,6 +31,22 @@
     4.400000095367432,
     4.400000095367432,
     32.70000076293945
+   ]
+  },
+  "FA1_A9L20500/MCADFD0001115_3D-simplified.glb": {
+   "source": "FA1_A9L20500/MCADFD0001115_3D-simplified.stp",
+   "hash": "75d67a0ef6c6c30c9a2dd17c68121f21ddaa6abaf590e74d7cd7cd72cebbd7d5",
+   "bytes": 138432,
+   "triangles": 3812,
+   "min": [
+    8.949999809265137,
+    -3.9000000953674316,
+    -49.999237060546875
+   ],
+   "max": [
+    44.95000076293945,
+    84.80000305175781,
+    19.150541305541992
    ]
   },
   "FB1_A9Z61240/A9Z61240_MCADFD0001861_3D-simplified.glb": {
@@ -321,6 +337,230 @@
     74.5999984741211
    ]
   },
+  "PARAM_cr-027/cr-027.glb": {
+   "source": "parametric model from datasheet dimensions (tools/param-models.js), no manufacturer CAD downloaded: cr-027",
+   "hash": "a2e45994c2cd5778af67e3494dba64837fee53b8e6a0a06215e7c04c5a8671c8",
+   "bytes": 53436,
+   "triangles": 692,
+   "min": [
+    0,
+    59.79999923706055,
+    0
+   ],
+   "max": [
+    128,
+    225.1999969482422,
+    110.4000015258789
+   ]
+  },
+  "PARAM_cu-1919/cu-1919.glb": {
+   "source": "parametric model from datasheet dimensions (tools/param-models.js), no manufacturer CAD downloaded: cu-1919",
+   "hash": "a4225df630515ca52a1522f0eb8e364caa354879d1305f0bac6f495b05b5c083",
+   "bytes": 16628,
+   "triangles": 212,
+   "min": [
+    0,
+    0,
+    0
+   ],
+   "max": [
+    30,
+    194,
+    215
+   ]
+  },
+  "PARAM_da-084/da-084.glb": {
+   "source": "parametric model from datasheet dimensions (tools/param-models.js), no manufacturer CAD downloaded: da-084",
+   "hash": "e0e22efeec85f3ed62ededf86caabf25e9597e5786291913361ca383d6107e13",
+   "bytes": 56084,
+   "triangles": 760,
+   "min": [
+    0,
+    -15.5,
+    0
+   ],
+   "max": [
+    65.5,
+    15,
+    65.5
+   ]
+  },
+  "PARAM_duct-40x60-x350/duct-40x60-x350.glb": {
+   "source": "parametric model from datasheet dimensions (tools/param-models.js), no manufacturer CAD downloaded: duct-40x60-x350",
+   "hash": "9463d740552d3a83487ffa964cd5e1ebabb6ff4ee4136c7f09840e8a5721d9df",
+   "bytes": 56700,
+   "triangles": 768,
+   "min": [
+    0,
+    -0.6000000238418579,
+    0
+   ],
+   "max": [
+    350,
+    40.599998474121094,
+    60
+   ]
+  },
+  "PARAM_duct-40x60-x510/duct-40x60-x510.glb": {
+   "source": "parametric model from datasheet dimensions (tools/param-models.js), no manufacturer CAD downloaded: duct-40x60-x510",
+   "hash": "a23c0999d8bd2caa619de7f4dc8b14fd0a00b3ceaa60764f7995428a05802e4d",
+   "bytes": 80892,
+   "triangles": 1104,
+   "min": [
+    0,
+    -0.6000000238418579,
+    0
+   ],
+   "max": [
+    510,
+    40.599998474121094,
+    60
+   ]
+  },
+  "PARAM_duct-40x60-x550/duct-40x60-x550.glb": {
+   "source": "parametric model from datasheet dimensions (tools/param-models.js), no manufacturer CAD downloaded: duct-40x60-x550",
+   "hash": "1655fe314d2f3de1e594619fa9bb4ba1b9f1db6da27f477bc8f0c99e2af79739",
+   "bytes": 86076,
+   "triangles": 1176,
+   "min": [
+    0,
+    -0.6000000238418579,
+    0
+   ],
+   "max": [
+    550,
+    40.599998474121094,
+    60
+   ]
+  },
+  "PARAM_duct-40x60-y510/duct-40x60-y510.glb": {
+   "source": "parametric model from datasheet dimensions (tools/param-models.js), no manufacturer CAD downloaded: duct-40x60-y510",
+   "hash": "ab73a677122acadfbb943a50d5ef56cb3e017c1c4084cde56bf1ae9eb55ab087",
+   "bytes": 80892,
+   "triangles": 1104,
+   "min": [
+    -0.6000000238418579,
+    0,
+    0
+   ],
+   "max": [
+    40.599998474121094,
+    510,
+    60
+   ]
+  },
+  "PARAM_duct-40x60-y710/duct-40x60-y710.glb": {
+   "source": "parametric model from datasheet dimensions (tools/param-models.js), no manufacturer CAD downloaded: duct-40x60-y710",
+   "hash": "b2adec8e86d56ef00e8ab2ae18af465261f05f9507c679bca1cc53b0874af771",
+   "bytes": 108540,
+   "triangles": 1488,
+   "min": [
+    -0.6000000238418579,
+    0,
+    0
+   ],
+   "max": [
+    40.599998474121094,
+    710,
+    60
+   ]
+  },
+  "PARAM_fn2090/fn2090.glb": {
+   "source": "parametric model from datasheet dimensions (tools/param-models.js), no manufacturer CAD downloaded: fn2090",
+   "hash": "5e40384b9e8da82af1d9df27126a07bcae33d7cdad0606e8fe84af4dec7ebfbb",
+   "bytes": 13452,
+   "triangles": 144,
+   "min": [
+    0,
+    0,
+    0
+   ],
+   "max": [
+    113.5,
+    45.400001525878906,
+    57.5
+   ]
+  },
+  "PARAM_gland-m20/gland-m20.glb": {
+   "source": "parametric model from datasheet dimensions (tools/param-models.js), no manufacturer CAD downloaded: gland-m20",
+   "hash": "5fd1d24a23e187fa2d94cebb64561296d4ee1eacd66654e3a8823b98129b7a49",
+   "bytes": 30224,
+   "triangles": 400,
+   "min": [
+    2,
+    -25.100000381469727,
+    0.14359353482723236
+   ],
+   "max": [
+    26,
+    15,
+    27.856407165527344
+   ]
+  },
+  "PARAM_iep-6020e/iep-6020e.glb": {
+   "source": "parametric model from datasheet dimensions (tools/param-models.js), no manufacturer CAD downloaded: iep-6020e",
+   "hash": "e1215010d6212c3cccbb5703f10260d27b2213fc673f9c76f01f0a1a2579fe42",
+   "bytes": 73192,
+   "triangles": 944,
+   "min": [
+    0,
+    0,
+    0
+   ],
+   "max": [
+    72,
+    170,
+    134.3000030517578
+   ]
+  },
+  "PARAM_oc-8708/oc-8708.glb": {
+   "source": "parametric model from datasheet dimensions (tools/param-models.js), no manufacturer CAD downloaded: oc-8708",
+   "hash": "2326821fdb74f0eaacb413ed986970ebc9f4805cbbf1c0c36e9d586513e74641",
+   "bytes": 193940,
+   "triangles": 2660,
+   "min": [
+    0,
+    0,
+    0
+   ],
+   "max": [
+    307,
+    585,
+    305
+   ]
+  },
+  "PARAM_sdm120/sdm120.glb": {
+   "source": "parametric model from datasheet dimensions (tools/param-models.js), no manufacturer CAD downloaded: sdm120",
+   "hash": "834f6d44ecfc227e690e3ba27ad4ae7a549a92c935b22d37d6ec03ecb29f1d65",
+   "bytes": 28040,
+   "triangles": 340,
+   "min": [
+    0,
+    0,
+    0
+   ],
+   "max": [
+    17.5,
+    119,
+    62.400001525878906
+   ]
+  },
+  "PARAM_sma-bulkhead/sma-bulkhead.glb": {
+   "source": "parametric model from datasheet dimensions (tools/param-models.js), no manufacturer CAD downloaded: sma-bulkhead",
+   "hash": "b763bcb0ed5a401b621b8bfd3d27bb8510115b7d17b5fd2ebd3df9ce6d51cdf7",
+   "bytes": 17612,
+   "triangles": 224,
+   "min": [
+    0,
+    -12,
+    -0.7735027074813843
+   ],
+   "max": [
+    10,
+    12.100000381469727,
+    10.773502349853516
+   ]
+  },
   "PF1_XVGB2W/XVGB2W_MCADID0005159_3D-simplified.glb": {
    "source": "PF1_XVGB2W/XVGB2W_MCADID0005159_3D-simplified.stp",
    "hash": "5e766a9e3c4cddd86cc1a37481f5d6c79046efbc9a2811364d6f6e5f265d717b",
@@ -351,6 +591,22 @@
     31.890703201293945,
     180.42832946777344,
     32
+   ]
+  },
+  "QB1_A9S65240/MCADFD0000469_3D-simplified.glb": {
+   "source": "QB1_A9S65240/MCADFD0000469_3D-simplified.stp",
+   "hash": "479a3b32ccf11dd06a98c3c03ceba1e1f6f89253e0e2eccf5f09ea61f5474d58",
+   "bytes": 308632,
+   "triangles": 9402,
+   "min": [
+    0.5000631213188171,
+    0.009144213050603867,
+    -74.44345092773438
+   ],
+   "max": [
+    35.900062561035156,
+    93.90509796142578,
+    0.5853349566459656
    ]
   },
   "QB1_VCF01/VCF01_MCADPD0005306_3D-simplified.glb": {
