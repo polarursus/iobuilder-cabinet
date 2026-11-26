@@ -4,7 +4,7 @@ Wiring.siteParts = Wiring.siteParts || {};
 // Stationary tower: plinth with its lugs and the insulated floor, one body tube (355.6 x 4.0
 // steel, white powder coat) with the port openings and the lining glued inside, screwed to the
 // lugs; the inner frame stands on the floor on its own: decks at the PoC plate heights, posts,
-// the PPS top cap round the PoC platform and the PPS supply riser. After
+// the printed top cap round the PoC platform and the printed supply riser (blue ASA). After
 // Tower/src/parts-shell.js of the tower sketch (2026-11-23), narrowed on 2026-11-24.
 Wiring.siteParts.shell = (function () {
   'use strict';
@@ -90,7 +90,7 @@ Wiring.siteParts.shell = (function () {
   });
 
   add({
-    id: 'tower-top-cap', material: 'plastic-dark', label: 'Top cap: PPS ring round the PoC platform, open over the riser', colour: '#3a3d42',
+    id: 'tower-top-cap', material: 'plastic-dark', label: 'Top cap: blue ASA ring round the PoC platform, open over the riser', colour: '#3a3d42',
     dims: `r ${C.rIn}..${C.rOut.toFixed(1)}, Y ${C.y0}..${C.y1}, 4 printed segments, open over ${2 * top.half} deg above the riser`,
     prims: [{ ring: { rIn: C.rIn, rOut: C.rOut, y0: C.y0, y1: C.y1, phi: [top.half, 360 - 2 * top.half] } }]
   });
@@ -115,7 +115,7 @@ Wiring.siteParts.shell = (function () {
     })
   });
   add({
-    id: 'tower-supply-riser', label: 'Supply riser duct (PPS, 3 prints)', colour: '#94c3ea', alpha: 0.7,
+    id: 'tower-supply-riser', label: 'Supply riser duct (blue ASA prints)', colour: '#94c3ea', alpha: 0.7,
     dims: R.segments.map((g) => `r ${g.rIn}..${g.rOut} x ${2 * g.half} deg, Y ${Math.round(g.y0)}..${Math.round(g.y1)}`).join('; '),
     prims: R.segments.map((g) => ({ ring: { rIn: g.rIn, rOut: g.rOut, y0: g.y0, y1: g.y1, phi: [-g.half, 2 * g.half] } }))
   });

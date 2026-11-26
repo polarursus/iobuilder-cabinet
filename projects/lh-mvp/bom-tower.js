@@ -28,13 +28,14 @@ Wiring.bomTower = (function () {
     partNo: '', qtyPerUnit: 1, unit: 'pc', supplier: '', unitPriceEur: null, stock: '', leadTime: '', source: '', note: ''
   }, o);
   const mi = (id, description, note) => item({ id, group: 'metalwork', description, responsibility: 'metal-industry', supplier: 'Metal Industry', note: note || '' });
-  // Filaments by duty (user 2026-11-25: no chemical exposure, the aircraft move far away):
-  // density g/cm3 and the average print rate g/h assumed on the H2D (0.4 mm nozzle, hardened for
-  // the CF grade).
+  // Filaments by duty (user 2026-11-26): ASA for the air paths, blue for the supply and red for
+  // the return; black PPS-CF where shape or strength matters. Nothing of the rotation and no
+  // holder of the camera, optics, mirror or pane is printed: those are metal. Density g/cm3 and
+  // the average print rate g/h assumed on the H2D (0.4 mm nozzle, hardened for PPS-CF).
   const FILAMENTS = {
-    ASA: { density: 1.07, rate: 20 },
-    'PAHT-CF': { density: 1.1, rate: 12 },
-    'PC FR': { density: 1.18, rate: 14 }
+    'ASA blue': { density: 1.07, rate: 20 },
+    'ASA red': { density: 1.07, rate: 20 },
+    'PPS-CF': { density: 1.3, rate: 14 }
   };
   // A print of the drawn volume cm3 (walls as printed, solid parts at their fill) in a filament.
   const print = (id, description, pieces, cm3, filament, note) => {
@@ -71,6 +72,16 @@ Wiring.bomTower = (function () {
     mi('mi-brackets', 'Brackets of aluminium angle: limit switches, -TB3 rail bracket, outside probe arm', 'tube laser'),
     mi('mi-site-frame', 'Site base frame of 60 x 60 SHS with the climate unit cradle, galvanised', 'site context, own design not drawn yet'),
     mi('mi-sun-shield', 'Sun shield, 2 mm aluminium, white powder coat, on the four rear lugs of the box', 'site context'),
+    // Additions to the Metal Industry scope (user 2026-11-26: no printed parts in the rotation or in
+    // holding the camera, optics and mirror); the 8000 EUR quote may not include them.
+    mi('mi-head-rim', 'Head rim ring r 191.2..200.2 x 15: three 5 mm aluminium rings (sheet laser), stacked and screwed to the floor ring, tapped M5 for the head tube screws', 'ADDITION to the quoted scope (was a print)'),
+    mi('mi-skirt-ring', 'Skirt ring r 185.8..200.9 x 3 aluminium (sheet laser, edges deburred) on five 20 x 20 x 2 angle clips riveted through the head tube', 'ADDITION (was a print)'),
+    mi('mi-window-pocket', 'Window pocket: top wall (rain hood), sill and side walls, 2 mm aluminium plates (sheet laser) riveted on angle strips and screwed to the window frame', 'ADDITION (was a print)'),
+    mi('mi-loop-hub-post', 'Cable loop hub (aluminium tube D92 x 3, tube laser, on three angle clips under the base disc) and post (12 x 12 x 1.5 aluminium square tube on the bottom deck)', 'ADDITION (were prints)'),
+    mi('mi-gearbox-spacer', 'Spacer on the gearbox output, turned aluminium D72 x 25.5 (PoC shape)', 'ADDITION (was printed in the PoC)'),
+    mi('mi-camera-cradle', 'Camera cradle for the a9 III with the 1.4x teleconverter: aluminium plates (sheet laser) screwed together, turned 1/4 in screw boss', 'ADDITION; design open (scan-open-cradle)'),
+    mi('mi-lens-clamp', 'Lens support clamp: laser-cut aluminium half rings with rubber lining, screwed to a plate', 'ADDITION; design after the PoC part'),
+    mi('mi-mirror-mount', 'Mirror mount and fixing plug: aluminium plates (sheet laser) and a turned boss for the mirror holder, screwed', 'ADDITION; design after the PoC part'),
 
     // Glass and its seat.
     item({
@@ -96,38 +107,31 @@ Wiring.bomTower = (function () {
       source: 'frigopartners.com 30.89 EUR (in stock); aio.lv 22.49 EUR incl. taxes', note: 'one can for both units'
     }),
 
-    // Prints: ASA for the parts in the sun and the unloaded ducts, PAHT-CF for the parts that carry
-    // a load or hold the optics, PC FR in the box (see the filament lines).
-    print('print-riser', 'Supply riser duct, 2 mm walls: segment 1 (r 108..150 x 40 deg, 450 mm) split in two for the 325 mm build height, transition, step and top segments', 5, 462, 'ASA', 'drawn as four segments (site-riser-narrow); no load, 40 K under the HDT'),
-    print('print-feed', 'Air-curtain feed: ring plenum r 160..180 x 95 (2 mm walls) in three 120 deg arcs, riser box and flat nozzle', 5, 470, 'ASA', 'the D360 ring does not fit the 350 x 320 bed in one piece'),
-    print('print-top-cap', 'Top cap ring r 165..173.5 x 30, four segments', 4, 123, 'ASA', '136 cm3 solid at 90 %'),
-    print('print-head-rim', 'Head rim ring r 191.2..200.2 x 15, five segments, heat-set inserts for the head tube screws', 5, 169, 'PAHT-CF', 'carries the head tube: stiff, low creep; printed solid'),
-    print('print-skirt-ring', 'Skirt ring r 185.8..200.9 x 30 in the skirt bottom, five segments', 5, 358, 'ASA', '550 cm3 at 65 % (4 walls, 40 % infill); outside in the sun: light grey or white'),
-    print('print-window-pocket', 'Window pocket (rain hood, side walls, sill), 2 mm walls', 1, 23, 'ASA', 'outside in the sun: light grey or white'),
-    print('print-port-flanges', 'Port stub flange pairs (supply D108, return D86), on EPDM gaskets', 4, 85, 'ASA', 'outer flanges in the sun'),
-    print('print-loop', 'Cable loop hub (ring r 40..46) and post', 2, 58, 'ASA', ''),
-    print('print-switch-brackets', 'Limit switch brackets (if not aluminium angle)', 2, 23, 'ASA', ''),
-    print('print-camera-cradle', 'Camera cradle for the a9 III with the 1.4x teleconverter (remake of the PoC cradle)', 1, 154, 'PAHT-CF', 'holds the camera: stiff, low creep; design open (scan-open-cradle); volume estimated'),
-    print('print-lens-clamp', 'Lens support clamp as the PoC', 1, 92, 'PAHT-CF', 'PoC design; volume estimated'),
-    print('print-mirror-mount', 'Mirror mount and fixing plug as the PoC', 2, 269, 'PAHT-CF', 'holds the mirror angle; that the PoC part is printed is assumed, to confirm; volume estimated'),
-    print('print-gearbox-spacer', 'Spacer on the gearbox output (PET-CF in the PoC)', 1, 31, 'PAHT-CF', ''),
+    // Prints (user 2026-11-26): the supply air path in blue ASA, the return in red ASA (see the
+    // filament lines); the box prints are in the box BOM.
+    print('print-riser', 'Supply riser duct, 2 mm walls: segment 1 (r 108..150 x 40 deg, 450 mm) split in two for the 325 mm build height, transition, step and top segments', 5, 462, 'ASA blue', 'drawn as four segments (site-riser-narrow)'),
+    print('print-feed', 'Air-curtain feed: ring plenum r 160..180 x 95 (2 mm walls) in three 120 deg arcs, riser box and flat nozzle', 5, 470, 'ASA blue', 'the D360 ring does not fit the 350 x 320 bed in one piece'),
+    print('print-top-cap', 'Top cap ring r 165..173.5 x 30 with the channel to the floor slot, four segments', 4, 123, 'ASA blue', '136 cm3 solid at 90 %'),
+    print('print-port-flanges-supply', 'Supply port stub flange pair (D108) on EPDM gaskets', 2, 50, 'ASA blue', ''),
+    print('print-port-flanges-return', 'Return port stub flange pair (D86) on EPDM gaskets', 2, 33, 'ASA red', ''),
+    print('print-conduit-ports', 'Return conduit adapters at the box and tower stubs and the box conduit stub (D62)', 3, 100, 'ASA red', 'replace the bought conduit fittings'),
     item({
-      id: 'filament-asa', group: 'prints', description: 'ASA filament 1.75 mm, 1 kg, light grey or white: the ASA prints above (1.71 kg) plus 15 %',
-      partNo: '3DJAKE ASA (CLP-ASA-...-1000-175)', qtyPerUnit: 2, unit: 'kg', responsibility: 'bought', supplier: '3DJake (HU)',
-      unitPriceEur: HUF(NET(6846, 0.27)), stock: '1168 in stock (black); white and light grey listed', leadTime: 'days',
-      source: '3djake.com 2026-11-25: 6 846 HUF incl. VAT per kg (sale, regular 9 780 HUF)', note: 'about 86 h of printing per unit; UV and weather resistant, HDT 100 C (0.45 MPa), 0.45 % moisture'
+      id: 'filament-asa-blue', group: 'prints', description: 'ASA filament blue 1.75 mm, 1 kg: the blue ASA prints above (1.18 kg) plus 15 %',
+      partNo: 'Fiberlogy ASA Blue 1 kg', qtyPerUnit: 1.36, unit: 'kg', responsibility: 'bought', supplier: '3DJake (HU)',
+      unitPriceEur: HUF(NET(8850, 0.27)), stock: '9 in stock', leadTime: 'days',
+      source: '3djake.com 2026-11-26: 8 850 HUF incl. VAT per kg (sale, regular 12 644 HUF)', note: 'about 59 h of printing per unit; the box prints of the supply path take the same filament (box BOM)'
     }),
     item({
-      id: 'filament-paht-cf', group: 'prints', description: 'Bambu Lab PAHT-CF filament 1.75 mm, 0.5 kg spool: the PAHT-CF prints above (0.79 kg) plus 15 %',
-      partNo: 'Bambu Lab PAHT-CF black 0.5 kg', qtyPerUnit: 0.9, unit: 'kg', responsibility: 'bought', supplier: '3DJake (HU)',
-      unitPriceEur: HUF(NET(42247, 0.27)), stock: '271 in stock', leadTime: 'days',
-      source: '3djake.com 2026-11-25: 21 124 HUF incl. VAT per 0.5 kg (42 247 HUF/kg)', note: 'about 66 h of printing per unit; HDT 194 C (0.45 MPa), 0.88 % moisture (PA12 base), hardened nozzle, dry before use'
+      id: 'filament-asa-red', group: 'prints', description: 'ASA filament red 1.75 mm, 1 kg: the red ASA prints above (0.14 kg) plus 15 %',
+      partNo: 'Fiberlogy ASA Red 1 kg', qtyPerUnit: 0.17, unit: 'kg', responsibility: 'bought', supplier: '3DJake (HU)',
+      unitPriceEur: HUF(NET(8850, 0.27)), stock: 'listed, count not shown', leadTime: 'days',
+      source: '3djake.com 2026-11-26: 8 850 HUF incl. VAT per kg (sale, regular 12 644 HUF)', note: 'one spool covers both units'
     }),
     item({
-      id: 'filament-pc-fr', group: 'prints', description: 'Bambu Lab PC FR filament 1.75 mm, 1 kg (UL 94 V-0): the prints in the box, here the filter cassette (0.11 kg) plus 15 %',
-      partNo: 'Bambu Lab PC FR 1 kg', qtyPerUnit: 0.13, unit: 'kg', responsibility: 'bought', supplier: '3DJake (HU)',
-      unitPriceEur: HUF(NET(20067, 0.27)), stock: '0 at 3DJake HU (pre-order)', leadTime: 'restock',
-      source: '3djake.com 2026-11-25: 20 067 HUF incl. VAT per kg (10 % off)', note: 'in stock alternative with V-0: FormFutura ABSpro Flame Retardant (PC-ABS), about 70 USD/kg excl. VAT at 3DJake; the box prints of the box BOM take the same filament'
+      id: 'filament-pps-cf', group: 'prints', description: 'Bambu Lab PPS-CF black 1.75 mm, 0.75 kg (UL 94 V-0): the filter cassette (0.12 kg) plus 15 %',
+      partNo: 'Bambu Lab PPS-CF black 0.75 kg', qtyPerUnit: 0.14, unit: 'kg', responsibility: 'bought', supplier: '3DJake (HU)',
+      unitPriceEur: HUF(NET(70609, 0.27)), stock: '0 at 3DJake HU ("in stock from February 05", orderable)', leadTime: 'restock',
+      source: '3djake.com 2026-11-26: 52 957 HUF incl. VAT per 0.75 kg (70 609 HUF/kg)', note: 'the other PPS-CF prints (hose bulkhead, fan mounts, duct stand-off) are in the box BOM'
     }),
 
     // Seals.
@@ -189,7 +193,6 @@ Wiring.bomTower = (function () {
       qtyPerUnit: 0.4, unit: 'm', responsibility: 'bought', supplier: 'Buerklin', unitPriceEur: Math.round(NET(30.99, 0.19) * 100) / 100, stock: '',
       source: 'buerklin.com: 30.99 EUR/m incl. VAT at 1 m; Lapp SILVYN FPAS 67/56 21.92 EUR/m (on request)', note: ''
     }),
-    item({ id: 'conduit-ends', group: 'hose-conduit', description: 'Conduit ends on the D62 box stub and the tower stub (fitting or printed adapter with clamp)', qtyPerUnit: 2, responsibility: 'bought', unitPriceEur: 8, source: 'estimate', note: 'type open' }),
     item({ id: 'braid-sleeve', group: 'hose-conduit', description: 'Tinned copper braid sleeve 25 mm over the tower signal cables in the conduit', qtyPerUnit: 0.6, unit: 'm', responsibility: 'bought', unitPriceEur: 5, source: 'emc-braid (DECISIONS): about 5 EUR/m', note: 'bonded at the box wall (SK 35-D, box BOM) and at the tower stub' }),
 
     // Sensors and heaters in the tower (no lights are drawn in the tower).
@@ -236,7 +239,7 @@ Wiring.bomTower = (function () {
       qtyPerUnit: 1, responsibility: 'bought', supplier: 'Spareto (HU prices)', unitPriceEur: Math.round(NET(7.55, 0.27) * 100) / 100, stock: 'dispatch next working day', leadTime: '1-8 days',
       source: 'spareto.com 2026-11-25: CU 1919 7.55 EUR incl. 27 % VAT (CUK 1919 with carbon 14.63 EUR); fits Toyota Yaris, Corolla, RAV4 2005 on and others, so stocked widely', note: 'user 2026-11-25: a car cabin filter, cheaper; changed once a year'
     }),
-    print('filter-cassette', 'Filter cassette on the suction duct: box 38 x 202 x 223 mm, 3 mm walls, inlet and outlet faces open to the duct, door-side lid', 1, 92, 'PC FR', 'in the box near the electronics: flame rated')
+    print('filter-cassette', 'Filter cassette on the suction duct: box 38 x 202 x 223 mm, 3 mm walls, inlet and outlet faces open to the duct, door-side lid', 1, 92, 'PPS-CF', 'shape matters (the filter seal); UL 94 V-0 in the box')
   ];
 
   return { units: 2, items };

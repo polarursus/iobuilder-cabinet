@@ -33,15 +33,18 @@ Wiring.project = {
       // the S3D enclosure (RAL 7035), the galvanised mounting plate and rails and the grey ducts
       // are the engine defaults.
       // Colour code of the unit (user 2026-11-26): the outer housing white powder coat, the inner
-      // metal grey powder coat, the linings K-Flex, the printed parts black PPS, the air paths
-      // tinted supply blue and return red. The S3D box keeps its RAL 7035, bought parts their
-      // own colours.
+      // metal grey powder coat (also the parts of the rotation and the optics holders, which are
+      // metal), the linings K-Flex, the prints of the supply air path blue ASA and of the return
+      // red ASA, the other prints black PPS-CF, the air paths tinted supply blue and return red.
+      // The S3D box keeps its RAL 7035, bought parts their own colours.
       materials: {
         refs: {
           EC1: 'stainless-brushed',
           'GQ1-gasket': 'plastic-dark',
-          'GQ1-seat': 'pps-black', 'GQ1-cassette': 'pps-black', 'GQ2-mount': 'pps-black', 'GQ3-mount': 'pps-black', 'duct-standoff': 'pps-black',
-          'GQ1-transition': 'pps-supply', 'cold-duct': 'pps-supply'
+          'GQ1-cassette': 'pps-black', 'GQ2-mount': 'pps-black', 'GQ3-mount': 'pps-black', 'duct-standoff': 'pps-black',
+          'hose-nut': 'pps-black', 'hose-flange': 'pps-black', 'hose-bulkhead-flange': 'pps-black',
+          'GQ1-seat': 'pps-supply', 'GQ1-transition': 'pps-supply', 'cold-duct': 'pps-supply',
+          'conduit-flange': 'pps-return'
         },
         rules: [
           // outer housing
@@ -52,14 +55,14 @@ Wiring.project = {
           { id: 'tower-tube-metal', own: ['steel-dark', 'aluminium'], preset: 'powder-grey' },
           // insulation
           { id: ['tower-body-lining', 'head-lining', 'head-window-sleeve', 'tower-floor'], preset: 'kflex' },
-          // printed parts
-          { id: ['head-rim', 'head-skirt-ring', 'head-window-pocket', 'tower-top-cap', 'tower-loop-hub', 'tower-loop-post'], preset: 'pps-black' },
+          // metal parts of the rotation and the optics holders
+          { id: ['head-rim', 'head-skirt-ring', 'head-window-pocket', 'tower-loop-hub', 'tower-loop-post', 'poc-spacer', 'poc-mirror-mount'], preset: 'powder-grey' },
           // air paths: supply (hose, riser, plenum and nozzle) and return (conduit); the port
           // stubs by primitive: supply tube and flange, return tube and flange
-          { id: ['tower-supply-riser', 'head-nozzle', 'head-feed-bypass'], preset: 'pps-supply' },
+          { id: ['tower-supply-riser', 'head-nozzle', 'head-feed-bypass', 'tower-top-cap'], preset: 'pps-supply' },
           { id: 'link-supply-hose', preset: 'hose-supply' },
           { id: 'link-return-conduit', preset: 'conduit-return' },
-          { id: 'tower-port-stubs', prims: ['metal-supply', 'pps-black', 'metal-return', 'pps-black'] }
+          { id: 'tower-port-stubs', prims: ['metal-supply', 'pps-supply', 'metal-return', 'pps-return'] }
         ]
       },
       // Exploded view of the tower (engine/cabinet3d-explode.js): lift = step x spacing x slider.
@@ -78,11 +81,11 @@ Wiring.project = {
           { id: 'head-lining', step: 17.4, label: 'Head lining' },
           { id: ['head-tube', 'head-lid', 'head-skirt-ring', 'head-screws', 'head-bond-braids', 'head-ptc-heater', 'head-ntc-glass'], prefix: 'head-window-', step: 16.8, label: 'Head tube with the welded lid, skirt ring and window' },
           { id: ['head-nozzle', 'head-feed-bypass'], step: 13, label: 'Air-curtain feed: ring plenum and nozzle' },
-          { id: ['head-floor', 'head-rim'], step: 12.6, label: 'Head floor ring and PPS rim' },
+          { id: ['head-floor', 'head-rim'], step: 12.6, label: 'Head floor ring and aluminium rim' },
           { prefix: 'poc-mirror', id: 'scan-mirror', step: 12.6, label: 'Mirror and mount' },
           { id: 'tower-body-lining', step: 12.2, label: 'Body tube lining' },
           { id: ['tower-body-tube', 'tower-port-stubs', 'tower-bond-point', 'tower-joints'], step: 11.6, label: 'Body tube with the stubs' },
-          { id: 'tower-top-cap', step: 6.5, label: 'Top cap (PPS)' },
+          { id: 'tower-top-cap', step: 6.5, label: 'Top cap (blue ASA)' },
           { id: 'poc-platform', step: 5.8, label: 'Rotating platform (PoC)' },
           { id: 'poc-bearing-housing', step: 5.2, label: 'Bearing 61840 and housing (PoC)' },
           { id: 'tower-top-deck', step: 4.8, label: 'Top deck' },

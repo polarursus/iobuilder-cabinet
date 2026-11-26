@@ -22,14 +22,14 @@ Wiring.towerParams = (function () {
   const up = (y) => y + dz;
   // A bought round tube: outside diameter and wall; rIn, rOut and the lining face lin.
   const steelTube = (od, wall) => ({ od, wall, rOut: od / 2, rIn: od / 2 - wall, lin: od / 2 - wall - insul });
-  // Radial gap between the rotating skirt and the body tube where the PPS skirt ring closes it.
+  // Radial gap between the rotating skirt and the body tube where the aluminium skirt ring closes it.
   const gap = 8;
 
   // Body: one stationary steel tube 355.6 x 4.0, white powder coat, screwed to the plinth lugs;
   // it carries the hose and conduit stubs and comes off after the head. Its lining face (r 154.8)
   // leaves r 150 for the inner frame against the tube's tolerance. Head: thin steel tube
   // 406.4 x 2.0 (steel on steel keeps the skirt gap over temperature), white powder coat, over the
-  // body; a PPS ring in the skirt bottom closes the 23.4 mm between them to the 8 mm gap and holds
+  // body; an aluminium ring in the skirt bottom closes the 23.4 mm between them to the 8 mm gap and holds
   // the thin tube round there.
   const body = Object.assign(steelTube(355.6, 4.0), { y0: 20, y1: up(881), screwY: 60, frameR: 150 });
   const headTube = steelTube(406.4, 2.0);
@@ -42,7 +42,7 @@ Wiring.towerParams = (function () {
     body,
     screws: { n: 6, phi0: 30, d: 6 },
     floorTop: 134,
-    // Top cap: a PPS ring between the PoC platform (r 163.3) and the body tube, open over the
+    // Top cap: a printed ring between the PoC platform (r 163.3) and the body tube, open over the
     // riser top, where the head floor arc slot takes the air in.
     topCap: { rIn: 165, rOut: body.rIn - 0.3, y0: up(851), y1: up(881), chIn: 166, chOut: 172.5, chBottom: up(853) },
     // Decks at the PoC plate heights: the bottom deck inside the frame radius, the top deck just
@@ -54,19 +54,19 @@ Wiring.towerParams = (function () {
       supply: { y: S.ports.hose.towerY, rIn: S.ports.hose.stubIn, rStub: S.ports.hose.stubOut, rHoseOut: S.ports.hose.od / 2 },
       ret: { y: S.ports.conduit.towerY, rIn: S.ports.conduit.stubIn, rStub: S.ports.conduit.stubOut, rConduitOut: S.ports.conduit.od / 2 }
     },
-    // Head: flat floor ring on the PoC platform with a PPS rim ring; the head tube is screwed to
-    // the rim and hangs over the body tube top as a skirt (skirtY0), a PPS ring in its bottom;
+    // Head: flat floor ring on the PoC platform with an aluminium rim ring; the head tube is screwed to
+    // the rim and hangs over the body tube top as a skirt (skirtY0), a 3 mm aluminium ring on clips in its bottom;
     // the tube is cut at the roof slope, high over the window (phi 180), and a flat steel plate
     // is welded on as the lid; top, tubeTop and innerTop are the heights at the window edge.
     head: {
       floorY: up(885.7), floorT: 4, floorRin: 164, floorRout: headTube.rIn - 1, rimT: 9, rimTop: up(905),
       rIn: headTube.rIn, rOut: headTube.rOut, lin: headTube.lin, od: headTube.od, wall: headTube.wall, skirtY0: up(781),
-      skirtRing: { rIn: body.rOut + gap, h: 30 },
+      skirtRing: { rIn: body.rOut + gap, h: 3, clips: 5 },
       wallY0: up(889.7), innerTop: up(1225), tubeTop: up(1257), top: up(1259), lidT: 2, screwY: up(897),
       roof: { deg: 7, phi: 180 }
     },
     // Window recessed into the head tube: nothing on the rotating head stands out of the tube
-    // (unfenced operation). The pocket (pocketHalf, a PPS print) runs from the tube surface back
+    // (unfenced operation). The pocket (pocketHalf, aluminium plates) runs from the tube surface back
     // to the bezel plane frameZ0, set so the frame corners stay inside the tube; its top wall is
     // the rain hood, its sill drains outwards. The pane is a 6.6 x 6.6 in square camera filter
     // glass (user 2026-11-23) held by a 4 mm bezel lip per side.
@@ -92,13 +92,13 @@ Wiring.towerParams = (function () {
     // Working sector of the camera: 180 deg centred on home, facing away from the box.
     sector: 180,
     // Cable loop under the tube's base disc, between the bottom deck and the disc: a flat spiral
-    // band of one turn from a PPS hub on the disc (r loop.rIn) to a PPS post on the bottom deck
+    // band of one turn from an aluminium hub on the disc (r loop.rIn) to an aluminium post on the bottom deck
     // (r loop.rOut, fixedPhi); the cables go down through the deck beside the post.
     loop: { y: up(381), h: 26, rIn: 48, rOut: 92, turns: 1, fixedPhi: -38 },
     // Cam at the back of the tube at home; the switches 5 deg beyond each end of travel, at the
     // sides, clear of the riser (phi 0) and the posts.
     limits: { camPhi: 180, over: 5 },
-    // Supply riser (PPS, printed in three parts): from just under the supply port up the annulus
+    // Supply riser (blue ASA, printed in parts): from just under the supply port up the annulus
     // beside the rotating tube (40 deg wide), widening under the top deck to 120 deg and stepping
     // out in two steps past the top deck and the 61840 housing into the opening of the top cap
     // under the head floor slot; every joint passes at least the top segment's cross-section.

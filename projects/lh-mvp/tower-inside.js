@@ -54,7 +54,7 @@ Wiring.siteParts.inside = (function () {
   const low = P.riser.segments[0];
   const riserMid = (low.rIn + low.rOut) / 2;
   add({
-    id: 'tower-port-stubs', material: 'aluminium', label: 'Tower port stubs', colour: '#6d7680', dims: `supply at Y ${sp.y}, return at Y ${rp.y}; galvanised 76.1 x 2 / 60.3 x 2 tube, clamped in the wall by PPS flange pairs on EPDM gaskets`,
+    id: 'tower-port-stubs', material: 'aluminium', label: 'Tower port stubs', colour: '#6d7680', dims: `supply at Y ${sp.y}, return at Y ${rp.y}; galvanised 76.1 x 2 / 60.3 x 2 tube, clamped in the wall by printed flange pairs on EPDM gaskets (supply blue ASA, return red ASA)`,
     prims: [
       { pipe: { rIn: sp.rIn, rOut: sp.rStub, a: [0, sp.y, riserMid], b: [0, sp.y, stubOut] } },
       { pipe: { rIn: sp.rStub, rOut: sp.rStub + 14, a: [0, sp.y, rO], b: [0, sp.y, rO + 4] } },
@@ -64,7 +64,7 @@ Wiring.siteParts.inside = (function () {
   });
 
   // Cable loop under the tube's base disc, between the bottom deck and the disc: a flat spiral
-  // band of one turn from a PPS hub hanging from the disc to a PPS post on the bottom deck; the
+  // band of one turn from an aluminium hub hanging from the disc to an aluminium post on the bottom deck; the
   // camera, window and PTC cables come down inside the tube through a grommet in the disc and
   // leave through the deck beside the post into the motor space and the conduit.
   const L = P.loop;
@@ -79,13 +79,13 @@ Wiring.siteParts.inside = (function () {
   }
   add({ id: 'tower-cable-loop', label: 'Cable loop to the rotating part under the base disc (camera data, 12 V, T/RH, NTCs, PTC)', colour: '#d0782b', moves: 'flexible', dims: `flat spiral band r ${L.rIn}..${L.rOut}, ${L.turns} turn for +-${P.travel} deg travel, ${L.h} mm high at Y ${Math.round(L.y)}`, prims: [{ tube: { r: 5, curve: true, points: loop } }] });
   add({
-    id: 'tower-loop-hub', material: 'plastic-dark', label: 'Cable loop hub (PPS) under the base disc', colour: '#3a3d42', moves: 'rotating',
-    dims: `ring r ${L.rIn - 8}..${L.rIn - 2} hanging from the disc to Y ${Math.round(L.y - L.h / 2)}, clamps the band's inner end`,
-    prims: [{ ring: { rIn: L.rIn - 8, rOut: L.rIn - 2, y0: L.y - L.h / 2, y1: U.y0 } }]
+    id: 'tower-loop-hub', material: 'aluminium', label: 'Cable loop hub (aluminium tube ring) under the base disc', colour: '#8e9398', moves: 'rotating',
+    dims: `aluminium tube D${2 * (L.rIn - 2)} x 3 cut on the tube laser, hanging from the disc to Y ${Math.round(L.y - L.h / 2)} on three angle clips, clamps the band's inner end`,
+    prims: [{ ring: { rIn: L.rIn - 5, rOut: L.rIn - 2, y0: L.y - L.h / 2, y1: U.y0 } }]
   });
   add({
-    id: 'tower-loop-post', material: 'plastic-dark', label: 'Cable loop post (PPS) on the bottom deck', colour: '#3a3d42',
-    dims: 'clamps the band\'s outer end; the cables pass the deck beside it',
+    id: 'tower-loop-post', material: 'aluminium', label: 'Cable loop post (aluminium square tube) on the bottom deck', colour: '#8e9398',
+    dims: '12 x 12 x 1.5 aluminium square tube (tube laser) screwed to the deck, clamps the band\'s outer end; the cables pass the deck beside it',
     prims: [{ box: [post[0] - 6, post[0] + 6, deckTop, L.y + L.h / 2, post[1] - 6, post[1] + 6] }]
   });
 
@@ -131,7 +131,7 @@ Wiring.siteParts.inside = (function () {
   // Limit switches where the cam stands at each end of travel plus the overtravel.
   const C = P.limits;
   const ends = [C.camPhi - P.travel - C.over, C.camPhi + P.travel + C.over];
-  add({ id: 'tower-limit-switches', label: `Limit switches BG1 / BG2 (+-${P.travel + C.over} deg)`, colour: '#f0c22c', dims: `at ${ends.join(' and ')} deg, the cam at ${C.camPhi} deg at home; brackets from aluminium angle or PPS`, prims: ends.map((phi) => ({ box: [-9, 9, deckTop, deckTop + 40, 113, 143], rotY: phi })) });
+  add({ id: 'tower-limit-switches', label: `Limit switches BG1 / BG2 (+-${P.travel + C.over} deg)`, colour: '#f0c22c', dims: `at ${ends.join(' and ')} deg, the cam at ${C.camPhi} deg at home; brackets from aluminium angle (tube laser)`, prims: ends.map((phi) => ({ box: [-9, 9, deckTop, deckTop + 40, 113, 143], rotY: phi })) });
   add({ id: 'tower-limit-cam', label: 'Limit cam on the tube base disc (sheet laser, screwed)', colour: '#f0c22c', moves: 'rotating', prims: [{ box: [-8, 8, P.tube.y0 + P.tube.base, P.tube.y0 + P.tube.base + 12, P.tube.rOut - 10, 113], rotY: C.camPhi }] });
 
   // 12 V converter TB3 on a short DIN rail under the bottom deck, on the far face of the motor
