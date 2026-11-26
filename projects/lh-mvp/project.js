@@ -70,16 +70,16 @@ Wiring.project = {
       // window, air-curtain feed, head floor and mirror, body tube with its stubs, top cap,
       // platform, bearing, top deck, camera and lens out of the tube top, rotating tube, spacer;
       // the plinth with its lugs, the motor space, the posts, the riser, the cable loop and the
-      // cables stay. The steps also set the distance: each group clears the one under it at 1, and
-      // each lining is drawn 60 mm out of the top of its tube. Rules by id and id prefix, so a
-      // reshaped part keeps its place.
+      // cables stay. The steps also set the distance: each group clears the one under it at 1; the
+      // body lining is drawn 60 mm out of the top of its open tube, the head lining stays in the
+      // head tube (glued in under the welded lid, and wider than the skirt ring's opening). Rules
+      // by id and id prefix, so a reshaped part keeps its place.
       explode: {
         title: 'Explode tower',
         spacing: 100,
         note: 'air result shows the assembled tower',
         steps: [
-          { id: 'head-lining', step: 17.4, label: 'Head lining' },
-          { id: ['head-tube', 'head-lid', 'head-skirt-ring', 'head-screws', 'head-bond-braids', 'head-ptc-heater', 'head-ntc-glass'], prefix: 'head-window-', step: 16.8, label: 'Head tube with the welded lid, skirt ring and window' },
+          { id: ['head-tube', 'head-lid', 'head-lining', 'head-skirt-ring', 'head-screws', 'head-bond-braids', 'head-ptc-heater', 'head-ntc-glass'], prefix: 'head-window-', step: 16.8, label: 'Head tube with the welded lid, lining, skirt ring and window' },
           { id: ['head-nozzle', 'head-feed-bypass'], step: 13, label: 'Air-curtain feed: ring plenum and nozzle' },
           { id: ['head-floor', 'head-rim'], step: 12.6, label: 'Head floor ring and aluminium rim' },
           { prefix: 'poc-mirror', id: 'scan-mirror', step: 12.6, label: 'Mirror and mount' },
