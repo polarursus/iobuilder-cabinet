@@ -31,7 +31,13 @@ Wiring.cabinet3dPbr = (function () {
     grass: { col: `${PH}sparse_grass_diff_1k.jpg`, rough: `${PH}sparse_grass_rough_1k.jpg`, nor: `${PH}sparse_grass_nor_gl_1k.jpg`, tile: 2000, colour: 'replace', normal: 1, roughMix: 1, mean: [79, 61, 21], target: [92, 108, 52], dry: [138, 128, 84] },
     brushed: { col: `${AC}Metal012/Metal012_1K-JPG_Color.jpg`, rough: `${AC}Metal012/Metal012_1K-JPG_Roughness.jpg`, nor: `${AC}Metal012/Metal012_1K-JPG_NormalGL.jpg`, tile: 900, colour: 'modulate', normal: 0.6, roughMix: 0.3 },
     powder: { rough: `${AC}Metal027/Metal027_1K-JPG_Roughness.jpg`, nor: `${AC}Metal027/Metal027_1K-JPG_NormalGL.jpg`, tile: 700, normal: 0.45, roughMix: 0.45 },
-    rubber: { col: `${AC}Rubber004/Rubber004_1K-JPG_Color.jpg`, rough: `${AC}Rubber004/Rubber004_1K-JPG_Roughness.jpg`, nor: `${AC}Rubber004/Rubber004_1K-JPG_NormalGL.jpg`, tile: 750, colour: 'modulate', normal: 0.7, roughMix: 0.7 }
+    rubber: { col: `${AC}Rubber004/Rubber004_1K-JPG_Color.jpg`, rough: `${AC}Rubber004/Rubber004_1K-JPG_Roughness.jpg`, nor: `${AC}Rubber004/Rubber004_1K-JPG_NormalGL.jpg`, tile: 750, colour: 'modulate', normal: 0.7, roughMix: 0.7 },
+    // Generated sets (surface-textures.js), drawn in the working view too (always): powder coat
+    // orange peel, printed carbon-filled plastic, closed-cell foam skin.
+    peel: { gen: 'peel', tile: 24, normal: 0.2, roughMix: 0.35, always: true },
+    'peel-soft': { gen: 'peel', tile: 30, normal: 0.14, roughMix: 0.3, always: true },
+    carbon: { gen: 'carbon', tile: 16, normal: 0.32, roughMix: 0.5, always: true },
+    skin: { gen: 'skin', tile: 20, normal: 0.42, roughMix: 0.4, always: true }
   };
 
   const textures = new Map();
@@ -59,6 +65,7 @@ Wiring.cabinet3dPbr = (function () {
       jobs.push(one(url, colour));
     };
     Object.values(SETS).forEach((s) => {
+      if (s.gen) return;
       once(s.col, true);
       once(s.rough, false);
       once(s.nor, false);
@@ -68,10 +75,33 @@ Wiring.cabinet3dPbr = (function () {
     return loading;
   }
 
+  // the maps of a generated set, made on first use
+  function generate(name) {
+    const s = SETS[name];
+    if (!s || !s.gen || s.rough) return;
+    const m = Wiring.surfaceTextures && Wiring.surfaceTextures.maps(s.gen);
+    if (!m) return;
+    const tex = (canvas) => {
+      const t = new THREE.CanvasTexture(canvas);
+      t.wrapS = THREE.RepeatWrapping;
+      t.wrapT = THREE.RepeatWrapping;
+      t.colorSpace = THREE.NoColorSpace;
+      t.anisotropy = 4;
+      return t;
+    };
+    s.rough = `gen:${s.gen}:rough`;
+    s.nor = `gen:${s.gen}:nor`;
+    if (!textures.has(s.rough)) textures.set(s.rough, tex(m.rough));
+    if (!textures.has(s.nor)) textures.set(s.nor, tex(m.nor));
+  }
+
   const ready = (name) => {
     const s = SETS[name];
+    if (s && s.gen) generate(name);
     return !!s && [s.col, s.rough, s.nor].every((u) => !u || textures.has(u));
   };
+  // a set drawn in the working view as well as with Render on
+  const always = (name) => !!SETS[name] && !!SETS[name].always;
 
   const linear = (v) => {
     const c = v / 255;
@@ -199,5 +229,5 @@ Wiring.cabinet3dPbr = (function () {
     };
   }
 
-  return { SETS, load, ready, uniforms, chunks, setDryness };
+  return { SETS, load, ready, always, uniforms, chunks, setDryness };
 })();

@@ -9,9 +9,11 @@ window.Wiring = window.Wiring || {};
 //   key       a preset name, or { default, colours: { rrggbb: preset } } for a converted model
 //             whose source colours stand for different materials
 //   where     the library part (parts/devices.js material), a site part (material), a fan entry,
-//             or the project (settings view3d.materials: { refs: { ref: key }, kinds: { kind:
-//             key }, presets: { name: { colour, roughness, metalness, env, texture, detail,
-//             scale, opacity } } }); refs win over the part, the part over the kind default
+//             or the project (settings view3d.materials: { refs: { ref: key }, rules: [{ id,
+//             prefix (one or a list), own (only where the part names one of these), prims:
+//             [key per primitive, null keeps], preset }], kinds: { kind: key }, presets: { name:
+//             { colour, roughness, metalness, env, texture, detail, scale, opacity } } }); refs
+//             win over the rules, the rules over the part, the part over the kind default
 // A preset without a colour keeps the part's own colour (the element-type colour of a box, the
 // source colour of a model). Colours are sRGB hex; three converts them (colour management on).
 Wiring.cabinet3dMaterials = (function () {
@@ -27,7 +29,21 @@ Wiring.cabinet3dMaterials = (function () {
     'plastic-dark': { colour: '#3a3d42', roughness: 0.5, env: 0.8, texture: 'grain', detail: 0.08, scale: 30 },
     'fan-black': { colour: '#2b2e33', roughness: 0.55, env: 0.8, texture: 'grain', detail: 0.08, scale: 20 },
     'powder-ral7035': { colour: '#cbd0cc', roughness: 0.6, env: 0.7, texture: 'powder', detail: 0.06, scale: 24, set: 'powder' },
-    'powder-white': { colour: '#ecebe6', roughness: 0.55, env: 0.7, texture: 'powder', detail: 0.05, scale: 24, set: 'powder' },
+    // Outer housing: white powder coat, fine orange peel, soft wear on the edges.
+    'powder-white': { colour: '#efeee9', roughness: 0.42, env: 0.75, texture: 'powder', detail: 0.04, scale: 24, set: 'peel', wear: true },
+    // Inner metal: grey powder coat.
+    'powder-grey': { colour: '#8e9398', roughness: 0.5, env: 0.8, texture: 'powder', detail: 0.05, scale: 24, set: 'peel-soft', wear: true },
+    // Closed-cell foam lining (K-Flex): skin, cut edges with their cells, adhesive back, joint tape.
+    kflex: { colour: '#1f2022', roughness: 0.82, env: 0.5, texture: 'foam', detail: 0.1, scale: 10, set: 'skin', foam: true },
+    // Printed parts: black PPS, matte with a carbon grain; the air paths tinted (supply blue,
+    // return red) so they read in the section too.
+    'pps-black': { colour: '#27282b', roughness: 0.74, env: 0.6, texture: 'grain', detail: 0.06, scale: 12, set: 'carbon' },
+    'pps-supply': { colour: '#2f6db5', roughness: 0.68, env: 0.6, texture: 'grain', detail: 0.05, scale: 12, set: 'carbon' },
+    'pps-return': { colour: '#b8463b', roughness: 0.68, env: 0.6, texture: 'grain', detail: 0.05, scale: 12, set: 'carbon' },
+    'hose-supply': { colour: '#2d64a8', roughness: 0.82, env: 0.5, texture: 'grain', detail: 0.1, scale: 10, set: 'rubber' },
+    'conduit-return': { colour: '#ad4036', roughness: 0.72, env: 0.55, texture: 'grain', detail: 0.08, scale: 10, set: 'rubber' },
+    'metal-supply': { colour: '#4d7fbf', metalness: 0.35, roughness: 0.45, env: 1.2, texture: 'spangle', detail: 0.05, scale: 120 },
+    'metal-return': { colour: '#bd5247', metalness: 0.35, roughness: 0.45, env: 1.2, texture: 'spangle', detail: 0.05, scale: 120 },
     powder: { roughness: 0.55, env: 0.7, texture: 'powder', detail: 0.05, scale: 24, set: 'powder' },
     'stainless-brushed': { colour: '#d3d7db', metalness: 0.7, roughness: 0.36, env: 1.6, texture: 'brushed', detail: 0.08, scale: 40, set: 'brushed' },
     aluminium: { colour: '#d6dadf', metalness: 0.55, roughness: 0.42, env: 1.5, texture: 'brushed', detail: 0.05, scale: 40, set: 'brushed' },
@@ -67,12 +83,42 @@ Wiring.cabinet3dMaterials = (function () {
   const settings = () => (Wiring.settings ? Wiring.settings.get('view3d.materials', {}) : {}) || {};
   const presetOf = (name) => Object.assign({}, PRESETS[name] || PRESETS[FALLBACK], (settings().presets || {})[name] || {});
 
-  // Preset name of an item: the project's ref override, the part's own key, the kind default.
-  function keyFor(ref, kind, own) {
+  // The project rule that names a preset for an item (ref, the part's own key, the primitive's
+  // index among the part's), or null.
+  const list = (v) => (v === undefined ? [] : [].concat(v));
+  function ruled(s, ref, own, prim) {
+    for (const r of s.rules || []) {
+      const ids = list(r.id);
+      const prefixes = list(r.prefix);
+      if (!ref || !(ids.includes(ref) || prefixes.some((p) => ref.startsWith(p)))) continue;
+      if (r.own && !list(r.own).includes(typeof own === 'string' ? own : '')) continue;
+      if (r.prims) {
+        const k = prim === undefined ? null : r.prims[prim];
+        if (k) return k;
+        continue;
+      }
+      if (r.preset) return r.preset;
+    }
+    return null;
+  }
+
+  // Preset name of an item: the project's ref override, its rules, the part's own key, the kind
+  // default. prim: the primitive's index within a site part (rules by primitive).
+  function keyFor(ref, kind, own, prim) {
     const s = settings();
     if (ref && s.refs && s.refs[ref]) return s.refs[ref];
+    const r = ruled(s, ref, own, prim);
+    if (r) return r;
     if (own) return own;
     return (s.kinds && s.kinds[kind]) || KINDS[kind] || FALLBACK;
+  }
+
+  // The colour of a see-through item (air ducts, lining) when the project's materials name a
+  // preset with a colour for it, or null.
+  function ghostColour(ref) {
+    const s = settings();
+    const key = (ref && s.refs && s.refs[ref]) || ruled(s, ref, null);
+    return key && presetOf(key).colour && PRESETS[key] ? presetOf(key).colour : null;
   }
 
   // Preset name of one source colour of a model ('rrggbb').
@@ -271,15 +317,18 @@ Wiring.cabinet3dMaterials = (function () {
   // procedural detail; the programs differ by that state, so the switch recompiles them.
   let rendered = false;
   const P = () => Wiring.cabinet3dPbr;
-  const usePbr = (set) => rendered && !!set && !!P() && P().ready(set);
+  // generated sets (always) draw in the working view as well
+  const usePbr = (set) => !!set && !!P() && (rendered || P().always(set)) && P().ready(set);
+  const D = () => Wiring.materialDetails;
   // ground pieces of the surroundings take the site's orthophoto as their colour when one is loaded
   const useOrtho = (ground) => !!ground && !!Wiring.siteOrtho && !!Wiring.siteOrtho.active();
 
-  function decorate(mat, tex, scale, detail, set, ground) {
+  function decorate(mat, tex, scale, detail, set, ground, flags) {
     mat.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, weather);
       if (usePbr(set)) {
         decoratePbr(shader, set, useOrtho(ground));
+        details(shader, flags);
         return;
       }
       if (tex) {
@@ -305,8 +354,22 @@ Wiring.cabinet3dMaterials = (function () {
           WEATHER
         ].join('\n'))
         .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n\tmetalnessFactor *= 1.0 - max( wxS, 0.6 * wxF );');
+      details(shader, flags);
     };
-    mat.customProgramCacheKey = () => (usePbr(set) ? `pbr-${set}${useOrtho(ground) ? '-ortho' : ''}` : tex ? 'triplanar-wx' : 'wx');
+    const extra = flags ? `${flags.wear ? '-wear' : ''}${flags.foam ? '-foam' : ''}` : '';
+    mat.customProgramCacheKey = () => `${usePbr(set) ? `pbr-${set}${useOrtho(ground) ? '-ortho' : ''}` : tex ? 'triplanar-wx' : 'wx'}${extra}`;
+  }
+
+  // Edge wear and foam details (material-details.js): after the colour and the roughness.
+  function details(shader, flags) {
+    const c = D() ? D().CHUNKS(flags) : null;
+    if (!c) return;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>\n${c.vertexPars}`)
+      .replace('#include <project_vertex>', `#include <project_vertex>\n${c.vertex}`);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>\n${c.fragmentPars}`)
+      .replace('#include <roughnessmap_fragment>', `${c.colour}\n#include <roughnessmap_fragment>\n${c.roughness}`);
   }
 
   function decoratePbr(shader, set, ortho) {
@@ -355,8 +418,9 @@ Wiring.cabinet3dMaterials = (function () {
         transparent: see, opacity: see ? opacity : 1, depthWrite: !see, vertexColors: !!o.vertexColors
       });
       m.userData.preset = name;
-      if (p.texture && PATTERNS[p.texture]) decorate(m, texture(p.texture), scale, p.detail || 0.05, p.set, o.ground);
-      else decorate(m, null, 0, 0, p.set, o.ground);
+      const flags = p.wear || p.foam ? { wear: !!p.wear, foam: !!p.foam } : null;
+      if (p.texture && PATTERNS[p.texture]) decorate(m, texture(p.texture), scale, p.detail || 0.05, p.set, o.ground, flags);
+      else decorate(m, null, 0, 0, p.set, o.ground, flags);
       cache.set(key, m);
     }
     return cache.get(key);
@@ -395,5 +459,5 @@ Wiring.cabinet3dMaterials = (function () {
 
   const setDryness = (d) => { if (P() && P().setDryness) P().setDryness(d); };
 
-  return { material, forItem, forModel, keyFor, sourceHex, has, setWeather, setRendered, setDryness, loadTextures, presets: () => Object.keys(PRESETS) };
+  return { material, forItem, forModel, keyFor, ghostColour, sourceHex, has, setWeather, setRendered, setDryness, loadTextures, presets: () => Object.keys(PRESETS) };
 })();

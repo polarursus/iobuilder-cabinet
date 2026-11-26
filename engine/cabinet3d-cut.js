@@ -100,6 +100,34 @@ Wiring.cabinet3dCut = (function () {
       return true;
     }
 
+    // Cells about 0.7 mm across on the cap of a closed-cell foam, from the world position.
+    function foamCap(mat) {
+      mat.onBeforeCompile = (shader) => {
+        shader.vertexShader = shader.vertexShader
+          .replace('#include <common>', '#include <common>\nvarying vec3 vCapWorld;')
+          .replace('#include <project_vertex>', '#include <project_vertex>\n\tvCapWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <common>', [
+            '#include <common>',
+            'varying vec3 vCapWorld;',
+            'float capHash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }'
+          ].join('\n'))
+          .replace('#include <color_fragment>', [
+            '#include <color_fragment>',
+            '\tvec3 an = abs( normalize( cross( dFdx( vCapWorld ), dFdy( vCapWorld ) ) ) );',
+            '\tvec2 p = ( an.x > 0.5 ? vCapWorld.yz : ( an.y > 0.5 ? vCapWorld.xz : vCapWorld.xy ) ) / 0.7;',
+            '\tvec2 i = floor( p ); vec2 f = fract( p ); float d1 = 8.0; float d2 = 8.0;',
+            '\tfor ( int y = -1; y <= 1; y ++ ) for ( int x = -1; x <= 1; x ++ ) {',
+            '\t\tvec2 g = vec2( float( x ), float( y ) );',
+            '\t\tfloat d = length( g + vec2( capHash( i + g ), capHash( i + g + 17.0 ) ) - f );',
+            '\t\tif ( d < d1 ) { d2 = d1; d1 = d; } else if ( d < d2 ) d2 = d;',
+            '\t}',
+            '\tdiffuseColor.rgb = mix( vec3( 0.04 ), vec3( 0.16 ), 1.0 - smoothstep( 0.0, 0.18, d2 - d1 ) );'
+          ].join('\n'));
+      };
+      mat.customProgramCacheKey = () => 'cap-foam';
+    }
+
     function clearCaps() {
       capRoot.children.slice().forEach((c) => {
         capRoot.remove(c);
@@ -133,11 +161,14 @@ Wiring.cabinet3dCut = (function () {
           });
         });
         const colour = new THREE.Color(hex).multiplyScalar(0.82);
-        const quad = new THREE.Mesh(capQuad, new THREE.MeshBasicMaterial({
+        const capMat = new THREE.MeshBasicMaterial({
           color: colour, side: THREE.DoubleSide, stencilWrite: true, stencilRef: 0,
           stencilFunc: THREE.NotEqualStencilFunc, stencilFail: THREE.KeepStencilOp,
           stencilZFail: THREE.ReplaceStencilOp, stencilZPass: THREE.ReplaceStencilOp
-        }));
+        });
+        // a foam lining's cut shows its cells (material-details.js), so its thickness reads
+        if (parts.some((src) => src.material.userData && src.material.userData.preset === 'kflex')) foamCap(capMat);
+        const quad = new THREE.Mesh(capQuad, capMat);
         quad.renderOrder = order + 1;
         quad.raycast = noRaycast;
         quad.frustumCulled = false;

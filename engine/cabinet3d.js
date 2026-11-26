@@ -279,8 +279,10 @@ Wiring.cabinet3d = (function () {
     INNER_BOXES.forEach(([list, kicker, listGroup, fill]) => (cab[list] || []).forEach((a) => {
       const section = a.on === 'door' ? 'door' : 'walls';
       const box = F.enc(a.x, a.y, a.w, a.h, a.z, a.z + a.d);
+      // the project's materials may tint a duct by its air path (supply, return)
+      const tint = Wiring.cabinet3dMaterials && Wiring.cabinet3dMaterials.ghostColour ? Wiring.cabinet3dMaterials.ghostColour(a.ref) : null;
       ctx.items.push({
-        section, kind: 'entry', ref: a.ref, fill: a.fill || fill, style: 'ghost', box,
+        section, kind: 'entry', ref: a.ref, fill: tint || a.fill || fill, style: 'ghost', box,
         meta: { kind: 'entry', ref: a.ref, label: a.title || a.ref, where: a.where || 'inside the enclosure', size: [a.w, a.h, a.d], note: a.note, kicker, listGroup }
       });
       if (a.label !== false) ctx.labels.push({ section, kind: 'device', lines: [a.title || a.ref], at: centre(box) });
@@ -400,6 +402,8 @@ Wiring.cabinet3d = (function () {
         color: item.fill, transparent: true, opacity: dashed ? 0.08 : 0.05, depthWrite: false
       }))));
     } else {
+      // a box's own frame for the surface details (edge wear, foam) of its material
+      if (item.shape !== 'cylinder' && Wiring.materialDetails) Wiring.materialDetails.tag(geo, 'box', {});
       obj = new THREE.Mesh(geo, Wiring.cabinet3dMaterials ? Wiring.cabinet3dMaterials.forItem(item) : material(`solid${item.fill}`, () => new THREE.MeshLambertMaterial({ color: item.fill })));
       obj.add(new THREE.LineSegments(edges, material('edge', () => new THREE.LineBasicMaterial({ color: EDGE, transparent: true, opacity: 0.7 }))));
     }

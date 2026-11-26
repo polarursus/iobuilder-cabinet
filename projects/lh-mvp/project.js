@@ -32,12 +32,35 @@ Wiring.project = {
       // the climate unit in brushed stainless steel, the PPS fan mounts and the gaskets dark grey;
       // the S3D enclosure (RAL 7035), the galvanised mounting plate and rails and the grey ducts
       // are the engine defaults.
+      // Colour code of the unit (user 2026-11-26): the outer housing white powder coat, the inner
+      // metal grey powder coat, the linings K-Flex, the printed parts black PPS, the air paths
+      // tinted supply blue and return red. The S3D box keeps its RAL 7035, bought parts their
+      // own colours.
       materials: {
         refs: {
           EC1: 'stainless-brushed',
-          'GQ1-seat': 'plastic-dark', 'GQ1-gasket': 'plastic-dark', 'GQ1-transition': 'plastic-dark',
-          'GQ2-mount': 'plastic-dark', 'GQ3-mount': 'plastic-dark', 'duct-standoff': 'plastic-dark'
-        }
+          'GQ1-gasket': 'plastic-dark',
+          'GQ1-seat': 'pps-black', 'GQ1-cassette': 'pps-black', 'GQ2-mount': 'pps-black', 'GQ3-mount': 'pps-black', 'duct-standoff': 'pps-black',
+          'GQ1-transition': 'pps-supply', 'cold-duct': 'pps-supply'
+        },
+        rules: [
+          // outer housing
+          { id: ['tower-body-tube', 'head-tube', 'head-lid', 'site-sun-shield'], preset: 'powder-white' },
+          // inner metal: decks, posts, the floor ring, the lugs inside the plinth, the limit cam,
+          // the rotating tube's journal ring and base plate (the tube itself stays stainless)
+          { id: ['tower-bottom-deck', 'tower-top-deck', 'tower-posts', 'head-floor', 'tower-plinth-lugs', 'tower-limit-cam'], preset: 'powder-grey' },
+          { id: 'tower-tube-metal', own: ['steel-dark', 'aluminium'], preset: 'powder-grey' },
+          // insulation
+          { id: ['tower-body-lining', 'head-lining', 'head-window-sleeve', 'tower-floor'], preset: 'kflex' },
+          // printed parts
+          { id: ['head-rim', 'head-skirt-ring', 'head-window-pocket', 'tower-top-cap', 'tower-loop-hub', 'tower-loop-post'], preset: 'pps-black' },
+          // air paths: supply (hose, riser, plenum and nozzle) and return (conduit); the port
+          // stubs by primitive: supply tube and flange, return tube and flange
+          { id: ['tower-supply-riser', 'head-nozzle', 'head-feed-bypass'], preset: 'pps-supply' },
+          { id: 'link-supply-hose', preset: 'hose-supply' },
+          { id: 'link-return-conduit', preset: 'conduit-return' },
+          { id: 'tower-port-stubs', prims: ['metal-supply', 'pps-black', 'metal-return', 'pps-black'] }
+        ]
       },
       // Exploded view of the tower (engine/cabinet3d-explode.js): lift = step x spacing x slider.
       // The order is the way the tower comes apart from above: head tube with its welded lid and

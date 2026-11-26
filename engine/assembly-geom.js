@@ -236,13 +236,25 @@ Wiring.assemblyGeom = (function () {
 
   // Group of the part's meshes, in world coordinates (item.frame: column-major 4 x 4 matrix of
   // the assembly frame); edges unless item.edges is false.
+  // The primitive's own frame on its geometry (material-details.js: edge wear, foam), for the
+  // shapes that have one: boxes and plates by their bounds, rings by their radii and heights.
+  function tagPrim(spec, g) {
+    const T = Wiring.materialDetails;
+    if (!T) return;
+    if (spec.ring) {
+      const r = spec.ring;
+      T.tag(g, 'ring', { rIn: r.rIn || 0, rOut: r.rOut, y0: r.y0, y1: r.y1, offset: spec.move || [0, 0, 0] });
+    } else if (spec.box || spec.plate) T.tag(g, 'box', {});
+  }
+
   function object(item) {
     const group = new THREE.Group();
     const m = new THREE.Matrix4().fromArray(item.frame);
-    item.prims.forEach((spec) => build(spec).forEach((g) => {
+    item.prims.forEach((spec, index) => build(spec).forEach((g) => {
+      tagPrim(spec, g);
       g.applyMatrix4(m);
       const own = spec.material || item.material;
-      const key = Wiring.cabinet3dMaterials ? Wiring.cabinet3dMaterials.keyFor(item.ref, 'site', own) : own;
+      const key = Wiring.cabinet3dMaterials ? Wiring.cabinet3dMaterials.keyFor(item.ref, 'site', own, index) : own;
       const mesh = new THREE.Mesh(g, material(spec.colour || item.fill, spec.alpha !== undefined ? spec.alpha : item.alpha, key));
       if (item.edges !== false) mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 28), edgeMaterial()));
       group.add(mesh);
