@@ -167,19 +167,27 @@ MeshStandardMaterial, a procedural 256 px detail texture per pattern mapped from
 the object's own frame, both sides drawn) under an own studio room light (`engine/studio-room.js`,
 PMREM, also used by the board view), ACES tone mapping and sRGB output with colour management on.
 A part names its preset (`material` in parts/devices.js, on a site part or a fan entry, or by
-source colour of a model); `settings.view3d.materials` overrides by ref and kind. Data overlays and
+source colour of a model); `settings.view3d.materials` overrides by ref, by rules (id, prefix,
+own preset, a preset per primitive) and by kind. Powder coats (orange peel, edge wear), K-Flex
+foam (skin, cut cells, adhesive back, joint tape) and printed PPS (carbon grain) use generated maps
+(`engine/surface-textures.js`) in both views and shape details from the primitive's frame on the
+geometry (`engine/material-details.js`); air paths are tinted supply blue and return red as
+materials (DECISIONS view-material-code). Data overlays and
 label faces are not tone mapped. The working view's patterns are generated; with Render on, a
 preset that names a texture set (`set`) takes photographic maps instead (`engine/cabinet3d-pbr.js`,
 below).
 
 ## 3D controls and rendered view
 
-The 3D view's controls are a side panel in the IO Builder IDE style (`css/c3d-panel.css`: the
+The 3D view's controls are in the IO Builder IDE style (`css/c3d-panel.css`: the
 iobuilder-design skill's tokens, scoped to `.c3d-ide`, following the app's light or dark state;
 Roboto, Roboto Mono and Material Design Icons vendored in `vendor/fonts/` and `vendor/mdi-7.4.47/`
-with their licences; `engine/cabinet3d-panel.js` makes it a drawer below 1200 px): View, Layers,
-Environment, Air, Section, Explode and Wiring, with an air status strip above the view that says
-whether the air shown is computed, estimated or from the fast model. One outside environment,
+with their licences): on wide screens a toolbar of dropdowns over the view, below 1200 px a
+drawer (`engine/cabinet3d-panel.js`): View, Layers, Hide, Environment, Air, Section, Explode,
+Arrival, Place and Wiring, with an air status strip above the view that says whether the air
+shown is computed, estimated or from the fast model. Parts can be hidden by a click or from the
+component list and come back from the hidden list beside it (`engine/cabinet3d-hide.js`, kept
+per project in localStorage only). One outside environment,
 `Wiring.siteEnv` (`engine/site-env.js`: date, hour, temperature, humidity, cloud, precipitation,
 wind, visibility), drives both the rendered view and the air estimate; the Environment sliders
 (`engine/cabinet3d-env-panel.js`) snap to the computed runs (`Wiring.simEstimate.snapPoints()`,
