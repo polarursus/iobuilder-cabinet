@@ -1,9 +1,13 @@
 window.Wiring = window.Wiring || {};
 
-// Shell of the 3D view's side panel (wiring.html .c3d-panel): below the drawer breakpoint the
-// panel is an overlay opened by the tune button over the view and closed by its close button,
-// Escape or a click on the view; it starts closed there whatever was open before. Each section
-// remembers whether it is folded, per browser (storage may be refused: then for this page only).
+// Shell of the 3D view's controls (wiring.html .c3d-panel). On wide screens they are a toolbar
+// over the view: each section's head is a button that opens its controls as a dropdown, one at
+// a time; Esc, the same button or another one closes it (a click in the view does not, so a tool
+// can stay open while it is used); a dropdown that would run past the right edge opens leftwards.
+// Below the drawer breakpoint the panel is an overlay opened by the tune button over the view and
+// closed by its close button, Escape or a click on the view; it starts closed there whatever was
+// open before, and each section remembers whether it is folded, per browser (storage may be
+// refused: then for this page only).
 Wiring.cabinet3dPanel = (function () {
   'use strict';
 
@@ -29,7 +33,8 @@ Wiring.cabinet3dPanel = (function () {
   function attach(container) {
     const panel = container.querySelector('.c3d-panel');
     if (!panel) return null;
-    const isDrawer = () => typeof window.matchMedia === 'function' && window.matchMedia(DRAWER).matches;
+    const media = typeof window.matchMedia === 'function' ? window.matchMedia(DRAWER) : null;
+    const isDrawer = () => !!media && media.matches;
     const setShown = (on) => {
       container.classList.toggle('c3d-panel-shown', on);
       const open = container.querySelector('[data-panel="open"]');
@@ -37,22 +42,66 @@ Wiring.cabinet3dPanel = (function () {
     };
     container.querySelectorAll('[data-panel="open"]').forEach((b) => b.addEventListener('click', () => setShown(true)));
     container.querySelectorAll('[data-panel="close"]').forEach((b) => b.addEventListener('click', () => setShown(false)));
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && isDrawer() && container.classList.contains('c3d-panel-shown')) setShown(false);
-    });
     const view = container.querySelector('.c3d-view');
     if (view) view.addEventListener('pointerdown', () => { if (isDrawer()) setShown(false); });
     setShown(false);
 
+    const sections = [...panel.querySelectorAll('details[data-sec]')];
     const folded = readFolded();
-    panel.querySelectorAll('details[data-sec]').forEach((d) => {
-      if (folded[d.dataset.sec]) d.open = false;
+    let toolbar = false;
+
+    // the dropdown opens leftwards when it would run past the workspace's right edge
+    function place(d) {
+      d.classList.remove('is-right');
+      const body = d.querySelector('.sec-body');
+      if (!body) return;
+      const edge = (container.querySelector('.c3d-workspace') || container).getBoundingClientRect().right;
+      if (body.getBoundingClientRect().right > edge - 4) d.classList.add('is-right');
+    }
+
+    function setMode(bar) {
+      toolbar = bar;
+      sections.forEach((d) => {
+        // a toolbar starts with every dropdown closed; the drawer with the folding remembered
+        d.open = bar ? false : !folded[d.dataset.sec];
+        d.querySelector('summary').setAttribute('aria-haspopup', bar ? 'true' : 'false');
+      });
+    }
+
+    sections.forEach((d) => {
       d.addEventListener('toggle', () => {
-        folded[d.dataset.sec] = !d.open;
-        writeFolded(folded);
+        if (!toolbar) {
+          folded[d.dataset.sec] = !d.open;
+          writeFolded(folded);
+          return;
+        }
+        if (!d.open) return;
+        sections.forEach((o) => { if (o !== d && o.open) o.open = false; });
+        place(d);
       });
     });
-    return { show: () => setShown(true), hide: () => setShown(false) };
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || (panel.closest('[hidden]'))) return;
+      if (isDrawer() && container.classList.contains('c3d-panel-shown')) {
+        setShown(false);
+        return;
+      }
+      if (!toolbar) return;
+      const d = sections.find((o) => o.open);
+      if (!d) return;
+      d.open = false;
+      d.querySelector('summary').focus();
+    });
+    setMode(!isDrawer());
+    if (media) {
+      const onChange = () => {
+        setShown(false);
+        setMode(!isDrawer());
+      };
+      if (media.addEventListener) media.addEventListener('change', onChange);
+      else if (media.addListener) media.addListener(onChange);
+    }
+    return { show: () => setShown(true), hide: () => setShown(false), toolbar: () => toolbar };
   }
 
   return { attach };

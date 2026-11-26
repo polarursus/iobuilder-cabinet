@@ -199,6 +199,11 @@ Wiring.cabinet3dStep = (function () {
       stage.requestRender();
       if (options.onChange) options.onChange(mode);
     }
+    // the boxes and models shown again by this mode after other tools changed them (hidden parts)
+    stage.displayApply = () => replaced.forEach((o) => {
+      o.visible = mode === 'box';
+      if (o.userData.model) o.userData.model.visible = mode === 'step';
+    });
 
     async function load() {
       if (!window.THREE || !THREE.GLTFLoader) throw new Error('the glTF loader (vendor/three-0.187.0/examples/jsm/loaders/GLTFLoader.js) did not load');

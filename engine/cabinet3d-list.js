@@ -106,9 +106,9 @@ Wiring.cabinet3dList = (function () {
   function entryHtml(e, i) {
     const chip = e.fill ? `<span class="pl-chip" style="background:${esc(e.fill)}"></span>` : '<span class="pl-chip"></span>';
     const where = e.where.length ? `<span class="pl-where">${esc(e.where.join(', '))}</span>` : '';
-    return `<li><button type="button" class="pl-item" id="pl-${i}" data-entry="${i}" aria-pressed="false">
+    return `<li class="pl-row"><button type="button" class="pl-item" id="pl-${i}" data-entry="${i}" aria-pressed="false">
         ${chip}<span class="pl-text"><span class="pl-title">${esc(e.title)}</span>${e.sub ? `<span class="pl-sub">${esc(e.sub)}</span>` : ''}${where}</span>
-      </button></li>`;
+      </button><button type="button" class="pl-hide" data-hide-entry="${esc(e.key)}" aria-pressed="false" title="Hide ${esc(e.title)} in the view" aria-label="Hide ${esc(e.title)} in the view"><i class="mdi mdi-eye-off-outline" aria-hidden="true"></i></button></li>`;
   }
 
   function attach(stage, api, els) {
@@ -194,6 +194,9 @@ Wiring.cabinet3dList = (function () {
 
     filter(els.search.value);
     return {
+      // the entries (key, title, objects) and the entry of a box, for hiding parts (cabinet3d-hide.js)
+      entries: () => entries,
+      entryOf: (obj) => ofObject.get(obj) || null,
       onHighlight: (target) => markHot(target ? ofObject.get(target.objects[0]) || null : null),
       // A component kept from the scene marks its entry; a wire or a release clears the mark.
       onPinned: (target) => {

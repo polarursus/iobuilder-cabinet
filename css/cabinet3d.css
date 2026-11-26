@@ -196,6 +196,27 @@
 .c3d .pl-item:focus-visible { outline-offset: -2px; }
 
 .c3d .pl-chip { flex: none; width: 12px; height: 12px; margin-top: 3px; border: 1.5px solid #374250; border-radius: 2px; }
+/* A list entry and its hide button; hidden parts at the top of the list (cabinet3d-hide.js). */
+.c3d .pl-row { display: flex; align-items: stretch; }
+.c3d .pl-row .pl-item { flex: 1 1 auto; min-width: 0; }
+.c3d .pl-hide { flex: none; width: 30px; border: 0; background: transparent; color: var(--muted); cursor: pointer; opacity: 0; }
+.c3d .pl-row:hover .pl-hide, .c3d .pl-hide:focus-visible, .c3d .pl-hide[aria-pressed="true"] { opacity: 1; }
+.c3d .pl-hide[aria-pressed="true"] { color: var(--accent); }
+.c3d .pl-hide:hover { color: var(--ink); background: var(--surface-2); }
+@media (pointer: coarse) { .c3d .pl-hide { opacity: 1; width: 38px; } }
+.c3d .c3d-hidden { flex: none; border-bottom: 1px solid var(--line); padding: 6px 0 8px; }
+.c3d .c3d-hidden-head { display: flex; align-items: center; gap: 6px; width: 100%; padding: 4px 12px; border: 0; background: transparent; cursor: pointer; font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.c3d .c3d-hidden-count { color: var(--muted); font-weight: 400; }
+.c3d .c3d-hidden-caret { margin-left: auto; transition: transform .15s; }
+.c3d .c3d-hidden-head[aria-expanded="false"] .c3d-hidden-caret { transform: rotate(-90deg); }
+.c3d .c3d-hidden-list { margin: 0; padding: 0; list-style: none; max-height: 30vh; overflow-y: auto; }
+.c3d .c3d-hidden-list li { display: flex; align-items: center; gap: 2px; padding: 2px 6px 2px 12px; font-size: 13px; color: var(--ink); }
+.c3d .c3d-hidden-list li.is-isolated { font-weight: 600; }
+.c3d .c3d-hidden-list .hp-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c3d .c3d-hidden-list .iconbtn { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border: 0; border-radius: 3px; background: transparent; color: var(--ink-2); cursor: pointer; }
+.c3d .c3d-hidden-list .iconbtn:hover { background: var(--surface-2); color: var(--ink); }
+.c3d .c3d-hidden-all { display: inline-flex; align-items: center; gap: 5px; margin: 4px 12px 0; padding: 3px 8px; border: 1px solid var(--line-strong); border-radius: 3px; background: transparent; color: var(--ink-2); font-size: 12.5px; cursor: pointer; }
+.c3d .c3d-hidden-all:hover { color: var(--ink); background: var(--surface-2); }
 .c3d .pl-text { display: flex; flex-direction: column; min-width: 0; }
 .c3d .pl-title { font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--ink); }
 .c3d .pl-sub, .c3d .pl-where { font-size: 12.5px; line-height: 1.3; color: var(--ink-2); overflow-wrap: anywhere; }

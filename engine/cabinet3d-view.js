@@ -304,6 +304,7 @@ Wiring.cabinet3dView = (function () {
         },
         onPin: (target) => { if (list && list.onPinned) list.onPinned(target); },
         onWireClick: (target) => (paths ? paths.toggle(target) : false),
+        onPartClick: (target) => (stage.hide ? stage.hide.click(target) : false),
         onClearAll: () => {
           if (stage.clearWireFind) stage.clearWireFind();
           if (paths) paths.clearKept();
@@ -320,6 +321,10 @@ Wiring.cabinet3dView = (function () {
       if (Wiring.cabinet3dList) {
         const q = (sel) => container.querySelector(sel);
         list = Wiring.cabinet3dList.attach(stage, hover, { list: q('.c3d-parts-list'), search: q('#c3d-parts-search'), count: q('.c3d-parts-count'), empty: q('.c3d-parts-empty') });
+        if (Wiring.cabinet3dHide) {
+          const project = Wiring.projectLoader && Wiring.projectLoader.entry ? Wiring.projectLoader.entry.id : 'default';
+          stage.hide = Wiring.cabinet3dHide.attach(stage, container, { list, project });
+        }
       }
     }
     const measure = routed && Wiring.cabinet3dMeasure && Wiring.cabinet3dMeter && Wiring.meterPlan

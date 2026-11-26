@@ -189,6 +189,26 @@
 .c3d-ide .grid td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; color: var(--ide-fg); white-space: nowrap; }
 .c3d-ide .grid tr:hover td { background: var(--ide-hover); }
 
+/* Toolbar (wide screens, cabinet3d-panel.js): the sections are buttons in one row over the view,
+   each opening its controls as a dropdown; one at a time, Esc closes it. */
+@media (min-width: 1201px) {
+  .c3d .c3d-workspace { flex-wrap: wrap; align-content: flex-start; row-gap: 8px; height: auto; min-height: 0; }
+  .c3d .c3d-view, .c3d .c3d-parts { height: min(74vh, 960px); min-height: 360px; }
+  .c3d .c3d-panel { flex: 0 0 100%; overflow: visible; z-index: 8; }
+  .c3d .c3d-panel-head { display: none; }
+  .c3d .c3d-panel-body { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 3px 4px; overflow: visible; }
+  .c3d-ide.c3d-panel .c3d-sec { position: relative; border: 0; }
+  .c3d-ide.c3d-panel .c3d-sec > .sec-head { height: 30px; padding: 0 8px 0 10px; border-radius: 3px; background: transparent; }
+  .c3d-ide.c3d-panel .c3d-sec > .sec-head::before { display: none; }
+  .c3d-ide.c3d-panel .c3d-sec > .sec-head::after { margin-left: 2px; font-size: 14px; transform: none; }
+  .c3d-ide.c3d-panel .c3d-sec:not([open]) > .sec-head::after { transform: none; }
+  .c3d-ide.c3d-panel .c3d-sec[open] > .sec-head { background: rgba(var(--accent-rgb), .15); color: var(--ide-accent); }
+  .c3d-ide.c3d-panel .c3d-sec[open] > .sec-head::after { transform: rotate(180deg); }
+  .c3d-ide.c3d-panel .c3d-sec > .sec-head:focus-visible { outline: 2px solid var(--ide-accent); outline-offset: -2px; }
+  .c3d-ide.c3d-panel .c3d-sec > .sec-body { position: absolute; top: calc(100% + 4px); left: 0; width: 330px; max-height: min(70vh, 660px); overflow-y: auto; border: 1px solid var(--ide-line); border-radius: 4px; box-shadow: 0 10px 28px rgba(0, 0, 0, .28); z-index: 9; scrollbar-width: thin; }
+  .c3d-ide.c3d-panel .c3d-sec.is-right > .sec-body { left: auto; right: 0; }
+}
+
 /* Drawer button over the view (narrow screens) */
 .c3d .c3d-panel-open { position: absolute; top: 8px; left: 8px; z-index: 3; display: none; width: 30px; height: 30px; background: var(--ide-bg-2); border: 1px solid var(--ide-line); border-radius: 3px; color: var(--ide-fg-dim); }
 .c3d .c3d-panel-open .mdi { width: 18px; height: 18px; font-size: 18px; }

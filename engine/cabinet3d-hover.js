@@ -364,6 +364,11 @@ Wiring.cabinet3dHover = (function () {
       press = null;
       if (moved) return;
       const t = targetOf(pick(e.clientX, e.clientY));
+      // a click taken by another tool (hiding parts) keeps nothing
+      if (t && options.onPartClick && options.onPartClick(t)) {
+        show(pinned);
+        return;
+      }
       if (keepWire(t)) {
         show(t, e.clientX, e.clientY);
         return;

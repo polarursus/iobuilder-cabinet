@@ -218,6 +218,15 @@
                   </div>
                 </div>
               </details>
+              <details class="c3d-sec" data-sec="parts" open>
+                <summary class="sec-head"><i class="mdi mdi-eye-off-outline" aria-hidden="true"></i><span>Hide</span></summary>
+                <div class="sec-body">
+                  <button type="button" class="c3d-switch" data-hide="pick" aria-pressed="false" title="A click on a part in the view hides it (Esc ends)"><i class="mdi mdi-eye-off-outline" aria-hidden="true"></i><span>Hide on click</span></button>
+                  <button type="button" class="c3d-switch" data-hide="isolate-pick" aria-pressed="false" title="A click on a part in the view shows only that part (Esc ends)"><i class="mdi mdi-target" aria-hidden="true"></i><span>Isolate on click</span></button>
+                  <div class="prow"><span class="pctl"><button type="button" class="btn" data-hide="show-all" title="Show every hidden part again"><i class="mdi mdi-eye-outline" aria-hidden="true"></i><span>Show all</span></button></span></div>
+                  <p class="c3d-note">Parts can also be hidden from the component list beside the view; the hidden ones are listed there and come back with one click. Kept in this browser for this project.</p>
+                </div>
+              </details>
               <details class="c3d-sec" data-sec="env" data-env-panel hidden open>
                 <summary class="sec-head"><i class="mdi mdi-weather-partly-cloudy" aria-hidden="true"></i><span>Environment</span></summary>
                 <div class="sec-body" data-env-body></div>
@@ -337,6 +346,11 @@
           </aside>
           <div class="c3d-view"><button type="button" class="c3d-ide c3d-panel-open iconbtn" data-panel="open" aria-controls="c3d-panel" aria-label="Show the controls" title="Show the controls"><i class="mdi mdi-tune-variant" aria-hidden="true"></i></button><p class="c3d-attrib" data-attribution hidden>&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</p></div>
           <aside class="c3d-parts" aria-label="Components">
+            <section class="c3d-hidden" data-hidden-list aria-label="Hidden parts" hidden>
+              <button type="button" class="c3d-hidden-head" data-hidden-fold aria-expanded="true"><i class="mdi mdi-eye-off-outline" aria-hidden="true"></i><span>Hidden parts</span><span class="c3d-hidden-count" data-hidden-count></span><i class="mdi mdi-chevron-down c3d-hidden-caret" aria-hidden="true"></i></button>
+              <ul class="c3d-hidden-list"></ul>
+              <button type="button" class="c3d-hidden-all" data-hide="show-all"><i class="mdi mdi-eye-outline" aria-hidden="true"></i><span>Show all</span></button>
+            </section>
             <div class="c3d-find" role="search" aria-label="Find a wire" data-needs="routes">
               <label class="c3d-parts-search" for="c3d-wire-find"><span class="c3d-parts-label">Find a wire</span>
                 <input id="c3d-wire-find" type="search" placeholder="Wire or cable: 84, WG2/3, WG2" autocomplete="off" spellcheck="false"></label>
