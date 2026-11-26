@@ -170,19 +170,14 @@ Wiring.cabinet = (function () {
         ]
       },
       {
-        id: 'R2', title: '5G router, 24 V and 12 V supplies, 24 V distribution, brake terminals, brake relay', x: 45, y: 425, length: 340, zone: [310, 550],
+        id: 'R2', title: '24 V and 12 V supplies, 24 V distribution, brake terminals, brake relay, 5G router', x: 45, y: 425, length: 340, zone: [310, 550],
         items: [
-          // -TF1 upright at the left end (user 2026-11-25: the antennas could not be plugged in
-          // when it lay along the rail): the 130.4 mm width along the rail, the 103.4 mm length
-          // upright, the Ethernet and power front up towards D4, the antenna sockets down; its
-          // sides carry no sockets.
-          placeholder('TF1', 'TF1 5G router', 130.4, 103.4, 42.6, 51.7, 'Teltonika RUTC50 (130.4 x 42.6 x 103.4 mm, W x H x D, Teltonika wiki) on its DIN rail kit, bottom face to the rail, upright: Ethernet and power front up, antenna sockets down; the kit and its position on the bottom are assumed (centred), the kit depth is not included'),
-          { gap: 10 },
-          { part: 'END-STOP' },
+          // The supplies at the left end, away from the air behind -KF2 that they warmed from
+          // below, and -TF1 right of the terminals, clear of -KF1 (user 2026-11-26, box hot spot,
+          // site-sim-box-hotspot). -TB2 beside -TB1 (user 2026-11-25: "move the 12 V power supply
+          // up one"), 5 mm apart (Mean Well side clearance; both run far below full load).
           size('TB1', 'TB1 24 V 480 W'),
           { gap: 5 },
-          // -TB2 beside -TB1 (user 2026-11-25: "move the 12 V power supply up one"), out from
-          // behind the booster suction duct.
           size('TB2', 'TB2 12 V 120 W'),
           { gap: 15 },
           ...block('XD3', ['TB-2.5-Q', 'TB-2.5-Q', 'TB-2.5-Q', 'TB-2.5-Q'], 'END-PLATE-Q'),
@@ -190,7 +185,13 @@ Wiring.cabinet = (function () {
           ...block('RA1', ['TB-DIODE-V3'], 'END-PLATE-V3'),
           { gap: 2 },
           size('KF3', 'KF3'),
-          { part: 'END-STOP' }
+          { part: 'END-STOP' },
+          { gap: 18 },
+          // -TF1 upright (user 2026-11-25: the antennas could not be plugged in when it lay along
+          // the rail): the 130.4 mm width along the rail, the 103.4 mm length upright, the
+          // Ethernet and power front up towards D4, the antenna sockets down; its sides carry no
+          // sockets.
+          placeholder('TF1', 'TF1 5G router', 130.4, 103.4, 42.6, 51.7, 'Teltonika RUTC50 (130.4 x 42.6 x 103.4 mm, W x H x D, Teltonika wiki) on its DIN rail kit, bottom face to the rail, upright: Ethernet and power front up, antenna sockets down; the kit and its position on the bottom are assumed (centred), the kit depth is not included')
         ]
       },
       {
@@ -393,11 +394,11 @@ Wiring.cabinet = (function () {
       { ref: 'vent-2', label: 'breather 2', tag: 'STEGO DA 084', wall: 'bottom', x: 350, z: 240, w: 65.5, h: 65.5, round: true, in: 15, out: 15.5, note: 'second STEGO DA 084 of the pack, beside the first: doubles the free area' },
       // Antenna entry of -TF1: four IP68 SMA bulkheads (jack to jack, stainless) in the gland
       // plate, left of -WD1 and in front of -RF1; inside, 1 m RG316 leads run to duct V1 along
-      // the left lining, up V1 and over to the antenna sockets of -TF1, away from D6, the motor
-      // cable and the drive. The floor lining is cut out round them.
+      // the left lining, up V1 and along the top of D6, outside it, to the antenna sockets of
+      // -TF1, away from the motor cable and the drive. The floor lining is cut out round them.
       ...[[75, 197], [97, 197], [75, 219], [97, 219]].map(([x, z], i) => ({
         ref: `ant-${i + 1}`, label: `antenna bulkhead ${i + 1}`, tag: 'SMA IP68', wall: 'bottom', x, z, w: 10, h: 10, round: true, in: 12, out: 12,
-        note: 'Amphenol RF 132170-12SS SMA jack to jack bulkhead, stainless, IP68; outside the antenna lead, inside a 1 m RG316 lead to -TF1; outside joint wrapped in self-amalgamating tape'
+        note: 'Amphenol RF 132170-12SS SMA jack to jack bulkhead, stainless, IP68; outside the antenna lead, inside a 1 m RG316 lead to -TF1 (about 0.7-0.8 m of route); outside joint wrapped in self-amalgamating tape'
       })),
       { ref: 'BL1', tag: 'X32', wall: 'bottom', inside: true, x: 370, z: 330, w: 40, h: 40, in: 15, out: 0, note: 'water leak sensor on the floor, -KF2 X32 (placeholder size)' },
       // Cabinet heater -EB3 (user 2026-11-23): STEGO CR 027 (165 x 128 x 100 mm) on a short TS 35
