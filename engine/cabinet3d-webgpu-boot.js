@@ -9,9 +9,10 @@ import { ao } from 'three/addons/tsl/display/GTAONode.js';
 import { denoise } from 'three/addons/tsl/display/DenoiseNode.js';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { fxaa } from 'three/addons/tsl/display/FXAANode.js';
+import { traa } from 'three/addons/tsl/display/TRAANode.js';
 import { SunLight } from 'three/addons/lights/SunLight.js';
 import { SunLightNode } from 'three/addons/lights/SunLightNode.js';
 import { SkyMesh } from 'three/addons/objects/SkyMesh.js';
 
 SunLight.registerNode(SunLightNode);
-window.THREE_GPU = { WGPU, TSL, ao, denoise, bloom, fxaa, SunLight, SkyMesh };
+window.THREE_GPU = { WGPU, TSL, ao, denoise, bloom, fxaa, traa, SunLight, SkyMesh };

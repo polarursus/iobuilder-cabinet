@@ -9,9 +9,10 @@ window.Wiring = window.Wiring || {};
 //     become node materials (cabinet3d-webgpu-materials.js) before every frame, as they appear;
 //   - the image light is the studio room again, prefiltered by WebGPU's PMREM;
 //   - the WebGL Render and Photo switches step aside for Render core (WebGPU): the Preetham sky
-//     (SkyMesh) as background and, prefiltered, as the image light, the sun from the place and
+//     model (SkyMesh) drawn as the background and, prefiltered, as the image light, the sun from the place and
 //     the hour (three's SunLight with cascaded shadows), a ground disc, PBR Neutral tone mapping,
-//     and a node pipeline of ambient occlusion (GTAO) and bloom.
+//     and a node pipeline of ambient occlusion (GTAO), temporal reprojection (TRAA, the history
+//     settling over ACCUMULATE frames while the camera stands still) and bloom.
 //   Not on WebGPU (they are GLSL): the WebGL Render view (OSM site, terrain, orthophoto, weather,
 //   wet ground, grass, trees, clouds, fog, rain and snow, arrival, the camera inset), Photo.
 //   attach(stage, container, model) -> { active(), note(), frameTime(n) } (always, for the choice)
@@ -21,6 +22,8 @@ Wiring.cabinet3dWebgpu = (function () {
   const KEY = 'iobuilder-c3d-renderer';
   const BOOT = './cabinet3d-webgpu-boot.js';
   const LIGHT = Math.PI;
+  // frames drawn after the camera stops, for the temporal history to settle
+  const ACCUMULATE = 32;
 
   let wanted = 'webgl';
   try {
@@ -178,7 +181,7 @@ Wiring.cabinet3dWebgpu = (function () {
     });
     if (coreBtn) coreBtn.hidden = false;
 
-    const { WGPU, TSL: T, ao, denoise, bloom, SunLight, SkyMesh } = window.THREE_GPU;
+    const { WGPU, TSL: T, ao, denoise, bloom, traa, SunLight, SkyMesh } = window.THREE_GPU;
     const renderer = stage.renderer;
     const frame = model && model.site && model.site.frame ? new THREE.Matrix4().fromArray(model.site.frame) : new THREE.Matrix4();
     let core = null;
@@ -203,7 +206,10 @@ Wiring.cabinet3dWebgpu = (function () {
       const group = new THREE.Group();
       group.name = 'webgpu-core';
       const groundY = new THREE.Vector3(0, 0, 0).applyMatrix4(frame).y;
-      // the sky: background and image light from one prefiltered sky model
+      // the sky model drawn as the background (at the far plane), and prefiltered as the light
+      const sky = new SkyMesh();
+      sky.scale.setScalar(4e6);
+      group.add(sky);
       const ground = new THREE.Mesh(new THREE.CircleGeometry(400000, 96), new WGPU.MeshStandardNodeMaterial({ color: 0x9a9890, roughness: 0.9 }));
       ground.rotation.x = -Math.PI / 2;
       ground.position.y = groundY - 4;
@@ -224,7 +230,7 @@ Wiring.cabinet3dWebgpu = (function () {
       renderer.shadowMap.enabled = true;
       // the sky model's radiance wants about half the exposure of the studio view
       renderer.toneMapping = THREE.NeutralToneMapping;
-      renderer.toneMappingExposure = 0.3;
+      renderer.toneMappingExposure = 0.34;
       Object.values(stage.sections).forEach((s) => s.traverse((o) => {
         if (!o.isMesh || !o.material || o.material.transparent) return;
         o.castShadow = true;
@@ -242,7 +248,7 @@ Wiring.cabinet3dWebgpu = (function () {
       const pmrem = new WGPU.PMREMGenerator(renderer);
       function applySun() {
         const s = sunDirection();
-        [envSky].forEach((k) => {
+        [sky, envSky].forEach((k) => {
           k.sunPosition.value.copy(s.dir);
           k.turbidity.value = s.look ? Math.max(2, Math.min(10, 2 + 8 * (s.look.haze || 0))) : 3;
           k.cloudCoverage.value = s.look && s.look.cloud !== undefined ? s.look.cloud : 0.2;
@@ -252,15 +258,16 @@ Wiring.cabinet3dWebgpu = (function () {
         if (core && core.envTarget) core.envTarget.dispose();
         const target = pmrem.fromScene(envScene, 0.02);
         stage.scene.environment = target.texture;
-        stage.scene.background = target.texture;
-        stage.scene.environmentIntensity = 0.5;
+        stage.scene.background = null;
+        // less sky light than the model gives keeps the white coat from turning blue
+        stage.scene.environmentIntensity = 0.35;
         if (core) core.envTarget = target;
         stage.requestRender();
         return target;
       }
       // node pipeline: the scene with its normals, ambient occlusion, bloom
       const scenePass = T.pass(stage.scene, stage.camera);
-      scenePass.setMRT(T.mrt({ output: T.output, normal: (T.packNormalToRGB || T.directionToColor)(T.normalView) }));
+      scenePass.setMRT(T.mrt({ output: T.output, normal: (T.packNormalToRGB || T.directionToColor)(T.normalView), velocity: T.velocity }));
       const colour = scenePass.getTextureNode('output');
       const normal = T.sample((uv) => (T.unpackRGBToNormal || T.colorToDirection)(scenePass.getTextureNode('normal').sample(uv)));
       const depth = scenePass.getTextureNode('depth');
@@ -273,12 +280,23 @@ Wiring.cabinet3dWebgpu = (function () {
       const smooth = denoise(aoPass.getTextureNode(), depth, normal, stage.camera);
       const occlusion = T.mix(T.float(1), smooth.r, T.step(depth.r, T.float(0.99999)));
       const lit = T.vec4(colour.rgb.mul(occlusion), colour.a);
+      // temporal reprojection: the frames add up while the camera stands still (TRAA jitters the
+      // camera each frame and keeps the history), then bloom on the settled image
+      const settled = traa ? traa(lit, depth, scenePass.getTextureNode('velocity'), stage.camera) : lit;
       const pipeline = new (WGPU.RenderPipeline || WGPU.PostProcessing)(renderer);
-      pipeline.outputNode = lit.add(bloom(lit, 0.15, 0.4, 0.9));
+      pipeline.outputNode = settled.add(bloom(settled, 0.15, 0.4, 0.9));
       core = { group, saved, pipeline, envTarget: null, pmrem };
       core.envTarget = applySun();
       core.unwatch = Wiring.siteEnv && Wiring.siteEnv.onChange ? Wiring.siteEnv.onChange(() => applySun()) : null;
-      stage.renderHook = () => pipeline.render();
+      // while the camera stands still, ACCUMULATE more frames are drawn so the history converges
+      let still = 0;
+      const moved = () => { still = 0; };
+      stage.controls.addEventListener('change', moved);
+      core.unmove = () => stage.controls.removeEventListener('change', moved);
+      stage.renderHook = () => {
+        pipeline.render();
+        if (traa && ++still < ACCUMULATE) stage.requestRender();
+      };
       stage.requestRender();
     }
 
@@ -287,6 +305,7 @@ Wiring.cabinet3dWebgpu = (function () {
       const s = core.saved;
       stage.scene.remove(core.group);
       if (core.unwatch) core.unwatch();
+      if (core.unmove) core.unmove();
       stage.scene.environment = s.environment;
       stage.scene.background = s.background;
       stage.camera.far = s.far;
