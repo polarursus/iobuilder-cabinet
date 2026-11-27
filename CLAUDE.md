@@ -19,6 +19,20 @@ Cabinet design tool grown from the LH PoC wiring app. The first commit, tagged
 `engine/project-loader.js` loads the parts library, the project files and the engine in the order of
 `engine/page-scripts.js`. `css/`, `vendor/`, `cad/` stay at the root.
 
+## Foundry microsite
+
+The IO Builder Foundry shows lh-mvp as the microsite **MVP Cabinet** of the DigitizeR project:
+`~/Documents/Projects/digitizer/sites/mvp-cabinet/` is a local clone of this repository (origin =
+this folder) with its own `site.json` (skip-worktree; the tracked one is the PoC's) and
+`mvp-cabinet.html` (excluded; opens `wiring.html?project=lh-mvp#3d`). The foundry runs its
+`serve.py` in a sandbox that sees only the DigitizeR project folder and the site folder, under the
+path prefix `/sites/view/<token>/`, so every page request uses a relative URL. The site keeps its
+own saved state (`data/projects/lh-mvp/state.json` in the clone: hard rule 1 applies there too) and
+its own on-demand runs (`projects/lh-mvp/sim/ondemand/`). After commits it is brought up to date
+with `git -C <site> pull --ff-only`; after a study or a solver change, `projects/lh-mvp/sim/`
+(without `ondemand/`) and `tools/sim/build/iobsim` are copied over. Never change anything in the
+sibling `sites/wiring/` (hard rule 2).
+
 ## Hard rules
 
 1. **Saved state.** The state files hold the user's order and wiring status; losing them cannot be
