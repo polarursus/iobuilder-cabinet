@@ -67,7 +67,9 @@ Wiring.cabinet3dStage = (function () {
     // A stencil buffer for the section caps (three's default has none) and a reversed depth
     // buffer where the GPU has EXT_clip_control (the rendered view's float depth then keeps
     // millimetre layers apart at any distance).
-    const renderer = new THREE.WebGLRenderer({ antialias: true, stencil: true, reversedDepthBuffer: true });
+    // (or the experimental WebGPU renderer when it was chosen and came up, cabinet3d-webgpu.js)
+    const gpu = Wiring.cabinet3dWebgpu && Wiring.cabinet3dWebgpu.active() ? Wiring.cabinet3dWebgpu.takeRenderer() : null;
+    const renderer = gpu || new THREE.WebGLRenderer({ antialias: true, stencil: true, reversedDepthBuffer: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = EXPOSURE;
@@ -79,7 +81,8 @@ Wiring.cabinet3dStage = (function () {
     // Image-based light from the studio room for the physically based materials
     // (cabinet3d-materials.js); a low hemisphere and a key light give the shapes their sides.
     const scene = new THREE.Scene();
-    if (Wiring.studioRoom) scene.environment = Wiring.studioRoom.environment(renderer, 'cabinet');
+    if (gpu) scene.environment = Wiring.cabinet3dWebgpu.environment(renderer);
+    else if (Wiring.studioRoom) scene.environment = Wiring.studioRoom.environment(renderer, 'cabinet');
     const hemi = new THREE.HemisphereLight(0xffffff, 0x80868e, 0.35 * LIGHT);
     scene.add(hemi);
     const key = new THREE.DirectionalLight(0xffffff, 0.95 * LIGHT);

@@ -139,6 +139,8 @@ Wiring.pageScripts = [
   'engine/cabinet3d-arrival.js',
   'engine/cabinet3d-place.js',
   'engine/cabinet3d-hide.js',
+  'engine/cabinet3d-webgpu-materials.js',
+  'engine/cabinet3d-webgpu.js',
   'engine/cabinet3d-panel.js',
   'engine/cabinet3d-env-panel.js',
   'engine/cabinet3d.js',

@@ -11,6 +11,8 @@
         "three": "./vendor/three-0.187.0/build/three.module.js",
         "three/addons/": "./vendor/three-0.187.0/examples/jsm/",
         "three/examples/jsm/": "./vendor/three-0.187.0/examples/jsm/",
+        "three/webgpu": "./vendor/three-0.187.0/build/three.webgpu.js",
+        "three/tsl": "./vendor/three-0.187.0/build/three.tsl.js",
         "three-mesh-bvh": "./vendor/three-mesh-bvh-0.9.18/build/index.module.js",
         "three-gpu-pathtracer": "./vendor/three-gpu-pathtracer-0.0.28/build/index.module.js"
       }
@@ -191,6 +193,13 @@
                       <button type="button" class="btn" data-display="box" aria-pressed="true">Boxes</button>
                       <button type="button" class="btn" data-display="step" aria-pressed="false">STEP</button>
                     </span></div>
+                  <div class="prow"><span class="plabel">Renderer</span>
+                    <span class="pctl c3d-seg" role="group" aria-label="Renderer">
+                      <button type="button" class="btn" data-gpu="webgl" aria-pressed="true" title="WebGL, the default renderer">WebGL</button>
+                      <button type="button" class="btn" data-gpu="webgpu" aria-pressed="false" title="The experimental WebGPU renderer (the page reloads; kept in this browser only)">WebGPU (exp.)</button>
+                    </span></div>
+                  <button type="button" class="c3d-switch" data-gpu-render aria-pressed="false" hidden title="The WebGPU renderer's core of the rendered view: sky, sun and its shadows, image light, occlusion and bloom (no site, no weather)"><i class="mdi mdi-weather-sunny" aria-hidden="true"></i><span>Render core (WebGPU)</span></button>
+                  <p class="c3d-note" data-gpu-note hidden></p>
                   <div class="c3d-render" role="group" aria-label="Rendered view" data-render-group hidden>
                     <button type="button" class="c3d-switch" data-render="toggle" aria-pressed="false" title="Rendered look: the surroundings under the sky of the environment below, sun shadows, ambient occlusion, weather and anti-aliasing (slower)"><i class="mdi mdi-image-filter-hdr" aria-hidden="true"></i><span>Render</span></button>
                     <button type="button" class="c3d-switch" data-render="photo" aria-pressed="false" disabled title="Path-traced photo of the rendered view, refined while the camera stands still (slow; needs Render)"><i class="mdi mdi-camera-iris" aria-hidden="true"></i><span>Photo</span></button>

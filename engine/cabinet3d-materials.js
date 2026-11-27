@@ -449,6 +449,8 @@ Wiring.cabinet3dMaterials = (function () {
   }
 
   const has = (name) => !!PRESETS[name] || !!(settings().presets || {})[name];
+  // a preset's settings (copy), for another renderer's materials (cabinet3d-webgpu-materials.js)
+  const presetInfo = (name) => Object.assign({}, presetOf(name));
 
   // Render on or off: the texture sets in or out (the caller recompiles the materials).
   function setRendered(on) {
@@ -459,5 +461,5 @@ Wiring.cabinet3dMaterials = (function () {
 
   const setDryness = (d) => { if (P() && P().setDryness) P().setDryness(d); };
 
-  return { material, forItem, forModel, keyFor, ghostColour, sourceHex, has, setWeather, setRendered, setDryness, loadTextures, presets: () => Object.keys(PRESETS) };
+  return { material, forItem, forModel, keyFor, ghostColour, presetInfo, sourceHex, has, setWeather, setRendered, setDryness, loadTextures, presets: () => Object.keys(PRESETS) };
 })();

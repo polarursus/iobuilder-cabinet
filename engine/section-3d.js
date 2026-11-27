@@ -25,6 +25,8 @@ Wiring.section3d = (function () {
   function loadThree() {
     if (!loading) {
       loading = window.THREE && THREE.OrbitControls ? Promise.resolve() : import(BOOT);
+      // the experimental WebGPU renderer, when chosen (cabinet3d-webgpu.js), before the stage
+      if (Wiring.cabinet3dWebgpu) loading = loading.then(() => Wiring.cabinet3dWebgpu.prepare());
       // A failed load is tried again on the next visit.
       loading.catch(() => { loading = null; });
     }
