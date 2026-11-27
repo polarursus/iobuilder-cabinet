@@ -26,11 +26,14 @@ The IO Builder Foundry shows lh-mvp as the microsite **MVP Cabinet** of the Digi
 this folder) with its own `site.json` (skip-worktree; the tracked one is the PoC's) and
 `mvp-cabinet.html` (excluded; opens `wiring.html?project=lh-mvp#3d`). The foundry runs its
 `serve.py` in a sandbox that sees only the DigitizeR project folder and the site folder, under the
-path prefix `/sites/view/<token>/`, so every page request uses a relative URL. The site keeps its
+path prefix `/sites/view/<token>/` and in an opaque origin, so every page request uses a relative
+URL and a dynamic `import()` from a classic script takes an absolute URL (resolved against
+`document.currentScript.src`; a relative specifier has no base there). The site keeps its
 own saved state (`data/projects/lh-mvp/state.json` in the clone: hard rule 1 applies there too) and
 its own on-demand runs (`projects/lh-mvp/sim/ondemand/`). After commits it is brought up to date
 with `git -C <site> pull --ff-only`; after a study or a solver change, `projects/lh-mvp/sim/`
-(without `ondemand/`) and `tools/sim/build/iobsim` are copied over. Never change anything in the
+(without `ondemand/`) and `tools/sim/build/iobsim` are copied over, and after a board view export
+`projects/lh-mvp/pcb/view/`. Never change anything in the
 sibling `sites/wiring/` (hard rule 2).
 
 ## Hard rules
