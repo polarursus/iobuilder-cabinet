@@ -207,9 +207,10 @@ component list and come back from the hidden list beside it (`engine/cabinet3d-h
 per project in localStorage only). View > Renderer offers an experimental WebGPU renderer
 (`engine/cabinet3d-webgpu*.js`, three's WebGPU bundle and node add-ons vendored; full device
 pixel ratio; the presets as TSL node materials with the WebGL patterns, texture sets and shape
-details; View > Render on WebGPU draws the sky, the sun with shadows, a probe light and the
-ported frame pipeline, the site and the weather following; WebGL stays the default; DECISIONS
-view-webgpu-spike, view-webgpu-port). The renderer choice and Render on or off survive a reload
+details; View > Render on WebGPU draws the baked sky with drifting clouds and the night sky,
+the sun with shadows, a probe light, height fog and the ported frame pipeline, the site and the
+weather following; WebGL stays the default; DECISIONS view-webgpu-spike, view-webgpu-port,
+view-webgpu-sky-fog). The renderer choice and Render on or off survive a reload
 (`engine/cabinet3d-choice.js`: `?renderer=webgpu&render=1` in the page address, which wins, and
 localStorage). One outside environment,
 `Wiring.siteEnv` (`engine/site-env.js`: date, hour, temperature, humidity, cloud, precipitation,

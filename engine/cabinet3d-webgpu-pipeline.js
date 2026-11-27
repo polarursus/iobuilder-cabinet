@@ -3,7 +3,8 @@ window.Wiring = window.Wiring || {};
 // Frame pipeline of the rendered view on WebGPU, as cabinet3d-render-pipeline.js draws it in
 // WebGL (same constants), in three's node passes at the full drawing-buffer size:
 //   1. the scene with its view normals (one pass, two targets); ground-truth ambient occlusion
-//      (GTAO, sizes in mm, its noise turned every frame) denoised, none on the sky; bloom;
+//      (GTAO, sizes in mm, its noise turned every frame) denoised, none on the sky; height fog
+//      with the lamp halos (cabinet3d-webgpu-fog.js); bloom;
 //   2. accumulation: while the view stands still each frame is drawn with the camera moved by a
 //     sub-pixel Halton offset and the sun moved within its disc, and blended into a half-float
 //     history with weight 1 / (n + 1), up to FRAMES: an exact mean, so edges, soft shadows and the
@@ -13,8 +14,9 @@ window.Wiring = window.Wiring || {};
 //     (saturation, cool shadows and warm highlights, contrast about the middle of the sRGB
 //     range, a faint vignette), sRGB and dithering; FXAA on the first frame after a change,
 //     which is not jittered.
-// draw(f): f = { exposure, gain (on the scene's light before the passes), animated, sun,
-//   sunDir, sunRadius (rad) }; reset(), done(), frames(), setGrade(g), dispose()
+// draw(f): f = { look (cabinet3d-weather.js: exposure, fog), groundY, lamps, gain (on the
+//   scene's light before the passes), animated, sun, sunDir, sunRadius (rad) }; reset(), done(),
+//   frames(), setGrade(g), dispose()
 Wiring.cabinet3dWebgpuPipeline = (function () {
   'use strict';
 
@@ -60,11 +62,13 @@ Wiring.cabinet3dWebgpuPipeline = (function () {
     const occlusion = T.select(sky, T.float(1), smooth.r);
     const gain = T.uniform(1);
     const lit = colour.rgb.mul(occlusion).mul(gain);
-    const glow = bloom(lit, 0.28, 0.45, 1.6);
+    const fog = Wiring.cabinet3dWebgpuFog ? Wiring.cabinet3dWebgpuFog.create() : null;
+    const fogged = fog ? fog.apply(lit, depth.r, sky) : lit;
+    const glow = bloom(fogged, 0.28, 0.45, 1.6);
     const weight = T.uniform(1);
     // the history takes the new frame by blending: history * (1 - w) + frame * w
     const blend = new WGPU.NodeMaterial();
-    blend.fragmentNode = T.vec4(lit.add(glow.rgb), weight);
+    blend.fragmentNode = T.vec4(fogged.add(glow.rgb), weight);
     blend.transparent = true;
     blend.blending = THREE.NormalBlending;
     blend.depthTest = false;
@@ -137,9 +141,10 @@ Wiring.cabinet3dWebgpuPipeline = (function () {
       if (settling) camera.setViewOffset(size.x, size.y, halton(k, 2), halton(k, 3), size.x, size.y);
       if (f.sun) jitterSun(f.sun, f.sunDir, f.sunRadius, k);
       camera.updateMatrixWorld();
+      if (fog && f.look) fog.update(camera, f.look, f.groundY || 0, f.sunDir, f.lamps);
       weight.value = f.animated ? Math.max(ANIMATED_WEIGHT, 1 / (n + 1)) : 1 / (n + 1);
       gain.value = f.gain === undefined ? 1 : f.gain;
-      U.exposure.value = f.exposure === undefined ? 1 : f.exposure;
+      U.exposure.value = f.look ? f.look.exposure : 1;
       const kept = renderer.getRenderTarget();
       const autoClear = renderer.autoClear;
       renderer.setRenderTarget(history);

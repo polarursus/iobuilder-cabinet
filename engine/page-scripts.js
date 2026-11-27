@@ -144,6 +144,7 @@ Wiring.pageScripts = [
   'engine/cabinet3d-webgpu-details.js',
   'engine/cabinet3d-webgpu-materials.js',
   'engine/cabinet3d-webgpu-sky.js',
+  'engine/cabinet3d-webgpu-fog.js',
   'engine/cabinet3d-webgpu-pipeline.js',
   'engine/cabinet3d-webgpu-render.js',
   'engine/cabinet3d-webgpu.js',
