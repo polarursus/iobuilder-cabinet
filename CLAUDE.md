@@ -201,7 +201,10 @@ drawer (`engine/cabinet3d-panel.js`): View, Layers, Hide, Environment, Air, Sect
 Arrival, Place and Wiring, with an air status strip above the view that says whether the air
 shown is computed, estimated or from the fast model. Parts can be hidden by a click or from the
 component list and come back from the hidden list beside it (`engine/cabinet3d-hide.js`, kept
-per project in localStorage only). One outside environment,
+per project in localStorage only). View > Renderer offers an experimental WebGPU renderer
+(`engine/cabinet3d-webgpu*.js`, three's WebGPU bundle and node add-ons vendored; node materials
+for the presets and a Render core of sky, sun, shadows, occlusion and bloom; WebGL stays the
+default; DECISIONS view-webgpu-spike). One outside environment,
 `Wiring.siteEnv` (`engine/site-env.js`: date, hour, temperature, humidity, cloud, precipitation,
 wind, visibility), drives both the rendered view and the air estimate; the Environment sliders
 (`engine/cabinet3d-env-panel.js`) snap to the computed runs (`Wiring.simEstimate.snapPoints()`,
