@@ -1,8 +1,8 @@
 window.Wiring = window.Wiring || {};
 
 // Experimental WebGPU renderer of the cabinet 3D view (View > Renderer). WebGL stays the default
-// and is untouched; the choice is kept in this browser only (localStorage) and takes effect by a
-// reload. With WebGPU chosen, the page loads three's WebGPU bundle (cabinet3d-webgpu-boot.js),
+// and is untouched; the choice is kept in this browser (localStorage) and in the page address
+// (?renderer=webgpu), and takes effect by a reload. With WebGPU chosen, the page loads three's WebGPU bundle (cabinet3d-webgpu-boot.js),
 // asks for an adapter and hands the stage a WebGPURenderer; without navigator.gpu, an adapter or
 // a real WebGPU backend it falls back to WebGL and says why. On WebGPU:
 //   - the engine's scene is drawn as it is (the core classes are shared); the surface presets
@@ -27,11 +27,25 @@ Wiring.cabinet3dWebgpu = (function () {
   // frames drawn after the camera stops, for the temporal history to settle
   const ACCUMULATE = 32;
 
-  let wanted = 'webgl';
-  try {
-    wanted = localStorage.getItem(KEY) === 'webgpu' ? 'webgpu' : 'webgl';
-  } catch (err) {
-    wanted = 'webgl';
+  // The choice also rides in the page address (?renderer=webgpu), which wins over the stored
+  // one: a sandboxed microsite's storage does not survive the reload that applies it.
+  const PARAM = 'renderer';
+  function fromAddress() {
+    try {
+      const v = new URLSearchParams(window.location.search).get(PARAM);
+      return v === 'webgpu' || v === 'webgl' ? v : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  let wanted = fromAddress();
+  if (!wanted) {
+    try {
+      wanted = localStorage.getItem(KEY) === 'webgpu' ? 'webgpu' : 'webgl';
+    } catch (err) {
+      wanted = 'webgl';
+    }
   }
   let active = false;
   let note = '';
@@ -40,12 +54,15 @@ Wiring.cabinet3dWebgpu = (function () {
   let lostHandler = null;
 
   function setChoice(v) {
+    const pick = v === 'webgpu' ? 'webgpu' : 'webgl';
     try {
-      localStorage.setItem(KEY, v === 'webgpu' ? 'webgpu' : 'webgl');
+      localStorage.setItem(KEY, pick);
     } catch (err) {
-      // storage refused: the choice cannot outlive the reload
+      // storage refused: the address below carries the choice
     }
-    window.location.reload();
+    const url = new URL(window.location.href);
+    url.searchParams.set(PARAM, pick);
+    window.location.replace(url.href);
   }
 
   // Before the stage is made: the WebGPU modules, an adapter, an initialised renderer.
