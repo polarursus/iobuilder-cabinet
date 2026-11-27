@@ -18,7 +18,9 @@ window.Wiring = window.Wiring || {};
 Wiring.cabinet3dRender = (function () {
   'use strict';
 
-  const BOOT = './three-render-boot.js';
+  // Resolved against this script's own URL: import() from a classic script in an opaque-origin
+  // page (a sandboxed microsite) has no base URL and refuses a relative specifier.
+  const BOOT = new URL('./three-render-boot.js', (document.currentScript && document.currentScript.src) || document.baseURI).href;
   const FAR = 1.6e6;
   // With a mapped site the ground reaches the horizon.
   const SITE_FAR = 4e7;

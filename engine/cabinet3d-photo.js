@@ -15,7 +15,9 @@ window.Wiring = window.Wiring || {};
 Wiring.cabinet3dPhoto = (function () {
   'use strict';
 
-  const BOOT = './three-photo-boot.js';
+  // Resolved against this script's own URL: import() from a classic script in an opaque-origin
+  // page (a sandboxed microsite) has no base URL and refuses a relative specifier.
+  const BOOT = new URL('./three-photo-boot.js', (document.currentScript && document.currentScript.src) || document.baseURI).href;
   const STILL_MS = 400;
   const MAX_SAMPLES = 512;
 

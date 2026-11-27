@@ -20,7 +20,9 @@ Wiring.cabinet3dWebgpu = (function () {
   'use strict';
 
   const KEY = 'iobuilder-c3d-renderer';
-  const BOOT = './cabinet3d-webgpu-boot.js';
+  // Resolved against this script's own URL: import() from a classic script in an opaque-origin
+  // page (a sandboxed microsite) has no base URL and refuses a relative specifier.
+  const BOOT = new URL('./cabinet3d-webgpu-boot.js', (document.currentScript && document.currentScript.src) || document.baseURI).href;
   const LIGHT = Math.PI;
   // frames drawn after the camera stops, for the temporal history to settle
   const ACCUMULATE = 32;

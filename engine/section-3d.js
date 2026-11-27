@@ -9,10 +9,12 @@ Wiring.section3d = (function () {
   'use strict';
 
   // three.js r187 as ES modules (import map in wiring.html), bound to the global THREE namespace
-  // by engine/three-boot.js (the path is relative to this script, as import() resolves it).
+  // by engine/three-boot.js.
   // Colour management is on (three's default): sRGB colours are made linear for the lighting and
   // the views write sRGB.
-  const BOOT = './three-boot.js';
+  // Resolved against this script's own URL: import() from a classic script in an opaque-origin
+  // page (a sandboxed microsite) has no base URL and refuses a relative specifier.
+  const BOOT = new URL('./three-boot.js', (document.currentScript && document.currentScript.src) || document.baseURI).href;
 
   let container = null;
   let loading = null;
