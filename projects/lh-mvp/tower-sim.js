@@ -247,7 +247,9 @@ Wiring.siteSim = (function () {
     return out;
   }
 
-  const part = (id, material, extra) => Object.assign({ part: id, material }, extra || {});
+  // What-if material of a part by its sim part id (sim-export --option partMaterial='{"poc-spacer":"stainless"}').
+  const PART_MATERIAL = optJson(OPT.partMaterial);
+  const part = (id, material, extra) => Object.assign({ part: id, material: PART_MATERIAL[(extra && extra.id) || id] || material }, extra || {});
   // Scanned optics for the voxels: the light copies, the scanned body back (fit.json) and the
   // split between the a9 III body and the teleconverter (the slices narrow from the body's
   // 115 x 85 mm to the converter's r 39 there).
@@ -464,11 +466,12 @@ Wiring.siteSim = (function () {
 
   // Contact resistances (m2K/W) between parts: the window frame sits on a thermal break in the
   // pocket and the head tube, the pane in an EPDM gasket in its seat (placeholders).
+  // What-if contacts are added by sim-export --option contacts='[["poc-spacer","poc-zxs20-simplified",0.001]]'.
   const contacts = [
     ['head-window-frame', 'head-window-pocket', 0.01],
     ['head-window-frame', 'head-tube', 0.01],
     ['head-window-frame', 'head-window-pane', 0.015]
-  ];
+  ].concat(OPT.contacts ? optJson(OPT.contacts) : []);
 
 
   // Grid: the tower and the box within their outer surfaces plus a margin; planes kept on cell
