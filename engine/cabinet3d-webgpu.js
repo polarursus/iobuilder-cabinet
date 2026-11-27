@@ -48,9 +48,15 @@ Wiring.cabinet3dWebgpu = (function () {
   }
 
   // Before the stage is made: the WebGPU modules, an adapter, an initialised renderer.
-  // For checks without a WebGPU device (headless software browsers): the same node renderer on
-  // three's WebGL 2 backend, set by hand in localStorage (KEY + '-webgl2' = '1').
+  // The same node renderer on three's WebGL 2 backend (the fallback for browsers without WebGPU,
+  // and the check mode of headless software browsers): ?backend=webgl2 in the page address, or
+  // KEY + '-webgl2' = '1' in localStorage.
   function forceWebgl2() {
+    try {
+      if (new URLSearchParams(window.location.search).get('backend') === 'webgl2') return true;
+    } catch (err) {
+      // no address to read: storage below
+    }
     try {
       return localStorage.getItem(`${KEY}-webgl2`) === '1';
     } catch (err) {
@@ -76,7 +82,7 @@ Wiring.cabinet3dWebgpu = (function () {
       prepared = renderer;
       active = true;
       if (forced) {
-        note = 'WebGPU renderer on its WebGL 2 backend (check mode)';
+        note = 'WebGPU renderer on its WebGL 2 backend (the fallback without WebGPU)';
         return null;
       }
       // a lost device ends the WebGPU drawing: said in the note and the console

@@ -214,7 +214,8 @@ snow stepped on the GPU, the wet mirror, Place and the arrival with its inset; P
 WebGL. Modules mark the materials WebGL draws with GLSL in `material.userData.gpu`, and
 `cabinet3d-webgpu-site.js` / `-marked.js` rebuild them in TSL; the section clips through
 clipping groups. WebGL stays the default; DECISIONS view-webgpu-spike, -port, -sky-fog, -site,
--weather, -rest). View > Frame time measures either renderer. The renderer choice and Render on
+-weather, -rest, -parity). View > Frame time measures either renderer; `?backend=webgl2` runs the
+WebGPU renderer on its WebGL 2 backend (the fallback, and the headless check mode). The renderer choice and Render on
 or off survive a reload (`engine/cabinet3d-choice.js`: `?renderer=webgpu&render=1` in the page
 address, which wins, and localStorage). One outside environment,
 `Wiring.siteEnv` (`engine/site-env.js`: date, hour, temperature, humidity, cloud, precipitation,
