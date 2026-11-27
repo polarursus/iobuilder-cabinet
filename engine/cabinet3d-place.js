@@ -245,7 +245,7 @@ Wiring.cabinet3dPlace = (function () {
         const p = latLon();
         saveBtn.disabled = true;
         note.textContent = 'Saving the placement into the project\'s scenery.js...';
-        fetch(`/api/site/place?project=${encodeURIComponent(id)}`, {
+        fetch(`api/site/place?project=${encodeURIComponent(id)}`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ lat: Number(f6(p.lat)), lon: Number(f6(p.lon)), home: Number(home().toFixed(1)) })
         }).then((r) => r.json().catch(() => ({})).then((body) => ({ r, body }))).then(({ r, body }) => {

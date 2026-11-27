@@ -21,17 +21,17 @@ Wiring.simRuns = (function () {
   function request(env) {
     const id = project();
     if (!id) return Promise.reject(new Error('no project'));
-    return fetch(`/api/sim/run?project=${encodeURIComponent(id)}`, {
+    return fetch(`api/sim/run?project=${encodeURIComponent(id)}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(env)
     }).then(reply);
   }
 
   function status(job) {
-    return fetch(`/api/sim/jobs/${encodeURIComponent(job)}`, { cache: 'no-store' }).then(reply);
+    return fetch(`api/sim/jobs/${encodeURIComponent(job)}`, { cache: 'no-store' }).then(reply);
   }
 
   function cancel(job) {
-    return fetch(`/api/sim/jobs/${encodeURIComponent(job)}`, { method: 'DELETE' }).then(reply);
+    return fetch(`api/sim/jobs/${encodeURIComponent(job)}`, { method: 'DELETE' }).then(reply);
   }
 
   // Polls a job every intervalMs (2 s) and calls onUpdate(job) each time; resolves with the
