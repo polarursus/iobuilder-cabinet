@@ -205,9 +205,13 @@ Arrival, Place and Wiring, with an air status strip above the view that says whe
 shown is computed, estimated or from the fast model. Parts can be hidden by a click or from the
 component list and come back from the hidden list beside it (`engine/cabinet3d-hide.js`, kept
 per project in localStorage only). View > Renderer offers an experimental WebGPU renderer
-(`engine/cabinet3d-webgpu*.js`, three's WebGPU bundle and node add-ons vendored; node materials
-for the presets and a Render core of sky, sun, shadows, occlusion and bloom; WebGL stays the
-default; DECISIONS view-webgpu-spike). One outside environment,
+(`engine/cabinet3d-webgpu*.js`, three's WebGPU bundle and node add-ons vendored; full device
+pixel ratio; the presets as TSL node materials with the WebGL patterns, texture sets and shape
+details; View > Render on WebGPU draws the sky, the sun with shadows, a probe light and the
+ported frame pipeline, the site and the weather following; WebGL stays the default; DECISIONS
+view-webgpu-spike, view-webgpu-port). The renderer choice and Render on or off survive a reload
+(`engine/cabinet3d-choice.js`: `?renderer=webgpu&render=1` in the page address, which wins, and
+localStorage). One outside environment,
 `Wiring.siteEnv` (`engine/site-env.js`: date, hour, temperature, humidity, cloud, precipitation,
 wind, visibility), drives both the rendered view and the air estimate; the Environment sliders
 (`engine/cabinet3d-env-panel.js`) snap to the computed runs (`Wiring.simEstimate.snapPoints()`,

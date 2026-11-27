@@ -1,21 +1,18 @@
 window.Wiring = window.Wiring || {};
 
 // Experimental WebGPU renderer of the cabinet 3D view (View > Renderer). WebGL stays the default
-// and is untouched; the choice is kept in this browser (localStorage) and in the page address
-// (?renderer=webgpu), and takes effect by a reload. With WebGPU chosen, the page loads three's WebGPU bundle (cabinet3d-webgpu-boot.js),
-// asks for an adapter and hands the stage a WebGPURenderer; without navigator.gpu, an adapter or
-// a real WebGPU backend it falls back to WebGL and says why. On WebGPU:
+// and is untouched; the choice is kept in the page address (?renderer=webgpu, which wins) and in
+// this browser (Wiring.cabinet3dChoice), and takes effect by a reload. With WebGPU chosen, the
+// page loads three's WebGPU bundle (cabinet3d-webgpu-boot.js), asks for an adapter and hands the
+// stage a WebGPURenderer (reversed depth buffer, the full device pixel ratio); without
+// navigator.gpu, an adapter or a real WebGPU backend it falls back to WebGL and says why. On WebGPU:
 //   - the engine's scene is drawn as it is (the core classes are shared); the surface presets
-//     become node materials (cabinet3d-webgpu-materials.js) before every frame, as they appear;
-//   - the image light is the studio room again, prefiltered by WebGPU's PMREM;
-//   - the WebGL Render and Photo switches step aside for Render core (WebGPU): the Preetham sky
-//     model (SkyMesh) drawn as the background and, prefiltered, as the image light, the sun from the place and
-//     the hour (three's SunLight with cascaded shadows), a ground disc, PBR Neutral tone mapping,
-//     and a node pipeline of ambient occlusion (GTAO), temporal reprojection (TRAA, the history
-//     settling over ACCUMULATE frames while the camera stands still) and bloom.
-//   Not on WebGPU (they are GLSL): the WebGL Render view (OSM site, terrain, orthophoto, weather,
-//   wet ground, grass, trees, clouds, fog, rain and snow, arrival, the camera inset), Photo.
-//   attach(stage, container, model) -> { active(), note(), frameTime(n) } (always, for the choice)
+//     become node materials before every frame, as they appear (cabinet3d-webgpu-materials.js:
+//     the working view's patterns and generated sets, with Render the photographic sets);
+//   - the image light of the working view is the studio room, prefiltered by WebGPU's PMREM;
+//   - View > Render is the WebGPU rendered view (cabinet3d-webgpu-render.js); Photo steps aside.
+//   attach(stage, container, model) -> { active(), note(), render, frameTime(n) } (always, for
+//   the choice)
 Wiring.cabinet3dWebgpu = (function () {
   'use strict';
 
@@ -23,46 +20,28 @@ Wiring.cabinet3dWebgpu = (function () {
   // Resolved against this script's own URL: import() from a classic script in an opaque-origin
   // page (a sandboxed microsite) has no base URL and refuses a relative specifier.
   const BOOT = new URL('./cabinet3d-webgpu-boot.js', (document.currentScript && document.currentScript.src) || document.baseURI).href;
-  const LIGHT = Math.PI;
-  // frames drawn after the camera stops, for the temporal history to settle
-  const ACCUMULATE = 32;
-
-  // The choice also rides in the page address (?renderer=webgpu), which wins over the stored
-  // one: a sandboxed microsite's storage does not survive the reload that applies it.
   const PARAM = 'renderer';
-  function fromAddress() {
-    try {
-      const v = new URLSearchParams(window.location.search).get(PARAM);
-      return v === 'webgpu' || v === 'webgl' ? v : null;
-    } catch (err) {
-      return null;
-    }
-  }
+  // the drawing buffer follows the device pixel ratio up to this
+  const MAX_RATIO = 3;
+  const ratio = () => Math.min(window.devicePixelRatio || 1, MAX_RATIO);
 
-  let wanted = fromAddress();
-  if (!wanted) {
-    try {
-      wanted = localStorage.getItem(KEY) === 'webgpu' ? 'webgpu' : 'webgl';
-    } catch (err) {
-      wanted = 'webgl';
-    }
-  }
+  const wanted = Wiring.cabinet3dChoice.get(PARAM, KEY, ['webgpu', 'webgl']) || 'webgl';
   let active = false;
   let note = '';
   let prepared = null;
   let lostNote = '';
   let lostHandler = null;
 
+  // The choice applies by a reload; the address carries it (and Render's state, ?render=1)
+  // where storage does not survive the reload.
   function setChoice(v) {
     const pick = v === 'webgpu' ? 'webgpu' : 'webgl';
     try {
       localStorage.setItem(KEY, pick);
     } catch (err) {
-      // storage refused: the address below carries the choice
+      // storage refused: the address carries the choice
     }
-    const url = new URL(window.location.href);
-    url.searchParams.set(PARAM, pick);
-    window.location.replace(url.href);
+    window.location.replace(Wiring.cabinet3dChoice.href(PARAM, pick));
   }
 
   // Before the stage is made: the WebGPU modules, an adapter, an initialised renderer.
@@ -85,7 +64,7 @@ Wiring.cabinet3dWebgpu = (function () {
       if (!forced && !adapter) throw new Error('no WebGPU adapter');
       await import(BOOT);
       const { WGPU } = window.THREE_GPU;
-      const renderer = new WGPU.WebGPURenderer({ antialias: true, stencil: true, forceWebGL: forced });
+      const renderer = new WGPU.WebGPURenderer({ antialias: true, stencil: true, reversedDepthBuffer: true, forceWebGL: forced });
       await renderer.init();
       if (!forced && (!renderer.backend || !renderer.backend.isWebGPUBackend)) {
         renderer.dispose();
@@ -138,7 +117,10 @@ Wiring.cabinet3dWebgpu = (function () {
   }
 
   // The surface presets as node materials, before every frame (meshes added later included).
-  function convertScene(stage) {
+  // A mesh remembers the source it was converted from, so the look can change (textures: Render
+  // on) and a material set on it later is converted in turn; clipping follows the mesh's current
+  // material, where the section sets it.
+  function convertScene(stage, textures) {
     const C = Wiring.cabinet3dWebgpuMaterials;
     if (!C) return;
     stage.scene.traverse((o) => {
@@ -157,10 +139,20 @@ Wiring.cabinet3dWebgpu = (function () {
         o.visible = false;
         return;
       }
-      if (!o.isMesh || !o.material || Array.isArray(o.material) || o.material.isNodeMaterial) return;
-      const n = C.convert(o.material, o);
-      if (!n) return;
-      if (o.material.clippingPlanes) n.clippingPlanes = o.material.clippingPlanes;
+      if (!o.isMesh || !o.material || Array.isArray(o.material)) return;
+      const now = o.material;
+      const from = o.userData.gpuFrom;
+      let src = now;
+      if (now.isNodeMaterial) {
+        if (!from || from.node !== now) return;
+        src = from.source;
+      }
+      const n = C.convert(src, o, textures);
+      if (!n || n === now) return;
+      n.clippingPlanes = now.clippingPlanes;
+      n.clipIntersection = now.clipIntersection;
+      n.clipShadows = now.clipShadows;
+      o.userData.gpuFrom = { source: src, node: n };
       o.material = n;
     });
   }
@@ -169,7 +161,6 @@ Wiring.cabinet3dWebgpu = (function () {
     const el = (s) => container.querySelector(s);
     const choiceBtns = [...container.querySelectorAll('[data-gpu]')];
     const noteEl = el('[data-gpu-note]');
-    const coreBtn = el('[data-gpu-render]');
     choiceBtns.forEach((b) => {
       b.setAttribute('aria-pressed', String(b.dataset.gpu === wanted));
       b.addEventListener('click', () => { if (b.dataset.gpu !== wanted) setChoice(b.dataset.gpu); });
@@ -180,6 +171,19 @@ Wiring.cabinet3dWebgpu = (function () {
     }
     if (!active) return { active: () => false, note: () => note };
 
+    const renderer = stage.renderer;
+    // the full device pixel ratio, followed when the window moves to another screen or zooms
+    const watchRatio = () => {
+      renderer.setPixelRatio(ratio());
+      Wiring.cabinet3dStage.resize(stage);
+      try {
+        window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`).addEventListener('change', watchRatio, { once: true });
+      } catch (err) {
+        // no media query for the ratio: it stays as set
+      }
+    };
+    watchRatio();
+
     // a lost device: the note says so and the view stops drawing (no error on every frame)
     lostHandler = (text) => {
       if (noteEl) {
@@ -189,169 +193,24 @@ Wiring.cabinet3dWebgpu = (function () {
       stage.renderHook = () => {};
     };
     if (lostNote) lostHandler(lostNote);
-    stage.beforeRender.push(() => convertScene(stage));
-    // the WebGL rendered view and the path tracer are GLSL: their switches step aside
-    ['[data-render="toggle"]', '[data-render="photo"]'].forEach((s) => {
-      const b = el(s);
-      if (b) {
-        b.hidden = true;
-        b.disabled = true;
-      }
-    });
-    if (coreBtn) coreBtn.hidden = false;
-
-    const { WGPU, TSL: T, ao, denoise, bloom, traa, SunLight, SkyMesh } = window.THREE_GPU;
-    const renderer = stage.renderer;
-    const frame = model && model.site && model.site.frame ? new THREE.Matrix4().fromArray(model.site.frame) : new THREE.Matrix4();
-    let core = null;
-
-    function sunDirection() {
-      const S = Wiring.scenery;
-      const W = Wiring.renderWeather;
-      const env = Wiring.siteEnv ? Wiring.siteEnv.get() : null;
-      if (S && W && env) {
-        const look = W.look(env, S);
-        if (look && look.sun && look.sun.dir) return { dir: new THREE.Vector3().fromArray(look.sun.dir).transformDirection(frame), look };
-      }
-      return { dir: new THREE.Vector3(0.5, 0.8, 0.3).normalize(), look: null };
-    }
-
-    function coreOn() {
-      const saved = {
-        environment: stage.scene.environment, background: stage.scene.background, far: stage.camera.far,
-        tone: renderer.toneMapping, exposure: renderer.toneMappingExposure,
-        lights: { hemi: stage.lights.hemi.intensity, key: stage.lights.key.intensity, fill: stage.lights.fill.intensity }
-      };
-      const group = new THREE.Group();
-      group.name = 'webgpu-core';
-      const groundY = new THREE.Vector3(0, 0, 0).applyMatrix4(frame).y;
-      // the sky model drawn as the background (at the far plane), and prefiltered as the light
-      const sky = new SkyMesh();
-      sky.scale.setScalar(4e6);
-      group.add(sky);
-      const ground = new THREE.Mesh(new THREE.CircleGeometry(400000, 96), new WGPU.MeshStandardNodeMaterial({ color: 0x9a9890, roughness: 0.9 }));
-      ground.rotation.x = -Math.PI / 2;
-      ground.position.y = groundY - 4;
-      ground.receiveShadow = true;
-      group.add(ground);
-      // the cascades as in the WebGL rendered view (mm): out to a few times the orbit distance
-      const sun = new SunLight(0xfff4e5, 3 * LIGHT);
-      sun.castShadow = true;
-      sun.shadow.mapSize.set(2048, 2048);
-      sun.shadow.camera.near = 100;
-      sun.shadow.camera.far = Math.max(30000, 6 * stage.camera.position.distanceTo(stage.controls.target));
-      sun.shadow.bias = -0.0002;
-      sun.shadow.normalBias = 3;
-      group.add(sun);
-      stage.scene.add(group);
-      stage.camera.far = 1e7;
-      stage.camera.updateProjectionMatrix();
-      renderer.shadowMap.enabled = true;
-      // the sky model's radiance wants about half the exposure of the studio view
-      renderer.toneMapping = THREE.NeutralToneMapping;
-      renderer.toneMappingExposure = 0.34;
-      Object.values(stage.sections).forEach((s) => s.traverse((o) => {
-        if (!o.isMesh || !o.material || o.material.transparent) return;
-        o.castShadow = true;
-        o.receiveShadow = true;
-      }));
-      stage.lights.key.intensity = 0;
-      stage.lights.fill.intensity = 0;
-      stage.lights.hemi.intensity = 0.15 * LIGHT;
-      // the sky, its prefiltered light and the sun from the place and the hour
-      const envScene = new THREE.Scene();
-      const envSky = new SkyMesh();
-      // inside the prefilter's cube camera (near 0.1, far 100)
-      envSky.scale.setScalar(50);
-      envScene.add(envSky);
-      const pmrem = new WGPU.PMREMGenerator(renderer);
-      function applySun() {
-        const s = sunDirection();
-        [sky, envSky].forEach((k) => {
-          k.sunPosition.value.copy(s.dir);
-          k.turbidity.value = s.look ? Math.max(2, Math.min(10, 2 + 8 * (s.look.haze || 0))) : 3;
-          k.cloudCoverage.value = s.look && s.look.cloud !== undefined ? s.look.cloud : 0.2;
-        });
-        sun.position.copy(s.dir).multiplyScalar(1);
-        sun.intensity = s.dir.y > 0 ? 1.2 * LIGHT : 0;
-        if (core && core.envTarget) core.envTarget.dispose();
-        const target = pmrem.fromScene(envScene, 0.02);
-        stage.scene.environment = target.texture;
-        stage.scene.background = null;
-        // less sky light than the model gives keeps the white coat from turning blue
-        stage.scene.environmentIntensity = 0.35;
-        if (core) core.envTarget = target;
-        stage.requestRender();
-        return target;
-      }
-      // node pipeline: the scene with its normals, ambient occlusion, bloom
-      const scenePass = T.pass(stage.scene, stage.camera);
-      scenePass.setMRT(T.mrt({ output: T.output, normal: (T.packNormalToRGB || T.directionToColor)(T.normalView), velocity: T.velocity }));
-      const colour = scenePass.getTextureNode('output');
-      const normal = T.sample((uv) => (T.unpackRGBToNormal || T.colorToDirection)(scenePass.getTextureNode('normal').sample(uv)));
-      const depth = scenePass.getTextureNode('depth');
-      const aoPass = ao(depth, normal, stage.camera);
-      aoPass.resolutionScale = 0.5;
-      // the scene is in millimetres: radius and thickness of the occlusion to match
-      aoPass.radius.value = 150;
-      aoPass.thickness.value = 40;
-      // denoised, and none on the sky
-      const smooth = denoise(aoPass.getTextureNode(), depth, normal, stage.camera);
-      const occlusion = T.mix(T.float(1), smooth.r, T.step(depth.r, T.float(0.99999)));
-      const lit = T.vec4(colour.rgb.mul(occlusion), colour.a);
-      // temporal reprojection: the frames add up while the camera stands still (TRAA jitters the
-      // camera each frame and keeps the history), then bloom on the settled image
-      const settled = traa ? traa(lit, depth, scenePass.getTextureNode('velocity'), stage.camera) : lit;
-      const pipeline = new (WGPU.RenderPipeline || WGPU.PostProcessing)(renderer);
-      pipeline.outputNode = settled.add(bloom(settled, 0.15, 0.4, 0.9));
-      core = { group, saved, pipeline, envTarget: null, pmrem };
-      core.envTarget = applySun();
-      core.unwatch = Wiring.siteEnv && Wiring.siteEnv.onChange ? Wiring.siteEnv.onChange(() => applySun()) : null;
-      // while the camera stands still, ACCUMULATE more frames are drawn so the history converges
-      let still = 0;
-      const moved = () => { still = 0; };
-      stage.controls.addEventListener('change', moved);
-      core.unmove = () => stage.controls.removeEventListener('change', moved);
-      stage.renderHook = () => {
-        pipeline.render();
-        if (traa && ++still < ACCUMULATE) stage.requestRender();
-      };
-      stage.requestRender();
-    }
-
-    function coreOff() {
-      if (!core) return;
-      const s = core.saved;
-      stage.scene.remove(core.group);
-      if (core.unwatch) core.unwatch();
-      if (core.unmove) core.unmove();
-      stage.scene.environment = s.environment;
-      stage.scene.background = s.background;
-      stage.camera.far = s.far;
-      stage.camera.updateProjectionMatrix();
-      renderer.toneMapping = s.tone;
-      renderer.toneMappingExposure = s.exposure;
-      renderer.shadowMap.enabled = false;
-      Object.entries(s.lights).forEach(([k, v]) => { stage.lights[k].intensity = v; });
-      stage.renderHook = null;
-      core = null;
-      stage.requestRender();
-    }
-
-    if (coreBtn) {
-      coreBtn.addEventListener('click', () => {
-        if (core) coreOff();
-        else coreOn();
-        coreBtn.setAttribute('aria-pressed', String(!!core));
-      });
-    }
+    let textures = false;
+    stage.beforeRender.push(() => convertScene(stage, textures));
+    const R = Wiring.cabinet3dWebgpuRender;
+    const render = R ? R.attach(stage, container, model, { onTextures: (on) => { textures = on; } }) : null;
 
     return {
       active: () => true,
       note: () => note,
-      // mean time of n frames drawn back to back (ms), waiting for the GPU after the last
+      render,
+      // mean time of n frames drawn back to back (ms), waiting for the GPU after the last; each
+      // draw is a frame of its own for the node passes (they update once per frame)
       frameTime: async (n) => {
-        const draw = () => (stage.renderHook ? stage.renderHook() : renderer.render(stage.scene, stage.camera));
+        const nodeFrame = renderer._nodes && renderer._nodes.nodeFrame;
+        const draw = () => {
+          if (nodeFrame) nodeFrame.update();
+          if (stage.renderHook) stage.renderHook();
+          else renderer.render(stage.scene, stage.camera);
+        };
         // WebGL 2 backend: a one-pixel read waits for the drawing (finish alone may not)
         const px = new Uint8Array(4);
         const wait = () => {
@@ -360,7 +219,7 @@ Wiring.cabinet3dWebgpu = (function () {
           gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
           return Promise.resolve();
         };
-        convertScene(stage);
+        convertScene(stage, textures);
         // warm up: the pipelines compile on the first frames
         for (let i = 0; i < 6; i++) {
           draw();

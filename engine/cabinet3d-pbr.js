@@ -46,7 +46,7 @@ Wiring.cabinet3dPbr = (function () {
   function load(renderer) {
     if (loading) return loading;
     const loader = new THREE.TextureLoader();
-    const aniso = renderer && renderer.capabilities ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 4;
+    const aniso = renderer && renderer.capabilities ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : renderer && renderer.getMaxAnisotropy ? Math.min(8, renderer.getMaxAnisotropy()) : 4;
     const one = (url, colour) => new Promise((resolve, reject) => {
       loader.load(url, (tex) => {
         tex.wrapS = THREE.RepeatWrapping;

@@ -13,8 +13,8 @@ window.Wiring = window.Wiring || {};
 // accumulation while the view stands still, tone mapping). The section plane cuts only the unit
 // (cabinet3d-cut.js); while it is on the sun casts no shadow (shadow maps are not clipped, so the
 // cut-away half would shade the rest), which the note says. A failure switches Render off and
-// says why. View > Photo traces the view progressively while the camera stands still
-// (cabinet3d-photo.js).
+// says why. Render on or off is kept across reloads (cabinet3d-choice.js). View > Photo traces the
+// view progressively while the camera stands still (cabinet3d-photo.js).
 Wiring.cabinet3dRender = (function () {
   'use strict';
 
@@ -51,6 +51,8 @@ Wiring.cabinet3dRender = (function () {
   }
 
   function attach(stage, container, model) {
+    // on the WebGPU renderer the same switch drives its own rendered view (cabinet3d-webgpu-render.js)
+    if (Wiring.cabinet3dWebgpu && Wiring.cabinet3dWebgpu.active()) return null;
     const box = container.querySelector('[data-render-group]');
     if (!box) return null;
     box.hidden = true;
@@ -437,7 +439,13 @@ Wiring.cabinet3dRender = (function () {
       });
     }
 
-    toggle.addEventListener('click', () => setOn(!on));
+    // the choice is kept across reloads (?render=1 and storage, Wiring.cabinet3dChoice)
+    const C = Wiring.cabinet3dChoice;
+    toggle.addEventListener('click', () => {
+      setOn(!on);
+      if (C) C.keepRender(on);
+    });
+    if (C && C.render()) setTimeout(() => setOn(true), 0);
     if (photoBtn) photoBtn.addEventListener('click', () => setPhoto(photoBtn.getAttribute('aria-pressed') !== 'true'));
     if (sceneryBtn) {
       sceneryBtn.addEventListener('click', () => {

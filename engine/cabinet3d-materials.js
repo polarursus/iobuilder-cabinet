@@ -419,8 +419,11 @@ Wiring.cabinet3dMaterials = (function () {
       });
       m.userData.preset = name;
       const flags = p.wear || p.foam ? { wear: !!p.wear, foam: !!p.foam } : null;
-      if (p.texture && PATTERNS[p.texture]) decorate(m, texture(p.texture), scale, p.detail || 0.05, p.set, o.ground, flags);
+      const tex = p.texture && PATTERNS[p.texture] ? texture(p.texture) : null;
+      if (tex) decorate(m, tex, scale, p.detail || 0.05, p.set, o.ground, flags);
       else decorate(m, null, 0, 0, p.set, o.ground, flags);
+      // the same decoration for another renderer's materials (cabinet3d-webgpu-materials.js)
+      m.userData.surface = { pattern: tex, scale, detail: tex ? p.detail || 0.05 : 0, set: p.set || null, ground: !!o.ground, flags };
       cache.set(key, m);
     }
     return cache.get(key);
