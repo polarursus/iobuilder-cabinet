@@ -15,7 +15,8 @@ window.Wiring = window.Wiring || {};
 //     range, a faint vignette), sRGB and dithering; FXAA on the first frame after a change,
 //     which is not jittered.
 // draw(f): f = { look (cabinet3d-weather.js: exposure, fog), groundY, lamps, gain (on the
-//   scene's light before the passes), animated, sun, sunDir, sunRadius (rad) }; reset(), done(),
+//   scene's light before the passes), animated, sun, sunDir, sunRadius (rad), before() (after
+//   the jitter) }; reset(), done(),
 //   frames(), setGrade(g), dispose()
 Wiring.cabinet3dWebgpuPipeline = (function () {
   'use strict';
@@ -42,7 +43,11 @@ Wiring.cabinet3dWebgpuPipeline = (function () {
     const size = renderer.getDrawingBufferSize(new THREE.Vector2());
     const history = new WGPU.RenderTarget(size.x, size.y, { type: THREE.HalfFloatType, depthBuffer: false });
 
-    const scenePass = T.pass(scene, camera);
+    // a stencil with the depth: the section caps count the parts' faces in it
+    const depthStencil = new THREE.DepthTexture();
+    depthStencil.format = THREE.DepthStencilFormat;
+    depthStencil.type = renderer.reversedDepthBuffer ? THREE.FloatType : THREE.UnsignedInt248Type;
+    const scenePass = T.pass(scene, camera, { stencilBuffer: true, depthTexture: depthStencil });
     scenePass.setMRT(T.mrt({ output: T.output, normal: T.packNormalToRGB(T.normalView) }));
     const colour = scenePass.getTextureNode('output');
     const depth = scenePass.getTextureNode('depth');
@@ -141,6 +146,8 @@ Wiring.cabinet3dWebgpuPipeline = (function () {
       if (settling) camera.setViewOffset(size.x, size.y, halton(k, 2), halton(k, 3), size.x, size.y);
       if (f.sun) jitterSun(f.sun, f.sunDir, f.sunRadius, k);
       camera.updateMatrixWorld();
+      // passes of their own with the same jittered camera (the wet mirror)
+      if (f.before) f.before();
       if (fog && f.look) fog.update(camera, f.look, f.groundY || 0, f.sunDir, f.lamps);
       weight.value = f.animated ? Math.max(ANIMATED_WEIGHT, 1 / (n + 1)) : 1 / (n + 1);
       gain.value = f.gain === undefined ? 1 : f.gain;

@@ -260,6 +260,8 @@ Wiring.cabinet3dSimFlow = (function () {
         hg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(COUNT * 3), 3));
         hg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(COUNT * 3), 3));
         heads = new THREE.Points(hg, new THREE.PointsMaterial({ size: 3, sizeAttenuation: false, vertexColors: true, toneMapped: false }));
+        // drawn as sprites on the WebGPU renderer, whose points are one pixel (cabinet3d-webgpu-marked.js)
+        heads.material.userData.gpu = { kind: 'px-points' };
         const sg = new THREE.BufferGeometry();
         sg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(COUNT * 6), 3));
         sg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(COUNT * 6), 3));

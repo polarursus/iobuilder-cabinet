@@ -5,12 +5,16 @@ window.Wiring = window.Wiring || {};
 // (the geometry's points and normals, before any instancing):
 //   pattern(tex, scale, detail)  the working view's procedural detail: a grey texture read from
 //                                three sides, shading the colour and the roughness a little
-//   set(name)                    a texture set (photographic or generated): the colour replaced
+//   set(name, hasNormal, ortho, wx) a texture set (photographic or generated): the colour replaced
 //                                or modulated (the set's gain, a slow brightness variation), the
 //                                roughness from its map, its normal map blended per side
 //                                (whiteout); every side read twice, the second read rotated by
 //                                about 38 deg, scaled and shifted and mixed in by a slow value
-//                                noise against visible tiling; the slab joints of a set with them
+//                                noise against visible tiling; the slab joints of a set with them;
+//                                ortho: a ground piece takes its colour from the site's
+//                                orthophoto (site-ortho.js) where it covers, the set's colour map
+//                                adding only its fine light and dark detail, and the drawn joints
+//                                give way to the photographed ones
 //   Both return { colour(node) -> node, rough(node) -> node, normal: view-space node or null },
 //   applied in the WebGL order (colour, the shape details, roughness).
 Wiring.cabinet3dWebgpuSurface = (function () {
@@ -74,7 +78,35 @@ Wiring.cabinet3dWebgpuSurface = (function () {
     return gains[name];
   }
 
-  function set(name, hasNormal) {
+  // the orthophoto levels as site-ortho.js reads them: colour and coverage at a world point
+  let orthoNodes = null;
+  function orthoColour(T) {
+    const O = Wiring.siteOrtho;
+    const u = O.uniforms;
+    if (!orthoNodes) {
+      orthoNodes = {
+        maps: [0, 1, 2].map((k) => T.texture(u[`orthoMap${k}`].value)),
+        half: T.uniform(u.orthoHalf.value),
+        frame: T.uniform(u.orthoFrame.value),
+        shift: T.uniform(u.orthoShift.value),
+        on: T.uniform(0).onRenderUpdate(() => u.orthoOn.value),
+        gain: T.uniform(1).onRenderUpdate(() => u.orthoGain.value)
+      };
+    }
+    const N = orthoNodes;
+    const en = N.frame.mul(T.vec4(T.positionWorld, 1)).xz.sub(N.shift);
+    const level = (k, h) => {
+      const w = T.float(1).sub(T.smoothstep(O.FADE[0], O.FADE[1], T.max(T.abs(en.x), T.abs(en.y)).div(h)));
+      return { rgb: N.maps[k].sample(en.div(h.mul(2)).add(0.5)).rgb, w };
+    };
+    const c2 = level(2, N.half.z);
+    const c1 = level(1, N.half.y);
+    const c0 = level(0, N.half.x);
+    const c = T.mix(T.mix(c2.rgb, c1.rgb, c1.w), c0.rgb, c0.w);
+    return { rgb: c.mul(N.gain), a: c2.w.mul(N.on) };
+  }
+
+  function set(name, hasNormal, ortho, wx) {
     const T = G().TSL;
     const P = Wiring.cabinet3dPbr;
     const s = P.SETS[name];
@@ -91,12 +123,19 @@ Wiring.cabinet3dWebgpuSurface = (function () {
 
     function colour(c0) {
       let c = c0;
+      let orthoA = T.float(0);
       if (colMap) {
         const C = three(colMap, (v) => v.rgb);
         const macro = noise2(T, p.xz.mul(tile).mul(0.031).add(p.y.mul(0.0001))).mul(0.28).add(0.86);
         c = s.colour === 'replace'
           ? c.mul(C).mul(gainOf(T, name, U)).mul(macro)
           : c.mul(T.dot(C, T.vec3(0.299, 0.587, 0.114)).mul(0.6).add(0.7)).mul(T.mix(T.float(1), macro, 0.5));
+        if (ortho) {
+          const o = orthoColour(T);
+          orthoA = o.a;
+          const detail = T.mix(T.float(1), T.dot(C, T.vec3(0.2126, 0.7152, 0.0722)).mul(U.pbrMeanInv.value), 0.6);
+          c = T.mix(c, o.rgb.mul(detail), orthoA);
+        }
       }
       if (s.joints) {
         const J = s.joints;
@@ -106,7 +145,7 @@ Wiring.cabinet3dWebgpuSurface = (function () {
         // the joints fade out where a pixel covers more than a few percent of a slab (moire)
         const foot = T.length(T.fwidth(p.xz)).div(J);
         const j = T.float(1).sub(T.smoothstep(9, T.float(9).add(fw.mul(1.5)), d)).mul(T.float(1).sub(T.smoothstep(0.02, 0.07, foot)));
-        c = c.mul(T.float(1).sub(j.mul(0.58)));
+        c = c.mul(T.float(1).sub(j.mul(0.58).mul(T.float(1).sub(orthoA))));
       }
       return c;
     }
@@ -126,7 +165,9 @@ Wiring.cabinet3dWebgpuSurface = (function () {
       const nX = T.vec3(a.x.add(N.z), a.y.add(N.y), T.abs(a.z).mul(N.x));
       const nY = T.vec3(b.x.add(N.x), b.y.add(N.z), T.abs(b.z).mul(N.y));
       const nZ = T.vec3(c.x.add(N.x), c.y.add(N.y), T.abs(c.z).mul(N.z));
-      const O = T.normalize(nX.zyx.mul(w.x).add(nY.xzy.mul(w.y)).add(nZ.xyz.mul(w.z)));
+      const O0 = T.normalize(nX.zyx.mul(w.x).add(nY.xzy.mul(w.y)).add(nZ.xyz.mul(w.z)));
+      // water fills the grooves: a wet surface is flatter
+      const O = wx ? T.normalize(T.mix(O0, N, wx.W.mul(0.75))) : O0;
       normal = T.transformNormalToView(O).normalize().mul(T.faceDirection);
     }
     return { colour, rough, normal };

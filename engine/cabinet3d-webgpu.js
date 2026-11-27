@@ -8,7 +8,10 @@ window.Wiring = window.Wiring || {};
 // navigator.gpu, an adapter or a real WebGPU backend it falls back to WebGL and says why. On WebGPU:
 //   - the engine's scene is drawn as it is (the core classes are shared); the surface presets
 //     become node materials before every frame, as they appear (cabinet3d-webgpu-materials.js:
-//     the working view's patterns and generated sets, with Render the photographic sets);
+//     the working view's patterns and generated sets, with Render the photographic sets), the
+//     materials and points other modules mark for it are rebuilt (cabinet3d-webgpu-marked.js,
+//     cabinet3d-webgpu-site.js), the section clips the unit through a clipping group and its
+//     caps keep their stencil (the pass has one);
 //   - the image light of the working view is the studio room, prefiltered by WebGPU's PMREM;
 //   - View > Render is the WebGPU rendered view (cabinet3d-webgpu-render.js); Photo steps aside.
 //   attach(stage, container, model) -> { active(), note(), render, frameTime(n) } (always, for
@@ -122,7 +125,9 @@ Wiring.cabinet3dWebgpu = (function () {
   // material, where the section sets it.
   function convertScene(stage, textures) {
     const C = Wiring.cabinet3dWebgpuMaterials;
+    const K = Wiring.cabinet3dWebgpuMarked;
     if (!C) return;
+    const swap = [];
     stage.scene.traverse((o) => {
       // WebGPU draws no LineLoop: closed outlines become a line through their first point again
       if (o.isLineLoop && o.geometry && o.geometry.attributes.position && !o.userData.gpuClosed) {
@@ -134,9 +139,9 @@ Wiring.cabinet3dWebgpu = (function () {
         o.userData.gpuClosed = true;
         return;
       }
-      // the section caps are stencil work this renderer does not do yet: left out
-      if (o.userData.capRoot) {
-        o.visible = false;
+      // points wider than a pixel become sprites (WebGPU points are one pixel)
+      if (o.isPoints && K && o.parent && o.material && o.material.userData && o.material.userData.gpu && o.material.userData.gpu.kind === 'px-points') {
+        swap.push(o);
         return;
       }
       if (!o.isMesh || !o.material || Array.isArray(o.material)) return;
@@ -147,7 +152,11 @@ Wiring.cabinet3dWebgpu = (function () {
         if (!from || from.node !== now) return;
         src = from.source;
       }
-      const n = C.convert(src, o, textures);
+      const mark = src.userData && src.userData.gpu;
+      let n = null;
+      if (mark && mark.kind === 'cap-foam') n = K ? K.material(src) : null;
+      else if (mark) n = Wiring.cabinet3dWebgpuSite ? Wiring.cabinet3dWebgpuSite.convert(o) : null;
+      else n = C.convert(src, o, textures);
       if (!n || n === now) return;
       n.clippingPlanes = now.clippingPlanes;
       n.clipIntersection = now.clipIntersection;
@@ -155,6 +164,85 @@ Wiring.cabinet3dWebgpu = (function () {
       o.userData.gpuFrom = { source: src, node: n };
       o.material = n;
     });
+    swap.forEach((o) => {
+      const s = K.points(o);
+      o.parent.add(s);
+      o.parent.remove(o);
+    });
+    if (K) K.sync();
+  }
+
+  // The section plane on WebGPU: three's WebGPU renderer clips by ClippingGroup, not by the
+  // materials' clipping planes the section sets (cabinet3d-cut.js). The unit's sections move into
+  // one clipping group and the cap writers into another inside the cap root (the cap quads stay
+  // outside: they lie on the plane); both take the section's planes before every frame.
+  function sectionClipping(stage) {
+    const { WGPU } = window.THREE_GPU;
+    const unit = new WGPU.ClippingGroup();
+    unit.name = 'webgpu-section-clip';
+    stage.scene.add(unit);
+    Object.values(stage.sections).forEach((g) => unit.add(g));
+    const writers = new WGPU.ClippingGroup();
+    writers.name = 'webgpu-cap-writers';
+    return () => {
+      const planes = stage.clipPlanes && stage.clipPlanes.length ? stage.clipPlanes : null;
+      [unit, writers].forEach((g) => {
+        g.enabled = !!planes;
+        g.clippingPlanes = planes || [];
+      });
+      const root = stage.scene.children.find((o) => o.userData && o.userData.capRoot);
+      if (!root) return;
+      if (writers.parent !== root) root.add(writers);
+      root.children.filter((c) => c.userData.capSource).forEach((w) => writers.add(w));
+    };
+  }
+
+  // three's ACES filmic curve (exposure 1) on a linear colour [r, g, b]
+  function aces(c) {
+    const k = 1 / 0.6;
+    const v = [c[0] * k, c[1] * k, c[2] * k];
+    const i = [
+      0.59719 * v[0] + 0.35458 * v[1] + 0.04823 * v[2],
+      0.076 * v[0] + 0.90834 * v[1] + 0.01566 * v[2],
+      0.0284 * v[0] + 0.13383 * v[1] + 0.83777 * v[2]
+    ].map((x) => (x * (x + 0.0245786) - 0.000090537) / (x * (0.983729 * x + 0.432951) + 0.238081));
+    return [
+      1.60475 * i[0] - 0.53108 * i[1] - 0.07367 * i[2],
+      -0.10208 * i[0] + 1.10813 * i[1] - 0.00605 * i[2],
+      -0.00327 * i[0] - 0.07276 * i[1] + 1.07602 * i[2]
+    ].map((x) => Math.max(0, Math.min(1, x)));
+  }
+
+  // The colour that the working view's ACES tone mapping turns into the wanted one: WebGPU tone
+  // maps the cleared background with the frame, WebGL clears to the colour as given.
+  function untoned(colour) {
+    const want = [colour.r, colour.g, colour.b].map((x) => Math.min(x, 0.985));
+    const x = want.slice();
+    // Newton steps on each channel with its own slope (the curve's cross-talk is small)
+    for (let n = 0; n < 40; n++) {
+      const f = aces(x);
+      for (let k = 0; k < 3; k++) {
+        const y = x.slice();
+        y[k] += 1e-3;
+        const slope = Math.max(0.01, (aces(y)[k] - f[k]) / 1e-3);
+        x[k] = Math.max(0, Math.min(20, x[k] + (want[k] - f[k]) / slope));
+      }
+    }
+    return new THREE.Color().setRGB(x[0], x[1], x[2]);
+  }
+
+  // mean time of n frames of the WebGL stage drawn back to back (ms); a one-pixel read waits for
+  // the drawing after the warm-up and after the last frame
+  function glFrameTime(stage, n) {
+    const gl = stage.renderer.getContext();
+    const px = new Uint8Array(4);
+    const draw = () => Wiring.cabinet3dStage.render(stage);
+    for (let i = 0; i < 3; i++) draw();
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    const t0 = performance.now();
+    for (let i = 0; i < n; i++) draw();
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    return (performance.now() - t0) / n;
   }
 
   function attach(stage, container, model) {
@@ -169,9 +257,33 @@ Wiring.cabinet3dWebgpu = (function () {
       noteEl.textContent = note;
       noteEl.hidden = !note;
     }
+    // View > Frame time: either renderer, the view as it is (for the side-by-side comparison)
+    const measureBtn = el('[data-gpu-measure]');
+    if (measureBtn) {
+      measureBtn.addEventListener('click', () => {
+        measureBtn.disabled = true;
+        const N = 30;
+        const done = (ms) => {
+          measureBtn.disabled = false;
+          const size = stage.renderer.getDrawingBufferSize(new THREE.Vector2());
+          const rendered = active ? stage.webgpu && stage.webgpu.render && stage.webgpu.render.isOn() : stage.rendered && stage.rendered.isOn();
+          const text = `${active ? 'WebGPU' : 'WebGL'}: ${ms.toFixed(1)} ms a frame at ${size.x} x ${size.y}${rendered ? ' with Render on' : ''} (${N} frames back to back)`;
+          if (noteEl) {
+            noteEl.textContent = note ? `${note}. ${text}` : text;
+            noteEl.hidden = false;
+          }
+        };
+        if (active) stage.webgpu.frameTime(N).then(done, () => { measureBtn.disabled = false; });
+        else done(glFrameTime(stage, N));
+      });
+    }
     if (!active) return { active: () => false, note: () => note };
 
     const renderer = stage.renderer;
+    // the background as WebGL shows it (the view sets it again on a theme change)
+    const plainClear = renderer.setClearColor.bind(renderer);
+    renderer.setClearColor = (c, alpha) => plainClear(renderer.toneMapping === THREE.ACESFilmicToneMapping ? untoned(new THREE.Color(c)) : c, alpha);
+    plainClear(untoned(renderer.getClearColor(new THREE.Color())), renderer.getClearAlpha());
     // the full device pixel ratio, followed when the window moves to another screen or zooms
     const watchRatio = () => {
       renderer.setPixelRatio(ratio());
@@ -194,7 +306,11 @@ Wiring.cabinet3dWebgpu = (function () {
     };
     if (lostNote) lostHandler(lostNote);
     let textures = false;
-    stage.beforeRender.push(() => convertScene(stage, textures));
+    const clipSync = sectionClipping(stage);
+    stage.beforeRender.push(() => {
+      convertScene(stage, textures);
+      clipSync();
+    });
     const R = Wiring.cabinet3dWebgpuRender;
     const render = R ? R.attach(stage, container, model, { onTextures: (on) => { textures = on; } }) : null;
 
@@ -208,8 +324,7 @@ Wiring.cabinet3dWebgpu = (function () {
         const nodeFrame = renderer._nodes && renderer._nodes.nodeFrame;
         const draw = () => {
           if (nodeFrame) nodeFrame.update();
-          if (stage.renderHook) stage.renderHook();
-          else renderer.render(stage.scene, stage.camera);
+          Wiring.cabinet3dStage.render(stage);
         };
         // WebGL 2 backend: a one-pixel read waits for the drawing (finish alone may not)
         const px = new Uint8Array(4);

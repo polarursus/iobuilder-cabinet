@@ -135,6 +135,8 @@ Wiring.sceneryTrees = (function () {
         ].join('\n'));
     };
     m.customProgramCacheKey = () => (near ? 'tree-near' : 'tree-far');
+    // the same switch for the WebGPU renderer (cabinet3d-webgpu-site.js)
+    m.userData.gpu = { kind: 'tree-lod', near, lod };
     return m;
   }
 

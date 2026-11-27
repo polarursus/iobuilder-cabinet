@@ -101,6 +101,8 @@ Wiring.sceneryGrass = (function () {
           '#endif'
         ].join('\n'));
     };
+    // the same sway for the WebGPU renderer (cabinet3d-webgpu-site.js)
+    material.userData.gpu = { kind: 'grass-wind', wind };
     const geo = clump();
     // tiles over the grass areas near the site
     const R = r.radius * MM;

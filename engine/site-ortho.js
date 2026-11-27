@@ -157,5 +157,5 @@ Wiring.siteOrtho = (function () {
     ].join('\n')
   };
 
-  return { load, sampler, active: () => current, get uniforms() { return uni(); }, setFrame, setOn, isOn: () => shown, CHUNKS };
+  return { load, sampler, active: () => current, get uniforms() { return uni(); }, setFrame, setOn, isOn: () => shown, CHUNKS, FADE };
 })();

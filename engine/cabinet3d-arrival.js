@@ -104,21 +104,28 @@ Wiring.cabinet3dArrival = (function () {
       const h = Math.round(w / headCam.aspect);
       const x = size.x - w - 12;
       const y = 12;
+      ring.visible = true;
+      // the camera looks out through its own window: only the surroundings, the sky and the lights
+      let top = o.group;
+      while (top.parent && top.parent !== stage.scene) top = top.parent;
+      const hidden = stage.scene.children.filter((c) => c !== top && !c.isLight && !c.userData.sky).concat(ray).map((x0) => [x0, x0.visible]);
+      // another renderer draws the inset its own way (o.drawInset: the WebGPU rendered view)
+      if (o.drawInset) {
+        hidden.forEach(([x0]) => { x0.visible = false; });
+        o.drawInset(headCam, { x, y, w, h });
+        hidden.forEach(([x0, v]) => { x0.visible = v; });
+        return;
+      }
       r.setRenderTarget(null);
       r.setScissorTest(true);
       r.setScissor(x, y, w, h);
       r.setViewport(x, y, w, h);
       r.clear(true, true, true);
-      ring.visible = true;
       const autoShadow = r.shadowMap.autoUpdate;
       r.shadowMap.autoUpdate = false;
-      // the camera looks out through its own window: only the surroundings, the sky and the lights
-      let top = o.group;
-      while (top.parent && top.parent !== stage.scene) top = top.parent;
-      const hidden = stage.scene.children.filter((c) => c !== top && !c.isLight && !c.userData.sky).concat(ray).map((x) => [x, x.visible]);
-      hidden.forEach(([x]) => { x.visible = false; });
+      hidden.forEach(([x0]) => { x0.visible = false; });
       r.render(stage.scene, headCam);
-      hidden.forEach(([x, v]) => { x.visible = v; });
+      hidden.forEach(([x0, v]) => { x0.visible = v; });
       r.shadowMap.autoUpdate = autoShadow;
       r.setScissorTest(false);
       r.setViewport(0, 0, size.x, size.y);

@@ -206,13 +206,17 @@ shown is computed, estimated or from the fast model. Parts can be hidden by a cl
 component list and come back from the hidden list beside it (`engine/cabinet3d-hide.js`, kept
 per project in localStorage only). View > Renderer offers an experimental WebGPU renderer
 (`engine/cabinet3d-webgpu*.js`, three's WebGPU bundle and node add-ons vendored; full device
-pixel ratio; the presets as TSL node materials with the WebGL patterns, texture sets and shape
-details; View > Render on WebGPU draws the baked sky with drifting clouds and the night sky,
-the sun with shadows, a probe light, height fog and the ported frame pipeline, the site and the
-weather following; WebGL stays the default; DECISIONS view-webgpu-spike, view-webgpu-port,
-view-webgpu-sky-fog). The renderer choice and Render on or off survive a reload
-(`engine/cabinet3d-choice.js`: `?renderer=webgpu&render=1` in the page address, which wins, and
-localStorage). One outside environment,
+pixel ratio; the presets as TSL node materials with the WebGL patterns, texture sets, shape
+details and weather; View > Render on WebGPU ports the WebGL rendered view: the same site from
+the same scenery code (`engine/cabinet3d-site-sources.js` loads it for both), the baked sky with
+drifting clouds and the night sky, sun shadows, probe light, height fog with lamp halos, rain and
+snow stepped on the GPU, the wet mirror, Place and the arrival with its inset; Photo stays on
+WebGL. Modules mark the materials WebGL draws with GLSL in `material.userData.gpu`, and
+`cabinet3d-webgpu-site.js` / `-marked.js` rebuild them in TSL; the section clips through
+clipping groups. WebGL stays the default; DECISIONS view-webgpu-spike, -port, -sky-fog, -site,
+-weather, -rest). View > Frame time measures either renderer. The renderer choice and Render on
+or off survive a reload (`engine/cabinet3d-choice.js`: `?renderer=webgpu&render=1` in the page
+address, which wins, and localStorage). One outside environment,
 `Wiring.siteEnv` (`engine/site-env.js`: date, hour, temperature, humidity, cloud, precipitation,
 wind, visibility), drives both the rendered view and the air estimate; the Environment sliders
 (`engine/cabinet3d-env-panel.js`) snap to the computed runs (`Wiring.simEstimate.snapPoints()`,

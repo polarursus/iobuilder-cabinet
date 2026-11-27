@@ -571,6 +571,8 @@ Wiring.osmBuild = (function () {
           .replace('#include <common>', '#include <common>\nuniform float lampGlow;')
           .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n#ifdef USE_INSTANCING_COLOR\n\ttotalEmissiveRadiance = vColor * ( 0.15 + 6.0 * lampGlow );\n#endif');
       };
+      // the same glow for the WebGPU renderer (cabinet3d-webgpu-site.js)
+      mat.userData.gpu = { kind: 'lamp-head', glow: glowLevel };
       const m = new THREE.InstancedMesh(g, mat, fixtures.length);
       const mx = new THREE.Matrix4();
       const c = new THREE.Color();
@@ -625,6 +627,8 @@ Wiring.osmBuild = (function () {
       blending: THREE.AdditiveBlending, depthWrite: false, transparent: true
     }));
     points.frustumCulled = false;
+    // drawn as camera-facing sprites on the WebGPU renderer, whose points are one pixel (cabinet3d-webgpu-site.js)
+    points.material.userData.gpu = { kind: 'glow-points', uniforms };
     points.visible = false;
     points.raycast = () => {};
     points.onBeforeRender = (renderer, scene, camera) => {

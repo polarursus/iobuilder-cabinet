@@ -464,5 +464,5 @@ Wiring.cabinet3dMaterials = (function () {
 
   const setDryness = (d) => { if (P() && P().setDryness) P().setDryness(d); };
 
-  return { material, forItem, forModel, keyFor, ghostColour, presetInfo, sourceHex, has, setWeather, setRendered, setDryness, loadTextures, presets: () => Object.keys(PRESETS) };
+  return { material, forItem, forModel, keyFor, ghostColour, presetInfo, sourceHex, has, setWeather, setRendered, setDryness, loadTextures, weather: () => weather, presets: () => Object.keys(PRESETS) };
 })();

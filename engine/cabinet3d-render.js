@@ -378,16 +378,10 @@ Wiring.cabinet3dRender = (function () {
       say('Loading the render passes, the sky, the textures and the site map');
       // the site map, its terrain, its orthophoto and the aircraft model, before the surroundings
       // are built (without the photo the ground keeps its texture sets)
-      const sources = () => (built ? null : Promise.all([
-        S.osm && S.osm.file && !osmRaw ? Promise.all([
-          Wiring.osmSite.load(S.osm.file),
-          S.osm.detail && S.osm.detail.file ? Wiring.osmSite.load(S.osm.detail.file).catch(() => null) : null
-        ]).then(([main, detail]) => { osmRaw = { main, detail }; }, () => { osmRaw = null; }) : null,
-        S.terrain && S.terrain.file && Wiring.siteTerrain && !terrain ? Wiring.siteTerrain.load(S.terrain.file, S.location).then((t) => { terrain = t; }) : null,
-        S.osm && S.osm.traffic && S.osm.traffic.model && Wiring.sceneryAircraftModel && !aircraft ? Wiring.sceneryAircraftModel.load(S.osm.traffic.model).then((m) => { aircraft = m; }) : null,
-        S.ortho && S.ortho.file && Wiring.siteOrtho && !ortho ? Wiring.siteOrtho.load(S.ortho.file, { gain: S.ortho.gain, location: S.location }).then((x) => { ortho = x; }, () => { ortho = null; }) : null,
-        S.terrain && S.terrain.buildings && !measuredBuildings ? fetch(S.terrain.buildings, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((x) => { measuredBuildings = x; }, () => { measuredBuildings = null; }) : null
-      ]));
+      const sources = () => (built ? null : Wiring.cabinet3dSiteSources.load(S).then((g) => {
+        ({ osmRaw, terrain, aircraft, ortho } = g);
+        measuredBuildings = g.buildings;
+      }));
       busy = busy || loadAddons().then(sources).then(() => {
         if (!built) built = build();
         const jobs = [];

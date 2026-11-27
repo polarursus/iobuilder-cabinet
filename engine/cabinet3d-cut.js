@@ -126,6 +126,8 @@ Wiring.cabinet3dCut = (function () {
           ].join('\n'));
       };
       mat.customProgramCacheKey = () => 'cap-foam';
+      // the same cells for the WebGPU renderer (cabinet3d-webgpu-marked.js)
+      mat.userData.gpu = { kind: 'cap-foam' };
     }
 
     function clearCaps() {
