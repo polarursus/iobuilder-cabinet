@@ -1,75 +1,101 @@
 window.Wiring = window.Wiring || {};
 
-// Main dimensions of the MVP camera tower sketch (mm, site frame of site.js), after the tower
-// sketch of 2026-11-23 (LH/Engineering/MVP/Tower/src/tower-params.js) with the user decisions of
-// 2026-11-23 and 2026-11-24: stationary body with a rotating head, +-90 deg of travel, the optical
-// axis at the window at site.lensHeight, nothing open or electrical below site.reserve; no
-// service door: the tower is a stack of bought steel tubes slid on from above, the head tube
-// hanging over the body tube as a skirt; the camera tube (D204, D200 journal) and its 61840
-// bearing are given and everything else is as narrow as they allow.
+// Main dimensions of the MVP camera tower (mm, site frame of site.js). The tube sizes, heights,
+// joints and the air path are the user's tower assembly 4 (LHP_ASSY_4_261208, 2026-12-08,
+// cad/TOWER_LHP-ASSY4, placed 356 mm up where its copy of the PoC drive meets the drawn one): a
+// stationary main tube with a closed bottom on a base, a rotating top cover hanging over it as a
+// skirt, the supply duct up the inside of the main tube wall into a ring channel under the
+// rotating head and a duct up to the window. Kept from the earlier sketch (user decisions of
+// 2026-11-23 to 2026-12-08): +-90 deg of travel, the optical axis at the window at
+// site.lensHeight, nothing open or electrical below site.reserve, the 6.6 in NiSi pane in its
+// recessed metal frame, the rotating metal tube (D204, D200 journal) on the 61840, and the
+// 19 mm lining wherever no duct lies against the wall.
 // The PoC drive and optics stand where the PoC model has them, lifted 375 mm (chainLift); the
 // heights that follow the drive chain move with dz when the lens height changes.
 Wiring.towerParams = (function () {
   'use strict';
 
   const S = Wiring.site;
-  // Sheet parts (decks, floors, lids) and the 19 mm K-Flex ST lining glued inside every tube.
+  // Sheet parts (decks, floors, lids) and the 19 mm K-Flex ST lining glued inside the tubes.
   const sheet = 2;
   const insul = 19;
-  // Lens height of the PoC chain as converted (window centre 1095 mm); dz moves the chain.
-  const chainLens = 1095;
+  // Lens height of the drive chain as converted: the window centre of assembly 4 (1104.5 mm);
+  // dz moves the chain.
+  const chainLens = 1104.5;
   const dz = S.lensHeight - chainLens;
   const up = (y) => y + dz;
-  // A bought round tube: outside diameter and wall; rIn, rOut and the lining face lin.
+  // A round tube: outside diameter and wall; rIn, rOut and the lining face lin.
   const steelTube = (od, wall) => ({ od, wall, rOut: od / 2, rIn: od / 2 - wall, lin: od / 2 - wall - insul });
-  // Radial gap between the rotating skirt and the body tube where the aluminium skirt ring closes it.
-  const gap = 8;
+  // Radial gap between the top cover's skirt ring and the main tube: assembly 4 draws the ring
+  // on the main tube (no gap); the running clearance is open.
+  const gap = 0;
 
-  // Body: one stationary steel tube 355.6 x 4.0, white powder coat, screwed to the plinth lugs;
-  // it carries the hose and conduit stubs and comes off after the head. Its lining face (r 154.8)
-  // leaves r 150 for the inner frame against the tube's tolerance. Head: thin steel tube
-  // 406.4 x 2.0 (steel on steel keeps the skirt gap over temperature), white powder coat, over the
-  // body; an aluminium ring in the skirt bottom closes the 23.4 mm between them to the 8 mm gap and holds
-  // the thin tube round there.
-  const body = Object.assign(steelTube(355.6, 4.0), { y0: 20, y1: up(881), screwY: 60, frameR: 150 });
-  const headTube = steelTube(406.4, 2.0);
+  // Main tube (assembly 4): 374 x 2.0, Y 243.7..851.7, closed 2 mm bottom; it carries the supply
+  // inlet and the return stub towards the box. Base ("talp", user 2026-12-08: added for now): a
+  // bought steel tube 355.6 x 4.0 on the plinth plate, angle lugs at both ends; the main tube's
+  // bottom stands on it, screwed down into the upper lugs (placeholder).
+  const body = Object.assign(steelTube(374, 2.0), { y0: up(243.7), y1: up(851.7), bottomT: 2, frameR: 150 });
+  const base = Object.assign(steelTube(355.6, 4.0), { y0: 12, y1: body.y0 });
+  // Top cover (assembly 4): 404 x 2.0 from Y 799.9 over the main tube top, a 5 mm ring in its
+  // bottom (r 187..200) on the main tube, the roof cut at 21.7 deg, high over the window.
+  const headTube = steelTube(404, 2.0);
 
   const P = {
     sheet, insul, gap, dz, chainLift: 375 + dz,
-    plinth: { plate: 520, plateT: 12, top: 100, lugs: { n: 6, phi0: 30, w: 40, t: 4, r: body.rIn } },
-    // shell: the lining face and the outside of the body, read by the port stubs.
+    plinth: { plate: 520, plateT: 12, top: body.y0, base, lugs: { n: 6, phi0: 30, w: 40, t: 4, r: base.rIn, h: 40 } },
+    // shell: the lining face and the outside of the main tube, read by the port stubs.
     shell: { rIn: body.lin, rOut: body.rOut, y0: body.y0, y1: body.y1 },
     body,
     screws: { n: 6, phi0: 30, d: 6 },
-    floorTop: 134,
-    // Top cap: a printed ring between the PoC platform (r 163.3) and the body tube, open over the
-    // riser top, where the head floor arc slot takes the air in.
-    topCap: { rIn: 165, rOut: body.rIn - 0.3, y0: up(851), y1: up(881), chIn: 166, chOut: 172.5, chBottom: up(853) },
-    // Decks at the PoC plate heights: the bottom deck inside the frame radius, the top deck just
-    // wide enough for the 61840 housing flange (r 152); the riser passes outside it.
-    deck: { r: body.frameR, topR: 153, t: 10, bottomY: up(352.7), topY: up(840.7), bottomHole: 37.5, topHole: 114 },
-    // Posts at +-70 deg, clear of the riser where it widens to +-60 deg under the top deck.
+    // Top of the lining on the main tube's closed bottom.
+    floorTop: body.y0 + body.bottomT + insul,
+    // Top base (assembly 4, stationary): the plate in the main tube top that carries the 61840
+    // housing and the ring channel; replaces the top deck.
+    topBase: { y0: up(841.7), y1: up(851.7), rOut: 185 },
+    // Bottom deck at the PoC plate height (gearbox mount, to redo with the drive); the posts run
+    // from the floor lining to the top base.
+    deck: { r: body.frameR, t: 10, bottomY: up(352.7), topY: up(841.7), bottomHole: 37.5 },
+    // Posts at +-70 and +-135 deg, clear of the supply duct on the box side.
     posts: { r: 130, d: 16, phis: [70, -70, 135, -135] },
+    // Tower ends of the hose and the conduit (assembly 4): the supply inlet stub D100 x 2 of the
+    // inline duct, 25.2 mm out of the main tube; the return stub D80 x 2 of the main tube, 13 mm
+    // out, open into the motor space.
     ports: {
-      supply: { y: S.ports.hose.towerY, rIn: S.ports.hose.stubIn, rStub: S.ports.hose.stubOut, rHoseOut: S.ports.hose.od / 2 },
-      ret: { y: S.ports.conduit.towerY, rIn: S.ports.conduit.stubIn, rStub: S.ports.conduit.stubOut, rConduitOut: S.ports.conduit.od / 2 }
+      supply: { y: S.ports.hose.towerY, rIn: S.ports.hose.tower.stubIn, rStub: S.ports.hose.tower.stubOut, end: S.ports.hose.tower.end },
+      ret: { y: S.ports.conduit.towerY, rIn: S.ports.conduit.tower.stubIn, rStub: S.ports.conduit.tower.stubOut, end: S.ports.conduit.tower.end, inner: 165 }
     },
-    // Head: flat floor ring on the PoC platform with an aluminium rim ring; the head tube is screwed to
-    // the rim and hangs over the body tube top as a skirt (skirtY0), a 3 mm aluminium ring on clips in its bottom;
-    // the tube is cut at the roof slope, high over the window (phi 180), and a flat steel plate
-    // is welded on as the lid; top, tubeTop and innerTop are the heights at the window edge.
+    // Supply duct of assembly 4 (blue ASA prints, cad/TOWER_LHP-ASSY4): the inline duct from the
+    // inlet stub up the box side of the main tube wall, the middle line, the Y branch splitting
+    // it in two up to the top base, the ring channel (top pipe line, r 135..185) on the top base
+    // round to the window side, and the mirror line (rotating) up to the window. Where the duct
+    // lies against a wall (half-angle about phi 0 on the box side, or about the window in the
+    // head) the lining is cut: the inline and the middle line are 179 mm across, the Y branch
+    // 243 mm, the mirror line 275 mm.
+    duct: {
+      wall: [{ y0: up(510.7), y1: up(776.7), phi: 30 }, { y0: up(776.7), y1: up(851.7), phi: 42 }],
+      ring: { rIn: 135, rOut: 185, y0: up(851.7), y1: up(889.7) },
+      mirrorLine: { y0: up(889.7), y1: up(1044.4), phi: 50 }
+    },
+    // Head: the top cover hangs over the main tube top as a skirt with its ring on the main tube;
+    // a floor ring (placeholder: assembly 4 draws no carrier for the cover) on the top holder
+    // above the ring channel, cut at the window side for the mirror line, carries the cover on an
+    // aluminium rim ring; a flat lid on the sloped cut. top, tubeTop and innerTop are the heights
+    // at the window edge.
     head: {
-      floorY: up(885.7), floorT: 4, floorRin: 164, floorRout: headTube.rIn - 1, rimT: 9, rimTop: up(905),
-      rIn: headTube.rIn, rOut: headTube.rOut, lin: headTube.lin, od: headTube.od, wall: headTube.wall, skirtY0: up(781),
-      skirtRing: { rIn: body.rOut + gap, h: 3, clips: 5 },
-      wallY0: up(889.7), innerTop: up(1225), tubeTop: up(1257), top: up(1259), lidT: 2, screwY: up(897),
-      roof: { deg: 7, phi: 180 }
+      floorY: up(889.7), floorT: 4, floorRin: 140, floorRout: headTube.rIn - 1, rimT: 9, rimTop: up(913.7),
+      rIn: headTube.rIn, rOut: headTube.rOut, lin: headTube.lin, od: headTube.od, wall: headTube.wall, skirtY0: up(799.9),
+      skirtRing: { rIn: 187, h: 5 },
+      wallY0: up(893.7), innerTop: up(1302.7 - 10), tubeTop: up(1302.7), top: up(1304.7), lidT: 2, screwY: up(903.7),
+      // The roof lining is 10 mm: the mirror's back edge stands 11 mm under the 2 mm roof.
+      roofInsul: 10,
+      roof: { deg: 21.67, phi: 180 }
     },
-    // Window recessed into the head tube: nothing on the rotating head stands out of the tube
+    // Window recessed into the top cover: nothing on the rotating head stands out of the tube
     // (unfenced operation). The pocket (pocketHalf, aluminium plates) runs from the tube surface back
     // to the bezel plane frameZ0, set so the frame corners stay inside the tube; its top wall is
     // the rain hood, its sill drains outwards. The pane is a 6.6 x 6.6 in square camera filter
-    // glass (user 2026-11-23) held by a 4 mm bezel lip per side.
+    // glass (user 2026-11-23, NiSi, 2026-12-08: assembly 4's 6 in filter tray is not taken)
+    // held by a 4 mm bezel lip per side.
     win: null,
     // Metal tube (replaces the printed PoC tube): a bought 204 x 2.0 stainless tube, bore D200,
     // at least the D187 bore that carries the camera stack in the PoC, up to the journal step at
@@ -96,45 +122,15 @@ Wiring.towerParams = (function () {
     // (r loop.rOut, fixedPhi); the cables go down through the deck beside the post.
     loop: { y: up(381), h: 26, rIn: 48, rOut: 92, turns: 1, fixedPhi: -38 },
     // Cam at the back of the tube at home; the switches 5 deg beyond each end of travel, at the
-    // sides, clear of the riser (phi 0) and the posts.
+    // sides, clear of the supply duct (phi 0) and the posts.
     limits: { camPhi: 180, over: 5 },
-    // Supply riser (blue ASA, printed in parts): from just under the supply port up the annulus
-    // beside the rotating tube (40 deg wide), widening under the top deck to 120 deg and stepping
-    // out in two steps past the top deck and the 61840 housing into the opening of the top cap
-    // under the head floor slot; every joint passes at least the top segment's cross-section.
-    // rIn / rOut / half / y0 / y1 describe the top segment (the transfer into the head); segments
-    // lists the whole duct from below.
-    riser: null,
-    // Air-curtain feed: an arc slot in the head floor over the top cap opening, centred on the
-    // back of the head and 300 deg long, so it lies over the riser top at every head angle of the
-    // +-90 deg travel; above it a ring plenum on the head floor takes the air round to the front,
-    // where a riser box feeds the nozzle under the clear aperture; holes in the plenum top at the
-    // back let the rest of the flow into the head (bypass). Head frame: phi 0 is the back of the
-    // head, 180 the window.
-    feed: {
-      floorSlot: { rIn: 166, rOut: 172.5, phi: [-150, 300], spokes: [-120, -60, 0, 60, 120], spokeW: 10 },
-      ring: { rIn: 160, rOut: 180, h: 95, t: 2 },
-      bypass: { phi: [-40, 80], holes: 26, d: 8 },
-      rise: null,
-      slotT: 8, nozzleH: 14
-    },
     // Bonding (EMC, user 2026-11-23): braids across the head's screwed joint, a braid from the
     // head inside the rotating tube and along the cable loop to a 6 mm2 bond point at the tower
     // base for the conductor to the cabinet.
-    bond: { headJoints: [60, 300], point: { phi: -22, y: 255 }, braidR: 3, tubeR: 93, loopDy: 8, headPhi: -100 },
-    // Lowest point of the drive chain: the A6M60 motor hangs below the gearbox.
+    bond: { headJoints: [60, 300], point: { phi: -22, y: up(275) }, braidR: 3, tubeR: 93, loopDy: 8, headPhi: -100 },
+    // Lowest point of the drive chain: the A6M60 motor hangs below the gearbox (PoC drive; it
+    // reaches below the main tube's bottom until the drive is redone).
     motorBottom: up(202.5)
-  };
-
-  const lowY = S.ports.hose.towerY - 50;
-  P.riser = {
-    rIn: 155, rOut: 172, half: 60, y0: lowY, y1: up(853),
-    segments: [
-      { rIn: 108, rOut: 150, half: 20, y0: lowY, y1: up(740) },
-      { rIn: 108, rOut: 172, half: 60, y0: up(740), y1: up(790) },
-      { rIn: 130, rOut: 172, half: 60, y0: up(790), y1: up(810) },
-      { rIn: 155, rOut: 172, half: 60, y0: up(810), y1: up(853) }
-    ]
   };
 
   // Window of a square pane of the side and thickness paneT (mm) at the lens height yc in a head
@@ -159,7 +155,6 @@ Wiring.towerParams = (function () {
   }
   // The PoC's pane (user 2026-11-25): NiSi 6.6 x 6.6 in Pure Clear cinema filter, 4 mm, uncoated.
   P.win = winOf(S.lensHeight, 6.6 * 25.4, 4, headTube.rOut);
-  P.feed.rise = { half: 50, z0: P.win.frameZ1, z1: P.win.frameZ1 + 20 };
 
   // Polar point: phi from +Z towards +X, degrees.
   const at = (r, phi) => [r * Math.sin(phi * Math.PI / 180), r * Math.cos(phi * Math.PI / 180)];

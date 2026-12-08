@@ -18,6 +18,12 @@ window.Wiring = window.Wiring || {};
 Wiring.siteSim = (function () {
   'use strict';
 
+  // The study models the tower before the user's tower assembly 4 (riser, top cap, head floor
+  // slot, ring plenum, nozzle); the tower drawing now follows assembly 4, so an export would mix
+  // the two. Until the study is redone for the assembly 4 air path (DECISIONS asm4-study-open)
+  // it refuses to build.
+  if (!Wiring.towerParams.riser) throw new Error('tower-sim.js: the air study is not updated for the tower assembly 4 (DECISIONS asm4-study-open)');
+
   const P = Wiring.towerParams;
   const S = Wiring.site;
   // What-if settings (tools/sim-export.js --option): boxLining = closed-cell foam inside the box

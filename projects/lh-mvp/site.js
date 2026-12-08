@@ -14,14 +14,16 @@ Wiring.site = (function () {
 
   // Lowest band kept free of openings, entries and electrical parts against water from below
   // (user working assumption of 2026-11-23, to confirm), and the optical axis at the window
-  // (user: 800-1200 mm, the lower the better; 1095 is the lowest the on-axis PoC chain allows).
+  // (user: 800-1200 mm, the lower the better; the user's tower assembly 4 puts the window centre
+  // at 1104.5 mm on the drawn drive chain, its mirror 9.3 mm above the PoC pose).
   const reserve = 200;
-  const lensHeight = 1095;
+  const lensHeight = 1104.5;
 
   // Box: Schneider Spacial S3D NSYS3D8640P, 800 x 600 x 400 (H x W x D), its bottom on the base
   // frame at the reserve height (flood gap, IP66 is not immersion-proof).
-  // shellOut: outer radius of the stationary body tube (355.6 x 4.0 steel, tower-params.js).
-  const tower = { shellOut: 177.8, axis: [0, 0] };
+  // shellOut: outer radius of the stationary main tube (374 x 2.0, tower assembly 4,
+  // tower-params.js).
+  const tower = { shellOut: 187, axis: [0, 0] };
   const box = { gap: 200, base: reserve, w: 600, h: 800, d: 400 };
   box.z0 = tower.shellOut + box.gap;
   box.z1 = box.z0 + box.w;
@@ -34,7 +36,11 @@ Wiring.site = (function () {
 
   // Hose (cold supply) and conduit (cables and return air) on the tower axis plane (site X 0,
   // the middle of the box depth): box stub height, tower stub height, sizes. The hose sits above
-  // the conduit, both above the reserve with their whole stub.
+  // the conduit, both above the reserve with their whole stub. The tower ends are those of the
+  // tower assembly 4 (tower: stub radii and the stub end's distance from the tower axis): the
+  // supply inlet D100 x 2 at Y 570.7, the return stub D80 x 2 at Y 450.7, so both runs rise from
+  // the box to the tower (user 2026-12-08). The box ends and the run sizes (id, od) are still the
+  // D80 / D56 ones until the box side is redone for D100 / D80 (DECISIONS asm4-box-ports).
   // The box hose end at 376 mm keeps the booster transition on its axis out of the drive's 50 mm
   // bottom clearance; the box conduit end at 280 mm keeps the hose stub's inner nut clear of the
   // conduit stub. The box hose stub is a PPS bulkhead: coarse M88 x 4 thread through a D89
@@ -42,20 +48,22 @@ Wiring.site = (function () {
   // against the bare wall (user 2026-11-24 draft: no new holes in the box).
   const ports = {
     hose: {
-      id: 75, od: 105, stubIn: 37.5, stubOut: 40, flange: 54, boxY: 376, towerY: 340,
+      id: 75, od: 105, stubIn: 37.5, stubOut: 40, flange: 54, boxY: 376, towerY: 570.7,
+      tower: { stubIn: 48, stubOut: 50, end: 212.2 },
       bulkhead: { thread: 'M88 x 4', hole: 89, flangeD: 120, flangeT: 6, nutD: 102, nutT: 12, material: 'PPS' }
     },
-    conduit: { id: 56, od: 66, stubIn: 28, stubOut: 31, flange: 43, boxY: 280, towerY: 240 }
+    conduit: { id: 56, od: 66, stubIn: 28, stubOut: 31, flange: 43, boxY: 280, towerY: 450.7, tower: { stubIn: 38, stubOut: 40, end: 200 } }
   };
-  // Stub ends: 30 mm out of the box wall, 28 mm out of the tower shell.
-  const stubs = { box: box.z0 - 30, tower: tower.shellOut + 28 };
+  // Stub ends: 30 mm out of the box wall; at the tower each port's own stub end.
+  const stubs = { box: box.z0 - 30, tower: { hose: ports.hose.tower.end, conduit: ports.conduit.tower.end } };
 
   // The flexible run between the stubs (S shape, through these control points).
   function run(key) {
     const p = ports[key];
     const zb = stubs.box;
-    const zt = stubs.tower;
-    return [[0, p.boxY, zb], [0, p.boxY - 6, zb - 30], [0, (p.boxY + p.towerY) / 2, (zb + zt) / 2], [0, p.towerY + 6, zt + 30], [0, p.towerY, zt]];
+    const zt = stubs.tower[key];
+    const rise = Math.sign(p.towerY - p.boxY);
+    return [[0, p.boxY, zb], [0, p.boxY + 6 * rise, zb - 30], [0, (p.boxY + p.towerY) / 2, (zb + zt) / 2], [0, p.towerY - 6 * rise, zt + 30], [0, p.towerY, zt]];
   }
 
   // Air in the box (user 2026-11-23): the climate unit blows freely into the box; the booster fan

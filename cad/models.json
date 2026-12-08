@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-08T20:35:47.937Z",
+ "generated": "2026-12-08T20:49:15.504Z",
  "files": {
   "BG3_XCSZ13/XCSZ13_MCADID0003704_3D-CAD.glb": {
    "source": "BG3_XCSZ13/XCSZ13_MCADID0003704_3D-CAD.stp",
@@ -1060,6 +1060,23 @@
     133,
     1139.699951171875,
     132.35858154296875
+   ]
+  },
+  "TOWER_LHP-ASSY4/assy4-platform.glb": {
+   "source": "TOWER_LHP-ASSY4/lhp-assy4-2026-12-08.step",
+   "split": "assy4-platform",
+   "hash": "499309bee22395f4baa844b551bf6ccecbcaf241ad55a1fe7cdb87838dc8e335",
+   "bytes": 737020,
+   "triangles": 27456,
+   "min": [
+    -132,
+    859.7000122070312,
+    -132
+   ],
+   "max": [
+    132,
+    893.7000122070312,
+    132
    ]
   },
   "TOWER_LHP-ASSY4/assy4-top-base.glb": {

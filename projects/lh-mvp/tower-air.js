@@ -1,12 +1,12 @@
 window.Wiring = window.Wiring || {};
 
-// Air loop of the unit, drawn just in front of the section plane (X = 4): climate unit outlet,
-// cold-air duct in the box, hose, fan GQ1, riser, channel in the top cap, up through the arc slot
-// of the head floor into the ring plenum, round it to the front, up the riser box and out of the
-// flat nozzle across the pane (the bypass holes let the rest into the head at the back); back
-// down the tube past lens and camera, out at the tube base into the motor space, through the
-// conduit into the box and up to the unit intake.
-// After Tower/src/annotations.js of the tower sketch (2026-11-23), heights from site.js.
+// Air loop of the unit, drawn just in front of the section plane (X = 4), along the air path of
+// the user's tower assembly 4: climate unit outlet, cold-air duct in the box, hose, up into the
+// tower's inlet stub, up the inline duct, the middle line and the Y branch on the box side of the
+// main tube wall, round both ways in the ring channel to the window side, up the mirror line and
+// across the pane; back down the rotating tube past lens and camera, out of its lower arched
+// openings into the annulus, out of the return stub, through the conduit into the box and up to
+// the unit intake. Heights from site.js and towerParams.
 Wiring.towerAir = (function () {
   'use strict';
 
@@ -15,43 +15,39 @@ Wiring.towerAir = (function () {
   const B = S.box;
   const A = S.ac;
   const X = 4;
-  const dz = P.dz;
   const hY = S.ports.hose.boxY;
   const cY = S.ports.conduit.boxY;
-  const sY = P.ports.supply.y;
-  const rY = P.ports.ret.y;
+  const sp = P.ports.supply;
+  const rp = P.ports.ret;
+  const D = P.duct;
   const yc = P.win.yc;
-  const nozzleY = yc - P.win.clearHalf - 2 - P.feed.nozzleH / 2;
-  const slotY = yc - P.win.clearHalf - 2;
-  const ringR = (P.feed.ring.rIn + P.feed.ring.rOut) / 2;
-  const ringY = P.head.wallY0 + P.feed.ring.h / 2;
   const paneIn = P.win.paneZ + P.win.paneT;
-  // Riser segments (mid radius, towards the box at phi 0) and the riser box at the front.
-  const lowR = P.riser.segments[0];
-  const topR = P.riser.segments[P.riser.segments.length - 1];
-  const midLow = (lowR.rIn + lowR.rOut) / 2;
-  const midTop = (topR.rIn + topR.rOut) / 2;
-  const riseZ = -(P.feed.rise.z0 + P.feed.rise.z1) / 2;
+  // Duct centres: the wall duct about 150 mm from the axis on the box side, the ring channel at
+  // r 160, the mirror line about 150 mm from the axis on the window side.
+  const wallZ = 150;
+  const ringR = (D.ring.rIn + D.ring.rOut) / 2;
+  const ringY = (D.ring.y0 + D.ring.y1) / 2;
+  const mirrorZ = -150;
   // Return opening of the climate unit (placeholder, cabinet.js EC1-ret).
   const unitIn = B.base + A.bottom + A.h - 55;
   const unitZ = B.z1 + A.d / 2;
 
-  const ring = Array.from({ length: 25 }, (_, i) => {
-    const [x, z] = P.at(ringR, (180 * i) / 24);
+  const ring = (from, to) => Array.from({ length: 25 }, (_, i) => {
+    const [x, z] = P.at(ringR, from + ((to - from) * i) / 24);
     return [x, ringY, z];
   });
   return [
     { kind: 'supply', heads: [0.08, 0.32, 0.55, 0.8, 1], legs: [
       { pts: [[X, hY, unitZ], [X, hY, B.z1 + 16], [X, hY, B.z0 + 6]] },
       { curve: S.run('hose').map((p) => [X, p[1], p[2]]), samples: 10 },
-      { pts: [[X, sY, 230], [X, sY, midLow], [X, sY + 30, midLow], [X, lowR.y1 - 20, midLow], [X, topR.y0 + 10, midTop], [X, topR.y1 + 20, midTop], [X, ringY - 10, ringR + 3], [X, ringY, ringR]] }
+      { pts: [[X, sp.y, sp.end], [X, sp.y, wallZ + 10], [X, sp.y + 40, wallZ], [X, D.wall[1].y1 - 10, wallZ], [X, ringY, ringR]] }
     ] },
-    { kind: 'supply', thin: true, heads: [0.5, 1], legs: [{ pts: ring }] },
-    { kind: 'supply', thin: true, heads: [1], legs: [{ pts: [[X, ringY + 20, ringR], [X, ringY + 60, ringR - 20]] }] },
-    { kind: 'supply', heads: [0.25, 0.75, 1], legs: [{ pts: [[X, ringY, -ringR], [X, ringY + 40, -ringR + 6], [X, yc - P.win.frameHalf - 6, -riseZ], [X, nozzleY, -riseZ], [X, nozzleY, paneIn + 3], [X, slotY + 10, paneIn + 3], [X, yc + P.win.clearHalf, paneIn + 3]] }] },
+    { kind: 'supply', thin: true, heads: [0.5, 1], legs: [{ pts: ring(0, 180) }] },
+    { kind: 'supply', thin: true, heads: [0.5, 1], legs: [{ pts: ring(0, -180) }] },
+    { kind: 'supply', heads: [0.3, 0.7, 1], legs: [{ pts: [[X, ringY, -ringR], [X, D.mirrorLine.y0 + 20, mirrorZ], [X, D.mirrorLine.y1 - 10, mirrorZ], [X, yc - P.win.clearHalf, paneIn + 3], [X, yc + P.win.clearHalf, paneIn + 3]] }] },
     { kind: 'return', heads: [0.2, 0.45, 0.62, 0.8, 1], legs: [{ pts: [
-      [X, yc + 92, paneIn + 10], [X, yc + 80, paneIn + 30], [X, 1080 + dz, -105], [X, 1000 + dz, -93], [X, 700 + dz, -93], [X, 470 + dz, -93], [X, 430 + dz, -118], [X, 420 + dz, -125],
-      [X, 330 + dz, -125], [X, 260 + dz, -120], [X, rY - 15, -80], [X, rY - 18, 60], [X, rY - 8, 130], [X, rY, P.shell.rIn - 4], [X, rY, P.body.rOut + 40]
+      [X, yc + 92, paneIn + 10], [X, yc + 80, paneIn + 30], [X, yc - 30, -60], [X, 1000 + P.dz, 80], [X, 700 + P.dz, 90], [X, 520 + P.dz, 92],
+      [X, rp.y + 20, 115], [X, rp.y, 140], [X, rp.y, P.shell.rIn], [X, rp.y, rp.end + 10]
     ] }] },
     { kind: 'return', heads: [0.6, 1], legs: [{ curve: S.run('conduit').map((p) => [X, p[1], p[2]]), samples: 10, reverse: true, dy: 12 }, { pts: [[X, cY + 12, B.z0 + 46]] }] },
     { kind: 'return', heads: [0.5, 1], legs: [{ pts: [[80, cY + 12, B.z0 + 56], [80, (cY + unitIn) / 2, B.z0 + 136], [80, unitIn - 10, B.z1 - 124], [40, unitIn, B.z1 + 16], [X, unitIn, B.z1 + 116]] }] },

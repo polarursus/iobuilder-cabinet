@@ -14,8 +14,19 @@ window.Wiring = window.Wiring || {};
 Wiring.towerNetwork = (function () {
   'use strict';
 
-  const P = Wiring.towerParams;
-  const S = Wiring.site;
+  // The network describes the tower as drawn before the user's tower assembly 4 (2026-12-08):
+  // steel body 355.6 x 4 with the riser, the head floor arc slot, the ring plenum and the
+  // nozzle, the 8 mm skirt gap and the 56 mm conduit. Its inputs are frozen here, so the air
+  // estimate and the computed runs keep describing that tower until the study is redone for the
+  // assembly 4 air path (DECISIONS asm4-study-open).
+  const P = {
+    insul: 19, gap: 8, floorTop: 134, conduitId: 56,
+    body: { rOut: 177.8, y1: 881 }, shell: { rIn: 154.8 },
+    head: { rOut: 203.2, top: 1259, tubeTop: 1257, wallY0: 889.7, skirtY0: 781, lin: 182.2, skirtRing: { h: 3 } },
+    feed: { floorSlot: { rIn: 166, rOut: 172.5 }, ring: { rIn: 160, rOut: 180, h: 95, t: 2 }, rise: { half: 50, z0: -148, z1: -128 }, slotT: 8, bypass: { holes: 26, d: 8 } },
+    riser: { half: 60 }, win: { pocketHalf: 91.82, paneHalf: 83.82, clearHalf: 79.82 },
+    deck: { bottomY: 352.7, t: 10 }, tube: { rOut: 102, wall: 2, y0: 400.7, y1: 883.7 }
+  };
   const SIGMA = 5.67e-8;
   const RHO_CP = 1.16 * 1006;
   const LINING_R = (P.insul / 1000) / 0.034;
@@ -71,7 +82,7 @@ Wiring.towerNetwork = (function () {
     return lo;
   }
   function returnFlow(p, h) {
-    const dc = S.ports.conduit.id / 1000;
+    const dc = P.conduitId / 1000;
     const area = Math.PI * dc * dc / 4 - h.conduitCables * Math.PI * (h.cableD / 2000) ** 2;
     const wet = Math.PI * dc + h.conduitCables * Math.PI * h.cableD / 1000;
     const dh = 4 * area / wet;

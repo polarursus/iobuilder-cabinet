@@ -1,22 +1,193 @@
 {
-  "note": "LHP_ASSY_4_261208.STEP of 2026-12-08 (SolidWorks 2019, the user's tower assembly 4) cut into the parts the MVP tower takes over: the supply ducts (inline, middle line, Y branch, top pipe line, mirror line), the top base, the top holder and the mirror mount; main tube, top cover, filter and filter tray as a comparison layer. Assembly frame: tower axis at x = z = 0, Y up, window towards +Z. Site frame: turned 180 deg about Y (window towards -Z, inlet towards the box on +Z) and lifted 356.0 mm, where the assembly's copy of the PoC drive meets the drawn one (61840 outer ring and tube base disc within 0.1 mm). Mesh indices are the occt-import-js order of the source.",
+  "note": "LHP_ASSY_4_261208.STEP of 2026-12-08 (SolidWorks 2019, the user's tower assembly 4) cut into the parts the MVP tower takes over: the supply ducts (inline, middle line, Y branch, top pipe line, mirror line), the top base, the rotating platform plate (D264, the assembly's PoC copy) with its screws, the top holder and the mirror mount; main tube, top cover, filter and filter tray as a comparison layer. Assembly frame: tower axis at x = z = 0, Y up, window towards +Z. Site frame: turned 180 deg about Y (window towards -Z, inlet towards the box on +Z) and lifted 356.0 mm, where the assembly's copy of the PoC drive meets the drawn one (61840 outer ring and tube base disc within 0.1 mm). Mesh indices are the occt-import-js order of the source.",
   "sources": {
     "assy4": "lhp-assy4-2026-12-08.step"
   },
   "transforms": {
-    "site": { "axes": ["-x", "y", "-z"], "offset": [0, 356, 0] }
+    "site": {
+      "axes": [
+        "-x",
+        "y",
+        "-z"
+      ],
+      "offset": [
+        0,
+        356,
+        0
+      ]
+    }
   },
   "parts": [
-    { "id": "assy4-inline", "source": "assy4", "meshes": [7, 8, 9], "transform": "site", "colour": [0.36, 0.6, 0.86] },
-    { "id": "assy4-middle-line", "source": "assy4", "meshes": [6], "transform": "site", "colour": [0.36, 0.6, 0.86] },
-    { "id": "assy4-y-branch", "source": "assy4", "meshes": [5], "transform": "site", "colour": [0.36, 0.6, 0.86] },
-    { "id": "assy4-top-pipe-line", "source": "assy4", "meshes": [2, 3], "transform": "site", "colour": [0.36, 0.6, 0.86] },
-    { "id": "assy4-mirror-line", "source": "assy4", "meshes": [4], "transform": "site", "colour": [0.36, 0.6, 0.86] },
-    { "id": "assy4-top-base", "source": "assy4", "meshes": [141], "transform": "site", "colour": [0.72, 0.75, 0.78] },
-    { "id": "assy4-top-holder", "source": "assy4", "meshes": [142], "transform": "site", "colour": [0.72, 0.75, 0.78] },
-    { "id": "assy4-mirror-mount", "source": "assy4", "meshes": [[133, 140]], "transform": "site", "colour": [0.6, 0.63, 0.67] },
-    { "id": "assy4-main-tube", "source": "assy4", "meshes": [0], "transform": "site", "colour": [0.85, 0.87, 0.9] },
-    { "id": "assy4-top-cover", "source": "assy4", "meshes": [1], "transform": "site", "colour": [0.85, 0.87, 0.9] },
-    { "id": "assy4-filter-tray", "source": "assy4", "meshes": [143, 144], "transform": "site", "colour": [0.55, 0.6, 0.65] }
+    {
+      "id": "assy4-inline",
+      "source": "assy4",
+      "meshes": [
+        7,
+        8,
+        9
+      ],
+      "transform": "site",
+      "colour": [
+        0.36,
+        0.6,
+        0.86
+      ]
+    },
+    {
+      "id": "assy4-middle-line",
+      "source": "assy4",
+      "meshes": [
+        6
+      ],
+      "transform": "site",
+      "colour": [
+        0.36,
+        0.6,
+        0.86
+      ]
+    },
+    {
+      "id": "assy4-y-branch",
+      "source": "assy4",
+      "meshes": [
+        5
+      ],
+      "transform": "site",
+      "colour": [
+        0.36,
+        0.6,
+        0.86
+      ]
+    },
+    {
+      "id": "assy4-top-pipe-line",
+      "source": "assy4",
+      "meshes": [
+        2,
+        3
+      ],
+      "transform": "site",
+      "colour": [
+        0.36,
+        0.6,
+        0.86
+      ]
+    },
+    {
+      "id": "assy4-mirror-line",
+      "source": "assy4",
+      "meshes": [
+        4
+      ],
+      "transform": "site",
+      "colour": [
+        0.36,
+        0.6,
+        0.86
+      ]
+    },
+    {
+      "id": "assy4-top-base",
+      "source": "assy4",
+      "meshes": [
+        141
+      ],
+      "transform": "site",
+      "colour": [
+        0.72,
+        0.75,
+        0.78
+      ]
+    },
+    {
+      "id": "assy4-top-holder",
+      "source": "assy4",
+      "meshes": [
+        142
+      ],
+      "transform": "site",
+      "colour": [
+        0.72,
+        0.75,
+        0.78
+      ]
+    },
+    {
+      "id": "assy4-platform",
+      "source": "assy4",
+      "meshes": [
+        29,
+        [
+          30,
+          48
+        ],
+        [
+          106,
+          117
+        ]
+      ],
+      "transform": "site",
+      "colour": [
+        0.5,
+        0.6,
+        0.72
+      ]
+    },
+    {
+      "id": "assy4-mirror-mount",
+      "source": "assy4",
+      "meshes": [
+        [
+          133,
+          140
+        ]
+      ],
+      "transform": "site",
+      "colour": [
+        0.6,
+        0.63,
+        0.67
+      ]
+    },
+    {
+      "id": "assy4-main-tube",
+      "source": "assy4",
+      "meshes": [
+        0
+      ],
+      "transform": "site",
+      "colour": [
+        0.85,
+        0.87,
+        0.9
+      ]
+    },
+    {
+      "id": "assy4-top-cover",
+      "source": "assy4",
+      "meshes": [
+        1
+      ],
+      "transform": "site",
+      "colour": [
+        0.85,
+        0.87,
+        0.9
+      ]
+    },
+    {
+      "id": "assy4-filter-tray",
+      "source": "assy4",
+      "meshes": [
+        143,
+        144
+      ],
+      "transform": "site",
+      "colour": [
+        0.55,
+        0.6,
+        0.65
+      ]
+    }
   ]
 }

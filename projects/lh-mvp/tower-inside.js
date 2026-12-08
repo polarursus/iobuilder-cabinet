@@ -1,19 +1,18 @@
 window.Wiring = window.Wiring || {};
 Wiring.siteParts = Wiring.siteParts || {};
 
-// Inside the stationary tower: the metal tube (replaces the printed PoC tube), port stubs (the
-// booster fan GQ1 sits in the box, cabinet.js), cable runs and the cable loop under the tube's
-// base disc for the +-90 deg travel, limit switches and their cam, 12 V converter TB3, NTCs and
-// the ZXS20 gearbox
-// (simplified from the vendor drawing, no STEP). After Tower/src/parts-links.js of the tower sketch (2026-11-23).
+// Inside the stationary tower: the metal tube (replaces the printed PoC tube), cable runs from
+// the return stub and the cable loop under the tube's base disc for the +-90 deg travel, limit
+// switches and their cam, 12 V converter TB3, NTCs and the ZXS20 gearbox (simplified from the
+// vendor drawing, no STEP). The port stubs are the tower assembly 4's (tower-shell.js). After
+// Tower/src/parts-links.js of the tower sketch (2026-11-23); the motor space under the bottom
+// deck is lower than the PoC drive since the main tube's bottom rose to Y 243.7 (to redo with the
+// drive).
 Wiring.siteParts.inside = (function () {
   'use strict';
 
   const P = Wiring.towerParams;
-  const sp = P.ports.supply;
   const rp = P.ports.ret;
-  const rO = P.shell.rOut;
-  const stubOut = Wiring.site.stubs.tower;
   const dz = P.dz;
   const parts = [];
   const add = (p) => parts.push(Object.assign({ group: 'tower', moves: 'stationary' }, p));
@@ -50,19 +49,6 @@ Wiring.siteParts.inside = (function () {
     ]
   });
 
-  // Port stubs through the body tube towards the box: the supply stub ends in the lower riser.
-  const low = P.riser.segments[0];
-  const riserMid = (low.rIn + low.rOut) / 2;
-  add({
-    id: 'tower-port-stubs', material: 'aluminium', label: 'Tower port stubs', colour: '#6d7680', dims: `supply at Y ${sp.y}, return at Y ${rp.y}; galvanised 76.1 x 2 / 60.3 x 2 tube, clamped in the wall by printed flange pairs on EPDM gaskets (supply blue ASA, return red ASA)`,
-    prims: [
-      { pipe: { rIn: sp.rIn, rOut: sp.rStub, a: [0, sp.y, riserMid], b: [0, sp.y, stubOut] } },
-      { pipe: { rIn: sp.rStub, rOut: sp.rStub + 14, a: [0, sp.y, rO], b: [0, sp.y, rO + 4] } },
-      { pipe: { rIn: rp.rIn, rOut: rp.rStub, a: [0, rp.y, P.shell.rIn - 4], b: [0, rp.y, stubOut] } },
-      { pipe: { rIn: rp.rStub, rOut: rp.rStub + 12, a: [0, rp.y, rO], b: [0, rp.y, rO + 4] } }
-    ]
-  });
-
   // Cable loop under the tube's base disc, between the bottom deck and the disc: a flat spiral
   // band of one turn from an aluminium hub hanging from the disc to an aluminium post on the bottom deck; the
   // camera, window and PTC cables come down inside the tube through a grommet in the disc and
@@ -89,13 +75,14 @@ Wiring.siteParts.inside = (function () {
     prims: [{ box: [post[0] - 6, post[0] + 6, deckTop, L.y + L.h / 2, post[1] - 6, post[1] + 6] }]
   });
 
-  // Cable runs: motor to the conduit, conduit up through the bottom deck to the loop's fixed end.
+  // Cable runs: from the return stub down the annulus to the loop's fixed end on the bottom
+  // deck; the motor cable from under the deck up through it to the return stub.
   const thru = P.at(L.rOut + 4, L.fixedPhi + 6);
   add({
     id: 'tower-cables', label: 'Cable runs (motor, loop)', colour: '#d0782b',
     prims: [
-      { tube: { r: 7, curve: true, points: [[0, rp.y, P.shell.rIn - 6], [-20, rp.y + 30, 135], [thru[0], P.deck.bottomY - 20, thru[1]], [thru[0], deckTop + 6, thru[1]], [fixed[0], L.y, fixed[1]]] } },
-      { tube: { r: 6, curve: true, points: [[-6, 262 + dz, 40], [-6, 240 + dz, 90], [-3, rp.y + 8, 130], [0, rp.y, P.shell.rIn - 6]] } }
+      { tube: { r: 7, curve: true, points: [[0, rp.y, P.shell.rIn - 6], [-20, rp.y - 30, 135], [thru[0], deckTop + 30, thru[1]], [thru[0], deckTop + 6, thru[1]], [fixed[0], L.y, fixed[1]]] } },
+      { tube: { r: 6, curve: true, points: [[-6, 262 + dz, 40], [-8, 300 + dz, 100], [-10, P.deck.bottomY - 10, 140], [-10, deckTop + 10, 140], [-3, rp.y - 10, 150], [0, rp.y, P.shell.rIn - 6]] } }
     ]
   });
 

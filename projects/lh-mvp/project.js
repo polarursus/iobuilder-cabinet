@@ -48,51 +48,48 @@ Wiring.project = {
         },
         rules: [
           // outer housing
-          { id: ['tower-body-tube', 'head-tube', 'head-lid', 'site-sun-shield'], preset: 'powder-white' },
-          // inner metal: decks, posts, the floor ring, the lugs inside the plinth, the limit cam,
-          // the rotating tube's journal ring and base plate (the tube itself stays stainless)
-          { id: ['tower-bottom-deck', 'tower-top-deck', 'tower-posts', 'head-floor', 'tower-plinth-lugs', 'tower-limit-cam'], preset: 'powder-grey' },
+          { id: ['tower-body-tube', 'tower-return-stub', 'tower-base', 'head-tube', 'head-lid', 'head-skirt-ring', 'site-sun-shield'], preset: 'powder-white' },
+          // inner metal: deck, posts, the floor ring, the lugs, the limit cam, the rotating tube's
+          // journal ring and base plate (the tube itself stays stainless), the plates of the
+          // tower assembly 4
+          { id: ['tower-bottom-deck', 'tower-posts', 'head-floor', 'tower-base-lugs', 'tower-limit-cam', 'assy4-top-base', 'assy4-top-holder', 'assy4-platform'], preset: 'powder-grey' },
           { id: 'tower-tube-metal', own: ['steel-dark', 'aluminium'], preset: 'powder-grey' },
           // insulation
-          { id: ['tower-body-lining', 'head-lining', 'head-window-sleeve', 'tower-floor'], preset: 'kflex' },
+          { id: ['tower-body-lining', 'head-lining', 'head-window-sleeve'], preset: 'kflex' },
           // metal parts of the rotation and the optics holders
-          { id: ['head-rim', 'head-skirt-ring', 'head-window-pocket', 'tower-loop-hub', 'tower-loop-post', 'poc-spacer', 'poc-mirror-mount'], preset: 'powder-grey' },
-          // air paths: supply (hose, riser, plenum and nozzle) and return (conduit); the port
-          // stubs by primitive: supply tube and flange, return tube and flange
-          { id: ['tower-supply-riser', 'head-nozzle', 'head-feed-bypass', 'tower-top-cap'], preset: 'pps-supply' },
+          { id: ['head-rim', 'head-window-pocket', 'tower-loop-hub', 'tower-loop-post', 'poc-spacer', 'poc-mirror-mount', 'assy4-mirror-mount'], preset: 'powder-grey' },
+          // air paths: supply (hose and the assembly 4 ducts, blue ASA) and return (conduit)
+          { id: ['assy4-inline', 'assy4-middle-line', 'assy4-y-branch', 'assy4-top-pipe-line', 'assy4-mirror-line'], preset: 'pps-supply' },
           { id: 'link-supply-hose', preset: 'hose-supply' },
-          { id: 'link-return-conduit', preset: 'conduit-return' },
-          { id: 'tower-port-stubs', prims: ['metal-supply', 'pps-supply', 'metal-return', 'pps-return'] }
+          { id: 'link-return-conduit', preset: 'conduit-return' }
         ]
       },
       // Exploded view of the tower (engine/cabinet3d-explode.js): lift = step x spacing x slider.
-      // The order is the way the tower comes apart from above: head tube with its welded lid and
-      // window, air-curtain feed, head floor and mirror, body tube with its stubs, top cap,
-      // platform, bearing, top deck, camera and lens out of the tube top, rotating tube, spacer;
-      // the plinth with its lugs, the motor space, the posts, the riser, the cable loop and the
-      // cables stay. The steps also set the distance: each group clears the one under it at 1; the
-      // body lining is drawn 60 mm out of the top of its open tube, the head lining stays in the
-      // head tube (glued in under the welded lid, and wider than the skirt ring's opening). Rules
-      // by id and id prefix, so a reshaped part keeps its place.
+      // The order is the way the tower comes apart from above: the top cover with its lid,
+      // lining and window, the mirror line, the head floor and rim, mirror and mount, top holder,
+      // platform plate, ring channel, top base, bearing, camera and lens out of the tube top,
+      // rotating tube, spacer; the main tube with its lining, stubs and wall ducts, the base, the
+      // posts, the motor space, the cable loop and the cables stay. The steps also set the
+      // distance: each group clears the one under it at 1. Rules by id and id prefix, so a
+      // reshaped part keeps its place.
       explode: {
         title: 'Explode tower',
         spacing: 100,
         note: 'air result shows the assembled tower',
         steps: [
-          { id: ['head-tube', 'head-lid', 'head-lining', 'head-skirt-ring', 'head-screws', 'head-bond-braids', 'head-ptc-heater', 'head-ntc-glass'], prefix: 'head-window-', step: 16.8, label: 'Head tube with the welded lid, lining, skirt ring and window' },
-          { id: ['head-nozzle', 'head-feed-bypass'], step: 13, label: 'Air-curtain feed: ring plenum and nozzle' },
-          { id: ['head-floor', 'head-rim'], step: 12.6, label: 'Head floor ring and aluminium rim' },
-          { prefix: 'poc-mirror', id: 'scan-mirror', step: 12.6, label: 'Mirror and mount' },
-          { id: 'tower-body-lining', step: 12.2, label: 'Body tube lining' },
-          { id: ['tower-body-tube', 'tower-port-stubs', 'tower-bond-point', 'tower-joints'], step: 11.6, label: 'Body tube with the stubs' },
-          { id: 'tower-top-cap', step: 6.5, label: 'Top cap (blue ASA)' },
-          { id: 'poc-platform', step: 5.8, label: 'Rotating platform (PoC)' },
-          { id: 'poc-bearing-housing', step: 5.2, label: 'Bearing 61840 and housing (PoC)' },
-          { id: 'tower-top-deck', step: 4.8, label: 'Top deck' },
+          { id: ['head-tube', 'head-lid', 'head-lining', 'head-skirt-ring', 'head-screws', 'head-bond-braids', 'head-ptc-heater', 'head-ntc-glass'], prefix: 'head-window-', step: 16.8, label: 'Top cover with the lid, lining, skirt ring and window' },
+          { id: 'assy4-mirror-line', step: 14, label: 'Mirror line (blue ASA)' },
+          { id: ['head-floor', 'head-rim'], step: 13.2, label: 'Head floor ring and aluminium rim' },
+          { prefix: 'poc-mirror', id: ['scan-mirror', 'assy4-mirror-mount'], step: 12.6, label: 'Mirror and mount' },
+          { id: 'assy4-top-holder', step: 11.8, label: 'Top holder' },
+          { id: ['assy4-platform', 'poc-platform'], step: 11, label: 'Rotating platform plate' },
+          { id: 'assy4-top-pipe-line', step: 10, label: 'Ring channel (blue ASA)' },
+          { id: 'assy4-top-base', step: 9, label: 'Top base' },
+          { id: 'poc-bearing-housing', step: 8, label: 'Bearing 61840 and housing (PoC)' },
           { id: ['poc-camera', 'poc-lens', 'scan-camera-lens', 'tower-ntc-camera'], step: 2.6, label: 'Camera and lens' },
           { prefix: 'tower-tube-', id: ['tower-limit-cam', 'tower-bond-braid-head', 'tower-loop-hub'], step: 1.6, label: 'Rotating tube, arched openings' },
           { id: 'poc-spacer', step: 0.8, label: 'Spacer (PoC)' },
-          { id: ['tower-posts', 'tower-supply-riser', 'tower-plinth-lugs'], step: 0, label: 'Posts, supply riser and plinth lugs (stay)' }
+          { id: ['tower-body-tube', 'tower-body-lining', 'tower-return-stub', 'assy4-inline', 'assy4-middle-line', 'assy4-y-branch', 'tower-posts', 'tower-base', 'tower-base-lugs'], step: 0, label: 'Main tube with its lining, stubs and wall ducts, posts and base (stay)' }
         ]
       }
     }

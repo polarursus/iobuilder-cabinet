@@ -63,12 +63,12 @@ Wiring.towerSight = (function () {
   // The beam: half width and height at a path length s (mm) from the entrance pupil, which sits
   // at the lens front; the path runs up to the mirror at the lens height, then out through the
   // pane. The lens front and the mirror width are the 3D scans' (cad/TOWER_OPTICS_SCAN/fit.json):
-  // the scanned front ring sits 2.1 mm below the PoC model's, the scanned mirror is 137.4 mm
-  // across against the PoC model's 136.2.
+  // the scanned front ring sits 2.1 mm below the PoC model's; the scanned mirror, placed as in
+  // the tower assembly 4 (fit.json mirrorAssy4), is 136.8 mm across against the PoC model's 136.2.
   // The mirror (136 mm wide, tested on the PoC) clips the pupil across; past it the beam keeps
   // that width plus the field. The fold sits on the lens axis (the lens box centre in z).
   const lensTop = 1017.6 + P.dz;
-  const mirror = { x0: -69.1, x1: 68.3, z0: -68.4, z1: 96.5 };
+  const mirror = { x0: -69.2, x1: 67.6, z0: -71.4, z1: 93.9 };
   const foldZ = (-81.2 + 105) / 2;
   const toMirror = lens - lensTop;
   const pupilToPane = toMirror + winR + foldZ;

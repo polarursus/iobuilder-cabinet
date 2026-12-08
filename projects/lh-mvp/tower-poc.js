@@ -38,8 +38,13 @@ Wiring.siteParts.poc = (function () {
     part('poc-camera', 'Sony a7 III with cradle (PoC)', 'rotating', '#292b30', [[-82.7, 401.7, -59.1], [63.5, 588.7, 45.7]], { layer: 'poc-optics' }),
     part('poc-lens', 'FE 600 mm f/4 GM lens with support (PoC)', 'rotating', '#e6e3d9', [[-81.8, 567.2, -81.2], [81.8, 1019.7, 105]], { layer: 'poc-optics' }),
     part('poc-bearing-housing', '61840 bearing and housing (PoC)', 'stationary', '#99a1ab', [[-151.2, 835.7, -152], [151.2, 873.7, 152]], { material: 'aluminium' }),
-    part('poc-platform', 'Rotating platform, V-ring, inner ring (PoC)', 'rotating', '#8099b8', [[-163, 842.7, -163], [163, 889.7, 163]]),
-    part('poc-mirror-mount', 'Mirror mount and fixing plug (PoC shape; MVP: metal, laser plates and a turned boss)', 'rotating', '#6b8099', [[-104.2, 889.7, 13.2], [104.2, 1139.7, 142.5]]),
+    part('poc-platform', 'Rotating platform, V-ring, inner ring (PoC; assembly 4 replaces the plate by a D264 one inside the ring channel)', 'rotating', '#8099b8', [[-163, 842.7, -163], [163, 889.7, 163]], {
+      layer: 'poc-frame', alpha: 0.12, edges: false, model: { file: `${dir}/poc-platform.glb`, opacity: 0.22 }
+    }),
+    part('assy4-platform', 'Rotating platform plate D264 with its screws (tower assembly 4)', 'rotating', '#8099b8', [[-132, 859.7, -132], [132, 893.7, 132]], {
+      kicker: 'Tower assembly 4', model: { file: 'TOWER_LHP-ASSY4/assy4-platform.glb' }
+    }),
+    part('poc-mirror-mount', 'Mirror mount and fixing plug (PoC; assembly 4 has its own mount)', 'rotating', '#6b8099', [[-104.2, 889.7, 13.2], [104.2, 1139.7, 142.5]], { layer: 'poc-optics' }),
     part('poc-mirror', '45 deg mirror (PoC)', 'rotating', '#cce6f7', [[-68.8, 1026.3, -68.4], [67.4, 1164, 96.5]], { material: 'mirror', layer: 'poc-optics' }),
     scan('scan-camera-lens', 'Sony a9 III + 1.4x teleconverter + FE 600 mm F4 GM (3D scan)', [[-93.8, 490.6, -93.8], [93.8, 1017.6, 93.8]], { note: 'scan of the real stack placed on the PoC lens (barrel profile) and camera (body silhouette); the body sits 24 mm lower than the PoC a7 III' }),
     scan('scan-mirror', '136 mm mirror (3D scan, reflecting face rebuilt)', [[-69.2, 1036.6, -71.4], [67.6, 1174, 93.9]], {
