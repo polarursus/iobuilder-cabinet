@@ -367,8 +367,8 @@ Wiring.data = {
       ]
     },
     {
-      id: 'XD3', name: '24 V distribution terminals', type: 'two L+ groups: S1 for the STO feed and the brake, S2 for the limit switches and the drive DO; one M group', group: 'terminal',
-      x: 2100, y: 60, w: 190, h: 365,
+      id: 'XD3', name: '24 V distribution terminals', type: 'two L+ groups: S1 for the STO feed, S2 for the limit switches; one M group', group: 'terminal',
+      x: 2100, y: 60, w: 190, h: 265,
       part: 'type open', source: 'S1 fed from -KF2 X03.1/2 (PTC F01 1.5 A), S2 from X03.3/4 (PTC F02 0.5 A, protects the 0.14-0.25 mm2 cores); M bonded to PE once (PELV)', state: 'planned',
       pins: [
         { id: 'P1', side: 'l', at: 90, label: 'L+ in S1' },
@@ -377,14 +377,10 @@ Wiring.data = {
         { id: 'M7', side: 'l', at: 165, label: 'M in S2' },
         { id: 'P2', side: 'r', at: 90, label: 'L+ S1 spare' },
         { id: 'P3', side: 'r', at: 115, label: 'L+ STO feed' },
-        { id: 'P4', side: 'r', at: 140, label: 'L+ brake' },
-        { id: 'P5', side: 'r', at: 165, label: 'L+ limit switches (S2)' },
-        { id: 'P6', side: 'r', at: 190, label: 'L+ drive DO (S2)' },
-        { id: 'M2', side: 'r', at: 215, label: 'M to PE (PELV bond)' },
-        { id: 'M3', side: 'r', at: 240, label: 'M STO COM' },
-        { id: 'M4', side: 'r', at: 265, label: 'M brake' },
-        { id: 'M5', side: 'r', at: 290, label: 'M relay coil' },
-        { id: 'M6', side: 'r', at: 315, label: 'M limit switches' }
+        { id: 'P5', side: 'r', at: 140, label: 'L+ limit switches (S2)' },
+        { id: 'M2', side: 'r', at: 165, label: 'M to PE (PELV bond)' },
+        { id: 'M3', side: 'r', at: 190, label: 'M STO COM' },
+        { id: 'M6', side: 'r', at: 215, label: 'M limit switches' }
       ]
     },
     {
@@ -404,38 +400,6 @@ Wiring.data = {
       part: 'type open', source: 'door of the electrical box; -KF2 X31 reads an open contact or a wire break as door open', state: 'planned',
       pins: [
         { id: 'SIG', side: 'r', at: 90, label: 'door signal (NC)', kind: 'conn' }
-      ]
-    },
-    {
-      id: 'KF3', name: 'Brake relay', type: 'interface relay 24 V DC, 1 CO, as in lh-poc', group: 'relay',
-      x: 2330, y: 760, w: 190, h: 190,
-      part: 'type open', source: 'switched by drive DO3', state: 'planned',
-      pins: [
-        { id: 'A1', side: 'l', at: 90, label: 'A1 +' },
-        { id: 'A2', side: 'l', at: 115, label: 'A2' },
-        { id: '11', side: 'l', at: 140, label: '11' },
-        { id: '14', side: 'r', at: 90, label: '14' },
-        { id: '12', side: 'r', at: 115, label: '12' }
-      ]
-    },
-    {
-      id: 'XD4', name: 'Brake terminals', type: 'terminals of the brake cores with the freewheeling diode', group: 'terminal',
-      x: 2330, y: 1000, w: 190, h: 165,
-      part: 'type open', source: 'brake supply to the motor cable -WD2', state: 'planned',
-      pins: [
-        { id: 'BK', side: 'l', at: 90, label: 'brake +' },
-        { id: 'BKM', side: 'l', at: 115, label: 'brake -' },
-        { id: 'BK2', side: 'r', at: 90, label: 'brake + (out)' },
-        { id: 'BKM2', side: 'r', at: 115, label: 'brake - (out)' }
-      ]
-    },
-    {
-      id: 'RA1', name: 'Freewheeling diode', type: 'diode terminal across the brake coil, as in lh-poc', group: 'relay',
-      x: 2560, y: 1000, w: 190, h: 165,
-      part: 'type open', source: 'cathode on brake +', state: 'planned',
-      pins: [
-        { id: 'K', side: 'l', at: 90, label: 'K' },
-        { id: 'A', side: 'l', at: 115, label: 'A' }
       ]
     },
     {
@@ -574,16 +538,14 @@ Wiring.data = {
       ]
     },
     {
-      id: 'MA1', name: 'Servo motor', type: 'servo motor with holding brake and encoder (size follows the drive)', group: 'field', location: 'outside',
-      x: 2900, y: 60, w: 190, h: 265,
+      id: 'MA1', name: 'Servo motor', type: 'servo motor with encoder, no brake (size follows the drive)', group: 'field', location: 'outside',
+      x: 2900, y: 60, w: 190, h: 215,
       part: 'type open', source: 'in the rotary housing', state: 'planned',
       pins: [
         { id: 'U', side: 'l', at: 90, label: 'U' },
         { id: 'V', side: 'l', at: 115, label: 'V' },
         { id: 'W', side: 'l', at: 140, label: 'W' },
         { id: 'PE', side: 'l', at: 165, label: 'PE' },
-        { id: 'BKA', side: 'l', at: 190, label: 'brake +' },
-        { id: 'BKB', side: 'l', at: 215, label: 'brake -' },
         { id: 'ENC', side: 'r', at: 90, label: 'encoder', kind: 'conn' }
       ]
     },
@@ -698,21 +660,15 @@ Wiring.data = {
     { id: '76', sheet: '3', kind: 'dc', from: 'TB2.VM', to: 'KF2.VM12', fn: 'M 12 V to the control board X02.2, joined with the 24 V M on the board', mm2: 1.5, color: 'BU', status: 'to verify' },
     { id: '77', sheet: '2', kind: 'pe', from: 'XE1.p9', to: 'XE2.stud', fn: 'PE bar to the earth stud at the conduit entry', mm2: 2.5, color: 'GNYE', status: 'to verify' },
     { id: '78', sheet: '6', kind: 'pe', from: 'XE2.stud', to: 'XE3.stud', fn: 'Equipotential bonding of the box body and the tower frame (H07V-K 6 mm2)', mm2: 6, color: 'GNYE', status: 'to verify', note: 'Runs in the conduit beside the braid sleeve of the tower cables; length open.' },
-    { id: '37', sheet: '3', kind: 'dc', from: 'KF2.S+', to: 'XD3.P1', fn: 'L+ S1 24 V safety chain and brake (X03.1, PTC F01 1.5 A on the board)', mm2: 1.5, color: 'RD', status: 'to verify' },
+    { id: '37', sheet: '3', kind: 'dc', from: 'KF2.S+', to: 'XD3.P1', fn: 'L+ S1 24 V safety chain (X03.1, PTC F01 1.5 A on the board)', mm2: 1.5, color: 'RD', status: 'to verify' },
     { id: '38', sheet: '3', kind: 'dc', from: 'KF2.S-', to: 'XD3.M1', fn: 'M S1 (X03.2)', mm2: 1.5, color: 'BU', status: 'to verify' },
-    { id: '70', sheet: '3', kind: 'dc', from: 'KF2.S2+', to: 'XD3.P7', fn: 'L+ S2 24 V limit switches and drive DO (X03.3, PTC F02 0.5 A on the board)', mm2: 0.75, color: 'RD', status: 'to verify' },
+    { id: '70', sheet: '3', kind: 'dc', from: 'KF2.S2+', to: 'XD3.P7', fn: 'L+ S2 24 V limit switches (X03.3, PTC F02 0.5 A on the board)', mm2: 0.75, color: 'RD', status: 'to verify' },
     { id: '71', sheet: '3', kind: 'dc', from: 'KF2.S2-', to: 'XD3.M7', fn: 'M S2 (X03.4)', mm2: 0.75, color: 'BU', status: 'to verify' },
     { id: '39', sheet: '3', kind: 'pe', from: 'XD3.M2', to: 'XE1.p8', fn: 'M of both supplies (joined on -KF2) earthed at one point (PELV)', mm2: 1.5, color: 'GNYE', status: 'to verify' },
     { id: '44', sheet: '4', kind: 'ctl', from: 'XD3.P3', to: 'SF1.21', fn: 'STO feed to the emergency stop contact 21', mm2: 0.75, color: 'RD', status: 'to verify' },
     { id: '83', sheet: '4', kind: 'ctl', from: 'SF1.22', to: 'TA1.STO1', fn: 'STO1 from the emergency stop contact 22 (not credited)', mm2: 0.75, color: 'RD', status: 'to verify' },
     { id: '84', sheet: '4', kind: 'ctl', from: 'SF1.22', to: 'TA1.STO2', fn: 'STO2 from the emergency stop contact 22 (not credited)', mm2: 0.75, color: 'RD', status: 'to verify' },
     { id: '48', sheet: '4', kind: 'ctl', from: 'XD3.M3', to: 'TA1.COM', fn: 'STO COM', mm2: 0.75, color: 'BU', status: 'to verify' },
-    { id: '49', sheet: '4', kind: 'ctl', from: 'XD3.P4', to: 'KF3.11', fn: 'L+ brake through the relay contact', mm2: 0.75, color: 'RD', status: 'to verify' },
-    { id: '50', sheet: '4', kind: 'ctl', from: 'KF3.14', to: 'XD4.BK', fn: 'brake + switched', mm2: 0.75, color: 'RD', status: 'to verify' },
-    { id: '51', sheet: '4', kind: 'ctl', from: 'XD4.BKM', to: 'XD3.M4', fn: 'brake M', mm2: 0.75, color: 'BU', status: 'to verify' },
-    { id: '52', sheet: '4', kind: 'ctl', from: 'RA1.K', to: 'XD4.BK', fn: 'freewheeling diode cathode on brake +', mm2: 0.75, color: 'RD', status: 'to verify' },
-    { id: '53', sheet: '4', kind: 'ctl', from: 'RA1.A', to: 'XD4.BKM', fn: 'freewheeling diode anode on brake M', mm2: 0.75, color: 'BU', status: 'to verify' },
-    { id: '54', sheet: '4', kind: 'ctl', from: 'KF3.A2', to: 'XD3.M5', fn: 'relay coil M', mm2: 0.75, color: 'BU', status: 'to verify' },
     { id: '55', sheet: '4', kind: 'ctl', from: 'XD3.P5', to: 'XD5.P1', fn: 'L+ limit switch 1', mm2: 0.75, color: 'RD', status: 'to verify' },
     { id: '56', sheet: '4', kind: 'ctl', from: 'XD5.P1', to: 'XD5.P2', fn: 'L+ bridge to limit switch 2', mm2: 0.75, color: 'RD', status: 'to verify' },
     { id: '57', sheet: '4', kind: 'ctl', from: 'XD3.M6', to: 'XD5.M1', fn: 'M limit switch 1', mm2: 0.75, color: 'BU', status: 'to verify' },
@@ -767,16 +723,14 @@ Wiring.data = {
       ]
     },
     {
-      id: 'WD2', name: 'Motor power and brake cable', spec: 'shielded servo motor cable with brake cores (StepperOnline kit cable as in lh-poc, AS7-C-PWB075 for the 400 W placeholder; type follows the drive)', mode: 'cores', sheet: '6',
+      id: 'WD2', name: 'Motor power cable', spec: 'shielded servo motor cable without brake cores (type follows the drive; lh-poc used the StepperOnline kit cable AS7-C-PWB075 with brake cores)', mode: 'cores', sheet: '6',
       sold: 'm', status: 'to verify', state: 'planned', shielded: true,
       note: 'Interconnect between the box and the rotary housing through the conduit, outside the braid sleeve of the signal cables; the cable loop in the tower takes the travel; length open. Shield: 360 deg on a Phoenix SKS 8-D clamp on the bare plate under -TA1 and to the drive output PE as the A6 manual shows (3.4.3); at the motor end 360 deg on the bonded tower frame next to the motor connector. Ferrite ring on U, V and W at the drive, 2-4 turns (A6 manual 15.3).',
       cores: [
         { core: 'U', fn: 'motor U', from: 'TA1.U', to: 'MA1.U', mm2: 0.75, color: 'CORE', kind: 'ac', sheet: '6' },
         { core: 'V', fn: 'motor V', from: 'TA1.V', to: 'MA1.V', mm2: 0.75, color: 'CORE', kind: 'ac', sheet: '6' },
         { core: 'W', fn: 'motor W', from: 'TA1.W', to: 'MA1.W', mm2: 0.75, color: 'CORE', kind: 'ac', sheet: '6' },
-        { core: 'PE', fn: 'motor PE', from: 'TA1.PEM', to: 'MA1.PE', mm2: 0.75, color: 'CORE', kind: 'pe', sheet: '6' },
-        { core: 'BK+', fn: 'brake +', from: 'XD4.BK2', to: 'MA1.BKA', mm2: 0.5, color: 'CORE', kind: 'ctl', sheet: '6' },
-        { core: 'BK-', fn: 'brake -', from: 'XD4.BKM2', to: 'MA1.BKB', mm2: 0.5, color: 'CORE', kind: 'ctl', sheet: '6' }
+        { core: 'PE', fn: 'motor PE', from: 'TA1.PEM', to: 'MA1.PE', mm2: 0.75, color: 'CORE', kind: 'pe', sheet: '6' }
       ]
     },
     {
@@ -789,8 +743,6 @@ Wiring.data = {
       sold: 'm', status: 'to verify', state: 'planned', shielded: true,
       note: 'Inside the box.',
       cores: [
-        { core: 'DO3+', fn: 'DO3+ brake output, L+', from: 'TA1.CN1', to: 'XD3.P6', mm2: 0.14, color: 'CORE', kind: 'ctl', sheet: '4' },
-        { core: 'DO3-', fn: 'DO3- to the brake relay coil', from: 'TA1.CN1', to: 'KF3.A1', mm2: 0.14, color: 'CORE', kind: 'ctl', sheet: '4' },
         { core: 'DI1', fn: 'DI1 limit switch 1', from: 'TA1.CN1', to: 'XD5.S1', mm2: 0.14, color: 'CORE', kind: 'ctl', sheet: '4' },
         { core: 'DI2', fn: 'DI2 limit switch 2', from: 'TA1.CN1', to: 'XD5.S2', mm2: 0.14, color: 'CORE', kind: 'ctl', sheet: '4' }
       ]
@@ -980,7 +932,7 @@ Wiring.data = {
     { topic: 'Camera', text: 'Sony, LH supplied; count per unit open; camera supply and image interface follow the camera model. -KF2 X13 (camera 2, 12 V switched) is not wired until the count is known.' },
     { topic: 'Servo drive', text: 'StepperOnline A6-EC 400 W with STO is a placeholder from lh-poc; the size is open.' },
     { topic: 'Drive contactor', text: '-QA1 (Finder 22.74.0.024.1717 proposed) de-energizes the drive; its coil is on -KF2 X18 (switched, dropped in hardware when the watchdog trips), its NC mirror contact on X33 (DI4). Confirm the order code with the NC mirror contact and the coil power (2.6 W taken from the 22.74.0.024.1710 distributor data).' },
-    { topic: 'Control board -KF2', text: 'Wired to rev 0.3 of kf2-board.json (270 x 152 mm on 9 x M4 x 20 mm standoffs, the PC upside down on it). Open: X01 takes two wires per pole (33 and 68, 34 and 69, 1.5 mm2 drawn); their size against the XDR-480 limit current with no board fuse is open. -XD3 is split into S1 (X03.1/2: STO and brake) and S2 (X03.3/4: limit switches and drive DO), to confirm. J4 to the PC CN17: plug type and reset input level not stated by the UP manual. Plugs: Degson 2EDGKM 5.08 mm (28-12 AWG, up to 2.5 mm2) and 15EDGKM 3.81 mm (0.5-1.5 mm2; 0.14-0.34 mm2 with ferrules), header and plug from Degson. Wire check: every wire and power core fits (0.75-1.5 mm2 on the 5.08 mm plugs, 0.5-0.75 mm2 on the 3.81 mm plugs); the thin cores need ferrules (-WG4 and -WG30 to -WG33 0.25 mm2, -WG35 0.22 mm2 and its shield pigtail, the -XF1 socket leads, the NTC leads -WG28 and -WG29); X48 pins 3 and 6 each take two 0.25 mm2 cores in one 0.5 mm2 ferrule (the 6-pole X48 has no free pin; an 8-pole X48 would give every core its own pin); sizes still open: -WG14 to -WG16, -WG28, -WG29 (0.5 mm2 proposed for the DI cables), -WD9 (0.75 mm2 proposed). Glass fuses remain only in F03 T5A, F09 T4A, F11 T2A, F13 T5A, F14 and F15 T3.15A; the other branches have resettable PTCs. Not wired: X11.3/4 and X16 spare switched 24 V, X19.2, X34 spare DI5, X36 -KF5 cross-link (optional; the -KF5 DPR DO and power button types are not stated).' },
+    { topic: 'Control board -KF2', text: 'Wired to rev 0.3 of kf2-board.json (270 x 152 mm on 9 x M4 x 20 mm standoffs, the PC upside down on it). Open: X01 takes two wires per pole (33 and 68, 34 and 69, 1.5 mm2 drawn); their size against the XDR-480 limit current with no board fuse is open. -XD3 is split into S1 (X03.1/2: STO) and S2 (X03.3/4: limit switches), to confirm. J4 to the PC CN17: plug type and reset input level not stated by the UP manual. Plugs: Degson 2EDGKM 5.08 mm (28-12 AWG, up to 2.5 mm2) and 15EDGKM 3.81 mm (0.5-1.5 mm2; 0.14-0.34 mm2 with ferrules), header and plug from Degson. Wire check: every wire and power core fits (0.75-1.5 mm2 on the 5.08 mm plugs, 0.5-0.75 mm2 on the 3.81 mm plugs); the thin cores need ferrules (-WG4 and -WG30 to -WG33 0.25 mm2, -WG35 0.22 mm2 and its shield pigtail, the -XF1 socket leads, the NTC leads -WG28 and -WG29); X48 pins 3 and 6 each take two 0.25 mm2 cores in one 0.5 mm2 ferrule (the 6-pole X48 has no free pin; an 8-pole X48 would give every core its own pin); sizes still open: -WG14 to -WG16, -WG28, -WG29 (0.5 mm2 proposed for the DI cables), -WD9 (0.75 mm2 proposed). Glass fuses remain only in F03 T5A, F09 T4A, F11 T2A, F13 T5A, F14 and F15 T3.15A; the other branches have resettable PTCs. Not wired: X11.3/4 and X16 spare switched 24 V, X19.2, X34 spare DI5, X36 -KF5 cross-link (optional; the -KF5 DPR DO and power button types are not stated).' },
     { topic: 'T/RH probes', text: 'The box T/RH sensor is the SHT40 on -KF2. Tower -BT3 (X46) and outside -BT5 (X47 through the M12 socket -XF1) are SHT45 probes on I2C: probe, membrane, radiation shield and M12 cables are not chosen. -BT3 sits in the motor space air (user: one RH point per unit, box and motor space). Each I2C run should stay under about 4 m; check the tower run through the conduit and the cable loop once routed, else PCA9615 (not on rev 0.2) or Modbus probes.' },
     { topic: 'NTC points', text: 'NTC 10k: -BT6 (NTC1 box hot zone) and -BT7 (NTC2 cold outlet) on X45; -BT8 (NTC3 motor), -BT9 (NTC4 camera), -BT10 (NTC5 inner pane) and -BT11 (NTC6 sun-exposed surface, optional) on X48. X48 shares one return for NTC3/NTC4 (pin 3) and one for NTC5/NTC6 (pin 6): drawn as one 2-core lead per NTC with two leads in each shared pole; a multi-core cable split in the tower and the plug at the head floor for the rotating NTC4/NTC5 are open. Sensors not chosen; is NTC6 fitted?' },
     { topic: 'Fans and window heater', text: '-GQ1 booster (X21), -GQ2 box fan 1 (X20) and -GQ3 box fan 2 (X22): 12 V 4-wire PC fans, always powered (-GQ2 and -GQ3 Arctic P9 Max class on F06 and F07 PTC 0.5 A, -GQ1 the Delta AFC0912D-AF00 on F08 PTC 1.85 A), speed by PWM; the box fans must stop at 0 % PWM, the Delta runs on at about 650 rpm. The Delta is rated -10 to +60 C: after a long power cut in frost it may start below its rating, so the firmware holds it until the box is above -10 C (open). Its supply is thin (DigiKey 11 pieces, then about 40 weeks): second source Same Sky CFM-9225BG-150-502-22. -EB2 window heater (X17): self-regulating 24 V PTC 15-20 W with a bimetal, forced on when the watchdog trips; confirm the PTC and its cold inrush (up to about 8 A) against F09 T4A.' },

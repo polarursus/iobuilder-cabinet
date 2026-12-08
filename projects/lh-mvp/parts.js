@@ -17,7 +17,6 @@ Wiring.projectParts = {
     TB1: 'meanwell-xdr-480e',
     TB2: 'meanwell-xdr-120e',
     TA1: 'stepperonline-a6-ec400h2b1-m17-sto',
-    KF3: 'finder-38-51-7-024-0050',
     KF5: 'asrock-iep-6020e-5g',
     KF2: 'iobuilder-kf2-rev03',
     TF1: 'teltonika-rutc50',

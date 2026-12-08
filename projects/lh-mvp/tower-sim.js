@@ -544,7 +544,7 @@ Wiring.siteSim = (function () {
   const CONDUIT = { ua: 0.25 };
   const BOX_FANS = { m3h: 40, heatW: 2.5 };
   const BREATHER = { C: 2.5 / 3600 / 5 };
-  const BOX_LOADS = { KF5: 30, KF1: 15, KF2: 5.4, TF1: 10, TB1: 7, TB2: 3.5, TA1: 8, QA1: 2.6, PG1: 1, RF1: 0.5, KF3: 0.5, FB1: 1.5 };
+  const BOX_LOADS = { KF5: 30, KF1: 15, KF2: 5.4, TF1: 10, TB1: 7, TB2: 3.5, TA1: 8, QA1: 2.6, PG1: 1, RF1: 0.5, FB1: 1.5 };
   // One run of the study from a case in the form of tower-network.js CASES (tAmb, rh, wind, sky,
   // ground, plinth, sun { dni, elev, diffuse, window, dir? }, tSupply, dpIn); the sun's direction
   // is the case's (from its environment, site-climate.js), else straight in front of the window

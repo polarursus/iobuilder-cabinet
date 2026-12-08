@@ -170,7 +170,7 @@ Wiring.cabinet = (function () {
         ]
       },
       {
-        id: 'R2', title: '24 V and 12 V supplies, 24 V distribution, brake terminals, brake relay, 5G router', x: 45, y: 425, length: 340, zone: [310, 550],
+        id: 'R2', title: '24 V and 12 V supplies, 24 V distribution, 5G router', x: 45, y: 425, length: 340, zone: [310, 550],
         items: [
           // The supplies at the left end, away from the air behind -KF2 that they warmed from
           // below, and -TF1 right of the terminals, clear of -KF1 (user 2026-11-26, box hot spot,
@@ -181,12 +181,9 @@ Wiring.cabinet = (function () {
           size('TB2', 'TB2 12 V 120 W'),
           { gap: 15 },
           ...block('XD3', ['TB-2.5-Q', 'TB-2.5-Q', 'TB-2.5-Q', 'TB-2.5-Q'], 'END-PLATE-Q'),
-          ...block('XD4', ['TB-2.5', 'TB-2.5'], 'END-PLATE'),
-          ...block('RA1', ['TB-DIODE-V3'], 'END-PLATE-V3'),
-          { gap: 2 },
-          size('KF3', 'KF3'),
           { part: 'END-STOP' },
-          { gap: 18 },
+          // Keeps -TF1 at x 240, where the box hot spot study placed it.
+          { gap: 44.4 },
           // -TF1 upright (user 2026-11-25: the antennas could not be plugged in when it lay along
           // the rail): the 130.4 mm width along the rail, the 103.4 mm length upright, the
           // Ethernet and power front up towards D4, the antenna sockets down; its sides carry no

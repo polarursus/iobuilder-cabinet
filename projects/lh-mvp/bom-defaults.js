@@ -103,7 +103,7 @@ Wiring.bomDefaults = (function () {
     // optional heater -EB1 of the climate unit (order option, open), the earth point -XE3
     // (tower bond point).
     devices: ['QB1', 'FA1', 'RF1', 'PG1', 'FB1', 'FC1', 'FC2', 'FC3', 'FC4', 'FC5', 'FC6', 'TB1', 'TB2', 'TA1', 'QA1', 'EC1', 'EB3',
-      'KF2', 'SF1', 'BG3', 'KF3', 'KF1', 'KF5', 'TF1', 'XF1', 'BT6', 'BT7', 'BL1', 'GQ1', 'GQ2', 'GQ3'],
+      'KF2', 'SF1', 'BG3', 'KF1', 'KF5', 'TF1', 'XF1', 'BT6', 'BT7', 'BL1', 'GQ1', 'GQ2', 'GQ3'],
 
     extras: [
       { id: 'breather', group: 'Enclosure and mechanics', item: 'Breather STEGO DA 084, pack of 2', spec: 'two pressure compensation devices in the gland plate (box-breather)', qty: 1, unit: 'pack' },
@@ -147,14 +147,13 @@ Wiring.bomDefaults = (function () {
       'dev:FC6': huf(1583, { mfrPart: 'Schneider Acti9 iC60N A9F04106 (1P C6)', supplier: 'Lumenet', url: 'https://lumenet.hu/schneider-electric-acti-9-ic60n-a9f04106-kismegszakito-1p-c-6a', stock: 'more than 50 (2026-10-13)', source: 'lh-poc BOM, Lumenet 2026-10-13' }),
       'dev:TB1': eur(gbp(76.01), { mfrPart: 'Mean Well XDR-480E-24', supplier: 'TME', stock: '20 (search copy, 2026-11-25)', source: 'TME 76.01 GBP net (search copy); XDR-480-24 at Radiomag 266.05 EUR net (3 pcs, 14-21 days), XDR-480-24PI at TME 147.31 USD (0 in stock)', note: 'user 2026-11-25, in place of the XDR-480-24 (scarce and dear in the EU): same 48 x 125.2 x 125 mm housing, -40 to +70 C (datasheet 2026-04-10)' }),
       'dev:TB2': huf(7480, { mfrPart: 'Mean Well XDR-120E-12', supplier: 'meanwell.hu', url: 'https://meanwell.hu/termekek/mean_well_xdr120e12_tapegyseg_120w12vdc-p4639/', stock: 'not shown', source: 'lh-poc BOM, meanwell.hu 2026-10-13 (9 500 gross)' }),
-      'dev:TA1': eur(143.7, { mfrPart: 'StepperOnline A6-EC400H2B1-M17-STO kit with the A6M60-400H2B1-M17 motor (-MA1) and its 3 m cables', supplier: 'StepperOnline', stock: 'not shown (the page refuses automated reads)', source: 'lh-poc order 2026-10', note: 'kit with the motor -MA1' }),
+      'dev:TA1': eur(143.7, { mfrPart: 'StepperOnline A6-EC400H2B1-M17-STO kit with the A6M60-400H2B1-M17 motor (-MA1) and its 3 m cables', supplier: 'StepperOnline', stock: 'not shown (the page refuses automated reads)', source: 'lh-poc order 2026-10', note: 'kit with the motor -MA1; this placeholder kit has a brake motor, the MVP motor has none (mvp-no-brake)' }),
       'dev:QA1': eur(42, { mfrPart: 'Finder 22.74.0.024.1717 (3 NO + 1 NC, 32 A, 24 V AC/DC coil)', supplier: 'eibabo (DE)', leadTime: '11-12 days', source: 'eibabo 49.98 EUR incl. VAT (2026-11-25); Buerklin 48.74 EUR net, 1 week; Rapid UK 52.22 GBP net, 56 in stock', note: 'the NC contact is the -QA1 mirror contact (DI4)' }),
       'dev:EC1': eur(1229.85, { mfrPart: 'Seifert OC 8708YF-230V (price on request)', supplier: 'Seifert / Rittal (quote)', stock: 'no listing found', source: 'no published price for the OC 8708YF or the OC 5708 (2026-11-25); the figure is a STAND-IN: Rittal Blue e SK 3304.500 (1100 W, indoor) at OSD Schenck 1463.52 EUR incl. VAT', note: 'STAND-IN price: the outdoor OC 8708 is likely dearer; ask Seifert for a quote' }),
       'dev:EB3': eur(164.54, { mfrPart: 'STEGO CR 027, 02700.0-00', supplier: 'TME', stock: '24 (search copy, 2026-11-25)', source: 'TME 164.54 EUR net at 1; Buerklin 169.62 EUR net; RS UK 161.68 GBP' }),
       'dev:KF2': eur(0, { mfrPart: 'own board rev 0.3: parts (kf2-board.json, 100 lines)', supplier: 'JLCPCB / LCSC', stock: 'every part in JLC stock at its MOQ (2026-11-23)', source: 'user 2026-11-25: the board is one figure, 2000 EUR for both units', note: 'parts included in the -KF2 PCB row (about 105 USD per board at quantity 1, kf2-r3-parts)' }),
       'dev:SF1': huf(5512, { mfrPart: 'Schneider XB5AS8444 (button only)', supplier: 'Lumenet', url: 'https://lumenet.hu/schneider-electric-harmony-xb5-xb5as8444-komplett-muanyag-40-gombafeju-veszgomb-22-forgatasra-kioldo-2nc', stock: 'not shown', source: 'lh-poc BOM, Lumenet 2026-10-13 (7 000 gross)' }),
       'dev:BG3': huf(1832, { mfrPart: 'Moujen ME-8104 (roller lever, 1 NO + 1 NC, IP65)', supplier: 'HESTORE', url: 'https://www.hestore.hu/prod_10052058.html', stock: 'more than 50 (2026-10-14)', source: 'lh-poc BOM, HESTORE 100.520.58', note: 'type open in data.js; the lh-poc door contact' }),
-      'dev:KF3': huf(3520, { mfrPart: 'Finder 38.51.7.024.0050', supplier: 'Lumenet', url: 'https://lumenet.hu/finder-38-51-7-024-0050-jelfogo-8012823122991', stock: 'more than 20 (2026-10-13)', source: 'lh-poc BOM, Lumenet 2026-10-13' }),
       'dev:KF1': eur(usd(828), { mfrPart: 'AAEON UP Squared 7100 UPS-ASLN97-A10-0864 (N97, 8 GB, 64 GB eMMC)', supplier: 'AAEON eShop', stock: '2 left (2026-11-25)', source: 'eshop.aaeon.com 828 USD (live 2026-11-25); older snapshots 282-352 USD', note: 'ask for a quote; rated 0-60 C, -20 to 70 C only with the active cooler (WiTAS1); no separate wide-temperature SKU' }),
       'dev:KF5': eur(0, { mfrPart: 'ASRock Industrial iEP-6020E-000 (Jetson Orin NX 16 GB)', supplier: 'not in this BOM', responsibility: 'excluded', source: 'user 2026-11-25: the image-processing PC is not written into this BOM', note: 'left out of the totals by the user' }),
       'dev:TF1': eur(0, { mfrPart: 'Teltonika RUTC50', supplier: 'LH (customer supplied)', responsibility: 'customer', source: 'net-rutc50', note: 'supplied by LH; IO Builder mounts and powers it' }),
@@ -253,7 +252,7 @@ Wiring.bomDefaults = (function () {
       'cable:WD5': cable(1.5, 'h05vvf3g15'),
       'cable:WD6': cable(1.5, 'h05vvf3g15', { note: 'only with the heater option -EB1' }),
       'cable:WD12': cable(1, 'h05vvf2x15'),
-      'cable:WD2': est(3, kit('the 3 m motor and brake cable of the -TA1 kit')),
+      'cable:WD2': est(3, kit('the 3 m motor cable of the -TA1 kit')),
       'cable:WG1': eur(10.08, { mfrPart: 'StepperOnline AS7-C-ENC076-BAT-3.0', supplier: 'StepperOnline', source: 'lh-poc order 2026-10' }),
       'cable:WG2': est(1, { mfrPart: 'StepperOnline HDB15-1M (1 m assembly)', supplier: 'StepperOnline', price: 9.35, currency: 'EUR', source: 'lh-poc BOM 2026-10-14 (10.27 USD), 200 in stock' }),
       'cable:WG7': cable(3, 'liycy4x025', { note: 'an M12 sensor cable instead if the M12 limit switches are chosen' }),

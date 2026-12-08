@@ -1,15 +1,13 @@
 pages:
    1  cover     Cover sheet
    2  toc       Table of contents
-   3  cables    Cable list (1/4)
-   4  cables    Cable list (2/4)
-   5  cables    Cable list (3/4)
-   6  cables    Cable list (4/4)
-   7  devices   Device list (1/4)
-   8  devices   Device list (2/4)
-   9  devices   Device list (3/4)
-  10  devices   Device list (4/4)
-coverage (placed / in data.js): wires 0/69, cable cores 0/33, bundle cables 0/28
+   3  cables    Cable list (1/3)
+   4  cables    Cable list (2/3)
+   5  cables    Cable list (3/3)
+   6  devices   Device list (1/3)
+   7  devices   Device list (2/3)
+   8  devices   Device list (3/3)
+coverage (placed / in data.js): wires 0/63, cable cores 0/29, bundle cables 0/28
 unplaced conductor ends: 
     1 (wire) XD1.Lo -> QB1.1: not placed XD1.Lo, QB1.1
     2 (wire) XD1.No -> QB1.3: not placed XD1.No, QB1.3
@@ -65,12 +63,6 @@ unplaced conductor ends:
     83 (wire) SF1.22 -> TA1.STO1: not placed SF1.22, TA1.STO1
     84 (wire) SF1.22 -> TA1.STO2: not placed SF1.22, TA1.STO2
     48 (wire) XD3.M3 -> TA1.COM: not placed XD3.M3, TA1.COM
-    49 (wire) XD3.P4 -> KF3.11: not placed XD3.P4, KF3.11
-    50 (wire) KF3.14 -> XD4.BK: not placed KF3.14, XD4.BK
-    51 (wire) XD4.BKM -> XD3.M4: not placed XD4.BKM, XD3.M4
-    52 (wire) RA1.K -> XD4.BK: not placed RA1.K, XD4.BK
-    53 (wire) RA1.A -> XD4.BKM: not placed RA1.A, XD4.BKM
-    54 (wire) KF3.A2 -> XD3.M5: not placed KF3.A2, XD3.M5
     55 (wire) XD3.P5 -> XD5.P1: not placed XD3.P5, XD5.P1
     56 (wire) XD5.P1 -> XD5.P2: not placed XD5.P1, XD5.P2
     57 (wire) XD3.M6 -> XD5.M1: not placed XD3.M6, XD5.M1
@@ -95,11 +87,7 @@ unplaced conductor ends:
     WD2/V (core) TA1.V -> MA1.V: not placed TA1.V, MA1.V
     WD2/W (core) TA1.W -> MA1.W: not placed TA1.W, MA1.W
     WD2/PE (core) TA1.PEM -> MA1.PE: not placed TA1.PEM, MA1.PE
-    WD2/BK+ (core) XD4.BK2 -> MA1.BKA: not placed XD4.BK2, MA1.BKA
-    WD2/BK- (core) XD4.BKM2 -> MA1.BKB: not placed XD4.BKM2, MA1.BKB
     WG1 (bundle) TA1.CN2 -> MA1.ENC: not placed TA1.CN2, MA1.ENC
-    WG2/DO3+ (core) TA1.CN1 -> XD3.P6: not placed TA1.CN1, XD3.P6
-    WG2/DO3- (core) TA1.CN1 -> KF3.A1: not placed TA1.CN1, KF3.A1
     WG2/DI1 (core) TA1.CN1 -> XD5.S1: not placed TA1.CN1, XD5.S1
     WG2/DI2 (core) TA1.CN1 -> XD5.S2: not placed TA1.CN1, XD5.S2
     WG7/BN (core) XD5.P1 -> BG1.BN: not placed XD5.P1, BG1.BN
@@ -141,7 +129,7 @@ unplaced conductor ends:
     WG20 (bundle) KF1.LAN1 -> TA1.CN3: not placed KF1.LAN1, TA1.CN3
     WG21 (bundle) KF1.LAN2 -> TF1.P2: not placed KF1.LAN2, TF1.P2
     WG22 (bundle) KF5.LAN1 -> TF1.P3: not placed KF5.LAN1, TF1.P3
-devices with conductors but no symbol: -XD0, -XD1, -QB1, -FA1, -RF1, -PG1, -FB1, -FC1, -FC2, -FC3, -FC4, -FC5, -FC6, -XD9, -XE1, -XE2, -XE3, -XD2, -TB1, -TB2, -TA1, -QA1, -EC1, -EB1, -EB3, -EB2, -KF2, -XD3, -SF1, -BG3, -KF3, -XD4, -RA1, -XD5, -KF1, -KF5, -TF1, -BT3, -BT5, -XF1, -BT6, -BT7, -BT8, -BT9, -BT10, -BT11, -BL1, -MA1, -BG1, -BG2, -TB3, -BR1, -GQ1, -GQ2, -GQ3
+devices with conductors but no symbol: -XD0, -XD1, -QB1, -FA1, -RF1, -PG1, -FB1, -FC1, -FC2, -FC3, -FC4, -FC5, -FC6, -XD9, -XE1, -XE2, -XE3, -XD2, -TB1, -TB2, -TA1, -QA1, -EC1, -EB1, -EB3, -EB2, -KF2, -XD3, -SF1, -BG3, -XD5, -KF1, -KF5, -TF1, -BT3, -BT5, -XF1, -BT6, -BT7, -BT8, -BT9, -BT10, -BT11, -BL1, -MA1, -BG1, -BG2, -TB3, -BR1, -GQ1, -GQ2, -GQ3
 errors: none
 warnings: none
 geometry: no overlaps

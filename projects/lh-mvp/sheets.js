@@ -27,11 +27,10 @@ Wiring.sheets = [
     }
   },
   {
-    id: '4', kind: 'wiring', short: 'E-stop & brake',
-    title: 'Emergency stop to the STO, brake relay and limit switch terminals', width: 1600, height: 1130,
+    id: '4', kind: 'wiring', short: 'E-stop & limits',
+    title: 'Emergency stop to the STO and the limit switch terminals', width: 1600, height: 1130,
     positions: {
-      TA1: [40, 60], XD3: [40, 400], SF1: [40, 815], KF3: [370, 515],
-      XD4: [370, 755], RA1: [700, 60], XD5: [700, 275]
+      TA1: [40, 60], XD3: [40, 400], SF1: [40, 815], XD5: [370, 60]
     }
   },
   {
@@ -46,7 +45,7 @@ Wiring.sheets = [
     id: '6', kind: 'wiring', short: 'Rotary housing',
     title: 'Interconnect to the rotary housing: drive, camera, tower sensors and window heater (cable loop, no slip ring)', width: 1600, height: 1130,
     positions: {
-      TA1: [40, 60], KF2: [40, 400], XD4: [370, 275], XD5: [370, 490], KF5: [370, 730],
+      TA1: [40, 60], KF2: [40, 400], XD5: [370, 490], KF5: [370, 730],
       MA1: [700, 60], BG1: [700, 375], BG2: [700, 615], TB3: [1030, 325], BR1: [1030, 515],
       EB2: [1030, 730], BT3: [1360, 60], BT8: [1360, 250], BT9: [1360, 440], BT10: [1360, 630], BT11: [1360, 820],
       XE2: [700, 860], XE3: [1030, 920]
