@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-26T17:03:22.340Z",
+ "generated": "2026-12-08T20:35:47.937Z",
  "files": {
   "BG3_XCSZ13/XCSZ13_MCADID0003704_3D-CAD.glb": {
    "source": "BG3_XCSZ13/XCSZ13_MCADID0003704_3D-CAD.stp",
@@ -960,6 +960,193 @@
     111.5239486694336
    ]
   },
+  "TOWER_LHP-ASSY4/assy4-filter-tray.glb": {
+   "source": "TOWER_LHP-ASSY4/lhp-assy4-2026-12-08.step",
+   "split": "assy4-filter-tray",
+   "hash": "fa97f2f23b830ba779d42f6933419bcd25e2f584df4ff85bf8839df0d4e6a975",
+   "bytes": 39408,
+   "triangles": 1364,
+   "min": [
+    -92.44998168945312,
+    1004.7000122070312,
+    -200
+   ],
+   "max": [
+    92.44998168945312,
+    1204.699951171875,
+    -173.34994506835938
+   ]
+  },
+  "TOWER_LHP-ASSY4/assy4-inline.glb": {
+   "source": "TOWER_LHP-ASSY4/lhp-assy4-2026-12-08.step",
+   "split": "assy4-inline",
+   "hash": "83c20e3724e184b5a036922dd3addcd02dbe3816c8d3a39026df5cb1995653ab",
+   "bytes": 58440,
+   "triangles": 2400,
+   "min": [
+    -89.54193878173828,
+    510.70001220703125,
+    105.61740112304688
+   ],
+   "max": [
+    89.5416030883789,
+    670.7000122070312,
+    212.2399139404297
+   ]
+  },
+  "TOWER_LHP-ASSY4/assy4-main-tube.glb": {
+   "source": "TOWER_LHP-ASSY4/lhp-assy4-2026-12-08.step",
+   "split": "assy4-main-tube",
+   "hash": "d1c595a5250c4c98de0dccadbfaf3884cc58d6c492b9c955a4aeae10390d3637",
+   "bytes": 23548,
+   "triangles": 736,
+   "min": [
+    -186.99786376953125,
+    243.6999969482422,
+    -186.36793518066406
+   ],
+   "max": [
+    187.00213623046875,
+    851.7000122070312,
+    199.99337768554688
+   ]
+  },
+  "TOWER_LHP-ASSY4/assy4-middle-line.glb": {
+   "source": "TOWER_LHP-ASSY4/lhp-assy4-2026-12-08.step",
+   "split": "assy4-middle-line",
+   "hash": "0aa3af1761e816364240a404cdbee859fd0d9e0ba5a16c11f71f74bf07116ae0",
+   "bytes": 22156,
+   "triangles": 680,
+   "min": [
+    -89.54193878173828,
+    670.7000122070312,
+    123.10467529296875
+   ],
+   "max": [
+    89.5416030883789,
+    776.7000122070312,
+    181.99337768554688
+   ]
+  },
+  "TOWER_LHP-ASSY4/assy4-mirror-line.glb": {
+   "source": "TOWER_LHP-ASSY4/lhp-assy4-2026-12-08.step",
+   "split": "assy4-mirror-line",
+   "hash": "12a64b06140620e5a4b7a102325c198b65ab2bcb84f2cd2c6f1682f31fdb82a3",
+   "bytes": 107160,
+   "triangles": 4059,
+   "min": [
+    -137.39427185058594,
+    889.7000122070312,
+    -185
+   ],
+   "max": [
+    137.39427185058594,
+    1044.375244140625,
+    -100.31877136230469
+   ]
+  },
+  "TOWER_LHP-ASSY4/assy4-mirror-mount.glb": {
+   "source": "TOWER_LHP-ASSY4/lhp-assy4-2026-12-08.step",
+   "split": "assy4-mirror-mount",
+   "hash": "e4769a1c879ddb0db7f7212be192678aaf4950bd0a2ceb5b49b45d874a5973cc",
+   "bytes": 151932,
+   "triangles": 4843,
+   "min": [
+    -133,
+    889.7000122070312,
+    -11.288163185119629
+   ],
+   "max": [
+    133,
+    1139.699951171875,
+    132.35858154296875
+   ]
+  },
+  "TOWER_LHP-ASSY4/assy4-top-base.glb": {
+   "source": "TOWER_LHP-ASSY4/lhp-assy4-2026-12-08.step",
+   "split": "assy4-top-base",
+   "hash": "7285e0766daf8be10bd18783b71fb7e72d0196c5f18dd96d66bce75d70a6dacd",
+   "bytes": 61060,
+   "triangles": 1984,
+   "min": [
+    -185,
+    841.7000122070312,
+    -184.36813354492188
+   ],
+   "max": [
+    185,
+    851.7000122070312,
+    184.36813354492188
+   ]
+  },
+  "TOWER_LHP-ASSY4/assy4-top-cover.glb": {
+   "source": "TOWER_LHP-ASSY4/lhp-assy4-2026-12-08.step",
+   "split": "assy4-top-cover",
+   "hash": "5b8b4306fc0cefa7c5ca48304a05391f376a2217a368d97f6f4af6858d1b72b1",
+   "bytes": 17124,
+   "triangles": 524,
+   "min": [
+    -202,
+    799.896484375,
+    -202
+   ],
+   "max": [
+    202,
+    1304.734619140625,
+    202
+   ]
+  },
+  "TOWER_LHP-ASSY4/assy4-top-holder.glb": {
+   "source": "TOWER_LHP-ASSY4/lhp-assy4-2026-12-08.step",
+   "split": "assy4-top-holder",
+   "hash": "b176b59fc69e794b9cf26f1502d5d63b4cfca2c4e179dac934be0123afdc7f96",
+   "bytes": 107220,
+   "triangles": 3532,
+   "min": [
+    -149.36012268066406,
+    883.7000122070312,
+    -150
+   ],
+   "max": [
+    149.36012268066406,
+    889.7000122070312,
+    150
+   ]
+  },
+  "TOWER_LHP-ASSY4/assy4-top-pipe-line.glb": {
+   "source": "TOWER_LHP-ASSY4/lhp-assy4-2026-12-08.step",
+   "split": "assy4-top-pipe-line",
+   "hash": "88c1d69ae6e1ecd321beb0f4dce816ad9751c1032b3cc53f48f6452bd0693a15",
+   "bytes": 162292,
+   "triangles": 6162,
+   "min": [
+    -185,
+    851.7000122070312,
+    -184.36813354492188
+   ],
+   "max": [
+    185,
+    889.7000122070312,
+    184.36813354492188
+   ]
+  },
+  "TOWER_LHP-ASSY4/assy4-y-branch.glb": {
+   "source": "TOWER_LHP-ASSY4/lhp-assy4-2026-12-08.step",
+   "split": "assy4-y-branch",
+   "hash": "412101e0d729c5d40d3786f96c70fe9706e924d6c446a9d313efb84f5846e987",
+   "bytes": 54452,
+   "triangles": 2138,
+   "min": [
+    -121.69113159179688,
+    776.7000122070312,
+    117.5496597290039
+   ],
+   "max": [
+    121.69113159179688,
+    851.7000122070312,
+    181.99337768554688
+   ]
+  },
   "TOWER_OPTICS_SCAN/scan-camera-lens-light.glb": {
    "source": "user file ~/Documents/LH/Engineering/A9III_600mm_f4_conv.stl (Revopoint scan of the Sony a9 III with the FE 600 mm F4 GM and the 1.4x teleconverter), cleaned and decimated by tools/scan-clean.py, placed on the PoC lens and camera by the fit in cad/TOWER_OPTICS_SCAN/fit.json",
    "hash": "472a0ed486585d19f1fdea718a1c4f8d3b08f8135b28fccef8ff379b86d44785",
@@ -1019,77 +1206,53 @@
    }
   },
   "TOWER_OPTICS_SCAN/scan-mirror-light.glb": {
-   "source": "user file ~/Documents/LH/Engineering/ST136.stl (scan of the 136 mm mirror with its back boss), cleaned and decimated by tools/scan-clean.py, the missing reflecting face rebuilt flat by tools/scan-fill-face.js, placed on the PoC mirror by the fit in cad/TOWER_OPTICS_SCAN/fit.json",
-   "hash": "83341b94b1a84b1ceb62bc7797cc4c3b404ea4a602e00c284b3b05fc5bd2604a",
+   "source": "user file ~/Documents/LH/Engineering/ST136.stl (scan of the 136 mm mirror with its back boss), cleaned and decimated by tools/scan-clean.py, the missing reflecting face rebuilt flat by tools/scan-fill-face.js, placed as in the user's LHP_ASSY_4_261208 assembly (fit.json mirrorAssy4; first placed on the PoC mirror, fit.json mirror)",
+   "hash": "47a18dae1c61f7a506f3734c123215e17a2cda266b1eb5f4a0752b4f7ed4aec5",
    "bytes": 459724,
    "triangles": 17878,
    "min": [
-    -69.03947448730469,
-    1026.74560546875,
-    -69.92285919189453
+    -69.20110442653282,
+    1036.628925490414,
+    -71.38213974489298
    ],
    "max": [
-    68.37667083740234,
-    1164.5506591796875,
-    96.87571716308594
+    67.64274794176262,
+    1173.967350397838,
+    93.86658275289925
    ],
    "fit": {
-    "planeRmsMm": 0.45,
-    "outlineScan": [
-     185.5,
-     136.5
+    "rigidRmsMm": 0.000021,
+    "stlOffsetMm": [
+     204.02,
+     113.4231,
+     214.3623
     ],
-    "outlinePoc": [
-     185.4,
-     132.4
-    ],
-    "bossScan": [
-     7.6,
-     -1.5,
-     17.1
-    ],
-    "fixingPoc": [
-     65.7,
-     0.4,
-     48
-    ]
+    "liftMm": 356
    }
   },
   "TOWER_OPTICS_SCAN/scan-mirror.glb": {
-   "source": "user file ~/Documents/LH/Engineering/ST136.stl (scan of the 136 mm mirror with its back boss), cleaned and decimated by tools/scan-clean.py, the missing reflecting face rebuilt flat by tools/scan-fill-face.js, placed on the PoC mirror by the fit in cad/TOWER_OPTICS_SCAN/fit.json",
-   "hash": "0a015b5a561f84771a8e3018496a4caecb4f7f5ae7f717e2428558f368ca71c2",
+   "source": "user file ~/Documents/LH/Engineering/ST136.stl (scan of the 136 mm mirror with its back boss), cleaned and decimated by tools/scan-clean.py, the missing reflecting face rebuilt flat by tools/scan-fill-face.js, placed as in the user's LHP_ASSY_4_261208 assembly (fit.json mirrorAssy4; first placed on the PoC mirror, fit.json mirror)",
+   "hash": "00e2447645a876adb4a63495b30c96d14a8e887f070c12e2bc70397c0a98e4cd",
    "bytes": 3169116,
    "triangles": 128383,
    "min": [
-    -69.09961700439453,
-    1026.8714599609375,
-    -69.93228149414062
+    -69.20257241165118,
+    1036.6022213393912,
+    -71.36241019921304
    ],
    "max": [
-    68.2589340209961,
-    1164.5936279296875,
-    96.89366149902344
+    67.55078428192145,
+    1173.9803460642431,
+    93.86916850939252
    ],
    "fit": {
-    "planeRmsMm": 0.45,
-    "outlineScan": [
-     185.5,
-     136.5
+    "rigidRmsMm": 0.000021,
+    "stlOffsetMm": [
+     204.02,
+     113.4231,
+     214.3623
     ],
-    "outlinePoc": [
-     185.4,
-     132.4
-    ],
-    "bossScan": [
-     7.6,
-     -1.5,
-     17.1
-    ],
-    "fixingPoc": [
-     65.7,
-     0.4,
-     48
-    ]
+    "liftMm": 356
    }
   },
   "WAGO_2002-1201/2002-1201_HI.glb": {

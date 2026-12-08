@@ -8,8 +8,9 @@ Wiring.siteParts = Wiring.siteParts || {};
 // PoC tube is replaced by the metal tube (tower-inside.js), which takes its arched openings and
 // base disc; the PoC tube, frame, plates and plexiglass are a see-through comparison layer.
 // The drawn optics are the 3D scans of the real camera stack (Sony a9 III, 1.4x teleconverter,
-// FE 600 mm F4 GM) and of the 136 mm mirror, placed on the PoC poses (cad/TOWER_OPTICS_SCAN,
-// fit.json; layer Scanned optics); the PoC STEP camera, lens and mirror stay as the fallback
+// FE 600 mm F4 GM) and of the 136 mm mirror (cad/TOWER_OPTICS_SCAN, fit.json; layer Scanned
+// optics): the camera stack on the PoC pose, the mirror where the user's tower assembly 4 puts
+// it (fit.json mirrorAssy4); the PoC STEP camera, lens and mirror stay as the fallback
 // (layer PoC optics, off). The mirror's flat reflecting face is rebuilt (tools/scan-fill-face.js)
 // and drawn in its own source colour (d0dae2 as the loader reads it), which takes the mirror
 // surface; the scanned back takes the aluminium one.
@@ -41,9 +42,9 @@ Wiring.siteParts.poc = (function () {
     part('poc-mirror-mount', 'Mirror mount and fixing plug (PoC shape; MVP: metal, laser plates and a turned boss)', 'rotating', '#6b8099', [[-104.2, 889.7, 13.2], [104.2, 1139.7, 142.5]]),
     part('poc-mirror', '45 deg mirror (PoC)', 'rotating', '#cce6f7', [[-68.8, 1026.3, -68.4], [67.4, 1164, 96.5]], { material: 'mirror', layer: 'poc-optics' }),
     scan('scan-camera-lens', 'Sony a9 III + 1.4x teleconverter + FE 600 mm F4 GM (3D scan)', [[-93.8, 490.6, -93.8], [93.8, 1017.6, 93.8]], { note: 'scan of the real stack placed on the PoC lens (barrel profile) and camera (body silhouette); the body sits 24 mm lower than the PoC a7 III' }),
-    scan('scan-mirror', '136 mm mirror (3D scan, reflecting face rebuilt)', [[-69.1, 1026.9, -70], [68.3, 1164.6, 100]], {
+    scan('scan-mirror', '136 mm mirror (3D scan, reflecting face rebuilt)', [[-69.2, 1036.6, -71.4], [67.6, 1174, 93.9]], {
       material: { default: 'aluminium', colours: { d0dae2: 'mirror' } },
-      note: 'scan of the real mirror with its ribbed back and boss, placed on the PoC mirror plate; the reflecting face, missing from the scan, is rebuilt flat on the scanned edge (fit.json face)'
+      note: 'scan of the real mirror with its ribbed back and boss, placed as in the tower assembly 4 (fit.json mirrorAssy4: 9.6 mm above the PoC pose); the reflecting face, missing from the scan, is rebuilt flat on the scanned edge (fit.json face)'
     }),
     part('poc-tube', 'PoC printed tube (two halves) with base disc: the reference of the arched openings', 'ghost', '#8ca8c7', [[-111.5, 383.3, -111.5], [111.5, 883.7, 111.5]], {
       layer: 'poc-frame', alpha: 0.12, edges: false, model: { file: `${dir}/poc-tube.glb`, opacity: 0.22 }
