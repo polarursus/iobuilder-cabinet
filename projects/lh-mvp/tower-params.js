@@ -19,9 +19,10 @@ Wiring.towerParams = (function () {
   // Sheet parts (decks, floors, lids) and the 19 mm K-Flex ST lining glued inside the tubes.
   const sheet = 2;
   const insul = 19;
-  // Lens height of the drive chain as converted: the window centre of assembly 4 (1104.5 mm);
-  // dz moves the chain.
-  const chainLens = 1104.5;
+  // Lens height of the drive chain as converted: the window centre of the new tower (MI 24678,
+  // 1071.7 mm) in the frame it shares with assembly 4 (same 61840 and main tube bottom), so the
+  // assembly 4 parts stay where it put them; dz moves the chain.
+  const chainLens = 1071.7;
   const dz = S.lensHeight - chainLens;
   const up = (y) => y + dz;
   // A round tube: outside diameter and wall; rIn, rOut and the lining face lin.
@@ -35,7 +36,8 @@ Wiring.towerParams = (function () {
   // bought steel tube 355.6 x 4.0 on the plinth plate, angle lugs at both ends; the main tube's
   // bottom stands on it, screwed down into the upper lugs (placeholder).
   const body = Object.assign(steelTube(374, 2.0), { y0: up(243.7), y1: up(851.7), bottomT: 2, frameR: 150 });
-  const base = Object.assign(steelTube(355.6, 4.0), { y0: 12, y1: body.y0 });
+  // The base tube ends under the new tower's base plate (Y 218.7).
+  const base = Object.assign(steelTube(355.6, 4.0), { y0: 12, y1: 218.7 });
   // Top cover (assembly 4): 404 x 2.0 from Y 799.9 over the main tube top, a 5 mm ring in its
   // bottom (r 187..200) on the main tube, the roof cut at 21.7 deg, high over the window.
   const headTube = steelTube(404, 2.0);

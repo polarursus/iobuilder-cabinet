@@ -17,7 +17,8 @@ Wiring.site = (function () {
   // (user: 800-1200 mm, the lower the better; the user's tower assembly 4 puts the window centre
   // at 1104.5 mm on the drawn drive chain, its mirror 9.3 mm above the PoC pose).
   const reserve = 200;
-  const lensHeight = 1104.5;
+  // The new tower (MI 24678, 2026-12-09) puts the window centre at 1071.7 (assembly 4: 1104.5).
+  const lensHeight = 1071.7;
 
   // Box: Schneider Spacial S3D NSYS3D8640P, 800 x 600 x 400 (H x W x D), its bottom on the base
   // frame at the reserve height (flood gap, IP66 is not immersion-proof).

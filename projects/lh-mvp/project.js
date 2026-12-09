@@ -47,6 +47,12 @@ Wiring.project = {
           'conduit-flange': 'pps-return'
         },
         rules: [
+          // the new tower (MI 24678, tower-mi.js): outer tubes white, plates and holders grey,
+          // the rotating tube brushed, the pane glass
+          { id: ['mi-main-tube', 'mi-head-tube', 'mi-roof', 'mi-skirt', 'mi-rain-hood'], preset: 'powder-white' },
+          { id: ['mi-base-plate', 'mi-base-ring', 'mi-motor-deck', 'mi-post', 'mi-motor-flange', 'mi-tube-disc', 'mi-camera-holder', 'mi-lens-support', 'mi-housing', 'mi-inner-ring', 'mi-head-floor', 'mi-floor-plate', 'mi-window-frame', 'mi-window-seat'], preset: 'powder-grey' },
+          { id: 'mi-rot-tube', preset: 'stainless-brushed' },
+          { id: 'mi-pane', preset: 'glass' },
           // outer housing
           { id: ['tower-body-tube', 'tower-return-stub', 'tower-base', 'head-tube', 'head-lid', 'head-skirt-ring', 'site-sun-shield'], preset: 'powder-white' },
           // inner metal: deck, posts, the floor ring, the lugs, the limit cam, the rotating tube's
@@ -77,17 +83,17 @@ Wiring.project = {
         spacing: 100,
         note: 'air result shows the assembled tower',
         steps: [
-          { id: ['head-tube', 'head-lid', 'head-lining', 'head-skirt-ring', 'head-screws', 'head-bond-braids', 'head-ptc-heater', 'head-ntc-glass'], prefix: 'head-window-', step: 16.8, label: 'Top cover with the lid, lining, skirt ring and window' },
+          { id: ['head-tube', 'head-lid', 'head-lining', 'head-skirt-ring', 'head-screws', 'head-bond-braids', 'head-ptc-heater', 'head-ntc-glass', 'mi-head-tube', 'mi-roof', 'mi-window-frame', 'mi-window-seat', 'mi-rain-hood', 'mi-pane'], prefix: 'head-window-', step: 16.8, label: 'Top cover with the lid, lining, skirt ring and window' },
           { id: 'assy4-mirror-line', step: 14, label: 'Mirror line (blue ASA)' },
           { id: ['head-floor', 'head-rim'], step: 13.2, label: 'Head floor ring and aluminium rim' },
           { prefix: 'poc-mirror', id: ['scan-mirror', 'assy4-mirror-mount'], step: 12.6, label: 'Mirror and mount' },
           { id: 'assy4-top-holder', step: 11.8, label: 'Top holder' },
-          { id: ['assy4-platform', 'poc-platform'], step: 11, label: 'Rotating platform plate' },
+          { id: ['assy4-platform', 'poc-platform', 'mi-head-floor', 'mi-floor-plate', 'mi-skirt', 'mi-v-ring', 'mi-inner-ring'], step: 11, label: 'Rotating platform plate; new tower: head floor with the skirt, V-ring and inner ring' },
           { id: 'assy4-top-pipe-line', step: 10, label: 'Ring channel (blue ASA)' },
           { id: 'assy4-top-base', step: 9, label: 'Top base' },
-          { id: 'poc-bearing-housing', step: 8, label: 'Bearing 61840 and housing (PoC)' },
-          { id: ['poc-camera', 'poc-lens', 'scan-camera-lens', 'tower-ntc-camera'], step: 2.6, label: 'Camera and lens' },
-          { prefix: 'tower-tube-', id: ['tower-limit-cam', 'tower-bond-braid-head', 'tower-loop-hub'], step: 1.6, label: 'Rotating tube, arched openings' },
+          { id: ['poc-bearing-housing', 'mi-housing', 'mi-bearing'], step: 8, label: 'Bearing 61840 and housing' },
+          { id: ['poc-camera', 'poc-lens', 'scan-camera-lens', 'tower-ntc-camera', 'mi-camera-holder', 'mi-lens-support', 'mi-camera-placeholder'], step: 2.6, label: 'Camera and lens with their holders' },
+          { prefix: 'tower-tube-', id: ['tower-limit-cam', 'tower-bond-braid-head', 'tower-loop-hub', 'mi-rot-tube', 'mi-tube-disc', 'mi-hub', 'mi-limit-cam'], step: 1.6, label: 'Rotating tube, arched openings' },
           { id: 'poc-spacer', step: 0.8, label: 'Spacer (PoC)' },
           { id: ['tower-body-tube', 'tower-body-lining', 'tower-return-stub', 'assy4-inline', 'assy4-middle-line', 'assy4-y-branch', 'tower-posts', 'tower-base', 'tower-base-lugs'], step: 0, label: 'Main tube with its lining, stubs and wall ducts, posts and base (stay)' }
         ]

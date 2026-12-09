@@ -1,0 +1,417 @@
+{
+  "note": "SW-MI-00024678_2026-12-09_v1.STEP of 2026-12-09 (SolidWorks 2027, the new tower from Metal Industry; the user: this file is the authority, add what it lacks) cut into its parts. Assembly frame: tower axis at x = z = 0, Y DOWN, window towards -X. Site frame: Y up, window towards -Z: x <- z, y <- -y, z <- x, lifted 378.7 mm. Placed by the 61840 (Y -488..-464 here), which it shares with tower assembly 4: the bearing lands on Y 842.7..866.7 as in assembly 4, and the main tube bottom on 243.7 as assembly 4's. Mesh indices are the occt-import-js order of the source (136 meshes).",
+  "sources": {
+    "mi": "sw-mi-00024678-2026-12-09-v1.step"
+  },
+  "transforms": {
+    "site": {
+      "axes": [
+        "z",
+        "-y",
+        "x"
+      ],
+      "offset": [
+        0,
+        378.7,
+        0
+      ]
+    }
+  },
+  "parts": [
+    {
+      "id": "mi-base-plate",
+      "source": "mi",
+      "meshes": [
+        2
+      ],
+      "transform": "site",
+      "colour": [
+        0.72,
+        0.75,
+        0.78
+      ]
+    },
+    {
+      "id": "mi-base-ring",
+      "source": "mi",
+      "meshes": [
+        62
+      ],
+      "transform": "site",
+      "colour": [
+        0.72,
+        0.75,
+        0.78
+      ]
+    },
+    {
+      "id": "mi-main-tube",
+      "source": "mi",
+      "meshes": [
+        116
+      ],
+      "transform": "site",
+      "colour": [
+        0.89,
+        0.92,
+        0.95
+      ]
+    },
+    {
+      "id": "mi-motor-deck",
+      "source": "mi",
+      "meshes": [
+        0
+      ],
+      "transform": "site",
+      "colour": [
+        0.72,
+        0.75,
+        0.78
+      ]
+    },
+    {
+      "id": "mi-post",
+      "source": "mi",
+      "meshes": [
+        1
+      ],
+      "transform": "site",
+      "colour": [
+        0.72,
+        0.75,
+        0.78
+      ]
+    },
+    {
+      "id": "mi-gearbox",
+      "source": "mi",
+      "meshes": [
+        [
+          3,
+          59
+        ]
+      ],
+      "transform": "site",
+      "colour": [
+        0.55,
+        0.58,
+        0.62
+      ]
+    },
+    {
+      "id": "mi-motor-flange",
+      "source": "mi",
+      "meshes": [
+        63
+      ],
+      "transform": "site",
+      "colour": [
+        0.72,
+        0.75,
+        0.78
+      ]
+    },
+    {
+      "id": "mi-motor",
+      "source": "mi",
+      "meshes": [
+        [
+          64,
+          103
+        ]
+      ],
+      "transform": "site",
+      "colour": [
+        0.24,
+        0.26,
+        0.29
+      ]
+    },
+    {
+      "id": "mi-hub",
+      "source": "mi",
+      "meshes": [
+        61
+      ],
+      "transform": "site",
+      "colour": [
+        0.6,
+        0.63,
+        0.67
+      ]
+    },
+    {
+      "id": "mi-tube-disc",
+      "source": "mi",
+      "meshes": [
+        60
+      ],
+      "transform": "site",
+      "colour": [
+        0.72,
+        0.75,
+        0.78
+      ]
+    },
+    {
+      "id": "mi-rot-tube",
+      "source": "mi",
+      "meshes": [
+        104
+      ],
+      "transform": "site",
+      "colour": [
+        0.78,
+        0.8,
+        0.82
+      ]
+    },
+    {
+      "id": "mi-camera-holder",
+      "source": "mi",
+      "meshes": [
+        105
+      ],
+      "transform": "site",
+      "colour": [
+        0.24,
+        0.26,
+        0.29
+      ]
+    },
+    {
+      "id": "mi-lens-support",
+      "source": "mi",
+      "meshes": [
+        106,
+        107
+      ],
+      "transform": "site",
+      "colour": [
+        0.24,
+        0.26,
+        0.29
+      ]
+    },
+    {
+      "id": "mi-camera-placeholder",
+      "source": "mi",
+      "meshes": [
+        [
+          108,
+          110
+        ]
+      ],
+      "transform": "site",
+      "colour": [
+        0.3,
+        0.3,
+        0.3
+      ]
+    },
+    {
+      "id": "mi-bearing",
+      "source": "mi",
+      "meshes": [
+        [
+          111,
+          113
+        ]
+      ],
+      "transform": "site",
+      "colour": [
+        0.6,
+        0.63,
+        0.67
+      ]
+    },
+    {
+      "id": "mi-housing",
+      "source": "mi",
+      "meshes": [
+        114
+      ],
+      "transform": "site",
+      "colour": [
+        0.72,
+        0.75,
+        0.78
+      ]
+    },
+    {
+      "id": "mi-inner-ring",
+      "source": "mi",
+      "meshes": [
+        115
+      ],
+      "transform": "site",
+      "colour": [
+        0.72,
+        0.75,
+        0.78
+      ]
+    },
+    {
+      "id": "mi-v-ring",
+      "source": "mi",
+      "meshes": [
+        117
+      ],
+      "transform": "site",
+      "colour": [
+        0.15,
+        0.15,
+        0.15
+      ]
+    },
+    {
+      "id": "mi-skirt",
+      "source": "mi",
+      "meshes": [
+        119
+      ],
+      "transform": "site",
+      "colour": [
+        0.89,
+        0.92,
+        0.95
+      ]
+    },
+    {
+      "id": "mi-head-floor",
+      "source": "mi",
+      "meshes": [
+        118
+      ],
+      "transform": "site",
+      "colour": [
+        0.72,
+        0.75,
+        0.78
+      ]
+    },
+    {
+      "id": "mi-floor-plate",
+      "source": "mi",
+      "meshes": [
+        134
+      ],
+      "transform": "site",
+      "colour": [
+        0.72,
+        0.75,
+        0.78
+      ]
+    },
+    {
+      "id": "mi-head-tube",
+      "source": "mi",
+      "meshes": [
+        120
+      ],
+      "transform": "site",
+      "colour": [
+        0.89,
+        0.92,
+        0.95
+      ]
+    },
+    {
+      "id": "mi-window-frame",
+      "source": "mi",
+      "meshes": [
+        121
+      ],
+      "transform": "site",
+      "colour": [
+        0.72,
+        0.75,
+        0.78
+      ]
+    },
+    {
+      "id": "mi-window-seat",
+      "source": "mi",
+      "meshes": [
+        122
+      ],
+      "transform": "site",
+      "colour": [
+        0.72,
+        0.75,
+        0.78
+      ]
+    },
+    {
+      "id": "mi-rain-hood",
+      "source": "mi",
+      "meshes": [
+        123
+      ],
+      "transform": "site",
+      "colour": [
+        0.89,
+        0.92,
+        0.95
+      ]
+    },
+    {
+      "id": "mi-roof",
+      "source": "mi",
+      "meshes": [
+        124
+      ],
+      "transform": "site",
+      "colour": [
+        0.89,
+        0.92,
+        0.95
+      ]
+    },
+    {
+      "id": "mi-pane",
+      "source": "mi",
+      "meshes": [
+        135
+      ],
+      "transform": "site",
+      "colour": [
+        0.75,
+        0.85,
+        0.9
+      ]
+    },
+    {
+      "id": "mi-limit-sensors",
+      "source": "mi",
+      "meshes": [
+        125,
+        126,
+        [
+          128,
+          133
+        ]
+      ],
+      "transform": "site",
+      "colour": [
+        0.3,
+        0.32,
+        0.35
+      ]
+    },
+    {
+      "id": "mi-limit-cam",
+      "source": "mi",
+      "meshes": [
+        127
+      ],
+      "transform": "site",
+      "colour": [
+        0.6,
+        0.63,
+        0.67
+      ]
+    }
+  ]
+}

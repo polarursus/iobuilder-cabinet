@@ -85,8 +85,16 @@ Wiring.towerNotes = (function () {
   const sp = P.ports.supply;
   const rp = P.ports.ret;
   const notes = [
-    { title: 'What is drawn', items: [`The camera tower beside this box, at its real place, after the user's tower assembly 4 (LHP_ASSY_4_261208, 2026-12-08, cad/TOWER_LHP-ASSY4, placed ${356 + dz} mm up where its copy of the PoC drive meets the drawn one): main tube, top cover, the supply ducts, top base, top holder, platform plate and mirror mount; the box ${S.box.gap} mm from the main tube, hose and conduit between their stubs. The drive chain comes from the PoC STEP (cad/TOWER_LH-POC-ASSY3), lifted ${P.chainLift} mm; the base, the inner frame, the head floor and rim, the window and the lining are drawn as simple solids. Layer PoC frame shows the PoC frame and its platform for comparison.`] },
-    { title: 'Tube stack and service', items: [
+    { title: 'What is drawn', items: [`The camera tower beside this box, at its real place, after the new tower of 2026-12-09 (SW-MI-00024678_2026-12-09_v1, SolidWorks, Metal Industry; cad/TOWER_MI-24678; the user: this file is the authority, add what it lacks). It is placed by the 61840, which it shares with the user's tower assembly 4: the bearing lands on Y 842.7..866.7 and the main tube bottom on Y 243.7 as in assembly 4, so the parts it lacks stand where assembly 4 put them: the supply ducts (inline, middle line, Y branch, ring channel), the mirror line and the mirror mount (cad/TOWER_LHP-ASSY4), the scanned mirror and the scanned camera stack (the file's camera is a simple placeholder, layer New tower camera placeholder). Under its base plate: the plinth and the placeholder base tube. The parts drawn before that it replaces are in the layer Earlier tower (off), with the details it lacks and that are still to fit to it: lining, cable loop, bonding, TB3, sensors, window heater. The box stands as before (${S.box.gap} mm from the earlier main tube), hose and conduit between their earlier stubs.`] },
+    { title: 'New tower against assembly 4 (2026-12-09, measured on the models)', items: [
+      'Window centre at Y 1071.7, 32.8 mm lower than in assembly 4 (1104.5); the head is a 419 x 5 tube with its roof top at Y 1209.3 (assembly 4: 404 x 2 up to 1304.7). Main tube 368 x 10, rotating tube 203 x 8, bearing housing in the main tube top in place of the top base and the ring channel, head floor D419 x 8 with six kidney openings, V-ring 350 VL R, skirt over the main tube top.',
+      'Mirror and mount (assembly 4 place): the mirror centre is at about Y 1104.5, 32.8 mm above the new window centre, so the pane cuts the top of the beam. Lowered onto the new window, the mirror would reach 13.8 mm into the lens front (the new lens support holds the lens at the scan height): the window has to go up about 19 mm or the camera down about 19 mm (5 mm clearance). The mount stands 8 mm above the new head floor.',
+      'Mirror line (assembly 4 place): its bottom is 8 mm above the new head floor; its top end (Y 1044.4) is 56 mm above the lower edge of the new pane, in the lower 50 mm of the beam.',
+      'Supply ducts (assembly 4 place): the inline duct and the middle line were drawn on the 374 x 2 wall and lie up to 12 mm in the new 10 mm wall (bore r 174); the Y branch runs 13 mm into the bearing housing, and its two outlets are on the box side while the housing\'s two openings are on the window side; the ring channel sits where the housing, the V-ring, the skirt and the head floor now are.',
+      'Box side: the new main tube has two openings towards the box, about D108 at Y 284..394 and about D117 at Y 564..684; the hose and the conduit are still drawn to the earlier stubs (supply Y 570.7, return Y 450.7).',
+      'Camera: the scanned stack sits in the new camera holder and against the new lens support (contact, no overlap).'
+    ] },
+    { title: 'Tube stack and service (earlier tower)', items: [
       `From below: plinth plate, the base tube ${BS.od} x ${BS.wall} (placeholder, user 2026-12-08: a base added for now) with ${P.plinth.lugs.n} lugs at each end, the main tube ${B.od} x ${B.wall} with its closed ${B.bottomT} mm bottom (Y ${f1(B.y0)}..${f1(B.y1)}, supply inlet and return stub towards the box) screwed down into the base, the top base in its top; the top cover ${H.od} x ${H.wall} hangs over the main tube top from Y ${f1(H.skirtY0)}, its roof cut at ${H.roof.deg} deg, high over the window, so rain runs off at the back.`,
       `Joints of assembly 4: the top cover's ${H.skirtRing.h} mm ring (r ${H.skirtRing.rIn}..${H.rIn}) sits on the main tube with no gap drawn; the running clearance and the seal there are open. Assembly 4 draws nothing that carries the top cover: a head floor ring on the top holder with an aluminium rim, the cover screwed to the rim (placeholder).`,
       'Service: drive off and locked out, unscrew the top cover and lift it off (window, mirror, camera, PTC); the main tube with the supply duct stays; the inner frame, the cable loop and the drive come out through its top after the top base.',
@@ -103,7 +111,7 @@ Wiring.towerNotes = (function () {
       'No service door: the tower is a stack of tubes slid on from above and screwed; service by lifting the tubes off.',
       `Travel +-${P.travel} deg (user 2026-11-23; ${P.sector} deg working sector): limit switches ${P.limits.over} deg beyond each end, cable loop of ${P.loop.turns} turn.`,
       'Rotating tube and structure in metal (thermal expansion).',
-      `Lens height (optical axis at the window) 800-1200 mm, the lower the better: drawn at ${S.lensHeight} mm (assembly 4).`,
+      `Lens height (optical axis at the window) 800-1200 mm, the lower the better: drawn at ${S.lensHeight} mm (new tower; assembly 4 had 1104.5).`,
       `Bottom reserve against water from below: nothing open, no entry and no electrical part below ${S.reserve} mm (working assumption, to confirm).`,
       'No off-axis drive and no belt: the tower is not lowered at the cost of complexity; the lens height stays at the on-axis minimum.',
       'The tower faces away from the box; the sight line is shown for information only.',
@@ -128,7 +136,7 @@ Wiring.towerNotes = (function () {
       'Open in assembly 4: the sliding joint between the stationary ring channel and the rotating mirror line, the mirror line\'s top end (drawn for the smaller window, it runs into the NiSi pane\'s pocket and sleeve) and the pressure budget of the new path (the booster was sized for the old riser and nozzle).'
     ] },
     { title: 'Air arrangement study, stage 1: thermal network (before assembly 4)', items: airStudy() },
-    { title: 'Main dimensions', items: [
+    { title: 'Main dimensions (earlier tower)', items: [
       `Main tube ${B.od} x ${B.wall} (Y ${f1(B.y0)}..${f1(B.y1)}, closed bottom), top cover ${H.od} x ${H.wall} (Y ${f1(H.skirtY0)}..${f1(H.top)} at the window edge), white powder coat; base tube ${BS.od} x ${BS.wall} (Y ${BS.y0}..${f1(BS.y1)}); ${P.insul} mm K-Flex ST where no duct lies on the wall, ${H.roofInsul} mm under the roof.`,
       `Window: one pane ${P.win.paneHalf * 2} x ${P.win.paneHalf * 2} x ${P.win.paneT}, clear ${P.win.clearHalf * 2} x ${P.win.clearHalf * 2}, centre at Y ${S.lensHeight}.`,
       `Tower stubs (assembly 4): supply D${2 * sp.rStub} x 2 at Y ${sp.y}, ${f1(sp.end - B.rOut)} mm out; return D${2 * rp.rStub} x 2 at Y ${rp.y}, ${f1(rp.end - B.rOut)} mm out. Hose and conduit as drawn so far: hose ID ${S.ports.hose.id} / OD ${S.ports.hose.od} from box Y ${S.ports.hose.boxY}, conduit ID ${S.ports.conduit.id} / OD ${S.ports.conduit.od} from box Y ${S.ports.conduit.boxY} (to resize for the D100 and D80 stubs).`,
@@ -136,8 +144,8 @@ Wiring.towerNotes = (function () {
       `Footprint (plan outline of the whole unit, layer Footprint): ${F.w} x ${F.l} mm = ${F.area.toFixed(2)} m2; on the ground stand the tower plinth ${P.plinth.plate} x ${P.plinth.plate} and the base frame feet.`,
       `Rotating tube about ${f1(tube.m)} kg, J about ${(Math.round(tube.J * 1000) / 1000)} kgm2 (204 x 2.0 stainless with the arches, steel journal ring, ${U.base} mm aluminium base disc). Head (top cover, lid, floor, rim, lining) about ${f1(stackHead.m)} kg and ${f1(stackHead.J)} kgm2 without the mirror line, mount, camera, lens and mirror.`
     ] },
-    { title: 'Lens height and the drive chain', items: [
-      `Assembly 4 puts the window centre at Y ${S.lensHeight}, the mirror 9.3 mm above the PoC pose on the same drive chain. The main tube's closed bottom (Y ${f1(B.y0)}) leaves ${f0(P.tube.y0 - B.y0 - B.bottomT)} mm under the tube's base disc for the drive: the drawn PoC A6M60 reaches Y ${f1(P.motorBottom)}, below the bottom; a KOFON KBG-MC-20 (41.2 mm) with an ELM1H / ELM2H 400 W (88.8 mm) fits with about 25 mm to spare, a KBG-MC-25 (52 mm) does not without an opening in the bottom.`
+    { title: 'Lens height and the drive chain (earlier tower)', items: [
+      `Assembly 4 put the window centre at Y 1104.5, the mirror 9.3 mm above the PoC pose on the same drive chain. The main tube's closed bottom (Y ${f1(B.y0)}) leaves ${f0(P.tube.y0 - B.y0 - B.bottomT)} mm under the tube's base disc for the drive: the drawn PoC A6M60 reaches Y ${f1(P.motorBottom)}, below the bottom; a KOFON KBG-MC-20 (41.2 mm) with an ELM1H / ELM2H 400 W (88.8 mm) fits with about 25 mm to spare, a KBG-MC-25 (52 mm) does not without an opening in the bottom.`
     ] },
     { title: 'Camera and field of view', items: (() => {
       const C = V.camera;
@@ -158,6 +166,9 @@ Wiring.towerNotes = (function () {
     })() },
     { title: 'Sight line', items: [sight] },
     { title: 'Open questions', kind: 'question', items: [
+      'New tower (MI 24678): the mirror height against the window and the lens front (window about 19 mm up or camera about 19 mm down), the mirror mount and mirror line onto the new head floor, the supply path into the bearing housing\'s window-side openings (the assembly 4 ducts do not fit it), the wall ducts for the 10 mm wall.',
+      'New tower (MI 24678): the hose and conduit heights and sizes at the new main tube openings (about D108 at Y 339, about D117 at Y 624); the box side follows.',
+      'New tower (MI 24678): lining, cable loop, bonding, TB3, motor and camera sensors and the window heater to fit again (layer Earlier tower).',
       `Tube sources: ${B.od} x ${B.wall} and ${H.od} x ${H.wall} (assembly 4) are no stock steel sizes and rolling is not one of our processes: which bought tubes, or which sizes instead (355.6 and 406.4 are EN sizes)?`,
       'Top cover carrier: assembly 4 draws none; drawn as a head floor ring on the top holder with a rim (placeholder). The skirt ring on the main tube: running clearance and seal.',
       'Mirror line top end: reshape it for the NiSi 6.6 in pane (it runs into the pocket and the sleeve now) so it blows up the inner pane face from below the clear aperture.',
@@ -182,18 +193,17 @@ Wiring.towerNotes = (function () {
   const hoseMid = S.run('hose')[2];
   const conduitMid = S.run('conduit')[2];
   const labels = [
-    { text: 'Top cover, rotating (assembly 4)', sub: `${H.od} x ${H.wall}, roof ${H.roof.deg} deg`, at: [2, 1180 + dz, H.rOut - 2] },
-    { text: 'Skirt ring on the main tube', sub: `${Math.round(B.y1 - H.skirtY0)} mm over the main tube, no gap drawn`, at: [2, H.skirtY0 + 15, -(H.rIn - 6)] },
-    { text: 'Window in a pocket: NiSi 6.6 in pane', sub: `lens height ${S.lensHeight}`, at: [2, S.lensHeight - 35, P.win.frameZ0 - 5] },
+    { text: 'Top cover, rotating (new tower)', sub: '419 x 5, roof about 10 deg', at: [2, 1150, 207.5] },
+    { text: 'Skirt over the main tube top (new tower)', at: [2, 810, -191] },
+    { text: 'Window: NiSi 6.6 in pane (new tower)', sub: `lens height ${S.lensHeight}`, at: [2, S.lensHeight - 35, -222] },
     { text: '45 deg mirror (scan, assembly 4 place)', at: [2, 1120 + dz, -12] },
     { text: 'FE 600 mm lens (scan)', at: [2, 950 + dz, 60] },
-    { text: 'Metal tube, rotating', sub: '204 x 2.0 stainless to buy', at: [2, 790 + dz, 104] },
-    { text: 'Cable loop under the base disc', sub: `+-${P.travel} deg`, at: [2, P.loop.y, -70] },
-    { text: 'Main tube (assembly 4)', sub: `${B.od} x ${B.wall}, closed bottom`, at: [2, 600, -(B.lin + 2)] },
+    { text: 'Rotating tube (new tower)', sub: '203 x 8, machined', at: [2, 790, 104] },
+    { text: 'Main tube (new tower)', sub: '368 x 10', at: [2, 600, -172] },
     { text: 'Base tube (placeholder)', sub: `${BS.od} x ${BS.wall}`, at: [2, 120, -(BS.rOut + 2)] },
-    { text: 'Supply duct (assembly 4)', sub: 'blue ASA, on the box side of the wall', at: [2, 700, 150] },
-    { text: 'Ring channel', sub: 'round to the window side', at: [2, P.duct.ring.y1 + 8, -160] },
-    { text: 'A6M60 + ZXS20 (PoC)', at: [2, 250 + dz, -28] },
+    { text: 'Supply duct (assembly 4)', sub: 'blue ASA, drawn for the 374 x 2 wall', at: [2, 700, 150] },
+    { text: 'Ring channel (assembly 4)', sub: 'where the new bearing housing is', at: [2, P.duct.ring.y1 + 8, -160] },
+    { text: 'ELM1H + KB(G)-MC-25 (new tower)', at: [2, 300, -34] },
     { text: 'Supply hose', sub: `ID ${S.ports.hose.id}, OD ${S.ports.hose.od}`, at: [0, hoseMid[1] + 60, hoseMid[2]] },
     { text: 'Return conduit', sub: `ID ${S.ports.conduit.id}, OD ${S.ports.conduit.od}`, at: [0, conduitMid[1] - 50, conduitMid[2]] },
     { text: `Bottom reserve ${S.reserve} mm`, sub: 'no openings or electrics below', at: [0, S.reserve, -260] },

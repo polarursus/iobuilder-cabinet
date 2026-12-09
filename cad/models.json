@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-08T20:49:15.504Z",
+ "generated": "2026-12-09T17:09:18.360Z",
  "files": {
   "BG3_XCSZ13/XCSZ13_MCADID0003704_3D-CAD.glb": {
    "source": "BG3_XCSZ13/XCSZ13_MCADID0003704_3D-CAD.stp",
@@ -1162,6 +1162,499 @@
     121.69113159179688,
     851.7000122070312,
     181.99337768554688
+   ]
+  },
+  "TOWER_MI-24678/mi-base-plate.glb": {
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-09-v1.step",
+   "split": "mi-base-plate",
+   "hash": "2a11136d6bab8f24916efd09b2e699ab8935f815da191530f33545c3ea2804a7",
+   "bytes": 115248,
+   "triangles": 3756,
+   "min": [
+    -225,
+    218.6999969482422,
+    -225
+   ],
+   "max": [
+    225,
+    233.6999969482422,
+    225
+   ]
+  },
+  "TOWER_MI-24678/mi-base-ring.glb": {
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-09-v1.step",
+   "split": "mi-base-ring",
+   "hash": "2453a909195cf279325800457b8ffff0aeaa249352182d5fe37086577a9a4150",
+   "bytes": 129092,
+   "triangles": 4224,
+   "min": [
+    -209,
+    233.6999969482422,
+    -209
+   ],
+   "max": [
+    209,
+    243.6999969482422,
+    209
+   ]
+  },
+  "TOWER_MI-24678/mi-bearing.glb": {
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-09-v1.step",
+   "split": "mi-bearing",
+   "hash": "3d6e7f340f3a52e51b91ba62334dec30fb5a1caf43cfe3e12d4fb8d18749f2a4",
+   "bytes": 227472,
+   "triangles": 9776,
+   "min": [
+    -124.9921875,
+    842.7000122070312,
+    -124.9921875
+   ],
+   "max": [
+    124.9921875,
+    866.7000122070312,
+    124.9921875
+   ]
+  },
+  "TOWER_MI-24678/mi-camera-holder.glb": {
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-09-v1.step",
+   "split": "mi-camera-holder",
+   "hash": "e75fbb27c2ed807ba914e1bf6e954a0584cd2217b80643b9e912cc2a88be4a31",
+   "bytes": 46784,
+   "triangles": 1396,
+   "min": [
+    -63,
+    411.70001220703125,
+    -38.209999084472656
+   ],
+   "max": [
+    63,
+    577.9500122070312,
+    46.790000915527344
+   ]
+  },
+  "TOWER_MI-24678/mi-camera-placeholder.glb": {
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-09-v1.step",
+   "split": "mi-camera-placeholder",
+   "hash": "d9771a11346ed9944a926faa4ccc8886b05f9a6985fd7b58404a33338dd47bcb",
+   "bytes": 28792,
+   "triangles": 888,
+   "min": [
+    -30.080034255981445,
+    515.4428100585938,
+    -30.349445343017578
+   ],
+   "max": [
+    30.926536560058594,
+    728.5999755859375,
+    69.68077087402344
+   ]
+  },
+  "TOWER_MI-24678/mi-floor-plate.glb": {
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-09-v1.step",
+   "split": "mi-floor-plate",
+   "hash": "31af07bdce4f5da7a1316029076bd16c0e0c04e5ea63d9f74d2e74252c4c3eec",
+   "bytes": 38788,
+   "triangles": 1820,
+   "min": [
+    -123.85504913330078,
+    870.7109375,
+    -165.02015686035156
+   ],
+   "max": [
+    -1.3833369016647339,
+    873.6890869140625,
+    -89.71366882324219
+   ]
+  },
+  "TOWER_MI-24678/mi-gearbox.glb": {
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-09-v1.step",
+   "split": "mi-gearbox",
+   "hash": "07bfbfa5693586117e70655ec9cbb27ec6628dc2281109278686144aa76d2c13",
+   "bytes": 1539240,
+   "triangles": 58414,
+   "min": [
+    -53.5,
+    361.70001220703125,
+    -53.10992431640625
+   ],
+   "max": [
+    53.5,
+    410.70001220703125,
+    53.10992431640625
+   ]
+  },
+  "TOWER_MI-24678/mi-head-floor.glb": {
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-09-v1.step",
+   "split": "mi-head-floor",
+   "hash": "0fb19a2edf74fcb90e04fa72969b59892a1087965c9cc9d14a33201f3fe9bfd9",
+   "bytes": 260988,
+   "triangles": 8468,
+   "min": [
+    -209.5,
+    873.7000122070312,
+    -209.5
+   ],
+   "max": [
+    209.5,
+    881.7000122070312,
+    209.5
+   ]
+  },
+  "TOWER_MI-24678/mi-head-tube.glb": {
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-09-v1.step",
+   "split": "mi-head-tube",
+   "hash": "e5bc3f582fbdefc23910818e2007268bcd8d2479415d63e3448e065c0c2be8c7",
+   "bytes": 86692,
+   "triangles": 3052,
+   "min": [
+    -209.5,
+    881.7000122070312,
+    -209.5
+   ],
+   "max": [
+    209.5,
+    1206.6053466796875,
+    209.5
+   ]
+  },
+  "TOWER_MI-24678/mi-housing.glb": {
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-09-v1.step",
+   "split": "mi-housing",
+   "hash": "e66f61a1ce0b8622dbe03a57162233b4cef924e5f2d1652885cffdcd4d29dd6a",
+   "bytes": 209856,
+   "triangles": 7096,
+   "min": [
+    -184,
+    838.7000122070312,
+    -183.99244689941406
+   ],
+   "max": [
+    184,
+    872.7000122070312,
+    183.99244689941406
+   ]
+  },
+  "TOWER_MI-24678/mi-hub.glb": {
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-09-v1.step",
+   "split": "mi-hub",
+   "hash": "726b9a93d5d56e7582b7481434a95bd382b6aa493d3e3957ad9929327981b216",
+   "bytes": 12304,
+   "triangles": 360,
+   "min": [
+    -10.919797897338867,
+    398.70001220703125,
+    -11
+   ],
+   "max": [
+    10.919797897338867,
+    411.5,
+    11
+   ]
+  },
+  "TOWER_MI-24678/mi-inner-ring.glb": {
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-09-v1.step",
+   "split": "mi-inner-ring",
+   "hash": "93be409408bed858b92a61e12f80a3d6a94dac291be7a0b4772a0528447f757d",
+   "bytes": 134928,
+   "triangles": 4588,
+   "min": [
+    -133,
+    866.7000122070312,
+    -133
+   ],
+   "max": [
+    133,
+    871.7000122070312,
+    133
+   ]
+  },
+  "TOWER_MI-24678/mi-lens-support.glb": {
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-09-v1.step",
+   "split": "mi-lens-support",
+   "hash": "22dcc3875cb1cca692a70f44e24ddb79bda4bcecab5825b81b741a371bbf9222",
+   "bytes": 106388,
+   "triangles": 3376,
+   "min": [
+    -64.38069915771484,
+    692.7000122070312,
+    69.68077087402344
+   ],
+   "max": [
+    64.38069915771484,
+    741.2000122070312,
+    109
+   ]
+  },
+  "TOWER_MI-24678/mi-limit-cam.glb": {
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-09-v1.step",
+   "split": "mi-limit-cam",
+   "hash": "c8a2c412b76e69933aee120621d8c59a7c82f1ee6ea90e96b3b230dfac64114a",
+   "bytes": 16220,
+   "triangles": 476,
+   "min": [
+    9.846110343933105,
+    399.70001220703125,
+    68.81686401367188
+   ],
+   "max": [
+    37.03592300415039,
+    401.70001220703125,
+    96.96226501464844
+   ]
+  },
+  "TOWER_MI-24678/mi-limit-sensors.glb": {
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-09-v1.step",
+   "split": "mi-limit-sensors",
+   "hash": "33fc4434353be497341d1daf804050f6b6b076e942f3af920e810ffe6a97bb0a",
+   "bytes": 121764,
+   "triangles": 3792,
+   "min": [
+    -92.07061767578125,
+    351.70001220703125,
+    -77.20771789550781
+   ],
+   "max": [
+    88.3095474243164,
+    401.70001220703125,
+    22.412384033203125
+   ]
+  },
+  "TOWER_MI-24678/mi-main-tube.glb": {
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-09-v1.step",
+   "split": "mi-main-tube",
+   "hash": "a0e0f2e97722df4559990abcb2ad4853c3c94c75151bcec034e72824b57f4b20",
+   "bytes": 114804,
+   "triangles": 4128,
+   "min": [
+    -184,
+    243.6999969482422,
+    -183.37155151367188
+   ],
+   "max": [
+    184,
+    843.7000122070312,
+    184
+   ]
+  },
+  "TOWER_MI-24678/mi-motor-deck.glb": {
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-09-v1.step",
+   "split": "mi-motor-deck",
+   "hash": "b05c7f9386292e9ec0ac69f0ee66d2553be5f572fd2125a8ec4e16b9fb477cb5",
+   "bytes": 106176,
+   "triangles": 3460,
+   "min": [
+    -130,
+    373.70001220703125,
+    -130
+   ],
+   "max": [
+    130,
+    383.70001220703125,
+    130
+   ]
+  },
+  "TOWER_MI-24678/mi-motor-flange.glb": {
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-09-v1.step",
+   "split": "mi-motor-flange",
+   "hash": "3c1b4a1c62e1825c40d13ad5f130dd0ceefc8d8de93a591191107f6b0240450e",
+   "bytes": 31140,
+   "triangles": 976,
+   "min": [
+    -31.614059448242188,
+    347.70001220703125,
+    -31.614059448242188
+   ],
+   "max": [
+    31.614059448242188,
+    359.70001220703125,
+    31.614059448242188
+   ]
+  },
+  "TOWER_MI-24678/mi-motor.glb": {
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-09-v1.step",
+   "split": "mi-motor",
+   "hash": "bd29813d10ac60d70d6288aa580d1962d994a38b4d572b6b53de5e38e7499c96",
+   "bytes": 509128,
+   "triangles": 16753,
+   "min": [
+    -31.614059448242188,
+    258.8999938964844,
+    -31.614059448242188
+   ],
+   "max": [
+    32.20613479614258,
+    377.70001220703125,
+    40.90611267089844
+   ]
+  },
+  "TOWER_MI-24678/mi-pane.glb": {
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-09-v1.step",
+   "split": "mi-pane",
+   "hash": "4bbf0722547bad0c24802a97f0247e99d728743ee7087b44e1553174bf9bbcaa",
+   "bytes": 1604,
+   "triangles": 12,
+   "min": [
+    -83.81999969482422,
+    987.8800048828125,
+    -218.0614471435547
+   ],
+   "max": [
+    83.81999969482422,
+    1155.52001953125,
+    -214.0614471435547
+   ]
+  },
+  "TOWER_MI-24678/mi-post.glb": {
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-09-v1.step",
+   "split": "mi-post",
+   "hash": "47ed1f4baf5384552d205c6443f37db5f33dc444324fb6f5ffcdd84deafc0197",
+   "bytes": 15968,
+   "triangles": 516,
+   "min": [
+    67.79998779296875,
+    230.6999969482422,
+    67.79998779296875
+   ],
+   "max": [
+    87.76350402832031,
+    378.70001220703125,
+    87.76350402832031
+   ]
+  },
+  "TOWER_MI-24678/mi-rain-hood.glb": {
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-09-v1.step",
+   "split": "mi-rain-hood",
+   "hash": "ad290f591e635a9735e2e8e87e8d2de433c87b35a33bc0b17b1bb6592f5c0ece",
+   "bytes": 7504,
+   "triangles": 180,
+   "min": [
+    -106.5,
+    1052.69873046875,
+    -268.8753662109375
+   ],
+   "max": [
+    106.5,
+    1174.630615234375,
+    -220.0614471435547
+   ]
+  },
+  "TOWER_MI-24678/mi-roof.glb": {
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-09-v1.step",
+   "split": "mi-roof",
+   "hash": "703ac92eedfc45e32b2a28aec60bfd9f6bb0a99703eda2aac0167acdc0b5d420",
+   "bytes": 6080,
+   "triangles": 164,
+   "min": [
+    -207.28659057617188,
+    1133.166259765625,
+    -207.53036499023438
+   ],
+   "max": [
+    207.49998474121094,
+    1209.30712890625,
+    208.05133056640625
+   ]
+  },
+  "TOWER_MI-24678/mi-rot-tube.glb": {
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-09-v1.step",
+   "split": "mi-rot-tube",
+   "hash": "be81363e4c1a0d34052ec66b12591d675e2a06920472d79d3f4f760189da277d",
+   "bytes": 175516,
+   "triangles": 6080,
+   "min": [
+    -101.5,
+    408.70001220703125,
+    -101.5
+   ],
+   "max": [
+    101.5,
+    878.7000122070312,
+    101.5
+   ]
+  },
+  "TOWER_MI-24678/mi-skirt.glb": {
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-09-v1.step",
+   "split": "mi-skirt",
+   "hash": "a7e32457f604d0ebcea5ec5379a7b6ec06b6110aa289574ed26d693bb1e1b588",
+   "bytes": 76352,
+   "triangles": 2720,
+   "min": [
+    -197,
+    793.7000122070312,
+    -196.3271484375
+   ],
+   "max": [
+    197,
+    873.7000122070312,
+    196.3271484375
+   ]
+  },
+  "TOWER_MI-24678/mi-tube-disc.glb": {
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-09-v1.step",
+   "split": "mi-tube-disc",
+   "hash": "33da65ba51cbf23a20db6d617b000d3796d429967b50aba77f64ab28defd2cc4",
+   "bytes": 164420,
+   "triangles": 5326,
+   "min": [
+    -101.5,
+    401.70001220703125,
+    -101.5
+   ],
+   "max": [
+    101.5,
+    411.70001220703125,
+    101.5
+   ]
+  },
+  "TOWER_MI-24678/mi-v-ring.glb": {
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-09-v1.step",
+   "split": "mi-v-ring",
+   "hash": "1ab456b8ffd3860808fecde8ecb1a3a18c7836dccc1004dd45e99d2280cbd870",
+   "bytes": 30164,
+   "triangles": 1080,
+   "min": [
+    -175.36724853515625,
+    865.7000122070312,
+    -175.36724853515625
+   ],
+   "max": [
+    175.36724853515625,
+    873.7000122070312,
+    175.36724853515625
+   ]
+  },
+  "TOWER_MI-24678/mi-window-frame.glb": {
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-09-v1.step",
+   "split": "mi-window-frame",
+   "hash": "b810a07443e057d9eef208f84c6de80947ff3436b923cf1585bc2f8f9131c309",
+   "bytes": 53328,
+   "triangles": 1650,
+   "min": [
+    -146.17430114746094,
+    930.6117553710938,
+    -220.0614471435547
+   ],
+   "max": [
+    146.17430114746094,
+    1192.892822265625,
+    -151.74546813964844
+   ]
+  },
+  "TOWER_MI-24678/mi-window-seat.glb": {
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-09-v1.step",
+   "split": "mi-window-seat",
+   "hash": "4ef3cf44c38ebd908ae96b5c7e12352e283b30951056730f6c9b8e4609f079d7",
+   "bytes": 35328,
+   "triangles": 1120,
+   "min": [
+    -96,
+    975.7000122070312,
+    -214.0614471435547
+   ],
+   "max": [
+    96,
+    1167.699951171875,
+    -211.0614471435547
    ]
   },
   "TOWER_OPTICS_SCAN/scan-camera-lens-light.glb": {

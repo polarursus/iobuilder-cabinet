@@ -15,10 +15,18 @@ Wiring.surroundings = (function () {
     prims: [{ box: [-700, 700, S.reserve - 0.5, S.reserve + 0.5, -700, S.box.z1 + S.ac.d + 200] }]
   };
 
+  // The new tower (tower-mi.js) is the authority from 2026-12-09 (user). The parts drawn before
+  // it that it replaces go to the layer Earlier tower (off); the ones it lacks stay drawn: the
+  // plinth and the placeholder base under its base plate, the supply ducts, mirror line and
+  // mirror mount of assembly 4, and the scanned camera and mirror.
+  const KEEP = new Set(['tower-plinth', 'tower-base', 'tower-base-lugs', 'assy4-inline', 'assy4-middle-line', 'assy4-y-branch',
+    'assy4-top-pipe-line', 'assy4-mirror-line', 'assy4-mirror-mount', 'scan-camera-lens', 'scan-mirror']);
+  const earlier = (list) => list.map((p) => (p.layer || KEEP.has(p.id) ? p : Object.assign({}, p, { layer: 'earlier-tower' })));
+
   return {
     title: 'Camera tower and site',
     frame: S.frame,
-    parts: [].concat(SP.shell, SP.head, SP.inside, SP.poc, SP.context, SP.sight, [reserve]),
+    parts: [].concat(SP.mi, earlier(SP.shell), earlier(SP.head), earlier(SP.inside), earlier(SP.poc), SP.context, SP.sight, [reserve]),
     labels: Wiring.towerNotes.labels,
     air: Wiring.towerAir,
     section: { point: [0, 0, 0], normal: [-1, 0, 0], title: 'through the tower axis' },
@@ -30,7 +38,9 @@ Wiring.surroundings = (function () {
       { key: 'reserve', title: 'Reserve', on: false, icon: 'mdi-waves-arrow-up' },
       { key: 'poc-frame', title: 'PoC frame', on: false, icon: 'mdi-cube-scan' },
       { key: 'scan-optics', title: 'Scanned optics', on: true, icon: 'mdi-camera-iris' },
-      { key: 'poc-optics', title: 'PoC optics', on: false, icon: 'mdi-camera-outline' }
+      { key: 'poc-optics', title: 'PoC optics', on: false, icon: 'mdi-camera-outline' },
+      { key: 'earlier-tower', title: 'Earlier tower', on: false, icon: 'mdi-history' },
+      { key: 'mi-placeholder', title: 'New tower camera placeholder', on: false, icon: 'mdi-cube-outline' }
     ],
     notes: Wiring.towerNotes.notes,
     openItems: Wiring.towerNotes.openItems
