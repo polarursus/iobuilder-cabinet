@@ -9,7 +9,7 @@ module.exports = {
   // Clearance of a duct to the parts turning against it.
   clearance: 5,
   h: 2,
-  box: { x: [-214, 214], y: [228, 1204], z: [-214, 214] },
+  box: { x: [-220, 220], y: [228, 1204], z: [-224, 220] },
   // Parts that stay, by frame (Wiring.siteParts ids; the scans with the lifts of tower-poc.js).
   keep: {
     stationary: ['mi-base-plate', 'mi-base-ring', 'mi-main-tube', 'mi-motor-deck', 'mi-post', 'mi-gearbox', 'mi-motor', 'mi-limit-sensors', 'mi-bearing', 'mi-housing'],
@@ -23,7 +23,8 @@ module.exports = {
   // head tube from 904.5), the bare wall elsewhere; the rotating tube's inside (camera branch).
   envelope: {
     stationary: [{ y0: 228, y1: 243.7, rMax: 174 }, { y0: 243.7, y1: 798.7, rMax: 155 }, { y0: 798.7, y1: 845, rMax: 174 }],
-    rotating: [{ y0: 408, y1: 882, rMax: 101.5 }, { y0: 873.7, y1: 904.5, rMax: 199.5 }, { y0: 904.5, y1: 1204, rMax: 185.5 }]
+    // The window tunnel through the head tube wall to the pane (the lining's cut-out there).
+    rotating: [{ y0: 408, y1: 882, rMax: 101.5 }, { y0: 873.7, y1: 904.5, rMax: 199.5 }, { y0: 904.5, y1: 1204, rMax: 185.5 }, { y0: 904.5, y1: 1177.9, rMax: 216, phi: [134, 226] }]
   },
   seeds: {
     stationary: [[0, 600, 130]],

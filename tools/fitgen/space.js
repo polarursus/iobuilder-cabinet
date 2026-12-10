@@ -5,7 +5,7 @@
 // clearance to the swept parts of the other.
 //   grid: { nx, ny, nz, h, origin: [x0, y0, z0] }, flat index i + nx * (j + ny * k), mm.
 //   occ:  { stationary: Uint8Array, rotating: Uint8Array } solid cells (1) on that grid.
-//   envelope: { stationary: [{ y0, y1, rMax }], rotating: [...] } the bore each frame's ducts
+//   envelope: { stationary: [{ y0, y1, rMax, phi? }], rotating: [...] } the bore each frame's ducts
 //             stay in; seeds: { stationary: [[x, y, z]], rotating: [...] } points of the air
 //             spaces a duct may use (a flood from them, so cavities without access stay out).
 // The rotating parts are swept on a cylindrical grid (dr = h, dphi = cylDeg) by a dilation along
@@ -189,8 +189,9 @@ function flood(passable, grid, seeds) {
   return seen;
 }
 
-function inEnvelope(bands, r, y) {
-  return bands.some((b) => y >= b.y0 && y <= b.y1 && r <= b.rMax);
+// A band may hold only a sector: phi [from, to] in degrees (phi 0 = +z, 90 = +x).
+function inEnvelope(bands, r, y, phi) {
+  return bands.some((b) => y >= b.y0 && y <= b.y1 && r <= b.rMax && (!b.phi || ((phi - b.phi[0]) % 360 + 360) % 360 <= ((b.phi[1] - b.phi[0]) % 360 + 360) % 360));
 }
 
 class Space {
@@ -267,9 +268,10 @@ function buildSpace(opts) {
       for (let i = 0; i < nx; i++) {
         const x = origin[0] + (i + 0.5) * h;
         const r = Math.hypot(x, z);
+        const phi = (Math.atan2(x, z) / D2R + 360) % 360;
         for (let j = 0; j < ny; j++) {
           const c = i + nx * (j + ny * k);
-          if (same[c] > 0 && oth[c] > 0 && inEnvelope(opts.envelope[f], r, origin[1] + (j + 0.5) * h)) passable[c] = 1;
+          if (same[c] > 0 && oth[c] > 0 && inEnvelope(opts.envelope[f], r, origin[1] + (j + 0.5) * h, phi)) passable[c] = 1;
         }
       }
     }
