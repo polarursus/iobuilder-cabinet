@@ -54,6 +54,18 @@ function occupancy(W, cfg, grid) {
       }
       console.log(`  ${f} ${id}: ${n} cells`);
     });
+    ((cfg.keepout || {})[f] || []).forEach((spec, i) => {
+      const c = VP.compile(spec, h);
+      let n = 0;
+      for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i2 = 0; i2 < nx; i2++) {
+        const x = origin[0] + (i2 + 0.5) * h;
+        const y = origin[1] + (j + 0.5) * h;
+        const z = origin[2] + (k + 0.5) * h;
+        if (x < c.bounds.min[0] - h || x > c.bounds.max[0] + h || y < c.bounds.min[1] - h || y > c.bounds.max[1] + h || z < c.bounds.min[2] - h || z > c.bounds.max[2] + h) continue;
+        if (c.inside(x, y, z)) { occ[f][i2 + nx * (j + ny * k)] = 1; n++; }
+      }
+      console.log(`  ${f} keep-out ${i}: ${n} cells`);
+    });
   });
   return occ;
 }

@@ -26,6 +26,11 @@ module.exports = {
     // The window tunnel through the head tube wall to the pane (the lining's cut-out there).
     rotating: [{ y0: 408, y1: 882, rMax: 101.5 }, { y0: 873.7, y1: 904.5, rMax: 199.5 }, { y0: 904.5, y1: 1204, rMax: 185.5 }, { y0: 904.5, y1: 1177.9, rMax: 216, phi: [134, 226] }]
   },
+  // Keep-outs (chain frame prims): the camera's beam, from the lens front (Y 982) up to the
+  // mirror and from the mirror out through the pane (pane 972.9..1140.6, x +-83.8, z -214.1).
+  keepout: {
+    rotating: [{ cyl: { r: 84, a: [0, 978, 0], b: [0, 1060, 0] } }, { box: [-86, 86, 970, 1143, -216, 0] }]
+  },
   seeds: {
     stationary: [[0, 600, 130]],
     rotating: [[170, 1000, 0], [0, 550, 85]]
