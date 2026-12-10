@@ -282,8 +282,8 @@ Wiring.cabinet = (function () {
       encBox('GQ2-mount', 'GQ2 tray (PPS)', [472, 478], [282, 286], [46, 126], { where: 'tray frame, left strip', note: 'PPS print' }),
       encBox('GQ2-mount', 'GQ2 tray (PPS)', [558, 564], [282, 286], [46, 126], { where: 'tray frame, right strip', note: 'PPS print' }),
       // -GQ3 (user 2026-11-24: off the left wall onto the plate): on a PPS cradle over the top of
-      // duct V1, in front of it; its intake faces the left lining 35 mm away, its outlet blows
-      // across the box clear of V1. Two posts stand in the V1 channel on its base (2 x M5 through
+      // duct V1, in front of it; it draws the warm top-zone air from the box and blows it into
+      // the climate unit's intake in the left wall 35 mm away. Two posts stand in the V1 channel on its base (2 x M5 through
       // the base into the plate) under a lid cut back about 96 mm; the cradle base and two side
       // walls hold the fan by its frame (rubber mounts), so both faces stay open.
       encBox('GQ3', 'GQ3 box fan 2', [55, 80], [65, 157], [85, 177], { group: 'cooling', where: 'on a PPS cradle over the top of duct V1, in front of it', note: 'placeholder, 92 x 92 x 25 mm 12 V 4-wire PC fan (Arctic P9 Max class): -KF2 X22, box circulation of the hot top zone; intake 35 mm off the left lining, outlet blowing across the box clear of V1' }),

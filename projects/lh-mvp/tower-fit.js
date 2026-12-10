@@ -105,8 +105,8 @@ Wiring.siteParts.fit = (function () {
     {
       id: 'fit-lining-tube', group: 'tower', moves: 'stationary', material: 'foam-black', colour: '#2c2e31', kicker: 'Lining',
       label: 'Main tube lining, 19 mm self-adhesive rubber foam',
-      dims: `r 155..174, ${Y(243.7, 798.7)} (the base ring to the ring channel); cut out round the return channel (+-22 deg, ${Y(255, 522)}), the inline duct (+-34 deg, ${Y(563.7, 723.7)}) and the Y branch (+-45 deg, ${Y(723.7, 798.7)}); 0.52 m2`,
-      prims: [{ ring: { rIn: 155, rOut: 174, y0: yn(243.7), y1: yn(798.7), cuts: [{ y0: yn(255), y1: yn(522), gap: [-22, 22] }, { y0: yn(563.7), y1: yn(723.7), gap: [-34, 34] }, { y0: yn(723.7), y1: yn(798.7), gap: [-45, 45] }] } }]
+      dims: `r 155..174, ${Y(243.7, 798.7)} (the base ring to the ring channel); cut out round the return channel down to the base ring, its inlet (+-22 deg, ${Y(243.7, 522)}), the inline duct (+-34 deg, ${Y(563.7, 723.7)}) and the Y branch (+-45 deg, ${Y(723.7, 798.7)}); 0.52 m2`,
+      prims: [{ ring: { rIn: 155, rOut: 174, y0: yn(243.7), y1: yn(798.7), cuts: [{ y0: yn(243.7), y1: yn(522), gap: [-22, 22] }, { y0: yn(563.7), y1: yn(723.7), gap: [-34, 34] }, { y0: yn(723.7), y1: yn(798.7), gap: [-45, 45] }] } }]
     },
     {
       id: 'fit-lining-head', group: 'head', moves: 'rotating', material: 'foam-black', colour: '#2c2e31', kicker: 'Lining',

@@ -419,9 +419,10 @@ Wiring.siteSim = (function () {
       unitOut: inBox(slab(cold, 2, B.z1, -12), DIR.zPlus, 'climate unit cold outlet'),
       gq2In: inBox(slab(g2, 1, g2[2], -12), DIR.yPlus, '-GQ2 intake'),
       gq2Out: inBox(slab(g2, 1, g2[3], 12), DIR.yMinus, '-GQ2 outlet'),
-      // -GQ3 on its cradle off the wall: in at its face towards the far wall, out into the box.
-      gq3In: inBox(slab(g3, 2, g3[5], 12), DIR.zMinus, '-GQ3 intake'),
-      gq3Out: inBox(slab(g3, 2, g3[4], -12), DIR.zPlus, '-GQ3 outlet'),
+      // -GQ3 on its cradle off the wall: in at its face towards the box, out towards the far
+      // wall, into the climate unit's intake 35 mm away.
+      gq3In: inBox(slab(g3, 2, g3[4], -12), DIR.zPlus, '-GQ3 intake'),
+      gq3Out: inBox(slab(g3, 2, g3[5], 12), DIR.zMinus, '-GQ3 outlet'),
       // -EB3: in under its body, out at its top (outlet direction assumed).
       eb3In: inBox(slab(eb3Body(), 1, eb3Body()[2], -12), DIR.yPlus, '-EB3 intake'),
       eb3Out: inBox(slab(eb3Body(), 1, eb3Body()[3], 12), DIR.yMinus, '-EB3 outlet')

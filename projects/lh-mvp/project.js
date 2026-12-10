@@ -27,7 +27,7 @@ Wiring.project = {
         { ref: 'GQ1', blow: '+x', size: 92, depth: 25.4, link: 'hose', material: 'fan-black' },
         { ref: 'GQ4', blow: '+x', size: 92, depth: 25.4, link: 'hose', material: 'fan-black' },
         { ref: 'GQ2', blow: '+y', size: 92, depth: 25, link: '-GQ2', material: 'fan-black' },
-        { ref: 'GQ3', blow: '+x', size: 92, depth: 25, link: '-GQ3', material: 'fan-black' }
+        { ref: 'GQ3', blow: '-x', size: 92, depth: 25, link: '-GQ3', material: 'fan-black' }
       ],
       // Surfaces of the 3D view (engine/cabinet3d-materials.js) for parts without a library part:
       // the climate unit in brushed stainless steel, the PPS fan mounts and the gaskets dark grey;
