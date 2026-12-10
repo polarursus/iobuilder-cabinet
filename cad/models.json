@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10T16:01:32.287Z",
+ "generated": "2026-12-10T17:17:58.298Z",
  "files": {
   "BG3_XCSZ13/XCSZ13_MCADID0003704_3D-CAD.glb": {
    "source": "BG3_XCSZ13/XCSZ13_MCADID0003704_3D-CAD.stp",
@@ -1183,26 +1183,26 @@
   "TOWER_LHP-ASSY4/fit-inline.glb": {
    "source": "TOWER_LHP-ASSY4/lhp-assy4-2026-12-08.step",
    "split": "fit-inline",
-   "hash": "92fdad5c40fdcf0ffadf41eb4c314d3da1e2cd64ac925207ad233e31792b7013",
+   "hash": "0bc0b4f843e456f088d101c78b64b89f11b77ab8ffef273c6ef55d2c3e13809c",
    "bytes": 58440,
    "triangles": 2400,
    "min": [
-    -84.76070404052734,
+    -85.42986297607422,
     563.7000122070312,
-    105.01512145996094
+    112.01358795166016
    ],
    "max": [
-    84.75850677490234,
+    85.42535400390625,
     723.7000122070312,
     209.31985473632812
    ]
   },
   "TOWER_LHP-ASSY4/fit-mirror-line.glb": {
-   "source": "TOWER_LHP-ASSY4/lhp-assy4-2026-12-08.step",
+   "source": "TOWER_LHP-ASSY4/mirror-line-cut.step",
    "split": "fit-mirror-line",
-   "hash": "4e7125fe8880784e558fe7bd3b8e27e8c7915c44f5f13bf53f8ad8e2cbf9406c",
-   "bytes": 107156,
-   "triangles": 4059,
+   "hash": "7891a9a2fa7355b0362067f1998984be4a43dc8761ba5f4c88007f76233d6c13",
+   "bytes": 141620,
+   "triangles": 5945,
    "min": [
     -137.39427185058594,
     881.7000122070312,
@@ -1210,7 +1210,7 @@
    ],
    "max": [
     137.39427185058594,
-    1036.375244140625,
+    968,
     -100.31877136230469
    ]
   },
@@ -1470,20 +1470,20 @@
    ]
   },
   "TOWER_MI-24678/mi-main-tube.glb": {
-   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-10-v1.step",
+   "source": "TOWER_MI-24678/mi-main-tube-mod.step",
    "split": "mi-main-tube",
-   "hash": "e1f67b649527b6c179693a783882565f71b82be9b4b06fc15a6d526f0dda7f14",
-   "bytes": 114804,
-   "triangles": 4128,
+   "hash": "d125342bc9a3975ad1564af111e00865eae27d3713489989ad5b7d1506cbaf0d",
+   "bytes": 126436,
+   "triangles": 4552,
    "min": [
     -184,
     243.74000549316406,
-    -183.37155151367188
+    -183.57106018066406
    ],
    "max": [
     184,
     843.739990234375,
-    184
+    184.49972534179688
    ]
   },
   "TOWER_MI-24678/mi-motor-deck.glb": {

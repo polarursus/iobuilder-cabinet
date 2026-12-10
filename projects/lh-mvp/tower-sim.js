@@ -33,28 +33,28 @@ Wiring.siteSim = (function () {
   // walls and door, mm (the back wall behind the mounting plate takes at most 10 mm), in place
   // of the lining drawn in cabinet.js (layout entries 'lining'); 0 = the unlined box.
   const OPT = Wiring.siteSimOptions || {};
-  // Heights of the new tower's file frame on the site (it stands on the ground, P.dz).
+  // Heights of the new tower's file frame on the site (on its levelling nuts, P.dz).
   const y = (v) => v + P.dz;
   // The new tower (measured on its models, file frame): main tube, head tube, roof, window,
   // rotating tube, motor deck, bearing housing and its kidney openings, head floor.
   const T = {
     tubeR: S.mi.tubeR, boreR: 174, tubeY0: 233.7, tubeY1: 843.7,
-    headR: S.mi.headR, skirtY0: 793.7, skirtIn: 186.7, floorTop: 881.7, roofTop: 1209.3,
-    roof: { deg: 10.38, phi: 180, at: S.mi.headR },
-    paneOut: -218.1, paneIn: -214.1, paneHalf: 83.8, paneY0: 987.9, paneY1: 1155.5, seatHalf: 96, seatY0: 975.7, seatY1: 1167.7,
-    hood: { half: 106.5, z0: -268.9 },
-    rotBore: 93.5, discTop: 411.7, deckTop: 383.7,
+    headR: S.mi.headR, skirtY0: 823.7, skirtIn: 187, floorTop: 881.7, roofTop: 1199.1,
+    roof: { deg: 15, phi: 180, at: S.mi.headR },
+    paneOut: -218.1, paneIn: -214.1, paneHalf: 83.8, paneY0: 972.9, paneY1: 1140.6, seatHalf: 96, seatY0: 960.7, seatY1: 1152.7,
+    hood: { half: 106.5, z0: -276.6 },
+    rotBore: 93.5, discTop: 411.7, deckTop: 363.9,
     housing: { y0: 838.7, y1: 872.7, rIn: 125, rOut: 172, phi: [125, 55] },
     ring: { rIn: 126, rOut: 175, y0: 798.7, y1: 836.7 },
     yTop: 798.7,
-    mlTop: 1036.4
+    mlTop: 968
   };
   const sp = { y: S.ports.hose.towerY, rIn: S.ports.hose.tower.stubIn, rOut: S.ports.hose.tower.stubOut, end: S.ports.hose.tower.end, hole: 60 };
   const rp = { y: S.ports.conduit.towerY, rIn: S.ports.conduit.tower.stubIn, rOut: S.ports.conduit.tower.stubOut, end: S.ports.conduit.tower.end, hole: 55 };
   const paneIn = T.paneIn;
-  // Mirror line outlet: about 12 mm across over x +-70 at its top end (measured 1724 mm2 20 mm
-  // under it), drawn as a 'duct' block whose top faces are the slot.
-  const slot = { half: 70, z0: -172, z1: -157, y1: y(T.mlTop), y0: y(T.mlTop) - 16, area: 0.0017 };
+  // Mirror line outlet: the 12 x 140 mm slot of the cap on its cut top (tower-fit.js), drawn as a
+  // 'duct' block up to the cap's top whose top faces are the slot.
+  const slot = { half: 70, z0: -170, z1: -158, y1: y(T.mlTop + 2), y0: y(T.mlTop) - 14, area: 0.00168 };
   // The feed's lumped law dp = R2 Q |Q| (placeholder, from the areas, K / A2): the Y branch's two
   // outlets (2 x about 14 x 80 mm, K 1), the ring channel taking half the flow each way round
   // (about 38 x 40 mm, 0.4 m, K 1.6), the housing's two kidney openings (about 2 x 2900 mm2,
@@ -167,7 +167,7 @@ Wiring.siteSim = (function () {
   // Fans and the fan heater: blocks without heat exchange (their heat goes into the air they
   // move, as a link); the booster closes the end of its suction duct. The breathers in the
   // gland plate: cell patches.
-  const FANS = ['GQ1', 'GQ2', 'GQ3'];
+  const FANS = ['GQ1', 'GQ4', 'GQ2', 'GQ3'];
   const LINKED = FANS.concat(['EB3', 'EC1']);
   // Drawn only: the cabin filter in its cassette, which the duct passes; its pressure drop
   // belongs to the booster link (FILTER). The cassette round the duct is solid (printed PC FR).
@@ -255,13 +255,16 @@ Wiring.siteSim = (function () {
       { box: [r[0] - w, r[1] + w, r[2], c[2], r[5], r[5] + w], grow: 'hi' }
     ]), material: 'plastic', label: 'Booster suction duct and riser (2 mm, placeholder)', part: 'box-cold-duct' });
     const g1 = itemBox('GQ1');
+    const g4 = itemBox('GQ4');
     const fans = [
-      { box: [Math.min(g1[0], d[0] - w - 1), Math.max(g1[1], d[1] + w + 1), Math.min(g1[2], d[2] - w - 1), Math.max(g1[3], d[3] + w + 1), B.z0 - 1, d[4]] },
+      { box: [Math.min(g1[0], g4[0], d[0] - w - 1), Math.max(g1[1], g4[1], d[1] + w + 1), Math.min(g1[2], g4[2], d[2] - w - 1), Math.max(g1[3], g4[3], d[3] + w + 1), B.z0 - 1, d[4]] },
       { box: itemBox('GQ2') },
       { box: itemBox('GQ3') },
       { box: eb3Body() }
     ];
-    out.push({ force: fans, material: 'port', label: 'Fans -GQ1 (booster, closes the duct), -GQ2, -GQ3, heater -EB3' });
+    out.push({ force: fans, material: 'port', label: 'Fans -GQ1 and -GQ4 (booster pair, closes the duct), -GQ2, -GQ3, heater -EB3' });
+    // Baffle between the unit's cold outlet and its intake (printed).
+    out.push({ paint: [{ box: itemBox('cold-baffle') }], material: 'plastic', label: 'Cold air baffle', part: 'box-cold-baffle' });
     // Conduit stub inside the box: its air is the end of the conduit link.
     const cf = itemBox('conduit-flange');
     out.push({ force: [{ cyl: { r: (cf[1] - cf[0]) / 2, a: [0, S.ports.conduit.boxY, B.z0 - 2], b: [0, S.ports.conduit.boxY, cf[5]] } }], material: 'port', label: 'Conduit stub inside the box' });
@@ -328,6 +331,7 @@ Wiring.siteSim = (function () {
     { paint: [ring(T.ring.rIn, T.ring.rOut, y(T.ring.y0), y(T.ring.y1))], material: 'duct', label: 'Ring channel (feed, lumped)', part: 'fit-ring-channel' },
     { paint: [ring(T.housing.rIn, T.housing.rOut, y(T.housing.y0), y(T.housing.y1), { phi: T.housing.phi }), ring(T.housing.rIn, T.housing.rOut, y(T.housing.y0), y(T.housing.y1), { phi: [-180, T.housing.phi[1]] })], material: 'duct', label: 'Bearing housing kidney openings (feed, lumped)', part: 'sim-feed-housing' },
     part('fit-mirror-line', 'duct', { fill: { slices: 1 } }),
+    part('fit-mirror-line-cap', 'plastic'),
     { paint: [{ box: [-slot.half, slot.half, slot.y0, slot.y1, slot.z0, slot.z1] }], material: 'duct', label: 'Mirror line outlet (feed block top, placeholder)', part: 'sim-feed-slot' },
     part('mount3-mirror-mount', 'aluminium'),
     // The optics are the scans (light copies; tower-poc.js, cad/TOWER_OPTICS_SCAN): the stack's
@@ -344,6 +348,9 @@ Wiring.siteSim = (function () {
       { pipe: { rIn: rp.rOut, rOut: rp.hole + 1, a: [0, rp.y, T.boreR - 2], b: [0, rp.y, T.tubeR + 2] } }
     ], material: 'epdm', label: 'Seals in the main tube openings (placeholder)', part: 'sim-port-seals' },
     part('fit-return-stub', 'steel'),
+    // Return channel (printed ASA) on the inside of the main tube's wall: the air leaves the
+    // tower bottom through it to the moved return opening.
+    part('fit-return-channel', 'plastic'),
     // Stub insides: the hose stub's air belongs to the supply duct, the return stub's to the
     // annulus; their walls painted again round the carved air (at least a cell thick on any
     // grid), outside the bore.
@@ -355,8 +362,9 @@ Wiring.siteSim = (function () {
     { force: [{ box: [-T.paneHalf, T.paneHalf, y(T.paneY0), y(T.paneY1), T.hood.z0, T.paneOut] }], material: 'pocket', only: ['outside'] },
     // Beyond the stub ends: the hose and the conduit (port cells).
     { force: [{ cyl: { r: sp.rIn, a: [0, sp.y, sp.end], b: [0, sp.y, sp.end + 40] } }, { cyl: { r: rp.rIn, a: [0, rp.y, rp.end], b: [0, rp.y, rp.end + 40] } }], material: 'port', only: ['outside', 'air', 'plastic', 'steel'] },
-    // Under the base plate: the ground at its own temperature.
-    { force: [{ box: [-235, 235, -12, 0.2, -235, 235] }], material: 'plinth' }
+    // Under the base plate: the ground at its own temperature, and the grouted gap under the
+    // plate on its levelling nuts as the ground.
+    { force: [{ box: [-235, 235, -12, S.anchor.tower.gap + 0.2, -235, 235] }], material: 'plinth' }
   ].concat(boxSteps());
 
   // Fluid zones by the cell centre; riser is the air connected to the hose stub (the supply
@@ -503,7 +511,9 @@ Wiring.siteSim = (function () {
   const SIGMA = 5.67e-8;
   const RHO = 1.16;
   const UNIT = { m3h: 165, setCool: 25, setHeat: 20, gain: 500, coolL35L35: 750, coolL35L50: 650, tiSlope: 0.013, heatW: 400 };
-  const BOOSTER = { p0: 131, qFreeM3h: 174, heatW: 9 };
+  // Booster: two Delta AFC0912D-AF00 in series (-GQ1 and -GQ4): twice the pressure, the free flow
+  // of one (a straight curve between them), twice the heat.
+  const BOOSTER = { p0: 2 * 131, qFreeM3h: 174, heatW: 18 };
   // Cabin filter at the booster suction (MANN-FILTER CU 1919, 194 x 215 mm, 0.27 m/s face
   // velocity at 41 m3/h): pleated media, its drop about proportional to the flow; 15 Pa at
   // 41 m3/h as the design case (scaled from cabin filter data: 7-20 Pa new, 30-50 Pa loaded).
@@ -654,8 +664,8 @@ Wiring.siteSim = (function () {
   }
   function index(items, validation, summaries) {
     const notes = [
-      'Native 3D solver (tools/sim/): steady incompressible flow with Boussinesq buoyancy on a voxel grid of the new tower (MI 24678, on the ground, with the fitted supply duct, mirror line and mount 3) and the electrical box beside it, conjugate heat transfer through tubes, glass, box walls, mounting plate and every part (the tower has no lining yet), Chen-Xu zero-equation turbulence with a log-law wall shear, wall films from the natural/forced correlations of the cabinet CFD, long-wave exchange inside each zone, outer faces with wind, sky, ground and sun as in stage 1 (box walls under the sun shield and behind the unit shaded). Same cases as stage 1.',
-      `Lumped: the climate unit (its intake and cold outlet in the box wall, 300 m3/h, cooling above 25 C at the intake and heating below 20 C, data sheet capacities), the booster -GQ1 with the hose (Delta AFC0912D: ${BOOSTER.p0} Pa shut-off, ${BOOSTER.qFreeM3h} m3/h free), the conduit with the cables, the box fans (40 m3/h each), the heater -EB3 (${EB3.heatW} W, ${EB3.m3h} m3/h, thermostat ${EB3.setHeat} C), the two breathers (together 2.5 m3/h at 5 Pa), the rotating joint (V-ring, taken as the earlier brush seal law) and the feed from the ring channel through the bearing housing and the head floor into the mirror line (${Math.round(feedR2 * (40 / 3600) ** 2)} Pa at 40 m3/h, from the opening areas; placeholder); the box parts are blocks from the 3D cabinet layout with typical loads, the box lined with foam as drawn (20 mm, 10 mm behind the plate).`
+      'Native 3D solver (tools/sim/): steady incompressible flow with Boussinesq buoyancy on a voxel grid of the new tower (MI 24678 second iteration, on its levelling nuts, with the fitted supply duct, the mirror line cut under the pane with its slot cap, mount 3 shortened, the moved return opening and the return channel from the tower bottom) and the electrical box beside it, conjugate heat transfer through tubes, glass, box walls, mounting plate and every part (the tower has no lining yet), Chen-Xu zero-equation turbulence with a log-law wall shear, wall films from the natural/forced correlations of the cabinet CFD, long-wave exchange inside each zone, outer faces with wind, sky, ground and sun as in stage 1 (box walls under the sun shield and behind the unit shaded). Same cases as stage 1.',
+      `Lumped: the climate unit (Seifert 570801201: its intake and cold outlet in the box wall, ${UNIT.m3h} m3/h, cooling above ${UNIT.setCool} C at the intake and heating below ${UNIT.setHeat} C, data sheet capacities), the booster -GQ1 with the hose (Delta AFC0912D: ${BOOSTER.p0} Pa shut-off, ${BOOSTER.qFreeM3h} m3/h free), the conduit with the cables, the box fans (40 m3/h each), the heater -EB3 (${EB3.heatW} W, ${EB3.m3h} m3/h, thermostat ${EB3.setHeat} C), the two breathers (together 2.5 m3/h at 5 Pa), the rotating joint (V-ring, taken as the earlier brush seal law) and the feed from the ring channel through the bearing housing and the head floor into the mirror line (${Math.round(feedR2 * (40 / 3600) ** 2)} Pa at 40 m3/h, from the opening areas; placeholder); the box parts are blocks from the 3D cabinet layout with typical loads, the box lined with foam as drawn (20 mm, 10 mm behind the plate).`
     ];
     if (validation && validation.rows) {
       const best = {};

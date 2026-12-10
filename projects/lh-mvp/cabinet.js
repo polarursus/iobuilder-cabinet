@@ -63,7 +63,11 @@ Wiring.cabinet = (function () {
   const NUT_X0 = B.w - STACK.seat - BULK.nutT;
   const FAN1_X1 = NUT_X0 - STACK.gasket;
   const FAN1_X0 = FAN1_X1 - booster.depth;
-  const TRANS_X0 = FAN1_X0 - STACK.gasket - STACK.transition;
+  // A second Delta in series in front of the first (-GQ4, 2026-12-10): with the OC 5708's slow
+  // outlet the booster alone drives the loop, so it needs about twice the pressure.
+  const FAN2_X1 = FAN1_X0 - STACK.gasket;
+  const FAN2_X0 = FAN2_X1 - booster.depth;
+  const TRANS_X0 = FAN2_X0 - STACK.gasket - STACK.transition;
   const HOSE_Y = S.encY(hose.boxY);
   const HOSE_Z = S.encZ(0);
   const DUCT_Y0 = S.encY(hose.boxY + S.duct.h / 2);
@@ -296,8 +300,10 @@ Wiring.cabinet = (function () {
       ...[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([a, b]) => encBox('GQ1-seat', 'GQ1 seat (PPS)', [FAN1_X1, B.w - STACK.seat], [HOSE_Y + a * 41.25 - STACK.post / 2, HOSE_Y + a * 41.25 + STACK.post / 2], [HOSE_Z + b * 41.25 - STACK.post / 2, HOSE_Z + b * 41.25 + STACK.post / 2], { where: 'post of the seat at a fan hole', note: `PPS post ${STACK.post} mm with a heat-set M4 insert, ${B.w - STACK.seat - FAN1_X1} mm tall` })),
       encBox('GQ1-gasket', 'GQ1 gasket', [FAN1_X1, NUT_X0], [HOSE_Y - 46, HOSE_Y + 46], [HOSE_Z - 46, HOSE_Z + 46], { where: 'between the bulkhead nut and the fan', note: '2 mm silicone gasket' }),
       encBox('GQ1', 'GQ1 booster', [FAN1_X0, FAN1_X1], [HOSE_Y - 46, HOSE_Y + 46], [HOSE_Z - 46, HOSE_Z + 46], { group: 'cooling', where: 'on the hose stub seat, on rubber mounts (Noctua NA-SAV2 class)', note: 'Delta AFC0912D-AF00 (user 2026-11-23), 92 x 92 x 25.4 mm, 12 V 0.75 A, 131 Pa, 174 m3/h, four 4.5 mm holes on 82.5 mm' }),
-      encBox('GQ1-gasket', 'GQ1 gasket', [FAN1_X0 - STACK.gasket, FAN1_X0], [HOSE_Y - 46, HOSE_Y + 46], [HOSE_Z - 46, HOSE_Z + 46], { where: 'between the fan and the transition', note: '2 mm silicone gasket' }),
-      encBox('GQ1-transition', 'GQ1 transition (PPS)', [TRANS_X0, FAN1_X0 - STACK.gasket], [HOSE_Y - 46, HOSE_Y + 46], [DUCT_Z0, DUCT_Z0 + S.duct.w], { where: 'between the suction duct and the fan', note: 'PPS print, 120 x 70 mm to the 92 x 92 mm fan face over 55 mm (envelope drawn)' }),
+      encBox('GQ1-gasket', 'GQ1 gasket', [FAN1_X0 - STACK.gasket, FAN1_X0], [HOSE_Y - 46, HOSE_Y + 46], [HOSE_Z - 46, HOSE_Z + 46], { where: 'between the two fans', note: '2 mm silicone gasket' }),
+      encBox('GQ4', 'GQ4 booster 2', [FAN2_X0, FAN2_X1], [HOSE_Y - 46, HOSE_Y + 46], [HOSE_Z - 46, HOSE_Z + 46], { group: 'cooling', where: 'in series in front of -GQ1, on four long M4 screws through both fans into the seat posts', note: 'Delta AFC0912D-AF00, as -GQ1: the two in series give about 262 Pa shut-off' }),
+      encBox('GQ1-gasket', 'GQ1 gasket', [FAN2_X0 - STACK.gasket, FAN2_X0], [HOSE_Y - 46, HOSE_Y + 46], [HOSE_Z - 46, HOSE_Z + 46], { where: 'between the fan and the transition', note: '2 mm silicone gasket' }),
+      encBox('GQ1-transition', 'GQ1 transition (PPS)', [TRANS_X0, FAN2_X0 - STACK.gasket], [HOSE_Y - 46, HOSE_Y + 46], [DUCT_Z0, DUCT_Z0 + S.duct.w], { where: 'between the suction duct and the fan', note: 'PPS print, 120 x 70 mm to the 92 x 92 mm fan face over 55 mm (envelope drawn)' }),
       encBox('GQ1-transition', 'GQ1 transition (PPS)', [TRANS_X0 - STACK.socket, TRANS_X0], [DUCT_Y0 - STACK.wall, DUCT_Y0], [DUCT_Z0 - STACK.wall, DUCT_Z0 + S.duct.w + STACK.wall], { where: 'socket round the duct end, top', note: 'PPS print, 20 mm socket' }),
       encBox('GQ1-transition', 'GQ1 transition (PPS)', [TRANS_X0 - STACK.socket, TRANS_X0], [DUCT_Y0 + S.duct.h, DUCT_Y0 + S.duct.h + STACK.wall], [DUCT_Z0 - STACK.wall, DUCT_Z0 + S.duct.w + STACK.wall], { where: 'socket round the duct end, bottom', note: 'PPS print' }),
       encBox('GQ1-transition', 'GQ1 transition (PPS)', [TRANS_X0 - STACK.socket, TRANS_X0], [DUCT_Y0, DUCT_Y0 + S.duct.h], [DUCT_Z0 - STACK.wall, DUCT_Z0], { where: 'socket round the duct end, back', note: 'PPS print' }),
@@ -416,6 +422,10 @@ Wiring.cabinet = (function () {
     // towards the door to pass -TB1 (front at z 148) with 7 mm.
     airDucts: [
       { ref: 'cold-duct', title: 'booster suction duct', x: DUCT_MOUTH, y: DUCT_Y0, w: TRANS_X0 - DUCT_MOUTH, h: S.duct.h, z: DUCT_Z0, d: S.duct.w, note: `${S.duct.w} x ${S.duct.h} mm on the hose axis, closed at its left end under the riser; through the filter cassette at x ${FIL_X0}..${FIL_X1}; its other end in the socket of the booster transition` },
+      // Baffle between the unit's cold outlet and its intake 50 mm above it (2026-12-10): without it
+      // most of the cold air went straight back into the intake; under it the cold air spreads
+      // into the box, over it the intake takes the warm air from the top.
+      { ref: 'cold-baffle', title: 'cold air baffle (PPS print)', x: LINING, y: B.h - 545, w: 150, h: 5, z: 80, d: 246, note: '5 mm plate from the left lining 150 mm into the box at 540..545 mm over the box bottom, between the cold outlet (top 528) and the intake (bottom 578), in front of duct V1, under -KF2' },
       { ref: 'cold-duct-riser', title: 'booster suction duct, riser', x: DUCT_MOUTH, y: UNIT_COLD.y, w: S.duct.riser.d, h: DUCT_Y0 - UNIT_COLD.y, z: DUCT_Z0 + S.duct.riser.back, d: S.duct.riser.w, note: `${S.duct.riser.w} x ${S.duct.riser.d} mm, up from the duct to the top of the unit outlet; open face towards the outlet over its ${UNIT_COLD.h} mm height, ${DUCT_MOUTH - LINING} mm from the face of the left lining (open gap)` }
     ],
 

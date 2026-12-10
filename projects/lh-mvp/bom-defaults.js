@@ -102,7 +102,7 @@ Wiring.bomDefaults = (function () {
     // bom-tower.js), -MA1 (in the -TA1 kit), the camera -BR1 (LH), the site supply -XD0, the
     // heater -EB1 (inside the climate unit 570801201), the earth point -XE3 (tower bond point).
     devices: ['QB1', 'FA1', 'RF1', 'PG1', 'FB1', 'FC1', 'FC2', 'FC3', 'FC4', 'FC5', 'FC6', 'TB1', 'TB2', 'TA1', 'QA1', 'EC1', 'EB3',
-      'KF2', 'SF1', 'BG3', 'PF1', 'KF1', 'KF5', 'TF1', 'BT6', 'BT7', 'BL1', 'GQ1', 'GQ2', 'GQ3'],
+      'KF2', 'SF1', 'BG3', 'PF1', 'KF1', 'KF5', 'TF1', 'BT6', 'BT7', 'BL1', 'GQ1', 'GQ4', 'GQ2', 'GQ3'],
 
     extras: [
       { id: 'breather', group: 'Enclosure and mechanics', item: 'Breather STEGO DA 084, pack of 2', spec: 'two pressure compensation devices in the gland plate (box-breather)', qty: 1, unit: 'pack' },
@@ -161,6 +161,7 @@ Wiring.bomDefaults = (function () {
       'dev:BT7': eur(4.63, { mfrPart: 'TEWA TT05-10KC8-1S-T105-1500 (10k, B 3435, 1 %, 1.5 m lead)', supplier: 'DigiKey', url: 'https://www.digikey.hu/en/products/detail/tewa-sensors-llc/TT05-10KC8-1S-T105-1500/10264792', stock: '1358', source: 'DigiKey HU 1 851.58 Ft net (2026-11-25)', note: 'user 2026-11-25' }),
       'dev:BL1': eur(Math.round((33.2 + 18.1) * 100) / 100, { mfrPart: 'ELKO EP HRH-5 level relay (24-230 V AC/DC, DIN rail, 1 CO) with the Finder 072.11 floor probe', supplier: 'Lumenet', url: 'https://lumenet.hu/hrh-5-24-230vac-dc-folyadekszint-kapcsolo-elko-ep-5058-8595188136396', stock: 'relay more than 10; probe supplier stock', source: 'Lumenet: HRH-5 16 867 Ft gross, Finder 072.11 9 195 Ft gross (2026-11-25)', note: 'user 2026-11-25; the relay sits on R3 (17.6 mm); that the probe suits the relay and the setting for a contact closed when dry are to check' }),
       'dev:GQ1': eur(30.24, { mfrPart: 'Delta AFC0912D-AF00', supplier: 'Radiomag (DE)', stock: '576 at the supplier', leadTime: '10-14 days', source: 'radiomag.com.de 30.24 EUR net (live 2026-11-25); DigiKey 18.46 EUR but 0 in stock, 32 weeks', note: 'second source Same Sky CFM-9225BG-150-502-22' }),
+      'dev:GQ4': eur(30.24, { mfrPart: 'Delta AFC0912D-AF00', supplier: 'Radiomag (DE)', stock: '576 at the supplier', leadTime: '10-14 days', source: 'radiomag.com.de 30.24 EUR net (live 2026-11-25); DigiKey 18.46 EUR but 0 in stock, 32 weeks', note: 'second source Same Sky CFM-9225BG-150-502-22' }),
       'dev:GQ2': eur(7.48, { mfrPart: 'Arctic P9 Max ACFAN00300A (black)', supplier: 'Caseking (DE)', stock: 'in stock', source: 'caseking.de 8.90 EUR incl. VAT (live 2026-11-25); alza.hu 3 090-3 490 Ft gross' }),
       'dev:GQ3': eur(7.48, { mfrPart: 'Arctic P9 Max ACFAN00300A (black)', supplier: 'Caseking (DE)', stock: 'in stock', source: 'caseking.de 8.90 EUR incl. VAT (live 2026-11-25); alza.hu 3 090-3 490 Ft gross' }),
 

@@ -33,9 +33,9 @@ Wiring.siteParts.fit = (function () {
 
   return [
     fit('fit-inline', A4, {
-      colour: blue, bbox: [[-84.8, 563.7, 105], [84.8, 723.7, 209.3]],
+      colour: blue, bbox: [[-85.4, 563.7, 112], [85.4, 723.7, 209.3]],
       label: 'Supply inline duct with the D100 stub (assembly 4, blue ASA), fitted into the new tower',
-      dims: `${Y(563.7, 723.7)}; the D100 x 2 stub centred in the D120 supply opening at Y ${S.ports.hose.towerY}, its end r ${S.ports.hose.tower.end} (25 mm out of the main tube); flat duct up the box side of the 368 x 10 bore, 3.5 mm from the rotating tube; mapped radially from the 374 x 2 bore of assembly 4 (placeholder until redrawn)`
+      dims: `${Y(563.7, 723.7)}; the D100 x 2 stub centred in the D120 supply opening at Y ${S.ports.hose.towerY}, its end r ${S.ports.hose.tower.end} (25 mm out of the main tube); flat duct up the box side of the 368 x 10 bore, its inner face at r 112 (mapped from assembly 4's 105.6) so the lens support (r 109) sweeps past with 3 mm and the rotating tube with 10.5 mm; mapped radially from the 374 x 2 bore of assembly 4 (placeholder until redrawn)`
     }),
     fit('fit-y-branch', A4, {
       colour: blue, bbox: [[-114.9, 723.7, 111.7], [114.9, 798.7, 171.4]],
@@ -48,10 +48,19 @@ Wiring.siteParts.fit = (function () {
       dims: `r 130..174, ${Y(798.7, 836.7)}, 2 mm under the bearing housing: takes the two branches round to the window side, where the housing's two kidney openings let the air up to the head floor's six; how it seals against the housing is open (placeholder until redrawn)`
     }),
     fit('fit-mirror-line', A4, {
-      group: 'head', moves: 'rotating', colour: blue, bbox: [[-137.4, 881.7, -185], [137.4, 1036.4, -100.3]],
-      label: 'Mirror line (assembly 4, blue ASA) on the new head floor',
-      dims: `${Y(881.7, 1036.4)}, lowered 8 mm onto the head floor; picks the air up from the head floor's window-side kidney openings and blows it up the window; drawn for assembly 4's window: its top end stands 63 mm above the new pane's lower edge, about 33 mm into the bottom of the beam (18 mm before the window came 15 mm lower; to reshape)`
+      group: 'head', moves: 'rotating', colour: blue, bbox: [[-137.4, 881.7, -185], [137.4, 968, -100.3]],
+      label: 'Mirror line (assembly 4, blue ASA) on the new head floor, cut under the pane',
+      dims: `${Y(881.7, 968)}, lowered 8 mm onto the head floor and cut at Y ${y(968)}, 5 mm under the pane's lower edge, so nothing of it stands in the beam; picks the air up from the head floor's window-side kidney openings; its open top (181 x 26 mm inside, 3273 mm2) is capped by a slotted plate`
     }),
+    {
+      id: 'fit-mirror-line-cap', group: 'head', moves: 'rotating', material: 'pps-supply', colour: blue, kicker: 'Fitted into the new tower',
+      label: 'Slot cap on the mirror line (blue ASA print)',
+      dims: `2 mm plate on its cut top at Y ${y(968)}..${y(970)} with a 12 x 140 mm slot (1680 mm2) at z -170..-158 that blows the air up the pane's inside face, as the assembly 4 nozzle did`,
+      prims: [
+        { box: [-92.7, 92.7, y(968), y(970), -179.2, -170] }, { box: [-92.7, 92.7, y(968), y(970), -158, -149.5] },
+        { box: [-92.7, -70, y(968), y(970), -170, -158] }, { box: [70, 92.7, y(968), y(970), -170, -158] }
+      ]
+    },
     fit('mount3-mirror-mount', 'TOWER_MI-24678', {
       group: 'head', moves: 'rotating', material: 'aluminium', colour: '#99a1ab', bbox: [[-130, 881.7, 0], [130, 1091.7, 129]],
       model: { file: 'TOWER_MI-24678/mi-mount3.glb' },
@@ -59,9 +68,35 @@ Wiring.siteParts.fit = (function () {
       label: 'Mirror mount ST136 mount 3 (user), shortened by 40 mm, on the new head floor',
       dims: `${Y(881.7, 1091.7)}: horseshoe base plate 260 x 129 x 10 round the head floor opening (inner r 103), curved side walls and a middle rib up to the D80 x 5 plate that carries the mirror's boss and its clamp block; walls and rib cut 40 mm shorter (the new tower file stood it 35 mm low, through the head floor) so the base sits on the floor and the mirror centre on the window centre, and a relief of r 86 in the rib over Y ${y(938)}..${y(986)} clears the lens front by 3 mm; 1.48 kg in aluminium (1.92 before); metal (print rule: nothing printed holds optics)`
     }),
+    // Return channel (user 2026-12-10: the warm return higher, and inside the tube a part that
+    // makes the air leave from the bottom): a flat channel on the inside of the main tube's wall
+    // on the box side, open at the bottom, closed at the top, round the moved return opening.
+    // Red ASA print (return path). The motor cables come up it to the conduit.
+    {
+      id: 'fit-return-channel', group: 'tower', moves: 'stationary', material: 'pps-return', colour: '#c0504d', kicker: 'Fitted into the new tower',
+      label: 'Return channel inside the main tube (red ASA print): takes the air from the tower bottom up to the moved return opening',
+      dims: `r 148..174 over +-22 deg on the box side (about 26 x 125 mm, 3200 mm2), ${Y(255, 522)}: open at its bottom 21 mm over the base plate, closed at the top; the D110 return opening at ${Y(400, 510)} lies inside it`,
+      prims: [
+        { ring: { rIn: 148, rOut: 150, y0: y(255), y1: y(522), phi: [-22, 44] } },
+        { ring: { rIn: 148, rOut: 174, y0: y(255), y1: y(522), phi: [-22, 0.8] } },
+        { ring: { rIn: 148, rOut: 174, y0: y(255), y1: y(522), phi: [21.2, 0.8] } },
+        { ring: { rIn: 148, rOut: 174, y0: y(520), y1: y(522), phi: [-22, 44] } }
+      ]
+    },
+    // The mantle openings filled and sealed round their stubs: an EPDM grommet in the hole and a
+    // printed saddle flange outside on the tube (supply blue, return red).
+    ...[['supply', S.ports.hose, 60, 50, 'pps-supply', blue], ['return', rp, 55, 40, 'pps-return', '#c0504d']].map(([name, port, hole, stub, mat, col]) => ({
+      id: `fit-${name}-seal`, group: 'tower', moves: 'stationary', material: mat, colour: col, kicker: 'Fitted into the new tower',
+      label: `${name === 'supply' ? 'Supply' : 'Return'} opening D${2 * hole} filled and sealed round its D${2 * stub} stub`,
+      dims: `EPDM grommet D${2 * stub}/D${2 * hole} through the 10 mm wall and a printed saddle flange 3 mm on the tube round it (${2 * hole + 40} mm), at Y ${port.towerY}; sizes are placeholders`,
+      prims: [
+        { pipe: { rIn: stub, rOut: hole, a: [0, port.towerY, 172], b: [0, port.towerY, 186], material: 'epdm' } },
+        { ring: { rIn: S.mi.tubeR, rOut: S.mi.tubeR + 3, y0: port.towerY - hole - 20, y1: port.towerY + hole + 20, phi: [-26, 52], cuts: [{ y0: port.towerY - stub, y1: port.towerY + stub, gap: [-16, 16] }] } }
+      ]
+    })),
     {
       id: 'fit-return-stub', group: 'tower', moves: 'stationary', material: 'powder-white', colour: '#e4edf6', kicker: 'Fitted into the new tower',
-      label: 'Return stub D80 x 2 in the new D110 return opening (placeholder, as assembly 4)',
+      label: 'Return stub D80 x 2 in the moved D110 return opening (placeholder, as assembly 4)',
       dims: `D${2 * rp.tower.stubOut} x ${rp.tower.stubOut - rp.tower.stubIn} at Y ${rp.towerY}, r 168..${rp.tower.end} (${rp.tower.end - S.mi.tubeR} mm out of the main tube); the return conduit slides over it; how it is held and sealed in the opening is open`,
       prims: [{ pipe: { rIn: rp.tower.stubIn, rOut: rp.tower.stubOut, a: [0, rp.towerY, 168], b: [0, rp.towerY, rp.tower.end] } }]
     }

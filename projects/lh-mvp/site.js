@@ -22,7 +22,7 @@ Wiring.site = (function () {
   // measured on the model). It stands with the base plate on its levelling nuts 40 mm over the
   // ground (anchor.tower.gap; user 2026-12-10: no plinth under it, rods with locked nuts).
   // hoodR: the rain hood's farthest vertex from the axis, the farthest point of the turning head.
-  const mi = { floor: 218.7, lens: 1056.7, supplyY: 623.7, returnY: 338.7, plate: 450, headR: 209.5, hoodR: 292.5, tubeR: 184 };
+  const mi = { floor: 218.7, lens: 1056.7, supplyY: 623.7, returnY: 455, plate: 450, headR: 209.5, hoodR: 292.5, tubeR: 184 };
   // Anchoring (user 2026-12-10): threaded rods, two nuts locked against each other under and over
   // each base plate. The nuts under it level the plate and hold it off the ground by the gap,
   // which is grouted: the tower's base plate on M20 rods in its four D24 corner holes (gap 40), the
@@ -60,9 +60,9 @@ Wiring.site = (function () {
   // new tower's openings (tower: stub radii and the stub end's distance from the tower axis):
   // the supply through the D120 opening on the assembly 4 inline duct's D100 x 2 stub fitted
   // into it (tower-fit.js), the return through the D110 opening on a D80 x 2 stub (placeholder,
-  // as assembly 4's). With the tower on the ground the hose still rises to the tower, the
-  // conduit falls to it and its tower end lies in the bottom reserve (open, DECISIONS
-  // mi-ground). The box ends and the run sizes (id, od) are still the D80 / D56 ones until the
+  // as assembly 4's); the return opening is moved up (user 2026-12-10) to chain 455, above the
+  // bottom reserve, so the conduit runs about level and an inner channel takes the air from the
+  // tower bottom (tower-fit.js). The box ends and the run sizes (id, od) are still the D80 / D56 ones until the
   // box side is redone for D100 / D80 (DECISIONS asm4-box-ports).
   // The box hose end at 376 mm keeps the booster transition on its axis out of the drive's 50 mm
   // bottom clearance; the box conduit end at 280 mm keeps the hose stub's inner nut clear of the

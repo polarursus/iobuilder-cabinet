@@ -25,6 +25,7 @@ Wiring.project = {
       // the box. link: the study's link of the fan.
       fans: [
         { ref: 'GQ1', blow: '+x', size: 92, depth: 25.4, link: 'hose', material: 'fan-black' },
+        { ref: 'GQ4', blow: '+x', size: 92, depth: 25.4, link: 'hose', material: 'fan-black' },
         { ref: 'GQ2', blow: '+y', size: 92, depth: 25, link: '-GQ2', material: 'fan-black' },
         { ref: 'GQ3', blow: '+x', size: 92, depth: 25, link: '-GQ3', material: 'fan-black' }
       ],
@@ -43,7 +44,7 @@ Wiring.project = {
           'GQ1-gasket': 'plastic-dark',
           'GQ1-cassette': 'pps-black', 'GQ2-mount': 'pps-black', 'GQ3-mount': 'pps-black', 'duct-standoff': 'pps-black',
           'hose-nut': 'pps-black', 'hose-flange': 'pps-black', 'hose-bulkhead-flange': 'pps-black',
-          'GQ1-seat': 'pps-supply', 'GQ1-transition': 'pps-supply', 'cold-duct': 'pps-supply', 'cold-duct-riser': 'pps-supply',
+          'GQ1-seat': 'pps-supply', 'GQ1-transition': 'pps-supply', 'cold-duct': 'pps-supply', 'cold-duct-riser': 'pps-supply', 'cold-baffle': 'pps-supply',
           'conduit-flange': 'pps-return'
         },
         rules: [

@@ -588,6 +588,14 @@ Wiring.data = {
       ]
     },
     {
+      id: 'GQ4', name: 'Booster fan 2', type: 'second booster fan in series with -GQ1 (2026-12-10): the OC 5708 blows slowly out of a wide outlet, so the booster pair alone drives the tower loop; 12 V 4-wire PC fan', group: 'cooling',
+      x: 2900, y: 1560, w: 190, h: 140,
+      part: 'Delta AFC0912D-AF00, as -GQ1', source: 'on the -GQ1 lead through a Y split: +12 V, GND and PWM to both, the tach from -GQ1 only (the board header X21 gives 1 A: the pair takes 1.5 A rated, 2 A max: OPEN, a header or PTC change)', state: 'planned',
+      pins: [
+        { id: 'PWR', side: 'l', at: 90, label: 'fan lead (PWM)', kind: 'conn' }
+      ]
+    },
+    {
       id: 'GQ2', name: 'Box fan 1', type: 'box circulation fan across -KF5 (0.5-0.8 m/s needed); 12 V 4-wire PC fan with PWM and tach', group: 'cooling',
       x: 2100, y: 1440, w: 190, h: 140,
       part: 'Arctic P9 Max class (type open; 92 x 92 x 25 mm, cabinet.js)', source: '-KF2 X20 (PC fan header, always powered, F06 PTC 0.5 A on +12 V; speed and stop by PWM); on a PPS tray under -KF5, 25 mm off the plate, blowing up along it', state: 'planned',
@@ -883,6 +891,11 @@ Wiring.data = {
       id: 'WD9', name: 'Router supply cable', spec: '2-core 24 V DC lead, 0.75 mm2 proposed, from -KF2 X11.1/2 (Degson 2EDGKM-5.08-04P-14-00A(H) plug (LCSC C581336)) to pins 1 (power) and 2 (ground) of the RUTC50 4-pin power socket', mode: 'bundle', sheet: '5', from: 'KF2.X11', to: 'TF1.PWR',
       sold: 'm', status: 'to verify', state: 'planned', shielded: false,
       note: 'Network output, switched, PTC F04 1.5 A on the board; X11.3/4 is a spare 24 V output on the same switch and fuse (silk ROUTER -TF1 / SPARE). Router socket pin 3 (digital input) takes the modem alarm from -KF2 X19 (-WG36); pin 4 (digital output) stays unused.'
+    },
+    {
+      id: 'WG38', name: 'Booster fan 2 lead', spec: 'the four AWG 26 leads of -GQ4 joined to the -GQ1 extension in a Y split (+12 V, GND, PWM; tach left open), under adhesive-lined heat shrink', mode: 'bundle', sheet: '7', from: 'GQ1.PWR', to: 'GQ4.PWR',
+      sold: 'factory', status: 'to verify', state: 'planned', shielded: false,
+      note: 'At the booster stack.'
     },
     {
       id: 'WG36', name: 'Modem alarm cable', spec: 'single core 0.5 mm2 (H05V-K, type open) from -KF2 X19.1 (MODEM_ALM; Degson 15EDGKM-3.81-02P-14-00A(H) plug (LCSC C528716), X19.2 left free) to pin 3 (digital input) of the RUTC50 4-pin power plug', mode: 'bundle', sheet: '5', from: 'KF2.X19', to: 'TF1.DI',
