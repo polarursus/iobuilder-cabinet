@@ -33,6 +33,8 @@ projects/*/pcb/view/
 # Flow and heat simulation: generated grids, runs and results (tools/sim-export.js, tools/sim/),
 # and the solver build folder.
 projects/*/sim/
+# Evolved air fittings: free-space maps, meshes and GA runs (tools/fitgen-*.js)
+projects/*/fittings/out/
 tools/sim/build/
 
 # Elevation source tiles of the rendered surroundings (tools/terrain-build.js builds the committed
