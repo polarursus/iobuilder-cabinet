@@ -32,8 +32,9 @@ Wiring.siteParts.fit = (function () {
   }, extra);
   const A4 = 'TOWER_LHP-ASSY4';
   const rp = S.ports.conduit;
+  const hp = S.ports.hose;
 
-  return [
+  const list = [
     fit('fit-inline', A4, {
       colour: blue, bbox: [[-85.4, 563.7, 112], [85.4, 723.7, 209.3]],
       label: 'Supply inline duct with the D100 stub (assembly 4, blue ASA), fitted into the new tower',
@@ -127,4 +128,37 @@ Wiring.siteParts.fit = (function () {
       prims: [{ pipe: { rIn: rp.tower.stubIn, rOut: rp.tower.stubOut, a: [0, rp.towerY, 168], b: [0, rp.towerY, rp.tower.end] } }]
     }
   ];
+
+  // The evolved fittings (tools/fitgen-run.js, projects/lh-mvp/fitgen.js) replace the fittings
+  // of assembly 4 and the first return channel; those stay on the Earlier air fittings layer.
+  const REPLACED = ['fit-inline', 'fit-y-branch', 'fit-ring-channel', 'fit-mirror-line', 'fit-mirror-line-cap', 'fit-return-channel'];
+  const evolved = Wiring.fitgenParts || [];
+  if (!evolved.length) return list;
+  list.forEach((p) => {
+    if (REPLACED.includes(p.id)) Object.assign(p, { layer: 'earlier-fittings', kicker: 'Earlier air fitting (replaced by the evolved ones)' });
+  });
+  const LABEL = {
+    'supply-riser': 'Supply riser, evolved (blue ASA): from the hose stub up and round the annulus to the manifold',
+    'supply-manifold': 'Supply manifold under the bearing housing, evolved (blue ASA): open top over the two kidneys',
+    'head-gallery': 'Head gallery on the head floor, evolved (blue ASA): open bottom over the six kidneys, takes the air round to the window at any angle',
+    'head-nozzle': 'Pane nozzle, evolved (blue ASA): from the gallery up to the slot under the pane',
+    'head-camera': 'Camera branch, evolved (blue ASA): from the gallery down the free ring r 75..92 to the a9 III',
+    'return-collector': 'Return collector, evolved (red ASA): from the tower bottom to the conduit stub'
+  };
+  evolved.forEach((e) => {
+    const ret = e.problem === 'return';
+    list.push({
+      id: `fitgen-${e.id}`, group: e.frame === 'rotating' ? 'head' : 'tower', moves: e.frame, lift: P.dz,
+      model: { file: e.file }, bbox: e.bbox, material: ret ? 'pps-return' : 'pps-supply', colour: ret ? '#c0504d' : blue,
+      kicker: 'Evolved air fitting', label: LABEL[e.id] || e.id,
+      dims: `design ${e.design}: ${e.dp} Pa at ${e.q} m3/h for its problem (${e.problem}); ${e.pieces} piece(s) for the H2D, spine ${e.length} mm; wall 2 mm`
+    });
+  });
+  list.push({
+    id: 'fitgen-supply-stub', group: 'tower', moves: 'stationary', material: 'pps-supply', colour: blue, kicker: 'Evolved air fitting',
+    label: 'Supply stub D100 x 2 (blue ASA) through the D120 opening, the hose slides on it',
+    dims: `D${2 * hp.tower.stubOut} x ${hp.tower.stubOut - hp.tower.stubIn} at Y ${hp.towerY}, r 170..${hp.tower.end}; the riser's socket takes it inside the lining`,
+    prims: [{ pipe: { rIn: hp.tower.stubIn, rOut: hp.tower.stubOut, a: [0, hp.towerY, 170], b: [0, hp.towerY, hp.tower.end] } }]
+  });
+  return list;
 })();

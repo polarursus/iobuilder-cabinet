@@ -789,6 +789,102 @@
     "ratio": 0.0903
    }
   },
+  "TOWER_FITGEN/head-camera.glb": {
+   "source": "evolved air fitting head-s3 (tools/fitgen-run.js, lh-mvp)",
+   "hash": "bc599b38d375de2b2cda85c92264cdb2ea6a2e8e6f0c72e3233d6c5333268b49",
+   "bytes": 727892,
+   "triangles": 40000,
+   "min": [
+    -12.299123764038086,
+    640.7564086914062,
+    -147.5956268310547
+   ],
+   "max": [
+    39.66703414916992,
+    910.2157592773438,
+    -75.35777282714844
+   ]
+  },
+  "TOWER_FITGEN/head-gallery.glb": {
+   "source": "evolved air fitting head-s3 (tools/fitgen-run.js, lh-mvp)",
+   "hash": "cad1ebcfd3f4b8a72f3ed48d734dc26e86e161f2318dfaa16f98f1815d5fb678",
+   "bytes": 761040,
+   "triangles": 40000,
+   "min": [
+    -181.9204559326172,
+    883.0032958984375,
+    -182.00469970703125
+   ],
+   "max": [
+    181.92745971679688,
+    931.2459716796875,
+    163.65658569335938
+   ]
+  },
+  "TOWER_FITGEN/head-nozzle.glb": {
+   "source": "evolved air fitting head-s3 (tools/fitgen-run.js, lh-mvp)",
+   "hash": "6408896378f177be64b8e38f8cf3b4e87283252a60d31548fc8324eafcabbe15",
+   "bytes": 807232,
+   "triangles": 40000,
+   "min": [
+    -61.70656204223633,
+    891.3544921875,
+    -197.42037963867188
+   ],
+   "max": [
+    61.70656204223633,
+    966.1355590820312,
+    -142.43643188476562
+   ]
+  },
+  "TOWER_FITGEN/return-collector.glb": {
+   "source": "evolved air fitting return-s1 (tools/fitgen-run.js, lh-mvp)",
+   "hash": "14e06b1a6b4db66f93085a4466a5a6071a9108aa7509b0fce5904d479300859d",
+   "bytes": 742540,
+   "triangles": 40000,
+   "min": [
+    -52.212677001953125,
+    253.74073791503906,
+    112.89196014404297
+   ],
+   "max": [
+    53.628997802734375,
+    494.50537109375,
+    175.02552795410156
+   ]
+  },
+  "TOWER_FITGEN/supply-manifold.glb": {
+   "source": "evolved air fitting supply-s1 (tools/fitgen-run.js, lh-mvp)",
+   "hash": "1d84e02938f5f2aab46c9d3d084b99fbf146d8fbbdfd4631bd66794064c98cc2",
+   "bytes": 740932,
+   "triangles": 40000,
+   "min": [
+    -135.0433349609375,
+    809.195556640625,
+    -166.5072479248047
+   ],
+   "max": [
+    135.04327392578125,
+    837.2030029296875,
+    -77.87277221679688
+   ]
+  },
+  "TOWER_FITGEN/supply-riser.glb": {
+   "source": "evolved air fitting supply-s1 (tools/fitgen-run.js, lh-mvp)",
+   "hash": "dae36679cc986c51b57f34220e525f826f48c65ec07a570438af81142ed45c90",
+   "bytes": 783644,
+   "triangles": 40000,
+   "min": [
+    -49.53453826904297,
+    573.42236328125,
+    -144.73025512695312
+   ],
+   "max": [
+    150.60499572753906,
+    814.3637084960938,
+    178.7029266357422
+   ]
+  },
   "TOWER_LH-POC-ASSY3/poc-bearing-housing.glb": {
    "source": "TOWER_LH-POC-ASSY3/assy3-2026-10-12.step",
    "split": "poc-bearing-housing",

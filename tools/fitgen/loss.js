@@ -46,9 +46,11 @@ function darcy(re, dh) {
   return lam * (1 - w) + turb * w;
 }
 
-// Idelchik: a smooth 90 deg bend, by its centreline radius over the hydraulic diameter.
+// Idelchik: a smooth 90 deg bend, by its centreline radius over the hydraulic diameter; no
+// more than a sharp mitred elbow (about 1.2) however tight.
 function bend90(rOverD) {
-  return rOverD >= 1 ? 0.21 / Math.sqrt(rOverD) : 0.21 / Math.pow(Math.max(rOverD, 0.3), 2.5);
+  if (rOverD >= 1) return 0.21 / Math.sqrt(rOverD);
+  return Math.min(1.2, 0.21 / Math.pow(Math.max(rOverD, 0.05), 2.5));
 }
 
 // opts: { friction, bends, area, exit } (each default true), kInlet (default 0).

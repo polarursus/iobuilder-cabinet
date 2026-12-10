@@ -50,3 +50,12 @@ test('sections under the minimum half-width are penalised', () => {
   assert.ok(sectionPenalty(thin, 6) > 0);
   assert.strictEqual(sectionPenalty(thin, 4), 0);
 });
+
+test('a bend tighter than the duct is wide is penalised', () => {
+  const { foldPenalty } = require('../constraints.js');
+  const pts = (R) => { const out = []; for (let i = 0; i <= 8; i++) { const th = (Math.PI / 2) * (i / 8); out.push([R - R * Math.cos(th), 0, R * Math.sin(th)]); } return out; };
+  const tight = branch({ points: pts(20), sections: round(30), wall: 2, normal: 'up' });
+  const easy = branch({ points: pts(100), sections: round(30), wall: 2, normal: 'up' });
+  assert.ok(foldPenalty(tight).penalty > 0);
+  assert.strictEqual(foldPenalty(easy).penalty, 0);
+});

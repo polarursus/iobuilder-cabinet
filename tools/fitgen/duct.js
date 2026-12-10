@@ -41,12 +41,23 @@ function branch(spec) {
   const len = [0];
   for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(...sub(pts[i], pts[i - 1])));
   const L = len[len.length - 1];
+  // Section frame: the hint projected across the tangent where it stands clear of it, else the
+  // previous frame carried along (parallel transport), blended in between, so the section does
+  // not flip where the spine runs along the hint (a radial stub with a radial hint).
+  let prev = null;
   const samples = pts.map((p, i) => {
     const t = norm(sub(pts[Math.min(i + 1, pts.length - 1)], pts[Math.max(i - 1, 0)]));
-    let nv = normalHint(spec.normal || 'radial', p);
-    nv = sub(nv, t.map((v) => v * dot(nv, t)));
-    if (Math.hypot(...nv) < 1e-6) nv = Math.abs(t[1]) < 0.9 ? cross(t, [0, 1, 0]) : cross(t, [1, 0, 0]);
+    const hint = normalHint(spec.normal || 'radial', p);
+    const hp = sub(hint, t.map((v) => v * dot(hint, t)));
+    const m = Math.hypot(...hp);
+    let carried = prev ? sub(prev, t.map((v) => v * dot(prev, t))) : null;
+    if (!carried || Math.hypot(...carried) < 1e-6) carried = Math.abs(t[1]) < 0.9 ? cross(t, [0, 1, 0]) : cross(t, [1, 0, 0]);
+    carried = norm(carried);
+    const w = Math.max(0, Math.min(1, (m - 0.25) / 0.35));
+    let nv = m > 1e-6 ? hp.map((v, j) => (w * v) / m + (1 - w) * carried[j]) : carried;
+    if (Math.hypot(...nv) < 1e-6) nv = carried;
     nv = norm(nv);
+    prev = nv;
     const sec = sectionAt(spec.sections, L > 0 ? len[i] / L : 0);
     return { p, s: len[i], t, nv, bv: cross(t, nv), a: sec.a, b: sec.b, n: sec.n };
   });
@@ -128,23 +139,26 @@ function field(branches, opts) {
     const S = br.samples;
     const first = S[0];
     const last = S[S.length - 1];
-    const fc = first.t.map((v) => -v);
-    const lt = last.t;
-    const endOff = [br.ends[0] === 'closed' ? 0 : h + 1, br.ends[1] === 'closed' ? 0 : h + 1];
+    // At the branch's ends an open end lets the air out past the end plane (the wall stops
+    // there), a closed end keeps the wall across it. Between segments each runs ov past the
+    // joint, so the union has no seam (a min of touching pieces is zero on their shared face).
+    const airOff = [br.ends[0] === 'closed' ? 0 : h + 1, br.ends[1] === 'closed' ? 0 : h + 1];
     const wallOff = [br.ends[0] === 'closed' ? br.wall : 0, br.ends[1] === 'closed' ? br.wall : 0];
+    const ov = 2 * h;
     for (let i = 0; i + 1 < S.length; i++) {
+      const isFirst = i === 0;
+      const isLast = i + 2 === S.length;
       const A = S[i];
       const B = S[i + 1];
       const ab = sub(B.p, A.p);
       const segL = Math.hypot(ab[0], ab[1], ab[2]);
       if (segL < 1e-9) continue;
       const e = ab.map((v) => v / segL);
-      // The segment's own frame and section: the mean of its ends (segments are short).
+      // The segment's own frame (the mean of its ends: segments are short); the section changes
+      // along it, so neighbouring segments meet without a step.
       const nv = norm([0, 1, 2].map((j) => A.nv[j] + B.nv[j]));
       const bv = norm([0, 1, 2].map((j) => A.bv[j] + B.bv[j]));
-      const sa = (A.a + B.a) / 2;
-      const sb = (A.b + B.b) / 2;
-      const sn = (A.n + B.n) / 2;
+
       const r = Math.max(A.a, A.b, B.a, B.b) + br.wall + 3 * h;
       const l0 = [0, 1, 2].map((j) => Math.max(0, Math.floor((Math.min(A.p[j], B.p[j]) - r - origin[j]) / h)));
       const l1 = [0, 1, 2].map((j) => Math.min(dims[j] - 1, Math.ceil((Math.max(A.p[j], B.p[j]) + r - origin[j]) / h)));
@@ -165,15 +179,12 @@ function field(branches, opts) {
             const u = px * bv[0] + py * bv[1] + pz * bv[2];
             const v = px * nv[0] + py * nv[1] + pz * nv[2];
             const rho = Math.hypot(u, v);
-            let d = rho - radiusToward(sa, sb, sn, u, v);
-            if (along < 0) d = Math.max(d, -along);
-            else if (along > segL) d = Math.max(d, along - segL);
-            // End planes: an open end lets the air out past the plane (the wall stops there);
-            // a closed end keeps the wall across it.
-            const cs = (qx - first.p[0]) * fc[0] + (qy - first.p[1]) * fc[1] + (qz - first.p[2]) * fc[2];
-            const ce = (qx - last.p[0]) * lt[0] + (qy - last.p[1]) * lt[1] + (qz - last.p[2]) * lt[2];
-            const dAir = Math.max(d, cs - endOff[0], ce - endOff[1]);
-            const dOut = Math.max(d - br.wall, cs - wallOff[0], ce - wallOff[1]);
+            const f = t / segL;
+            const d = rho - radiusToward(A.a + (B.a - A.a) * f, A.b + (B.b - A.b) * f, A.n + (B.n - A.n) * f, u, v);
+            const bs = -along;
+            const be = along - segL;
+            const dAir = Math.max(d, bs - (isFirst ? airOff[0] : ov), be - (isLast ? airOff[1] : ov));
+            const dOut = Math.max(d - br.wall, bs - (isFirst ? wallOff[0] : ov), be - (isLast ? wallOff[1] : ov));
             const c = ii + nx * (jj + ny * k);
             if (dAir < bAir[c]) bAir[c] = dAir;
             if (dOut < bOut[c]) bOut[c] = dOut;

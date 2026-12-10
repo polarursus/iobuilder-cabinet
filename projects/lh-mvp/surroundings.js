@@ -40,6 +40,7 @@ Wiring.surroundings = (function () {
       { key: 'scan-optics', title: 'Scanned optics', on: true, icon: 'mdi-camera-iris' },
       { key: 'poc-optics', title: 'PoC optics', on: false, icon: 'mdi-camera-outline' },
       { key: 'earlier-tower', title: 'Earlier tower', on: false, icon: 'mdi-history' },
+      { key: 'earlier-fittings', title: 'Earlier air fittings', on: false, icon: 'mdi-history' },
       { key: 'mi-placeholder', title: 'New tower camera placeholder', on: false, icon: 'mdi-cube-outline' }
     ],
     notes: Wiring.towerNotes.notes,
