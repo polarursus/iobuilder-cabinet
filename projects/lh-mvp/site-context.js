@@ -15,32 +15,54 @@ Wiring.siteParts.context = (function () {
   const parts = [];
   const add = (p) => parts.push(Object.assign({ group: 'box', moves: 'stationary', kicker: 'Site, beside the box' }, p));
 
-  // Base frame: 60 x 60 legs and top beams under the box (its top at the box bottom, the flood
-  // gap), legs and beams under the climate unit with the cradle shelf.
+  // Base frame on four legs (user 2026-12-10): 60 x 60 legs and top beams under the box (its top
+  // at the box bottom, the flood gap), each leg on a foot plate held on four M12 rods by locked
+  // nut pairs under and over it (site.js anchor.frame); the climate unit's cradle is cantilevered
+  // from the far legs. Threaded rods and nuts drawn as round bars (nuts as their across-flats
+  // circle).
+  const AF = S.anchor.frame;
+  const AT = S.anchor.tower;
+  const footTop = AF.gap + AF.plateT;
   const sq = (x, z, y0, y1, s = 60) => ({ box: [x - s / 2, x + s / 2, y0, y1, z - s / 2, z + s / 2] });
-  const foot = (x, z) => ({ box: [x - 60, x + 60, 0, 8, z - 60, z + 60] });
+  const rodSet = (A, x, z, y0, y1) => {
+    const out = [{ cyl: { r: A.rod / 2, a: [x, 0, z], b: [x, y1 + A.washer + 2 * A.nutH + 6, z] } }];
+    const nut = (ya, yb) => out.push({ cyl: { r: A.nutAF / 2, a: [x, ya, z], b: [x, yb, z] } });
+    nut(y0 - 2 * A.nutH, y0 - A.nutH);
+    nut(y0 - A.nutH, y0);
+    out.push({ cyl: { r: A.nutAF / 2 + 3, a: [x, y1, z], b: [x, y1 + A.washer, z] } });
+    nut(y1 + A.washer, y1 + A.washer + A.nutH);
+    nut(y1 + A.washer + A.nutH, y1 + A.washer + 2 * A.nutH);
+    return out;
+  };
   const legsZ = [B.z0 + 30, B.z1 - 30];
+  const legsX = [-hx + 30, hx - 30];
   const frame = [];
-  [-hx + 30, hx - 30].forEach((x) => legsZ.forEach((z) => frame.push(sq(x, z, 0, B.base - 60), foot(x, z))));
-  [-hx + 30, hx - 30].forEach((x) => frame.push({ box: [x - 30, x + 30, B.base - 60, B.base, B.z0, B.z1] }));
+  const feet = [];
+  const rods = [];
+  legsX.forEach((x) => legsZ.forEach((z) => {
+    frame.push(sq(x, z, footTop, B.base - 60));
+    feet.push({ box: [x - AF.plate / 2, x + AF.plate / 2, AF.gap, footTop, z - AF.plate / 2, z + AF.plate / 2] });
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([i, k]) => rods.push(...rodSet(AF, x + i * AF.pitch / 2, z + k * AF.pitch / 2, AF.gap, footTop)));
+  }));
+  legsX.forEach((x) => frame.push({ box: [x - 30, x + 30, B.base - 60, B.base, B.z0, B.z1] }));
   legsZ.forEach((z) => frame.push({ box: [-hx, hx, B.base - 60, B.base, z - 30, z + 30] }));
-  add({ id: 'site-base-frame', material: 'galvanised', label: 'Galvanised base frame', colour: '#a9afb4', dims: `60x60 SHS, top at Y ${B.base} (flood gap under the box)`, prims: frame });
+  add({ id: 'site-base-frame', material: 'galvanised', label: 'Galvanised base frame on four legs', colour: '#a9afb4', dims: `60x60 SHS, top at Y ${B.base} (flood gap under the box); legs on ${AF.plate} x ${AF.plate} x ${AF.plateT} foot plates at Y ${AF.gap}..${footTop}`, prims: frame.concat(feet) });
+  add({
+    id: 'site-anchors', material: 'galvanised', label: 'Anchors: threaded rods with locked nut pairs under and over the plates', colour: '#8e959c',
+    dims: `base frame: 16 x M${AF.rod} rods, four per foot plate on a ${AF.pitch} mm square (holes D${AF.rod + 2}), the plates ${AF.gap} mm over the ground on the lower nuts; tower: 4 x M${AT.rod} rods in the base plate's D24 corner holes (+-188, +-188), the plate ${AT.gap} mm over the ground; the gaps grouted. Rods set in the ground with chemical anchors (embedment open)`,
+    prims: rods.concat(...AT.holes.map(([u, v]) => rodSet(AT, v, u, AT.gap, AT.gap + 15)))
+  });
 
-  // The unit hangs below the box bottom when its shelf is under the frame top: the cradle
-  // beams then run under the shelf from the side of the frame legs, and the unit's lowest pair
-  // of fixing holes (25 mm over its bottom) lands on the outer face of the frame's top beam.
+  // The climate unit hangs below the box bottom: its shelf rests on two arms cantilevered from the
+  // far legs under it (no legs of its own), and the unit's lowest pair of fixing holes (25 mm
+  // over its bottom) lands on the outer face of the frame's far top beam.
   const acZ1 = B.z1 + A.d;
   const shelf = B.base + A.bottom;
-  const beamTop = Math.min(B.base, shelf - 8);
-  const cx = A.zEnc + A.w / 2 - B.d / 2;
+  const armTop = Math.min(B.base, shelf - 8);
   const cradle = [];
-  [cx - A.w / 2 + 20, cx + A.w / 2 - 20].forEach((x) => {
-    cradle.push({ box: [x - 30, x + 30, beamTop - 60, beamTop, beamTop < B.base ? B.z1 : B.z1 - 30, acZ1 + 20] });
-    cradle.push(sq(x, acZ1 - 10, 0, beamTop - 60), foot(x, acZ1 - 10));
-    if (shelf - 8 > beamTop) cradle.push({ box: [x - 20, x + 20, beamTop, shelf - 8, acZ1 - 40, acZ1] });
-  });
-  cradle.push({ box: [cx - A.w / 2 - 10, cx + A.w / 2 + 10, shelf - 8, shelf, B.z1, acZ1 + 10] });
-  add({ id: 'site-ac-cradle', material: 'galvanised', label: 'Cradle for the climate unit', colour: '#a9afb4', dims: `shelf at Y ${shelf}`, prims: cradle });
+  legsX.forEach((x) => cradle.push({ box: [x - 30, x + 30, armTop - 60, armTop, B.z1, acZ1 + 20] }));
+  cradle.push({ box: [-hx, hx, shelf - 8, shelf, B.z1, acZ1 + 10] });
+  add({ id: 'site-ac-cradle', material: 'galvanised', label: 'Cradle for the climate unit, cantilevered from the base frame', colour: '#a9afb4', dims: `two 60 x 60 arms from the far legs, shelf at Y ${shelf}`, prims: cradle });
 
   // Sun shield 40 mm off the box: roof (also over the unit), back, tower side with the hose and
   // conduit holes. No shield on the door side: it would cover the door (open item).
@@ -139,7 +161,7 @@ Wiring.siteParts.context = (function () {
   const footprint = { x0: fx0, x1: fx1, z0: fz0, z1: fz1, w: fw, l: fl, area: (fw * fl) / 1e6 };
   add({
     id: 'site-footprint', label: 'Footprint of the unit (plan outline)', colour: '#2f78b7', layer: 'footprint', edges: false, kicker: 'Site',
-    dims: `${fw} x ${fl} mm = ${footprint.area.toFixed(2)} m2 (tower, box with the sun shield, climate unit); on the ground: tower base plate ${plate} x ${plate}, base frame feet 120 x 120`,
+    dims: `${fw} x ${fl} mm = ${footprint.area.toFixed(2)} m2 (tower, box with the sun shield, climate unit); on the ground: tower base plate ${plate} x ${plate}, base frame foot plates 140 x 140`,
     prims: [
       { box: [fx0, fx1, 0, 1, fz0, fz0 + band] }, { box: [fx0, fx1, 0, 1, fz1 - band, fz1] },
       { box: [fx0, fx0 + band, 0, 1, fz0, fz1] }, { box: [fx1 - band, fx1, 0, 1, fz0, fz1] },

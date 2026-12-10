@@ -19,12 +19,20 @@ Wiring.site = (function () {
   // The new tower (MI 24678, iteration of 2026-12-10) in the frame its parts were converted in (shared with
   // tower assembly 4 by the 61840): the underside of its 450 x 450 base plate, the window
   // centre and the centres of its two openings towards the box (D120 supply, D110 return,
-  // measured on the model). It stands with the base plate on the ground (user 2026-12-10: no
-  // base under it), so the window centre is the lens height.
+  // measured on the model). It stands with the base plate on its levelling nuts 40 mm over the
+  // ground (anchor.tower.gap; user 2026-12-10: no plinth under it, rods with locked nuts).
   // hoodR: the rain hood's farthest vertex from the axis, the farthest point of the turning head.
   const mi = { floor: 218.7, lens: 1056.7, supplyY: 623.7, returnY: 338.7, plate: 450, headR: 209.5, hoodR: 292.5, tubeR: 184 };
-  const lensHeight = Math.round((mi.lens - mi.floor) * 10) / 10;
-  const miY = (y) => Math.round((y - mi.floor) * 10) / 10;
+  // Anchoring (user 2026-12-10): threaded rods, two nuts locked against each other under and over
+  // each base plate. The nuts under it level the plate and hold it off the ground by the gap,
+  // which is grouted: the tower's base plate on M20 rods in its four D24 corner holes (gap 40), the
+  // base frame's foot plates on M12 rods (gap 30).
+  const anchor = {
+    tower: { rod: 20, nutH: 16, nutAF: 30, washer: 3, gap: 40, holes: [[188, 188], [-188, 188], [188, -188], [-188, -188]] },
+    frame: { rod: 12, nutH: 10, nutAF: 19, washer: 2.5, gap: 30, plate: 140, plateT: 10, pitch: 100 }
+  };
+  const lensHeight = Math.round((mi.lens - mi.floor + anchor.tower.gap) * 10) / 10;
+  const miY = (y) => Math.round((y - mi.floor + anchor.tower.gap) * 10) / 10;
 
   // Box: Schneider Spacial S3D NSYS3D8640P, 800 x 600 x 400 (H x W x D), its bottom on the base
   // frame at the reserve height (flood gap, IP66 is not immersion-proof).
@@ -98,7 +106,7 @@ Wiring.site = (function () {
   const encZ = (siteX) => siteX + box.d / 2;
 
   return {
-    reserve, lensHeight, mi, tower, box, ac, ports, stubs, run, duct, booster, encY, encZ,
+    reserve, anchor, lensHeight, mi, tower, box, ac, ports, stubs, run, duct, booster, encY, encZ,
     frame: { rotY: -90, offset: [box.z1, -box.base, box.d / 2] }
   };
 })();
