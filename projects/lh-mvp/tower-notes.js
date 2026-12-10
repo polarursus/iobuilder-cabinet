@@ -180,7 +180,7 @@ Wiring.towerNotes = (function () {
       'Drive bay: the main tube bottom leaves 155 mm under the tube base disc; KOFON KBG-MC-20 (fits) or -25 (needs an opening into the base), the motor, the bottom deck, TB3 and the cable loop to place again.',
       'Box side: the supply hose to D100 (bulkhead and booster stack) and the return to D80, and their spacing on the box wall; or a 100 / 80 reducer at the box.',
       'Roof lining: the mirror\'s back edge stands 11 mm under the 2 mm roof: 10 mm lining there, or none.',
-      'Air study and thermal network: to redo for the assembly 4 air path (the runs on file are for the tower before it).',
+      'Air study: the 3D runs on file are for the new tower on the ground as drawn on 2026-12-10 (no lining, the fitted supply duct, the feed lumped from the Y branch top); the stage 1 network behind the estimates between the runs still describes the tower before assembly 4. Run again after the lining, the duct and the window details are drawn.',
       `Bottom reserve: is ${S.reserve} mm with no openings, entries or electrical parts below it right?`,
       'Sun shield on the box door side: left out, because it would cover the door.',
       'a9 III body in the PoC camera space: about 9 mm deeper than the a7 III, about 12 mm free above the tube base disc; check on the real body.',
