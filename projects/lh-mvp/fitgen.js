@@ -7,7 +7,7 @@ Wiring.fitgenParts = [
  {
   "id": "supply-manifold",
   "problem": "supply",
-  "design": "supply-s1",
+  "design": "supply-left-s2",
   "frame": "stationary",
   "file": "TOWER_FITGEN/supply-manifold.glb",
   "bbox": [
@@ -23,32 +23,32 @@ Wiring.fitgenParts = [
    ]
   ],
   "q": 40,
-  "dp": 20.5,
+  "dp": 17.2,
   "pieces": 1,
   "length": 285
  },
  {
   "id": "supply-riser",
   "problem": "supply",
-  "design": "supply-s1",
+  "design": "supply-left-s2",
   "frame": "stationary",
   "file": "TOWER_FITGEN/supply-riser.glb",
   "bbox": [
    [
-    -49.5,
-    573.4,
-    -144.7
+    -154,
+    573,
+    -127.6
    ],
    [
-    150.6,
+    50.8,
     814.4,
-    178.7
+    179.3
    ]
   ],
   "q": 40,
-  "dp": 20.5,
+  "dp": 17.2,
   "pieces": 2,
-  "length": 471
+  "length": 426
  },
  {
   "id": "head-camera",
@@ -143,3 +143,37 @@ Wiring.fitgenParts = [
   "length": 230
  }
 ];
+Wiring.fitgenLaw = {
+ "head": {
+  "design": "head-s3",
+  "q": 40,
+  "dpHome": 68.7,
+  "transfer": 13.2,
+  "cameraShare": 0.1,
+  "slot": {
+   "w": 113,
+   "t": 9.4,
+   "y": 966,
+   "z": -190
+  },
+  "camera": {
+   "phi": 180.2,
+   "y": 641.075,
+   "r": 83,
+   "half": 9.992
+  }
+ },
+ "return": {
+  "design": "return-s1",
+  "inlet": [
+   0.7,
+   253.993,
+   133.2
+  ],
+  "half": 53.1
+ },
+ "kidneys": {
+  "q": 40,
+  "dp": 12.6
+ }
+};

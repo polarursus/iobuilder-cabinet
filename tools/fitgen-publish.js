@@ -38,6 +38,13 @@ const parts = [];
     // The 1 mm surface net is far too dense for the view: decimated to about TRIANGLES.
     execFileSync('/opt/blender/blender', ['-b', '--factory-startup', '--python', path.join(ROOT, 'tools', 'glb-reduce.py'), '--', path.join(dir, f), path.join(ROOT, 'cad', rel), String(TRIANGLES)], { stdio: 'ignore' });
     execFileSync('node', [path.join(ROOT, 'tools', 'model-index.js'), rel, `evolved air fitting ${tag} (tools/fitgen-run.js, ${project})`], { stdio: 'inherit' });
+    const airSrc = path.join(dir, 'air', `${id}-air.glb`);
+    if (fs.existsSync(airSrc)) {
+      const airRel = `${dirRel}/air/${id}-air.glb`;
+      fs.mkdirSync(path.join(ROOT, 'cad', dirRel, 'air'), { recursive: true });
+      execFileSync('/opt/blender/blender', ['-b', '--factory-startup', '--python', path.join(ROOT, 'tools', 'glb-reduce.py'), '--', airSrc, path.join(ROOT, 'cad', airRel), String(TRIANGLES / 2)], { stdio: 'ignore' });
+      execFileSync('node', [path.join(ROOT, 'tools', 'model-index.js'), airRel, `air inside the evolved fitting ${tag} (tools/fitgen-run.js, ${project}; air model only)`], { stdio: 'inherit' });
+    }
     const frame = problem === 'head' ? 'rotating' : 'stationary';
     parts.push({ id, problem, design: tag, frame, file: rel, bbox: glbBounds(path.join(ROOT, 'cad', rel)), q: best.q, dp: best.report.dp, report: best.report.parts[id] || {} });
   });
@@ -49,6 +56,30 @@ const header = `window.Wiring = window.Wiring || {};
 // tools/fitgen-run.js; do not edit): GLBs in cad/${dirRel}/ in the chain frame of the new tower
 // (lift Wiring.towerParams.dz), the design's pressure drop at its flow q (m3/h).
 `;
-const body = `Wiring.fitgenParts = ${JSON.stringify(parts.map(({ report, ...p }) => Object.assign(p, { pieces: report.pieces, length: report.length })), null, 1)};\n`;
+// The head's lumped law for the air model (tower-sim.js): the drop from the manifold's top
+// through the kidneys, the gallery and the nozzle at the head's home angle, the camera branch's
+// share, where the slot and the camera branch end.
+const law = {};
+const headTag = fs.existsSync(path.join(out, 'head', 'best.txt')) && fs.readFileSync(path.join(out, 'head', 'best.txt'), 'utf8').trim();
+const supplyTag = fs.existsSync(path.join(out, 'supply', 'best.txt')) && fs.readFileSync(path.join(out, 'supply', 'best.txt'), 'utf8').trim();
+if (headTag) {
+  const hb = JSON.parse(fs.readFileSync(path.join(out, 'head', headTag, 'best.json'), 'utf8'));
+  const home = hb.report.perTheta.find((t) => t.theta === 0);
+  const g = hb.genes;
+  law.head = { design: headTag, q: hb.q, dpHome: home.dp, transfer: home.transfer, cameraShare: home.cameraShare, slot: hb.report.slot, camera: { phi: +(g.phc + g.d4).toFixed(1), y: g.yo, r: 83, half: g.ac } };
+}
+const returnTag = fs.existsSync(path.join(out, 'return', 'best.txt')) && fs.readFileSync(path.join(out, 'return', 'best.txt'), 'utf8').trim();
+if (returnTag) {
+  const rb = JSON.parse(fs.readFileSync(path.join(out, 'return', returnTag, 'best.json'), 'utf8'));
+  const g = rb.genes;
+  const D = Math.PI / 180;
+  // The bell mouth at the bottom: centre (chain frame) and the outer half-extent.
+  law.return = { design: returnTag, inlet: [+(g.rs * Math.sin(g.ps * D)).toFixed(1), g.ys, +(g.rs * Math.cos(g.ps * D)).toFixed(1)], half: +(Math.max(g.a1 + 6, g.b1 + 4) + 2).toFixed(1) };
+}
+if (supplyTag) {
+  const sb = JSON.parse(fs.readFileSync(path.join(out, 'supply', supplyTag, 'best.json'), 'utf8'));
+  law.kidneys = { q: sb.q, dp: sb.report.kidneys };
+}
+const body = `Wiring.fitgenParts = ${JSON.stringify(parts.map(({ report, ...p }) => Object.assign(p, { pieces: report.pieces, length: report.length })), null, 1)};\nWiring.fitgenLaw = ${JSON.stringify(law, null, 1)};\n`;
 fs.writeFileSync(path.join(ROOT, 'projects', project, 'fitgen.js'), header + body);
 console.log(`${parts.length} parts published to cad/${dirRel} and projects/${project}/fitgen.js`);

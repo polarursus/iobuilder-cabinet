@@ -88,7 +88,7 @@ function build(opts) {
 
   const log = [];
   cfg.steps.forEach((step) => {
-    if (step.part && !step.paint) {
+    if (step.part && !step.paint && !step.shell) {
       // A site part: its model (step.model: another file, such as a light copy; step.fill: the
       // voxeliser's options) or its primitives (step.materialOf: sim material by the
       // primitive's own material, else step.material); step.clip keeps only the cells whose
@@ -133,6 +133,41 @@ function build(opts) {
         eachInside(grid, [spec], minT, (c) => { mat[c] = m; part[c] = pid; count++; });
       });
       log.push(`${step.label}: ${count} cells ${step.material}`);
+    } else if (step.shell) {
+      // Thin ducts from their air (closed models, step.shell: files under cad/ in the frame of
+      // site part step.part): the cells of the joined air become air, the cells round it (26
+      // neighbours) the duct's wall, a closed layer at any cell size, its conductivity scaled
+      // by the real wall over the cell (step.wall mm); step.open (prims) keeps the open ends free.
+      const p = byId.get(step.part);
+      if (!p) {
+        log.push(`WARNING: no site part ${step.part}, skipped`);
+        return;
+      }
+      const pid = partId(step.id || p.id, step.label || p.label);
+      const inAir = new Uint8Array(n);
+      const airCells = [];
+      step.shell.forEach((file) => glb.cells(path.join(cadDir, file), grid, p.lift || 0).forEach((c) => { if (!inAir[c]) { inAir[c] = 1; airCells.push(c); } }));
+      const m = matId(step.material, Math.min(1, (step.wall || 2) / h));
+      const nxy = grid.nx * grid.ny;
+      // Open ends (step.open, prims): no wall there.
+      const open = new Uint8Array(n);
+      if (step.open) eachInside(grid, step.open, 0, (c) => { open[c] = 1; });
+      let walls = 0;
+      airCells.forEach((c) => {
+        const i = c % grid.nx;
+        const j = Math.floor(c / grid.nx) % grid.ny;
+        const k = Math.floor(c / nxy);
+        for (let dk = -1; dk <= 1; dk++) for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+          const ii = i + di;
+          const jj = j + dj;
+          const kk = k + dk;
+          if (ii < 0 || jj < 0 || kk < 0 || ii >= grid.nx || jj >= grid.ny || kk >= grid.nz) continue;
+          const nb = ii + grid.nx * (jj + grid.ny * kk);
+          if (!inAir[nb] && !open[nb] && part[nb] !== pid) { mat[nb] = m; part[nb] = pid; walls++; }
+        }
+      });
+      airCells.forEach((c) => { mat[c] = AIR; part[c] = 0; });
+      log.push(`${step.id || p.id}: ${walls} wall cells ${step.material}, ${airCells.length} air cells inside`);
     } else if (step.carve) {
       let count = 0;
       eachInside(grid, step.carve, 0, (c) => { mat[c] = AIR; part[c] = 0; count++; });
@@ -352,21 +387,24 @@ function addPatches(res, cfg) {
     if (nb >= 0 && kindOf(mat[nb]) === 'fluid') slot.push(c * 6 + dirFace);
   }
   if (!slot.length) throw new Error('sim grid: no slot face');
-  // Bypass: top faces of the feed block in the ring band and arc at the given height, air above.
+  // Bypass: faces of the feed block in the ring band and arc at the given height with air beyond
+  // them: the top faces (face 3, default) or the ones named by B.face (0..5: -x +x -y +y -z +z).
   const bypass = [];
   if (T.bypass) {
     const B = T.bypass;
+    const bf = B.face === undefined ? 3 : B.face;
+    const off = bf % 2 === 1 ? h / 2 : -h / 2;
     for (let c = 0; c < n; c++) {
       if (kindOf(mat[c]) !== 'solid' || res.materials[mat[c]].base !== 'duct') continue;
       const q = centre(c);
-      if (Math.abs(q[1] + h / 2 - B.y) > h / 2) continue;
+      if (Math.abs(q[1] + off - B.y) > h / 2) continue;
       const r = Math.hypot(q[0], q[2]);
       const phi = Math.atan2(q[0], q[2]) * 180 / Math.PI;
       let d = (phi - B.phi[0]) % 360;
       if (d < 0) d += 360;
       if (r < B.rIn || r > B.rOut || d > B.phi[1]) continue;
-      const nb = neighbour(c, 3);
-      if (nb >= 0 && kindOf(mat[nb]) === 'fluid') bypass.push(c * 6 + 3);
+      const nb = neighbour(c, bf);
+      if (nb >= 0 && kindOf(mat[nb]) === 'fluid') bypass.push(c * 6 + bf);
     }
     if (!bypass.length) throw new Error('sim grid: no bypass face');
   }

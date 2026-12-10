@@ -44,7 +44,15 @@ function branch(spec) {
   // Section frame: the hint projected across the tangent where it stands clear of it, else the
   // previous frame carried along (parallel transport), blended in between, so the section does
   // not flip where the spine runs along the hint (a radial stub with a radial hint).
+  // Where the hint starts out along the spine (a stub along the hint), the frame is seeded from
+  // the first sample where the hint stands clear, so the section keeps its orientation there.
   let prev = null;
+  for (let i = 0; i < pts.length && !prev; i++) {
+    const t = norm(sub(pts[Math.min(i + 1, pts.length - 1)], pts[Math.max(i - 1, 0)]));
+    const hint = normalHint(spec.normal || 'radial', pts[i]);
+    const hp = sub(hint, t.map((v) => v * dot(hint, t)));
+    if (Math.hypot(...hp) > 0.6) prev = norm(hp);
+  }
   const samples = pts.map((p, i) => {
     const t = norm(sub(pts[Math.min(i + 1, pts.length - 1)], pts[Math.max(i - 1, 0)]));
     const hint = normalHint(spec.normal || 'radial', p);

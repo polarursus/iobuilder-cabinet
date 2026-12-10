@@ -45,12 +45,15 @@ async function ask(last) {
   return o;
 }
 
+// The wall of each part (GLB for the view, STL for printing) and its air (GLB, for the air
+// model's lumped duct blocks).
 function meshes(parts, dir, h, colour) {
   parts.forEach((p) => {
     const f = field([p.br], { h, blend: 0 });
     const m = surfaceNets(wallField(f), f.grid);
     writeGlb(m, path.join(dir, `${p.id}.glb`), colour, p.id);
     writeStl(m, path.join(dir, `${p.id}.stl`));
+    writeGlb(surfaceNets(f.air, f.grid), path.join(dir, 'air', `${p.id}-air.glb`), '#9fc5e8', `${p.id}-air`);
   });
 }
 

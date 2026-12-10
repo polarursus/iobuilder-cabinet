@@ -54,7 +54,12 @@ Wiring.siteSim = (function () {
   const paneIn = T.paneIn;
   // Mirror line outlet: the 12 x 140 mm slot of the cap on its cut top (tower-fit.js), drawn as a
   // 'duct' block up to the cap's top whose top faces are the slot.
-  const slot = { half: 70, z0: -170, z1: -158, y1: y(T.mlTop + 2), y0: y(T.mlTop) - 14, area: 0.00168 };
+  // With the evolved fittings (projects/lh-mvp/fitgen.js, --option fittings=old for the earlier
+  // ones) the outlet is the pane nozzle's slot.
+  const FG = OPT.fittings !== 'old' && Wiring.fitgenLaw && Wiring.fitgenLaw.head ? Wiring.fitgenLaw : null;
+  const slot = FG
+    ? { half: FG.head.slot.w / 2, z0: FG.head.slot.z - FG.head.slot.t / 2, z1: FG.head.slot.z + FG.head.slot.t / 2, y1: y(FG.head.slot.y), y0: y(FG.head.slot.y) - 14, area: FG.head.slot.w * FG.head.slot.t * 1e-6 }
+    : { half: 70, z0: -170, z1: -158, y1: y(T.mlTop + 2), y0: y(T.mlTop) - 14, area: 0.00168 };
   // The feed's lumped law dp = R2 Q |Q| (placeholder, from the areas, K / A2): the Y branch's two
   // outlets (2 x about 14 x 80 mm, K 1), the ring channel taking half the flow each way round
   // (about 38 x 40 mm, 0.4 m, K 1.6), the housing's two kidney openings (about 2 x 2900 mm2,
@@ -64,8 +69,15 @@ Wiring.siteSim = (function () {
   const FEED = [[0.00224, 1.0], [0.0015 * 2, 1.6], [0.0058, 1.5], [0.0035, 1.5], [0.004, 1.0], [slot.area, 1.2]];
   const UPSTREAM = 3;
   const lawOf = (list) => 0.5 * 1.16 * list.reduce((sum, [a, k]) => sum + k / (a * a), 0);
-  const feedR2 = lawOf(FEED);
-  const feedRch = 2 * lawOf(FEED.slice(0, UPSTREAM));
+  // Evolved fittings: the head's drop at home (gallery, nozzle and camera branch in parallel),
+  // the overlap of the housing and head floor kidneys and the entry into the housing kidneys,
+  // from tools/fitgen's loss model at its design flow; the joint sees the pressure after the
+  // housing kidneys.
+  const qFg = FG ? FG.head.q / 3600 : 1;
+  // The camera branch's end (site frame), dy above or below it.
+  const camEnd = (dy) => FG ? [FG.head.camera.r * Math.sin(FG.head.camera.phi * Math.PI / 180), y(FG.head.camera.y) + dy, FG.head.camera.r * Math.cos(FG.head.camera.phi * Math.PI / 180)] : null;
+  const feedR2 = FG ? (FG.head.dpHome + FG.head.transfer + FG.kidneys.dp) / (qFg * qFg) : lawOf(FEED);
+  const feedRch = FG ? (2 * FG.kidneys.dp) / (qFg * qFg) : 2 * lawOf(FEED.slice(0, UPSTREAM));
 
   const materials = {
     outside: { kind: 'outside', exposure: 'open' },
@@ -87,7 +99,7 @@ Wiring.siteSim = (function () {
     // Feed as a block (the housing's kidney openings, the mirror line and its outlet): its cells
     // give their heat to the transfer air inside (printed walls; about 0.1 m2 inside; film
     // 10 W/m2K at 40 m3/h, with the flow to the power 0.8: assumptions).
-    duct: { k: 0.2, eps: 0.9, stream: 'transfer', hIn: 10, areaIn: 0.1, qRefM3h: 40 },
+    duct: { k: 0.2, eps: 0.9, stream: 'transfer', hIn: 10, areaIn: FG ? 0.17 : 0.1, qRefM3h: 40 },
     // Rotating tube: stainless 1.4307 (about 15 W/mK), brushed (emittance 0.3 assumed).
     stainless: { k: 15, eps: 0.3 },
     copper: { k: 380, eps: 0.3 },
@@ -322,17 +334,34 @@ Wiring.siteSim = (function () {
     part('mi-window-frame', 'steel'),
     part('mi-window-seat', 'steel'),
     part('mi-pane', 'glass'),
-    // Supply duct (printed ASA): its walls; the air inside belongs to the hose.
-    part('fit-inline', 'plastic'),
-    part('fit-y-branch', 'plastic'),
-    // The ring channel, the housing's window-side kidney openings and the mirror line filled as
-    // the feed block: its cells give their heat to the lumped feed air; the slot is a patch on
-    // its top.
-    { paint: [ring(T.ring.rIn, T.ring.rOut, y(T.ring.y0), y(T.ring.y1))], material: 'duct', label: 'Ring channel (feed, lumped)', part: 'fit-ring-channel' },
-    { paint: [ring(T.housing.rIn, T.housing.rOut, y(T.housing.y0), y(T.housing.y1), { phi: T.housing.phi }), ring(T.housing.rIn, T.housing.rOut, y(T.housing.y0), y(T.housing.y1), { phi: [-180, T.housing.phi[1]] })], material: 'duct', label: 'Bearing housing kidney openings (feed, lumped)', part: 'sim-feed-housing' },
-    part('fit-mirror-line', 'duct', { fill: { slices: 1 } }),
-    part('fit-mirror-line-cap', 'plastic'),
-    { paint: [{ box: [-slot.half, slot.half, slot.y0, slot.y1, slot.z0, slot.z1] }], material: 'duct', label: 'Mirror line outlet (feed block top, placeholder)', part: 'sim-feed-slot' },
+    ...(FG ? [
+      // Evolved supply riser and manifold (printed ASA): their walls; the air inside belongs to
+      // the hose up to the manifold's top under the housing kidneys.
+      { shell: ['TOWER_FITGEN/air/supply-riser-air.glb', 'TOWER_FITGEN/air/supply-manifold-air.glb'], part: 'fitgen-supply-riser', id: 'fitgen-supply', label: 'Supply riser and manifold (evolved, 2 mm ASA)', material: 'plastic', wall: 2 },
+      // The housing's two kidneys, the head floor's six and the head's ducts (gallery, pane nozzle,
+      // camera branch: walls and air) as the feed block: its cells give their heat to the lumped
+      // feed air; the slot and the camera branch's end are its outlets.
+      { paint: [[131, 46], [183, 46]].map((ph) => ring(144, 159, y(838.7), y(872.7), { phi: ph })).concat([[30.5, 46.5], [81, 46], [131.5, 45], [183.5, 45], [233, 46], [283, 46.5]].map((ph) => ring(144, 159, y(872.7), y(881.7), { phi: ph }))), material: 'duct', label: 'Bearing housing and head floor kidneys (feed, lumped)', part: 'sim-feed-kidneys' },
+      ...['head-gallery', 'head-nozzle', 'head-camera'].flatMap((id) => [
+        part(`fitgen-${id}`, 'duct'),
+        part(`fitgen-${id}`, 'duct', { model: `TOWER_FITGEN/air/${id}-air.glb`, id: `fitgen-${id}-air`, label: `${id} air (feed, lumped)` })
+      ]),
+      // The air beyond the two outlets (their models reach a little past their end planes).
+      { carve: [{ box: [-slot.half, slot.half, slot.y1, slot.y1 + 10, slot.z0 - 2, slot.z1 + 2] }], label: 'Above the pane slot' },
+      { carve: [{ cyl: { r: FG.head.camera.half + 4, a: camEnd(-12), b: camEnd(0) } }], label: 'Under the camera branch' }
+    ] : [
+      // Supply duct (printed ASA): its walls; the air inside belongs to the hose.
+      part('fit-inline', 'plastic'),
+      part('fit-y-branch', 'plastic'),
+      // The ring channel, the housing's window-side kidney openings and the mirror line filled as
+      // the feed block: its cells give their heat to the lumped feed air; the slot is a patch on
+      // its top.
+      { paint: [ring(T.ring.rIn, T.ring.rOut, y(T.ring.y0), y(T.ring.y1))], material: 'duct', label: 'Ring channel (feed, lumped)', part: 'fit-ring-channel' },
+      { paint: [ring(T.housing.rIn, T.housing.rOut, y(T.housing.y0), y(T.housing.y1), { phi: T.housing.phi }), ring(T.housing.rIn, T.housing.rOut, y(T.housing.y0), y(T.housing.y1), { phi: [-180, T.housing.phi[1]] })], material: 'duct', label: 'Bearing housing kidney openings (feed, lumped)', part: 'sim-feed-housing' },
+      part('fit-mirror-line', 'duct', { fill: { slices: 1 } }),
+      part('fit-mirror-line-cap', 'plastic'),
+      { paint: [{ box: [-slot.half, slot.half, slot.y0, slot.y1, slot.z0, slot.z1] }], material: 'duct', label: 'Mirror line outlet (feed block top, placeholder)', part: 'sim-feed-slot' },
+    ]),
     part('mount3-mirror-mount', 'aluminium'),
     // The optics are the scans (light copies; tower-poc.js, cad/TOWER_OPTICS_SCAN): the stack's
     // unscanned lens front and rear barrel would flood inside, every cross-section along the axis
@@ -348,9 +377,9 @@ Wiring.siteSim = (function () {
       { pipe: { rIn: rp.rOut, rOut: rp.hole + 1, a: [0, rp.y, T.boreR - 2], b: [0, rp.y, T.tubeR + 2] } }
     ], material: 'epdm', label: 'Seals in the main tube openings (placeholder)', part: 'sim-port-seals' },
     part('fit-return-stub', 'steel'),
-    // Return channel (printed ASA) on the inside of the main tube's wall: the air leaves the
-    // tower bottom through it to the moved return opening.
-    part('fit-return-channel', 'plastic'),
+    // Return collector (evolved) or channel (earlier, printed ASA) on the inside of the main
+    // tube: the air leaves the tower bottom through it to the moved return opening.
+    FG ? { shell: ['TOWER_FITGEN/air/return-collector-air.glb'], part: 'fitgen-return-collector', label: 'Return collector (evolved, 2 mm ASA)', material: 'plastic', wall: 2, open: [{ cyl: { r: FG.return.half + 8, a: [FG.return.inlet[0], y(FG.return.inlet[1]) - 14, FG.return.inlet[2]], b: [FG.return.inlet[0], y(FG.return.inlet[1]) + 2, FG.return.inlet[2]] } }] } : part('fit-return-channel', 'plastic'),
     // Tower lining, 19 mm rubber foam (tower-fit.js).
     part('fit-lining-tube', 'foam'),
     part('fit-lining-head', 'foam'),
@@ -358,7 +387,7 @@ Wiring.siteSim = (function () {
     // Stub insides: the hose stub's air belongs to the supply duct, the return stub's to the
     // annulus; their walls painted again round the carved air (at least a cell thick on any
     // grid), outside the bore.
-    { carve: [{ cyl: { r: sp.rIn - 2, a: [0, sp.y, T.boreR - 6], b: [0, sp.y, sp.end] } }], label: 'Hose stub, inside', zone: 'riser' },
+    { carve: [{ cyl: { r: sp.rIn - 2, a: [0, sp.y, FG ? T.boreR : T.boreR - 6], b: [0, sp.y, sp.end] } }], label: 'Hose stub, inside', zone: 'riser' },
     { carve: [{ cyl: { r: rp.rIn - 2, a: [0, rp.y, T.boreR - 8], b: [0, rp.y, rp.end] } }], label: 'Return stub, inside' },
     { paint: [{ pipe: { rIn: sp.rIn - 2, rOut: sp.rOut + 1, a: [0, sp.y, T.boreR], b: [0, sp.y, sp.end] } }], material: 'plastic', label: 'Hose stub wall', part: 'fit-inline' },
     { paint: [{ pipe: { rIn: rp.rIn - 2, rOut: rp.rOut + 1, a: [0, rp.y, T.boreR], b: [0, rp.y, rp.end] } }], material: 'steel', label: 'Return stub wall', part: 'fit-return-stub' },
@@ -390,7 +419,11 @@ Wiring.siteSim = (function () {
   // conduit stub in the box, the unit openings and the fans; the tower stubs), one cell deep.
   // Cells: the two breathers in the box bottom.
   // Take: the Y branch's air under its two outlets (both arcs of the box side).
-  const take = [
+  const take = FG ? [
+    // The manifold's air under the housing's two kidneys.
+    { phi: [131, 177], y0: y(826), y1: y(836.7), rIn: 140, rOut: 163 },
+    { phi: [-177, -131], y0: y(826), y1: y(836.7), rIn: 140, rOut: 163 }
+  ] : [
     { phi: [8, 52], y0: y(T.yTop) - 30, y1: y(T.yTop), rIn: 126, rOut: T.boreR },
     { phi: [-52, -8], y0: y(T.yTop) - 30, y1: y(T.yTop), rIn: 126, rOut: T.boreR }
   ];
@@ -441,10 +474,14 @@ Wiring.siteSim = (function () {
     },
     faces: linkFaces(),
     cells: ventCells(),
-    leak: { zone: 'riser', y0: y(T.yTop) - 30, y1: y(T.yTop) + 1, rIn: 120, rOut: T.boreR + 2, title: 'rotating joint (past the bearing housing, the V-ring and down the skirt gap)' },
+    leak: FG
+      ? { zone: 'riser', y0: y(826), y1: y(837.5), rIn: 136, rOut: 168, title: 'rotating joint (the gap between the housing and the head floor past the kidneys; the V-ring outside)' }
+      : { zone: 'riser', y0: y(T.yTop) - 30, y1: y(T.yTop) + 1, rIn: 120, rOut: T.boreR + 2, title: 'rotating joint (past the bearing housing, the V-ring and down the skirt gap)' },
     transfer: {
       take, title: 'bearing housing kidney openings, head floor openings and mirror line',
-      slot: { x0: -slot.half, x1: slot.half, y: slot.y1, z0: slot.z0, z1: slot.z1, axis: 1, dir: 1 }
+      slot: { x0: -slot.half, x1: slot.half, y: slot.y1, z0: slot.z0, z1: slot.z1, axis: 1, dir: 1 },
+      // The camera branch's end blows down along the a9 III (its bottom faces).
+      ...(FG ? { bypass: { y: y(FG.head.camera.y), rIn: FG.head.camera.r - 14, rOut: FG.head.camera.r + 14, phi: [FG.head.camera.phi - 25, 50], face: 2 } } : {})
     }
   };
 
@@ -566,7 +603,7 @@ Wiring.siteSim = (function () {
       pocket: { hFactor: 0.7 },
       supply: { T: c.tSupply, m3h: N.FLOW.m3h },
       leak: { curve: curve((p) => N.leakFlow(p, hyd), 0.01, 3000, 64), gapH: hyd.gapH },
-      transfer: { dir: 1, R2: feedR2, Rch: feedRch, slotArea: slot.area, slotShare: 1 },
+      transfer: { dir: 1, R2: feedR2, Rch: feedRch, slotArea: slot.area, slotShare: FG ? 1 - FG.head.cameraShare : 1 },
       links: [
         // The filter as the link's linear term, beside the solver's small default one.
         { name: 'hose', a: 'boxHose', b: 'towerHose', mode: 'law', R2: hoseR2, R1: FILTER.dpPa / (FILTER.atM3h / 3600) + hoseR2 * 0.02 * 0.01, fan: { p0: BOOSTER.p0, qFreeM3h: BOOSTER.qFreeM3h }, ua: HOSE.ua, heatW: BOOSTER.heatW },

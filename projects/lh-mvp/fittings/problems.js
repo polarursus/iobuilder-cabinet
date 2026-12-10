@@ -67,7 +67,9 @@ const supply = {
     ];
     const riser = branch({
       points, wall: PRINT.wall, normal: 'radial', ends: ['open', 'open'], samples: 12,
-      sections: [{ at: 0, a: 48, b: 48, n: 2 }, { at: 0.06, a: g.a1, b: g.b1, n: g.n1 }, { at: 0.5, a: g.a2, b: g.b2, n: g.n2 }, { at: 0.94, a: g.a3, b: g.b3, n: g.n3 }, { at: 1, a: g.a3, b: g.b3, n: g.n3 }]
+      // The D96 stub stays round for its first 12 mm (inside the main tube's wall and the
+      // stub's grommet), then turns flat.
+      sections: [{ at: 0, a: 48, b: 48, n: 2 }, { at: 12 / 470, a: 48, b: 48, n: 2 }, { at: 0.08, a: g.a1, b: g.b1, n: g.n1 }, { at: 0.5, a: g.a2, b: g.b2, n: g.n2 }, { at: 0.94, a: g.a3, b: g.b3, n: g.n3 }, { at: 1, a: g.a3, b: g.b3, n: g.n3 }]
     });
     const arc = [];
     for (let p = MANIFOLD.phi[0]; p <= MANIFOLD.phi[1] + 1e-9; p += 12) arc.push(cyl(MANIFOLD.r, p, MANIFOLD.y));
