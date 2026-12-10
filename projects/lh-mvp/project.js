@@ -54,7 +54,7 @@ Wiring.project = {
           { id: 'mi-rot-tube', preset: 'stainless-brushed' },
           { id: 'mi-pane', preset: 'glass' },
           // outer housing
-          { id: ['tower-body-tube', 'tower-return-stub', 'tower-base', 'head-tube', 'head-lid', 'head-skirt-ring', 'site-sun-shield'], preset: 'powder-white' },
+          { id: ['tower-body-tube', 'tower-return-stub', 'fit-return-stub', 'tower-base', 'head-tube', 'head-lid', 'head-skirt-ring', 'site-sun-shield'], preset: 'powder-white' },
           // inner metal: deck, posts, the floor ring, the lugs, the limit cam, the rotating tube's
           // journal ring and base plate (the tube itself stays stainless), the plates of the
           // tower assembly 4
@@ -64,8 +64,9 @@ Wiring.project = {
           { id: ['tower-body-lining', 'head-lining', 'head-window-sleeve'], preset: 'kflex' },
           // metal parts of the rotation and the optics holders
           { id: ['head-rim', 'head-window-pocket', 'tower-loop-hub', 'tower-loop-post', 'poc-spacer', 'poc-mirror-mount', 'assy4-mirror-mount'], preset: 'powder-grey' },
+          { id: 'mount3-mirror-mount', preset: 'aluminium' },
           // air paths: supply (hose and the assembly 4 ducts, blue ASA) and return (conduit)
-          { id: ['assy4-inline', 'assy4-middle-line', 'assy4-y-branch', 'assy4-top-pipe-line', 'assy4-mirror-line'], preset: 'pps-supply' },
+          { id: ['assy4-inline', 'assy4-middle-line', 'assy4-y-branch', 'assy4-top-pipe-line', 'assy4-mirror-line', 'fit-inline', 'fit-y-branch', 'fit-ring-channel', 'fit-mirror-line'], preset: 'pps-supply' },
           { id: 'link-supply-hose', preset: 'hose-supply' },
           { id: 'link-return-conduit', preset: 'conduit-return' }
         ]
@@ -84,18 +85,18 @@ Wiring.project = {
         note: 'air result shows the assembled tower',
         steps: [
           { id: ['head-tube', 'head-lid', 'head-lining', 'head-skirt-ring', 'head-screws', 'head-bond-braids', 'head-ptc-heater', 'head-ntc-glass', 'mi-head-tube', 'mi-roof', 'mi-window-frame', 'mi-window-seat', 'mi-rain-hood', 'mi-pane'], prefix: 'head-window-', step: 16.8, label: 'Top cover with the lid, lining, skirt ring and window' },
-          { id: 'assy4-mirror-line', step: 14, label: 'Mirror line (blue ASA)' },
+          { id: ['assy4-mirror-line', 'fit-mirror-line'], step: 14, label: 'Mirror line (blue ASA)' },
           { id: ['head-floor', 'head-rim'], step: 13.2, label: 'Head floor ring and aluminium rim' },
-          { prefix: 'poc-mirror', id: ['scan-mirror', 'assy4-mirror-mount'], step: 12.6, label: 'Mirror and mount' },
+          { prefix: 'poc-mirror', id: ['scan-mirror', 'assy4-mirror-mount', 'mount3-mirror-mount'], step: 12.6, label: 'Mirror and mount' },
           { id: 'assy4-top-holder', step: 11.8, label: 'Top holder' },
           { id: ['assy4-platform', 'poc-platform', 'mi-head-floor', 'mi-floor-plate', 'mi-skirt', 'mi-v-ring', 'mi-inner-ring'], step: 11, label: 'Rotating platform plate; new tower: head floor with the skirt, V-ring and inner ring' },
-          { id: 'assy4-top-pipe-line', step: 10, label: 'Ring channel (blue ASA)' },
+          { id: ['assy4-top-pipe-line'], step: 10, label: 'Ring channel (blue ASA)' },
           { id: 'assy4-top-base', step: 9, label: 'Top base' },
           { id: ['poc-bearing-housing', 'mi-housing', 'mi-bearing'], step: 8, label: 'Bearing 61840 and housing' },
           { id: ['poc-camera', 'poc-lens', 'scan-camera-lens', 'tower-ntc-camera', 'mi-camera-holder', 'mi-lens-support', 'mi-camera-placeholder'], step: 2.6, label: 'Camera and lens with their holders' },
           { prefix: 'tower-tube-', id: ['tower-limit-cam', 'tower-bond-braid-head', 'tower-loop-hub', 'mi-rot-tube', 'mi-tube-disc', 'mi-hub', 'mi-limit-cam'], step: 1.6, label: 'Rotating tube, arched openings' },
           { id: 'poc-spacer', step: 0.8, label: 'Spacer (PoC)' },
-          { id: ['tower-body-tube', 'tower-body-lining', 'tower-return-stub', 'assy4-inline', 'assy4-middle-line', 'assy4-y-branch', 'tower-posts', 'tower-base', 'tower-base-lugs'], step: 0, label: 'Main tube with its lining, stubs and wall ducts, posts and base (stay)' }
+          { id: ['tower-body-tube', 'tower-body-lining', 'tower-return-stub', 'assy4-inline', 'assy4-middle-line', 'assy4-y-branch', 'tower-posts', 'tower-base', 'tower-base-lugs', 'fit-inline', 'fit-y-branch', 'fit-ring-channel', 'fit-return-stub'], step: 0, label: 'Main tube with its lining, stubs and wall ducts, posts and base (stay)' }
         ]
       }
     }

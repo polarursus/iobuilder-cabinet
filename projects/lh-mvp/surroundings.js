@@ -15,18 +15,18 @@ Wiring.surroundings = (function () {
     prims: [{ box: [-700, 700, S.reserve - 0.5, S.reserve + 0.5, -700, S.box.z1 + S.ac.d + 200] }]
   };
 
-  // The new tower (tower-mi.js) is the authority from 2026-12-09 (user). The parts drawn before
-  // it that it replaces go to the layer Earlier tower (off); the ones it lacks stay drawn: the
-  // plinth and the placeholder base under its base plate, the supply ducts, mirror line and
-  // mirror mount of assembly 4, and the scanned camera and mirror.
-  const KEEP = new Set(['tower-plinth', 'tower-base', 'tower-base-lugs', 'assy4-inline', 'assy4-middle-line', 'assy4-y-branch',
-    'assy4-top-pipe-line', 'assy4-mirror-line', 'assy4-mirror-mount', 'scan-camera-lens', 'scan-mirror']);
+  // The new tower (tower-mi.js) is the authority from 2026-12-09 (user) and stands on the ground
+  // (2026-12-10); tower-fit.js fits into it what it lacks (the assembly 4 supply duct, ring
+  // channel and mirror line, the user's mirror mount 3, the return stub). The parts drawn before
+  // it go to the layer Earlier tower (off), the plinth and the placeholder base under it and the
+  // assembly 4 parts in their own place too; the scanned camera and mirror stay drawn.
+  const KEEP = new Set(['scan-camera-lens', 'scan-mirror']);
   const earlier = (list) => list.map((p) => (p.layer || KEEP.has(p.id) ? p : Object.assign({}, p, { layer: 'earlier-tower' })));
 
   return {
     title: 'Camera tower and site',
     frame: S.frame,
-    parts: [].concat(SP.mi, earlier(SP.shell), earlier(SP.head), earlier(SP.inside), earlier(SP.poc), SP.context, SP.sight, [reserve]),
+    parts: [].concat(SP.mi, SP.fit, earlier(SP.shell), earlier(SP.head), earlier(SP.inside), earlier(SP.poc), SP.context, SP.sight, [reserve]),
     labels: Wiring.towerNotes.labels,
     air: Wiring.towerAir,
     section: { point: [0, 0, 0], normal: [-1, 0, 0], title: 'through the tower axis' },

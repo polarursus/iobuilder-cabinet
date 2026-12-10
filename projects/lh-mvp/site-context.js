@@ -71,19 +71,20 @@ Wiring.siteParts.context = (function () {
 
   // Footprint: the plan outline of the whole unit (tower head with its lid, box with the sun
   // shield, climate unit and cradle, outside probe) on the ground, as a band and a faint fill.
-  const T = Wiring.towerParams;
-  const lidR = T.head.rOut;
-  const fx0 = Math.min(-T.plinth.plate / 2, -lidR, -hx - so - over, mx - 60);
-  const fx1 = Math.max(T.plinth.plate / 2, lidR, hx + so + over);
-  const fz0 = Math.min(-T.plinth.plate / 2, -lidR);
-  const fz1 = Math.max(T.plinth.plate / 2, acZ1 + over, acZ1 + 20);
+  // The new tower: its base plate and the circle its rain hood sweeps.
+  const plate = S.mi.plate;
+  const lidR = S.mi.hoodR;
+  const fx0 = Math.min(-plate / 2, -lidR, -hx - so - over, mx - 60);
+  const fx1 = Math.max(plate / 2, lidR, hx + so + over);
+  const fz0 = Math.min(-plate / 2, -lidR);
+  const fz1 = Math.max(plate / 2, acZ1 + over, acZ1 + 20);
   const band = 8;
   const fw = Math.round(fx1 - fx0);
   const fl = Math.round(fz1 - fz0);
   const footprint = { x0: fx0, x1: fx1, z0: fz0, z1: fz1, w: fw, l: fl, area: (fw * fl) / 1e6 };
   add({
     id: 'site-footprint', label: 'Footprint of the unit (plan outline)', colour: '#2f78b7', layer: 'footprint', edges: false, kicker: 'Site',
-    dims: `${fw} x ${fl} mm = ${footprint.area.toFixed(2)} m2 (tower, box with the sun shield, climate unit, outside probe); on the ground: tower plinth ${T.plinth.plate} x ${T.plinth.plate}, base frame feet 120 x 120`,
+    dims: `${fw} x ${fl} mm = ${footprint.area.toFixed(2)} m2 (tower, box with the sun shield, climate unit, outside probe); on the ground: tower base plate ${plate} x ${plate}, base frame feet 120 x 120`,
     prims: [
       { box: [fx0, fx1, 0, 1, fz0, fz0 + band] }, { box: [fx0, fx1, 0, 1, fz1 - band, fz1] },
       { box: [fx0, fx0 + band, 0, 1, fz0, fz1] }, { box: [fx1 - band, fx1, 0, 1, fz0, fz1] },

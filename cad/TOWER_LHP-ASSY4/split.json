@@ -1,5 +1,5 @@
 {
-  "note": "LHP_ASSY_4_261208.STEP of 2026-12-08 (SolidWorks 2019, the user's tower assembly 4) cut into the parts the MVP tower takes over: the supply ducts (inline, middle line, Y branch, top pipe line, mirror line), the top base, the rotating platform plate (D264, the assembly's PoC copy) with its screws, the top holder and the mirror mount; main tube, top cover, filter and filter tray as a comparison layer. Assembly frame: tower axis at x = z = 0, Y up, window towards +Z. Site frame: turned 180 deg about Y (window towards -Z, inlet towards the box on +Z) and lifted 356.0 mm, where the assembly's copy of the PoC drive meets the drawn one (61840 outer ring and tube base disc within 0.1 mm). Mesh indices are the occt-import-js order of the source.",
+  "note": "LHP_ASSY_4_261208.STEP of 2026-12-08 (SolidWorks 2019, the user's tower assembly 4) cut into the parts the MVP tower takes over: the supply ducts (inline, middle line, Y branch, top pipe line, mirror line), the top base, the rotating platform plate (D264, the assembly's PoC copy) with its screws, the top holder and the mirror mount; main tube, top cover, filter and filter tray as a comparison layer. Assembly frame: tower axis at x = z = 0, Y up, window towards +Z. Site frame: turned 180 deg about Y (window towards -Z, inlet towards the box on +Z) and lifted 356.0 mm, where the assembly's copy of the PoC drive meets the drawn one (61840 outer ring and tube base disc within 0.1 mm). Mesh indices are the occt-import-js order of the source. Fitted into the new tower (MI 24678, 2026-12-10, user: assemble the air elements; placeholders until redrawn): fit-inline lifted 53.0 mm so its D100 stub sits in the new D120 supply opening (Y 623.7), fit-y-branch and fit-ring-channel lowered 53.0 mm so they follow the inline without the middle line and the ring channel ends 2 mm under the bearing housing (Y 838.7), all three mapped radially from the assembly 4 annulus (r 105.6..185, the 374 x 2 bore) to the new one (r 105..174, the 368 x 10 bore; wall 185..187 to 174..184, the stub 3 mm in); fit-mirror-line lowered 8 mm onto the new head floor (Y 881.7).",
   "sources": {
     "assy4": "lhp-assy4-2026-12-08.step"
   },
@@ -13,6 +13,70 @@
       "offset": [
         0,
         356,
+        0
+      ]
+    },
+    "mi-supply-low": {
+      "axes": [
+        "-x",
+        "y",
+        "-z"
+      ],
+      "offset": [
+        0,
+        409.0,
+        0
+      ],
+      "radial": [
+        [
+          105.6,
+          105
+        ],
+        [
+          185,
+          174
+        ],
+        [
+          187,
+          184
+        ]
+      ]
+    },
+    "mi-supply-high": {
+      "axes": [
+        "-x",
+        "y",
+        "-z"
+      ],
+      "offset": [
+        0,
+        303.0,
+        0
+      ],
+      "radial": [
+        [
+          105.6,
+          105
+        ],
+        [
+          185,
+          174
+        ],
+        [
+          187,
+          184
+        ]
+      ]
+    },
+    "mi-head": {
+      "axes": [
+        "-x",
+        "y",
+        "-z"
+      ],
+      "offset": [
+        0,
+        348.0,
         0
       ]
     }
@@ -187,6 +251,61 @@
         0.55,
         0.6,
         0.65
+      ]
+    },
+    {
+      "id": "fit-inline",
+      "source": "assy4",
+      "meshes": [
+        7,
+        8,
+        9
+      ],
+      "transform": "mi-supply-low",
+      "colour": [
+        0.36,
+        0.6,
+        0.86
+      ]
+    },
+    {
+      "id": "fit-y-branch",
+      "source": "assy4",
+      "meshes": [
+        5
+      ],
+      "transform": "mi-supply-high",
+      "colour": [
+        0.36,
+        0.6,
+        0.86
+      ]
+    },
+    {
+      "id": "fit-ring-channel",
+      "source": "assy4",
+      "meshes": [
+        2,
+        3
+      ],
+      "transform": "mi-supply-high",
+      "colour": [
+        0.36,
+        0.6,
+        0.86
+      ]
+    },
+    {
+      "id": "fit-mirror-line",
+      "source": "assy4",
+      "meshes": [
+        4
+      ],
+      "transform": "mi-head",
+      "colour": [
+        0.36,
+        0.6,
+        0.86
       ]
     }
   ]

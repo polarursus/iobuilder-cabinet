@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-09T17:09:18.360Z",
+ "generated": "2026-12-10T08:16:52.493Z",
  "files": {
   "BG3_XCSZ13/XCSZ13_MCADID0003704_3D-CAD.glb": {
    "source": "BG3_XCSZ13/XCSZ13_MCADID0003704_3D-CAD.stp",
@@ -1164,6 +1164,74 @@
     181.99337768554688
    ]
   },
+  "TOWER_LHP-ASSY4/fit-inline.glb": {
+   "source": "TOWER_LHP-ASSY4/lhp-assy4-2026-12-08.step",
+   "split": "fit-inline",
+   "hash": "92fdad5c40fdcf0ffadf41eb4c314d3da1e2cd64ac925207ad233e31792b7013",
+   "bytes": 58440,
+   "triangles": 2400,
+   "min": [
+    -84.76070404052734,
+    563.7000122070312,
+    105.01512145996094
+   ],
+   "max": [
+    84.75850677490234,
+    723.7000122070312,
+    209.31985473632812
+   ]
+  },
+  "TOWER_LHP-ASSY4/fit-mirror-line.glb": {
+   "source": "TOWER_LHP-ASSY4/lhp-assy4-2026-12-08.step",
+   "split": "fit-mirror-line",
+   "hash": "4e7125fe8880784e558fe7bd3b8e27e8c7915c44f5f13bf53f8ad8e2cbf9406c",
+   "bytes": 107156,
+   "triangles": 4059,
+   "min": [
+    -137.39427185058594,
+    881.7000122070312,
+    -185
+   ],
+   "max": [
+    137.39427185058594,
+    1036.375244140625,
+    -100.31877136230469
+   ]
+  },
+  "TOWER_LHP-ASSY4/fit-ring-channel.glb": {
+   "source": "TOWER_LHP-ASSY4/lhp-assy4-2026-12-08.step",
+   "split": "fit-ring-channel",
+   "hash": "d91f7f804741180ec1e8df2467e0e292e4d90adc6869b8d98bdd4e3ab383b6e1",
+   "bytes": 162288,
+   "triangles": 6162,
+   "min": [
+    -174,
+    798.7000122070312,
+    -173.40570068359375
+   ],
+   "max": [
+    174,
+    836.7000122070312,
+    173.40570068359375
+   ]
+  },
+  "TOWER_LHP-ASSY4/fit-y-branch.glb": {
+   "source": "TOWER_LHP-ASSY4/lhp-assy4-2026-12-08.step",
+   "split": "fit-y-branch",
+   "hash": "09d2e966bc5ea4f6654cd866afad89e4981707b7b4b4b9e5920f54989710b51b",
+   "bytes": 54448,
+   "triangles": 2138,
+   "min": [
+    -114.88911437988281,
+    723.7000122070312,
+    111.72869873046875
+   ],
+   "max": [
+    114.88911437988281,
+    798.7000122070312,
+    171.38719177246094
+   ]
+  },
   "TOWER_MI-24678/mi-base-plate.glb": {
    "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-09-v1.step",
    "split": "mi-base-plate",
@@ -1764,6 +1832,23 @@
     ],
     "liftMm": 356
    }
+  },
+  "TOWER_ST136-MOUNT3/mount3-mirror-mount.glb": {
+   "source": "TOWER_ST136-MOUNT3/st136-mount-3.step",
+   "split": "mount3-mirror-mount",
+   "hash": "15e3601169796322cd085f93cbc0fde841f1c534374f881523f0560ed7d2de9f",
+   "bytes": 138996,
+   "triangles": 4393,
+   "min": [
+    -130,
+    881.7000122070312,
+    -1.383850919598438e-14
+   ],
+   "max": [
+    130,
+    1131.699951171875,
+    129
+   ]
   },
   "WAGO_2002-1201/2002-1201_HI.glb": {
    "source": "WAGO_2002-1201/2002-1201_HI.stp",

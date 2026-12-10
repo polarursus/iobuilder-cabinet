@@ -1,0 +1,21 @@
+{
+  "note": "ST136_mount_3.STEP of 2026-12-09 (SolidWorks 2019, the user's mirror mount for the 136 mm mirror ST136; the user 2026-12-10: the new mirror mount). File frame: tower axis at x = z = 0, Y up from the underside of its base plate, the mirror side towards -Z; it matches the assembly 4 mount where they share the mirror plate. Site frame (the new tower's chain frame, moved with the tower by towerParams.dz): its base plate on the new head floor top (Y 881.7), the window towards -Z. Four solids: the horseshoe base plate (260 x 129 x 10), the curved side walls with the middle rib, the D80 x 5 mirror plate and the clamp block.",
+  "sources": {
+    "mount": "st136-mount-3.step"
+  },
+  "transforms": {
+    "site": {
+      "axes": ["x", "y", "z"],
+      "offset": [0, 881.7, 0]
+    }
+  },
+  "parts": [
+    {
+      "id": "mount3-mirror-mount",
+      "source": "mount",
+      "meshes": "all",
+      "transform": "site",
+      "colour": [0.6, 0.63, 0.67]
+    }
+  ]
+}

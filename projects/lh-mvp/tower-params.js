@@ -20,10 +20,11 @@ Wiring.towerParams = (function () {
   const sheet = 2;
   const insul = 19;
   // Lens height of the drive chain as converted: the window centre of the new tower (MI 24678,
-  // 1071.7 mm) in the frame it shares with assembly 4 (same 61840 and main tube bottom), so the
-  // assembly 4 parts stay where it put them; dz moves the chain.
-  const chainLens = 1071.7;
-  const dz = S.lensHeight - chainLens;
+  // 1071.7 mm) in the frame it shares with assembly 4 (same 61840 and main tube bottom). dz moves
+  // the chain and every part converted in that frame (the new tower, the assembly 4 parts, the
+  // scans) down onto the ground with the new tower's base plate.
+  const chainLens = S.mi.lens;
+  const dz = Math.round((S.lensHeight - chainLens) * 10) / 10;
   const up = (y) => y + dz;
   // A round tube: outside diameter and wall; rIn, rOut and the lining face lin.
   const steelTube = (od, wall) => ({ od, wall, rOut: od / 2, rIn: od / 2 - wall, lin: od / 2 - wall - insul });

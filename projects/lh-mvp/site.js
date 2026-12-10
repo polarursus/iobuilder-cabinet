@@ -14,11 +14,17 @@ Wiring.site = (function () {
 
   // Lowest band kept free of openings, entries and electrical parts against water from below
   // (user working assumption of 2026-11-23, to confirm), and the optical axis at the window
-  // (user: 800-1200 mm, the lower the better; the user's tower assembly 4 puts the window centre
-  // at 1104.5 mm on the drawn drive chain, its mirror 9.3 mm above the PoC pose).
+  // (user: 800-1200 mm, the lower the better).
   const reserve = 200;
-  // The new tower (MI 24678, 2026-12-09) puts the window centre at 1071.7 (assembly 4: 1104.5).
-  const lensHeight = 1071.7;
+  // The new tower (MI 24678, 2026-12-09) in the frame its parts were converted in (shared with
+  // tower assembly 4 by the 61840): the underside of its 450 x 450 base plate, the window
+  // centre and the centres of its two openings towards the box (D120 supply, D110 return,
+  // measured on the model). It stands with the base plate on the ground (user 2026-12-10: no
+  // base under it), so the window centre is the lens height.
+  // hoodR: the rain hood's outer corner, the farthest point of the turning head.
+  const mi = { floor: 218.7, lens: 1071.7, supplyY: 623.7, returnY: 338.7, plate: 450, headR: 209.5, hoodR: 289.2, tubeR: 184 };
+  const lensHeight = Math.round((mi.lens - mi.floor) * 10) / 10;
+  const miY = (y) => Math.round((y - mi.floor) * 10) / 10;
 
   // Box: Schneider Spacial S3D NSYS3D8640P, 800 x 600 x 400 (H x W x D), its bottom on the base
   // frame at the reserve height (flood gap, IP66 is not immersion-proof).
@@ -37,11 +43,14 @@ Wiring.site = (function () {
 
   // Hose (cold supply) and conduit (cables and return air) on the tower axis plane (site X 0,
   // the middle of the box depth): box stub height, tower stub height, sizes. The hose sits above
-  // the conduit, both above the reserve with their whole stub. The tower ends are those of the
-  // tower assembly 4 (tower: stub radii and the stub end's distance from the tower axis): the
-  // supply inlet D100 x 2 at Y 570.7, the return stub D80 x 2 at Y 450.7, so both runs rise from
-  // the box to the tower (user 2026-12-08). The box ends and the run sizes (id, od) are still the
-  // D80 / D56 ones until the box side is redone for D100 / D80 (DECISIONS asm4-box-ports).
+  // the conduit, both above the reserve with their whole stub at the box. The tower ends are the
+  // new tower's openings (tower: stub radii and the stub end's distance from the tower axis):
+  // the supply through the D120 opening on the assembly 4 inline duct's D100 x 2 stub fitted
+  // into it (tower-fit.js), the return through the D110 opening on a D80 x 2 stub (placeholder,
+  // as assembly 4's). With the tower on the ground the hose still rises to the tower, the
+  // conduit falls to it and its tower end lies in the bottom reserve (open, DECISIONS
+  // mi-ground). The box ends and the run sizes (id, od) are still the D80 / D56 ones until the
+  // box side is redone for D100 / D80 (DECISIONS asm4-box-ports).
   // The box hose end at 376 mm keeps the booster transition on its axis out of the drive's 50 mm
   // bottom clearance; the box conduit end at 280 mm keeps the hose stub's inner nut clear of the
   // conduit stub. The box hose stub is a PPS bulkhead: coarse M88 x 4 thread through a D89
@@ -49,11 +58,11 @@ Wiring.site = (function () {
   // against the bare wall (user 2026-11-24 draft: no new holes in the box).
   const ports = {
     hose: {
-      id: 75, od: 105, stubIn: 37.5, stubOut: 40, flange: 54, boxY: 376, towerY: 570.7,
-      tower: { stubIn: 48, stubOut: 50, end: 212.2 },
+      id: 75, od: 105, stubIn: 37.5, stubOut: 40, flange: 54, boxY: 376, towerY: miY(mi.supplyY),
+      tower: { stubIn: 48, stubOut: 50, end: 209.2 },
       bulkhead: { thread: 'M88 x 4', hole: 89, flangeD: 120, flangeT: 6, nutD: 102, nutT: 12, material: 'PPS' }
     },
-    conduit: { id: 56, od: 66, stubIn: 28, stubOut: 31, flange: 43, boxY: 280, towerY: 450.7, tower: { stubIn: 38, stubOut: 40, end: 200 } }
+    conduit: { id: 56, od: 66, stubIn: 28, stubOut: 31, flange: 43, boxY: 280, towerY: miY(mi.returnY), tower: { stubIn: 38, stubOut: 40, end: 214 } }
   };
   // Stub ends: 30 mm out of the box wall; at the tower each port's own stub end.
   const stubs = { box: box.z0 - 30, tower: { hose: ports.hose.tower.end, conduit: ports.conduit.tower.end } };
@@ -81,7 +90,7 @@ Wiring.site = (function () {
   const encZ = (siteX) => siteX + box.d / 2;
 
   return {
-    reserve, lensHeight, tower, box, ac, ports, stubs, run, duct, booster, encY, encZ,
+    reserve, lensHeight, mi, tower, box, ac, ports, stubs, run, duct, booster, encY, encZ,
     frame: { rotY: -90, offset: [box.z1, -box.base, box.d / 2] }
   };
 })();
