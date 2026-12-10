@@ -16,13 +16,13 @@ Wiring.site = (function () {
   // (user working assumption of 2026-11-23, to confirm), and the optical axis at the window
   // (user: 800-1200 mm, the lower the better).
   const reserve = 200;
-  // The new tower (MI 24678, 2026-12-09) in the frame its parts were converted in (shared with
+  // The new tower (MI 24678, iteration of 2026-12-10) in the frame its parts were converted in (shared with
   // tower assembly 4 by the 61840): the underside of its 450 x 450 base plate, the window
   // centre and the centres of its two openings towards the box (D120 supply, D110 return,
   // measured on the model). It stands with the base plate on the ground (user 2026-12-10: no
   // base under it), so the window centre is the lens height.
-  // hoodR: the rain hood's outer corner, the farthest point of the turning head.
-  const mi = { floor: 218.7, lens: 1071.7, supplyY: 623.7, returnY: 338.7, plate: 450, headR: 209.5, hoodR: 289.2, tubeR: 184 };
+  // hoodR: the rain hood's farthest vertex from the axis, the farthest point of the turning head.
+  const mi = { floor: 218.7, lens: 1056.7, supplyY: 623.7, returnY: 338.7, plate: 450, headR: 209.5, hoodR: 292.5, tubeR: 184 };
   const lensHeight = Math.round((mi.lens - mi.floor) * 10) / 10;
   const miY = (y) => Math.round((y - mi.floor) * 10) / 10;
 

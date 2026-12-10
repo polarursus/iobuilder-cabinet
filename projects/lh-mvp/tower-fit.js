@@ -11,8 +11,10 @@ Wiring.siteParts = Wiring.siteParts || {};
 //   kidney openings; all three mapped radially from the assembly 4 annulus (r 105.6..185) to the
 //   new one (r 105..174), so the ducts are about 12 mm shallower (placeholders until redrawn);
 // - the mirror line of assembly 4 lowered 8 mm onto the new head floor;
-// - the user's mirror mount ST136 mount 3 (cad/TOWER_ST136-MOUNT3) with its base plate on the
-//   new head floor; the scanned mirror follows it (tower-poc.js);
+// - the user's mirror mount ST136 mount 3 as the new tower file places it, shortened by 40 mm
+//   (cad/TOWER_MI-24678 mi-mount3, cut in FreeCAD: ~/Documents/LH/Engineering/MVP/Calc/
+//   tower-2026-12-10/trim.py) so its base plate stands on the head floor and the mirror centre
+//   on the new window centre; the scanned mirror follows it (tower-poc.js);
 // - the return stub at the new D110 return opening (placeholder, as the assembly 4 stub).
 // bbox = the converted model's extent (cad/models.json) in the converted frame.
 Wiring.siteParts.fit = (function () {
@@ -48,13 +50,14 @@ Wiring.siteParts.fit = (function () {
     fit('fit-mirror-line', A4, {
       group: 'head', moves: 'rotating', colour: blue, bbox: [[-137.4, 881.7, -185], [137.4, 1036.4, -100.3]],
       label: 'Mirror line (assembly 4, blue ASA) on the new head floor',
-      dims: `${Y(881.7, 1036.4)}, lowered 8 mm onto the head floor; picks the air up from the head floor's window-side kidney openings and blows it up the window; drawn for assembly 4's window: its top end stands 48 mm above the new pane's lower edge, about 18 mm into the bottom of the beam (to reshape)`
+      dims: `${Y(881.7, 1036.4)}, lowered 8 mm onto the head floor; picks the air up from the head floor's window-side kidney openings and blows it up the window; drawn for assembly 4's window: its top end stands 63 mm above the new pane's lower edge, about 33 mm into the bottom of the beam (18 mm before the window came 15 mm lower; to reshape)`
     }),
-    fit('mount3-mirror-mount', 'TOWER_ST136-MOUNT3', {
-      group: 'head', moves: 'rotating', material: 'aluminium', colour: '#99a1ab', bbox: [[-130, 881.7, 0], [130, 1131.7, 129]],
+    fit('mount3-mirror-mount', 'TOWER_MI-24678', {
+      group: 'head', moves: 'rotating', material: 'aluminium', colour: '#99a1ab', bbox: [[-130, 881.7, 0], [130, 1091.7, 129]],
+      model: { file: 'TOWER_MI-24678/mi-mount3.glb' },
       kicker: 'Mirror mount (user, 2026-12-09)',
-      label: 'Mirror mount ST136 mount 3 (user) on the new head floor',
-      dims: `${Y(881.7, 1131.7)}: horseshoe base plate 260 x 129 x 10 round the head floor opening (inner r 103), curved side walls and a middle rib up to the D80 x 5 plate that carries the mirror's boss and its clamp block; metal (print rule: nothing printed holds the optics); its middle rib (inner face r 79) touches the scanned lens front (about 2 mm)`
+      label: 'Mirror mount ST136 mount 3 (user), shortened by 40 mm, on the new head floor',
+      dims: `${Y(881.7, 1091.7)}: horseshoe base plate 260 x 129 x 10 round the head floor opening (inner r 103), curved side walls and a middle rib up to the D80 x 5 plate that carries the mirror's boss and its clamp block; walls and rib cut 40 mm shorter (the new tower file stood it 35 mm low, through the head floor) so the base sits on the floor and the mirror centre on the window centre, and a relief of r 86 in the rib over Y ${y(938)}..${y(986)} clears the lens front by 3 mm; 1.48 kg in aluminium (1.92 before); metal (print rule: nothing printed holds optics)`
     }),
     {
       id: 'fit-return-stub', group: 'tower', moves: 'stationary', material: 'powder-white', colour: '#e4edf6', kicker: 'Fitted into the new tower',

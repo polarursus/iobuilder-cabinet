@@ -46,14 +46,17 @@ Wiring.siteParts.poc = (function () {
     }),
     part('poc-mirror-mount', 'Mirror mount and fixing plug (PoC; assembly 4 has its own mount)', 'rotating', '#6b8099', [[-104.2, 889.7, 13.2], [104.2, 1139.7, 142.5]], { layer: 'poc-optics' }),
     part('poc-mirror', '45 deg mirror (PoC)', 'rotating', '#cce6f7', [[-68.8, 1026.3, -68.4], [67.4, 1164, 96.5]], { material: 'mirror', layer: 'poc-optics' }),
-    scan('scan-camera-lens', 'Sony a9 III + 1.4x teleconverter + FE 600 mm F4 GM (3D scan)', [[-93.8, 490.6, -93.8], [93.8, 1017.6, 93.8]], { note: 'scan of the real stack placed on the PoC lens (barrel profile) and camera (body silhouette); the body sits 24 mm lower than the PoC a7 III' }),
+    // The new tower's second iteration holds the camera 35 mm lower (its lens support moved by
+    // that), so the scan follows it.
+    scan('scan-camera-lens', 'Sony a9 III + 1.4x teleconverter + FE 600 mm F4 GM (3D scan)', [[-93.8, 490.6, -93.8], [93.8, 1017.6, 93.8]], { lift: P.dz - 35, note: 'scan of the real stack placed on the PoC lens (barrel profile) and camera (body silhouette); the body sits 24 mm lower than the PoC a7 III; lowered 35 mm with the new tower\'s lens support (2026-12-10 iteration)' }),
     // The mirror sits on the user's mount 3, whose base plate stands on the new head floor
-    // (Y 881.7), 8 mm lower than the assembly 4 mount on its top holder (889.7); the mount
-    // carries the mirror's boss where the assembly 4 mount did (tower-fit.js).
+    // (Y 881.7), 8 mm lower than the assembly 4 mount on its top holder (889.7), and which is
+    // shortened by 40 mm for the lower window (tower-fit.js); the mount carries the mirror's
+    // boss where the assembly 4 mount did.
     scan('scan-mirror', '136 mm mirror (3D scan, reflecting face rebuilt) on mount 3', [[-69.2, 1036.6, -71.4], [67.6, 1174, 93.9]], {
-      lift: P.dz - 8,
+      lift: P.dz - 48,
       material: { default: 'aluminium', colours: { d0dae2: 'mirror' } },
-      note: 'scan of the real mirror with its ribbed back and boss, placed as in the tower assembly 4 (fit.json mirrorAssy4: 9.6 mm above the PoC pose) and lowered 8 mm with its mount onto the new head floor; the reflecting face, missing from the scan, is rebuilt flat on the scanned edge (fit.json face)'
+      note: 'scan of the real mirror with its ribbed back and boss, placed as in the tower assembly 4 (fit.json mirrorAssy4: 9.6 mm above the PoC pose), lowered 8 mm with its mount onto the new head floor and 40 mm more with the shortened mount; the reflecting face, missing from the scan, is rebuilt flat on the scanned edge (fit.json face)'
     }),
     part('poc-tube', 'PoC printed tube (two halves) with base disc: the reference of the arched openings', 'ghost', '#8ca8c7', [[-111.5, 383.3, -111.5], [111.5, 883.7, 111.5]], {
       layer: 'poc-frame', alpha: 0.12, edges: false, model: { file: `${dir}/poc-tube.glb`, opacity: 0.22 }

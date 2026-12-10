@@ -3,9 +3,10 @@
 // Splits STEP assemblies into one model per part, for tools/step-to-glb.js. A folder under cad/
 // may hold a split.json that names its STEP sources and lists the parts to cut from them:
 //   sources     { key: file name in the folder }
-//   transforms  { key: { axes, offset, radial } }: axes = the source axis that becomes each
-//               output axis ('-' flips it), offset added after; the output frame is the assembly
-//               frame the project places the parts in. radial [[r, r'], ...] (optional, r
+//   transforms  { key: { axes, offset, turnY, radial } }: axes = the source axis that becomes
+//               each output axis ('-' flips it), offset added after; the output frame is the
+//               assembly frame the project places the parts in. turnY (degrees, optional) then
+//               turns about the output Y axis, right-handed (+x towards -z). radial [[r, r'], ...] (optional, r
 //               ascending) then maps the distance from the output Y axis piecewise linearly (slope
 //               1 outside the listed range), heights and angles kept: a part drawn for one bore
 //               fitted into another
@@ -59,8 +60,11 @@ function mapper(t) {
   const off = (t && t.offset) || [0, 0, 0];
   const pick = axes.map((a) => ({ i: AXES[a.replace('-', '')], s: a.startsWith('-') ? -1 : 1 }));
   if (pick.some((p) => p.i === undefined)) throw new Error(`axes ${JSON.stringify(axes)} are not x, y, z`);
-  const rigid = (v, k) => pick.map((p, j) => p.s * v[k + p.i] + off[j]);
-  const turn = (v, k) => pick.map((p) => p.s * v[k + p.i]);
+  const a = ((t && t.turnY) || 0) * Math.PI / 180;
+  const c = Math.cos(a), sn = Math.sin(a);
+  const aboutY = (p) => (a ? [p[0] * c + p[2] * sn, p[1], -p[0] * sn + p[2] * c] : p);
+  const rigid = (v, k) => aboutY(pick.map((p, j) => p.s * v[k + p.i] + off[j]));
+  const turn = (v, k) => aboutY(pick.map((p) => p.s * v[k + p.i]));
   const rad = t && t.radial ? radialMap(t.radial) : null;
   if (!rad) return { point: rigid, normal: (n, k) => turn(n, k) };
   return {

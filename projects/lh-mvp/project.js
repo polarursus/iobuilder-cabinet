@@ -50,7 +50,7 @@ Wiring.project = {
           // the new tower (MI 24678, tower-mi.js): outer tubes white, plates and holders grey,
           // the rotating tube brushed, the pane glass
           { id: ['mi-main-tube', 'mi-head-tube', 'mi-roof', 'mi-skirt', 'mi-rain-hood'], preset: 'powder-white' },
-          { id: ['mi-base-plate', 'mi-base-ring', 'mi-motor-deck', 'mi-post', 'mi-motor-flange', 'mi-tube-disc', 'mi-camera-holder', 'mi-lens-support', 'mi-housing', 'mi-inner-ring', 'mi-head-floor', 'mi-floor-plate', 'mi-window-frame', 'mi-window-seat'], preset: 'powder-grey' },
+          { id: ['mi-base-plate', 'mi-base-ring', 'mi-motor-deck', 'mi-post', 'mi-tube-disc', 'mi-camera-holder', 'mi-lens-support', 'mi-housing', 'mi-inner-ring', 'mi-head-floor', 'mi-floor-plate', 'mi-window-frame', 'mi-window-seat'], preset: 'powder-grey' },
           { id: 'mi-rot-tube', preset: 'stainless-brushed' },
           { id: 'mi-pane', preset: 'glass' },
           // outer housing
@@ -94,7 +94,7 @@ Wiring.project = {
           { id: 'assy4-top-base', step: 9, label: 'Top base' },
           { id: ['poc-bearing-housing', 'mi-housing', 'mi-bearing'], step: 8, label: 'Bearing 61840 and housing' },
           { id: ['poc-camera', 'poc-lens', 'scan-camera-lens', 'tower-ntc-camera', 'mi-camera-holder', 'mi-lens-support', 'mi-camera-placeholder'], step: 2.6, label: 'Camera and lens with their holders' },
-          { prefix: 'tower-tube-', id: ['tower-limit-cam', 'tower-bond-braid-head', 'tower-loop-hub', 'mi-rot-tube', 'mi-tube-disc', 'mi-hub', 'mi-limit-cam'], step: 1.6, label: 'Rotating tube, arched openings' },
+          { prefix: 'tower-tube-', id: ['tower-limit-cam', 'tower-bond-braid-head', 'tower-loop-hub', 'mi-rot-tube', 'mi-tube-disc'], step: 1.6, label: 'Rotating tube, arched openings' },
           { id: 'poc-spacer', step: 0.8, label: 'Spacer (PoC)' },
           { id: ['tower-body-tube', 'tower-body-lining', 'tower-return-stub', 'assy4-inline', 'assy4-middle-line', 'assy4-y-branch', 'tower-posts', 'tower-base', 'tower-base-lugs', 'fit-inline', 'fit-y-branch', 'fit-ring-channel', 'fit-return-stub'], step: 0, label: 'Main tube with its lining, stubs and wall ducts, posts and base (stay)' }
         ]
