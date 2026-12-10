@@ -15,6 +15,7 @@ Wiring.cabinet3dView = (function () {
     if (stage.fans) stage.fans.apply(state);
     stage.sections.shell.visible = state.shell;
     stage.sections.door.visible = state.door;
+    if (C3() && C3().shellLook) C3().shellLook(stage, state.solid);
     stage.sections.wires.visible = state.wires;
     if (stage.sections.marks) stage.sections.marks.visible = state.marks;
     if (stage.wireMarks) stage.wireMarks.visible = state.marks;
@@ -95,7 +96,7 @@ Wiring.cabinet3dView = (function () {
   // Returns { state, set(key, value), refresh() } for toggles switched and the wire visibility
   // applied again from elsewhere. Picking a cabling filter ends a wire search.
   function bindToolbar(stage, root, onView) {
-    const state = { labels: Wiring.settings.get('view3d.labels', true), door: true, shell: true, wires: true, marks: true, ontop: false, scope: 'all', air: false, motion: false, dooropen: false };
+    const state = { labels: Wiring.settings.get('view3d.labels', true), door: true, shell: true, solid: false, wires: true, marks: true, ontop: false, scope: 'all', air: false, motion: false, dooropen: false };
     // Toggles added at run time (the layers of a site assembly) bring their default in data-on.
     root.querySelectorAll('[data-toggle]').forEach((btn) => {
       if (!(btn.dataset.toggle in state)) state[btn.dataset.toggle] = btn.dataset.on === 'true';

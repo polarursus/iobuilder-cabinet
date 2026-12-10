@@ -200,7 +200,9 @@ The 3D view's controls are in the IO Builder IDE style (`css/c3d-panel.css`: the
 iobuilder-design skill's tokens, scoped to `.c3d-ide`, following the app's light or dark state;
 Roboto, Roboto Mono and Material Design Icons vendored in `vendor/fonts/` and `vendor/mdi-7.4.47/`
 with their licences): on wide screens a toolbar of dropdowns over the view, below 1200 px a
-drawer (`engine/cabinet3d-panel.js`): View, Layers, Hide, Environment, Air, Section, Explode,
+drawer (`engine/cabinet3d-panel.js`): View, Layers (Layers > Box > Solid walls draws the
+enclosure walls and the door solid instead of see-through: `makeShell` in engine/cabinet3d.js
+builds both sets, `shellLook` shows one), Hide, Environment, Air, Section, Explode,
 Arrival, Place and Wiring, with an air status strip above the view that says whether the air
 shown is computed, estimated or from the fast model. Parts can be hidden by a click or from the
 component list and come back from the hidden list beside it (`engine/cabinet3d-hide.js`, kept

@@ -420,34 +420,45 @@ Wiring.cabinet3d = (function () {
     }));
   }
 
+  // Every wall and the door leaf come twice: see-through (userData.look 'see', shown) and solid
+  // ('solid', hidden); shellLook() shows one set.
   function makeShell(F) {
     const { W, H, D } = F;
     const shell = new THREE.Group();
-    const back = panel(W, H, SHELL.wall, 0.22);
-    back.position.set(W / 2, H / 2, 0);
-    shell.add(back);
-    [0, W].forEach((x) => {
-      const side = panel(D, H, SHELL.wall, 0.07);
-      side.rotation.y = Math.PI / 2;
-      side.position.set(x, H / 2, D / 2);
-      shell.add(side);
+    const pair = (parent, w, h, colour, opacity, place) => ['see', 'solid'].map((look) => {
+      const mesh = panel(w, h, colour, look === 'see' ? opacity : 1);
+      mesh.userData.look = look;
+      mesh.visible = look === 'see';
+      place(mesh);
+      parent.add(mesh);
+      return mesh;
     });
-    [0, H].forEach((y) => {
-      const lid = panel(W, D, SHELL.wall, 0.07);
-      lid.rotation.x = -Math.PI / 2;
-      lid.position.set(W / 2, y, D / 2);
-      shell.add(lid);
-    });
+    pair(shell, W, H, SHELL.wall, 0.22, (m) => m.position.set(W / 2, H / 2, 0));
+    [0, W].forEach((x) => pair(shell, D, H, SHELL.wall, 0.07, (m) => {
+      m.rotation.y = Math.PI / 2;
+      m.position.set(x, H / 2, D / 2);
+    }));
+    [0, H].forEach((y) => pair(shell, W, D, SHELL.wall, 0.07, (m) => {
+      m.rotation.x = -Math.PI / 2;
+      m.position.set(W / 2, y, D / 2);
+    }));
     const outline = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(W, H, D)), new THREE.LineBasicMaterial({ color: SHELL.edge }));
     outline.position.set(W / 2, H / 2, D / 2);
     shell.add(outline);
 
     const door = new THREE.Group();
-    const leaf = panel(W, H, SHELL.door, 0.08);
-    leaf.add(new THREE.LineSegments(new THREE.EdgesGeometry(leaf.geometry), new THREE.LineBasicMaterial({ color: SHELL.edge })));
-    leaf.position.set(W / 2, H / 2, D);
-    door.add(leaf);
+    pair(door, W, H, SHELL.door, 0.08, (m) => {
+      m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: SHELL.edge })));
+      m.position.set(W / 2, H / 2, D);
+    });
     return { shell, door };
+  }
+
+  // Draws the enclosure walls and the door solid or see-through (makeShell's two sets).
+  function shellLook(stage, solid) {
+    ['shell', 'door'].forEach((name) => stage.sections[name].traverse((o) => {
+      if (o.userData.look) o.visible = o.userData.look === (solid ? 'solid' : 'see');
+    }));
   }
 
   function makeLabel(spec) {
@@ -498,5 +509,5 @@ Wiring.cabinet3d = (function () {
     if (Wiring.cabinet3dMarks) Wiring.cabinet3dMarks.populate(stage, model);
   }
 
-  return { layout, populate, GROUP_FILL };
+  return { layout, populate, shellLook, GROUP_FILL };
 })();
