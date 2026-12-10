@@ -18,36 +18,54 @@ window.Wiring = window.Wiring || {};
 Wiring.siteSim = (function () {
   'use strict';
 
-  // The study models the tower before the user's tower assembly 4 (riser, top cap, head floor
-  // slot, ring plenum, nozzle); the tower drawing now follows assembly 4, so an export would mix
-  // the two. Until the study is redone for the assembly 4 air path (DECISIONS asm4-study-open)
-  // it refuses to build.
-  if (!Wiring.towerParams.riser) throw new Error('tower-sim.js: the air study is not updated for the tower assembly 4 (DECISIONS asm4-study-open)');
-
+  // The tower is the new one (MI 24678, tower-mi.js) on the ground with the parts fitted into it
+  // (tower-fit.js): the supply runs from the hose through the inline duct's stub and up the
+  // inline duct and the Y branch (one air component with the hose), then out of the Y branch's
+  // two outlets into the ring channel, round it to the window side, through the bearing
+  // housing's two kidney openings, the head floor's openings and the mirror line up towards
+  // the pane. From the Y branch's top on, that feed is lumped (the outlets, the open-bottomed
+  // ring channel, the openings and the mirror line's slot are about the grid size or finer). The
+  // head air returns down the rotating tube, out of its openings into the annulus and the motor
+  // space, and out of the return stub into the conduit.
   const P = Wiring.towerParams;
   const S = Wiring.site;
   // What-if settings (tools/sim-export.js --option): boxLining = closed-cell foam inside the box
   // walls and door, mm (the back wall behind the mounting plate takes at most 10 mm), in place
   // of the lining drawn in cabinet.js (layout entries 'lining'); 0 = the unlined box.
   const OPT = Wiring.siteSimOptions || {};
-  // riserJoint=wide (what-if): each riser segment as wide in phi as the one above it, so a joint
-  // passes the upper segment's whole cross-section.
-  const SEG = (P.riser.segments || []).map((g, i, all) => (OPT.riserJoint === 'wide' && all[i + 1] ? Object.assign({}, g, { half: Math.max(g.half, all[i + 1].half) }) : g));
-  const H = P.head;
-  const W = P.win;
-  const R = P.riser;
-  const C = P.topCap;
-  const D = P.deck;
-  const U = P.tube;
-  const sp = P.ports.supply;
-  const rp = P.ports.ret;
-  const lidR = H.rOut + 1 + P.sheet;
-  const roof = { deg: H.roof.deg, phi: H.roof.phi, at: lidR };
-  const paneIn = W.paneZ + W.paneT;
-  const FD = P.feed;
-  const ringTop = H.wallY0 + FD.ring.h;
-  const frameBottom = W.yc - W.frameHalf;
-  const nozzle = { half: W.clearHalf + 2, y1: W.yc - W.clearHalf - 2, y0: W.yc - W.clearHalf - 2 - FD.nozzleH };
+  // Heights of the new tower's file frame on the site (it stands on the ground, P.dz).
+  const y = (v) => v + P.dz;
+  // The new tower (measured on its models, file frame): main tube, head tube, roof, window,
+  // rotating tube, motor deck, bearing housing and its kidney openings, head floor.
+  const T = {
+    tubeR: S.mi.tubeR, boreR: 174, tubeY0: 233.7, tubeY1: 843.7,
+    headR: S.mi.headR, skirtY0: 793.7, skirtIn: 186.7, floorTop: 881.7, roofTop: 1209.3,
+    roof: { deg: 10.38, phi: 180, at: S.mi.headR },
+    paneOut: -218.1, paneIn: -214.1, paneHalf: 83.8, paneY0: 987.9, paneY1: 1155.5, seatHalf: 96, seatY0: 975.7, seatY1: 1167.7,
+    hood: { half: 106.5, z0: -268.9 },
+    rotBore: 93.5, discTop: 411.7, deckTop: 383.7,
+    housing: { y0: 838.7, y1: 872.7, rIn: 125, rOut: 172, phi: [125, 55] },
+    ring: { rIn: 126, rOut: 175, y0: 798.7, y1: 836.7 },
+    yTop: 798.7,
+    mlTop: 1036.4
+  };
+  const sp = { y: S.ports.hose.towerY, rIn: S.ports.hose.tower.stubIn, rOut: S.ports.hose.tower.stubOut, end: S.ports.hose.tower.end, hole: 60 };
+  const rp = { y: S.ports.conduit.towerY, rIn: S.ports.conduit.tower.stubIn, rOut: S.ports.conduit.tower.stubOut, end: S.ports.conduit.tower.end, hole: 55 };
+  const paneIn = T.paneIn;
+  // Mirror line outlet: about 12 mm across over x +-70 at its top end (measured 1724 mm2 20 mm
+  // under it), drawn as a 'duct' block whose top faces are the slot.
+  const slot = { half: 70, z0: -172, z1: -157, y1: y(T.mlTop), y0: y(T.mlTop) - 16, area: 0.0017 };
+  // The feed's lumped law dp = R2 Q |Q| (placeholder, from the areas, K / A2): the Y branch's two
+  // outlets (2 x about 14 x 80 mm, K 1), the ring channel taking half the flow each way round
+  // (about 38 x 40 mm, 0.4 m, K 1.6), the housing's two kidney openings (about 2 x 2900 mm2,
+  // K 1.5), the head floor's openings over them at home (about 3500 mm2, K 1.5), the mirror
+  // line's two intakes and its turn up (about 4000 mm2, K 1), its outlet slot (K 1.2). The
+  // joint leak leaves after the housing: the channel term Rch makes it see the pressure there.
+  const FEED = [[0.00224, 1.0], [0.0015 * 2, 1.6], [0.0058, 1.5], [0.0035, 1.5], [0.004, 1.0], [slot.area, 1.2]];
+  const UPSTREAM = 3;
+  const lawOf = (list) => 0.5 * 1.16 * list.reduce((sum, [a, k]) => sum + k / (a * a), 0);
+  const feedR2 = lawOf(FEED);
+  const feedRch = 2 * lawOf(FEED.slice(0, UPSTREAM));
 
   const materials = {
     outside: { kind: 'outside', exposure: 'open' },
@@ -66,10 +84,10 @@ Wiring.siteSim = (function () {
     gap: { k: 0.065, eps: 0.9 },
     glass: { k: 1.0, eps: 0.84 },
     plastic: { k: 0.2, eps: 0.9 },
-    // Air-curtain feed as a block: its cells give their heat to the transfer air inside (2 mm
-    // walls; ring plenum, riser box and nozzle about 0.27 m2 inside; film 10 W/m2K at 38 m3/h,
-    // with the flow to the power 0.8: assumptions).
-    duct: { k: 0.2, eps: 0.9, stream: 'transfer', hIn: 10, areaIn: 0.27, qRefM3h: 38 },
+    // Feed as a block (the housing's kidney openings, the mirror line and its outlet): its cells
+    // give their heat to the transfer air inside (printed walls; about 0.1 m2 inside; film
+    // 10 W/m2K at 40 m3/h, with the flow to the power 0.8: assumptions).
+    duct: { k: 0.2, eps: 0.9, stream: 'transfer', hIn: 10, areaIn: 0.1, qRefM3h: 40 },
     // Rotating tube: stainless 1.4307 (about 15 W/mK), brushed (emittance 0.3 assumed).
     stainless: { k: 15, eps: 0.3 },
     copper: { k: 380, eps: 0.3 },
@@ -97,13 +115,14 @@ Wiring.siteSim = (function () {
 
   const ring = (rIn, rOut, y0, y1, extra) => ({ ring: Object.assign({ rIn, rOut, y0, y1 }, extra || {}) });
 
-  // Interior of the outer skin: base tube, shell tube, head tube (cut at the roof); inside of
-  // the box.
+  // Interior of the outer skin: the main tube on its base plate, the head tube up to its sloped
+  // roof, the window frame behind the pane; inside of the box.
   const B = S.box;
   const boxIn = [-B.d / 2, B.d / 2, B.base, B.y1, B.z0, B.z1];
   const envelope = [
-    ring(0, P.body.rOut, P.plinth.top, P.body.y1),
-    ring(0, H.rOut, H.skirtY0, H.tubeTop, { slope: roof }),
+    ring(0, T.tubeR, y(T.tubeY0), y(T.tubeY1)),
+    ring(0, T.headR, y(T.skirtY0), y(T.roofTop), { slope: T.roof }),
+    { box: [-T.paneHalf, T.paneHalf, y(T.paneY0), y(T.paneY1), paneIn, -150] },
     { box: boxIn }
   ];
 
@@ -260,162 +279,100 @@ Wiring.siteSim = (function () {
   // split between the a9 III body and the teleconverter (the slices narrow from the body's
   // 115 x 85 mm to the converter's r 39 there).
   const SCAN = { stack: 'TOWER_OPTICS_SCAN/scan-camera-lens-light.glb', mirror: 'TOWER_OPTICS_SCAN/scan-mirror-light.glb', bodyY0: 490.6 + P.dz, lensY0: 578 + P.dz };
-  // Side wall of the riser at its arc edge phi, 2 mm thick on the inside of the arc; local +x
-  // is towards larger phi, so the wall grows outwards (away from the riser air).
-  // The arc of a riser segment widened by 8 mm at radius r on either side.
-  const past = (g, r) => {
-    const d = (8 / r) * 180 / Math.PI;
-    return { phi: [-g.half - d, 2 * (g.half + d)] };
-  };
-  const riserWall = (g, phi) => (phi < 0
-    ? { box: [0, 2, g.y0, g.y1, g.rIn, g.rOut], rotY: phi, grow: 'lo' }
-    : { box: [-2, 0, g.y0, g.y1, g.rIn, g.rOut], rotY: phi, grow: 'hi' });
-
-  // Caps at a riser joint (height y): the cross-section of segment a outside segment b, 2 mm,
-  // on the side of a (lo: a is below, hi: a is above).
-  const riserCaps = (a, b, y, grow) => {
-    const band = (r0, r1, p0, p1) => (r1 - r0 > 0.5 && p1 - p0 > 0.5
-      ? [Object.assign(ring(r0, r1, grow === 'lo' ? y - 2 : y, grow === 'lo' ? y : y + 2, { phi: [p0, p1 - p0] }), { grow })] : []);
-    const rI = Math.max(a.rIn, b.rIn);
-    const rO = Math.min(a.rOut, b.rOut);
-    return [].concat(
-      band(a.rIn, Math.min(a.rOut, b.rIn), -a.half, a.half),
-      band(Math.max(a.rIn, b.rOut), a.rOut, -a.half, a.half),
-      band(rI, rO, -a.half, Math.min(a.half, -b.half)),
-      band(rI, rO, Math.max(-a.half, b.half), a.half)
-    );
-  };
-
   const steps = [
-    part('tower-floor', 'foam'),
-    part('tower-body-lining', 'foam'),
-    part('tower-body-tube', 'whiteSteel'),
-    part('tower-plinth-lugs', 'steel'),
-    part('tower-joints', 'steel'),
-    part('tower-top-cap', 'cap'),
-    part('tower-bottom-deck', 'aluminium'),
-    part('tower-top-deck', 'aluminium'),
-    part('tower-posts', 'aluminium'),
-    // Return-air holes of the bottom deck (not drawn; placeholder): 4 x D34 on r 125, between
-    // the posts, the limit switches and the riser.
-    { carve: [55, 115, 245, 305].map((phi) => {
-      const [x, z] = P.at(125, phi);
-      return { cyl: { r: 17, a: [x, D.bottomY - 1, z], b: [x, D.bottomY + D.t + 1, z] } };
-    }), label: 'Bottom deck return-air holes (placeholder)' },
-    // Supply riser in its segments (PPS): the drawing gives their outside; air inside, 2 mm
-    // plastic walls; the bottom closed, and at each joint between two segments the part of
-    // either cross-section the other does not cover.
-    { carve: SEG.map((g) => ring(g.rIn, g.rOut, g.y0, g.y1, { phi: [-g.half, 2 * g.half] })), label: 'Supply riser, inside' },
-    // The inner and outer walls and the floor run on 8 mm past the side walls, so the corners
-    // stay closed on any grid up to 8 mm whatever its alignment.
-    { paint: [].concat(...SEG.map((g) => [
-      Object.assign(ring(g.rIn, g.rIn + 2, g.y0, g.y1, past(g, g.rIn)), { grow: 'lo' }),
-      Object.assign(ring(g.rOut - 2, g.rOut, g.y0, g.y1, past(g, g.rOut)), { grow: 'hi' }),
-      riserWall(g, -g.half), riserWall(g, g.half)
-    ]), Object.assign(ring(SEG[0].rIn, SEG[0].rOut, R.y0, R.y0 + 2, past(SEG[0], SEG[0].rIn)), { grow: 'lo' }),
-    ...SEG.slice(1).flatMap((b, i) => {
-      const a = SEG[i];
-      return riserCaps(a, b, b.y0, 'lo').concat(riserCaps(b, a, b.y0, 'hi'));
-    })), material: 'plastic', label: 'Supply riser walls (2 mm PPS)', part: 'tower-supply-riser' },
-    // Skirt gap between the body tube and the head tube with its PPS ring, and the
-    // rotating-joint gap between the top cap and the head floor: still air (the leak through
-    // them is a lumped patch).
-    { paint: [ring(P.body.rOut, H.rIn, H.skirtY0, P.body.y1)], material: 'gap', label: 'Skirt gap, still air' },
-    part('head-skirt-ring', 'aluminium'),
-    { paint: [ring(C.rIn - 4, H.rIn, C.y1, H.floorY)], material: 'cap', label: 'Rotating joint gap, closed (lumped leak)' },
-    part('head-floor', 'aluminium'),
-    // Head floor on the PoC platform: the 3 mm between the platform and the floor ring closed.
-    { paint: [ring(H.floorRin - 4, H.floorRin + 2, H.floorY, H.floorY + H.floorT)], material: 'aluminium', label: 'Head floor to platform joint' },
-    part('head-rim', 'aluminium'),
-    part('head-lining', 'foam'),
-    part('head-tube', 'whiteSteel'),
-    part('head-lid', 'whiteSteel'),
-    part('head-screws', 'steel'),
-    part('head-window-sleeve', 'foam'),
-    part('head-window-pocket', 'aluminium'),
-    part('head-window-frame', 'aluminium'),
-    // The heater box of the drawing overlaps the pane edge: the pane is painted over it.
-    part('head-ptc-heater', 'heater'),
-    part('head-window-pane', 'glass'),
-    // Air-curtain feed (ring plenum, riser box, nozzle): a solid block, its air is the lumped
-    // transfer; the bypass holes and the slot are patches on its top faces.
-    { paint: [
-      ring(FD.ring.rIn, FD.ring.rOut, H.wallY0, ringTop),
-      { box: [-FD.rise.half, FD.rise.half, ringTop, frameBottom, -Math.floor(Math.sqrt(FD.ring.rOut ** 2 - FD.rise.half ** 2)), FD.rise.z1] },
-      { box: [-FD.rise.half, FD.rise.half, frameBottom, nozzle.y0, FD.rise.z0, FD.rise.z1] },
-      { box: [-nozzle.half, nozzle.half, nozzle.y0, nozzle.y1, paneIn + 1, FD.rise.z1] }
-    ], material: 'duct', label: 'Air-curtain feed (ring plenum, riser box, nozzle)', part: 'head-nozzle' },
-    part('head-bond-braids', 'copper'),
-    part('head-ntc-glass', 'sensor'),
-    // The tube stainless, its journal ring steel, its base disc aluminium.
-    part('tower-tube-metal', 'stainless', { materialOf: { 'steel-dark': 'steel', aluminium: 'aluminium' } }),
-    part('tower-port-stubs', 'aluminium'),
-    part('tower-cables', 'cable'),
-    part('tower-cable-loop', 'cable'),
-    part('tower-limit-switches', 'plastic'),
-    part('tower-limit-cam', 'plastic'),
-    part('tower-tb3', 'electronics'),
-    part('tower-bond-point', 'steel'),
-    part('tower-bond-braid-still', 'copper'),
-    part('tower-bond-braid-loop', 'copper'),
-    part('tower-bond-braid-head', 'copper'),
-    part('tower-ntc-motor', 'sensor'),
-    part('tower-trh-motor', 'sensor'),
-    part('tower-ntc-camera', 'sensor'),
-    part('poc-zxs20-simplified', 'gearbox'),
-    part('poc-motor-a6m60', 'motor'),
-    part('poc-motor-frame', 'aluminium'),
-    part('poc-spacer', 'aluminium'),
+    // Gap between the main tube and the skirt hanging over it (2.7 mm): still air.
+    { paint: [ring(T.tubeR, T.skirtIn, y(T.skirtY0), y(T.floorTop - 8))], material: 'gap', label: 'Skirt gap, still air' },
+    part('mi-base-plate', 'steel'),
+    part('mi-base-ring', 'steel'),
+    part('mi-main-tube', 'whiteSteel'),
+    part('mi-motor-deck', 'steel'),
+    part('mi-post', 'steel'),
+    part('mi-motor-flange', 'aluminium'),
+    part('mi-gearbox', 'gearbox'),
+    part('mi-motor', 'motor'),
+    part('mi-limit-sensors', 'sensor'),
+    part('mi-limit-cam', 'steel'),
+    part('mi-hub', 'steel'),
+    part('mi-tube-disc', 'steel'),
+    part('mi-rot-tube', 'steel'),
+    part('mi-camera-holder', 'steel'),
+    part('mi-lens-support', 'steel'),
+    part('mi-bearing', 'steel'),
+    part('mi-housing', 'steel'),
+    part('mi-inner-ring', 'steel'),
+    part('mi-v-ring', 'epdm'),
+    part('mi-floor-plate', 'steel'),
+    part('mi-head-floor', 'steel'),
+    part('mi-skirt', 'whiteSteel'),
+    part('mi-head-tube', 'whiteSteel'),
+    part('mi-roof', 'whiteSteel'),
+    part('mi-rain-hood', 'whiteSteel'),
+    part('mi-window-frame', 'steel'),
+    part('mi-window-seat', 'steel'),
+    part('mi-pane', 'glass'),
+    // Supply duct (printed ASA): its walls; the air inside belongs to the hose.
+    part('fit-inline', 'plastic'),
+    part('fit-y-branch', 'plastic'),
+    // The ring channel, the housing's window-side kidney openings and the mirror line filled as
+    // the feed block: its cells give their heat to the lumped feed air; the slot is a patch on
+    // its top.
+    { paint: [ring(T.ring.rIn, T.ring.rOut, y(T.ring.y0), y(T.ring.y1))], material: 'duct', label: 'Ring channel (feed, lumped)', part: 'fit-ring-channel' },
+    { paint: [ring(T.housing.rIn, T.housing.rOut, y(T.housing.y0), y(T.housing.y1), { phi: T.housing.phi }), ring(T.housing.rIn, T.housing.rOut, y(T.housing.y0), y(T.housing.y1), { phi: [-180, T.housing.phi[1]] })], material: 'duct', label: 'Bearing housing kidney openings (feed, lumped)', part: 'sim-feed-housing' },
+    part('fit-mirror-line', 'duct', { fill: { slices: 1 } }),
+    { paint: [{ box: [-slot.half, slot.half, slot.y0, slot.y1, slot.z0, slot.z1] }], material: 'duct', label: 'Mirror line outlet (feed block top, placeholder)', part: 'sim-feed-slot' },
+    part('mount3-mirror-mount', 'aluminium'),
     // The optics are the scans (light copies; tower-poc.js, cad/TOWER_OPTICS_SCAN): the stack's
     // unscanned lens front and rear barrel would flood inside, every cross-section along the axis
     // is closed, so it is filled layer by layer. Camera below SCAN.lensY0 (the a9 III body), lens
-    // above (1.4x teleconverter and the FE 600 mm F4 GM). Under the body the PoC cradle up to the
-    // scanned body back stands in for the new cradle (scan-open-cradle), in aluminium as the
-    // user's print rule makes the optics holders metal (print-rule-metal); the PoC lens support
-    // (outside the new bore) is left out, the new lens clamp is not drawn yet.
-    part('poc-camera', 'aluminium', { clip: [-1e4, 1e4, -1e4, SCAN.bodyY0, -1e4, 1e4], id: 'sim-camera-cradle', label: 'Camera cradle: the PoC cradle below the a9 III body (placeholder)' }),
+    // above (1.4x teleconverter and the FE 600 mm F4 GM). They stand in the new camera holder
+    // and lens support.
     part('scan-camera-lens', 'camera', { model: SCAN.stack, fill: { slices: 1 }, clip: [-1e4, 1e4, -1e4, SCAN.lensY0, -1e4, 1e4], id: 'scan-camera', label: 'Sony a9 III body (scan)' }),
     part('scan-camera-lens', 'lens', { model: SCAN.stack, fill: { slices: 1 }, clip: [-1e4, 1e4, SCAN.lensY0 + 0.01, 1e4, -1e4, 1e4], id: 'scan-lens', label: '1.4x teleconverter and FE 600 mm F4 GM (scan)' }),
-    part('poc-bearing-housing', 'steel'),
-    part('poc-platform', 'platform'),
-    part('poc-mirror-mount', 'aluminium'),
     part('scan-mirror', 'mirror', { model: SCAN.mirror }),
-    // Port stubs: air from the riser (supply) and the motor space (return) to the tube skin.
-    { carve: [{ cyl: { r: sp.rIn, a: [0, sp.y, R.segments[0].rIn + 4], b: [0, sp.y, P.body.rOut] } }], label: 'Hose stub, inside', zone: 'riser' },
-    { carve: [{ cyl: { r: rp.rIn, a: [0, rp.y, P.shell.rIn - 4], b: [0, rp.y, P.body.rOut] } }], label: 'Conduit stub, inside' },
-    // Window pocket: outside air, sheltered, from the tube skin back to the pane.
-    { outside: [{ box: [-W.pocketHalf, W.pocketHalf, W.yc - W.pocketHalf, W.yc + W.pocketHalf, -H.rOut - 4, W.frameZ0] }, { box: [-W.clearHalf, W.clearHalf, W.yc - W.clearHalf, W.yc + W.clearHalf, W.frameZ0 - 1, W.paneZ] }], material: 'pocket' },
+    // Seals round the stubs in the main tube's openings (placeholders: the file has none).
+    { paint: [
+      { pipe: { rIn: sp.rOut, rOut: sp.hole + 1, a: [0, sp.y, T.boreR - 2], b: [0, sp.y, T.tubeR + 2] } },
+      { pipe: { rIn: rp.rOut, rOut: rp.hole + 1, a: [0, rp.y, T.boreR - 2], b: [0, rp.y, T.tubeR + 2] } }
+    ], material: 'epdm', label: 'Seals in the main tube openings (placeholder)', part: 'sim-port-seals' },
+    part('fit-return-stub', 'steel'),
+    // Stub insides: the hose stub's air belongs to the supply duct, the return stub's to the
+    // annulus; their walls painted again round the carved air (at least a cell thick on any
+    // grid), outside the bore.
+    { carve: [{ cyl: { r: sp.rIn - 2, a: [0, sp.y, T.boreR - 6], b: [0, sp.y, sp.end] } }], label: 'Hose stub, inside', zone: 'riser' },
+    { carve: [{ cyl: { r: rp.rIn - 2, a: [0, rp.y, T.boreR - 8], b: [0, rp.y, rp.end] } }], label: 'Return stub, inside' },
+    { paint: [{ pipe: { rIn: sp.rIn - 2, rOut: sp.rOut + 1, a: [0, sp.y, T.boreR], b: [0, sp.y, sp.end] } }], material: 'plastic', label: 'Hose stub wall', part: 'fit-inline' },
+    { paint: [{ pipe: { rIn: rp.rIn - 2, rOut: rp.rOut + 1, a: [0, rp.y, T.boreR], b: [0, rp.y, rp.end] } }], material: 'steel', label: 'Return stub wall', part: 'fit-return-stub' },
+    // In front of the pane under the rain hood: outside air, sheltered.
+    { force: [{ box: [-T.paneHalf, T.paneHalf, y(T.paneY0), y(T.paneY1), T.hood.z0, T.paneOut] }], material: 'pocket', only: ['outside'] },
     // Beyond the stub ends: the hose and the conduit (port cells).
-    { force: [{ cyl: { r: sp.rIn, a: [0, sp.y, P.body.rOut], b: [0, sp.y, P.body.rOut + 40] } }, { cyl: { r: rp.rIn, a: [0, rp.y, P.body.rOut], b: [0, rp.y, P.body.rOut + 40] } }], material: 'port', only: ['outside', 'air', 'aluminium'] },
-    // Under the floor: the plinth at its own temperature.
-    { force: [ring(0, P.body.rOut + 2, -10, P.plinth.top + 0.2)], material: 'plinth' }
+    { force: [{ cyl: { r: sp.rIn, a: [0, sp.y, sp.end], b: [0, sp.y, sp.end + 40] } }, { cyl: { r: rp.rIn, a: [0, rp.y, rp.end], b: [0, rp.y, rp.end + 40] } }], material: 'port', only: ['outside', 'air', 'plastic', 'steel'] },
+    // Under the base plate: the ground at its own temperature.
+    { force: [{ box: [-235, 235, -12, 0.2, -235, 235] }], material: 'plinth' }
   ].concat(boxSteps());
 
   // Fluid zones by the cell centre; riser is the air connected to the hose stub (the supply
-  // branch, closed off from the rest except through the lumped transfer and leak).
+  // duct, closed off from the rest except through the lumped feed and leak).
   const zones = [
-    { id: 'riser', title: 'Supply riser and channel', component: 'hose' },
-    { id: 'box', title: 'Electrical box', test: (x, y, z) => z > B.z0 - 60 },
-    { id: 'head', title: 'Head', test: (x, y) => y > H.floorY },
-    { id: 'tube', title: 'Rotating tube', test: (x, y, z) => Math.hypot(x, z) < U.rOut - U.wall + 1 && y >= U.y0 },
-    { id: 'motor', title: 'Motor space', test: (x, y) => y < D.bottomY + D.t / 2 },
+    { id: 'riser', title: 'Supply duct and ring channel', component: 'hose' },
+    { id: 'box', title: 'Electrical box', test: (x, yy, z) => z > B.z0 - 60 },
+    { id: 'head', title: 'Head', test: (x, yy) => yy > y(T.floorTop) - 8 },
+    { id: 'tube', title: 'Rotating tube', test: (x, yy, z) => Math.hypot(x, z) < T.rotBore + 1 && yy >= y(T.discTop) },
+    { id: 'motor', title: 'Motor space', test: (x, yy) => yy < y(T.deckTop) },
     { id: 'annulus', title: 'Annulus', test: () => true }
   ];
 
   // Patches. Ports: the stub end faces (+z) between the stub air and the port cells. Leak: the
-  // top layer of the 360 deg channel under the closed joint gap (its height for the stack
-  // pressure). Transfer: from the channel cells over the riser top, where the head floor arc
-  // slot lies, to the faces on the top of the nozzle block in the column against the pane
-  // (where the slot blows up across the pane) and to the top faces of the ring plenum at the
-  // back (the bypass holes); the arc slot, the ring plenum and the nozzle are lumped
-  // (towerNetwork.feed). Faces: the ends of the links (the air faces against the booster, the
+  // top layer of the Y branch under the ring channel (the air that passes the housing's
+  // openings and does not go up the mirror line leaves through the V-ring and the skirt gap;
+  // its height for the stack pressure). Transfer: from the Y branch's air under its two outlets
+  // to the top faces of the mirror line's outlet block. Faces: the ends of the links (the air faces against the booster, the
   // conduit stub in the box, the unit openings and the fans; the tower stubs), one cell deep.
   // Cells: the two breathers in the box bottom.
-  // The transfer takes the riser air from the top 20 mm of its last segment and the channel
-  // above it: the 6.5 mm channel between the PoC platform and the body tube is finer than the
-  // grid, so it is lumped with the feed.
-  const topSeg = R.segments ? R.segments[R.segments.length - 1] : R;
-  const take = { phi: [-topSeg.half, topSeg.half], y0: C.chBottom - 20, y1: H.floorY, rIn: topSeg.rIn - 2, rOut: C.chOut + 6 };
+  // Take: the Y branch's air under its two outlets (both arcs of the box side).
+  const take = [
+    { phi: [8, 52], y0: y(T.yTop) - 30, y1: y(T.yTop), rIn: 126, rOut: T.boreR },
+    { phi: [-52, -8], y0: y(T.yTop) - 30, y1: y(T.yTop), rIn: 126, rOut: T.boreR }
+  ];
   const DIR = { xMinus: 0, xPlus: 1, yMinus: 2, yPlus: 3, zMinus: 4, zPlus: 5 };
   function linkFaces() {
     const d = itemBox('cold-duct');
@@ -457,35 +414,32 @@ Wiring.siteSim = (function () {
   }
   const patches = {
     ports: {
-      hose: { at: [0, sp.y, P.body.rOut], r: sp.rIn, axis: 2, title: 'hose stub' },
-      conduit: { at: [0, rp.y, P.body.rOut], r: rp.rIn, axis: 2, title: 'conduit stub' }
+      hose: { at: [0, sp.y, sp.end], r: sp.rIn, axis: 2, title: 'hose stub' },
+      conduit: { at: [0, rp.y, rp.end], r: rp.rIn, axis: 2, title: 'conduit stub' }
     },
     faces: linkFaces(),
     cells: ventCells(),
-    leak: { zone: 'riser', y0: C.chBottom, y1: H.floorY, rIn: C.chIn - 6, rOut: C.chOut + 6, title: 'rotating joint (top cap to head floor, then down the skirt gap)' },
+    leak: { zone: 'riser', y0: y(T.yTop) - 30, y1: y(T.yTop) + 1, rIn: 120, rOut: T.boreR + 2, title: 'rotating joint (past the bearing housing, the V-ring and down the skirt gap)' },
     transfer: {
-      take, title: 'head floor arc slot, ring plenum, riser box, nozzle and bypass',
-      slot: { x0: -nozzle.half, x1: nozzle.half, y: nozzle.y1, z0: paneIn, z1: paneIn + FD.slotT, axis: 1, dir: 1 },
-      bypass: { phi: FD.bypass.phi, y: ringTop, rIn: FD.ring.rIn, rOut: FD.ring.rOut }
+      take, title: 'bearing housing kidney openings, head floor openings and mirror line',
+      slot: { x0: -slot.half, x1: slot.half, y: slot.y1, z0: slot.z0, z1: slot.z1, axis: 1, dir: 1 }
     }
   };
 
-  // Contact resistances (m2K/W) between parts: the window frame sits on a thermal break in the
-  // pocket and the head tube, the pane in an EPDM gasket in its seat (placeholders).
-  // What-if contacts are added by sim-export --option contacts='[["poc-spacer","poc-zxs20-simplified",0.001]]'.
+  // Contact resistances (m2K/W) between parts: the pane in an EPDM gasket on its seat plate and
+  // in its frame (placeholders).
+  // What-if contacts are added by sim-export --option contacts='[["mi-pane","mi-window-seat",0.001]]'.
   const contacts = [
-    ['head-window-frame', 'head-window-pocket', 0.01],
-    ['head-window-frame', 'head-tube', 0.01],
-    ['head-window-frame', 'head-window-pane', 0.015]
+    ['mi-window-seat', 'mi-pane', 0.015],
+    ['mi-window-frame', 'mi-pane', 0.015]
   ].concat(OPT.contacts ? optJson(OPT.contacts) : []);
 
-
   // Grid: the tower and the box within their outer surfaces plus a margin; planes kept on cell
-  // faces: the tower axis (x 0), the inner face of the pane and the slot exit.
+  // faces: the tower axis (x 0), the slot exit and the inner face of the pane.
   const grid = {
-    min: [Math.min(-lidR, -B.d / 2) - 30, P.plinth.top - 12, -lidR - 6],
-    max: [Math.max(lidR, B.d / 2) + 30, H.top + 6, B.z1 + 24],
-    align: [0, nozzle.y1, paneIn]
+    min: [Math.min(-T.headR, -B.d / 2) - 30, -12, T.hood.z0 - 8],
+    max: [Math.max(T.headR, B.d / 2) + 30, y(T.roofTop) + 6, B.z1 + 24],
+    align: [0, slot.y1, paneIn]
   };
 
   // What the summary reports: parts by id, the pane faces, the curtain lines.
@@ -501,22 +455,23 @@ Wiring.siteSim = (function () {
     contactor: { id: 'box-QA1', rated: null }
   };
   const boxIds = Object.fromEntries(Object.entries(BOX_PARTS).map(([k, v]) => [k, v.id]));
+  const clearHalf = T.paneHalf - 4;
   const report = {
-    parts: Object.assign({ camera: 'scan-camera', lens: 'scan-lens', motor: 'poc-motor-a6m60', gearbox: 'poc-zxs20-simplified', tb3: 'tower-tb3', mirror: 'scan-mirror', pane: 'head-window-pane', frame: 'head-window-frame', ntcGlass: 'head-ntc-glass', trhMotor: 'tower-trh-motor' }, boxIds),
-    // Air temperature next to these parts: the loop T/RH probe in the motor space, the camera
-    // body and the lens (the a9 III's 0 to 40 C is its ambient), the box devices.
-    airAround: Object.assign({ trhMotor: 'tower-trh-motor', camera: 'scan-camera', lens: 'scan-lens' }, boxIds),
-    pane: { part: 'head-window-pane', inner: paneIn, outer: W.paneZ, clear: [W.clearHalf, W.yc] },
-    curtain: { x: W.clearHalf, z0: paneIn, depth: 20, ys: [W.yc - W.clearHalf + 10, W.yc, W.yc + W.clearHalf - 10] }
+    parts: Object.assign({ camera: 'scan-camera', lens: 'scan-lens', motor: 'mi-motor', gearbox: 'mi-gearbox', mirror: 'scan-mirror', pane: 'mi-pane', frame: 'mi-window-frame' }, boxIds),
+    // Air temperature next to these parts: the camera body and the lens (the a9 III's 0 to 40 C
+    // is its ambient), the motor, the box devices.
+    airAround: Object.assign({ motor: 'mi-motor', camera: 'scan-camera', lens: 'scan-lens' }, boxIds),
+    pane: { part: 'mi-pane', inner: paneIn, outer: T.paneOut, clear: [clearHalf, S.lensHeight] },
+    curtain: { x: clearHalf, z0: paneIn, depth: 20, ys: [S.lensHeight - clearHalf + 10, S.lensHeight, S.lensHeight + clearHalf - 10] }
   };
 
   // Planes of the review images (sim-export --png): through the axis with the window normal
   // (x 0), across it (z 0), parallel planes each way, through the box, and horizontal planes
-  // through the hose, the camera, the lens and the window.
+  // through the stubs, the drive, the camera, the ducts, the housing, the head and the window.
   const slices = {
     x: [-150, -100, -50, 0, 50, 100, 150],
-    z: [-178, -150, -100, -50, 0, 50, 100, 150, 500, 700, 1000],
-    y: [180, 250, 290, 340, 400, 450, 495, 600, 700, 730, 800, 870, 920, 1000, 1050, 1095, 1150, 1200]
+    z: [-205, -170, -150, -100, -50, 0, 50, 100, 150, 500, 700, 1000],
+    y: [8, 60, 120, 160, 250, 330, 405, 460, 540, 600, 630, 650, 668, 700, 760, 818, 853, 900, 960]
   };
 
   // Runs: the four cases of stage 1 in the drawn arrangement (cold in at the top) with the
@@ -557,7 +512,6 @@ Wiring.siteSim = (function () {
   // at its elevation.
   function runOf(c, id, title) {
     const N = Wiring.towerNetwork;
-    const feed = N.feed();
     const hyd = Object.assign({}, N.HYD, { gapH: 0.3 });
     const curve = (f, lo, hi, count) => Array.from({ length: count }, (_, i) => {
       const x = lo * Math.pow(hi / lo, i / (count - 1));
@@ -578,7 +532,7 @@ Wiring.siteSim = (function () {
     const horiz = sun ? sun.dni * Math.sin(el) + sun.diffuse : 0;
     return {
       id, title,
-      case: c.id, arrangement: 'top-down', joint: 'sealed', coupled: true,
+      case: c.id, arrangement: 'new-tower', joint: 'v-ring', coupled: true,
       ambient: { T: c.tAmb, rh: c.rh, wind: c.wind, ho: 5.7 + 3.8 * c.wind, hr: 4 * 0.9 * SIGMA * tK * tK * tK, sky: c.tAmb + c.sky, ground: c.ground, plinth: c.plinth, alpha: 0.35 },
       sun: sun ? {
         dir: sun.dir || [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)], dni: sun.dni, diffuse: sun.diffuse,
@@ -587,7 +541,7 @@ Wiring.siteSim = (function () {
       pocket: { hFactor: 0.7 },
       supply: { T: c.tSupply, m3h: N.FLOW.m3h },
       leak: { curve: curve((p) => N.leakFlow(p, hyd), 0.01, 3000, 64), gapH: hyd.gapH },
-      transfer: { dir: 1, R2: feed.R, slotArea: feed.areas.slot, slotShare: feed.share },
+      transfer: { dir: 1, R2: feedR2, Rch: feedRch, slotArea: slot.area, slotShare: 1 },
       links: [
         // The filter as the link's linear term, beside the solver's small default one.
         { name: 'hose', a: 'boxHose', b: 'towerHose', mode: 'law', R2: hoseR2, R1: FILTER.dpPa / (FILTER.atM3h / 3600) + hoseR2 * 0.02 * 0.01, fan: { p0: BOOSTER.p0, qFreeM3h: BOOSTER.qFreeM3h }, ua: HOSE.ua, heatW: BOOSTER.heatW },
@@ -598,7 +552,8 @@ Wiring.siteSim = (function () {
         heater(EB3.setHeat)
       ],
       vents: [{ name: 'breather 1', cells: 'vent', C: BREATHER.C / 2 }, { name: 'breather 2', cells: 'vent2', C: BREATHER.C / 2 }],
-      loads: Object.assign({ 'poc-motor-a6m60': N.LOADS.motor, 'scan-camera': N.LOADS.camera, 'tower-tb3': N.LOADS.tb3, 'head-ptc-heater': 0 }, boxLoads),
+      // The tower's TB3 is not fitted to the new tower yet: its 1.5 W are left out.
+      loads: Object.assign({ 'mi-motor': N.LOADS.motor, 'scan-camera': N.LOADS.camera }, boxLoads),
       dew: { in: c.dpIn, out: N.dewPoint(c.tAmb, c.rh) }
     };
   }
@@ -624,7 +579,7 @@ Wiring.siteSim = (function () {
     };
     const list = N.CASES.map((c) => {
       const env = envOf(c.id);
-      return Object.assign(runOf(withDir(c, env), `${c.id}.coupled`, `${c.title}; box and tower, cold in at the top, brush seal`), env ? { env, site: Wiring.siteClimate.siteKey(env) } : {});
+      return Object.assign(runOf(withDir(c, env), `${c.id}.coupled`, `${c.title}; box and the new tower on the ground`), env ? { env, site: Wiring.siteClimate.siteKey(env) } : {});
     });
     const night = list.find((r) => r.case === 'winter-night');
     const variant = (suffix, label, change) => {
@@ -667,7 +622,7 @@ Wiring.siteSim = (function () {
       headPa: z.head && z.head.pressure, motorPa: z.motor && z.motor.pressure,
       head: z.head && z.head.mean, camera: pt.camera && pt.camera.mean, motor: pt.motor && pt.motor.mean,
       paneIn: pane.innerMean, paneMin: pane.innerMin, marginIn: pane.innerMargin, paneOut: pane.outerMean, marginOut: pane.outerMargin, dewIn: pane.dewIn,
-      probe: around.trhMotor, ntc: pt.ntcGlass && pt.ntcGlass.mean,
+      probe: around.motor, ntc: pt.ntcGlass && pt.ntcGlass.mean,
       // Breathers together: flow (m3/h, out positive) and the box pressure they hold.
       vent: { m3h: (s.vents || []).reduce((a, v) => a + v.m3h, 0) }
     };
@@ -684,13 +639,13 @@ Wiring.siteSim = (function () {
       + `hose ${f1(d.hose.m3h)} m3/h into the tower at ${f1(d.hose.tIn)} C (${f0(100 * d.hose.tracerA)} % straight from the unit), conduit ${f1(d.conduit.m3h)} m3/h back at ${f1(d.conduit.tA)} C, joint leak ${f1(d.leak)} m3/h; `
       + `box ${sign(d.boxPa)} Pa, tower stub ${sign(d.hose.pB)} Pa, channel ${f0(d.channelPa)} Pa; box air ${f1(d.boxAir)} C (warmest ${f1(d.boxMax)}), next to the devices ${hot}; `
       + `pane inside ${f1(d.paneIn)} C (coldest ${f1(d.paneMin)}, ${sign(d.marginIn)} K over the loop dew point), outside ${f1(d.paneOut)} C (${sign(d.marginOut)} K over the outside dew point); camera ${f1(d.camera)} C, motor ${f1(d.motor)} C, head air ${f1(d.head)} C; `
-      + `T/RH probe ${f1(d.probe)} C (${f0(rhAt(d.probe, d.dewIn))} % RH)${s.converged ? '' : '; NOT converged'}.`;
-    return { group: c ? c.title.split(':')[0] : 'On demand', label: c ? `box and tower, cold in at the top, brush seal${run.variant ? `; ${run.variant}` : ''}` : run.title.replace(/^On demand: /, ''), line, compare: digest(s) };
+      + `air at the motor ${f1(d.probe)} C (${f0(rhAt(d.probe, d.dewIn))} % RH at the loop dew point)${s.converged ? '' : '; NOT converged'}.`;
+    return { group: c ? c.title.split(':')[0] : 'On demand', label: c ? `box and the new tower${run.variant ? `; ${run.variant}` : ''}` : run.title.replace(/^On demand: /, ''), line, compare: digest(s) };
   }
   function index(items, validation, summaries) {
     const notes = [
-      'Native 3D solver (tools/sim/): steady incompressible flow with Boussinesq buoyancy on a voxel grid of the drawn tower and the electrical box beside it, conjugate heat transfer through tubes, lining, glass, box walls, mounting plate and every part, Chen-Xu zero-equation turbulence with a log-law wall shear, wall films from the natural/forced correlations of the cabinet CFD, long-wave exchange inside each zone, outer faces with wind, sky, ground and sun as in stage 1 (box walls under the sun shield and behind the unit shaded). Same cases as stage 1.',
-      `Lumped: the climate unit (its intake and cold outlet in the box wall, 300 m3/h, cooling above 25 C at the intake and heating below 20 C, data sheet capacities), the booster -GQ1 with the hose (Delta AFC0912D: ${BOOSTER.p0} Pa shut-off, ${BOOSTER.qFreeM3h} m3/h free), the conduit with the cables, the box fans (40 m3/h each), the heater -EB3 (${EB3.heatW} W, ${EB3.m3h} m3/h, thermostat ${EB3.setHeat} C), the two breathers (together 2.5 m3/h at 5 Pa), the rotating joint (brush seal) and the air-curtain feed; the box parts are blocks from the 3D cabinet layout with typical loads, the box lined with foam as drawn (20 mm, 10 mm behind the plate).`
+      'Native 3D solver (tools/sim/): steady incompressible flow with Boussinesq buoyancy on a voxel grid of the new tower (MI 24678, on the ground, with the fitted supply duct, mirror line and mount 3) and the electrical box beside it, conjugate heat transfer through tubes, glass, box walls, mounting plate and every part (the tower has no lining yet), Chen-Xu zero-equation turbulence with a log-law wall shear, wall films from the natural/forced correlations of the cabinet CFD, long-wave exchange inside each zone, outer faces with wind, sky, ground and sun as in stage 1 (box walls under the sun shield and behind the unit shaded). Same cases as stage 1.',
+      `Lumped: the climate unit (its intake and cold outlet in the box wall, 300 m3/h, cooling above 25 C at the intake and heating below 20 C, data sheet capacities), the booster -GQ1 with the hose (Delta AFC0912D: ${BOOSTER.p0} Pa shut-off, ${BOOSTER.qFreeM3h} m3/h free), the conduit with the cables, the box fans (40 m3/h each), the heater -EB3 (${EB3.heatW} W, ${EB3.m3h} m3/h, thermostat ${EB3.setHeat} C), the two breathers (together 2.5 m3/h at 5 Pa), the rotating joint (V-ring, taken as the earlier brush seal law) and the feed from the ring channel through the bearing housing and the head floor into the mirror line (${Math.round(feedR2 * (40 / 3600) ** 2)} Pa at 40 m3/h, from the opening areas; placeholder); the box parts are blocks from the 3D cabinet layout with typical loads, the box lined with foam as drawn (20 mm, 10 mm behind the plate).`
     ];
     if (validation && validation.rows) {
       const best = {};

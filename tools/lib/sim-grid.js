@@ -327,16 +327,17 @@ function addPatches(res, cfg) {
   }
   if (!leak.length) throw new Error(`sim grid: no leak cell; ${log.join("; ")}`);
 
-  // Transfer: the air cells of the leak zone in the take region (an arc of the channel).
+  // Transfer: the air cells of the leak zone in the take region (an arc of the channel, or a
+  // list of arcs).
   const T = cfg.patches.transfer;
-  const tk = T.take;
+  const takes = [].concat(T.take);
   const take = [];
   for (let c = 0; c < n; c++) {
     if (zone[c] !== lz) continue;
     const q = centre(c);
     const r = Math.hypot(q[0], q[2]);
     const phi = Math.atan2(q[0], q[2]) * 180 / Math.PI;
-    if (q[1] >= tk.y0 && q[1] <= tk.y1 && r >= tk.rIn && r <= tk.rOut && phi >= tk.phi[0] && phi <= tk.phi[1]) take.push(c);
+    if (takes.some((tk) => q[1] >= tk.y0 && q[1] <= tk.y1 && r >= tk.rIn && r <= tk.rOut && phi >= tk.phi[0] && phi <= tk.phi[1])) take.push(c);
   }
   if (!take.length) throw new Error('sim grid: no transfer cell');
   const sl = T.slot;
