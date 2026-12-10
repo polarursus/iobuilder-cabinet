@@ -45,6 +45,9 @@ Wiring.siteParts.context = (function () {
   // Sun shield 40 mm off the box: roof (also over the unit), back, tower side with the hose and
   // conduit holes. No shield on the door side: it would cover the door (open item).
   const gap = 40;
+  // The signal tower -PF1 stands on the box top 500 mm from the far wall (cabinet.js top), centred
+  // in depth; the roof has a D60 hole round its pole.
+  const LAMP_X = 500;
   const t = 2;
   const so = gap + t;
   const over = 50;
@@ -55,7 +58,7 @@ Wiring.siteParts.context = (function () {
   add({
     id: 'site-sun-shield', material: 'powder', label: 'White sun shield, 40 mm off the box', colour: '#ffffff', alpha: 0.75, dims: `${t} mm Al, ${gap} mm air gap, on the four rear lugs NSYAEFPFSC`,
     prims: [
-      { box: [-hx - so - over, hx + so + over, B.y1 + gap, B.y1 + so, B.z0 - so - over, acZ1 + over] },
+      { plate: { outline: [[-hx - so - over, B.z0 - so - over], [hx + so + over, B.z0 - so - over], [hx + so + over, acZ1 + over], [-hx - so - over, acZ1 + over]], holes: [circle(0, B.z1 - LAMP_X, 30, 32)], axis: 'y', at: B.y1 + gap, t } },
       { box: [-hx - so, -hx - gap, sy0, B.y1, B.z0, B.z1] },
       { plate: { outline: [[-hx - so, sy0], [hx, sy0], [hx, B.y1], [-hx - so, B.y1]], holes: [circle(0, hp.boxY, hp.stubOut + 22, 36), circle(0, cp.boxY, cp.stubOut + 12, 32)], axis: 'z', at: B.z0 - so, t } }
     ]
@@ -107,6 +110,19 @@ Wiring.siteParts.context = (function () {
     dims: 'over the roof edge, in the shaded gap behind the box and under it to the four SMA bulkheads in the gland plate, a drip loop below them',
     prims: [{ tube: { points: lead, r: 6 } }]
   });
+
+  // Markings on the tower (CE technical file 11): ISO 7010 W018 automatic start-up on both sides
+  // of the main tube, the removal warning under it on the door side, the masses for lifting on
+  // the main tube and the head. Thin patches on the tube surfaces; phi 90 = +x (door side).
+  const R = S.mi.tubeR;
+  const patch = (r, y0, y1, phiMid, width) => {
+    const len = (width / r) * 180 / Math.PI;
+    return { ring: { rIn: r, rOut: r + 0.6, y0, y1, phi: [phiMid - len / 2, len] } };
+  };
+  add({ id: 'sign-W018', material: 'paint-yellow', label: 'ISO 7010 W018 automatic start-up (both sides of the main tube)', colour: '#f2c200', dims: '100 mm signs at Y 470..570, door side and back', prims: [patch(R, 470, 570, 90, 100), patch(R, 470, 570, 270, 100)] });
+  add({ id: 'sign-tower-removal', material: 'plastic-white', label: 'Warning: Vor dem Abnehmen von Kopf oder Rohr: Hauptschalter aus und abschliessen', colour: '#eceeea', dims: '150 x 55 mm label at Y 400..455, door side', prims: [patch(R, 400, 455, 90, 150)] });
+  add({ id: 'sign-tube-mass', material: 'plastic-white', label: 'Mass label: main tube about 51 kg', colour: '#eceeea', dims: '60 x 25 mm at Y 360..385, door side', prims: [patch(R, 360, 385, 90, 60)] });
+  add({ id: 'sign-head-mass', group: 'head', moves: 'rotating', material: 'plastic-white', label: 'Mass label: head about 30 kg (cover tube, roof, window, skirt, floor, mirror and mount)', colour: '#eceeea', dims: '60 x 25 mm at Y 700..725 on the head tube', prims: [patch(S.mi.headR, 700, 725, 90, 60)] });
 
   // Footprint: the plan outline of the whole unit (tower head with its lid, box with the sun
   // shield, climate unit and cradle) on the ground, as a band and a faint fill.

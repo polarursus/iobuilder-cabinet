@@ -330,7 +330,14 @@ Wiring.cabinet = (function () {
 
     // Door items: x, y = centre of the front; dia = round front; depth = reach into the box.
     door: [
-      { ref: 'SF1', x: 470, y: 200, dia: 40, depth: 50, note: 'emergency stop on the door, upper right (placement proposal)' }
+      // Emergency stop through the door, its red head and yellow NOT-HALT legend plate outside,
+      // 800 mm above the ground (EN ISO 13850: reachable from the standing area in front of the
+      // door, which no shield covers); its contact blocks reach 35 mm into the box.
+      { ref: 'SF1', x: 470, y: 200, dia: 60, depth: 35, out: 47, note: 'emergency stop on the door, upper right, 800 mm above the ground: Schneider XB5AS8444 head out of the door with the D60 NOT-HALT legend plate ZBY9220 (as the PoC)' },
+      // Markings on the door (CE technical file 11, warnings): ISO 7010 W012 electrical hazard on
+      // the box, the rating plate with the CE marking.
+      { ref: 'sign-W012', decal: true, title: 'ISO 7010 W012 electrical hazard', x: 300, y: 95, w: 100, h: 88, fill: '#f2c200', note: 'yellow triangle with the lightning sign, 100 mm side, on the door top centre' },
+      { ref: 'rating-plate', decal: true, title: 'Rating plate with the CE marking (German / English)', x: 300, y: 655, w: 105, h: 74, fill: '#e3e6ea', note: 'manufacturer, designation, type, serial number, year, CE, supply, full-load current, short-circuit rating, IP, ambient range, mass, documents (CE technical file 11.3)' }
     ],
 
     // The factory rear lugs (the sun shield hangs on them); the base frame, the sun shield, the
@@ -433,7 +440,12 @@ Wiring.cabinet = (function () {
     ],
 
     panels: [],
-    top: [],
+    // Signal tower on the box top, through a hole in the sun shield roof above it: red fault,
+    // amber warning, green ready (steady or flashing by software); its cable goes straight down
+    // into the box under its base, which seals the hole (IP65), sheltered by the shield.
+    top: [
+      { ref: 'PF1', x: 500, dia: 40, h: 225, levels: ['cab-top-red', 'cab-top-orange', 'cab-top-green', null, null], note: 'Patlite LR4-302LJBW-RYG LED signal tower D40, 24 V DC, IP65, on its pole through the sun shield roof; the lamps 1042 mm and more above the ground' }
+    ],
     // 5 x 20 mm glass fuses of -KF2 (Littelfuse 218 time-lag in 646 holders); the other branches
     // have resettable PTCs. The engine adds one spare per rating to the material list.
     fuses: [

@@ -403,6 +403,15 @@ Wiring.data = {
       ]
     },
     {
+      id: 'PF1', name: 'Signal tower', type: 'LED signal tower red / amber / green, 24 V DC, IP65, D40, on a pole on the box top through the sun shield roof', group: 'operator', location: 'top',
+      x: 2330, y: 1400, w: 190, h: 140,
+      part: 'Patlite LR4-302LJBW-RYG (proposal)', source: 'switched by the drive outputs DO1-DO3 of -TA1 (EL8-EC: master control through object 60FEh, isolated, 50 mA at 24 V; DO1 is free without a brake, DO2 and DO3 give up S-RDY and ALM, which the master reads over EtherCAT): red fault, amber warning (climate alarm, maintenance due), green ready; steady or flashing by software', state: 'planned',
+      note: 'User 2026-12-10: status lamps where they are seen. The tier current is to check against the 50 mA of a drive output (an interposing relay otherwise). Visible from all sides above the sun shield; its cable goes straight down into the box under its base.',
+      pins: [
+        { id: 'IN', side: 'l', at: 90, label: 'red / amber / green, 0 V', kind: 'conn' }
+      ]
+    },
+    {
       id: 'XD5', name: 'Limit switch terminals', type: 'terminals of the limit switch cables', group: 'terminal',
       x: 2560, y: 520, w: 190, h: 190,
       part: 'type open', source: 'supply and DI of -BG1, -BG2', state: 'planned',
@@ -879,6 +888,11 @@ Wiring.data = {
       id: 'WG36', name: 'Modem alarm cable', spec: 'single core 0.5 mm2 (H05V-K, type open) from -KF2 X19.1 (MODEM_ALM; Degson 15EDGKM-3.81-02P-14-00A(H) plug (LCSC C528716), X19.2 left free) to pin 3 (digital input) of the RUTC50 4-pin power plug', mode: 'bundle', sheet: '5', from: 'KF2.X19', to: 'TF1.DI',
       sold: 'm', status: 'to verify', state: 'planned', shielded: false,
       note: 'Inside the box. X19.1 is an open drain to M with a 10k pull-up (R1502) to +24V_NET, the router supply, on the board: closed = OK (low), open = alarm (high) while the board MCU is in reset or dead. The router reads it against its ground on pin 2, which only the -WD9 ground core feeds.'
+    },
+    {
+      id: 'WG37', name: 'Signal tower cable', spec: '4-core control cable 0.5 mm2 (type open) from the drive I/O plug CN1 (DO1+..DO3+, the DO- to 0 V) to the signal tower -PF1', mode: 'bundle', sheet: '5', from: 'TA1.CN1', to: 'PF1.IN',
+      sold: 'm', status: 'to verify', state: 'planned', shielded: false,
+      note: 'Inside the box up to the box top, through the signal tower base; length open.'
     },
     {
       id: 'WG20', name: 'EtherCAT cable', spec: 'Cat 6A S/FTP patch cable', mode: 'bundle', sheet: '5', from: 'KF1.LAN1', to: 'TA1.CN3',

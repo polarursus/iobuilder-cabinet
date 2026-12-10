@@ -6,6 +6,7 @@ window.Wiring = window.Wiring || {};
 // from the sizes in cabinet.js.
 Wiring.projectParts = {
   devices: {
+    SF1: ['schneider-xb5as8444-door', 'schneider-zby9220-door'],
     FC1: 'schneider-acti9-ic60n-1p',
     FC2: 'schneider-acti9-ic60n-1p',
     FC3: 'schneider-acti9-ic60n-1p',

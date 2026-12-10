@@ -27,6 +27,8 @@ Wiring.cabinet3dMaterials = (function () {
     'plastic-light': { colour: '#d6d9dc', roughness: 0.6, env: 0.7, texture: 'grain', detail: 0.05, scale: 30 },
     'plastic-white': { colour: '#eceeea', roughness: 0.55, env: 0.7, texture: 'grain', detail: 0.04, scale: 30 },
     'plastic-dark': { colour: '#3a3d42', roughness: 0.5, env: 0.8, texture: 'grain', detail: 0.08, scale: 30 },
+    'plastic-red': { colour: '#c8252c', roughness: 0.42, env: 0.8, texture: 'grain', detail: 0.05, scale: 30 },
+    'plastic-yellow': { colour: '#f2c200', roughness: 0.5, env: 0.75, texture: 'grain', detail: 0.05, scale: 30 },
     'fan-black': { colour: '#2b2e33', roughness: 0.55, env: 0.8, texture: 'grain', detail: 0.08, scale: 20 },
     'powder-ral7035': { colour: '#cbd0cc', roughness: 0.6, env: 0.7, texture: 'powder', detail: 0.06, scale: 24, set: 'powder' },
     // Outer housing: white powder coat, fine orange peel, soft wear on the edges.

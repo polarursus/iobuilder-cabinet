@@ -168,6 +168,16 @@ Wiring.partsLibrary.devices = {
   'schneider-zby9220': {
     models: [{ file: 'SF1_ZBY9220/ZBY9220_MCADID0002851_3D-simplified.glb', plane: 0 }]
   },
+  // The same emergency stop and its D60 legend plate in a door (mounting plane = the door front,
+  // world +z out of it): the head points out along model +z, the plate lies in the door plane.
+  'schneider-xb5as8444-door': {
+    material: 'plastic-red',
+    models: [{ file: 'SF1_XB5AS8444/XB5AS8444.glb', plane: 35 }]
+  },
+  'schneider-zby9220-door': {
+    material: 'plastic-yellow',
+    models: [{ file: 'SF1_ZBY9220/ZBY9220_MCADID0002851_3D-simplified.glb', axes: ['x', '-z', 'y'], plane: 0 }]
+  },
   'sunon-mf92252v3-1000u-a99': {
     models: [{ file: 'GQ1_MF92252V3-1000U-A99/MF92252V3-10000-A99_Doc-0176216-5-0.glb', axes: ['z', 'y', '-x'], plane: 4 }]
   },

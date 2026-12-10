@@ -164,7 +164,9 @@ Wiring.cabinet3dStep = (function () {
     return holder;
   }
 
-  // All models of one ref share a container next to its boxes; boxes point to it.
+  // All models of one ref share a container next to its boxes; boxes point to it. place() works
+  // in world coordinates, so the container undoes the world transform its parent has now (the
+  // door group stands on its hinge line); it then follows the parent's later moves (the swing).
   function containerFor(targets) {
     const existing = targets[0].userData.model;
     if (existing) return existing;
@@ -173,7 +175,10 @@ Wiring.cabinet3dStep = (function () {
     group.userData.meta = targets[0].userData.meta;
     group.userData.box = targets[0];
     group.visible = false;
-    targets[0].parent.add(group);
+    const parent = targets[0].parent;
+    parent.updateMatrixWorld(true);
+    parent.matrixWorld.clone().invert().decompose(group.position, group.quaternion, group.scale);
+    parent.add(group);
     targets.forEach((o) => { o.userData.model = group; });
     return group;
   }

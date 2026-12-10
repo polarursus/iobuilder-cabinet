@@ -215,14 +215,27 @@ Wiring.cabinet3d = (function () {
     });
   }
 
+  // Door items: depth reaches into the box behind the door; out (optional) reaches out of its
+  // front face, which then is the mounting plane of the item's model (a button with its head
+  // outside). decal: a sign or plate on the outer face, t thick (default 0.6), in its fill.
   function layoutDoor(ctx) {
     const { cab, F } = ctx;
     cab.door.forEach((d) => {
       // x, y give the centre of the item front, seen from outside like the plate view.
       const w = d.dia || d.w;
       const h = d.dia || d.h;
-      const box = F.enc(d.x - w / 2, d.y - h / 2, w, h, F.D - d.depth, F.D);
-      addDevice(ctx, 'door', d.ref, box, { shape: d.dia ? 'cylinder' : 'box', axis: 'z', meta: { kind: 'device', ref: d.ref, where: 'on the door, inside', size: [w, h, d.depth], note: d.note } });
+      if (d.decal) {
+        const t = d.t || 0.6;
+        ctx.items.push({
+          section: 'door', kind: 'entry', ref: d.ref, fill: d.fill || FILL.context, box: F.enc(d.x - w / 2, d.y - h / 2, w, h, F.D, F.D + t),
+          meta: { kind: 'entry', ref: d.ref, label: d.title || d.ref, where: 'on the door, outside', size: [w, h, t], note: d.note, kicker: 'Marking', listGroup: 'outside' }
+        });
+        return;
+      }
+      const out = d.out || 0;
+      const box = F.enc(d.x - w / 2, d.y - h / 2, w, h, F.D - d.depth, F.D + out);
+      const mount = out ? { axis: 'z', at: F.D, dir: 1 } : undefined;
+      addDevice(ctx, 'door', d.ref, box, { shape: d.dia ? 'cylinder' : 'box', axis: 'z', meta: { kind: 'device', ref: d.ref, where: out ? 'on the door, through it' : 'on the door, inside', size: [w, h, d.depth + out], note: d.note, mount } });
       const inner = centre(box);
       inner[2] = box.min[2];
       ctx.labels.push(deviceLabel('door', d.ref, w, h, d.depth, inner));
