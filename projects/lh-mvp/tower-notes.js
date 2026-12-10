@@ -118,7 +118,7 @@ Wiring.towerNotes = (function () {
       `Bottom reserve against water from below: nothing open, no entry and no electrical part below ${S.reserve} mm (working assumption, to confirm).`,
       'No off-axis drive and no belt: the tower is not lowered at the cost of complexity; the lens height stays at the on-axis minimum.',
       'The tower faces away from the box; the sight line is shown for information only.',
-      'Tower cables go straight to the -KF2 board through the conduit; only the outside probe A1 has an M12 socket at the box wall.',
+      'Tower cables go straight to the -KF2 board through the conduit; no M12 socket at the box wall; no outside probe (the weather comes from a service).',
       'The climate unit blows freely into the box; a booster fan (-KF2 X21) at the hose stub carries the cold air into the tower and keeps it at overpressure.'
     ] },
     { title: 'User decisions of 2026-11-24', items: [

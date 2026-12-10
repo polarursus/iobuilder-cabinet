@@ -4,7 +4,7 @@ Wiring.siteParts = Wiring.siteParts || {};
 // Field of view of the camera: the beam it sees (the 150 mm entrance pupil of the 600 mm f/4
 // lens widening by the field of the Sony a9 III sensor behind the 1.4x teleconverter, 840 mm),
 // drawn from the pane outwards and turning with the head, and the working sector at the lens
-// height with the part the box, its sun shield, the climate unit or the outside probe block. An
+// height with the part the box, its sun shield or the climate unit block. An
 // obstacle blocks where it reaches into the vertical field over its distance from the window;
 // its angular width grows by the horizontal half field. Angles: phi from +Z towards +X (site
 // frame); head angle = phi - 180 (0 = home).
@@ -34,8 +34,7 @@ Wiring.towerSight = (function () {
     rect('sun shield roof', -hx - 92, hx + 92, B.z0 - 92, acZ1 + 50, B.y1 + 42),
     rect('sun shield, tower side', -hx - 42, hx, B.z0 - 42, B.z0 - 40, B.y1),
     rect('sun shield, back', -hx - 42, -hx - 40, B.z0, B.z1, B.y1),
-    rect('climate unit', cx - A.w / 2, cx + A.w / 2, B.z1, acZ1, B.base + A.bottom + A.h),
-    rect('outside probe shield', -hx - 160, -hx - 40, B.z0 - 14, B.z0 + 106, S.lensHeight - 150)
+    rect('climate unit', cx - A.w / 2, cx + A.w / 2, B.z1, acZ1, B.base + A.bottom + A.h)
   ];
 
   const results = obstacles.map((o) => {

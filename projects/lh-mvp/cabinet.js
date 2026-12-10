@@ -89,7 +89,6 @@ Wiring.cabinet = (function () {
   // NSYAEFPFSC wall lug (74 x 42 mm, 12 mm off the wall) on a corner of the back.
   const lug = (ref, x, y, label) => ({ ref, context: true, title: 'NSYAEFPFSC rear lug', x, y, w: 42, h: 74, z: -12, d: 12, label, note: 'factory rear lug of the S3D; the sun shield is fixed to the four lugs, no new holes in the box' });
   // Front-mount M12 socket of a -KF2 field cable (Phoenix SACC-E-M12FS, M16 thread, 0.5 m leads).
-  const m12 = (ref, wall, at, what) => Object.assign({ ref, group: 'connector', label: ref, tag: what, wall, w: 20, h: 20, round: true, note: `M12 A-coded socket, ${what}` }, at);
   // Round stub of a site.js port in the tower-facing wall (right wall), its axis on the box mid
   // depth: z = edge from the back wall, y = top edge in the drawing.
   const stub = (ref, port, label, tag, inside) => ({
@@ -388,9 +387,8 @@ Wiring.cabinet = (function () {
       { ref: 'BG3', tag: 'X31', wall: 'top', inside: true, x: 545, z: 355, w: 30, h: 40, in: 60, out: 0, note: 'door contact at the top of the frame, lock side: intrusion signal only, NC to -KF2 DI2 (placement proposal; size from the former safety switch)' },
       { ref: 'glands', label: 'cable gland plate', tag: 'S3D standard, size assumed', wall: 'bottom', x: 300, z: 200, w: 495, h: 220, in: 2, out: 2, note: 'factory gland plate in the bottom; 495 x 220 mm assumed; the box bottom is the top of the flood gap' },
       { ref: 'WD1', label: '-WD1 gland', tag: 'M20', wall: 'bottom', x: 120, z: 270, w: 28, h: 28, round: true, in: 15, out: 25, note: 'supply cable gland, M20 placeholder (cable size open)' },
-      // The only M12 socket at the box wall: -XF1 (W-X47) of the outside probe A1 on -KF2 X47;
-      // tower lines plug straight onto -KF2 through the conduit (user 2026-11-23).
-      m12('XF1', 'bottom', { x: 200, z: 270, in: 35, out: 20 }, 'W-X47, outside probe A1'),
+      // No M12 socket at the box wall: tower lines plug straight onto -KF2 through the conduit
+      // (user 2026-11-23) and there is no outside probe (user 2026-12-10: weather service).
       // Breather (user 2026-11-23): two STEGO DA 084 pressure compensation devices side by side in
       // the gland plate, clear of the glands, the leak sensor and the heater; together they keep
       // the box within a few Pa of the outside air. The first keeps the ref 'vent' the air study

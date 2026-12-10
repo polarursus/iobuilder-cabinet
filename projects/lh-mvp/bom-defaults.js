@@ -98,11 +98,11 @@ Wiring.bomDefaults = (function () {
     ],
 
     // Box devices bought as one item each (terminal-type devices are counted as parts). Not
-    // here: the tower devices (-BG1, -BG2, -BT3, -BT5, -BT8 to -BT11, -EB2, -TB3, in
+    // here: the tower devices (-BG1, -BG2, -BT3, -BT8 to -BT11, -EB2, -TB3, in
     // bom-tower.js), -MA1 (in the -TA1 kit), the camera -BR1 (LH), the site supply -XD0, the
     // heater -EB1 (inside the climate unit 570801201), the earth point -XE3 (tower bond point).
     devices: ['QB1', 'FA1', 'RF1', 'PG1', 'FB1', 'FC1', 'FC2', 'FC3', 'FC4', 'FC5', 'FC6', 'TB1', 'TB2', 'TA1', 'QA1', 'EC1', 'EB3',
-      'KF2', 'SF1', 'BG3', 'KF1', 'KF5', 'TF1', 'XF1', 'BT6', 'BT7', 'BL1', 'GQ1', 'GQ2', 'GQ3'],
+      'KF2', 'SF1', 'BG3', 'KF1', 'KF5', 'TF1', 'BT6', 'BT7', 'BL1', 'GQ1', 'GQ2', 'GQ3'],
 
     extras: [
       { id: 'breather', group: 'Enclosure and mechanics', item: 'Breather STEGO DA 084, pack of 2', spec: 'two pressure compensation devices in the gland plate (box-breather)', qty: 1, unit: 'pack' },
@@ -156,7 +156,6 @@ Wiring.bomDefaults = (function () {
       'dev:KF1': eur(usd(828), { mfrPart: 'AAEON UP Squared 7100 UPS-ASLN97-A10-0864 (N97, 8 GB, 64 GB eMMC)', supplier: 'AAEON eShop', stock: '2 left (2026-11-25)', source: 'eshop.aaeon.com 828 USD (live 2026-11-25); older snapshots 282-352 USD', note: 'ask for a quote; rated 0-60 C, -20 to 70 C only with the active cooler (WiTAS1); no separate wide-temperature SKU' }),
       'dev:KF5': eur(0, { mfrPart: 'ASRock Industrial iEP-6020E-000 (Jetson Orin NX 16 GB)', supplier: 'not in this BOM', responsibility: 'excluded', source: 'user 2026-11-25: the image-processing PC is not written into this BOM', note: 'left out of the totals by the user' }),
       'dev:TF1': eur(0, { mfrPart: 'Teltonika RUTC50', supplier: 'LH (customer supplied)', responsibility: 'customer', source: 'net-rutc50', note: 'supplied by LH; IO Builder mounts and powers it' }),
-      'dev:XF1': eur(8.75, { mfrPart: 'Phoenix Contact SACC-E-M12FS-4P-M16XL/0,5 (1411568)', supplier: 'Buerklin', stock: '196 in 5 days', source: 'buerklin.com 8.75 EUR net (live 2026-11-25); WSU Industrials 10.01 EUR net', note: 'non-cancellable, non-returnable' }),
       'dev:BT6': eur(4.63, { mfrPart: 'TEWA TT05-10KC8-1S-T105-1500 (10k, B 3435, 1 %, 1.5 m lead)', supplier: 'DigiKey', url: 'https://www.digikey.hu/en/products/detail/tewa-sensors-llc/TT05-10KC8-1S-T105-1500/10264792', stock: '1358', source: 'DigiKey HU 1 851.58 Ft net (2026-11-25)', note: 'user 2026-11-25' }),
       'dev:BT7': eur(4.63, { mfrPart: 'TEWA TT05-10KC8-1S-T105-1500 (10k, B 3435, 1 %, 1.5 m lead)', supplier: 'DigiKey', url: 'https://www.digikey.hu/en/products/detail/tewa-sensors-llc/TT05-10KC8-1S-T105-1500/10264792', stock: '1358', source: 'DigiKey HU 1 851.58 Ft net (2026-11-25)', note: 'user 2026-11-25' }),
       'dev:BL1': eur(Math.round((33.2 + 18.1) * 100) / 100, { mfrPart: 'ELKO EP HRH-5 level relay (24-230 V AC/DC, DIN rail, 1 CO) with the Finder 072.11 floor probe', supplier: 'Lumenet', url: 'https://lumenet.hu/hrh-5-24-230vac-dc-folyadekszint-kapcsolo-elko-ep-5058-8595188136396', stock: 'relay more than 10; probe supplier stock', source: 'Lumenet: HRH-5 16 867 Ft gross, Finder 072.11 9 195 Ft gross (2026-11-25)', note: 'user 2026-11-25; the relay sits on R3 (17.6 mm); that the probe suits the relay and the setting for a contact closed when dry are to check' }),
@@ -268,8 +267,6 @@ Wiring.bomDefaults = (function () {
       'cable:WG31': cable(3, 'liycy2x025'),
       'cable:WG32': cable(3, 'liycy2x025'),
       'cable:WG33': cable(3, 'liycy2x025', { note: 'optional sensor' }),
-      'cable:WG13': { price: null, note: 'M12 A-coded 4-pin cable to the outside probe: length and type open' },
-      'cable:WG24': kit('the 0.5 m leads of -XF1'),
       'cable:WG28': cable(1, 'liycy2x025'),
       'cable:WG29': cable(1, 'liycy2x025'),
       'cable:WG35': cable(1.5, 'busld'),

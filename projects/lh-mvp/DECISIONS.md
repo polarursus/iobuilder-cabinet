@@ -1331,3 +1331,12 @@ The user: a new iteration of the tower came (`~/Documents/LH/Engineering/MVP/CAD
 | `mi2-scans` | The scanned camera stack follows the lens support down 35 mm (lift dz - 35), the scanned mirror the mount (dz - 48: 8 mm as before plus 40). | tower-poc.js | Claude |
 | `mi2-masses` | Rotating part (steel, glass pane, NBR V-ring; mount 3 cut, aluminium; optics 5.82 kg): 51.5 kg, J 1.140 kgm2 (first iteration with mount 3: 57.7 kg, 1.370). The head tube 12.0 kg carries 45 % of J. Whole tower like for like (own solids steel, gearbox 2.05 and motor 1.3 at catalogue mass, mount, optics): 150.5 kg (156.0). On the KBG-HF-25-100 (drawing values): held mode 26.1 / 33.1 / 35.2 Hz (K1/K2/K3), critical output speed 47 / 60 / 63 deg/s (43 / 54 / 58 before); 180 deg in 2 s 18.6 Nm out, 0.51 Nm on the motor; inertia ratio 0.64. Calc/tower-2026-12-10/mass2.js. | - | computed |
 | `mi2-open` | OPEN: (1) the lens support, 35 mm lower, reaches r 109 at the supply inline duct's height and sweeps 4 mm into its inner face (r 105): the duct (an assembly 4 placeholder) to redraw; (2) the assembly 4 mirror line reaches about 33 mm into the beam's bottom (18 mm before the window came down); (3) the air study's tower constants (tower-sim.js T: roof, pane, hood, slot) describe the first iteration: to update before the next run; (4) on the ground the motor reaches down to Y 48.2 (was 40.2), still in the bottom reserve. | tower-fit.js, tower-sim.js | Claude, measured |
+
+## Site details of 2026-12-10
+
+The user: "take out the outside thermometer and hygrometer, we will work with the outside data of a weather service; show the antennas properly; the base frame on 4 legs instead of 6, with the foot holes worked out, threaded rods and nuts double-locked below and above, the tower's too; adjust the air ducts, roughly fill and seal the openings in the mantle".
+
+| Id | Fact, decision or result | Where | Source |
+|---|---|---|---|
+| `site-no-outside-probe` | No outside T/RH probe: -BT5 (A1), its M12 wall socket -XF1 and the cables -WG13 and -WG24 are gone; -KF2 X47 stays on the board as a spare. The outside conditions come from a weather service. Supersedes A1 of `kf2-sensor-probes`. | data.js, cabinet.js, site-context.js, bom-*.js, tower-sight.js | user |
+

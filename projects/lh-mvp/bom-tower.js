@@ -218,7 +218,6 @@ Wiring.bomTower = (function () {
     }),
     item({ id: 'eb2-thermostat', group: 'sensors', description: '-EB2 bimetal thermostat D14 (snap disc) beside the pane', responsibility: 'bought', unitPriceEur: 3, source: 'estimate', note: 'type and switching point open' }),
     item({ id: 'tb3', group: 'sensors', description: '-TB3 camera supply: converter from the 12 V rail to the camera input, DIN module about 52 x 90 x 55', responsibility: 'bought', unitPriceEur: null, source: 'not priced', note: 'type open until the camera input is fixed' }),
-    item({ id: 'bt5-outside', group: 'sensors', description: '-BT5 outside T/RH probe (SHT45 class, M12) in a passive multi-plate radiation shield about D120', responsibility: 'bought', unitPriceEur: 45, source: 'estimate: probe about 20 EUR, shield about 25 EUR', note: 'probe and shield not chosen; the M12 wall socket -XF1 is in the box BOM' }),
 
     // Drive chain and optics of the PoC, rebought for the new units.
     item({

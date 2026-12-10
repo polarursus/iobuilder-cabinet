@@ -2,8 +2,8 @@ window.Wiring = window.Wiring || {};
 Wiring.siteParts = Wiring.siteParts || {};
 
 // Around the electrical box (the box itself and its content are cabinet.js): the galvanised base
-// frame with the climate unit cradle, the white sun shield on the rear lugs, the outside T/RH
-// probe on its mast, and the hose and conduit between the box and tower stubs (site.js). After
+// frame with the climate unit cradle, the white sun shield on the rear lugs, and the hose and
+// conduit between the box and tower stubs (site.js). After
 // Tower/src/parts-box.js and parts-links.js of the tower sketch (2026-11-23).
 Wiring.siteParts.context = (function () {
   'use strict';
@@ -61,24 +61,12 @@ Wiring.siteParts.context = (function () {
     ]
   });
 
-  // Outside T/RH probe in a radiation shield on a mast at the back corner towards the tower,
-  // away from the climate unit, its top below the sight line (towerSight).
-  const mx = -hx - 100;
-  const mz = B.z0 + 46;
-  const top = S.lensHeight - 150;
-  const discs = Array.from({ length: 7 }, (_, i) => ({ ring: { rIn: 0, rOut: 60, y0: top - 100 + i * 15, y1: top - 97 + i * 15 }, move: [mx, 0, mz] }));
-  add({
-    id: 'site-outside-trh', label: 'A1 outside T/RH probe in a radiation shield', colour: '#f4f4f0', kicker: 'Site, beside the box',
-    dims: `D120 shield at Y ${top - 100}..${top}, ${Math.round(Math.hypot(mx, mz))} mm from the tower axis; data.js -BT5`,
-    prims: [{ cyl: { r: 15, a: [mx, B.base - 90, mz], b: [mx, top - 100, mz] } }, { box: [mx, -hx + 30, B.base - 90, B.base - 60, mz - 15, mz + 15] }, ...discs, { cyl: { r: 6, a: [mx, top - 140, mz], b: [mx, top - 100, mz] } }]
-  });
-
   // Footprint: the plan outline of the whole unit (tower head with its lid, box with the sun
-  // shield, climate unit and cradle, outside probe) on the ground, as a band and a faint fill.
+  // shield, climate unit and cradle) on the ground, as a band and a faint fill.
   // The new tower: its base plate and the circle its rain hood sweeps.
   const plate = S.mi.plate;
   const lidR = S.mi.hoodR;
-  const fx0 = Math.min(-plate / 2, -lidR, -hx - so - over, mx - 60);
+  const fx0 = Math.min(-plate / 2, -lidR, -hx - so - over);
   const fx1 = Math.max(plate / 2, lidR, hx + so + over);
   const fz0 = Math.min(-plate / 2, -lidR);
   const fz1 = Math.max(plate / 2, acZ1 + over, acZ1 + 20);
@@ -88,7 +76,7 @@ Wiring.siteParts.context = (function () {
   const footprint = { x0: fx0, x1: fx1, z0: fz0, z1: fz1, w: fw, l: fl, area: (fw * fl) / 1e6 };
   add({
     id: 'site-footprint', label: 'Footprint of the unit (plan outline)', colour: '#2f78b7', layer: 'footprint', edges: false, kicker: 'Site',
-    dims: `${fw} x ${fl} mm = ${footprint.area.toFixed(2)} m2 (tower, box with the sun shield, climate unit, outside probe); on the ground: tower base plate ${plate} x ${plate}, base frame feet 120 x 120`,
+    dims: `${fw} x ${fl} mm = ${footprint.area.toFixed(2)} m2 (tower, box with the sun shield, climate unit); on the ground: tower base plate ${plate} x ${plate}, base frame feet 120 x 120`,
     prims: [
       { box: [fx0, fx1, 0, 1, fz0, fz0 + band] }, { box: [fx0, fx1, 0, 1, fz1 - band, fz1] },
       { box: [fx0, fx0 + band, 0, 1, fz0, fz1] }, { box: [fx1 - band, fx1, 0, 1, fz0, fz1] },

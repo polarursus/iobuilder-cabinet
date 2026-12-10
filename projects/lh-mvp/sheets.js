@@ -35,10 +35,10 @@ Wiring.sheets = [
   },
   {
     id: '5', kind: 'wiring', short: 'Buses & signals',
-    title: 'Energy meter and climate unit bus, box signals, outside probe and network', width: 1600, height: 1130,
+    title: 'Energy meter and climate unit bus, box signals and network', width: 1600, height: 1130,
     positions: {
       PG1: [40, 60], TA1: [40, 325], EC1: [40, 665], KF2: [370, 60], BG3: [370, 625], KF1: [370, 840],
-      KF5: [700, 60], TF1: [700, 275], BL1: [700, 755], XF1: [1030, 60], BT5: [1030, 250]
+      KF5: [700, 60], TF1: [700, 275], BL1: [700, 755]
     }
   },
   {
