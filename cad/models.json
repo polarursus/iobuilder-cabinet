@@ -981,6 +981,102 @@
     179.26028442382812
    ]
   },
+  "TOWER_FITGEN/xfer/xfer-air-head.glb": {
+   "source": "the supply air through the head floor kidneys, the gallery and the nozzle (fittings/transfer.js, lh-mvp)",
+   "hash": "110b77ea144140ab79b45645aea068d8bcb1be2ee3aac6811d8d49a22402a370",
+   "bytes": 1232300,
+   "triangles": 60000,
+   "min": [
+    -167.99874877929688,
+    873.69970703125,
+    -195.82225036621094
+   ],
+   "max": [
+    168.00328063964844,
+    967.9296264648438,
+    152.0831298828125
+   ]
+  },
+  "TOWER_FITGEN/xfer/xfer-air-stationary.glb": {
+   "source": "the supply air through the manifold and the housing kidneys (fittings/transfer.js, lh-mvp)",
+   "hash": "ba1a4a8f135b2c395207b4e26d682b3f2496859d2676eb73d8a4060e17fb1d3d",
+   "bytes": 1285764,
+   "triangles": 60000,
+   "min": [
+    -142.11080932617188,
+    813.7000122070312,
+    -167.99905395507812
+   ],
+   "max": [
+    142.11080932617188,
+    873.7000732421875,
+    -71.83075714111328
+   ]
+  },
+  "TOWER_FITGEN/xfer/xfer-gallery-gasket.glb": {
+   "source": "EPDM gasket 2 mm (fittings/transfer.js, lh-mvp)",
+   "hash": "be4096c56d0aeb98d628fa6deeb81e67d024a041b271a8e50108af1cb587eafa",
+   "bytes": 1786888,
+   "triangles": 98952,
+   "min": [
+    -169.99905395507812,
+    881.7000122070312,
+    -169.99905395507812
+   ],
+   "max": [
+    169.99905395507812,
+    883.7000122070312,
+    154.9127960205078
+   ]
+  },
+  "TOWER_FITGEN/xfer/xfer-gallery.glb": {
+   "source": "gallery with the pane nozzle and the top of the camera branch (fittings/transfer.js, lh-mvp)",
+   "hash": "209a26db10258fdb08d399110ed727a375f0363bc5fb743208b0d9a957915c66",
+   "bytes": 3208488,
+   "triangles": 120000,
+   "min": [
+    -170.00296020507812,
+    883.2078247070312,
+    -197.77249145507812
+   ],
+   "max": [
+    170.0033416748047,
+    966.8070678710938,
+    160.8539581298828
+   ]
+  },
+  "TOWER_FITGEN/xfer/xfer-manifold-gasket.glb": {
+   "source": "EPDM gasket 2 mm (fittings/transfer.js, lh-mvp)",
+   "hash": "66dfb2bfc32e3b9f147ece1b3aadc64552035b4d91d9b3f6ad631b6ab1750076",
+   "bytes": 839940,
+   "triangles": 46584,
+   "min": [
+    -145.2656707763672,
+    836.7000122070312,
+    -169.97073364257812
+   ],
+   "max": [
+    145.2656707763672,
+    838.7000122070312,
+    -68.76922607421875
+   ]
+  },
+  "TOWER_FITGEN/xfer/xfer-manifold.glb": {
+   "source": "manifold under the bearing housing (fittings/transfer.js, lh-mvp)",
+   "hash": "ca3417470bf7c49ff5bc731f36294c081790bfd63e6c7b060bd2370b8156d908",
+   "bytes": 3169036,
+   "triangles": 120000,
+   "min": [
+    -154.62095642089844,
+    811.7000122070312,
+    -170.96759033203125
+   ],
+   "max": [
+    154.62095642089844,
+    836.7000732421875,
+    -49.58689880371094
+   ]
+  },
   "TOWER_LH-POC-ASSY3/poc-bearing-housing.glb": {
    "source": "TOWER_LH-POC-ASSY3/assy3-2026-10-12.step",
    "split": "poc-bearing-housing",

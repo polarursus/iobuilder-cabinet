@@ -177,3 +177,125 @@ Wiring.fitgenLaw = {
   "dp": 12.6
  }
 };
+Wiring.fitgenTransfer = [
+ {
+  "id": "xfer-manifold",
+  "colour": "#2f6db5",
+  "frame": "stationary",
+  "material": "pps-supply",
+  "note": "manifold under the bearing housing",
+  "file": "TOWER_FITGEN/xfer/xfer-manifold.glb",
+  "bbox": [
+   [
+    -154.6,
+    811.7,
+    -171
+   ],
+   [
+    154.6,
+    836.7,
+    -49.6
+   ]
+  ]
+ },
+ {
+  "id": "xfer-manifold-gasket",
+  "colour": "#2c2e31",
+  "frame": "stationary",
+  "material": "foam-black",
+  "note": "EPDM gasket 2 mm",
+  "file": "TOWER_FITGEN/xfer/xfer-manifold-gasket.glb",
+  "bbox": [
+   [
+    -145.3,
+    836.7,
+    -170
+   ],
+   [
+    145.3,
+    838.7,
+    -68.8
+   ]
+  ]
+ },
+ {
+  "id": "xfer-gallery",
+  "colour": "#2f6db5",
+  "frame": "rotating",
+  "material": "pps-supply",
+  "note": "gallery with the pane nozzle and the top of the camera branch",
+  "file": "TOWER_FITGEN/xfer/xfer-gallery.glb",
+  "bbox": [
+   [
+    -170,
+    883.2,
+    -197.8
+   ],
+   [
+    170,
+    966.8,
+    160.9
+   ]
+  ]
+ },
+ {
+  "id": "xfer-gallery-gasket",
+  "colour": "#2c2e31",
+  "frame": "rotating",
+  "material": "foam-black",
+  "note": "EPDM gasket 2 mm",
+  "file": "TOWER_FITGEN/xfer/xfer-gallery-gasket.glb",
+  "bbox": [
+   [
+    -170,
+    881.7,
+    -170
+   ],
+   [
+    170,
+    883.7,
+    154.9
+   ]
+  ]
+ },
+ {
+  "id": "xfer-air-stationary",
+  "colour": "#7fb8ec",
+  "frame": "stationary",
+  "material": "air-supply",
+  "note": "the supply air through the manifold and the housing kidneys",
+  "file": "TOWER_FITGEN/xfer/xfer-air-stationary.glb",
+  "bbox": [
+   [
+    -142.1,
+    813.7,
+    -168
+   ],
+   [
+    142.1,
+    873.7,
+    -71.8
+   ]
+  ]
+ },
+ {
+  "id": "xfer-air-head",
+  "colour": "#7fb8ec",
+  "frame": "rotating",
+  "material": "air-supply",
+  "note": "the supply air through the head floor kidneys, the gallery and the nozzle",
+  "file": "TOWER_FITGEN/xfer/xfer-air-head.glb",
+  "bbox": [
+   [
+    -168,
+    873.7,
+    -195.8
+   ],
+   [
+    168,
+    967.9,
+    152.1
+   ]
+  ]
+ }
+];

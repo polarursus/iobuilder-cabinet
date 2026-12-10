@@ -54,6 +54,8 @@ Wiring.cabinet3dMaterials = (function () {
     'foam-black': { colour: '#2c2e31', roughness: 0.95, env: 0.5, texture: 'foam', detail: 0.35, scale: 16 },
     epdm: { colour: '#2a2c2f', roughness: 0.85, env: 0.6, texture: 'grain', detail: 0.1, scale: 10, set: 'rubber' },
     glass: { colour: '#dcedf4', roughness: 0.04, env: 1.8, opacity: 0.22 },
+    // The air inside a duct shown as a body (supply side).
+    'air-supply': { colour: '#7fb8ec', roughness: 0.3, env: 0.8, opacity: 0.45 },
     mirror: { colour: '#e9eef2', metalness: 1, roughness: 0.04, env: 1.8 },
     'pcb-mask': { colour: '#1e5a3a', roughness: 0.38, env: 0.9, texture: 'weave', detail: 0.12, scale: 5 },
     enig: { colour: '#d9b56b', metalness: 1, roughness: 0.28, env: 1.6 },

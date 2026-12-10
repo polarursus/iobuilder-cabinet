@@ -50,6 +50,20 @@ const parts = [];
   });
 });
 
+// The parts through the bearing platform (projects/<id>/fittings/transfer.js): decimated into
+// cad/TOWER_FITGEN/xfer/.
+const xfer = [];
+const xdir = path.join(out, 'transfer');
+if (fs.existsSync(path.join(xdir, 'parts.json'))) {
+  fs.mkdirSync(path.join(ROOT, 'cad', dirRel, 'xfer'), { recursive: true });
+  JSON.parse(fs.readFileSync(path.join(xdir, 'parts.json'), 'utf8')).forEach((p) => {
+    const rel = `${dirRel}/xfer/${p.id}.glb`;
+    execFileSync('/opt/blender/blender', ['-b', '--factory-startup', '--python', path.join(ROOT, 'tools', 'glb-reduce.py'), '--', path.join(xdir, `${p.id}.glb`), path.join(ROOT, 'cad', rel), String(p.id.includes('air') ? 60000 : 120000)], { stdio: 'ignore' });
+    execFileSync('node', [path.join(ROOT, 'tools', 'model-index.js'), rel, `${p.note} (fittings/transfer.js, ${project})`], { stdio: 'inherit' });
+    xfer.push(Object.assign({}, p, { file: rel, bbox: glbBounds(path.join(ROOT, 'cad', rel)) }));
+  });
+}
+
 const header = `window.Wiring = window.Wiring || {};
 
 // The evolved air fittings of the tower (written by tools/fitgen-publish.js from the designs of
@@ -80,6 +94,6 @@ if (supplyTag) {
   const sb = JSON.parse(fs.readFileSync(path.join(out, 'supply', supplyTag, 'best.json'), 'utf8'));
   law.kidneys = { q: sb.q, dp: sb.report.kidneys };
 }
-const body = `Wiring.fitgenParts = ${JSON.stringify(parts.map(({ report, ...p }) => Object.assign(p, { pieces: report.pieces, length: report.length })), null, 1)};\nWiring.fitgenLaw = ${JSON.stringify(law, null, 1)};\n`;
+const body = `Wiring.fitgenParts = ${JSON.stringify(parts.map(({ report, ...p }) => Object.assign(p, { pieces: report.pieces, length: report.length })), null, 1)};\nWiring.fitgenLaw = ${JSON.stringify(law, null, 1)};\nWiring.fitgenTransfer = ${JSON.stringify(xfer, null, 1)};\n`;
 fs.writeFileSync(path.join(ROOT, 'projects', project, 'fitgen.js'), header + body);
 console.log(`${parts.length} parts published to cad/${dirRel} and projects/${project}/fitgen.js`);

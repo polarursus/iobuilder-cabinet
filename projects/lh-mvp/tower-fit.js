@@ -154,6 +154,30 @@ Wiring.siteParts.fit = (function () {
       dims: `design ${e.design}: ${e.dp} Pa at ${e.q} m3/h for its problem (${e.problem}); ${e.pieces} piece(s) for the H2D, spine ${e.length} mm; wall 2 mm`
     });
   });
+  // The parts through the bearing platform (fittings/transfer.js) take the place of the evolved
+  // manifold, gallery and nozzle; the air through them shows on the Air path layer.
+  const xfer = Wiring.fitgenTransfer || [];
+  if (xfer.length) {
+    list.forEach((p) => {
+      if (['fitgen-supply-manifold', 'fitgen-head-gallery', 'fitgen-head-nozzle'].includes(p.id)) Object.assign(p, { layer: 'earlier-fittings', kicker: 'First evolved fitting (replaced by the platform parts)' });
+    });
+    const XLABEL = {
+      'xfer-manifold': 'Manifold under the bearing housing (blue ASA): open flange over the housing\'s two kidneys, 3 x M4 into the housing',
+      'xfer-manifold-gasket': 'Manifold gasket, 2 mm EPDM, with the kidney windows',
+      'xfer-gallery': 'Gallery on the head floor (blue ASA) with the pane nozzle and the camera branch top: open flange over the six kidneys, 4 x M4 into the head floor',
+      'xfer-gallery-gasket': 'Gallery gasket, 2 mm EPDM, with the six kidney windows',
+      'xfer-air-stationary': 'Air path: manifold, windows, housing kidneys',
+      'xfer-air-head': 'Air path: head floor kidneys, gallery, nozzle to the slot'
+    };
+    xfer.forEach((e) => {
+      const air = e.id.includes('air');
+      list.push({
+        id: `fitgen-${e.id}`, group: e.frame === 'rotating' ? 'head' : 'tower', moves: e.frame, lift: P.dz,
+        model: { file: e.file }, bbox: e.bbox, material: e.material, colour: e.colour, kicker: air ? 'Air path' : 'Evolved air fitting',
+        label: XLABEL[e.id] || e.id, dims: e.note, layer: air ? 'air-path' : undefined
+      });
+    });
+  }
   list.push({
     id: 'fitgen-supply-stub', group: 'tower', moves: 'stationary', material: 'pps-supply', colour: blue, kicker: 'Evolved air fitting',
     label: 'Supply stub D100 x 2 (blue ASA) through the D120 opening, the hose slides on it',

@@ -134,10 +134,11 @@ function field(branches, opts) {
     const r = Math.max(s.a, s.b) + b.wall;
     for (let j = 0; j < 3; j++) { lo[j] = Math.min(lo[j], s.p[j] - r); hi[j] = Math.max(hi[j], s.p[j] + r); }
   }));
-  const origin = lo.map((v) => Math.floor((v - margin) / h) * h);
-  const dims = hi.map((v, j) => Math.ceil((v + margin - origin[j]) / h) + 1);
+  // opts.grid: a given grid (to join the branches with other features on it).
+  const origin = opts.grid ? opts.grid.origin : lo.map((v) => Math.floor((v - margin) / h) * h);
+  const dims = opts.grid ? [opts.grid.nx, opts.grid.ny, opts.grid.nz] : hi.map((v, j) => Math.ceil((v + margin - origin[j]) / h) + 1);
   const [nx, ny, nz] = dims;
-  const grid = { nx, ny, nz, h, origin };
+  const grid = opts.grid || { nx, ny, nz, h, origin };
   const BIG = 1e6;
   const air = new Float32Array(nx * ny * nz).fill(BIG);
   const outer = new Float32Array(nx * ny * nz).fill(BIG);
