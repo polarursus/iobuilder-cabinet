@@ -1339,4 +1339,4 @@ The user: "take out the outside thermometer and hygrometer, we will work with th
 | Id | Fact, decision or result | Where | Source |
 |---|---|---|---|
 | `site-no-outside-probe` | No outside T/RH probe: -BT5 (A1), its M12 wall socket -XF1 and the cables -WG13 and -WG24 are gone; -KF2 X47 stays on the board as a spare. The outside conditions come from a weather service. Supersedes A1 of `kf2-sensor-probes`. | data.js, cabinet.js, site-context.js, bom-*.js, tower-sight.js | user |
-
+| `site-antenna-drawn` | The -TF1 outdoor antenna is drawn as site parts instead of plain context boxes: the Poynting MIMO-4-4 V2 as a lathed white dome D170 x 69 on its 220 x 220 x 3 aluminium ground plate on the sun shield roof (Y 1042), above the climate unit, outboard of the far wall; its four leads as one D12 bundle over the roof's back edge, down in the gap behind the box, under the base frame beams and up to the SMA bulkheads. | site-context.js | user (show them properly), Claude (shape) |

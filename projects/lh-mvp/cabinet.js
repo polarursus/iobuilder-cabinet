@@ -340,27 +340,8 @@ Wiring.cabinet = (function () {
       lug('lug2', B.w - 42, 0, false),
       lug('lug3', 0, B.h - 74, false),
       lug('lug4', B.w - 42, B.h - 74, false),
-      // Outdoor 5G antenna of -TF1 (user 2026-11-25: "we will have to bring the 5G antenna
-      // outside the housing"): Poynting MIMO-4-4 V2 on a 3 mm aluminium ground plate on top of the
-      // sun shield roof (site-context.js: 40 mm air gap, 2 mm aluminium, its top 42 mm over the box
-      // top), above the climate unit, outboard of the left wall. The unit's top is 10 mm under the
-      // box top, so the antenna no longer fits under the roof; the sight line does not limit it
-      // (the box and its shield already cover that bearing, tower-sight.js). The plate is bolted
-      // through the roof (own parts). Puck drawn as its 170 x 69 mm envelope (sources give
-      // 160-170 x 65-69 mm).
-      { ref: 'TF1-ant', context: true, title: 'TF1 outdoor 5G antenna (Poynting MIMO-4-4 V2)', x: -205, y: -114, w: 170, h: 69, z: 15, d: 170, note: '4x4 MIMO 5G/LTE 617-6000 MHz, 6 dBi, IP69K, -40 to +80 C, four 2 m RTK-031 leads with SMA plugs; on the aluminium plate as its ground plane, on the sun shield roof (top 1114 mm above the ground), 35 mm outboard of the left wall, above the climate unit' },
-      { ref: 'TF1-ant-plate', context: true, label: false, title: 'antenna ground plate', x: -230, y: -45, w: 220, h: 3, z: -10, d: 220, note: '3 mm aluminium plate 220 x 220 mm on the sun shield roof, bolted through it: mounting and ground plane of the antenna (own part)' },
-      // The four antenna leads: from the plate along the roof to its back edge, down over it, in
-      // under the roof into the gap behind the box, along it to the back left corner, down the
-      // corner in the shaded gap, under the box and up into the bulkheads (sagging below them as
-      // a drip loop).
-      { ref: 'TF1-ant-lead', context: true, title: 'TF1 antenna leads, 4 x 2 m', x: -132, y: -57, w: 12, h: 12, z: -104, d: 179, labelAt: [-60, -80, -60], note: 'the four 2 m RTK-031 leads of the antenna, SMA plugs: about 0.2 m along the roof and over its back edge, 0.2 m in under the roof to the back left corner, 0.85 m down the corner behind the box (out of the sun), 0.3 m under the box to the bulkheads, the rest as a drip loop under them' },
-      { ref: 'TF1-ant-lead', context: true, label: false, x: -132, y: -57, w: 12, h: 43, z: -116, d: 12 },
-      { ref: 'TF1-ant-lead', context: true, label: false, x: -132, y: -26, w: 12, h: 12, z: -116, d: 98 },
-      { ref: 'TF1-ant-lead', context: true, label: false, x: -132, y: -26, w: 148, h: 12, z: -30, d: 12 },
-      { ref: 'TF1-ant-lead', context: true, label: false, x: 4, y: -14, w: 12, h: 820, z: -30, d: 12 },
-      { ref: 'TF1-ant-lead', context: true, label: false, x: 4, y: 806, w: 12, h: 12, z: -30, d: 244 },
-      { ref: 'TF1-ant-lead', context: true, label: false, x: 4, y: 806, w: 96, h: 12, z: 202, d: 12 }
+      // The outdoor 5G antenna of -TF1, its ground plate and leads are site parts on the sun
+      // shield roof (site-context.js).
     ],
 
     // Wall items (engine/cabinet3d.js layoutWalls): side walls z = edge from the back wall, y = top

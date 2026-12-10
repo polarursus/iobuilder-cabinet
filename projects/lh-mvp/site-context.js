@@ -61,6 +61,53 @@ Wiring.siteParts.context = (function () {
     ]
   });
 
+  // Outdoor 5G antenna of the router -TF1 (Poynting MIMO-4-4 V2, about D170 x 69, white) on its
+  // 220 x 220 x 3 aluminium ground plate on the sun shield roof above the climate unit, outboard
+  // of the far wall (cabinet.js had it as a plain box). The puck is a lathed low dome. Its four
+  // 2 m leads run as one bundle along the roof to its back edge, over it, in under the roof to
+  // the far end of the back wall, down in the shaded gap behind the box, under the base frame
+  // beams (their bottom is 60 mm under the box) and up to the SMA bulkheads in the gland plate.
+  const roofTop = B.y1 + so;
+  const ant = { x: -100, z: B.z1 + 120, r: 85 };
+  const dome = (cx, y0, cz, profile, n) => {
+    const points = [];
+    profile.forEach(([r, dy]) => {
+      for (let i = 0; i < n; i++) {
+        const a = (2 * Math.PI * i) / n;
+        points.push([cx + r * Math.sin(a), y0 + dy, cz + r * Math.cos(a)]);
+      }
+    });
+    const faces = [];
+    for (let k = 0; k + 1 < profile.length; k++) {
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        faces.push([k * n + i, k * n + j, (k + 1) * n + j, (k + 1) * n + i]);
+      }
+    }
+    return { mesh: { points, faces } };
+  };
+  const puck = [[ant.r, 0], [ant.r, 18], [ant.r - 2, 28], [ant.r - 7, 40], [ant.r - 17, 52], [ant.r - 33, 61], [ant.r - 55, 67], [ant.r - 75, 69], [0, 69]];
+  add({
+    id: 'site-5g-antenna', material: 'plastic-white', label: '-TF1 outdoor 5G antenna Poynting MIMO-4-4 V2 on the sun shield roof', colour: '#eceeea',
+    dims: `D${2 * ant.r} x 69 puck at Y ${roofTop + 3}..${roofTop + 72}, 4x4 MIMO 617-6000 MHz, 6 dBi, IP69K; on its 220 x 220 x 3 aluminium ground plate bolted through the shield roof`,
+    prims: [dome(ant.x, roofTop + 3, ant.z, puck, 48), { cyl: { r: ant.r, a: [ant.x, roofTop + 3, ant.z], b: [ant.x, roofTop + 4, ant.z] } }]
+  });
+  add({
+    id: 'site-5g-antenna-plate', material: 'aluminium', label: 'Antenna ground plate 220 x 220 x 3 (aluminium)', colour: '#c7ccd1',
+    dims: `on the sun shield roof, Y ${roofTop}..${roofTop + 3}, bolted through the roof (own part)`,
+    prims: [{ box: [ant.x - 110, ant.x + 110, roofTop, roofTop + 3, ant.z - 110, ant.z + 110] }]
+  });
+  const lead = [
+    [ant.x - ant.r, roofTop + 9, ant.z], [-hx - so - over, roofTop + 9, ant.z], [-hx - so - over - 12, roofTop - 4, ant.z],
+    [-hx - so - over - 12, B.y1 + 14, ant.z], [-hx - 30, B.y1 + 14, ant.z], [-hx - 30, B.y1 + 14, B.z1 - 75],
+    [-hx - 30, B.base - 70, B.z1 - 75], [8, B.base - 70, B.z1 - 75], [8, B.base - 4, B.z1 - 75]
+  ];
+  add({
+    id: 'site-5g-antenna-leads', material: 'fan-black', label: '-TF1 antenna leads, 4 x 2 m RTK-031 with SMA plugs', colour: '#2b2e33',
+    dims: 'over the roof edge, in the shaded gap behind the box and under it to the four SMA bulkheads in the gland plate, a drip loop below them',
+    prims: [{ tube: { points: lead, r: 6 } }]
+  });
+
   // Footprint: the plan outline of the whole unit (tower head with its lid, box with the sun
   // shield, climate unit and cradle) on the ground, as a band and a faint fill.
   // The new tower: its base plate and the circle its rain hood sweeps.
