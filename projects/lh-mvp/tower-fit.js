@@ -24,6 +24,8 @@ Wiring.siteParts.fit = (function () {
   const P = Wiring.towerParams;
   const y = (v) => String(Math.round((v + P.dz) * 10) / 10);
   const Y = (a, b) => `Y ${y(a)}..${y(b)}`;
+  // The same height as a number, for the prims.
+  const yn = (v) => v + P.dz;
   const blue = '#5b9bd5';
   const fit = (id, dir, extra) => Object.assign({
     id, group: 'tower', moves: 'stationary', lift: P.dz, kicker: 'Fitted into the new tower', model: { file: `${dir}/${id}.glb` }
@@ -57,8 +59,8 @@ Wiring.siteParts.fit = (function () {
       label: 'Slot cap on the mirror line (blue ASA print)',
       dims: `2 mm plate on its cut top at Y ${y(968)}..${y(970)} with a 12 x 140 mm slot (1680 mm2) at z -170..-158 that blows the air up the pane's inside face, as the assembly 4 nozzle did`,
       prims: [
-        { box: [-92.7, 92.7, y(968), y(970), -179.2, -170] }, { box: [-92.7, 92.7, y(968), y(970), -158, -149.5] },
-        { box: [-92.7, -70, y(968), y(970), -170, -158] }, { box: [70, 92.7, y(968), y(970), -170, -158] }
+        { box: [-92.7, 92.7, yn(968), yn(970), -179.2, -170] }, { box: [-92.7, 92.7, yn(968), yn(970), -158, -149.5] },
+        { box: [-92.7, -70, yn(968), yn(970), -170, -158] }, { box: [70, 92.7, yn(968), yn(970), -170, -158] }
       ]
     },
     fit('mount3-mirror-mount', 'TOWER_MI-24678', {
@@ -77,10 +79,10 @@ Wiring.siteParts.fit = (function () {
       label: 'Return channel inside the main tube (red ASA print): takes the air from the tower bottom up to the moved return opening',
       dims: `r 148..174 over +-22 deg on the box side (about 26 x 125 mm, 3200 mm2), ${Y(255, 522)}: open at its bottom 21 mm over the base plate, closed at the top; the D110 return opening at ${Y(400, 510)} lies inside it`,
       prims: [
-        { ring: { rIn: 148, rOut: 150, y0: y(255), y1: y(522), phi: [-22, 44] } },
-        { ring: { rIn: 148, rOut: 174, y0: y(255), y1: y(522), phi: [-22, 0.8] } },
-        { ring: { rIn: 148, rOut: 174, y0: y(255), y1: y(522), phi: [21.2, 0.8] } },
-        { ring: { rIn: 148, rOut: 174, y0: y(520), y1: y(522), phi: [-22, 44] } }
+        { ring: { rIn: 148, rOut: 150, y0: yn(255), y1: yn(522), phi: [-22, 44] } },
+        { ring: { rIn: 148, rOut: 174, y0: yn(255), y1: yn(522), phi: [-22, 0.8] } },
+        { ring: { rIn: 148, rOut: 174, y0: yn(255), y1: yn(522), phi: [21.2, 0.8] } },
+        { ring: { rIn: 148, rOut: 174, y0: yn(520), y1: yn(522), phi: [-22, 44] } }
       ]
     },
     // The mantle openings filled and sealed round their stubs: an EPDM grommet in the hole and a
@@ -94,6 +96,33 @@ Wiring.siteParts.fit = (function () {
         { ring: { rIn: S.mi.tubeR, rOut: S.mi.tubeR + 3, y0: port.towerY - hole - 20, y1: port.towerY + hole + 20, phi: [-26, 52], cuts: [{ y0: port.towerY - stub, y1: port.towerY + stub, gap: [-16, 16] }] } }
       ]
     })),
+    // Lining of the new tower (user 2026-12-10): 19 mm self-adhesive synthetic rubber foam, the
+    // same as the box's, on the inside of the main tube (round the supply duct, the Y branch and
+    // the return channel, up to the ring channel), of the head tube (round the window, and not
+    // behind the mirror line, which would leave 0.5 mm) and under the roof (not over the mirror
+    // mount, which would leave 2.6 mm to its clamp). One thickness: the two spots without it are
+    // about 0.1 m2, not worth a second roll.
+    {
+      id: 'fit-lining-tube', group: 'tower', moves: 'stationary', material: 'foam-black', colour: '#2c2e31', kicker: 'Lining',
+      label: 'Main tube lining, 19 mm self-adhesive rubber foam',
+      dims: `r 155..174, ${Y(243.7, 798.7)}; cut out round the return channel (+-22 deg, ${Y(255, 522)}), the inline duct (+-30 deg, ${Y(563.7, 723.7)}) and the Y branch (+-43 deg, ${Y(723.7, 798.7)}); about 0.46 m2`,
+      prims: [{ ring: { rIn: 155, rOut: 174, y0: yn(243.7), y1: yn(798.7), cuts: [{ y0: yn(255), y1: yn(522), gap: [-22, 22] }, { y0: yn(563.7), y1: yn(723.7), gap: [-30, 30] }, { y0: yn(723.7), y1: yn(798.7), gap: [-43, 43] }] } }]
+    },
+    {
+      id: 'fit-lining-head', group: 'head', moves: 'rotating', material: 'foam-black', colour: '#2c2e31', kicker: 'Lining',
+      label: 'Head tube lining, 19 mm self-adhesive rubber foam',
+      dims: `r 185.5..204.5 from the head floor (${y(881.7)}) up to the roof; cut out round the window (+-46 deg, ${Y(915.7, 1177.9)}) and behind the mirror line (+-30 deg round the window side, up to ${y(970)}); about 0.28 m2`,
+      prims: [{ ring: { rIn: 185.5, rOut: 204.5, y0: yn(881.7), y1: yn(1194.6), slope: { deg: 15, phi: 180, at: 204.5 }, cuts: [{ y0: yn(915.7), y1: yn(1177.9), gap: [134, 226] }, { y0: yn(881.7), y1: yn(970), gap: [150, 210] }] } }]
+    },
+    {
+      id: 'fit-lining-roof', group: 'head', moves: 'rotating', material: 'foam-black', colour: '#2c2e31', kicker: 'Lining',
+      label: 'Roof lining, 19 mm self-adhesive rubber foam',
+      dims: 'under the 15 deg roof inside the head tube lining; left out over the mirror mount (r < 140 within +-35 deg of the box side) where it would leave 2.6 mm to the clamp; about 0.1 m2',
+      prims: [
+        { ring: { rIn: 140, rOut: 185.5, y0: yn(1194.6) - 19, y1: yn(1194.6), slope: { deg: 15, phi: 180, at: 204.5, whole: true } } },
+        { ring: { rIn: 0, rOut: 140, y0: yn(1194.6) - 19, y1: yn(1194.6), slope: { deg: 15, phi: 180, at: 204.5, whole: true }, cuts: [{ y0: yn(900), y1: yn(1300), gap: [-35, 35] }] } }
+      ]
+    },
     {
       id: 'fit-return-stub', group: 'tower', moves: 'stationary', material: 'powder-white', colour: '#e4edf6', kicker: 'Fitted into the new tower',
       label: 'Return stub D80 x 2 in the moved D110 return opening (placeholder, as assembly 4)',

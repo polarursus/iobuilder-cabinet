@@ -106,7 +106,7 @@ Wiring.bomDefaults = (function () {
 
     extras: [
       { id: 'breather', group: 'Enclosure and mechanics', item: 'Breather STEGO DA 084, pack of 2', spec: 'two pressure compensation devices in the gland plate (box-breather)', qty: 1, unit: 'pack' },
-      { id: 'lining-19', group: 'Enclosure and mechanics', item: 'Box lining K-Flex ST self-adhesive 19 mm', spec: 'sides, top, bottom and door, 1.55 m2 per box with offcuts (box-lining); the tower takes 1.6 m2 of the same rolls', qty: 1.55, unit: 'm2' },
+      { id: 'lining-19', group: 'Enclosure and mechanics', item: 'Box lining K-Flex ST self-adhesive 19 mm', spec: 'sides, top, bottom and door, 1.55 m2 per box with offcuts (box-lining); the tower takes about 1.0 m2 of the same 19 mm (bom-tower.js lining-19)', qty: 1.55, unit: 'm2' },
       { id: 'lining-10', group: 'Enclosure and mechanics', item: 'Box lining K-Flex ST self-adhesive 10 mm', spec: 'back wall behind the plate, 0.48 m2 per box (box-lining)', qty: 0.48, unit: 'm2' },
       { id: 'box-prints', group: 'Enclosure and mechanics', item: 'Box prints in black PPS-CF (shape and strength, UL 94 V-0): hose bulkhead with its nut and flange, fan mounts -GQ2 / -GQ3, duct stand-off', spec: 'printed in house; 242 cm3, about 315 g plus 15 % (user 2026-11-26)', qty: 0.36, unit: 'kg' },
       { id: 'box-prints-asa', group: 'Enclosure and mechanics', item: 'Box prints in blue ASA (supply air path): booster seat with its posts, booster transition, suction duct (110 x 70, in two pieces round the filter cassette)', spec: 'printed in house; 359 cm3, about 384 g plus 15 % (user 2026-11-26)', qty: 0.44, unit: 'kg' },

@@ -351,6 +351,10 @@ Wiring.siteSim = (function () {
     // Return channel (printed ASA) on the inside of the main tube's wall: the air leaves the
     // tower bottom through it to the moved return opening.
     part('fit-return-channel', 'plastic'),
+    // Tower lining, 19 mm rubber foam (tower-fit.js).
+    part('fit-lining-tube', 'foam'),
+    part('fit-lining-head', 'foam'),
+    part('fit-lining-roof', 'foam'),
     // Stub insides: the hose stub's air belongs to the supply duct, the return stub's to the
     // annulus; their walls painted again round the carved air (at least a cell thick on any
     // grid), outside the bore.
@@ -664,7 +668,7 @@ Wiring.siteSim = (function () {
   }
   function index(items, validation, summaries) {
     const notes = [
-      'Native 3D solver (tools/sim/): steady incompressible flow with Boussinesq buoyancy on a voxel grid of the new tower (MI 24678 second iteration, on its levelling nuts, with the fitted supply duct, the mirror line cut under the pane with its slot cap, mount 3 shortened, the moved return opening and the return channel from the tower bottom) and the electrical box beside it, conjugate heat transfer through tubes, glass, box walls, mounting plate and every part (the tower has no lining yet), Chen-Xu zero-equation turbulence with a log-law wall shear, wall films from the natural/forced correlations of the cabinet CFD, long-wave exchange inside each zone, outer faces with wind, sky, ground and sun as in stage 1 (box walls under the sun shield and behind the unit shaded). Same cases as stage 1.',
+      'Native 3D solver (tools/sim/): steady incompressible flow with Boussinesq buoyancy on a voxel grid of the new tower (MI 24678 second iteration, on its levelling nuts, with the fitted supply duct, the mirror line cut under the pane with its slot cap, mount 3 shortened, the moved return opening and the return channel from the tower bottom) and the electrical box beside it, conjugate heat transfer through tubes, glass, box walls, mounting plate and every part (the tower lined with 19 mm rubber foam), Chen-Xu zero-equation turbulence with a log-law wall shear, wall films from the natural/forced correlations of the cabinet CFD, long-wave exchange inside each zone, outer faces with wind, sky, ground and sun as in stage 1 (box walls under the sun shield and behind the unit shaded). Same cases as stage 1.',
       `Lumped: the climate unit (Seifert 570801201: its intake and cold outlet in the box wall, ${UNIT.m3h} m3/h, cooling above ${UNIT.setCool} C at the intake and heating below ${UNIT.setHeat} C, data sheet capacities), the booster -GQ1 with the hose (Delta AFC0912D: ${BOOSTER.p0} Pa shut-off, ${BOOSTER.qFreeM3h} m3/h free), the conduit with the cables, the box fans (40 m3/h each), the heater -EB3 (${EB3.heatW} W, ${EB3.m3h} m3/h, thermostat ${EB3.setHeat} C), the two breathers (together 2.5 m3/h at 5 Pa), the rotating joint (V-ring, taken as the earlier brush seal law) and the feed from the ring channel through the bearing housing and the head floor into the mirror line (${Math.round(feedR2 * (40 / 3600) ** 2)} Pa at 40 m3/h, from the opening areas; placeholder); the box parts are blocks from the 3D cabinet layout with typical loads, the box lined with foam as drawn (20 mm, 10 mm behind the plate).`
     ];
     if (validation && validation.rows) {

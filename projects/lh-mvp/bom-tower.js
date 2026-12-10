@@ -96,10 +96,10 @@ Wiring.bomTower = (function () {
 
     // Insulation.
     item({
-      id: 'lining-kflex-19', group: 'lining', description: 'K-Flex ST self-adhesive 19 mm (body tube 0.70 m2, head wall and lid 0.51, floor 0.08, window sleeve 0.03 = 1.31 m2, plus 20 % offcuts)',
-      partNo: 'K-Flex ST SK 19 mm, 6 m2 roll', qtyPerUnit: 1.6, unit: 'm2', responsibility: 'bought', supplier: 'Kaufland.de / eBay',
-      unitPriceEur: Math.round((75 / 1.19 / 6) * 100) / 100, stock: 'listed', leadTime: '',
-      source: 'box-lining (DECISIONS): 6 m2 roll about 73-78 EUR incl. VAT', note: 'the box lining takes 1.55 m2 per box from the same material (box BOM): about 6.3 m2 for both units and boxes, two rolls'
+      id: 'lining-19', group: 'lining', description: 'Self-adhesive synthetic rubber foam 19 mm, the new tower (main tube 0.46 m2, head tube 0.28, under the roof 0.10 = 0.84 m2, plus 20 % offcuts; tower-fit.js fit-lining-*)',
+      partNo: 'Evocell IT-FLEX C1 self-adhesive 19 mm, 1 x 10 m roll (or K-Flex ST SK 19, Armaflex AF 19, PA-flex 19: the same class)', qtyPerUnit: 1.0, unit: 'm2', responsibility: 'bought', supplier: 'kalyhasbolt.hu',
+      unitPriceEur: Math.round((6799 / 400) * 100) / 100, stock: 'in stock (shipping 2026-12-14 if ordered on 2026-12-10)', leadTime: '2 working days',
+      source: 'kalyhasbolt.hu 2026-12-10: 67 993 Ft net per 10 m2 roll (6 799 Ft/m2 net, 86 351 Ft gross); lambda 0.034-0.036 W/mK, B-s3,d0, mu 10000, -50..+110 C', note: 'with the box lining (1.55 m2 of 19 mm per box) about 6 m2 for both units: one 10 m2 roll'
     }),
     item({
       id: 'lining-adhesive', group: 'lining', description: 'K-Flex K-414 adhesive for seams and edges, 0.5 l', partNo: 'K-414 (850CL020002)', qtyPerUnit: 0.5, unit: 'can',
