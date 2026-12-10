@@ -97,31 +97,28 @@ Wiring.siteParts.fit = (function () {
       ]
     })),
     // Lining of the new tower (user 2026-12-10): 19 mm self-adhesive synthetic rubber foam, the
-    // same as the box's, on the inside of the main tube (round the supply duct, the Y branch and
-    // the return channel, up to the ring channel), of the head tube (round the window, and not
-    // behind the mirror line, which would leave 0.5 mm) and under the roof (not over the mirror
-    // mount, which would leave 2.6 mm to its clamp). One thickness: the two spots without it are
-    // about 0.1 m2, not worth a second roll.
+    // box's thickness, on the inside of the main tube (round the return channel, the inline duct
+    // and the Y branch, up to the ring channel), of the head tube (round the window frame, from
+    // the top of its bottom collar) and under the roof. Left bare, about 0.04 m2, too little for
+    // a second thickness: the head tube's bottom collar (Y 881.7..904.5, 5 mm thicker wall) and
+    // the head wall behind the mirror line under the window frame (12.4 mm free there).
     {
       id: 'fit-lining-tube', group: 'tower', moves: 'stationary', material: 'foam-black', colour: '#2c2e31', kicker: 'Lining',
       label: 'Main tube lining, 19 mm self-adhesive rubber foam',
-      dims: `r 155..174, ${Y(243.7, 798.7)}; cut out round the return channel (+-22 deg, ${Y(255, 522)}), the inline duct (+-30 deg, ${Y(563.7, 723.7)}) and the Y branch (+-43 deg, ${Y(723.7, 798.7)}); about 0.46 m2`,
-      prims: [{ ring: { rIn: 155, rOut: 174, y0: yn(243.7), y1: yn(798.7), cuts: [{ y0: yn(255), y1: yn(522), gap: [-22, 22] }, { y0: yn(563.7), y1: yn(723.7), gap: [-30, 30] }, { y0: yn(723.7), y1: yn(798.7), gap: [-43, 43] }] } }]
+      dims: `r 155..174, ${Y(243.7, 798.7)} (the base ring to the ring channel); cut out round the return channel (+-22 deg, ${Y(255, 522)}), the inline duct (+-34 deg, ${Y(563.7, 723.7)}) and the Y branch (+-45 deg, ${Y(723.7, 798.7)}); 0.52 m2`,
+      prims: [{ ring: { rIn: 155, rOut: 174, y0: yn(243.7), y1: yn(798.7), cuts: [{ y0: yn(255), y1: yn(522), gap: [-22, 22] }, { y0: yn(563.7), y1: yn(723.7), gap: [-34, 34] }, { y0: yn(723.7), y1: yn(798.7), gap: [-45, 45] }] } }]
     },
     {
       id: 'fit-lining-head', group: 'head', moves: 'rotating', material: 'foam-black', colour: '#2c2e31', kicker: 'Lining',
       label: 'Head tube lining, 19 mm self-adhesive rubber foam',
-      dims: `r 185.5..204.5 from the head floor (${y(881.7)}) up to the roof; cut out round the window (+-46 deg, ${Y(915.7, 1177.9)}) and behind the mirror line (+-30 deg round the window side, up to ${y(970)}); about 0.28 m2`,
-      prims: [{ ring: { rIn: 185.5, rOut: 204.5, y0: yn(881.7), y1: yn(1194.6), slope: { deg: 15, phi: 180, at: 204.5 }, cuts: [{ y0: yn(915.7), y1: yn(1177.9), gap: [134, 226] }, { y0: yn(881.7), y1: yn(970), gap: [150, 210] }] } }]
+      dims: `r 185.5..204.5 from the top of the tube's bottom collar (${y(904.5)}) up to the roof; cut out round the window frame (+-46 deg round the window side, ${Y(915.7, 1177.9)}) and behind the mirror line under it (+-52 deg); 0.21 m2`,
+      prims: [{ ring: { rIn: 185.5, rOut: 204.5, y0: yn(904.5), y1: yn(1194.6), slope: { deg: 15, phi: 180, at: 204.5 }, cuts: [{ y0: yn(904.5), y1: yn(915.7), gap: [128, 232] }, { y0: yn(915.7), y1: yn(1177.9), gap: [134, 226] }] } }]
     },
     {
       id: 'fit-lining-roof', group: 'head', moves: 'rotating', material: 'foam-black', colour: '#2c2e31', kicker: 'Lining',
       label: 'Roof lining, 19 mm self-adhesive rubber foam',
-      dims: 'under the 15 deg roof inside the head tube lining; left out over the mirror mount (r < 140 within +-35 deg of the box side) where it would leave 2.6 mm to the clamp; about 0.1 m2',
-      prims: [
-        { ring: { rIn: 140, rOut: 185.5, y0: yn(1194.6) - 19, y1: yn(1194.6), slope: { deg: 15, phi: 180, at: 204.5, whole: true } } },
-        { ring: { rIn: 0, rOut: 140, y0: yn(1194.6) - 19, y1: yn(1194.6), slope: { deg: 15, phi: 180, at: 204.5, whole: true }, cuts: [{ y0: yn(900), y1: yn(1300), gap: [-35, 35] }] } }
-      ]
+      dims: 'under the 15 deg roof inside the head tube lining; 2.5 mm over the mirror mount clamp, 6.8 mm over the mirror; 0.11 m2',
+      prims: [{ ring: { rIn: 0, rOut: 185.5, y0: yn(1194.6) - 19, y1: yn(1194.6), slope: { deg: 15, phi: 180, at: 204.5, whole: true } } }]
     },
     {
       id: 'fit-return-stub', group: 'tower', moves: 'stationary', material: 'powder-white', colour: '#e4edf6', kicker: 'Fitted into the new tower',

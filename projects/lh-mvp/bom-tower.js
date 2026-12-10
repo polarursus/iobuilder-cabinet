@@ -96,10 +96,10 @@ Wiring.bomTower = (function () {
 
     // Insulation.
     item({
-      id: 'lining-19', group: 'lining', description: 'Self-adhesive synthetic rubber foam 19 mm, the new tower (main tube 0.46 m2, head tube 0.28, under the roof 0.10 = 0.84 m2, plus 20 % offcuts; tower-fit.js fit-lining-*)',
-      partNo: 'Evocell IT-FLEX C1 self-adhesive 19 mm, 1 x 10 m roll (or K-Flex ST SK 19, Armaflex AF 19, PA-flex 19: the same class)', qtyPerUnit: 1.0, unit: 'm2', responsibility: 'bought', supplier: 'kalyhasbolt.hu',
-      unitPriceEur: Math.round((6799 / 400) * 100) / 100, stock: 'in stock (shipping 2026-12-14 if ordered on 2026-12-10)', leadTime: '2 working days',
-      source: 'kalyhasbolt.hu 2026-12-10: 67 993 Ft net per 10 m2 roll (6 799 Ft/m2 net, 86 351 Ft gross); lambda 0.034-0.036 W/mK, B-s3,d0, mu 10000, -50..+110 C', note: 'with the box lining (1.55 m2 of 19 mm per box) about 6 m2 for both units: one 10 m2 roll'
+      id: 'lining-19', group: 'lining', description: 'Self-adhesive synthetic rubber foam 19 mm, the new tower (main tube 0.52 m2, head tube 0.21, under the roof 0.11 = 0.84 m2, plus 20 % offcuts; tower-fit.js fit-lining-*)',
+      partNo: 'Evocell IT-FLEX C1 self-adhesive 19 mm, 1 x 10 m roll (evo_19_tap_tekercs)', qtyPerUnit: 1.0, unit: 'm2', responsibility: 'bought', supplier: 'kalyhasbolt.hu',
+      unitPriceEur: HUF(6799), stock: 'in stock (dispatch 2026-12-14 if ordered on 2026-12-10)', leadTime: '2 working days',
+      source: 'kalyhasbolt.hu 2026-12-10: 67 993 HUF net per 10 m2 roll (6 799 HUF/m2 net, 86 351 HUF gross); sheet B-s3,d0, mu 10000, -50..+110 C, lambda 0.036 W/mK at 20 C (pipe figure; none given for the sheet)', note: 'the same roll as the box lining (1.55 m2 per box): 5.1 m2 for both units, one 10 m2 roll'
     }),
     item({
       id: 'lining-adhesive', group: 'lining', description: 'K-Flex K-414 adhesive for seams and edges, 0.5 l', partNo: 'K-414 (850CL020002)', qtyPerUnit: 0.5, unit: 'can',
