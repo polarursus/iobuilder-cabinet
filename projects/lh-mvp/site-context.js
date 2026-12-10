@@ -26,14 +26,18 @@ Wiring.siteParts.context = (function () {
   legsZ.forEach((z) => frame.push({ box: [-hx, hx, B.base - 60, B.base, z - 30, z + 30] }));
   add({ id: 'site-base-frame', material: 'galvanised', label: 'Galvanised base frame', colour: '#a9afb4', dims: `60x60 SHS, top at Y ${B.base} (flood gap under the box)`, prims: frame });
 
+  // The unit hangs below the box bottom when its shelf is under the frame top: the cradle
+  // beams then run under the shelf from the side of the frame legs, and the unit's lowest pair
+  // of fixing holes (25 mm over its bottom) lands on the outer face of the frame's top beam.
   const acZ1 = B.z1 + A.d;
   const shelf = B.base + A.bottom;
+  const beamTop = Math.min(B.base, shelf - 8);
   const cx = A.zEnc + A.w / 2 - B.d / 2;
   const cradle = [];
   [cx - A.w / 2 + 20, cx + A.w / 2 - 20].forEach((x) => {
-    cradle.push({ box: [x - 30, x + 30, B.base - 60, B.base, B.z1 - 30, acZ1 + 20] });
-    cradle.push(sq(x, acZ1 - 10, 0, B.base - 60), foot(x, acZ1 - 10));
-    cradle.push({ box: [x - 20, x + 20, B.base, shelf - 8, acZ1 - 40, acZ1] });
+    cradle.push({ box: [x - 30, x + 30, beamTop - 60, beamTop, beamTop < B.base ? B.z1 : B.z1 - 30, acZ1 + 20] });
+    cradle.push(sq(x, acZ1 - 10, 0, beamTop - 60), foot(x, acZ1 - 10));
+    if (shelf - 8 > beamTop) cradle.push({ box: [x - 20, x + 20, beamTop, shelf - 8, acZ1 - 40, acZ1] });
   });
   cradle.push({ box: [cx - A.w / 2 - 10, cx + A.w / 2 + 10, shelf - 8, shelf, B.z1, acZ1 + 10] });
   add({ id: 'site-ac-cradle', material: 'galvanised', label: 'Cradle for the climate unit', colour: '#a9afb4', dims: `shelf at Y ${shelf}`, prims: cradle });

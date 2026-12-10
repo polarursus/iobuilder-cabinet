@@ -33,10 +33,14 @@ Wiring.cabinet = (function () {
   const PLAY = 5;
   const LOCK_BAR = 540;
   const LINING_FILL = '#5b6168';
-  // Climate unit openings in the left wall (placeholders until the cut-out drawing): z, y = the
-  // edges from the back wall and the box top, w along the depth, h the height.
-  const UNIT_RET = { z: S.encZ(-100), y: S.encY(B.base + A.bottom + A.h - 20), w: 200, h: 70 };
-  const UNIT_COLD = { z: S.encZ(-S.duct.w / 2), y: S.encY(hose.boxY + S.duct.h / 2), w: S.duct.w, h: S.duct.h };
+  // Climate unit openings in the left wall, from the unit's cut-out drawing (site.js ac.cut):
+  // z, y = the edges from the back wall and the box top, w along the depth, h the height.
+  const cutOf = ([lo, hi]) => ({ z: A.zEnc + (A.w - A.cut.w) / 2, y: S.encY(B.base + A.bottom + hi), w: A.cut.w, h: hi - lo });
+  const UNIT_RET = cutOf(A.cut.ret);
+  const UNIT_COLD = cutOf(A.cut.cold);
+  // The lining is cut once round both openings: the 50 mm of wall between them is less than
+  // the two margins.
+  const UNIT_BOTH = { z: UNIT_RET.z, y: UNIT_RET.y, w: UNIT_RET.w, h: UNIT_COLD.y + UNIT_COLD.h - UNIT_RET.y };
   // Lining cut-outs round the unit openings, stepped to flare towards the box: the wall layer
   // (the first 10 mm of the foam) keeps 30 mm round the opening, the face layer 45 mm. Above the
   // return opening the margin is 20 mm in both layers: the unit's top edge outside limits it
@@ -102,11 +106,12 @@ Wiring.cabinet = (function () {
   // Opening round a unit opening with a margin (top: the margin above it), in side wall terms.
   const cutAround = (o, margin, top) => ({ z0: o.z - margin, z1: o.z + o.w + margin, y0: o.y - top, y1: o.y + o.h + margin });
   // One layer of side wall lining (x, w across the wall) over the flat part of the wall, with
-  // rectangular holes (z0, z1 along the depth, y0, y1 from the box top; holes apart in height).
+  // rectangular holes (z0, z1 along the depth, y0, y1 from the box top; holes apart in height);
+  // strips under 3 mm left beside a hole are dropped.
   const sideLayer = (x, w, holes, note) => {
     const out = [];
     const band = (y0, y1, spans) => spans.forEach(([z0, z1]) => {
-      if (y1 > y0 && z1 > z0) out.push({ ref: 'lining', label: false, fill: LINING_FILL, x, y: y0, w, h: y1 - y0, z: z0, d: z1 - z0, note });
+      if (y1 > y0 && z1 - z0 >= 3) out.push({ ref: 'lining', label: false, fill: LINING_FILL, x, y: y0, w, h: y1 - y0, z: z0, d: z1 - z0, note });
     });
     let y = 0;
     holes.slice().sort((a, b) => a.y0 - b.y0).forEach((h) => {
@@ -124,7 +129,7 @@ Wiring.cabinet = (function () {
       mounting: 'wall',
       material: 'steel',
       k: 5.5,
-      part: 'Schneider Spacial S3D NSYS3D8640P, steel, plain door, 800 x 600 x 400 mm (H x W x D), IP66, IK10, with mounting plate NSYMM86 (proposed by Claude from the user request of 2026-11-23: height set by the climate unit)'
+      part: 'Schneider Spacial S3D NSYS3D8640P, steel, plain door, 800 x 600 x 400 mm (H x W x D), IP66, IK10, with mounting plate NSYMM86 (proposed by Claude from the user request of 2026-11-23, its height set by the OC 8708 then; the 830 mm OC 5708 hangs 40 mm below it on the cradle)'
     },
     // NSYMM86: 750 x 550 mm by the S3D rule (plate B-50 x A-50), on the four M8 backstuds,
     // centred. Its offset from the back wall is assumed, to measure.
@@ -337,21 +342,24 @@ Wiring.cabinet = (function () {
       lug('lug3', 0, B.h - 74, false),
       lug('lug4', B.w - 42, B.h - 74, false),
       // Outdoor 5G antenna of -TF1 (user 2026-11-25: "we will have to bring the 5G antenna
-      // outside the housing"): Poynting MIMO-4-4 V2 on a 3 mm aluminium ground plate above the
-      // climate unit, outboard of the left wall and clear of the sun shield. Its top stays at the
-      // shield roof (box top + 39 mm, 1039 mm above the ground) so the lens view keeps its margin
-      // (site-fact-sight). The plate hangs on an arm bolted with the shield to the top left rear
-      // lug: no new hole in the box. Puck drawn as its 170 x 69 mm envelope (sources give 160-170
-      // x 65-69 mm).
-      { ref: 'TF1-ant', context: true, title: 'TF1 outdoor 5G antenna (Poynting MIMO-4-4 V2)', x: -205, y: -39, w: 170, h: 69, z: 15, d: 170, note: '4x4 MIMO 5G/LTE 617-6000 MHz, 6 dBi, IP69K, -40 to +80 C, four 2 m RTK-031 leads with SMA plugs; on the aluminium plate as its ground plane; top at the sun shield roof (1039 mm), 35 mm outboard of the left wall, 115 mm over the climate unit' },
-      { ref: 'TF1-ant-plate', context: true, label: false, title: 'antenna ground plate', x: -230, y: 30, w: 220, h: 3, z: -10, d: 220, note: '3 mm aluminium plate 220 x 220 mm: mounting and ground plane of the antenna (own part)' },
-      { ref: 'TF1-ant-arm', context: true, label: false, title: 'antenna arm', x: -10, y: 30, w: 52, h: 40, z: -16, d: 4, note: '40 x 4 mm aluminium flat bar from the ground plate to the top left rear lug, bolted with the sun shield (own part)' },
-      // The four antenna leads: under the plate to the back left corner, down the corner in the
-      // shaded gap behind the box, under the box and up into the bulkheads (sagging below them
-      // as a drip loop).
-      { ref: 'TF1-ant-lead', context: true, title: 'TF1 antenna leads, 4 x 2 m', x: -126, y: 33, w: 12, h: 12, z: -30, d: 130, labelAt: [-60, 60, -24], note: 'the four 2 m RTK-031 leads of the antenna, SMA plugs: about 0.2 m under the plate, 0.8 m down the back left corner behind the box (out of the sun), 0.3 m under the box to the bulkheads, the rest as a drip loop under them' },
-      { ref: 'TF1-ant-lead', context: true, label: false, x: -126, y: 33, w: 142, h: 12, z: -30, d: 12 },
-      { ref: 'TF1-ant-lead', context: true, label: false, x: 4, y: 45, w: 12, h: 755, z: -30, d: 12 },
+      // outside the housing"): Poynting MIMO-4-4 V2 on a 3 mm aluminium ground plate on top of the
+      // sun shield roof (site-context.js: 40 mm air gap, 2 mm aluminium, its top 42 mm over the box
+      // top), above the climate unit, outboard of the left wall. The unit's top is 10 mm under the
+      // box top, so the antenna no longer fits under the roof; the sight line does not limit it
+      // (the box and its shield already cover that bearing, tower-sight.js). The plate is bolted
+      // through the roof (own parts). Puck drawn as its 170 x 69 mm envelope (sources give
+      // 160-170 x 65-69 mm).
+      { ref: 'TF1-ant', context: true, title: 'TF1 outdoor 5G antenna (Poynting MIMO-4-4 V2)', x: -205, y: -114, w: 170, h: 69, z: 15, d: 170, note: '4x4 MIMO 5G/LTE 617-6000 MHz, 6 dBi, IP69K, -40 to +80 C, four 2 m RTK-031 leads with SMA plugs; on the aluminium plate as its ground plane, on the sun shield roof (top 1114 mm above the ground), 35 mm outboard of the left wall, above the climate unit' },
+      { ref: 'TF1-ant-plate', context: true, label: false, title: 'antenna ground plate', x: -230, y: -45, w: 220, h: 3, z: -10, d: 220, note: '3 mm aluminium plate 220 x 220 mm on the sun shield roof, bolted through it: mounting and ground plane of the antenna (own part)' },
+      // The four antenna leads: from the plate along the roof to its back edge, down over it, in
+      // under the roof into the gap behind the box, along it to the back left corner, down the
+      // corner in the shaded gap, under the box and up into the bulkheads (sagging below them as
+      // a drip loop).
+      { ref: 'TF1-ant-lead', context: true, title: 'TF1 antenna leads, 4 x 2 m', x: -132, y: -57, w: 12, h: 12, z: -104, d: 179, labelAt: [-60, -80, -60], note: 'the four 2 m RTK-031 leads of the antenna, SMA plugs: about 0.2 m along the roof and over its back edge, 0.2 m in under the roof to the back left corner, 0.85 m down the corner behind the box (out of the sun), 0.3 m under the box to the bulkheads, the rest as a drip loop under them' },
+      { ref: 'TF1-ant-lead', context: true, label: false, x: -132, y: -57, w: 12, h: 43, z: -116, d: 12 },
+      { ref: 'TF1-ant-lead', context: true, label: false, x: -132, y: -26, w: 12, h: 12, z: -116, d: 98 },
+      { ref: 'TF1-ant-lead', context: true, label: false, x: -132, y: -26, w: 148, h: 12, z: -30, d: 12 },
+      { ref: 'TF1-ant-lead', context: true, label: false, x: 4, y: -14, w: 12, h: 820, z: -30, d: 12 },
       { ref: 'TF1-ant-lead', context: true, label: false, x: 4, y: 806, w: 12, h: 12, z: -30, d: 244 },
       { ref: 'TF1-ant-lead', context: true, label: false, x: 4, y: 806, w: 96, h: 12, z: 202, d: 12 }
     ],
@@ -362,9 +370,9 @@ Wiring.cabinet = (function () {
     // The S3D side panel is flat over C-23 = 377 mm of the depth (catalogue "areas without
     // cut-outs"); -EC1 is centred on it.
     walls: [
-      { ref: 'EC1', wall: 'left', z: A.zEnc, y: S.encY(B.base + A.bottom + A.h), w: A.w, h: A.h, in: 2, out: A.d, tag: 'OC 8708YF', note: `outside on the left wall, away from the tower, ${A.bottom} mm above the box bottom on the cradle; cut-outs from its drawing (missing)` },
-      { ref: 'EC1-ret', label: 'EC1 return air in', tag: 'placeholder', wall: 'left', inside: true, z: UNIT_RET.z, y: UNIT_RET.y, w: UNIT_RET.w, h: UNIT_RET.h, in: 3, out: 0, fill: '#e8a87c', note: 'placeholder: position and size from the cut-out drawing (missing)' },
-      { ref: 'EC1-cold', label: 'EC1 cold air out', tag: 'placeholder', wall: 'left', inside: true, z: UNIT_COLD.z, y: UNIT_COLD.y, w: UNIT_COLD.w, h: UNIT_COLD.h, in: 3, out: 0, fill: '#6fa8dc', note: 'placeholder: at the hose height so the duct runs straight; position and size from the cut-out drawing (missing)' },
+      { ref: 'EC1', wall: 'left', z: A.zEnc, y: S.encY(B.base + A.bottom + A.h), w: A.w, h: A.h, in: 2, out: A.d, tag: 'OC 5708 570801201', note: `outside on the left wall, away from the tower, its top ${A.top} mm under the box top, ${-A.bottom} mm below the box bottom on the cradle; cut-outs and fixing holes from its drawing (8 x 6.5 mm, the lowest pair on the cradle)` },
+      { ref: 'EC1-ret', label: 'EC1 return air in', tag: '265 x 180', wall: 'left', inside: true, z: UNIT_RET.z, y: UNIT_RET.y, w: UNIT_RET.w, h: UNIT_RET.h, in: 3, out: 0, fill: '#e8a87c', note: 'cut-out 265 x 180 mm for the unit intake (its two fans), from the cut-out drawing' },
+      { ref: 'EC1-cold', label: 'EC1 cold air out', tag: '265 x 160', wall: 'left', inside: true, z: UNIT_COLD.z, y: UNIT_COLD.y, w: UNIT_COLD.w, h: UNIT_COLD.h, in: 3, out: 0, fill: '#6fa8dc', note: 'cut-out 265 x 160 mm for the unit cold outlet, 50 mm under the intake, from the cut-out drawing' },
       // Hose bulkhead: the D89 hole in the wall, the threaded body from the nut out to the hose, and
       // the flange outside on its EPDM gasket.
       { ref: 'hose-hole', label: 'hose bulkhead hole', tag: `D${BULK.hole}`, wall: 'right', round: true, z: HOSE_Z - BULK.hole / 2, y: HOSE_Y - BULK.hole / 2, w: BULK.hole, h: BULK.hole, in: 0, out: 1.5, note: `D${BULK.hole} hole in the right wall for the ${BULK.thread} bulkhead (site.js)` },
@@ -376,7 +384,7 @@ Wiring.cabinet = (function () {
       // -XE2 takes PE from -XE1 and the 6 mm2 bonding conductor to the tower frame.
       { ref: 'braid-bond', label: 'braid sleeve bond', tag: 'SK 35-D', wall: 'right', inside: true, z: S.encZ(0) + conduit.stubOut + 15, y: S.encY(conduit.boxY) - 15, w: 35, h: 30, in: 20, out: 0, fill: '#c9a227', note: 'Phoenix SK 35-D shield clamp on bare metal of the right wall (paint removed): 360 deg contact of the braid sleeve over the tower signal bundle at the box wall (placement proposal)' },
       { ref: 'XE2', tag: 'M6, tower bond', wall: 'right', inside: true, round: true, z: S.encZ(0) + conduit.stubOut + 60, y: S.encY(conduit.boxY) - 10, w: 20, h: 20, in: 25, out: 0, note: 'M6 earth stud on bare metal next to the conduit stub: PE from -XE1 (wire 77) and the 6 mm2 bonding conductor to the tower frame (wire 78) (placement proposal)' },
-      { ref: 'BT7', group: 'field', label: 'BT7 NTC2', tag: 'NTC2, cold outlet', wall: 'left', inside: true, z: S.encZ(70), y: S.encY(hose.boxY + 30), w: 10, h: 10, in: 25, out: 0, note: 'NTC2, 10k temperature point at the climate unit cold outlet (-KF2 X45.3/4)' },
+      { ref: 'BT7', group: 'field', label: 'BT7 NTC2', tag: 'NTC2, cold outlet', wall: 'left', inside: true, z: S.encZ(70), y: UNIT_COLD.y + UNIT_COLD.h / 2 - 5, w: 10, h: 10, in: 25, out: 0, note: 'NTC2, 10k temperature point in the climate unit cold outlet, at its mid height (-KF2 X45.3/4)' },
       { ref: 'BG3', tag: 'X31', wall: 'top', inside: true, x: 545, z: 355, w: 30, h: 40, in: 60, out: 0, note: 'door contact at the top of the frame, lock side: intrusion signal only, NC to -KF2 DI2 (placement proposal; size from the former safety switch)' },
       { ref: 'glands', label: 'cable gland plate', tag: 'S3D standard, size assumed', wall: 'bottom', x: 300, z: 200, w: 495, h: 220, in: 2, out: 2, note: 'factory gland plate in the bottom; 495 x 220 mm assumed; the box bottom is the top of the flood gap' },
       { ref: 'WD1', label: '-WD1 gland', tag: 'M20', wall: 'bottom', x: 120, z: 270, w: 28, h: 28, round: true, in: 15, out: 25, note: 'supply cable gland, M20 placeholder (cable size open)' },
@@ -415,12 +423,14 @@ Wiring.cabinet = (function () {
       { ref: 'braid-gland', label: 'gland plate earth braid', tag: 'NSYEB156D6', wall: 'bottom', inside: true, x: 560, z: 120, w: 27, h: 30, in: 10, out: 0, fill: '#c9a227', note: 'Schneider NSYEB156D6 earth braid 6 mm2, 150 mm: gland plate to body (placement proposal)' }
     ],
 
-    // Suction duct of the booster on the hose axis (site.js duct): its mouth faces the -EC1 cold
-    // outlet with an open gap, so the unit blows freely into the box; it ends in the socket of the
-    // booster transition and rests on a stand-off near its mouth.
-    // Path OPEN: the outlet position comes with the cut-out drawing.
+    // Suction duct of the booster on the hose axis (site.js duct): it ends in the socket of the
+    // booster transition and rests on a stand-off near its left end. The unit's cold outlet sits
+    // above the hose axis, so the left end turns up in a riser whose open face looks at the
+    // outlet with an open gap (the unit blows freely into the box); the riser is set back 10 mm
+    // towards the door to pass -TB1 (front at z 148) with 7 mm.
     airDucts: [
-      { ref: 'cold-duct', title: 'booster suction duct (path OPEN)', x: DUCT_MOUTH, y: S.encY(hose.boxY + S.duct.h / 2), w: TRANS_X0 - DUCT_MOUTH, h: S.duct.h, z: S.encZ(-S.duct.w / 2), d: S.duct.w, note: `${S.duct.w} x ${S.duct.h} mm on the hose axis; mouth ${DUCT_MOUTH - LINING} mm from the face of the left lining in front of the unit outlet (open gap); through the filter cassette at x ${FIL_X0}..${FIL_X1}; its other end in the socket of the booster transition` }
+      { ref: 'cold-duct', title: 'booster suction duct', x: DUCT_MOUTH, y: DUCT_Y0, w: TRANS_X0 - DUCT_MOUTH, h: S.duct.h, z: DUCT_Z0, d: S.duct.w, note: `${S.duct.w} x ${S.duct.h} mm on the hose axis, closed at its left end under the riser; through the filter cassette at x ${FIL_X0}..${FIL_X1}; its other end in the socket of the booster transition` },
+      { ref: 'cold-duct-riser', title: 'booster suction duct, riser', x: DUCT_MOUTH, y: UNIT_COLD.y, w: S.duct.riser.d, h: DUCT_Y0 - UNIT_COLD.y, z: DUCT_Z0 + S.duct.riser.back, d: S.duct.riser.w, note: `${S.duct.riser.w} x ${S.duct.riser.d} mm, up from the duct to the top of the unit outlet; open face towards the outlet over its ${UNIT_COLD.h} mm height, ${DUCT_MOUTH - LINING} mm from the face of the left lining (open gap)` }
     ],
 
     // Lining pieces (engine/cabinet3d.js layoutAir), enclosure coordinates. The cut-outs round
@@ -431,14 +441,8 @@ Wiring.cabinet = (function () {
     // (bottom); the backstuds and the plate braid (back); -SF1 (door).
     lining: [
       { ref: 'lining', title: 'box lining 20 mm', fill: LINING_FILL, x: B.w - LINING, y: 0, w: LINING, h: B.h, z: LINING_BACK, d: FLAT - LINING_BACK, note: 'K-Flex ST self-adhesive 19 mm (EN 13501-1 B-s3,d0), right wall' },
-      ...sideLayer(0, LINING / 2, [
-        cutAround(UNIT_RET, CUT_WALL, CUT_RET_TOP),
-        cutAround(UNIT_COLD, CUT_WALL, CUT_WALL)
-      ], 'left wall, wall layer, cut out round the unit openings'),
-      ...sideLayer(LINING / 2, LINING / 2, [
-        cutAround(UNIT_RET, CUT_FACE, CUT_RET_TOP),
-        cutAround(UNIT_COLD, CUT_FACE, CUT_FACE)
-      ], 'left wall, face layer, cut out wider round the unit openings'),
+      ...sideLayer(0, LINING / 2, [cutAround(UNIT_BOTH, CUT_WALL, CUT_RET_TOP)], 'left wall, wall layer, cut out round the unit openings'),
+      ...sideLayer(LINING / 2, LINING / 2, [cutAround(UNIT_BOTH, CUT_FACE, CUT_RET_TOP)], 'left wall, face layer, cut out wider round the unit openings'),
       { ref: 'lining', label: false, fill: LINING_FILL, x: LINING, y: 0, w: B.w - 2 * LINING, h: LINING, z: LINING_BACK, d: FLAT - LINING_BACK, note: 'top' },
       { ref: 'lining', label: false, fill: LINING_FILL, x: LINING, y: B.h - LINING, w: B.w - 2 * LINING, h: LINING, z: LINING_BACK, d: FLAT - LINING_BACK, note: 'bottom, over the gland plate' },
       { ref: 'lining', label: false, fill: LINING_FILL, x: 0, y: 0, w: B.w, h: B.h, z: 0, d: LINING_BACK, note: 'back wall, 10 mm behind the mounting plate (plate offset 15 mm assumed)' },

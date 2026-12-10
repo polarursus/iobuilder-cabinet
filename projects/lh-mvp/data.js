@@ -130,9 +130,9 @@ Wiring.data = {
       ]
     },
     {
-      id: 'FC4', name: 'MCB, climate unit', type: '1-pole MCB, rating open', group: 'protection',
+      id: 'FC4', name: 'MCB, climate unit', type: '1-pole MCB, characteristic D (the unit manual asks for type D or K; fuse at most 15 A T)', group: 'protection',
       x: 1100, y: 510, w: 190, h: 140,
-      part: 'type open', source: 'feeds the climate unit -EC1', state: 'planned',
+      part: 'Schneider Acti9 iC60N A9F05106, 1P D6 (proposal)', source: 'feeds the climate unit -EC1 (570801201: 3.7 A max, 5.3 A starting, heater inside)', state: 'planned',
       pins: [
         { id: '1', side: 'l', at: 90, label: '1' },
         { id: '2', side: 'r', at: 90, label: '2' }
@@ -141,7 +141,7 @@ Wiring.data = {
     {
       id: 'FC5', name: 'MCB, heater', type: '1-pole MCB, rating open', group: 'protection',
       x: 1100, y: 660, w: 190, h: 140,
-      part: 'type open', source: 'feeds the heater -EB1 (option of the climate unit)', state: 'planned',
+      part: 'type open', source: 'feeds the heater -EB1; with the 570801201 the heater is inside the unit on its own supply, so this MCB is not needed (OPEN: spare or drop)', state: 'planned',
       pins: [
         { id: '1', side: 'l', at: 90, label: '1' },
         { id: '2', side: 'r', at: 90, label: '2' }
@@ -283,10 +283,10 @@ Wiring.data = {
       ]
     },
     {
-      id: 'EC1', name: 'Climate unit', type: 'Seifert OC 8708YF-230V wall-mounted unit on the side wall facing away from the tower; R1234yf (GWP below 1); working assumption', group: 'cooling', location: 'wall',
+      id: 'EC1', name: 'Climate unit', type: 'Seifert 570801201 (OC 5708-230V, Compact Outdoor) wall-mounted unit on the side wall facing away from the tower; R513A (GWP 630, 267 g), from stock made in 2026 (to confirm in writing)', group: 'cooling', location: 'wall',
       x: 1580, y: 640, w: 190, h: 190,
-      part: 'Seifert OC 8708YF-230V (order number 87080..., working assumption)', source: 'datasheet OC 87XX: 780/830 W at L35L35, 585 x 305 x 305 mm (H x W x D), 27 kg, IP56, wall mounted, RS-485 Modbus on -KF2 bus 3 after -PG1; own MCB -FC4; alarm contact to -KF2 DI1; condensate drain; cold air to the camera tower through a duct and a hose', state: 'planned',
-      note: 'The cut-out drawing is not available yet: the openings drawn in the box wall are placeholders. The unit blows freely into the box; the booster fan -GQ1 takes the cold air from in front of its outlet (open gap) into the hose to the camera tower, and the air comes back through the cable conduit.',
+      part: 'Seifert 570801201: OC 5708-230V with the 400 W enclosure heater and the aluminium filter, mild steel powder coated RAL 7035', source: 'datasheet and manual 570801201 V7 (2026-12-10): 750/830 W at L35L35, 650/695 W at L35L50, heater 400 W, 165 m3/h on the box side, 830 x 304 x 270 mm (H x W x D), 30 kg, IP56 / Type 12, 3, 3R, 4, -40 to +55 C, 230 V 50/60 Hz, 2.3 A at L35L35, 5.3 A starting, 3.7 A max, 470 W nominal; RS-485 Modbus RTU (19200 8E1, address 1, table RDTG2001) on -KF2 bus 3 after -PG1; own MCB -FC4 (type D or K); alarm changeover contact to -KF2 DI1; door contact input (bridged); condensate evaporation; cold air to the camera tower through a duct and a hose', state: 'planned',
+      note: 'Cut-outs 265 x 180 mm (intake, its two fans) and 265 x 160 mm (cold outlet) from the drawing; it hangs 40 mm below the box bottom on the cradle. The unit blows freely into the box; the booster fan -GQ1 takes the cold air from in front of its outlet (the duct riser, open gap) into the hose to the camera tower, and the air comes back through the cable conduit. It must stand 30 min upright before it is switched on (compressor oil). Its controller sets the cooling, heating and alarm set points (Modbus registers 0 to 3); the outlet temperature is not readable on this controller (-BT7 measures it).',
       pins: [
         { id: 'L', side: 'l', at: 90, label: 'L' },
         { id: 'N', side: 'l', at: 115, label: 'N' },
@@ -296,9 +296,9 @@ Wiring.data = {
       ]
     },
     {
-      id: 'EB1', name: 'Heater', type: '400 W heater, option of the climate unit (optional; OC 8708 order option "with heater", built into the unit)', group: 'cooling', location: 'wall',
+      id: 'EB1', name: 'Heater', type: '400 W enclosure heater inside the climate unit (the 570801201 includes it; the unit switches it on its heater set point)', group: 'cooling', location: 'wall',
       x: 1580, y: 900, w: 190, h: 190,
-      part: 'option of the climate unit (OPEN)', source: 'own MCB -FC5', state: 'planned',
+      part: 'part of -EC1 (570801201)', source: 'fed inside the unit from its own supply; the separate feed -FC5 and -WD6 is not needed (OPEN: spare or drop)', state: 'planned',
       pins: [
         { id: 'L', side: 'l', at: 90, label: 'L' },
         { id: 'N', side: 'l', at: 115, label: 'N' },
@@ -860,7 +860,7 @@ Wiring.data = {
     {
       id: 'WG34', name: 'Climate unit Modbus cable', spec: 'Lapp UNITRONIC BUS LD 2 x 2 x 0.22 mm2 shielded, from the energy meter terminals to the 3-pole Modbus connector of -EC1; -KF2 bus 3 continues -PG1 to -EC1', mode: 'cores', sheet: '5',
       sold: 'm', status: 'to verify', state: 'planned', shielded: true,
-      note: 'The board is at one end of bus 3, -EC1 at the other: termination, address, baud rate and parity of -EC1 are open. Shield joined to that of -WG35 at -PG1 (earthed only at -KF2 X42.5), open at -EC1; if the -EC1 connector sits outside the box, the cable passes the wall through an EMC gland.',
+      note: 'The board is at one end of bus 3, -EC1 at the other: -EC1 talks Modbus RTU at 19200 baud, 8 data bits, even parity, 1 stop bit, address 1 by default (Seifert RDTG2001), so -PG1 must use the same settings; its connector is A, GND, B; the bus termination at -EC1 is open. Shield joined to that of -WG35 at -PG1 (earthed only at -KF2 X42.5), open at -EC1; if the -EC1 connector sits outside the box, the cable passes the wall through an EMC gland.',
       cores: [
         { core: 'A', fn: 'RS-485 bus 3 A (D0-)', from: 'PG1.A', to: 'EC1.BUS', mm2: 0.22, color: 'CORE', kind: 'ctl', sheet: '5' },
         { core: 'B', fn: 'RS-485 bus 3 B (D1+)', from: 'PG1.B', to: 'EC1.BUS', mm2: 0.22, color: 'CORE', kind: 'ctl', sheet: '5' },
@@ -870,7 +870,7 @@ Wiring.data = {
     {
       id: 'WG14', name: 'Climate alarm cable', spec: '2-core signal cable with a Degson 15EDGKM-3.81-03P-14-1000A(H) plug (LCSC C506996) for -KF2 X30 (1 +24 V DI supply, 2 DI1); 0.5 mm2 proposed (size open)', mode: 'bundle', sheet: '5', from: 'EC1.ALM', to: 'KF2.X30',
       sold: 'm', status: 'to verify', state: 'planned', shielded: false,
-      note: 'DI1 expects the contact closed in normal operation (wire break = alarm).'
+      note: 'DI1 expects the contact closed in normal operation (wire break = alarm): the unit signal connector P2 (common) and P3, closed with no alarm and while the unit is off, open on an alarm (30 V DC 2 A); P2 and P3 stay shorted for the first 5 s after power-up.'
     },
     {
       id: 'WG15', name: 'Box door signal cable', spec: '2-core signal cable with a Degson 15EDGKM-3.81-03P-14-1000A(H) plug (LCSC C506996) for -KF2 X31 (1 +24 V DI supply, 2 DI2); 0.5 mm2 proposed (size open)', mode: 'bundle', sheet: '5', from: 'BG3.SIG', to: 'KF2.X31',
@@ -924,7 +924,7 @@ Wiring.data = {
   // Open questions of the draft; the decisions and contract facts are in projects/lh-mvp/DECISIONS.md.
   openItems: [
     { topic: 'Enclosure', text: 'Schneider Spacial S3D NSYS3D8640P, 800 x 600 x 400 mm, IP66, mounting plate NSYMM86 (550 x 750), accepted by the user on 2026-11-23; its bottom 200 mm above ground on an own galvanised base frame (flood gap) with a cradle for the climate unit, and an own white aluminium sun shield. Parts are placed (placement layout); no conductor is routed yet, so there are no lengths or purchasing quantities. A breather in the box bottom replaces the M12 membrane vent (user 2026-11-23, air study fix): two STEGO DA 084 (08400.0-02-9002, M40, cut-out 40.5 mm, pack of 2, Farnell about 19.6 USD per pack, 466 in stock; RS UK about 11.2 GBP per pack for 08400.0-03), so the box keeps within a few Pa of the outside air. OPEN: the DA 084 is IP55 installed vertically and IP54 otherwise, so the box is no longer IP66 at that opening and falls below the IP65 design target of the contract; its free area and flow are not published (the study needs about 40 l/min at 5 Pa): measure or ask STEGO. No IP65 or IP66 breather was found that passes that flow (membrane vents pass a few l/min only at 70 mbar), so the IP55 DA 084 stays, to agree with LH. Box lining (user 2026-11-23): K-Flex ST self-adhesive elastomeric foam (EN 13501-1 B-s3,d0), 19 mm on the side walls, top, bottom and door (about 1.5 m2 per box with offcuts), 10 mm on the back wall behind the plate and as rim strips on the door frame opening (about 0.6 m2); cut out wide round the climate unit openings with a flared edge, and the suction duct mouth 60 mm from the lining face.' },
-    { topic: 'Climate unit', text: 'Working assumption: Seifert OC 8708YF-230V (R1234yf, 585 x 305 x 305 mm, 27 kg, IP56) on the side wall facing away from the tower. The cut-out drawing is missing: the wall openings and the cold-air duct to the tower hose are placeholders.' },
+    { topic: 'Climate unit', text: 'Seifert 570801201 (OC 5708-230V, R513A, 830 x 304 x 270 mm, 30 kg, IP56, heater 400 W inside) on the side wall facing away from the tower, its top 10 mm under the box top, hanging 40 mm below the box bottom on the cradle; the OC 8708YF (R1234yf) is not available before the end of the project (user 2026-12-10). Cut-outs and fixing holes from its drawing. OPEN: the quote and 2 units invoiced in 2026 with written confirmation that they were placed on the market in 2026 (no R513A unit under 12 kW may be placed on the market from 2027-01-01); -FC5 and -WD6 (the separate heater feed) are no longer needed: spare or drop; the bus termination at the unit.' },
     { topic: 'Airflow for the image processing computer', text: 'The iEP-6020E (Orin NX) is rated -25 to 50 C only with 0.5-0.8 m/s airflow: the box circulation must blow across it.' },
     { topic: 'Motion and cabinet control PC', text: 'UP Squared 7100: the GbE controller is not stated; OPEN whether it suits the IO Builder EtherCAT master. GPIO logic level not stated, 3.3 V assumed until confirmed.' },
     { topic: 'Image processing computer', text: 'ASRock Industrial iEP-6020E: SKU open; supplier open (IO Builder or LH); power draw not stated. Its 5G SKU is no longer needed: the router -TF1 carries the 5G link.' },

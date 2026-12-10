@@ -232,16 +232,28 @@ Wiring.siteSim = (function () {
       groups.get(id).prims.push(it.kind === 'plate' ? { box: b, grow: 'lo' } : { box: b });
     });
     groups.forEach((g, id) => out.push({ paint: g.prims, material: g.material, label: id, part: id }));
-    // Booster suction duct: 2 mm plastic walls round its inside (placeholder), the mouth open
-    // towards the unit outlet, the far end closed by the booster.
+    // Booster suction duct: 2 mm plastic walls round its inside (placeholder), the far end
+    // closed by the booster, the left end closed under the riser. The riser stands on the duct
+    // (its top wall left open under it) and is open only on its face towards the unit, over the
+    // height of the unit's cold outlet.
     const d = itemBox('cold-duct');
+    const r = itemBox('cold-duct-riser');
+    const c = itemBox('EC1-cold');
     const w = 2;
-    out.push({ paint: [
-      { box: [d[0] - w, d[1] + w, d[3], d[3] + w, d[4], d[5]], grow: 'hi' },
+    const top = [{ box: [d[0] - w, d[1] + w, d[3], d[3] + w, d[4], r[4]], grow: 'hi' }];
+    if (r[0] > d[0]) top.push({ box: [d[0] - w, r[0], d[3], d[3] + w, r[4], d[5] + w], grow: 'hi' });
+    if (r[1] < d[1]) top.push({ box: [r[1], d[1] + w, d[3], d[3] + w, r[4], d[5] + w], grow: 'hi' });
+    out.push({ paint: top.concat([
       { box: [d[0] - w, d[1] + w, d[2] - w, d[2], d[4], d[5]], grow: 'lo' },
       { box: [d[1], d[1] + w, d[2] - w, d[3] + w, d[4], d[5]], grow: 'hi' },
-      { box: [d[0] - w, d[0], d[2] - w, d[3] + w, d[4], d[5]], grow: 'lo' }
-    ], material: 'plastic', label: 'Booster suction duct (2 mm, placeholder)', part: 'box-cold-duct' });
+      { box: [d[0] - w, d[0], d[2] - w, d[3] + w, d[4], d[5]], grow: 'lo' },
+      { box: [d[0] - w, d[1] + w, d[2] - w, d[3] + w, d[5], d[5] + w], grow: 'hi' },
+      { box: [r[0] - w, r[0], r[2], r[3] + w, r[4] - w, r[5] + w], grow: 'lo' },
+      { box: [r[1], r[1] + w, r[2], r[3] + w, r[4] - w, r[5] + w], grow: 'hi' },
+      { box: [r[0] - w, r[1] + w, r[3], r[3] + w, r[4] - w, r[5] + w], grow: 'hi' },
+      { box: [r[0] - w, r[1] + w, r[2], r[3] + w, r[4] - w, r[4]], grow: 'lo' },
+      { box: [r[0] - w, r[1] + w, r[2], c[2], r[5], r[5] + w], grow: 'hi' }
+    ]), material: 'plastic', label: 'Booster suction duct and riser (2 mm, placeholder)', part: 'box-cold-duct' });
     const g1 = itemBox('GQ1');
     const fans = [
       { box: [Math.min(g1[0], d[0] - w - 1), Math.max(g1[1], d[1] + w + 1), Math.min(g1[2], d[2] - w - 1), Math.max(g1[3], d[3] + w + 1), B.z0 - 1, d[4]] },
@@ -253,7 +265,7 @@ Wiring.siteSim = (function () {
     // Conduit stub inside the box: its air is the end of the conduit link.
     const cf = itemBox('conduit-flange');
     out.push({ force: [{ cyl: { r: (cf[1] - cf[0]) / 2, a: [0, S.ports.conduit.boxY, B.z0 - 2], b: [0, S.ports.conduit.boxY, cf[5]] } }], material: 'port', label: 'Conduit stub inside the box' });
-    // Climate unit openings in the far wall (placeholders of cabinet.js).
+    // Climate unit openings in the far wall (cabinet.js, from the unit's cut-out drawing).
     const open = (ref) => {
       const o = itemBox(ref);
       return { box: [o[0], o[1], o[2], o[3], B.z1 - 0.5, B.z1 + 12] };
@@ -476,8 +488,9 @@ Wiring.siteSim = (function () {
 
   // Runs: the four cases of stage 1 in the drawn arrangement (cold in at the top) with the
   // brush seal at the rotating joint, box and tower in one solve. Links: the climate unit
-  // -EC1 (Seifert OC 8708, data sheet OC 87XX: 300 m3/h on the box side, cooling 780 W at
-  // L35 L35 and 600 W at L35 L50, heater 400 W) as a fixed flow from its intake to its cold
+  // -EC1 (Seifert 570801201, OC 5708-230V, datasheet 2026-12-10: 165 m3/h on the box side in
+  // the system, cooling 750 W at L35 L35 and 650 W at L35 L50, about 10 W more per K of its
+  // intake from its performance graph, heater 400 W) as a fixed flow from its intake to its cold
   // outlet with a set-point controller (it cools above 25 C at its intake and heats below
   // 20 C: assumptions, the set points are open); the booster -GQ1 (Delta AFC0912D-AF00, user
   // 2026-11-23: 131 Pa shut-off, 174 m3/h free, a straight curve between them, 9 W into its
@@ -492,7 +505,7 @@ Wiring.siteSim = (function () {
   // power, and the unit's heater failed with -EB3 on its thermostat.
   const SIGMA = 5.67e-8;
   const RHO = 1.16;
-  const UNIT = { m3h: 300, setCool: 25, setHeat: 20, gain: 500, coolL35L35: 780, coolL35L50: 600, tiSlope: 0.015, heatW: 400 };
+  const UNIT = { m3h: 165, setCool: 25, setHeat: 20, gain: 500, coolL35L35: 750, coolL35L50: 650, tiSlope: 0.013, heatW: 400 };
   const BOOSTER = { p0: 131, qFreeM3h: 174, heatW: 9 };
   // Cabin filter at the booster suction (MANN-FILTER CU 1919, 194 x 215 mm, 0.27 m/s face
   // velocity at 41 m3/h): pleated media, its drop about proportional to the flow; 15 Pa at

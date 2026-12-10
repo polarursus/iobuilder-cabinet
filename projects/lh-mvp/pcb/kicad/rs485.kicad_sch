@@ -1803,7 +1803,7 @@
 			(at 246.38 60.96 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Description" "RS-485 bus 3: -PG1 energy meter, then -EC1 OC 8708 Modbus (board at one end)"
+		(property "Description" "RS-485 bus 3: -PG1 energy meter, then -EC1 OC 5708 (570801201) Modbus (board at one end)"
 			(at 246.38 60.96 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)

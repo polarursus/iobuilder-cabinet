@@ -28,9 +28,13 @@ Wiring.towerAir = (function () {
   const ringR = (D.ring.rIn + D.ring.rOut) / 2;
   const ringY = (D.ring.y0 + D.ring.y1) / 2;
   const mirrorZ = -150;
-  // Return opening of the climate unit (placeholder, cabinet.js EC1-ret).
-  const unitIn = B.base + A.bottom + A.h - 55;
+  // Intake and cold outlet of the climate unit (centres of its cut-outs, site.js ac.cut) and the
+  // booster duct's riser in front of the outlet (cabinet.js cold-duct-riser).
+  const mid = ([lo, hi]) => B.base + A.bottom + (lo + hi) / 2;
+  const unitIn = mid(A.cut.ret);
+  const unitOut = mid(A.cut.cold);
   const unitZ = B.z1 + A.d / 2;
+  const riserZ = B.z1 - S.duct.gap - S.duct.riser.d / 2;
 
   const ring = (from, to) => Array.from({ length: 25 }, (_, i) => {
     const [x, z] = P.at(ringR, from + ((to - from) * i) / 24);
@@ -38,7 +42,7 @@ Wiring.towerAir = (function () {
   });
   return [
     { kind: 'supply', heads: [0.08, 0.32, 0.55, 0.8, 1], legs: [
-      { pts: [[X, hY, unitZ], [X, hY, B.z1 + 16], [X, hY, B.z0 + 6]] },
+      { pts: [[X, unitOut, unitZ], [X, unitOut, B.z1 + 16], [X, unitOut, riserZ], [X, hY, riserZ], [X, hY, B.z0 + 6]] },
       { curve: S.run('hose').map((p) => [X, p[1], p[2]]), samples: 10 },
       { pts: [[X, sp.y, sp.end], [X, sp.y, wallZ + 10], [X, sp.y + 40, wallZ], [X, D.wall[1].y1 - 10, wallZ], [X, ringY, ringR]] }
     ] },
@@ -51,6 +55,6 @@ Wiring.towerAir = (function () {
     ] }] },
     { kind: 'return', heads: [0.6, 1], legs: [{ curve: S.run('conduit').map((p) => [X, p[1], p[2]]), samples: 10, reverse: true, dy: 12 }, { pts: [[X, cY + 12, B.z0 + 46]] }] },
     { kind: 'return', heads: [0.5, 1], legs: [{ pts: [[80, cY + 12, B.z0 + 56], [80, (cY + unitIn) / 2, B.z0 + 136], [80, unitIn - 10, B.z1 - 124], [40, unitIn, B.z1 + 16], [X, unitIn, B.z1 + 116]] }] },
-    { kind: 'unit', thin: true, heads: [1], legs: [{ pts: [[X, unitIn, B.z1 + 126], [X, unitIn, B.z1 + 226], [X, hY, B.z1 + 226], [X, hY, B.z1 + 136]] }] }
+    { kind: 'unit', thin: true, heads: [1], legs: [{ pts: [[X, unitIn, B.z1 + 126], [X, unitIn, B.z1 + 226], [X, unitOut, B.z1 + 226], [X, unitOut, B.z1 + 136]] }] }
   ];
 })();

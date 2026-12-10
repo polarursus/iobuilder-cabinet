@@ -36,10 +36,15 @@ Wiring.site = (function () {
   box.z1 = box.z0 + box.w;
   box.y1 = box.base + box.h;
 
-  // Climate unit -EC1 outside on the far wall (enclosure x = 0): on the cradle ac.bottom above
-  // the box bottom, its edge zEnc from the back wall (centred on the flat 377 mm of the S3D side
-  // panel). Its openings are placeholders until the cut-out drawing comes.
-  const ac = { h: 585, w: 305, d: 305, bottom: 70, zEnc: 36 };
+  // Climate unit -EC1, Seifert 570801201 (OC 5708-230V, datasheet and cut-out drawing 2026-12-10),
+  // outside on the far wall (enclosure x = 0): 830 x 304 x 270 mm (H x W x D), its edge zEnc
+  // from the back wall (centred on the flat 377 mm of the S3D side panel). Its intake must sit as
+  // high as it can (manual), so its top stays `top` under the box top; the 800 mm wall is shorter
+  // than the unit, so it hangs below the box bottom on the cradle (ac.bottom < 0). Cut-outs from
+  // the drawing, heights from the unit bottom: the return intake 265 x 180 at 618-798, the cold
+  // outlet 265 x 160 at 408-568, both centred in its width; the lower 408 mm has no opening.
+  const ac = { h: 830, w: 304, d: 270, top: 10, zEnc: 36, cut: { w: 265, ret: [618, 798], cold: [408, 568] } };
+  ac.bottom = box.h - ac.top - ac.h;
 
   // Hose (cold supply) and conduit (cables and return air) on the tower axis plane (site X 0,
   // the middle of the box depth): box stub height, tower stub height, sizes. The hose sits above
@@ -80,8 +85,11 @@ Wiring.site = (function () {
   // -GQ1 sits against the hose stub and draws through a 120 x 70 mm duct on the hose axis whose
   // mouth faces the unit's cold outlet with an open gap, not sealed to the unit: 80 mm from the
   // bare wall, 60 mm from the face of the 20 mm lining (cabinet.js DUCT_MOUTH). 110 mm wide, so it
-  // passes -TB2 behind it and the -EB3 bracket in front of it with 6.5 and 10 mm.
-  const duct = { w: 110, h: 70, gap: 80 };
+  // passes -TB2 behind it and the -EB3 bracket in front of it with 6.5 and 10 mm. The unit's
+  // outlet sits above the hose axis, so the duct's mouth end turns up in a riser (riser.d across
+  // the box, riser.w along the depth, set riser.back towards the door so it passes -TB1) whose
+  // open face looks at the outlet; its top is level with the outlet's top.
+  const duct = { w: 110, h: 70, gap: 80, riser: { d: 70, w: 100, back: 10 } };
   const booster = { d: 110, l: 62 };
 
   // Site point of an enclosure-frame position and the drawing coordinates cabinet.js uses

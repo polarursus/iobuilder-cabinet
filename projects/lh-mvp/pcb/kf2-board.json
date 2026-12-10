@@ -2380,7 +2380,7 @@
   },
   {
    "id": "X42",
-   "function": "RS-485 bus 3: -PG1 energy meter, then -EC1 OC 8708 Modbus (board at one end)",
+   "function": "RS-485 bus 3: -PG1 energy meter, then -EC1 OC 5708 (570801201) Modbus (board at one end)",
    "short_label": "BUS3 PG1/EC1",
    "silk_label": "BUS3 PG1/EC1",
    "group": "signal",
@@ -10429,7 +10429,7 @@
    ],
    "devices": [
     "-PG1 energy meter",
-    "-EC1 Seifert OC 8708YF"
+    "-EC1 Seifert 570801201 (OC 5708-230V)"
    ],
    "topology": "linear; board at one end: X42 -> -PG1 -> -EC1 (3-pole RS-485 terminal)",
    "board_termination": "on (SW3-1)",
@@ -10542,7 +10542,7 @@
    "id": "EC1",
    "location": "climate unit -EC1",
    "measures": "its own sensors",
-   "part": "Seifert OC 8708",
+   "part": "Seifert 570801201 (OC 5708-230V)",
    "interface": "Modbus RTU bus 3",
    "connector": "X42"
   }
@@ -12276,7 +12276,7 @@
   "Boot-time state of UP GPIO12 (EXP_RST_REQ must not be held high for 1 s while the UP boots).",
   "UP operating temperature: manual 0..60 C with 0.5 m/s airflow; the shop page lists -20..70 C for a wide-temperature N97 SKU with an active cooler: confirm with AAEON.",
   "-KF5 iEP-6020E power draw (estimate 30 W typical, 65 W max) and the electrical type of its DB15 DPR DO and remote power button pins.",
-  "Seifert OC 8708YF: no datasheet found; RS-485 Modbus terminal, address, baud rate and refrigerant (YF = R1234yf?) to confirm.",
+  "Seifert 570801201 (OC 5708-230V): Modbus RTU 19200 8E1, address 1 (RDTG2001); bus termination at the unit to confirm.",
   "PROFET datasheet values not read: nominal currents, IS ratio (BTT6030 family kILIS 2240 from a snippet), BTT6030-2ERA vs -2ERB difference.",
   "All distributor prices and stock are search-snippet values; several Farnell plug pages flag no longer stocked; Schurter SPT 0.5/3.15/5 A prices not seen.",
   "M12 feedthroughs 1411568/1411571: type and price from snippets only (stale); 1541720 data verified from its datasheet.",

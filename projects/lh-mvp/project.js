@@ -39,11 +39,11 @@ Wiring.project = {
       // The S3D box keeps its RAL 7035, bought parts their own colours.
       materials: {
         refs: {
-          EC1: 'stainless-brushed',
+          EC1: 'powder-ral7035',
           'GQ1-gasket': 'plastic-dark',
           'GQ1-cassette': 'pps-black', 'GQ2-mount': 'pps-black', 'GQ3-mount': 'pps-black', 'duct-standoff': 'pps-black',
           'hose-nut': 'pps-black', 'hose-flange': 'pps-black', 'hose-bulkhead-flange': 'pps-black',
-          'GQ1-seat': 'pps-supply', 'GQ1-transition': 'pps-supply', 'cold-duct': 'pps-supply',
+          'GQ1-seat': 'pps-supply', 'GQ1-transition': 'pps-supply', 'cold-duct': 'pps-supply', 'cold-duct-riser': 'pps-supply',
           'conduit-flange': 'pps-return'
         },
         rules: [

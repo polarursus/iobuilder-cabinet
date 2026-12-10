@@ -220,6 +220,13 @@ Wiring.partsLibrary.devices = {
   'seifert-oc-8708': {
     models: [{ file: 'PARAM_oc-8708/oc-8708.glb', anchor: { x: 153.5, y: 292.5, z: 152.5 } }]
   },
+  // Seifert 570801201 (OC 5708-230V, Compact Outdoor), Seifert's STEP of the OC 5705/8/9: model
+  // z 0 is the mounting face (body out to +270.5, collars and studs 13 mm into the wall), y up,
+  // centred in height and width.
+  'seifert-oc-5708-570801201': {
+    material: 'powder-ral7035',
+    models: [{ file: 'EC1_570801201/570801201.glb', axes: ['-z', 'y', 'x'], plane: 0 }]
+  },
   'stego-cr-027': {
     models: [{ file: 'PARAM_cr-027/cr-027.glb', anchor: { x: 64, y: 112.5, z: 55 } }]
   },

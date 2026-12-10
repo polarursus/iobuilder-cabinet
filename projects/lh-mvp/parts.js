@@ -23,7 +23,7 @@ Wiring.projectParts = {
     QB1: 'schneider-acti9-isw-2p-40a',
     FA1: 'schneider-acti9-iprd20-1pn',
     PG1: 'eastron-sdm120-modbus',
-    EC1: 'seifert-oc-8708',
+    EC1: 'seifert-oc-5708-570801201',
     EB3: 'stego-cr-027',
     RF1: 'schaffner-fn2090-16-06',
     WD1: 'gland-m20',
