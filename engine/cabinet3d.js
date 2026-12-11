@@ -243,6 +243,21 @@ Wiring.cabinet3d = (function () {
     });
   }
 
+  // Decals inside the box (cab.decals: warning labels on a duct cover, a device front): each a
+  // thin plate w x h, t thick (default 0.6), its back on the plane z of the enclosure frame at
+  // at = [x, y, z] (the centre of its back), facing the door, with its printed face.
+  function layoutDecals(ctx) {
+    (ctx.cab.decals || []).forEach((d) => {
+      const t = d.t || 0.6;
+      const [x, y, z] = d.at;
+      ctx.items.push({
+        section: 'plate', kind: 'entry', ref: d.ref, fill: d.fill || FILL.context, face: d.face,
+        box: { min: [x - d.w / 2, y - d.h / 2, z], max: [x + d.w / 2, y + d.h / 2, z + t] },
+        meta: { kind: 'entry', ref: d.ref, label: d.title || d.ref, where: d.where || 'inside the box', size: [d.w, d.h, t], note: d.note, kicker: 'Marking', listGroup: 'enclosure' }
+      });
+    });
+  }
+
   function layoutRoof(ctx) {
     const { cab, F } = ctx;
     (cab.top || []).forEach((t) => {
@@ -370,6 +385,7 @@ Wiring.cabinet3d = (function () {
     layoutRails(ctx);
     layoutFree(ctx);
     layoutDoor(ctx);
+    layoutDecals(ctx);
     layoutRoof(ctx);
     layoutOutside(ctx);
     layoutWalls(ctx);
@@ -418,8 +434,10 @@ Wiring.cabinet3d = (function () {
     } else {
       // a box's own frame for the surface details (edge wear, foam) of its material
       if (item.shape !== 'cylinder' && Wiring.materialDetails) Wiring.materialDetails.tag(geo, 'box', {});
-      obj = new THREE.Mesh(geo, Wiring.cabinet3dMaterials ? Wiring.cabinet3dMaterials.forItem(item) : material(`solid${item.fill}`, () => new THREE.MeshLambertMaterial({ color: item.fill })));
-      obj.add(new THREE.LineSegments(edges, material('edge', () => new THREE.LineBasicMaterial({ color: EDGE, transparent: true, opacity: 0.7 }))));
+      // A sign cut to its shape shows only its printed face: its carrier box is not drawn.
+      const cut = !!(item.face && item.face.kind === 'sign');
+      obj = new THREE.Mesh(geo, cut ? material('hidden', () => new THREE.MeshBasicMaterial({ visible: false })) : Wiring.cabinet3dMaterials ? Wiring.cabinet3dMaterials.forItem(item) : material(`solid${item.fill}`, () => new THREE.MeshLambertMaterial({ color: item.fill })));
+      if (!cut) obj.add(new THREE.LineSegments(edges, material('edge', () => new THREE.LineBasicMaterial({ color: EDGE, transparent: true, opacity: 0.7 }))));
       if (item.face && Wiring.stickerFaces) {
         const [w, h, d] = sizeOf(item.box);
         obj.add(Wiring.stickerFaces.flatFace(item.face, w, h, 0, 0, d / 2));

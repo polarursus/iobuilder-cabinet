@@ -342,7 +342,7 @@ Wiring.cabinet = (function () {
       { ref: 'SF1', x: 470, y: 200, dia: 60, depth: 35, out: 47, note: 'emergency stop on the door, upper right, 800 mm above the ground: Schneider XB5AS8444 head out of the door with the D60 NOT-HALT legend plate ZBY9220 (as the PoC)' },
       // Markings on the door (CE technical file 11, warnings): ISO 7010 W012 electrical hazard on
       // the box, the rating plate with the CE marking.
-      { ref: 'sign-W012', decal: true, face: { kind: 'warning', symbol: 'lightning' }, title: 'ISO 7010 W012 electrical hazard', x: 300, y: 95, w: 100, h: 88, fill: '#f2c200', note: 'yellow triangle with the lightning sign, 100 mm side, on the door top centre' },
+      { ref: 'sign-W012', decal: true, face: { kind: 'sign', sign: 'ISO_7010_W012' }, title: 'ISO 7010 W012 electrical hazard', x: 300, y: 95, w: 100, h: 88, fill: '#f2c200', note: 'yellow triangle with the lightning sign, 100 mm side, on the door top centre' },
       { ref: 'rating-plate', decal: true, face: { kind: 'plate', title: 'Typenschild / Rating plate', ce: true, fields: ['Hersteller / Manufacturer', 'Bezeichnung / Designation', 'Typ / Type', 'Serien-Nr. / Serial no.', 'Baujahr / Year', 'Versorgung / Supply', 'Volllaststrom / Full-load current', 'Kurzschluss / SCCR', 'Schutzart / IP', 'Umgebung / Ambient', 'Masse / Mass', 'Dokumentation / Documents'] }, title: 'Rating plate with the CE marking (German / English)', x: 300, y: 655, w: 105, h: 74, fill: '#e3e6ea', note: 'manufacturer, designation, type, serial number, year, CE, supply, full-load current, short-circuit rating, IP, ambient range, mass, documents (CE technical file 11.3)' }
     ],
 
@@ -456,6 +456,17 @@ Wiring.cabinet = (function () {
     // No device on the box top: the signal lamps -PF2..-PF4 sit in the sun shield roof beside the
     // antenna (site-context.js).
     top: [],
+    // Warning labels inside the box (CE technical file 11.3, EN 60204-1 5.3.5, 6.2.4 and 16.2),
+    // ISO 7010 signs from vendor/signs: at = the centre of the label's back in the enclosure frame
+    // (x from the left, y up from the bottom, z from the back wall), facing the door.
+    decals: [
+      { ref: 'label-XD1', title: 'Warning: parts before the main switch stay live (ISO 7010 W012)', at: [150, 205, 78], w: 80, h: 32, where: 'on the cover of duct D6 above -QB1, beside -XD1',
+        face: { kind: 'label', sign: 'ISO_7010_W012', lines: ['Teile vor dem Hauptschalter', 'stehen unter Spannung'] }, note: 'EN 60204-1 5.3.5: the incoming terminals stay live with -QB1 off' },
+      { ref: 'label-TA1', title: 'Warning: drive DC bus discharge time (ISO 7010 W012)', at: [525, 410, 168], w: 34, h: 52, where: 'on the front of -TA1',
+        face: { kind: 'label', sign: 'ISO_7010_W012', lines: ['Entladezeit', '10 min'] }, note: 'EN 60204-1 6.2.4; 10 min as in the PoC drive manual (the same A6 family); the MVP drive\'s own figure to confirm' },
+      { ref: 'label-EB3', title: 'Warning: hot surface (ISO 7010 W017)', at: [494, 175, 375], w: 50, h: 44, where: 'on the front of the reserve heater -EB3',
+        face: { kind: 'sign', sign: 'ISO_7010_W017' } }
+    ],
     // 5 x 20 mm glass fuses of -KF2 (Littelfuse 218 time-lag in 646 holders); the other branches
     // have resettable PTCs. The engine adds one spare per rating to the material list.
     fuses: [

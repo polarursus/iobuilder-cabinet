@@ -293,16 +293,22 @@ Wiring.assemblyGeom = (function () {
     } else if (spec.box || spec.plate) T.tag(g, 'box', {});
   }
 
+  let hidden = null;
+  const hiddenMaterial = () => hidden || (hidden = new THREE.MeshBasicMaterial({ visible: false }));
+
   function object(item) {
     const group = new THREE.Group();
     const m = new THREE.Matrix4().fromArray(item.frame);
+    // A marking whose face is a sign cut to its shape shows only the face on its ring patches.
+    const cut = !!(item.face && item.face.kind === 'sign');
     item.prims.forEach((spec, index) => build(spec).forEach((g) => {
       tagPrim(spec, g);
       g.applyMatrix4(m);
       const own = spec.material || item.material;
       const key = Wiring.cabinet3dMaterials ? Wiring.cabinet3dMaterials.keyFor(item.ref, 'site', own, index) : own;
-      const mesh = new THREE.Mesh(g, material(spec.colour || item.fill, spec.alpha !== undefined ? spec.alpha : item.alpha, key));
-      if (item.edges !== false) mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 28), edgeMaterial()));
+      const hide = cut && spec.ring;
+      const mesh = new THREE.Mesh(g, hide ? hiddenMaterial() : material(spec.colour || item.fill, spec.alpha !== undefined ? spec.alpha : item.alpha, key));
+      if (item.edges !== false && !hide) mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 28), edgeMaterial()));
       group.add(mesh);
     }));
     // A marking's printed face (sticker-faces.js) on the outer face of each of its ring patches.

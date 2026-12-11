@@ -1,22 +1,26 @@
 window.Wiring = window.Wiring || {};
 
 // Printed faces of stickers and plates in the 3D view: a canvas drawn from a plain spec, laid on
-// the outer face of a marking (a curved patch of a site ring, or the front of a door decal).
-//   face { kind: 'warning', symbol: 'lightning' | 'auto-start' | 'general' }
-//          yellow ISO 7010 style triangle with a black border and the symbol, on a white carrier
-//   face { kind: 'label', title, lines: [...], fill, ink, band }
-//          text plate: an optional title band (band colour), the lines fitted to the width
+// the outer face of a marking (a curved patch of a site ring, or the front of a decal). Safety
+// signs and the CE marking are the standard drawings in vendor/signs/<name>.svg (ISO 7010 and the
+// CE marking, see vendor/signs/SOURCES.txt), never redrawn here.
+//   face { kind: 'sign', sign: 'ISO_7010_W018' }
+//          the sign alone, fitted to the marking; transparent round it (a sign cut to its shape)
+//   face { kind: 'label', sign, title, lines: [...], fill, ink, band }
+//          product safety label: the sign beside the text (above it on a tall label), an optional
+//          title band (band colour), the lines fitted to the space
 //   face { kind: 'plate', title, fields: [...], ce: true }
-//          rating plate: title, one row per field name with a blank for the value, CE marking
-// size [w, h] in mm sets the canvas aspect. Textures are cached per spec and size.
+//          rating plate: title, one row per field name with a blank for the value, the CE marking
+// size [w, h] in mm sets the canvas aspect. Textures are cached per spec and size; a sign drawn
+// from its file appears when the file has loaded.
 Wiring.stickerFaces = (function () {
   'use strict';
 
   const PX_PER_MM = 6;
   const MAX_PX = 1024;
-  const YELLOW = '#f9c000';
   const INK = '#111111';
   const cache = new Map();
+  const images = new Map();
 
   function canvasFor(w, h) {
     const s = Math.min(PX_PER_MM, MAX_PX / Math.max(w, h));
@@ -26,76 +30,30 @@ Wiring.stickerFaces = (function () {
     return c;
   }
 
-  // Equilateral triangle, point up, centred on (cx, cy) (centroid), corners rounded.
-  function roundedTriangle(g, cx, cy, side, radius) {
-    const hgt = side * Math.sqrt(3) / 2;
-    const p = [[cx, cy - hgt * 2 / 3], [cx + side / 2, cy + hgt / 3], [cx - side / 2, cy + hgt / 3]];
-    g.beginPath();
-    g.moveTo((p[2][0] + p[0][0]) / 2, (p[2][1] + p[0][1]) / 2);
-    for (let i = 0; i < 3; i++) g.arcTo(p[i][0], p[i][1], p[(i + 1) % 3][0], p[(i + 1) % 3][1], radius);
-    g.closePath();
+  // The sign file as an image, loaded once; then() runs when it is drawable.
+  function image(name) {
+    if (!images.has(name)) {
+      const img = new Image();
+      const entry = { img, ready: false, waiters: [] };
+      img.onload = () => {
+        entry.ready = true;
+        entry.waiters.splice(0).forEach((fn) => fn());
+      };
+      img.src = `vendor/signs/${encodeURIComponent(name)}.svg`;
+      images.set(name, entry);
+    }
+    return images.get(name);
   }
 
-  // Symbols drawn in a unit box centred on (0, 0), about 1 high.
-  const SYMBOLS = {
-    lightning(g) {
-      g.beginPath();
-      g.moveTo(0.12, -0.5);
-      g.lineTo(-0.2, 0.06);
-      g.lineTo(0.02, 0.06);
-      g.lineTo(-0.1, 0.5);
-      g.lineTo(0.24, -0.12);
-      g.lineTo(0.02, -0.12);
-      g.lineTo(0.16, -0.5);
-      g.closePath();
-      g.fill();
-    },
-    'auto-start'(g) {
-      g.lineWidth = 0.1;
-      g.beginPath();
-      g.arc(0, 0.02, 0.34, -Math.PI * 0.35, Math.PI * 1.45);
-      g.stroke();
-      const a = -Math.PI * 0.35;
-      const tip = [0.34 * Math.cos(a), 0.02 + 0.34 * Math.sin(a)];
-      g.beginPath();
-      g.moveTo(tip[0] + 0.2, tip[1] - 0.02);
-      g.lineTo(tip[0] - 0.08, tip[1] - 0.16);
-      g.lineTo(tip[0] - 0.02, tip[1] + 0.14);
-      g.closePath();
-      g.fill();
-      g.beginPath();
-      g.arc(0, 0.02, 0.1, 0, Math.PI * 2);
-      g.fill();
-    },
-    general(g) {
-      g.fillRect(-0.06, -0.42, 0.12, 0.6);
-      g.beginPath();
-      g.arc(0, 0.36, 0.08, 0, Math.PI * 2);
-      g.fill();
-    }
-  };
-
-  function drawWarning(g, W, H, face) {
-    g.fillStyle = '#ffffff';
-    g.fillRect(0, 0, W, H);
-    const side = Math.min(W * 0.96, (H * 0.96) / (Math.sqrt(3) / 2));
-    const hgt = side * Math.sqrt(3) / 2;
-    const cy = H / 2 + hgt / 6;
-    roundedTriangle(g, W / 2, cy, side, side * 0.06);
-    g.fillStyle = INK;
-    g.fill();
-    roundedTriangle(g, W / 2, cy, side * 0.8, side * 0.04);
-    g.fillStyle = YELLOW;
-    g.fill();
-    const draw = SYMBOLS[face.symbol] || SYMBOLS.general;
-    g.save();
-    g.translate(W / 2, cy + hgt * 0.06);
-    const s = hgt * 0.42;
-    g.scale(s, s);
-    g.fillStyle = INK;
-    g.strokeStyle = INK;
-    draw(g);
-    g.restore();
+  // Draws a sign file into the box (x, y, w, h), keeping its aspect, centred.
+  function drawSign(g, name, x, y, w, h) {
+    const e = image(name);
+    if (!e.ready) return false;
+    const iw = e.img.naturalWidth || e.img.width || 1;
+    const ih = e.img.naturalHeight || e.img.height || 1;
+    const s = Math.min(w / iw, h / ih);
+    g.drawImage(e.img, x + (w - iw * s) / 2, y + (h - ih * s) / 2, iw * s, ih * s);
+    return true;
   }
 
   // Largest font size (px) at which every line fits the width and all lines the height.
@@ -108,36 +66,62 @@ Wiring.stickerFaces = (function () {
     return size;
   }
 
+  function drawLines(g, lines, x, y, w, h, colour) {
+    if (!lines.length) return;
+    const s = fit(g, lines, w, h, 500);
+    g.fillStyle = colour || INK;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.font = `500 ${s.toFixed(1)}px Roboto, Arial, sans-serif`;
+    const step = h / lines.length;
+    lines.forEach((l, i) => g.fillText(l, x + w / 2, y + step * (i + 0.5)));
+  }
+
+  function border(g, W, H) {
+    g.strokeStyle = 'rgba(0, 0, 0, 0.55)';
+    g.lineWidth = Math.max(2, Math.min(W, H) * 0.015);
+    g.strokeRect(g.lineWidth / 2, g.lineWidth / 2, W - g.lineWidth, H - g.lineWidth);
+  }
+
+  function drawSignFace(g, W, H, face) {
+    g.clearRect(0, 0, W, H);
+    drawSign(g, face.sign, 0, 0, W, H);
+  }
+
   function drawLabel(g, W, H, face) {
     g.fillStyle = face.fill || '#f4f5f2';
     g.fillRect(0, 0, W, H);
     const pad = Math.min(W, H) * 0.08;
-    let top = pad;
+    let top = 0;
     if (face.title) {
-      const band = H * (face.lines && face.lines.length ? 0.34 : 0.8);
-      g.fillStyle = face.band || YELLOW;
+      const band = H * (face.lines && face.lines.length ? 0.3 : 0.8);
+      g.fillStyle = face.band || '#f9a800';
       g.fillRect(0, 0, W, band);
-      g.fillStyle = face.bandInk || INK;
-      const s = fit(g, [face.title], W - 2 * pad, band * 0.9, 700);
+      const s = fit(g, [face.title], W - 2 * pad, band * 0.85, 700);
+      g.fillStyle = INK;
       g.textAlign = 'center';
       g.textBaseline = 'middle';
       g.font = `700 ${s.toFixed(1)}px Roboto, Arial, sans-serif`;
       g.fillText(face.title, W / 2, band / 2);
-      top = band + pad * 0.6;
+      top = band;
     }
     const lines = face.lines || [];
-    if (lines.length) {
-      const s = fit(g, lines, W - 2 * pad, H - top - pad, 500);
-      g.fillStyle = face.ink || INK;
-      g.textAlign = 'center';
-      g.textBaseline = 'middle';
-      g.font = `500 ${s.toFixed(1)}px Roboto, Arial, sans-serif`;
-      const step = (H - top - pad) / lines.length;
-      lines.forEach((l, i) => g.fillText(l, W / 2, top + step * (i + 0.5)));
+    const free = { x: pad, y: top + pad, w: W - 2 * pad, h: H - top - 2 * pad };
+    if (face.sign) {
+      if (free.h > free.w * 1.2) {
+        // tall label: the sign on top, the text under it
+        const sh = Math.min(free.w, free.h * 0.55);
+        drawSign(g, face.sign, free.x, free.y, free.w, sh);
+        drawLines(g, lines, free.x, free.y + sh + pad * 0.5, free.w, free.h - sh - pad * 0.5, face.ink);
+      } else {
+        const sw = Math.min(free.h, free.w * 0.35);
+        drawSign(g, face.sign, free.x, free.y, sw, free.h);
+        drawLines(g, lines, free.x + sw + pad, free.y, free.w - sw - pad, free.h, face.ink);
+      }
+    } else {
+      drawLines(g, lines, free.x, free.y, free.w, free.h, face.ink);
     }
-    g.strokeStyle = 'rgba(0, 0, 0, 0.55)';
-    g.lineWidth = Math.max(2, Math.min(W, H) * 0.015);
-    g.strokeRect(g.lineWidth / 2, g.lineWidth / 2, W - g.lineWidth, H - g.lineWidth);
+    border(g, W, H);
   }
 
   function drawPlate(g, W, H, face) {
@@ -154,13 +138,7 @@ Wiring.stickerFaces = (function () {
       g.font = `700 ${s.toFixed(1)}px Roboto, Arial, sans-serif`;
       g.fillText(face.title, pad, pad + titleH / 2);
     }
-    if (face.ce) {
-      const ch = titleH * 0.9;
-      g.font = `700 ${ch.toFixed(1)}px Arial, sans-serif`;
-      g.textAlign = 'right';
-      g.fillText('CE', W - pad, pad + titleH / 2);
-      g.textAlign = 'left';
-    }
+    if (face.ce) drawSign(g, 'CE_marking', W - pad - titleH * 1.6, pad, titleH * 1.6, titleH);
     const y0 = pad + titleH + pad * 0.4;
     const rowH = (H - y0 - pad) / Math.max(1, fields.length);
     const s = fit(g, fields, W * 0.5, rowH * fields.length, 400);
@@ -169,34 +147,50 @@ Wiring.stickerFaces = (function () {
     g.lineWidth = Math.max(1, H * 0.004);
     fields.forEach((f, i) => {
       const y = y0 + rowH * (i + 0.5);
+      g.fillStyle = INK;
       g.fillText(f, pad, y);
       g.beginPath();
       g.moveTo(W * 0.56, y + rowH * 0.3);
       g.lineTo(W - pad, y + rowH * 0.3);
       g.stroke();
     });
-    g.strokeStyle = 'rgba(0, 0, 0, 0.6)';
-    g.lineWidth = Math.max(2, W * 0.01);
-    g.strokeRect(g.lineWidth / 2, g.lineWidth / 2, W - g.lineWidth, H - g.lineWidth);
+    border(g, W, H);
   }
 
-  const DRAW = { warning: drawWarning, label: drawLabel, plate: drawPlate };
+  const DRAW = { sign: drawSignFace, label: drawLabel, plate: drawPlate };
+
+  function signsOf(face) {
+    return [face.sign, face.ce ? 'CE_marking' : null].filter(Boolean);
+  }
 
   function texture(face, size) {
     const key = JSON.stringify([face, size]);
     if (cache.has(key)) return cache.get(key);
     const c = canvasFor(size[0], size[1]);
     const g = c.getContext('2d');
-    (DRAW[face.kind] || drawLabel)(g, c.width, c.height, face);
+    const draw = () => (DRAW[face.kind] || drawLabel)(g, c.width, c.height, face);
+    draw();
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 8;
+    signsOf(face).forEach((name) => {
+      const e = image(name);
+      if (e.ready) return;
+      e.waiters.push(() => {
+        draw();
+        tex.needsUpdate = true;
+        const st = Wiring.section3d && Wiring.section3d.stage ? Wiring.section3d.stage() : null;
+        if (st && st.requestRender) st.requestRender();
+      });
+    });
     cache.set(key, tex);
     return tex;
   }
 
   function faceMaterial(face, size) {
-    const m = new THREE.MeshStandardMaterial({ map: texture(face, size), roughness: 0.55, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    // A sign cut to its shape: what lies round it is not drawn.
+    const cut = face.kind === 'sign';
+    const m = new THREE.MeshStandardMaterial({ map: texture(face, size), roughness: 0.55, metalness: 0, transparent: false, alphaTest: cut ? 0.5 : 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     m.userData.sticker = true;
     return m;
   }

@@ -1,0 +1,18 @@
+Standard safety signs and the CE marking as SVG, for the printed faces of markings in the 3D view
+(engine/sticker-faces.js). Downloaded 2026-12-11 from Wikimedia Commons (upload.wikimedia.org) with
+the user's approval; each file's Commons page gives its licence as Public domain. sha256, size, file,
+source:
+
+7be82f846822961e763fb5975512531b91e59b99a2016018971ad87b92464bab  257  ISO_7010_W012.svg
+45069d1cc78b327e7e76d676a32b679d571fb22ee159039d919bc40fee2141f9  2731  ISO_7010_W017.svg
+aaa018a0f8782ca9ac73e9f79bda7fdc861d4f4b0465c4193f17d5438f3b9ede  4954  ISO_7010_W018.svg
+4c76d435d053153243e0f83205fa001771c351492e1535c18e4a7f5257bf35aa  802  ISO_7010_M021.svg
+dff34a181f65e16b0758869ca4e69690fa01ebc27c68ac09570469374c194824  256  ISO_7010_W001.svg
+2b0ae6baa1b1e14986fd2aec903105c87f6983caafcbbf99b8fc5c13ead25447  800  CE_marking.svg
+
+  ISO_7010_W012.svg  https://commons.wikimedia.org/wiki/File:ISO_7010_W012.svg  (warning: electricity)
+  ISO_7010_W017.svg  https://commons.wikimedia.org/wiki/File:ISO_7010_W017.svg  (warning: hot surface)
+  ISO_7010_W018.svg  https://commons.wikimedia.org/wiki/File:ISO_7010_W018.svg  (warning: automatic start-up)
+  ISO_7010_M021.svg  https://commons.wikimedia.org/wiki/File:ISO_7010_M021.svg  (disconnect before carrying out maintenance or repair)
+  ISO_7010_W001.svg  https://commons.wikimedia.org/wiki/File:ISO_7010_W001.svg  (general warning sign)
+  CE_marking.svg     https://commons.wikimedia.org/wiki/File:Conformit%C3%A9_Europ%C3%A9enne_(logo).svg  (CE marking)
