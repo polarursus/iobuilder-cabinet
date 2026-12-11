@@ -4,9 +4,11 @@
 // and the winter night with the heater on, the tower lumped) and scored by score.js. Run it
 // without arguments for the menu; the last choices are offered again (projects/lh-mvp/boxgen/
 // out/.last.json). Flags for scripted use: --check (the drawn layout through the box model),
-// --run with --minutes 300 --jobs 3 --threads 6 --pop 24 --seed 1, --resume <run id>,
+// --run with --minutes 300 --jobs 10 --threads 2 --pop 40 --seed 1, --resume <run id>,
 // --best [run id]. Runs go to projects/lh-mvp/boxgen/out/<run id>/ (gitignored): state.json
-// after every generation (resumable), log.txt, best.json (the ten best feasible layouts).
+// every two minutes (resumable), log.txt, best.json (the ten best feasible layouts). The search is
+// steady-state: many small solver jobs (the box grid gains little from more than two threads
+// each) and no generation barrier.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -19,7 +21,7 @@ const { mulberry32 } = require('./fitgen/ga.js');
 
 const OUT = path.join(SP.ROOT, 'projects', 'lh-mvp', 'boxgen', 'out');
 const LAST = path.join(OUT, '.last.json');
-const DEFAULTS = { minutes: 300, jobs: 3, threads: 6, pop: 24, seed: 1 };
+const DEFAULTS = { minutes: 300, jobs: 10, threads: 2, pop: 40, seed: 1 };
 
 function parseArgs(argv) {
   const o = {};
@@ -94,71 +96,76 @@ function offspring(pop, n, rnd, sigma) {
   return kids;
 }
 
+// Steady-state search: every job takes the next child as soon as it is free (no generation
+// waits for its slowest run); a child replaces the worst of the population when it is better.
+// The starting population is feasible random layouts.
 async function evolve(o, resumeId) {
   const W = loadW();
   const id = resumeId || new Date().toISOString().replace(/[-:]/g, '').slice(0, 13);
   const dir = path.join(OUT, id);
   fs.mkdirSync(dir, { recursive: true });
   const statePath = path.join(dir, 'state.json');
-  const st = resumeId ? JSON.parse(fs.readFileSync(statePath, 'utf8')) : { id, opts: o, gen: 0, pop: [], cache: {}, history: [], started: Date.now() };
+  const st = resumeId ? JSON.parse(fs.readFileSync(statePath, 'utf8')) : { id, opts: o, evals: 0, solved: 0, pop: [], cache: {}, history: [] };
   const opts = st.opts;
-  const rnd = mulberry32(opts.seed + 7919 * st.gen);
-  const deadline = Date.now() + opts.minutes * 60000 - (resumeId ? 0 : 0);
-  log(dir, `run ${id}: pop ${opts.pop}, ${opts.jobs} jobs x ${opts.threads} threads, ${opts.minutes} min${resumeId ? ` (resumed at generation ${st.gen})` : ''}`);
-  const workers = Array.from({ length: opts.jobs }, (_, j) => path.join(dir, `work-${j}`));
-  const evalAll = async (xs) => {
-    const todo = xs.filter((x) => !st.cache[keyOf(x)]);
-    const queue = todo.slice();
-    let solved = 0;
-    await Promise.all(workers.map(async (wdir) => {
-      while (queue.length) {
-        const x = queue.shift();
-        const v = L.variant(W, x);
-        let entry;
-        if (v.checks.overlaps.length) {
-          const sc = S.score(v.checks, null);
-          entry = { score: sc.total, feasible: false, terms: sc.terms, overlaps: v.checks.overlaps.slice(0, 6) };
-        } else {
-          try {
-            const res = await E.evaluate(W, v, wdir, { threads: opts.threads, maxIter: 400 });
-            const sc = S.score(v.checks, res);
-            entry = { score: sc.total, feasible: true, terms: sc.terms, checks: Object.assign({}, v.checks, { overlaps: undefined }), stubs: v.stubs, runs: res.runs };
-            solved++;
-          } catch (err) {
-            entry = { score: 90, feasible: false, error: err.message.slice(0, 200) };
-          }
-        }
-        st.cache[keyOf(x)] = entry;
-      }
-    }));
-    return solved;
-  };
-  if (!st.pop.length) {
-    const xs = seeds(W, opts.pop, rnd);
-    await evalAll(xs);
-    st.pop = xs.map((x) => ({ x, score: st.cache[keyOf(x)].score }));
-    st.gen = 1;
-    fs.writeFileSync(statePath, JSON.stringify(st));
-  }
-  while (Date.now() < deadline) {
-    const t0 = Date.now();
-    st.pop.sort((a, b) => a.score - b.score);
-    const sigma = 0.2 * Math.pow(0.93, st.gen);
-    const kids = offspring(st.pop, opts.pop - 2, rnd, sigma);
-    const solved = await evalAll(kids);
-    const all = st.pop.slice(0, 2).concat(kids.map((x) => ({ x, score: st.cache[keyOf(x)].score })));
-    all.sort((a, b) => a.score - b.score);
-    st.pop = all.slice(0, opts.pop);
-    const best = st.pop[0];
-    const feasible = st.pop.filter((p) => st.cache[keyOf(p.x)].feasible).length;
-    st.history.push({ gen: st.gen, best: best.score, feasible, solved, minutes: (Date.now() - t0) / 60000 });
-    log(dir, `generation ${st.gen}: best ${best.score.toFixed(2)}, ${feasible}/${st.pop.length} feasible, ${solved} solved in ${((Date.now() - t0) / 60000).toFixed(1)} min`);
-    st.gen++;
+  const rnd = mulberry32(opts.seed + 7919 * st.evals);
+  const deadline = Date.now() + opts.minutes * 60000;
+  log(dir, `run ${id}: pop ${opts.pop}, ${opts.jobs} jobs x ${opts.threads} threads, ${opts.minutes} min${resumeId ? ` (resumed after ${st.evals} layouts)` : ''}`);
+  const start = st.pop.length ? [] : seeds(W, opts.pop, rnd);
+  let lastSave = Date.now();
+  const save = () => {
     fs.writeFileSync(statePath, JSON.stringify(st));
     writeBest(dir, st);
-  }
-  writeBest(dir, st);
-  log(dir, `done: best ${st.pop[0].score.toFixed(2)}; ${path.join(dir, 'best.json')}`);
+    lastSave = Date.now();
+  };
+  const evalOne = async (x, wdir) => {
+    const key = keyOf(x);
+    if (st.cache[key]) return st.cache[key];
+    const v = L.variant(W, x);
+    let entry;
+    if (v.checks.overlaps.length) {
+      const sc = S.score(v.checks, null);
+      entry = { score: sc.total, feasible: false, terms: sc.terms, overlaps: v.checks.overlaps.slice(0, 6) };
+    } else {
+      try {
+        const res = await E.evaluate(W, v, wdir, { threads: opts.threads, maxIter: 400 });
+        const sc = S.score(v.checks, res);
+        entry = { score: sc.total, feasible: true, terms: sc.terms, checks: Object.assign({}, v.checks, { overlaps: undefined }), stubs: v.stubs, runs: res.runs };
+        st.solved++;
+      } catch (err) {
+        entry = { score: 90, feasible: false, error: err.message.slice(0, 200) };
+      }
+    }
+    st.cache[key] = entry;
+    st.evals++;
+    return entry;
+  };
+  const insert = (x, score) => {
+    if (st.pop.some((p) => keyOf(p.x) === keyOf(x))) return;
+    if (st.pop.length < opts.pop) st.pop.push({ x, score });
+    else if (score < st.pop[st.pop.length - 1].score) st.pop[st.pop.length - 1] = { x, score };
+    st.pop.sort((p, q) => p.score - q.score);
+  };
+  let reported = st.solved;
+  await Promise.all(Array.from({ length: opts.jobs }, async (_, j) => {
+    const wdir = path.join(dir, `work-${j}`);
+    while (Date.now() < deadline) {
+      let x;
+      if (start.length) x = start.shift();
+      else if (st.pop.length < 4) x = L.GENES.map(() => rnd());
+      else x = offspring(st.pop, 1, rnd, 0.2 * Math.pow(0.93, st.evals / opts.pop))[0];
+      const e = await evalOne(x, wdir);
+      insert(x, e.score);
+      if (st.solved - reported >= opts.jobs) {
+        reported = st.solved;
+        const feasible = st.pop.filter((p) => st.cache[keyOf(p.x)].feasible).length;
+        st.history.push({ evals: st.evals, solved: st.solved, best: st.pop[0].score, feasible, at: Date.now() });
+        log(dir, `${st.solved} solved, ${st.evals} layouts: best ${st.pop[0].score.toFixed(2)}, ${feasible}/${st.pop.length} feasible in the population`);
+      }
+      if (Date.now() - lastSave > 120000) save();
+    }
+  }));
+  save();
+  log(dir, `done: best ${st.pop[0].score.toFixed(2)} after ${st.solved} solved layouts; ${path.join(dir, 'best.json')}`);
 }
 
 function writeBest(dir, st) {
@@ -167,7 +174,7 @@ function writeBest(dir, st) {
       const x = key.split(',').map(Number);
       return { key, score: e.score, terms: e.terms, genes: Object.fromEntries(L.GENES.map((g, i) => [g.key, x[i]])), stubs: e.stubs, checks: e.checks, runs: e.runs };
     });
-  fs.writeFileSync(path.join(dir, 'best.json'), JSON.stringify({ id: st.id, generations: st.gen, evaluated: Object.keys(st.cache).length, best: rows }, null, 1));
+  fs.writeFileSync(path.join(dir, 'best.json'), JSON.stringify({ id: st.id, solved: st.solved, evaluated: Object.keys(st.cache).length, best: rows }, null, 1));
 }
 
 function showBest(id) {
@@ -175,7 +182,7 @@ function showBest(id) {
   const pick = id === true || !id ? runs[runs.length - 1] : id;
   if (!pick) return console.log('no run yet');
   const b = JSON.parse(fs.readFileSync(path.join(OUT, pick, 'best.json'), 'utf8'));
-  console.log(`run ${b.id}: ${b.generations} generations, ${b.evaluated} layouts`);
+  console.log(`run ${b.id}: ${b.solved} solved, ${b.evaluated} layouts`);
   b.best.slice(0, 5).forEach((r, i) => console.log(`${i + 1}. ${r.score.toFixed(2)}  ${Object.entries(r.terms).map(([k, v]) => `${k} ${v.toFixed(2)}`).join(', ')}`));
 }
 
