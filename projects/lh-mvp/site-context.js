@@ -211,12 +211,13 @@ Wiring.siteParts.context = (function () {
 
   // Two people for scale (user 2026-12-11): a man of 178 cm and a woman of 165 cm (the Central
   // European adult means), apron workers in hi-vis vests (Microsoft Rocketbox avatars, MIT;
-  // cad/PEOPLE_ROCKETBOX/SOURCE.txt), standing side by side behind the unit facing it (out of the
-  // camera's sight: the head never looks towards the box side) and clear of the door. Their GLBs
-  // are posed, textured and placed in this frame by tools/avatar-to-glb.py (--at x,z --face 90);
-  // after the unit moves, run it again with the new places. Their own layer; they do not frame
+  // cad/PEOPLE_ROCKETBOX/SOURCE.txt), standing at the two back corners of the unit (user
+  // 2026-12-11: the tower is its front, the climate unit end its back), about 600 mm beyond the
+  // back edge and turned 30 deg in towards it; the head never looks that way. Their GLBs are
+  // posed, textured and placed in this frame by tools/avatar-to-glb.py (man --at -430,1900
+  // --face 150, woman --at 430,1900 --face 210); after the unit moves, run it again. Their own layer; they do not frame
   // the view.
-  [['site-person-man', 'man', 178, [[-855.9, 0.0, 74.1], [-489.1, 1807.8, 699.9]]], ['site-person-woman', 'woman', 165, [[-837.8, 0.0, 718.8], [-507.2, 1678.2, 1255.2]]]].forEach(([id, who, cm, bbox]) => add({
+  [['site-person-man', 'man', 178, [[-715.5, 0.0, 1661.7], [-127.2, 1807.8, 2119.0]]], ['site-person-woman', 'woman', 165, [[165.9, 0.0, 1677.7], [678.0, 1678.2, 2093.4]]]].forEach(([id, who, cm, bbox]) => add({
     id, label: `${who === 'man' ? 'Man' : 'Woman'} of average height and build (${cm} cm), for scale`, layer: 'people', frame: false, edges: false, kicker: 'Scale',
     colour: '#9aa3ad', dims: `${cm} cm without the helmet; Microsoft Rocketbox avatar (MIT)`,
     model: { file: `PEOPLE_ROCKETBOX/person-${who}.glb`, own: true }, bbox

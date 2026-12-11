@@ -20,8 +20,8 @@ Converted with tools/avatar-to-glb.py (Blender 5.2, headless): arms turned down 
 height without the helmet (man 1780 mm, woman 1650 mm), placed in the site assembly frame where
 they stand (person-*.json: at, face, bbox):
 
-  person-man.glb    Construction_Male_07   --height 1780 --at -672.5,387 --face 90
-  person-woman.glb  Construction_Female_01 --height 1650 --at -672.5,987 --face 90
+  person-man.glb    Construction_Male_07   --height 1780 --at -430,1900 --face 150
+  person-woman.glb  Construction_Female_01 --height 1650 --at 430,1900 --face 210
 
 Licence of the source (raw/LICENSE.md):
 
