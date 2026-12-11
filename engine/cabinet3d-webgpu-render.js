@@ -389,7 +389,7 @@ Wiring.cabinet3dWebgpuRender = (function () {
       on = true;
       const mine = ++version;
       toggle.setAttribute('aria-pressed', 'true');
-      if (stage.reapply) stage.reapply();
+      if (stage.setToggles) stage.setToggles({ door: true, dooropen: false });
       say('Loading the texture sets');
       if (hasSite) say('Loading the texture sets and the site');
       const P = Wiring.cabinet3dPbr;

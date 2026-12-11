@@ -6,7 +6,7 @@ window.Wiring = window.Wiring || {};
 // round grip drawn on the plane moves it; Flip keeps the other side; an axis button turns the
 // view to face the cut. A site assembly may give the first plane (model.site.section, normal
 // towards the kept side); the readout then gives the plane in the assembly frame. While the cut
-// is on, every surface draws both sides, pointing ignores what was cut away (stage.cutPlane), and
+// is on, every surface but the printed faces of the markings draws both sides, pointing ignores what was cut away (stage.cutPlane), and
 // the cut face of every closed opaque part is filled in that part's colour (section caps), so
 // the walls, linings and decks read as solid bands where the plane opens them.
 Wiring.cabinet3dCut = (function () {
@@ -196,7 +196,8 @@ Wiring.cabinet3dCut = (function () {
       stage.scene.traverse((o) => {
         if (!o.isMesh || o.parent === helper || o.parent === capRoot) return;
         [].concat(o.material).forEach((m) => {
-          if (!m) return;
+          // a printed face reads only from the front; its back would show through the wall it is on
+          if (!m || m.userData.sticker) return;
           if (m.userData.baseSide === undefined) m.userData.baseSide = m.side;
           m.side = both ? THREE.DoubleSide : m.userData.baseSide;
         });

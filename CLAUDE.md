@@ -196,7 +196,7 @@ geometry (`engine/material-details.js`); air paths are tinted supply blue and re
 materials (DECISIONS view-material-code). Data overlays and
 label faces are not tone mapped. Markings (site parts, door decals, inside decals `cab.decals`) may give a printed
 face (`face`: a standard sign cut to its shape, a label with a sign and text, a rating plate;
-`engine/sticker-faces.js`); the signs and the CE marking are the standard SVGs in `vendor/signs/`, loaded with CORS (a sandboxed microsite is an opaque origin: without it the canvas is tainted and WebGL refuses it). With Render on (either renderer) the enclosure door is drawn closed and solid whatever its toggles (`cabinet3d-view.js`). The working view's patterns are generated; with Render on, a
+`engine/sticker-faces.js`); the signs and the CE marking are the standard SVGs in `vendor/signs/`, loaded with CORS (a sandboxed microsite is an opaque origin: without it the canvas is tainted and WebGL refuses it). Switching Render on (either renderer) shows the enclosure door closed, drawn solid while Render is on; Door and Door open still work (`stage.setToggles`, `cabinet3d-view.js`). With the section on, the printed faces stay one-sided and the enclosure's sheets (open geometry) get no cap. The working view's patterns are generated; with Render on, a
 preset that names a texture set (`set`) takes photographic maps instead (`engine/cabinet3d-pbr.js`,
 below).
 

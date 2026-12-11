@@ -451,7 +451,10 @@ Wiring.cabinet3d = (function () {
   // Enclosure panels: see-through, in the enclosure material when the materials are loaded.
   function panel(w, h, colour, opacity) {
     const M = Wiring.cabinet3dMaterials;
-    return new THREE.Mesh(new THREE.PlaneGeometry(w, h), M ? M.material(M.keyFor(null, 'enclosure'), colour, { opacity }) : new THREE.MeshBasicMaterial({
+    const g = new THREE.PlaneGeometry(w, h);
+    // a single sheet encloses nothing: the section plane must not cap it
+    g.userData.open = true;
+    return new THREE.Mesh(g, M ? M.material(M.keyFor(null, 'enclosure'), colour, { opacity }) : new THREE.MeshBasicMaterial({
       color: colour, transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false
     }));
   }

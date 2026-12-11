@@ -376,7 +376,7 @@ Wiring.cabinet3dRender = (function () {
       on = true;
       const mine = ++version;
       toggle.setAttribute('aria-pressed', 'true');
-      if (stage.reapply) stage.reapply();
+      if (stage.setToggles) stage.setToggles({ door: true, dooropen: false });
       say('Loading the render passes, the sky, the textures and the site map');
       // the site map, its terrain, its orthophoto and the aircraft model, before the surroundings
       // are built (without the photo the ground keeps its texture sets)
