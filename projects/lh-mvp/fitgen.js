@@ -501,6 +501,26 @@ Wiring.fitgenPieces = [
   ]
  },
  {
+  "id": "head-air",
+  "frame": "rotating",
+  "colour": "#7fb8ec",
+  "material": "air-supply",
+  "note": "the supply air through the head floor kidneys, the gallery, the pane nozzle and the camera branch",
+  "file": "TOWER_FITGEN/pieces/head-air.glb",
+  "bbox": [
+   [
+    -168,
+    638.6,
+    -195.7
+   ],
+   [
+    168,
+    968.3,
+    151.8
+   ]
+  ]
+ },
+ {
   "id": "head-camera-tube",
   "frame": "rotating",
   "colour": "#2f6db5",

@@ -933,6 +933,22 @@
     -142.43643188476562
    ]
   },
+  "TOWER_FITGEN/pieces/head-air.glb": {
+   "source": "the supply air through the head floor kidneys, the gallery, the pane nozzle and the camera branch (fittings/assemble.js, lh-mvp)",
+   "hash": "09885503cc60d17a32aa7c14b8bcc8b1e4f743d162ea3e9c113816f207fe1d52",
+   "bytes": 1162400,
+   "triangles": 60000,
+   "min": [
+    -167.99786376953125,
+    638.645751953125,
+    -195.74351501464844
+   ],
+   "max": [
+    168.0006866455078,
+    968.2610473632812,
+    151.8101043701172
+   ]
+  },
   "TOWER_FITGEN/pieces/head-camera-tube.glb": {
    "source": "camera tube 249 mm down the free ring r 75..92, plugged up onto the gallery's camera branch (fittings/assemble.js, lh-mvp)",
    "hash": "d5c0c866a7a264b0383a4799a46a4e21a302f64f5ba93b7373658101ea149af7",

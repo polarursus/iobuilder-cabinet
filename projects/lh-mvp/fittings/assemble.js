@@ -207,6 +207,16 @@ function headPieces(h) {
     }
     out.push({ id, mesh: surfaceNets(vals, grid), frame: 'rotating', colour: BLUE, material: 'pps-supply', note: `gallery piece ${k + 1}, phi ${a.toFixed(0)}..${b.toFixed(0)}${k > 0 ? ', a U collar over the earlier piece\'s tongue' : ''}${k === 1 ? '; the pane nozzle and the camera branch top' : ''}` });
   });
+  // The air of the head side (air model's feed block): the gallery's channel, the head floor
+  // kidneys, the nozzle and the whole camera branch.
+  {
+    const gr = X.gridFor([-176, 176, Math.min(...full.samples.map((q) => q.p[1])) - 6, 975, -216, 176], 1.2);
+    const airR = F.union(air, ...X.FLOOR_KID.map((sp) => F.kidney(X.K.rc, X.K.w, sp[0] + (X.K.w / 2 / X.K.rc) / D2R, sp[1] - (X.K.w / 2 / X.K.rc) / D2R, 873.7, flangeTop + 0.1)));
+    const fa = field([nozzle, full], { h: 1.2, grid: gr, blend: 3 });
+    const va = F.sample(airR, gr, X.ring(60, 220));
+    for (let c = 0; c < va.length; c++) va[c] = Math.min(va[c], fa.air[c]);
+    out.push({ id: 'head-air', mesh: surfaceNets(va, gr), frame: 'rotating', colour: '#7fb8ec', material: 'air-supply', note: 'the supply air through the head floor kidneys, the gallery, the pane nozzle and the camera branch' });
+  }
   // Camera tube: from the joint down the free ring to the a9 III, a sleeve at its top.
   const tube = branch(camCut.pieces[1].spec);
   const sleeve = branch(camCut.pieces[1].sleeve);

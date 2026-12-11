@@ -183,14 +183,14 @@ Wiring.siteParts.fit = (function () {
   const pcs = Wiring.fitgenPieces || [];
   if (pcs.length) {
     list.forEach((p) => {
-      if (['fitgen-supply-riser', 'fitgen-xfer-manifold', 'fitgen-xfer-air-stationary', 'fitgen-xfer-gallery', 'fitgen-head-camera', 'fitgen-return-collector', 'fit-return-stub'].includes(p.id)) Object.assign(p, { layer: 'earlier-fittings', kicker: 'Superseded by the printable pieces' });
+      if (['fitgen-supply-riser', 'fitgen-xfer-manifold', 'fitgen-xfer-air-stationary', 'fitgen-xfer-gallery', 'fitgen-xfer-air-head', 'fitgen-head-camera', 'fitgen-return-collector', 'fit-return-stub'].includes(p.id)) Object.assign(p, { layer: 'earlier-fittings', kicker: 'Superseded by the printable pieces' });
     });
     pcs.forEach((e) => {
       const air = e.id.includes('air');
       list.push({
         id: `piece-${e.id}`, group: e.frame === 'rotating' ? 'head' : 'tower', moves: e.frame, lift: P.dz,
         model: { file: e.file }, bbox: e.bbox, material: e.material, colour: e.colour, kicker: air ? 'Air path' : 'Printable piece (H2D)',
-        label: air ? 'Air path: the supply from the hose stub through both branches' : `Printed piece ${e.id} (${e.material === 'pps-return' ? 'red' : 'blue'} ASA)`, dims: e.note, layer: air ? 'air-path' : undefined
+        label: air ? `Air path: ${e.note}` : `Printed piece ${e.id} (${e.material === 'pps-return' ? 'red' : 'blue'} ASA)`, dims: e.note, layer: air ? 'air-path' : undefined
       });
     });
   }

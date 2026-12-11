@@ -337,15 +337,15 @@ Wiring.siteSim = (function () {
     ...(FG ? [
       // Evolved supply riser and manifold (printed ASA): their walls; the air inside belongs to
       // the hose up to the manifold's top under the housing kidneys.
-      { shell: ['TOWER_FITGEN/air/supply-riser-air.glb', 'TOWER_FITGEN/air/supply-manifold-air.glb'], part: 'fitgen-supply-riser', id: 'fitgen-supply', label: 'Supply riser and manifold (evolved, 2 mm ASA)', material: 'plastic', wall: 2 },
+      { shell: ['TOWER_FITGEN/pieces/supply-air.glb', 'TOWER_FITGEN/xfer/xfer-air-stationary.glb'], part: 'piece-supply-y', id: 'fitgen-supply', label: 'Supply branches and manifold (printed pieces, 2 mm ASA)', material: 'plastic', wall: 2 },
       // The housing's two kidneys, the head floor's six and the head's ducts (gallery, pane nozzle,
       // camera branch: walls and air) as the feed block: its cells give their heat to the lumped
       // feed air; the slot and the camera branch's end are its outlets.
-      { paint: [[131, 46], [183, 46]].map((ph) => ring(144, 159, y(838.7), y(872.7), { phi: ph })).concat([[30.5, 46.5], [81, 46], [131.5, 45], [183.5, 45], [233, 46], [283, 46.5]].map((ph) => ring(144, 159, y(872.7), y(881.7), { phi: ph }))), material: 'duct', label: 'Bearing housing and head floor kidneys (feed, lumped)', part: 'sim-feed-kidneys' },
-      ...['head-gallery', 'head-nozzle', 'head-camera'].flatMap((id) => [
-        part(`fitgen-${id}`, 'duct'),
-        part(`fitgen-${id}`, 'duct', { model: `TOWER_FITGEN/air/${id}-air.glb`, id: `fitgen-${id}-air`, label: `${id} air (feed, lumped)` })
-      ]),
+      // Kidneys measured from the MI model (r 139.5..162; housing 129.7..178 and 182..230.3,
+      // head floor six of 48.3 deg from 29.7).
+      { paint: [[129.7, 48.3], [182, 48.3]].map((ph) => ring(139.5, 162, y(838.7), y(872.7), { phi: ph })).concat([[29.7, 48.3], [79.7, 48.3], [129.7, 48.3], [182, 48.3], [232, 48.3], [282, 48.3]].map((ph) => ring(139.5, 162, y(872.7), y(881.7), { phi: ph }))), material: 'duct', label: 'Bearing housing and head floor kidneys (feed, lumped)', part: 'sim-feed-kidneys' },
+      ...['head-gallery-1', 'head-gallery-2', 'head-gallery-3', 'head-camera-tube'].map((id) => part(`piece-${id}`, 'duct')),
+      part('piece-head-gallery-2', 'duct', { model: 'TOWER_FITGEN/pieces/head-air.glb', id: 'piece-head-air', label: 'Head side supply air (feed, lumped)' }),
       // The air beyond the two outlets (their models reach a little past their end planes).
       { carve: [{ box: [-slot.half, slot.half, slot.y1, slot.y1 + 10, slot.z0 - 2, slot.z1 + 2] }], label: 'Above the pane slot' },
       { carve: [{ cyl: { r: FG.head.camera.half + 4, a: camEnd(-12), b: camEnd(0) } }], label: 'Under the camera branch' }
@@ -421,8 +421,8 @@ Wiring.siteSim = (function () {
   // Take: the Y branch's air under its two outlets (both arcs of the box side).
   const take = FG ? [
     // The manifold's air under the housing's two kidneys.
-    { phi: [131, 177], y0: y(826), y1: y(836.7), rIn: 140, rOut: 163 },
-    { phi: [-177, -131], y0: y(826), y1: y(836.7), rIn: 140, rOut: 163 }
+    { phi: [129.7, 178], y0: y(824), y1: y(833.7), rIn: 137, rOut: 166 },
+    { phi: [-178, -129.7], y0: y(824), y1: y(833.7), rIn: 137, rOut: 166 }
   ] : [
     { phi: [8, 52], y0: y(T.yTop) - 30, y1: y(T.yTop), rIn: 126, rOut: T.boreR },
     { phi: [-52, -8], y0: y(T.yTop) - 30, y1: y(T.yTop), rIn: 126, rOut: T.boreR }
@@ -475,7 +475,7 @@ Wiring.siteSim = (function () {
     faces: linkFaces(),
     cells: ventCells(),
     leak: FG
-      ? { zone: 'riser', y0: y(826), y1: y(837.5), rIn: 136, rOut: 168, title: 'rotating joint (the gap between the housing and the head floor past the kidneys; the V-ring outside)' }
+      ? { zone: 'riser', y0: y(822), y1: y(834.5), rIn: 136, rOut: 168, title: 'rotating joint (the gap between the housing and the head floor past the kidneys; the V-ring outside)' }
       : { zone: 'riser', y0: y(T.yTop) - 30, y1: y(T.yTop) + 1, rIn: 120, rOut: T.boreR + 2, title: 'rotating joint (past the bearing housing, the V-ring and down the skirt gap)' },
     transfer: {
       take, title: 'bearing housing kidney openings, head floor openings and mirror line',
