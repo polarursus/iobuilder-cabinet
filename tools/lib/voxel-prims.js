@@ -1,9 +1,10 @@
 // Inside tests of the site assembly primitives (engine/assembly-geom.js specs) for a voxel grid,
-// without three.js: box, cyl, pipe, ring (phi arc, cuts, slope), plate (outline with holes) and
-// tube (polyline or centripetal Catmull-Rom). A primitive thinner than minT across its wall is
-// inflated about its mid-surface to minT, so a thin wall stays closed for the cell-centre test
-// (a wall at least one cell thick has a cell centre on every grid line that crosses it); the
-// returned scale is t / minT, for the conductivity of the inflated wall.
+// without three.js: box, cyl, pipe, ring (phi arc, cuts by angle or straight-sided, slope),
+// plate (outline with holes) and tube (polyline or centripetal Catmull-Rom). A primitive thinner
+// than minT across its wall is inflated about its mid-surface to minT, so a thin wall stays
+// closed for the cell-centre test (a wall at least one cell thick has a cell centre on every grid
+// line that crosses it); the returned scale is t / minT, for the conductivity of the inflated
+// wall.
 //   const t = compile(spec, minT); t.bounds -> { min, max } (mm); t.inside(x, y, z) -> bool;
 //   t.scale -> 1 or the inflation scale.
 'use strict';
@@ -149,7 +150,13 @@ function compileRing(g, minT, grow) {
       const phi = phiOf(x, z);
       if (!inArc(phi, start, length)) return false;
       for (const c of cuts) {
-        if (yu >= c.y0 && yu <= c.y1 && inArc(phi, c.gap[0], c.gap[1] - c.gap[0])) return false;
+        if (yu < c.y0 || yu > c.y1) continue;
+        if (c.half !== undefined) {
+          // Straight-sided cut: within half of the plane through the axis towards c.phi.
+          const nx = Math.sin(c.phi * D2R);
+          const nz = Math.cos(c.phi * D2R);
+          if (x * nx + z * nz > 0 && Math.abs(x * nz - z * nx) <= c.half) return false;
+        } else if (inArc(phi, c.gap[0], c.gap[1] - c.gap[0])) return false;
       }
       return true;
     },

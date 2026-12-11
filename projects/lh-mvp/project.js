@@ -73,31 +73,58 @@ Wiring.project = {
         ]
       },
       // Exploded view of the tower (engine/cabinet3d-explode.js): lift = step x spacing x slider.
-      // The order is the way the tower comes apart from above: the top cover with its lid,
-      // lining and window, the mirror line, the head floor and rim, mirror and mount, top holder,
-      // platform plate, ring channel, top base, bearing, camera and lens out of the tube top,
-      // rotating tube, spacer; the main tube with its lining, stubs and wall ducts, the base, the
-      // posts, the motor space, the cable loop and the cables stay. The steps also set the
-      // distance: each group clears the one under it at 1. Rules by id and id prefix, so a
-      // reshaped part keeps its place.
+      // The new tower comes apart from above in the order of the rules; each group rises until it
+      // clears, by 30 mm at 1, every group taken off after it that it overlaps seen from above
+      // (whole outlines: what stands inside a tube counts as under it), so every layer, duct,
+      // lining and gasket stands apart. The window's layers rise with their group and part
+      // towards the box side, the way they go in from inside the head. The air volumes of the
+      // assembled ducts hide while apart. The main tube with the base and the drive stays. The
+      // earlier tower's rules follow (its layers); rules by id and id prefix, so a reshaped part
+      // keeps its place.
       explode: {
         title: 'Explode tower',
         spacing: 100,
         note: 'air result shows the assembled tower',
         steps: [
-          { id: ['head-tube', 'head-lid', 'head-lining', 'head-skirt-ring', 'head-screws', 'head-bond-braids', 'head-ptc-heater', 'head-ntc-glass', 'mi-head-tube', 'mi-roof', 'mi-window-frame', 'mi-window-seat', 'mi-rain-hood', 'mi-pane'], prefix: 'head-window-', step: 16.8, label: 'Top cover with the lid, lining, skirt ring and window' },
-          { id: ['assy4-mirror-line', 'fit-mirror-line'], step: 14, label: 'Mirror line (blue ASA)' },
+          { id: 'mi-roof', step: 32.7, label: 'Roof' },
+          { id: 'fit-lining-roof', step: 31.4, label: 'Roof lining' },
+          { id: ['mi-head-tube', 'mi-rain-hood', 'sign-head-mass', 'mi-window-frame', 'mi-window-seat'], step: 29.8, label: 'Head tube with the rain hood' },
+          { id: 'window-thermal-break', step: 26.7, label: 'Window thermal break (G10 and EPDM)' },
+          { id: 'window-block', step: 26.7, side: { phi: 0, step: 0.6 }, label: 'Window block' },
+          { id: 'window-seat-gasket', step: 26.7, side: { phi: 0, step: 1.2 }, label: 'Pane seat gasket' },
+          { id: ['window-pane', 'mi-pane'], step: 26.7, side: { phi: 0, step: 1.8 }, label: 'Pane' },
+          { id: 'window-inner-gasket', step: 26.7, side: { phi: 0, step: 2.4 }, label: 'Pane clamp gasket' },
+          { id: 'window-clamp-frame', step: 26.7, side: { phi: 0, step: 3 }, label: 'Clamp frame with the curtain slot' },
+          { id: 'fit-lining-head', step: 23.9, label: 'Head tube lining' },
+          { id: ['mount3-mirror-mount', 'scan-mirror'], step: 21.4, label: 'Mirror and mount' },
+          { id: ['piece-head-air', 'piece-supply-air', 'fitgen-xfer-air-head', 'fitgen-xfer-air-stationary'], hide: true },
+          { prefix: ['piece-head-', 'fitgen-head-'], id: ['fitgen-xfer-gallery', 'fit-mirror-line', 'fit-mirror-line-cap'], step: 20.8, label: 'Head air gallery and camera branch (blue ASA)' },
+          { id: 'fitgen-xfer-gallery-gasket', step: 18.4, label: 'Gallery gasket' },
+          { id: ['mi-head-floor', 'mi-floor-plate', 'mi-skirt', 'mi-v-ring', 'mi-inner-ring'], step: 18.1, label: 'Head floor with the skirt, V-ring and inner ring' },
+          { id: ['mi-housing', 'mi-bearing'], step: 17.3, label: 'Bearing and housing' },
+          { id: ['scan-camera-lens', 'mi-camera-holder', 'mi-lens-support', 'mi-camera-placeholder'], step: 15.6, label: 'Camera and lens with their holders' },
+          { id: 'fitgen-xfer-manifold-gasket', step: 14.8, label: 'Manifold gasket' },
+          { id: ['piece-supply-manifold', 'fitgen-supply-manifold', 'fitgen-xfer-manifold', 'fit-ring-channel'], step: 14.5, label: 'Supply manifold (blue ASA)' },
+          { id: ['piece-supply-right-2', 'piece-supply-left-2', 'fit-y-branch'], step: 13.9, label: 'Supply branches, upper (blue ASA)' },
+          { id: ['piece-supply-right-1', 'piece-supply-left-1', 'fit-inline'], step: 12.9, label: 'Supply branches, lower (blue ASA)' },
+          { id: ['piece-return-collector', 'fitgen-return-collector', 'fit-return-channel'], step: 12.1, label: 'Return collector (red ASA)' },
+          { id: ['piece-supply-y', 'fitgen-supply-riser'], step: 11.6, label: 'Supply Y piece (blue ASA)' },
+          { id: ['mi-rot-tube', 'mi-tube-disc'], step: 10.6, label: 'Rotating tube' },
+          { id: 'fit-lining-tube', step: 6.4, label: 'Main tube lining' },
+          { id: ['mi-main-tube', 'mi-base-plate', 'mi-base-ring', 'mi-post', 'mi-motor-deck', 'mi-motor', 'mi-gearbox', 'mi-limit-sensors', 'fit-supply-seal', 'fit-return-seal', 'fit-return-stub'], step: 0, label: 'Main tube on the base with the drive (stays)' },
+          { id: ['head-tube', 'head-lid', 'head-lining', 'head-skirt-ring', 'head-screws', 'head-bond-braids', 'head-ptc-heater', 'head-ntc-glass'], prefix: 'head-window-', step: 16.8, label: 'Top cover with the lid, lining, skirt ring and window' },
+          { id: ['assy4-mirror-line'], step: 14, label: 'Mirror line (blue ASA)' },
           { id: ['head-floor', 'head-rim'], step: 13.2, label: 'Head floor ring and aluminium rim' },
-          { prefix: 'poc-mirror', id: ['scan-mirror', 'assy4-mirror-mount', 'mount3-mirror-mount'], step: 12.6, label: 'Mirror and mount' },
+          { prefix: 'poc-mirror', id: ['assy4-mirror-mount'], step: 12.6, label: 'Mirror and mount' },
           { id: 'assy4-top-holder', step: 11.8, label: 'Top holder' },
-          { id: ['assy4-platform', 'poc-platform', 'mi-head-floor', 'mi-floor-plate', 'mi-skirt', 'mi-v-ring', 'mi-inner-ring'], step: 11, label: 'Rotating platform plate; new tower: head floor with the skirt, V-ring and inner ring' },
+          { id: ['assy4-platform', 'poc-platform'], step: 11, label: 'Rotating platform plate' },
           { id: ['assy4-top-pipe-line'], step: 10, label: 'Ring channel (blue ASA)' },
           { id: 'assy4-top-base', step: 9, label: 'Top base' },
-          { id: ['poc-bearing-housing', 'mi-housing', 'mi-bearing'], step: 8, label: 'Bearing 61840 and housing' },
-          { id: ['poc-camera', 'poc-lens', 'scan-camera-lens', 'tower-ntc-camera', 'mi-camera-holder', 'mi-lens-support', 'mi-camera-placeholder'], step: 2.6, label: 'Camera and lens with their holders' },
-          { prefix: 'tower-tube-', id: ['tower-limit-cam', 'tower-bond-braid-head', 'tower-loop-hub', 'mi-rot-tube', 'mi-tube-disc'], step: 1.6, label: 'Rotating tube, arched openings' },
+          { id: ['poc-bearing-housing'], step: 8, label: 'Bearing 61840 and housing' },
+          { id: ['poc-camera', 'poc-lens', 'tower-ntc-camera'], step: 2.6, label: 'Camera and lens with their holders' },
+          { prefix: 'tower-tube-', id: ['tower-limit-cam', 'tower-bond-braid-head', 'tower-loop-hub'], step: 1.6, label: 'Rotating tube, arched openings' },
           { id: 'poc-spacer', step: 0.8, label: 'Spacer (PoC)' },
-          { id: ['tower-body-tube', 'tower-body-lining', 'tower-return-stub', 'assy4-inline', 'assy4-middle-line', 'assy4-y-branch', 'tower-posts', 'tower-base', 'tower-base-lugs', 'fit-inline', 'fit-y-branch', 'fit-ring-channel', 'fit-return-stub'], step: 0, label: 'Main tube with its lining, stubs and wall ducts, posts and base (stay)' }
+          { id: ['tower-body-tube', 'tower-body-lining', 'tower-return-stub', 'assy4-inline', 'assy4-middle-line', 'assy4-y-branch', 'tower-posts', 'tower-base', 'tower-base-lugs'], step: 0, label: 'Main tube with its lining, stubs and wall ducts, posts and base (stay)' }
         ]
       }
     }

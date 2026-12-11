@@ -9,7 +9,9 @@ window.Wiring = window.Wiring || {};
 //   pipe  { rIn, rOut, a, b }                            hollow cylinder from a to b
 //   ring  { rIn, rOut, y0, y1, phi: [start, length], cuts: [{ y0, y1, gap: [from, to] }],
 //           slope: { deg, phi, at, whole } }
-//         annulus about the Y axis (rIn 0 = disc), an arc when phi is given, with openings; with
+//         annulus about the Y axis (rIn 0 = disc), an arc when phi is given, with openings (a
+//         cut { y0, y1, half, phi } instead of gap is straight-sided: it takes out what lies
+//         within half of the plane through the axis towards phi, on that side); with
 //         a slope the top is the plane through y1 at distance at (default rOut) from the axis
 //         towards slope.phi, falling at deg away from it: the ring stretches from y0, or moves
 //         down as a whole (whole: true, a sloped slab of the same thickness)
@@ -115,6 +117,38 @@ Wiring.assemblyGeom = (function () {
     return g;
   }
 
+  // Angular range of a straight-sided cut at radius r (degrees).
+  function straightGap(c, r) {
+    const a = Math.asin(Math.min(1, c.half / r)) / D2R;
+    return [c.phi - a, c.phi + a];
+  }
+
+  // Moves the vertices of a lathe piece [a, b] whose end lies on a straight-sided cut so that
+  // the end follows the cut's plane: per radius, the angles of the piece are stretched from
+  // the cut's angle at that radius to the other end (no vertex crosses its neighbour).
+  function straighten(g, a, b, ends) {
+    if (!ends.a && !ends.b) return g;
+    const pos = g.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const z = pos.getZ(i);
+      const r = Math.hypot(x, z);
+      if (r < 1e-6) continue;
+      let ang = Math.atan2(x, z) / D2R;
+      while (ang < a - 1e-3) ang += 360;
+      while (ang > b + 1e-3) ang -= 360;
+      const t = (ang - a) / (b - a);
+      const na = ends.a ? ends.a(r) : a;
+      const nb = ends.b ? ends.b(r) : b;
+      const nang = (na + t * (nb - na)) * D2R;
+      pos.setX(i, r * Math.sin(nang));
+      pos.setZ(i, r * Math.cos(nang));
+    }
+    pos.needsUpdate = true;
+    g.computeVertexNormals();
+    return g;
+  }
+
   function ring(s) {
     const [start, length] = s.phi || [0, 360];
     const cuts = s.cuts || [];
@@ -126,8 +160,19 @@ Wiring.assemblyGeom = (function () {
       const yb = ys[i + 1];
       if (yb - ya < 0.01) continue;
       const mid = (ya + yb) / 2;
-      const gaps = cuts.filter((c) => c.y0 <= mid && c.y1 >= mid).map((c) => c.gap);
-      freeRanges(start, length, gaps).forEach(([a, b]) => parts.push(lathe(s.rIn, s.rOut, ya, yb, a, b - a)));
+      const here = cuts.filter((c) => c.y0 <= mid && c.y1 >= mid);
+      // A straight-sided cut is narrowest in angle at rOut: the pieces are built to that and
+      // their ends moved onto the cut's plane.
+      const gaps = here.map((c) => (c.half !== undefined ? straightGap(c, s.rOut) : c.gap));
+      const edgeAt = (ang, side) => {
+        const c = here.find((k) => k.half !== undefined && [-360, 0, 360].some((d) => Math.abs(straightGap(k, s.rOut)[side] + d - ang) < 1e-6));
+        if (!c) return null;
+        const shift = [-360, 0, 360].find((d) => Math.abs(straightGap(c, s.rOut)[side] + d - ang) < 1e-6);
+        return (r) => straightGap(c, Math.max(r, c.half))[side] + shift;
+      };
+      freeRanges(start, length, gaps).forEach(([a, b]) => {
+        parts.push(straighten(lathe(s.rIn, s.rOut, ya, yb, a, b - a), a, b, { a: edgeAt(a, 1), b: edgeAt(b, 0) }));
+      });
     }
     return s.slope ? parts.map((g) => slopeTop(g, s)) : parts;
   }

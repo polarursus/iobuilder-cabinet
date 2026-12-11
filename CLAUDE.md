@@ -176,7 +176,10 @@ their boxes (`engine/fan-geom.js`, `engine/cabinet3d-fans.js`; the box stays the
 proxy); the blades turn while the air result shows Flow or Motion is on, at a speed from the
 run's link flow. `settings.view3d.explode` gives the site assembly an exploded view on the panel's
 slider (`engine/cabinet3d-explode.js`): rules by part id, id prefix or group, each with a step,
-lift = step x spacing x slider; the air result is hidden while the parts are apart.
+lift = step x spacing x slider, optionally a level move towards an angle (`side: { phi, step }`)
+or `hide` (hidden while apart); the air result is hidden while the parts are apart. lh-mvp's
+steps stack every layer of the new tower so that nothing overlapping in plan meets. Motion only
+sweeps the rotating parts (or plays the arrival); the parts keep their materials.
 
 ## 3D materials
 

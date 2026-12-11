@@ -99,10 +99,10 @@ Wiring.siteParts.fit = (function () {
     })),
     // Lining of the new tower (user 2026-12-10): 19 mm self-adhesive synthetic rubber foam, the
     // box's thickness, on the inside of the main tube (round the return channel, the inline duct
-    // and the Y branch, up to the ring channel), of the head tube (round the window frame, from
-    // the top of its bottom collar) and under the roof. Left bare, about 0.04 m2, too little for
-    // a second thickness: the head tube's bottom collar (Y 881.7..904.5, 5 mm thicker wall) and
-    // the head wall behind the mirror line under the window frame (12.4 mm free there).
+    // and the Y branch, up to the ring channel), of the head tube (round the window block and the
+    // pane nozzle under it, from the top of its bottom collar) and under the roof. Left bare: the
+    // head tube's bottom collar (Y 881.7..904.5, 5 mm thicker wall) and the tube wall behind the
+    // pane nozzle.
     {
       id: 'fit-lining-tube', group: 'tower', moves: 'stationary', material: 'foam-black', colour: '#2c2e31', kicker: 'Lining',
       label: 'Main tube lining, 19 mm self-adhesive rubber foam',
@@ -112,8 +112,8 @@ Wiring.siteParts.fit = (function () {
     {
       id: 'fit-lining-head', group: 'head', moves: 'rotating', material: 'foam-black', colour: '#2c2e31', kicker: 'Lining',
       label: 'Head tube lining, 19 mm self-adhesive rubber foam',
-      dims: `r 185.5..204.5 from the top of the tube's bottom collar (${y(904.5)}) up to the roof; cut out round the window frame (+-46 deg round the window side, ${Y(915.7, 1177.9)}) and behind the mirror line under it (+-52 deg); 0.21 m2`,
-      prims: [{ ring: { rIn: 185.5, rOut: 204.5, y0: yn(904.5), y1: yn(1194.6), slope: { deg: 15, phi: 180, at: 204.5 }, cuts: [{ y0: yn(904.5), y1: yn(915.7), gap: [128, 232] }, { y0: yn(915.7), y1: yn(1177.9), gap: [134, 226] }] } }]
+      dims: `r 185.5..204.5 from the top of the tube's bottom collar (${y(904.5)}) up to the roof; cut out with straight sides 1 mm round the window block (x +-116, ${Y(945.7, 1167.7)}) and round the pane nozzle and its flange under it (x +-88, down to the collar); 0.23 m2`,
+      prims: [{ ring: { rIn: 185.5, rOut: 204.5, y0: yn(904.5), y1: yn(1194.6), slope: { deg: 15, phi: 180, at: 204.5 }, cuts: [{ y0: yn(904.5), y1: yn(945.7), half: 88, phi: 180 }, { y0: yn(945.7), y1: yn(1167.7), half: 116, phi: 180 }] } }]
     },
     {
       id: 'fit-lining-roof', group: 'head', moves: 'rotating', material: 'foam-black', colour: '#2c2e31', kicker: 'Lining',

@@ -983,9 +983,9 @@
   },
   "TOWER_FITGEN/pieces/head-gallery-2.glb": {
    "source": "gallery piece 2, phi 129..231, a U collar over the earlier piece's tongue; the pane nozzle and the camera branch top (fittings/assemble.js, lh-mvp)",
-   "hash": "d9c980d609bb463fcae3005154f9056dd20eea50c491ee9ad1e5e2f04197c694",
-   "bytes": 6614228,
-   "triangles": 255350,
+   "hash": "4c590f66f70f79668e33a5089b326f8bc451764db40798ec03cd550de3e188d5",
+   "bytes": 6543812,
+   "triangles": 253308,
    "min": [
     -139.9234161376953,
     882.600830078125,

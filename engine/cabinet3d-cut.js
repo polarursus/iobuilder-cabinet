@@ -396,7 +396,7 @@ Wiring.cabinet3dCut = (function () {
         buildCaps();
         stage.requestRender();
       },
-      // Materials swapped in since (motion colours, models): they clip too.
+      // Materials swapped in since (models, hover tint): they clip too.
       clip: () => { if (on) clip(true); },
       // The plane's handle and the caps (left out of a path-traced photo).
       objects: () => [helper, capRoot],

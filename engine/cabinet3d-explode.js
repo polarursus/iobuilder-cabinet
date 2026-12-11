@@ -5,10 +5,12 @@ window.Wiring = window.Wiring || {};
 // The project gives the order in settings view3d.explode:
 //   { title (slider label), spacing (mm per step at 1), note (shown while the air result or the
 //     air paths are on: they belong to the assembled parts),
-//     steps: [{ id | prefix | group: a value or a list, step, label }] }
+//     steps: [{ id | prefix | group: a value or a list, step, side: { phi, step }, hide, label }] }
 // A part takes the first rule that names its id, starts with a prefix or is in the group; it rises
-// step x spacing x slider, so the part taken off first (highest step) moves farthest. Parts
-// without a rule stay. Each part moves in a holder group of its own, so the Motion sweep (which
+// step x spacing x slider, so the part taken off first (highest step) moves farthest, and with
+// side it also moves side.step x spacing x slider level towards phi (degrees in the assembly
+// frame, 0 = +z, 90 = +x), for layers that come apart sideways. A hide rule's parts (air volumes
+// of the assembled parts) are hidden while apart. Parts without a rule stay. Each part moves in a holder group of its own, so the Motion sweep (which
 // turns the part inside it), the STEP models (added beside the part) and the section caps
 // (which follow world matrices) stay right. While apart: the bounds of the view grow to hold
 // the lifted parts (section plane, view presets), the view is framed again on release when they
@@ -50,6 +52,14 @@ Wiring.cabinet3dExplode = (function () {
     const spacing = Number(spec.spacing) || 100;
     if (label && spec.title) label.textContent = spec.title;
     const groupOf = new Map((S.parts || []).map((p) => [p.id, p.group || '']));
+    const frame = new THREE.Matrix4().fromArray(model.site.frame);
+    // Level unit direction towards the rule's side.phi in the view, times its step.
+    const sideOf = (rule) => {
+      const sd = rule.side;
+      if (!sd || !Number(sd.step)) return null;
+      const a = Number(sd.phi || 0) * Math.PI / 180;
+      return new THREE.Vector3(Math.sin(a), 0, Math.cos(a)).transformDirection(frame).setY(0).normalize().multiplyScalar(Number(sd.step));
+    };
     const boxOf = new Map(model.items.filter((i) => i.section === 'site' && i.ref).map((i) => [i.ref, i]));
 
     // The top-level object of every site part and its rule.
@@ -69,7 +79,7 @@ Wiring.cabinet3dExplode = (function () {
       holder.userData.explodeHolder = true;
       o.parent.add(holder);
       holder.add(o);
-      if (!groups.has(rule)) groups.set(rule, { rule, step: Number(rule.step) || 0, holders: [], objects: [], box: new THREE.Box3() });
+      if (!groups.has(rule)) groups.set(rule, { rule, step: Number(rule.step) || 0, side: sideOf(rule), holders: [], objects: [], box: new THREE.Box3() });
       const g = groups.get(rule);
       g.holders.push(holder);
       g.objects.push(o);
@@ -86,7 +96,7 @@ Wiring.cabinet3dExplode = (function () {
     // Leader labels: a zero-size anchor on the side of the parts that faces right in the view, the
     // name to its right on a leader; anchors follow the camera, and the names keep GAP_PX apart
     // down the view (a leader bends to its name when it has to move).
-    const labels = all.filter((g) => !g.box.isEmpty() && (g.step || g.rule.label)).map((g) => {
+    const labels = all.filter((g) => !g.box.isEmpty() && !g.rule.hide && (g.step || g.side || g.rule.label)).map((g) => {
       const el = document.createElement('div');
       el.className = 'lbl lbl-explode';
       const leader = document.createElement('i');
@@ -103,6 +113,13 @@ Wiring.cabinet3dExplode = (function () {
     const order = labels.slice();
     const right = new THREE.Vector3();
     const ndc = new THREE.Vector3();
+
+    // Where a group's parts are moved at slider value tt (written into out).
+    function offset(g, tt, out) {
+      out.set(0, g.step * spacing * tt, 0);
+      if (g.side) out.addScaledVector(g.side, spacing * tt);
+      return out;
+    }
 
     function bend(l, dy) {
       if (Math.abs(dy - l.dy) < 0.5) return;
@@ -121,7 +138,7 @@ Wiring.cabinet3dExplode = (function () {
       const hpx = stage.renderer.domElement.clientHeight || 1;
       labels.forEach((l) => {
         l.obj.position.set(l.cx + right.x * l.r, l.y, l.cz + right.z * l.r);
-        ndc.copy(l.obj.position).setY(l.y + l.g.step * spacing * t).project(stage.camera);
+        ndc.copy(l.obj.position).setY(l.y).add(offset(l.g, t, move)).project(stage.camera);
         l.sy = ((1 - ndc.y) / 2) * hpx;
       });
       order.sort((a, b) => a.sy - b.sy);
@@ -137,6 +154,7 @@ Wiring.cabinet3dExplode = (function () {
     const base = stage.bounds.clone();
     const lifted = new THREE.Box3();
     const lift = new THREE.Vector3();
+    const move = new THREE.Vector3();
     let t = 0;
     let state = null;
     const apart = () => t > 0.001;
@@ -144,8 +162,8 @@ Wiring.cabinet3dExplode = (function () {
     function bounds() {
       stage.bounds.copy(base);
       all.forEach((g) => {
-        if (g.box.isEmpty() || !g.step) return;
-        lifted.copy(g.box).translate(lift.set(0, g.step * spacing * t, 0));
+        if (g.box.isEmpty() || (!g.step && !g.side) || g.rule.hide) return;
+        lifted.copy(g.box).translate(offset(g, t, lift));
         stage.bounds.union(lifted);
       });
     }
@@ -165,6 +183,7 @@ Wiring.cabinet3dExplode = (function () {
         });
       }
       labels.forEach((l) => { l.obj.visible = on && l.g.objects.some(partShown); });
+      all.forEach((g) => { if (g.rule.hide) g.holders.forEach((h) => { h.visible = !on; }); });
       if (note) {
         note.textContent = spec.note || 'air shown for the assembled parts';
         note.hidden = !(on && ((state && state.air) || simShown()));
@@ -182,7 +201,10 @@ Wiring.cabinet3dExplode = (function () {
 
     function set(value) {
       t = Math.max(0, Math.min(1, value));
-      all.forEach((g) => g.holders.forEach((h) => { h.position.y = g.step * spacing * t; }));
+      all.forEach((g) => {
+        offset(g, t, move);
+        g.holders.forEach((h) => { h.position.copy(move); });
+      });
       bounds();
       if (stage.cut && stage.cut.redraw) stage.cut.redraw();
       hideAssembled();

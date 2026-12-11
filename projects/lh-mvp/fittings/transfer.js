@@ -33,7 +33,7 @@ const GASKET = 2;
 // The window block's inlet port (Calc/window-2026-12-11/window_block.py: PORT, the block's
 // bottom face at YC - 110): u +-65, w 175..187; the nozzle's flange (4 mm, two M4 at u +-78)
 // on a 1 mm gasket under it.
-const WINDOW = { port: { u: 65, w0: 175, w1: 187, y: 946.7 }, gasket: 1, flange: { u: 86, w0: 168, w1: 194, t: 4, screws: [-78, 78] } };
+const WINDOW = { port: { u: 65, w0: 175, w1: 187, y: 946.7 }, gasket: 1, flange: { u: 86, w0: 168, w1: 194, r: 200, t: 4, screws: [-78, 78] } };
 const FLANGE = 3;
 const WALL = 2;
 const R = { in: 133, out: 170 };

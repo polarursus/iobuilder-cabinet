@@ -191,7 +191,9 @@ function headPieces(h) {
       // The nozzle's flange under the window block, its two screw holes and its port opening.
       const W = X.WINDOW;
       const fy1 = W.port.y - W.gasket;
-      solids.push(F.box(-W.flange.u, W.flange.u, fy1 - W.flange.t, fy1, -W.flange.w1, -W.flange.w0));
+      // Trimmed to the block's convex face (r 201.5) less 1.5 mm: its corners stay off the tube wall.
+      const flange = F.box(-W.flange.u, W.flange.u, fy1 - W.flange.t, fy1, -W.flange.w1, -W.flange.w0);
+      solids.push((x, y, z) => Math.max(flange(x, y, z), Math.hypot(x, z) - W.flange.r));
       extraCuts.push(...W.flange.screws.map((u) => F.upright(u, -(W.port.w0 + W.port.w1) / 2, 2.25, fy1 - W.flange.t - 1, fy1 + 1)));
       extraCuts.push(F.box(-W.port.u + 2, W.port.u - 2, fy1 - W.flange.t - 2, fy1 + 1, -(W.port.w1 - 1), -(W.port.w0 + 1)));
     }
