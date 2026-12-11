@@ -10,7 +10,8 @@
 // either column on either side (V1 runs on the side of the wide column's outer edge), the hose
 // stub and the conduit stub heights on the tower-side wall, the cold supply path (a duct from
 // an open mouth at the unit's cold outlet, a riser when the hose is outside the outlet's height,
-// the filter cassette on it, the booster pair at the hose stub) and the tower return (straight
+// the filter cassette on it, the booster pair at the hose stub; the conduit stub always under the
+// hose stub, so the warm return and the cold supply never cross) and the tower return (straight
 // into the box, or a duct up the tower-side wall and along the top to the unit's intake) as
 // lumped ducts, box fan -GQ3 at the top on the unit side, the baffle, and the heater -EB3 on the
 // floor at the front.
@@ -46,7 +47,7 @@ const GROUPS = {
   heater: ['EB3', 'label-EB3']
 };
 const RAIL_OF = { 'rail R1': 'iep', 'rail R2': 'supply' };
-const DROPPED = ['cold-duct', 'cold-duct-riser', 'GQ1-cassette', 'GQ1-filter', 'duct-standoff', 'D1', 'V1', 'V2', 'D4', 'D6'];
+const DROPPED = ['cold-duct', 'cold-duct-riser', 'GQ1-cassette', 'GQ1-filter', 'duct-standoff', 'D1', 'V1', 'V2', 'V3', 'D4', 'D6'];
 function groupOf(it) {
   const m = it.meta || {};
   if (it.kind === 'part' && !it.ref && RAIL_OF[m.where]) return RAIL_OF[m.where];
@@ -70,6 +71,11 @@ const COLD = { d: 110, h: 70, riserW: 70, mouthX: 80, x1: 470, z0: 145, zMax: 20
 const UNIT_COLD = [368, 528];
 const RET = { w: 40, h: 50, d: 60, top: 760, outX: 30, z0: 170 };
 const FILTERS = { 'CUK 1919': { a: 194, b: 215, t: 30, dpPa: 28, atM3h: 41 } };
+// The warm return stays under the cold supply (user 2026-12-11: the tower's supply opening is
+// above its return opening and they cannot be swapped, so the hose and the conduit must not
+// cross): the conduit stub's axis at least this far under the hose stub's (the hose seat's half
+// width, the conduit stub's radius and a margin, as drawn before the study).
+const STUB_GAP = 96;
 const SENSITIVE = { KF5: 50, TA1: 55, KF1: 70, TF1: 75, QA1: 70, QB1: 60, FA1: 60, PG1: 55, FB1: 60, FC1: 60, FC2: 60, FC3: 60, FC4: 60, FC5: 60, FC6: 60 };
 
 const stick = (u, n) => {
@@ -99,8 +105,9 @@ function variant(W, x) {
   });
   const extent = (k) => union(groups[k].filter((it) => it.kind !== 'clearance').map(encBox).concat(groups[k].filter((it) => it.kind === 'clearance').map(encBox)));
   const mirror = g.mirror >= 0.5;
-  const fan2 = g.fan2 >= 0.5;
-  const fan3 = g.fan3 >= 0.5;
+  // Box fans only where the drawn layout still has them.
+  const fan2 = g.fan2 >= 0.5 && !!groups.fan2;
+  const fan3 = g.fan3 >= 0.5 && !!groups.fan3;
   // Columns across the plate (x 25..575): V1 40, wide 350, V2 40, narrow 120.
   const cols = mirror ? { narrow: [25, 145], v2: [145, 185], wide: [185, 535], v1: [535, 575] } : { v1: [25, 65], wide: [65, 415], v2: [415, 455], narrow: [455, 575] };
   const out = keep.slice();
@@ -162,24 +169,28 @@ function variant(W, x) {
     D4: [cols.wide[0], cols.wide[1], yD4, yD4 + DUCT, 15, 75]
   };
   Object.entries(ducts).forEach(([ref, b]) => out.push(ductItem(ductProto, ref, b)));
-  // Hose and conduit stubs on the tower-side wall.
+  // Hose and conduit stubs on the tower-side wall, moved from where the drawing has them (the
+  // hose axis at the centre of its wall hole, the conduit axis at its flange's centre).
   const hoseY = 120 + g.hoseY * (700 - 120);
   const conduitY = 60 + g.conduitY * (720 - 60);
-  const dyHose = hoseY - 176;
+  const hole = boxOfRef(base, 'hose-hole');
+  const flange = boxOfRef(base, 'conduit-flange');
+  const dyHose = hoseY - (hole[2] + hole[3]) / 2;
   // The hose stub's axis from the box mid depth (z 200) up to 90 mm towards the door: the booster
   // stack then stands in front of the narrow column's devices.
   const dzHose = g.hoseZ * 90;
-  const dyCond = conduitY - 80;
+  const dzMove = 200 + dzHose - (hole[4] + hole[5]) / 2;
+  const dyCond = conduitY - (flange[2] + flange[3]) / 2;
   groups.hose.forEach((it) => {
     const m = moved(it, 0, dyHose);
-    m.box.min[2] += dzHose;
-    m.box.max[2] += dzHose;
+    m.box.min[2] += dzMove;
+    m.box.max[2] += dzMove;
     out.push(m);
   });
   groups.conduit.forEach((it) => out.push(moved(it, 0, dyCond)));
   const stack = moveBox(extent('hose'), 0, dyHose);
-  stack[4] += dzHose;
-  stack[5] += dzHose;
+  stack[4] += dzMove;
+  stack[5] += dzMove;
   const condBox = moveBox(extent('conduit'), 0, dyCond);
   // Solids on the plate and the walls, for the clearance of the lumped ducts.
   // (the booster stack, the conduit stub and the heater are placed against them, not in front of them)
@@ -263,6 +274,8 @@ function variant(W, x) {
       if (!named[i][0].startsWith('wall') && !named[i][0].startsWith('door') && named[i][0] !== 'conduit stub' && !named[i][0].startsWith('cold path 1')) { overlaps.push(`${named[i][0]} outside the free volume`); overlapCm3 += 50; }
     }
   }
+  // The conduit stub under the hose stub.
+  if (hoseY - conduitY < STUB_GAP) { overlaps.push('conduit stub not under the hose stub'); overlapCm3 += (STUB_GAP - (hoseY - conduitY)) * 10; }
   // The duct reaches the booster transition only up to COLD.zMax (the transition takes the offset).
   if (zc > COLD.zMax + dzHose) { overlaps.push('cold duct pushed in front of the booster transition'); overlapCm3 += (zc - COLD.zMax - dzHose) * 10; }
   // The control board's I/O edge (its left side) faces a vertical duct within 50 mm.
@@ -312,10 +325,11 @@ function baseline(W) {
     items: list,
     cold: { body, mouth: { box: [riser[0], riser[1], cold[2], cold[3], riser[4], riser[5]], side: '-x' } },
     ret: null,
-    fans: { GQ2: { from: '-y', to: '+y' }, GQ3: { from: '+x', to: '-x' } },
+    fans: Object.assign({}, boxOfRef(list, 'GQ2') ? { GQ2: { from: '-y', to: '+y' } } : {}, boxOfRef(list, 'GQ3') ? { GQ3: { from: '+x', to: '-x' } } : {}),
     baffle: true,
     heater: true,
     filter: { id: 'CU 1919', dpPa: 15, atM3h: 41 },
+    stubs: { hoseY: (boxOfRef(list, 'hose-hole')[2] + boxOfRef(list, 'hose-hole')[3]) / 2, conduitY: (boxOfRef(list, 'conduit-flange')[2] + boxOfRef(list, 'conduit-flange')[3]) / 2 },
     boosters: 2
   };
 }

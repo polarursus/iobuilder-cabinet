@@ -4,7 +4,8 @@
 // and the winter night with the heater on, the tower lumped) and scored by score.js. Run it
 // without arguments for the menu; the last choices are offered again (projects/lh-mvp/boxgen/
 // out/.last.json). Flags for scripted use: --check (the drawn layout through the box model),
-// --run with --minutes 300 --jobs 10 --threads 2 --pop 40 --seed 1, --resume <run id>,
+// --run with --minutes 300 --jobs 10 --threads 2 --pop 40 --seed 1 [--seed-from <run id>: start
+// from the best layouts of an earlier run that pass today's rules, solved again], --resume <run id>,
 // --best [run id], --verify [run id] with --pick 1,2,3 --cell 5 --coarse 8 --jobs 6 --threads 4.
 // Runs go to projects/lh-mvp/boxgen/out/<run id>/ (gitignored): state.json every two minutes
 // (resumable), log.txt, best.json (the ten best feasible layouts). The search is steady-state:
@@ -42,6 +43,7 @@ function parseArgs(argv) {
     else if (a === '--resume') o.resume = argv[++i];
     else if (a === '--best' || a === '--verify') o[a.slice(2)] = argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[++i] : true;
     else if (a === '--pick') o.pick = argv[++i];
+    else if (a === '--seed-from') o.seedFrom = argv[++i];
     else if (['--minutes', '--jobs', '--threads', '--pop', '--seed', '--cell', '--coarse'].includes(a)) o[a.slice(2)] = Number(argv[++i]);
     else throw new Error(`unknown argument ${a}`);
   }
@@ -68,9 +70,17 @@ async function check(o) {
   log(null, `drawn layout through the box model: ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 }
 
-// Feasible starting layouts by rejection sampling, the rest random.
-function seeds(W, n, rnd) {
+// Feasible starting layouts: the best of an earlier run that pass today's rules (up to half),
+// then rejection sampling, the rest random.
+function seeds(W, n, rnd, from) {
   const out = [];
+  if (from) {
+    const old = JSON.parse(fs.readFileSync(path.join(OUT, from, 'state.json'), 'utf8'));
+    Object.entries(old.cache).filter(([, e]) => e.feasible).sort((a, b) => a[1].score - b[1].score).forEach(([key]) => {
+      const x = key.split(',').map(Number);
+      if (out.length < n / 2 && !L.variant(W, x).checks.overlaps.length) out.push(x);
+    });
+  }
   for (let i = 0; i < 40000 && out.length < n; i++) {
     const x = L.GENES.map(() => rnd());
     if (!L.variant(W, x).checks.overlaps.length) out.push(x);
@@ -121,8 +131,8 @@ async function evolve(o, resumeId) {
   const opts = st.opts;
   const rnd = mulberry32(opts.seed + 7919 * st.evals);
   const deadline = Date.now() + opts.minutes * 60000;
-  log(dir, `run ${id}: pop ${opts.pop}, ${opts.jobs} jobs x ${opts.threads} threads, ${opts.minutes} min${resumeId ? ` (resumed after ${st.evals} layouts)` : ''}`);
-  const start = st.pop.length ? [] : seeds(W, opts.pop, rnd);
+  log(dir, `run ${id}: pop ${opts.pop}, ${opts.jobs} jobs x ${opts.threads} threads, ${opts.minutes} min${resumeId ? ` (resumed after ${st.evals} layouts)` : ''}${opts.seedFrom && !resumeId ? `, seeded from ${opts.seedFrom}` : ''}`);
+  const start = st.pop.length ? [] : seeds(W, opts.pop, rnd, opts.seedFrom);
   let lastSave = Date.now();
   const save = () => {
     fs.writeFileSync(statePath, JSON.stringify(st));
@@ -333,7 +343,7 @@ async function menu() {
 
 async function main() {
   const o = parseArgs(process.argv.slice(2));
-  const opts = Object.assign({}, DEFAULTS, Object.fromEntries(Object.entries(o).filter(([k]) => k in DEFAULTS)));
+  const opts = Object.assign({}, DEFAULTS, Object.fromEntries(Object.entries(o).filter(([k]) => k in DEFAULTS)), o.seedFrom ? { seedFrom: o.seedFrom } : {});
   fs.mkdirSync(OUT, { recursive: true });
   if (o.check) return check(opts);
   if (o.run) return evolve(opts, null);
