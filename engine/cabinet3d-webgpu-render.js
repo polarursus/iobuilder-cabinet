@@ -375,6 +375,7 @@ Wiring.cabinet3dWebgpuRender = (function () {
       const M = Wiring.cabinet3dMaterials;
       if (M && M.setWeather) M.setWeather(null);
       say('');
+      if (stage.reapply) stage.reapply();
       stage.requestRender();
     }
 
@@ -388,6 +389,7 @@ Wiring.cabinet3dWebgpuRender = (function () {
       on = true;
       const mine = ++version;
       toggle.setAttribute('aria-pressed', 'true');
+      if (stage.reapply) stage.reapply();
       say('Loading the texture sets');
       if (hasSite) say('Loading the texture sets and the site');
       const P = Wiring.cabinet3dPbr;
@@ -431,6 +433,7 @@ Wiring.cabinet3dWebgpuRender = (function () {
         if (mine !== version) return;
         on = false;
         toggle.setAttribute('aria-pressed', 'false');
+        if (stage.reapply) stage.reapply();
         say(`Render is off: ${err && err.message ? err.message : 'it did not start'}`);
       });
     }

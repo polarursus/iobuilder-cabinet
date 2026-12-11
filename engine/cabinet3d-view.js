@@ -10,12 +10,24 @@ Wiring.cabinet3dView = (function () {
   const C3 = () => Wiring.cabinet3d;
   const ST = () => Wiring.cabinet3dStage;
 
+  // Render on (either renderer): the enclosure door is shown closed and solid whatever its toggles.
+  function rendering(stage) {
+    const r = (stage.webgpu && stage.webgpu.render) || stage.rendered;
+    return !!(r && r.isOn && r.isOn());
+  }
+
   function applyVisibility(stage, state) {
-    if (stage.site) stage.site.apply(state);
+    const shut = rendering(stage);
+    if (stage.site) stage.site.apply(shut && state.dooropen ? Object.assign({}, state, { dooropen: false }) : state);
     if (stage.fans) stage.fans.apply(state);
     stage.sections.shell.visible = state.shell;
-    stage.sections.door.visible = state.door;
-    if (C3() && C3().shellLook) C3().shellLook(stage, state.solid);
+    stage.sections.door.visible = state.door || shut;
+    if (C3() && C3().shellLook) C3().shellLook(stage, state.solid, state.solid || shut);
+    (stage.doorButtons || []).forEach((btn) => {
+      if (btn.dataset.title === undefined) btn.dataset.title = btn.title || '';
+      btn.disabled = shut;
+      btn.title = shut ? 'Render shows the enclosure door closed' : btn.dataset.title;
+    });
     stage.sections.wires.visible = state.wires;
     if (stage.sections.marks) stage.sections.marks.visible = state.marks;
     if (stage.wireMarks) stage.wireMarks.visible = state.marks;
@@ -107,6 +119,7 @@ Wiring.cabinet3dView = (function () {
     // for modules that change what a toggle does (the arrival takes over Motion)
     stage.viewState = state;
     stage.reapply = () => applyVisibility(stage, state);
+    stage.doorButtons = [...root.querySelectorAll('[data-toggle="door"], [data-toggle="dooropen"]')];
     root.querySelectorAll('[data-toggle]').forEach((btn) => {
       btn.setAttribute('aria-pressed', String(state[btn.dataset.toggle]));
       btn.addEventListener('click', () => {

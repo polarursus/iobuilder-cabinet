@@ -196,7 +196,7 @@ geometry (`engine/material-details.js`); air paths are tinted supply blue and re
 materials (DECISIONS view-material-code). Data overlays and
 label faces are not tone mapped. Markings (site parts, door decals, inside decals `cab.decals`) may give a printed
 face (`face`: a standard sign cut to its shape, a label with a sign and text, a rating plate;
-`engine/sticker-faces.js`); the signs and the CE marking are the standard SVGs in `vendor/signs/`. The working view's patterns are generated; with Render on, a
+`engine/sticker-faces.js`); the signs and the CE marking are the standard SVGs in `vendor/signs/`, loaded with CORS (a sandboxed microsite is an opaque origin: without it the canvas is tainted and WebGL refuses it). With Render on (either renderer) the enclosure door is drawn closed and solid whatever its toggles (`cabinet3d-view.js`). The working view's patterns are generated; with Render on, a
 preset that names a texture set (`set`) takes photographic maps instead (`engine/cabinet3d-pbr.js`,
 below).
 
@@ -286,7 +286,7 @@ else stands on it. Aircraft come from the user's model when the project names on
 (`engine/scenery-aircraft-model.js` draws them). `arrival` in scenery.js gives a taxi-in path by OSM
 way ids: `engine/arrival-sim.js` simulates it and the camera head tracking the tyres in turn,
 `engine/cabinet3d-arrival.js` plays it (Arrival section: timeline, chart, readout, the camera's
-view inset; line of sight against buildings, aircraft and terrain in `engine/arrival-occlusion.js`),
+view inset with its close button, kept across reloads as `?inset=0`; line of sight against buildings, aircraft and terrain in `engine/arrival-occlusion.js`),
 and `node tools/arrival-report.js projects/<id>` prints the engineering readout. With
 Render on, Motion plays the arrival (the sweep of the sector stays a choice in the Arrival
 section); the site frame's north follows from the project's home bearing (scenery.js `home`).

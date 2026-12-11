@@ -6,7 +6,9 @@ window.Wiring = window.Wiring || {};
 // and the panel's Arrival section shows the tyre, the head angle against the travel and the limit
 // switches, the needed rate and acceleration, the distance, the share of the frame the tyre
 // fills, and the run's peaks. A ring marks the tracked tyre, a line the sight from the lens, and an
-// inset in the corner of the view shows what the camera sees (its field, no post-processing).
+// inset in the corner of the view shows what the camera sees (its field, no post-processing);
+// its close button and the Arrival section's Camera view switch hide or show it, kept across
+// reloads (?inset=0, Wiring.cabinet3dChoice).
 // The Motion switch plays it (stage.motionDriver, taken by cabinet3d-site.js instead of the sweep;
 // the Arrival section can hand Motion back to the sweep); under reduced motion Motion shows the
 // still frame at the scrubbed time.
@@ -112,15 +114,33 @@ Wiring.cabinet3dArrival = (function () {
 
     // inset: the camera's own view
     const headCam = new THREE.PerspectiveCamera(2 * sight.halfV, sight.halfH / sight.halfV, 1000, 4e6);
-    let inset = true;
+    const choice = Wiring.cabinet3dChoice;
+    const INSET = { param: 'inset', key: 'iobuilder-c3d-inset' };
+    let inset = !(choice && choice.get(INSET.param, INSET.key, ['0', '1']) === '0');
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'c3d-inset-close';
+    closeBtn.title = 'Hide the camera view (Arrival > Camera view shows it again)';
+    closeBtn.setAttribute('aria-label', 'Hide the camera view');
+    closeBtn.innerHTML = '<i class="mdi mdi-close" aria-hidden="true"></i>';
+    closeBtn.hidden = true;
+    const viewBox = stage.renderer.domElement.parentElement;
+    if (viewBox) viewBox.appendChild(closeBtn);
     function drawInset() {
-      if (!inset || !active) return;
+      if (!inset || !active) {
+        closeBtn.hidden = true;
+        return;
+      }
       const r = stage.renderer;
       const size = r.getSize(new THREE.Vector2());
       const w = Math.round(Math.min(size.x * 0.34, 420));
       const h = Math.round(w / headCam.aspect);
       const x = size.x - w - 12;
       const y = 12;
+      // the close button in the inset's top right corner (CSS pixels from the view's bottom right)
+      closeBtn.style.right = `${size.x - x - w + 4}px`;
+      closeBtn.style.bottom = `${y + h - 26}px`;
+      closeBtn.hidden = false;
       ring.visible = true;
       // the camera looks out through its own window: only the surroundings, the sky and the lights
       let top = o.group;
@@ -329,14 +349,18 @@ Wiring.cabinet3dArrival = (function () {
       };
       b.setAttribute('aria-pressed', String(Number(b.dataset.arrivalSpeed) === speed));
     });
-    if (insetBtn) {
-      insetBtn.setAttribute('aria-pressed', 'true');
-      insetBtn.onclick = () => {
-        inset = !inset;
-        insetBtn.setAttribute('aria-pressed', String(inset));
-        stage.requestRender();
-      };
+    function setInset(value) {
+      inset = value;
+      if (insetBtn) insetBtn.setAttribute('aria-pressed', String(inset));
+      if (!inset) closeBtn.hidden = true;
+      if (choice) choice.keep(INSET.param, INSET.key, inset ? null : '0');
+      stage.requestRender();
     }
+    if (insetBtn) {
+      insetBtn.setAttribute('aria-pressed', String(inset));
+      insetBtn.onclick = () => setInset(!inset);
+    }
+    closeBtn.addEventListener('click', () => setInset(false));
     playBtn.disabled = reduced;
 
     const tyreLines = Object.entries(sm.perTyre).map(([k, v]) => `${k}: in view ${fmt(v.inView, 1)} s (${fmt(v.inViewNoBuildings, 1)} s without buildings), closest ${fmt(v.closest, 0)} m, up to ${fmt(v.fillAtClosest * 100, 0)} % of the frame height`);
@@ -366,6 +390,7 @@ Wiring.cabinet3dArrival = (function () {
         const k = stage.beforeRender.indexOf(refresh);
         if (k >= 0) stage.beforeRender.splice(k, 1);
         o.group.remove(g);
+        closeBtn.remove();
         box.hidden = true;
         if (stage.motionDriver === driver) stage.motionDriver = null;
         if (stage.reapply) stage.reapply();

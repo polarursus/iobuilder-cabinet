@@ -369,12 +369,14 @@ Wiring.cabinet3dRender = (function () {
           if (stage.cut && stage.cut.refresh) stage.cut.refresh();
         }
         say('');
+        if (stage.reapply) stage.reapply();
         stage.requestRender();
         return;
       }
       on = true;
       const mine = ++version;
       toggle.setAttribute('aria-pressed', 'true');
+      if (stage.reapply) stage.reapply();
       say('Loading the render passes, the sky, the textures and the site map');
       // the site map, its terrain, its orthophoto and the aircraft model, before the surroundings
       // are built (without the photo the ground keeps its texture sets)
@@ -429,6 +431,7 @@ Wiring.cabinet3dRender = (function () {
         if (mine !== version) return;
         on = false;
         toggle.setAttribute('aria-pressed', 'false');
+        if (stage.reapply) stage.reapply();
         say(`Render is off: ${err && err.message ? err.message : 'the render passes did not load'}`);
       });
     }

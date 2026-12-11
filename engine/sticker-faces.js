@@ -34,6 +34,9 @@ Wiring.stickerFaces = (function () {
   function image(name) {
     if (!images.has(name)) {
       const img = new Image();
+      // Loaded with CORS: in a sandboxed microsite (opaque origin) every file is cross-origin, and
+      // a sign drawn without it would taint the canvas, which WebGL then refuses to upload.
+      img.crossOrigin = 'anonymous';
       const entry = { img, ready: false, waiters: [] };
       img.onload = () => {
         entry.ready = true;

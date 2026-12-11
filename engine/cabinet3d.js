@@ -490,11 +490,15 @@ Wiring.cabinet3d = (function () {
     return { shell, door };
   }
 
-  // Draws the enclosure walls and the door solid or see-through (makeShell's two sets).
-  function shellLook(stage, solid) {
-    ['shell', 'door'].forEach((name) => stage.sections[name].traverse((o) => {
-      if (o.userData.look) o.visible = o.userData.look === (solid ? 'solid' : 'see');
-    }));
+  // Draws the enclosure walls and the door solid or see-through (makeShell's two sets); the door
+  // may differ from the walls (doorSolid, the rendered view's closed door).
+  function shellLook(stage, solid, doorSolid = solid) {
+    ['shell', 'door'].forEach((name) => {
+      const look = (name === 'door' ? doorSolid : solid) ? 'solid' : 'see';
+      stage.sections[name].traverse((o) => {
+        if (o.userData.look) o.visible = o.userData.look === look;
+      });
+    });
   }
 
   function makeLabel(spec) {

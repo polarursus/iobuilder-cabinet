@@ -41,6 +41,15 @@
 }
 .c3d .c3d-attrib[hidden] { display: none; }
 .c3d .c3d-attrib a { color: inherit; }
+/* Hides the rendered view's camera inset; placed on the inset's corner by cabinet3d-arrival.js. */
+.c3d .c3d-inset-close {
+  position: absolute; z-index: 3; width: 22px; height: 22px; padding: 0; display: grid; place-items: center;
+  border: 0; border-radius: 3px; background: rgba(255, 255, 255, 0.82); color: #2b3036; font-size: 16px; line-height: 1;
+  cursor: pointer;
+}
+.c3d .c3d-inset-close:hover { background: #fff; }
+.c3d .c3d-inset-close:focus-visible { outline: 2px solid #2b3036; outline-offset: 1px; }
+.c3d .c3d-inset-close[hidden] { display: none; }
 /* Own stacking context: CSS2DRenderer gives every label a z-index, the card must stay above. */
 .c3d .label-layer { position: absolute; top: 0; left: 0; z-index: 1; pointer-events: none; }
 .c3d .c3d-error { margin: 24px; color: var(--accent); font-family: var(--font-mono); font-size: 13px; }
