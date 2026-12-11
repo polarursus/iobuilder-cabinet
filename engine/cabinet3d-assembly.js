@@ -111,7 +111,7 @@ Wiring.cabinet3dAssembly = (function () {
       const prims = part.prims || [{ box: [local.min[0], local.max[0], local.min[1], local.max[1], local.min[2], local.max[2]] }];
       ctx.items.push({
         section: 'site', kind: 'site', ref: part.id, fill: part.colour || '#c9ced6', alpha: part.model ? Math.min(part.alpha === undefined ? 0.35 : part.alpha, 0.35) : part.alpha,
-        edges: part.edges, prims, frame: P.matrix, box, noBounds: part.frame === false, material: part.material,
+        edges: part.edges, prims, frame: P.matrix, box, noBounds: part.frame === false, material: part.material, face: part.face,
         meta: { kind: 'entry', ref: part.id, label: part.label || part.id, where: [where, part.moves].filter(Boolean).join(', '), size, note: [part.dims, part.note].filter(Boolean).join('; '), kicker: part.kicker || where, listGroup: 'site', moves: part.moves || '', layer: part.layer || '' }
       });
     });

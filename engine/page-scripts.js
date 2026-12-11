@@ -100,6 +100,7 @@ Wiring.pageScripts = [
   'engine/material-details.js',
   'engine/cabinet3d-pbr.js',
   'engine/cabinet3d-materials.js',
+  'engine/sticker-faces.js',
   'engine/assembly-geom.js',
   'engine/cabinet3d-air.js',
   'engine/cabinet3d-site.js',

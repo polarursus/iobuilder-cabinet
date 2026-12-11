@@ -167,6 +167,8 @@ Wiring.cabinet3dStep = (function () {
   // All models of one ref share a container next to its boxes; boxes point to it. place() works
   // in world coordinates, so the container undoes the world transform its parent has now (the
   // door group stands on its hinge line); it then follows the parent's later moves (the swing).
+  // An explode holder (cabinet3d-explode.js) may be lifted while the models load: the container
+  // undoes the frame under the holders, so it moves with the holder from its assembled place.
   function containerFor(targets) {
     const existing = targets[0].userData.model;
     if (existing) return existing;
@@ -176,8 +178,10 @@ Wiring.cabinet3dStep = (function () {
     group.userData.box = targets[0];
     group.visible = false;
     const parent = targets[0].parent;
-    parent.updateMatrixWorld(true);
-    parent.matrixWorld.clone().invert().decompose(group.position, group.quaternion, group.scale);
+    let base = parent;
+    while (base.userData.explodeHolder && base.parent) base = base.parent;
+    base.updateMatrixWorld(true);
+    base.matrixWorld.clone().invert().decompose(group.position, group.quaternion, group.scale);
     parent.add(group);
     targets.forEach((o) => { o.userData.model = group; });
     return group;

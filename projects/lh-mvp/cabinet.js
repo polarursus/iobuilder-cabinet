@@ -342,8 +342,8 @@ Wiring.cabinet = (function () {
       { ref: 'SF1', x: 470, y: 200, dia: 60, depth: 35, out: 47, note: 'emergency stop on the door, upper right, 800 mm above the ground: Schneider XB5AS8444 head out of the door with the D60 NOT-HALT legend plate ZBY9220 (as the PoC)' },
       // Markings on the door (CE technical file 11, warnings): ISO 7010 W012 electrical hazard on
       // the box, the rating plate with the CE marking.
-      { ref: 'sign-W012', decal: true, title: 'ISO 7010 W012 electrical hazard', x: 300, y: 95, w: 100, h: 88, fill: '#f2c200', note: 'yellow triangle with the lightning sign, 100 mm side, on the door top centre' },
-      { ref: 'rating-plate', decal: true, title: 'Rating plate with the CE marking (German / English)', x: 300, y: 655, w: 105, h: 74, fill: '#e3e6ea', note: 'manufacturer, designation, type, serial number, year, CE, supply, full-load current, short-circuit rating, IP, ambient range, mass, documents (CE technical file 11.3)' }
+      { ref: 'sign-W012', decal: true, face: { kind: 'warning', symbol: 'lightning' }, title: 'ISO 7010 W012 electrical hazard', x: 300, y: 95, w: 100, h: 88, fill: '#f2c200', note: 'yellow triangle with the lightning sign, 100 mm side, on the door top centre' },
+      { ref: 'rating-plate', decal: true, face: { kind: 'plate', title: 'Typenschild / Rating plate', ce: true, fields: ['Hersteller / Manufacturer', 'Bezeichnung / Designation', 'Typ / Type', 'Serien-Nr. / Serial no.', 'Baujahr / Year', 'Versorgung / Supply', 'Volllaststrom / Full-load current', 'Kurzschluss / SCCR', 'Schutzart / IP', 'Umgebung / Ambient', 'Masse / Mass', 'Dokumentation / Documents'] }, title: 'Rating plate with the CE marking (German / English)', x: 300, y: 655, w: 105, h: 74, fill: '#e3e6ea', note: 'manufacturer, designation, type, serial number, year, CE, supply, full-load current, short-circuit rating, IP, ambient range, mass, documents (CE technical file 11.3)' }
     ],
 
     // The factory rear lugs (the sun shield hangs on them); the base frame, the sun shield, the

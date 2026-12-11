@@ -194,7 +194,8 @@ foam (skin, cut cells, adhesive back, joint tape) and printed PPS (carbon grain)
 (`engine/surface-textures.js`) in both views and shape details from the primitive's frame on the
 geometry (`engine/material-details.js`); air paths are tinted supply blue and return red as
 materials (DECISIONS view-material-code). Data overlays and
-label faces are not tone mapped. The working view's patterns are generated; with Render on, a
+label faces are not tone mapped. Markings (site parts, door decals) may give a printed face
+(`face`: warning triangle with a symbol, text label, rating plate; `engine/sticker-faces.js`). The working view's patterns are generated; with Render on, a
 preset that names a texture set (`set`) takes photographic maps instead (`engine/cabinet3d-pbr.js`,
 below).
 

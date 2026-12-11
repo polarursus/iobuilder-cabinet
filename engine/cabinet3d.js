@@ -217,7 +217,8 @@ Wiring.cabinet3d = (function () {
 
   // Door items: depth reaches into the box behind the door; out (optional) reaches out of its
   // front face, which then is the mounting plane of the item's model (a button with its head
-  // outside). decal: a sign or plate on the outer face, t thick (default 0.6), in its fill.
+  // outside). decal: a sign or plate on the outer face, t thick (default 0.6), in its fill, with
+  // its printed face when it gives one (face, engine/sticker-faces.js).
   function layoutDoor(ctx) {
     const { cab, F } = ctx;
     cab.door.forEach((d) => {
@@ -227,7 +228,7 @@ Wiring.cabinet3d = (function () {
       if (d.decal) {
         const t = d.t || 0.6;
         ctx.items.push({
-          section: 'door', kind: 'entry', ref: d.ref, fill: d.fill || FILL.context, box: F.enc(d.x - w / 2, d.y - h / 2, w, h, F.D, F.D + t),
+          section: 'door', kind: 'entry', ref: d.ref, fill: d.fill || FILL.context, face: d.face, box: F.enc(d.x - w / 2, d.y - h / 2, w, h, F.D, F.D + t),
           meta: { kind: 'entry', ref: d.ref, label: d.title || d.ref, where: 'on the door, outside', size: [w, h, t], note: d.note, kicker: 'Marking', listGroup: 'outside' }
         });
         return;
@@ -419,6 +420,10 @@ Wiring.cabinet3d = (function () {
       if (item.shape !== 'cylinder' && Wiring.materialDetails) Wiring.materialDetails.tag(geo, 'box', {});
       obj = new THREE.Mesh(geo, Wiring.cabinet3dMaterials ? Wiring.cabinet3dMaterials.forItem(item) : material(`solid${item.fill}`, () => new THREE.MeshLambertMaterial({ color: item.fill })));
       obj.add(new THREE.LineSegments(edges, material('edge', () => new THREE.LineBasicMaterial({ color: EDGE, transparent: true, opacity: 0.7 }))));
+      if (item.face && Wiring.stickerFaces) {
+        const [w, h, d] = sizeOf(item.box);
+        obj.add(Wiring.stickerFaces.flatFace(item.face, w, h, 0, 0, d / 2));
+      }
     }
     obj.position.fromArray(centre(item.box));
     if (item.meta) obj.userData.meta = Object.assign({ fill: item.fill, ghost: item.style === 'ghost' }, item.meta);

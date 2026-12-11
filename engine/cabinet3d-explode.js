@@ -182,7 +182,13 @@ Wiring.cabinet3dExplode = (function () {
           if (lb.userData.section === 'site') lb.visible = !on && !!state.labels && stage.sections.site.visible;
         });
       }
-      labels.forEach((l) => { l.obj.visible = on && l.g.objects.some(partShown); });
+      // A label rides on the holder of its group's first shown part (a part of a hidden layer
+      // would hide it with its holder).
+      labels.forEach((l) => {
+        const i = l.g.objects.findIndex(partShown);
+        if (i >= 0 && l.obj.parent !== l.g.holders[i]) l.g.holders[i].add(l.obj);
+        l.obj.visible = on && i >= 0;
+      });
       all.forEach((g) => { if (g.rule.hide) g.holders.forEach((h) => { h.visible = !on; }); });
       if (note) {
         note.textContent = spec.note || 'air shown for the assembled parts';

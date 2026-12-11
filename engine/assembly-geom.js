@@ -20,6 +20,7 @@ window.Wiring = window.Wiring || {};
 //         (x, y) for 'z', (z, y) for 'x'
 //   tube  { points: [[x, y, z], ...], r, curve }          round section along the points, through
 //         them as a centripetal Catmull-Rom curve when curve is true (open ends)
+//   (a site item's face: the printed face of a marking, laid on its ring patches)
 //   mesh  { points: [[x, y, z], ...], faces: [[i, j, k(, l)], ...] }  triangles or quads by point
 //         index, for shapes the others cannot make (a view frustum); taken as open
 // Every geometry but tube and mesh is a closed solid; those two carry userData.open.
@@ -304,6 +305,16 @@ Wiring.assemblyGeom = (function () {
       if (item.edges !== false) mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 28), edgeMaterial()));
       group.add(mesh);
     }));
+    // A marking's printed face (sticker-faces.js) on the outer face of each of its ring patches.
+    if (item.face && Wiring.stickerFaces) {
+      item.prims.filter((spec) => spec.ring && spec.ring.phi).forEach((spec) => {
+        const face = Wiring.stickerFaces.ringFace(item.face, spec.ring);
+        if (spec.rotY) face.geometry.rotateY(spec.rotY * D2R);
+        if (spec.move) face.geometry.translate(spec.move[0], spec.move[1], spec.move[2]);
+        face.geometry.applyMatrix4(m);
+        group.add(face);
+      });
+    }
     if (item.meta) group.userData.meta = Object.assign({ fill: item.fill }, item.meta);
     return group;
   }
