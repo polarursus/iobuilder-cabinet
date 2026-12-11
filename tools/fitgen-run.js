@@ -34,9 +34,9 @@ async function ask(last) {
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   const q = (t) => new Promise((res) => rl.question(t, res));
   const o = Object.assign({}, DEFAULTS, last);
-  console.log('Problems: 1 supply  2 head  3 return  4 all');
+  console.log('Problems: 1 supply  2 head  3 return  4 all  5 supply2');
   const p = (await q(`Problem [${o.problem}]: `)).trim();
-  if (p) o.problem = { 1: 'supply', 2: 'head', 3: 'return', 4: 'all' }[p] || p;
+  if (p) o.problem = { 1: 'supply', 2: 'head', 3: 'return', 4: 'all', 5: 'supply2' }[p] || p;
   for (const k of ['q', 'pop', 'gens', 'seeds', 'share', 'mesh']) {
     const v = (await q(`${k} [${o[k]}]: `)).trim();
     if (v) o[k] = Number(v);

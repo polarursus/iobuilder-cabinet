@@ -64,6 +64,26 @@ if (fs.existsSync(path.join(xdir, 'parts.json'))) {
   });
 }
 
+// The printable pieces (projects/<id>/fittings/assemble.js): decimated into
+// cad/TOWER_FITGEN/pieces/; the holes Metal Industry drills with them.
+const pieces = [];
+let holes = [];
+const pdir = path.join(out, 'assembly');
+if (fs.existsSync(path.join(pdir, 'parts.json'))) {
+  fs.mkdirSync(path.join(ROOT, 'cad', dirRel, 'pieces'), { recursive: true });
+  JSON.parse(fs.readFileSync(path.join(pdir, 'parts.json'), 'utf8')).forEach((p) => {
+    const rel = `${dirRel}/pieces/${p.id}.glb`;
+    // Thin walls (the pane nozzle's slot) fall apart under a hard cut: keep at least 40 % of a
+    // piece's triangles.
+    const srcTris = (() => { const g = fs.readFileSync(path.join(pdir, `${p.id}.glb`)); const j = JSON.parse(g.slice(20, 20 + g.readUInt32LE(12)).toString('utf8')); return j.accessors[j.meshes[0].primitives[0].indices].count / 3; })();
+    const budget = p.id.includes('air') ? 60000 : Math.max(100000, Math.round(srcTris * 0.4));
+    execFileSync('/opt/blender/blender', ['-b', '--factory-startup', '--python', path.join(ROOT, 'tools', 'glb-reduce.py'), '--', path.join(pdir, `${p.id}.glb`), path.join(ROOT, 'cad', rel), String(budget)], { stdio: 'ignore' });
+    execFileSync('node', [path.join(ROOT, 'tools', 'model-index.js'), rel, `${p.note} (fittings/assemble.js, ${project})`], { stdio: 'inherit' });
+    pieces.push(Object.assign({}, p, { file: rel, bbox: glbBounds(path.join(ROOT, 'cad', rel)) }));
+  });
+  holes = JSON.parse(fs.readFileSync(path.join(pdir, 'holes.json'), 'utf8'));
+}
+
 const header = `window.Wiring = window.Wiring || {};
 
 // The evolved air fittings of the tower (written by tools/fitgen-publish.js from the designs of
@@ -94,6 +114,6 @@ if (supplyTag) {
   const sb = JSON.parse(fs.readFileSync(path.join(out, 'supply', supplyTag, 'best.json'), 'utf8'));
   law.kidneys = { q: sb.q, dp: sb.report.kidneys };
 }
-const body = `Wiring.fitgenParts = ${JSON.stringify(parts.map(({ report, ...p }) => Object.assign(p, { pieces: report.pieces, length: report.length })), null, 1)};\nWiring.fitgenLaw = ${JSON.stringify(law, null, 1)};\nWiring.fitgenTransfer = ${JSON.stringify(xfer, null, 1)};\n`;
+const body = `Wiring.fitgenParts = ${JSON.stringify(parts.map(({ report, ...p }) => Object.assign(p, { pieces: report.pieces, length: report.length })), null, 1)};\nWiring.fitgenLaw = ${JSON.stringify(law, null, 1)};\nWiring.fitgenTransfer = ${JSON.stringify(xfer, null, 1)};\nWiring.fitgenPieces = ${JSON.stringify(pieces, null, 1)};\nWiring.fitgenHoles = ${JSON.stringify(holes, null, 1)};\n`;
 fs.writeFileSync(path.join(ROOT, 'projects', project, 'fitgen.js'), header + body);
 console.log(`${parts.length} parts published to cad/${dirRel} and projects/${project}/fitgen.js`);

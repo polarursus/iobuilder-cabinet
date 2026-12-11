@@ -70,7 +70,10 @@ function manifoldGasket() {
 // bosses at two bridges near the outer wall.
 const GAL = { phi: [24, 336], flangeBot: FLOOR_Y + GASKET, flangeTop: FLOOR_Y + GASKET + FLANGE };
 const H = (phi) => 14 + 10 * Math.max(0, 1 - Math.abs(phi - 180) / 156);
-const GAL_SCREWS = [[152, 19], [152, 341], [166, 79], [166, 281]];
+// End tabs, then bosses at the head floor's kidney bridges (79, 281; 129 and 231 also clamp the
+// gallery's joints, so the window piece is held at both ends; the bridge at 180 lies under the
+// pane nozzle).
+const GAL_SCREWS = [[152, 19], [152, 341], [166, 79], [166, 281], [166, 129], [166, 231]];
 function galleryBody() {
   const { phi, flangeBot, flangeTop } = GAL;
   const channel = (x, y, z) => {
@@ -98,7 +101,7 @@ function galleryBody() {
 function galleryCuts() {
   return F.union(
     ...FLOOR_KID.map((s) => kidneyWin(s, 1, GAL.flangeBot - 1, GAL.flangeTop + 0.5)),
-    ...GAL_SCREWS.map(([r, p]) => F.upright(...F.polar(r, p), SCREW, GAL.flangeBot - 1, 960)));
+    ...GAL_SCREWS.map(([r, p]) => F.upright(...F.polar(r, p), SCREW, GAL.flangeBot - 1, GAL.flangeTop + H(p) + WALL + 1)));
 }
 function galleryGasket() {
   return F.subtract(F.arcSlab(R.in, R.out, FLOOR_Y, FLOOR_Y + GASKET, GAL.phi[0], GAL.phi[1]),
@@ -121,16 +124,17 @@ function headBranches(genes) {
   const top = GAL.flangeTop + H(180);
   const nozzle = branch({
     points: [cyl(151.5, 180, top - 6), cyl(151.5, 180, top + 6), [0, g.ys - 14, g.zs], [0, g.ys, g.zs]],
-    wall: WALL, normal: 'radial', ends: ['open', 'open'], samples: 10,
+    wall: WALL, across: [1, 0, 0], ends: ['open', 'open'], samples: 16,
     sections: [{ at: 0, a: Math.min(g.a0, 40), b: 13, n: 3 }, { at: 0.35, a: Math.min(g.a0, 40), b: 13, n: 3 }, { at: 0.85, a: g.w / 2, b: g.t / 2, n: 6 }, { at: 1, a: g.w / 2, b: g.t / 2, n: 6 }]
   });
   const pc = g.phc;
-  const camera = branch({
+  const cameraSpec = ({
     points: [cyl(141, pc, GAL.flangeTop + H(pc) / 2), cyl(118, pc + g.d1, GAL.flangeTop + 8), cyl(86, pc + g.d2, GAL.flangeTop + 8), cyl(84, pc + g.d2, FLOOR_Y - 12), cyl(84, pc + g.d3, 780), cyl(83, pc + g.d4, g.yo)],
     wall: WALL, normal: 'radial', ends: ['open', 'open'], samples: 10,
     sections: [{ at: 0, a: g.ac, b: g.bc, n: g.nc }]
   });
-  return { nozzle, camera };
+  const camera = branch(cameraSpec);
+  return { nozzle, camera, cameraSpec };
 }
 
 function gridFor(box, h) {
@@ -187,7 +191,7 @@ function build(h, genes) {
   return parts;
 }
 
-module.exports = { build, MAN_SCREWS, GAL_SCREWS, HOUSING_KID, FLOOR_KID, K };
+module.exports = { build, manifold, manifoldGasket, galleryBody, galleryCuts, galleryAir, galleryGasket, headBranches, gridFor, ring, MAN, GAL, H, MAN_SCREWS, GAL_SCREWS, HOUSING_KID, FLOOR_KID, K, R, WALL };
 
 if (require.main === module) {
   const fs = require('fs');

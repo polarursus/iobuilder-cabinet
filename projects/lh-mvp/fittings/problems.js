@@ -92,6 +92,58 @@ const supply = {
 };
 
 // ---------------------------------------------------------------------------------------------
+// Supply in two branches: from the stub one riser each way round the annulus, each with half
+// the flow, into the two ends of the manifold under the housing (fittings/transfer.js: phi
+// 121..239, floor at Y 811.7), entering its floor at phi 128 and 232. The branches mirror each
+// other about phi 0; both are checked against the space.
+const supply2 = {
+  id: 'supply2', frame: 'stationary',
+  genes: [
+    { id: 'f1', lo: 0.1, hi: 0.9 }, { id: 'f2', lo: 0.1, hi: 0.9 },
+    { id: 'y1', lo: 640, hi: 790 }, { id: 'y2', lo: 640, hi: 790 },
+    { id: 'r1', lo: 118, hi: 145 }, { id: 'r2', lo: 118, hi: 145 },
+    { id: 'a1', lo: 12, hi: 48 }, { id: 'b1', lo: 6, hi: 16 }, { id: 'n1', lo: 1.1, hi: 4 },
+    { id: 'a2', lo: 12, hi: 48 }, { id: 'b2', lo: 6, hi: 16 }, { id: 'n2', lo: 1.1, hi: 4 },
+    { id: 'a3', lo: 10, hi: 30 }, { id: 'b3', lo: 6, hi: 12 }, { id: 'n3', lo: 1.1, hi: 4 },
+    { id: 'rEnd', lo: 140, hi: 152 }
+  ],
+  // The two branches' specs (s = 1 right, -1 left).
+  specs(x) {
+    const g = named(this.genes, x);
+    const [f1, f2] = sorted(g.f1, g.f2);
+    const [y1, y2] = sorted(g.y1, g.y2);
+    const side = (s) => {
+      const PE = 128;
+      const points = [
+        cyl(174, 0, 623.7), cyl(150, 0, 623.7), cyl(140, s * 14, 630),
+        cyl(g.r1, s * f1 * PE, y1), cyl(g.r2, s * f2 * PE, y2),
+        cyl(g.rEnd, s * (PE - 3), 796), cyl(g.rEnd, s * PE, 812)
+      ];
+      return {
+        points, wall: PRINT.wall, normal: 'radial', ends: ['open', 'open'], samples: 12,
+        sections: [{ at: 0, a: 48, b: 48, n: 2 }, { at: 12 / 520, a: 48, b: 48, n: 2 }, { at: 0.08, a: g.a1, b: g.b1, n: g.n1 }, { at: 0.5, a: g.a2, b: g.b2, n: g.n2 }, { at: 0.92, a: g.a3, b: g.b3, n: g.n3 }, { at: 1, a: g.a3, b: g.b3, n: g.n3 }]
+      };
+    };
+    return { right: side(1), left: side(-1) };
+  },
+  build(x) {
+    const sp = this.specs(x);
+    return [{ id: 'supply-right', frame: 'stationary', br: branch(sp.right), skip: [40, 0] }, { id: 'supply-left', frame: 'stationary', br: branch(sp.left), skip: [40, 0] }];
+  },
+  evaluate(x, ctx) {
+    const parts = this.build(x);
+    const r = L.branchLoss(parts[0].br, ctx.q / 2, { exit: false });
+    const end = parts[0].br.samples[parts[0].br.samples.length - 1];
+    const vEnd = ctx.q / 2 / 3600 / (L.sectionArea(end.a, end.b, end.n) * 1e-6);
+    // Into the manifold's end (a turn), then the stub's split (a tee, about one dynamic head).
+    const dpJoin = 1.0 * 0.5 * L.AIR.rho * vEnd * vEnd;
+    const pen = penalties(parts, ctx.space);
+    const dp = r.dp + dpJoin;
+    return { f: dp + pen.p, report: { dp: +dp.toFixed(1), branch: +r.dp.toFixed(1), join: +dpJoin.toFixed(1), vMax: +r.vMax.toFixed(2), parts: pen.rep, penalty: +pen.p.toFixed(1) } };
+  }
+};
+
+// ---------------------------------------------------------------------------------------------
 // Head: gallery over the head floor kidneys (r 144..159, head phi 30.5..329.5), the nozzle to the
 // pane slot and the camera branch. The air comes in over the housing kidneys, at head phi
 // 131 - theta .. 229 - theta for the head turned by theta.
@@ -217,4 +269,4 @@ const ret = {
   }
 };
 
-module.exports = { supply, head, return: ret, overlapDeg, cyl, MANIFOLD, KID, THETAS, FLOOR };
+module.exports = { supply, supply2, head, return: ret, overlapDeg, cyl, MANIFOLD, KID, THETAS, FLOOR };

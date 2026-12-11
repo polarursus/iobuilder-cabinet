@@ -178,7 +178,23 @@ Wiring.siteParts.fit = (function () {
       });
     });
   }
-  list.push({
+  // The printable supply pieces (fittings/assemble.js) take the place of the evolved riser, its
+  // stub and the platform manifold; the supply air through them shows on the Air path layer.
+  const pcs = Wiring.fitgenPieces || [];
+  if (pcs.length) {
+    list.forEach((p) => {
+      if (['fitgen-supply-riser', 'fitgen-xfer-manifold', 'fitgen-xfer-air-stationary', 'fitgen-xfer-gallery', 'fitgen-head-camera', 'fitgen-return-collector', 'fit-return-stub'].includes(p.id)) Object.assign(p, { layer: 'earlier-fittings', kicker: 'Superseded by the printable pieces' });
+    });
+    pcs.forEach((e) => {
+      const air = e.id.includes('air');
+      list.push({
+        id: `piece-${e.id}`, group: e.frame === 'rotating' ? 'head' : 'tower', moves: e.frame, lift: P.dz,
+        model: { file: e.file }, bbox: e.bbox, material: e.material, colour: e.colour, kicker: air ? 'Air path' : 'Printable piece (H2D)',
+        label: air ? 'Air path: the supply from the hose stub through both branches' : `Printed piece ${e.id} (${e.material === 'pps-return' ? 'red' : 'blue'} ASA)`, dims: e.note, layer: air ? 'air-path' : undefined
+      });
+    });
+  }
+  if (!pcs.length) list.push({
     id: 'fitgen-supply-stub', group: 'tower', moves: 'stationary', material: 'pps-supply', colour: blue, kicker: 'Evolved air fitting',
     label: 'Supply stub D100 x 2 (blue ASA) through the D120 opening, the hose slides on it',
     dims: `D${2 * hp.tower.stubOut} x ${hp.tower.stubOut - hp.tower.stubIn} at Y ${hp.towerY}, r 170..${hp.tower.end}; the riser's socket takes it inside the lining`,

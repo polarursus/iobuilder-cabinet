@@ -3,7 +3,7 @@
 // exponent n: 2 = ellipse, large = rectangle) that changes along it, with a wall. The section's
 // normal follows a hint: 'radial' (away from the Y axis, so a duct in an annulus keeps its
 // depth radial), 'up' (+Y) or a fixed vector. Several branches join by a smooth union.
-//   branch({ points, sections: [{ at, a, b, n }], wall, normal, ends: ['open'|'closed', ...], samples })
+//   branch({ points, sections: [{ at, a, b, n }], wall, normal, across, ends: ['open'|'closed', ...], samples })
 //   field(branches, { h, margin, blend }) -> { grid, air, outer } distance-like fields (mm,
 //     negative inside) on a grid; the wall material is max(outer, -air).
 'use strict';
@@ -55,6 +55,13 @@ function branch(spec) {
   }
   const samples = pts.map((p, i) => {
     const t = norm(sub(pts[Math.min(i + 1, pts.length - 1)], pts[Math.max(i - 1, 0)]));
+    // spec.across: the section's width (a) kept along that direction (a nozzle turning in one
+    // plane keeps its slot level).
+    if (spec.across) {
+      const nvA = norm(cross(spec.across, t));
+      const secA = sectionAt(spec.sections, L > 0 ? len[i] / L : 0);
+      return { p, s: len[i], t, nv: nvA, bv: cross(t, nvA), a: secA.a, b: secA.b, n: secA.n };
+    }
     const hint = normalHint(spec.normal || 'radial', p);
     const hp = sub(hint, t.map((v) => v * dot(hint, t)));
     const m = Math.hypot(...hp);
@@ -145,15 +152,17 @@ function field(branches, opts) {
   branches.forEach((br) => {
     const bAir = new Float32Array(nx * ny * nz).fill(BIG);
     const bOut = new Float32Array(nx * ny * nz).fill(BIG);
+    // Distance to the spine of the segment that set the cell (the nearest one wins).
+    const bSpine = new Float32Array(nx * ny * nz).fill(BIG);
     const S = br.samples;
     const first = S[0];
     const last = S[S.length - 1];
-    // At the branch's ends an open end lets the air out past the end plane (the wall stops
-    // there), a closed end keeps the wall across it. Between segments each runs ov past the
-    // joint, so the union has no seam (a min of touching pieces is zero on their shared face).
+    // A cell takes the section of the segment whose spine passes nearest to it (within a sweep
+    // this is the cross-section the cell lies in; joints and bends need no caps). At the branch's
+    // ends an open end lets the air out past the end plane (the wall stops there), a closed end
+    // keeps the wall across it.
     const airOff = [br.ends[0] === 'closed' ? 0 : h + 1, br.ends[1] === 'closed' ? 0 : h + 1];
     const wallOff = [br.ends[0] === 'closed' ? br.wall : 0, br.ends[1] === 'closed' ? br.wall : 0];
-    const ov = 2 * h;
     for (let i = 0; i + 1 < S.length; i++) {
       const isFirst = i === 0;
       const isLast = i + 2 === S.length;
@@ -163,10 +172,12 @@ function field(branches, opts) {
       const segL = Math.hypot(ab[0], ab[1], ab[2]);
       if (segL < 1e-9) continue;
       const e = ab.map((v) => v / segL);
-      // The segment's own frame (the mean of its ends: segments are short); the section changes
-      // along it, so neighbouring segments meet without a step.
-      const nv = norm([0, 1, 2].map((j) => A.nv[j] + B.nv[j]));
-      const bv = norm([0, 1, 2].map((j) => A.bv[j] + B.bv[j]));
+      // The section and its frame change along the segment, so neighbouring segments meet
+      // without a step.
+      const nvA = A.nv;
+      const bvA = A.bv;
+      const dnv = [0, 1, 2].map((j) => B.nv[j] - A.nv[j]);
+      const dbv = [0, 1, 2].map((j) => B.bv[j] - A.bv[j]);
 
       const r = Math.max(A.a, A.b, B.a, B.b) + br.wall + 3 * h;
       const l0 = [0, 1, 2].map((j) => Math.max(0, Math.floor((Math.min(A.p[j], B.p[j]) - r - origin[j]) / h)));
@@ -185,18 +196,35 @@ function field(branches, opts) {
             const px = dx - e[0] * t;
             const py = dy - e[1] * t;
             const pz = dz - e[2] * t;
-            const u = px * bv[0] + py * bv[1] + pz * bv[2];
-            const v = px * nv[0] + py * nv[1] + pz * nv[2];
-            const rho = Math.hypot(u, v);
+            // The frame turns from one end's to the other's along the segment.
             const f = t / segL;
-            const d = rho - radiusToward(A.a + (B.a - A.a) * f, A.b + (B.b - A.b) * f, A.n + (B.n - A.n) * f, u, v);
-            const bs = -along;
-            const be = along - segL;
-            const dAir = Math.max(d, bs - (isFirst ? airOff[0] : ov), be - (isLast ? airOff[1] : ov));
-            const dOut = Math.max(d - br.wall, bs - (isFirst ? wallOff[0] : ov), be - (isLast ? wallOff[1] : ov));
+            const bx = bvA[0] + dbv[0] * f;
+            const by = bvA[1] + dbv[1] * f;
+            const bz = bvA[2] + dbv[2] * f;
+            const nx2 = nvA[0] + dnv[0] * f;
+            const ny2 = nvA[1] + dnv[1] * f;
+            const nz2 = nvA[2] + dnv[2] * f;
+            const lb = Math.hypot(bx, by, bz) || 1;
+            const ln = Math.hypot(nx2, ny2, nz2) || 1;
+            const u = (px * bx + py * by + pz * bz) / lb;
+            const v = (px * nx2 + py * ny2 + pz * nz2) / ln;
             const c = ii + nx * (jj + ny * k);
-            if (dAir < bAir[c]) bAir[c] = dAir;
-            if (dOut < bOut[c]) bOut[c] = dOut;
+            const spine = Math.hypot(px, py, pz);
+            if (spine >= bSpine[c]) continue;
+            bSpine[c] = spine;
+            const rho = Math.hypot(u, v);
+            const sa = A.a + (B.a - A.a) * f;
+            const sb = A.b + (B.b - A.b) * f;
+            const sn = A.n + (B.n - A.n) * f;
+            const d = rho - radiusToward(sa, sb, sn, u, v);
+            // The outer face is the section grown by the wall on both half-widths, so a flat wide
+            // section keeps the wall's thickness on its long sides too.
+            let dAir = d;
+            let dOut = rho - radiusToward(sa + br.wall, sb + br.wall, sn, u, v);
+            if (isFirst && along < 0) { dAir = Math.max(dAir, -along - airOff[0]); dOut = Math.max(dOut, -along - wallOff[0]); }
+            if (isLast && along > segL) { dAir = Math.max(dAir, along - segL - airOff[1]); dOut = Math.max(dOut, along - segL - wallOff[1]); }
+            bAir[c] = dAir;
+            bOut[c] = dOut;
           }
         }
       }
