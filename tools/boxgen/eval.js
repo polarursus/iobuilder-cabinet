@@ -3,6 +3,7 @@
 // (link temperatures and flows, the air next to the devices, the spread of the air temperature
 // in the device layer in front of the mounting plate).
 //   evaluate(W, v, dir, { cell, threads, maxIter }) -> Promise<{ runs: { <case>: digest }, grid }>
+//   fieldSpread(stem, grid, siteBox), deviceLayer(W, layerZ): the same spread on any run's field
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -66,24 +67,26 @@ function solve(args) {
   });
 }
 
-// Spread of the air temperature in the device layer (enclosure z below layerZ: from the plate
-// to the front of the deepest devices) from the run's 3D field.
-function spread(stem, res, W, layerZ) {
+// Spread of the air temperature over the air cells of a run's 3D field inside a site box
+// [x0, x1, y0, y1, z0, z1] (grid: nx, ny, nz, h, origin).
+function fieldSpread(stem, g, box) {
   const fj = JSON.parse(fs.readFileSync(`${stem}.field.json`, 'utf8'));
   const bin = fs.readFileSync(`${stem}.field.bin`);
-  const g = res.grid;
-  const nb = (g.n + 7) >> 3;
+  const n = g.nx * g.ny * g.nz;
+  const nb = (n + 7) >> 3;
   const tLo = fj.tLo !== undefined ? fj.tLo : fj.t[0];
   const tHi = fj.tHi !== undefined ? fj.tHi : fj.t[1];
-  const B = W.site.box;
-  const xMax = layerZ - B.d / 2;
   const ts = [];
   let o = nb;
-  for (let c = 0; c < g.n; c++) {
+  for (let c = 0; c < n; c++) {
     if (!(bin[c >> 3] & (1 << (c & 7)))) continue;
     const i = c % g.nx;
+    const j = Math.floor(c / g.nx) % g.ny;
+    const k = Math.floor(c / (g.nx * g.ny));
     const x = g.origin[0] + (i + 0.5) * g.h;
-    if (x < xMax) ts.push(tLo + (bin[o] / 255) * (tHi - tLo));
+    const y = g.origin[1] + (j + 0.5) * g.h;
+    const z = g.origin[2] + (k + 0.5) * g.h;
+    if (x >= box[0] && x < box[1] && y >= box[2] && y < box[3] && z >= box[4] && z < box[5]) ts.push(tLo + (bin[o] / 255) * (tHi - tLo));
     o += 4;
   }
   ts.sort((a, b) => a - b);
@@ -92,6 +95,14 @@ function spread(stem, res, W, layerZ) {
   const p = (q) => ts[Math.min(ts.length - 1, Math.floor(q * ts.length))];
   return { mean, sd, p05: p(0.05), p95: p(0.95), cells: ts.length };
 }
+
+// The device layer of the box: from the plate to the front of the deepest devices (enclosure z
+// below layerZ), site x below layerZ - d/2.
+const deviceLayer = (W, layerZ) => {
+  const B = W.site.box;
+  return [-B.d / 2, layerZ - B.d / 2, B.base, B.y1, B.z0, B.z1];
+};
+const spread = (stem, res, W, layerZ) => fieldSpread(stem, res.grid, deviceLayer(W, layerZ));
 
 function digest(s, sp) {
   const L = Object.fromEntries((s.links || []).map((l) => [l.name, l]));
@@ -124,4 +135,4 @@ async function evaluate(W, v, dir, opts) {
   return out;
 }
 
-module.exports = { evaluate };
+module.exports = { evaluate, fieldSpread, deviceLayer };

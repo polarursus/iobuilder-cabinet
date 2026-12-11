@@ -8,7 +8,8 @@
 // and with --png review images of the materials on the slice planes.
 //   node tools/sim-export.js [--project lh-mvp] [--cell 4] [--png]
 // What-if geometry: --option key=value (repeatable, Wiring.siteSimOptions of the config) with
-// --tag name writes grid-<h>mm-<name>.* only (runs.json stays).
+// --tag name writes grid-<h>mm-<name>.* only (runs.json stays). --dir <folder> writes the grid
+// and runs.json there instead of the project's sim folder (a what-if study of its own).
 'use strict';
 
 const fs = require('fs');
@@ -20,12 +21,13 @@ const FP = require('./lib/sim-geometry.js');
 const ROOT = SP.ROOT;
 
 function args(argv) {
-  const o = { project: null, cell: 4, png: false, options: {}, tag: '' };
+  const o = { project: null, cell: 4, png: false, options: {}, tag: '', dir: null };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--project') o.project = argv[++i];
     else if (argv[i] === '--cell') o.cell = Number(argv[++i]);
     else if (argv[i] === '--png') o.png = true;
     else if (argv[i] === '--tag') o.tag = argv[++i];
+    else if (argv[i] === '--dir') o.dir = path.resolve(argv[++i]);
     else if (argv[i] === '--option') {
       const [k, v] = argv[++i].split('=');
       o.options[k] = Number.isFinite(Number(v)) ? Number(v) : v;
@@ -124,7 +126,7 @@ function main() {
   if (!(o.cell >= 3 && o.cell <= 8)) throw new Error('--cell must be 3..8 mm');
   const W = loadProject(entry, o.options);
   const cfg = W.siteSim;
-  const dir = path.join(ROOT, entry.sim.dir);
+  const dir = o.dir || path.join(ROOT, entry.sim.dir);
   fs.mkdirSync(dir, { recursive: true });
   const t0 = Date.now();
   const G = require('./lib/sim-grid.js');

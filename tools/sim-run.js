@@ -120,7 +120,7 @@ async function runOne(ctx, id, threads) {
 
 async function runMany(ctx, ids) {
   const jobs = Math.max(1, Math.min(ctx.jobs, ids.length));
-  const threads = Math.floor(MAX_THREADS / jobs);
+  const threads = ctx.threads || Math.floor(MAX_THREADS / jobs);
   const queue = ids.slice();
   const done = [];
   await Promise.all(Array.from({ length: jobs }, async () => {
@@ -242,7 +242,13 @@ async function main() {
   }
 }
 
-main().catch((err) => {
-  console.error(`sim-run: ${err.message}`);
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch((err) => {
+    console.error(`sim-run: ${err.message}`);
+    process.exit(1);
+  });
+}
+
+// For other runners (tools/boxgen-run.js): runMany(ctx, ids) with ctx { dir (grid-<h>mm.json,
+// runs.json), cell, coarse, jobs, threads? }.
+module.exports = { runMany };

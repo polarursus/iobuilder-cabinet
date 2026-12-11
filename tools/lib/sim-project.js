@@ -13,12 +13,15 @@ function registry() {
   return JSON.parse(text.slice(text.indexOf('{', text.indexOf('Wiring.projectRegistry')), text.lastIndexOf('}') + 1));
 }
 
-// options: what-if settings for the sim config, read by it as Wiring.siteSimOptions.
+// options: what-if settings for the sim config, read by it as Wiring.siteSimOptions; a
+// boxVariant given as a path is read from that JSON file (a tools/boxgen layout variant).
 function loadProject(entry, options) {
   process.env.CABINET_PROJECT = path.join('projects', entry.id);
   const M = require('./modules.js');
   global.Wiring = global.Wiring || {};
-  global.Wiring.siteSimOptions = Object.assign({}, options || {});
+  const o = Object.assign({}, options || {});
+  if (typeof o.boxVariant === 'string' && o.boxVariant) o.boxVariant = JSON.parse(fs.readFileSync(path.resolve(ROOT, o.boxVariant), 'utf8'));
+  global.Wiring.siteSimOptions = o;
   const engine3d = ['shell-sections.js', 'cabinet3d-assembly.js', 'model.js', 'cabinet-calc.js', 'cabinet3d.js', 'sun-position.js'];
   const files = entry.files.filter((f) => !/^(project|parts|site|thermal)\.js$/.test(f));
   const W = M.load(['heat-network.js', 'cfd-props.js'].concat(files, engine3d, [entry.sim.config]));

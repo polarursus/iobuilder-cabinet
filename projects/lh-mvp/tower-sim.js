@@ -153,12 +153,18 @@ Wiring.siteSim = (function () {
   const optJson = (v) => (typeof v === 'string' && v ? JSON.parse(v) : v || {});
   const PLACE = optJson(OPT.boxPlace);
   const SHIFT = optJson(OPT.boxShift);
+  // What-if layout (sim-export --option boxVariant=<file.json>, a variant of tools/boxgen/
+  // layout.js written by tools/boxgen-run.js): its items in place of the drawn ones, its cold
+  // supply duct (cold.body: the duct, the booster stack, the filter cassette and the riser when
+  // the hose stands outside the unit outlet's height; cold.mouth: the open face at the outlet),
+  // and only the box fans and the baffle it keeps.
+  const VAR = OPT.boxVariant && typeof OPT.boxVariant === 'object' ? OPT.boxVariant : null;
   let layoutItems = null;
   function boxItems() {
     if (!layoutItems) {
-      if (!Wiring.cabinet3d || !Wiring.cabinetCalc) throw new Error('tower-sim: the 3D cabinet layout modules are not loaded');
-      const model = Wiring.cabinet3d.layout(Wiring.cabinet, Wiring.cabinetCalc.compute(Wiring.cabinet), Wiring.data.devices);
-      layoutItems = model.items.filter((it) => it.box && it.section !== 'site' && it.section !== 'wires').map((it) => {
+      if (!VAR && (!Wiring.cabinet3d || !Wiring.cabinetCalc)) throw new Error('tower-sim: the 3D cabinet layout modules are not loaded');
+      const list = VAR ? VAR.items : Wiring.cabinet3d.layout(Wiring.cabinet, Wiring.cabinetCalc.compute(Wiring.cabinet), Wiring.data.devices).items;
+      layoutItems = list.filter((it) => it.box && it.section !== 'site' && it.section !== 'wires').map((it) => {
         const p = it.ref && PLACE[it.ref];
         const d = it.ref && SHIFT[it.ref];
         if (p) return Object.assign({}, it, { box: { min: [p[0], p[2], p[4]], max: [p[1], p[3], p[5]] } });
@@ -178,6 +184,16 @@ Wiring.siteSim = (function () {
     const it = boxItems().find((x) => x.ref === ref);
     if (!it) throw new Error(`tower-sim: no ${ref} in the cabinet layout`);
     return siteBox(it.box);
+  };
+  const hasItem = (ref) => boxItems().some((x) => x.ref === ref);
+  // Site box of an enclosure box [x0, x1, y0, y1, z0, z1].
+  const encSite = (b) => siteBox({ min: [b[0], b[2], b[4]], max: [b[1], b[3], b[5]] });
+  const coldDuct = () => (VAR ? encSite(VAR.cold.body[0]) : itemBox('cold-duct'));
+  // Height of the conduit stub's axis: the drawn port, or the variant's flange.
+  const conduitY = () => {
+    if (!VAR) return S.ports.conduit.boxY;
+    const cf = itemBox('conduit-flange');
+    return (cf[2] + cf[3]) / 2;
   };
   const clipIn = (b) => {
     const c = b.map((v, k) => (k % 2 ? Math.min(v, boxIn[k]) : Math.max(v, boxIn[k])));
@@ -234,9 +250,9 @@ Wiring.siteSim = (function () {
         const v = itemBox(ref);
         return { box: [v[0], v[1], y0, y0 + deep, v[4], v[5]] };
       });
-      const g3 = itemBox('GQ3');
+      const g3 = hasItem('GQ3') ? itemBox('GQ3') : null;
       // -GQ3 gets a cut-out only where it sits on the wall.
-      const fanCut = g3[5] > z1 - deep ? [{ box: [g3[0] - 10, g3[1] + 10, g3[2] - 10, g3[3] + 10, z1 - deep, z1] }] : [];
+      const fanCut = g3 && g3[5] > z1 - deep ? [{ box: [g3[0] - 10, g3[1] + 10, g3[2] - 10, g3[3] + 10, z1 - deep, z1] }] : [];
       out.push({ carve: [hole('EC1-ret'), hole('EC1-cold')].concat(fanCut, vents), label: 'Lining cut-outs (unit, breathers, -GQ3 on the wall)' });
     }
     // Parts by layout kind, in layout order (a later part paints over an earlier one).
@@ -251,42 +267,24 @@ Wiring.siteSim = (function () {
       groups.get(id).prims.push(it.kind === 'plate' ? { box: b, grow: 'lo' } : { box: b });
     });
     groups.forEach((g, id) => out.push({ paint: g.prims, material: g.material, label: id, part: id }));
-    // Booster suction duct: 2 mm plastic walls round its inside (placeholder), the far end
-    // closed by the booster, the left end closed under the riser. The riser stands on the duct
-    // (its top wall left open under it) and is open only on its face towards the unit, over the
-    // height of the unit's cold outlet.
-    const d = itemBox('cold-duct');
-    const r = itemBox('cold-duct-riser');
-    const c = itemBox('EC1-cold');
+    // Booster suction duct and riser (drawn, or the layout variant's).
+    const d = coldDuct();
     const w = 2;
-    const top = [{ box: [d[0] - w, d[1] + w, d[3], d[3] + w, d[4], r[4]], grow: 'hi' }];
-    if (r[0] > d[0]) top.push({ box: [d[0] - w, r[0], d[3], d[3] + w, r[4], d[5] + w], grow: 'hi' });
-    if (r[1] < d[1]) top.push({ box: [r[1], d[1] + w, d[3], d[3] + w, r[4], d[5] + w], grow: 'hi' });
-    out.push({ paint: top.concat([
-      { box: [d[0] - w, d[1] + w, d[2] - w, d[2], d[4], d[5]], grow: 'lo' },
-      { box: [d[1], d[1] + w, d[2] - w, d[3] + w, d[4], d[5]], grow: 'hi' },
-      { box: [d[0] - w, d[0], d[2] - w, d[3] + w, d[4], d[5]], grow: 'lo' },
-      { box: [d[0] - w, d[1] + w, d[2] - w, d[3] + w, d[5], d[5] + w], grow: 'hi' },
-      { box: [r[0] - w, r[0], r[2], r[3] + w, r[4] - w, r[5] + w], grow: 'lo' },
-      { box: [r[1], r[1] + w, r[2], r[3] + w, r[4] - w, r[5] + w], grow: 'hi' },
-      { box: [r[0] - w, r[1] + w, r[3], r[3] + w, r[4] - w, r[5] + w], grow: 'hi' },
-      { box: [r[0] - w, r[1] + w, r[2], r[3] + w, r[4] - w, r[4]], grow: 'lo' },
-      { box: [r[0] - w, r[1] + w, r[2], c[2], r[5], r[5] + w], grow: 'hi' }
-    ]), material: 'plastic', label: 'Booster suction duct and riser (2 mm, placeholder)', part: 'box-cold-duct' });
+    if (VAR) out.push(...variantColdSteps(d, w));
+    else out.push(drawnColdStep(d, w));
     const g1 = itemBox('GQ1');
     const g4 = itemBox('GQ4');
     const fans = [
       { box: [Math.min(g1[0], g4[0], d[0] - w - 1), Math.max(g1[1], g4[1], d[1] + w + 1), Math.min(g1[2], g4[2], d[2] - w - 1), Math.max(g1[3], g4[3], d[3] + w + 1), B.z0 - 1, d[4]] },
-      { box: itemBox('GQ2') },
-      { box: itemBox('GQ3') },
+      ...['GQ2', 'GQ3'].filter(hasItem).map((ref) => ({ box: itemBox(ref) })),
       { box: eb3Body() }
     ];
     out.push({ force: fans, material: 'port', label: 'Fans -GQ1 and -GQ4 (booster pair, closes the duct), -GQ2, -GQ3, heater -EB3' });
     // Baffle between the unit's cold outlet and its intake (printed).
-    out.push({ paint: [{ box: itemBox('cold-baffle') }], material: 'plastic', label: 'Cold air baffle', part: 'box-cold-baffle' });
+    if (!VAR || VAR.baffle) out.push({ paint: [{ box: itemBox('cold-baffle') }], material: 'plastic', label: 'Cold air baffle', part: 'box-cold-baffle' });
     // Conduit stub inside the box: its air is the end of the conduit link.
     const cf = itemBox('conduit-flange');
-    out.push({ force: [{ cyl: { r: (cf[1] - cf[0]) / 2, a: [0, S.ports.conduit.boxY, B.z0 - 2], b: [0, S.ports.conduit.boxY, cf[5]] } }], material: 'port', label: 'Conduit stub inside the box' });
+    out.push({ force: [{ cyl: { r: (cf[1] - cf[0]) / 2, a: [0, conduitY(), B.z0 - 2], b: [0, conduitY(), cf[5]] } }], material: 'port', label: 'Conduit stub inside the box' });
     // Climate unit openings in the far wall (cabinet.js, from the unit's cut-out drawing).
     const open = (ref) => {
       const o = itemBox(ref);
@@ -304,6 +302,52 @@ Wiring.siteSim = (function () {
       { box: [ec[0], ec[1], ec[2], ec[3], z1, z1 + 20] }
     ], material: 'shaded', only: ['outside'], label: 'Shaded outside the box walls' });
     return out;
+  }
+
+  // The drawn booster suction duct: 2 mm plastic walls round its inside (placeholder), the far
+  // end closed by the booster, the left end closed under the riser. The riser stands on the duct
+  // (its top wall left open under it) and is open only on its face towards the unit, over the
+  // height of the unit's cold outlet.
+  function drawnColdStep(d, w) {
+    const r = itemBox('cold-duct-riser');
+    const c = itemBox('EC1-cold');
+    const top = [{ box: [d[0] - w, d[1] + w, d[3], d[3] + w, d[4], r[4]], grow: 'hi' }];
+    if (r[0] > d[0]) top.push({ box: [d[0] - w, r[0], d[3], d[3] + w, r[4], d[5] + w], grow: 'hi' });
+    if (r[1] < d[1]) top.push({ box: [r[1], d[1] + w, d[3], d[3] + w, r[4], d[5] + w], grow: 'hi' });
+    return { paint: top.concat([
+      { box: [d[0] - w, d[1] + w, d[2] - w, d[2], d[4], d[5]], grow: 'lo' },
+      { box: [d[1], d[1] + w, d[2] - w, d[3] + w, d[4], d[5]], grow: 'hi' },
+      { box: [d[0] - w, d[0], d[2] - w, d[3] + w, d[4], d[5]], grow: 'lo' },
+      { box: [d[0] - w, d[1] + w, d[2] - w, d[3] + w, d[5], d[5] + w], grow: 'hi' },
+      { box: [r[0] - w, r[0], r[2], r[3] + w, r[4] - w, r[5] + w], grow: 'lo' },
+      { box: [r[1], r[1] + w, r[2], r[3] + w, r[4] - w, r[5] + w], grow: 'hi' },
+      { box: [r[0] - w, r[1] + w, r[3], r[3] + w, r[4] - w, r[5] + w], grow: 'hi' },
+      { box: [r[0] - w, r[1] + w, r[2], r[3] + w, r[4] - w, r[4]], grow: 'lo' },
+      { box: [r[0] - w, r[1] + w, r[2], c[2], r[5], r[5] + w], grow: 'hi' }
+    ]), material: 'plastic', label: 'Booster suction duct and riser (2 mm, placeholder)', part: 'box-cold-duct' };
+  }
+
+  // The variant's cold supply duct: 2 mm plastic walls round the duct and the riser (one
+  // channel: the walls inside either are carved out again), the filter cassette as a solid
+  // printed body round the duct (the filter's drop is in the hose link), the mouth open towards
+  // the unit's cold outlet (carved through the wall grown to a cell), the far end closed by the
+  // booster.
+  function variantColdSteps(d, w) {
+    const inner = [d].concat(VAR.cold.body[3] ? [encSite(VAR.cold.body[3])] : []);
+    const walls = [];
+    inner.forEach((b) => walls.push(
+      { box: [b[0] - w, b[0], b[2] - w, b[3] + w, b[4] - w, b[5] + w], grow: 'lo' },
+      { box: [b[1], b[1] + w, b[2] - w, b[3] + w, b[4] - w, b[5] + w], grow: 'hi' },
+      { box: [b[0] - w, b[1] + w, b[2] - w, b[2], b[4] - w, b[5] + w], grow: 'lo' },
+      { box: [b[0] - w, b[1] + w, b[3], b[3] + w, b[4] - w, b[5] + w], grow: 'hi' },
+      { box: [b[0] - w, b[1] + w, b[2] - w, b[3] + w, b[4] - w, b[4]], grow: 'lo' },
+      { box: [b[0] - w, b[1] + w, b[2] - w, b[3] + w, b[5], b[5] + w], grow: 'hi' }
+    ));
+    const m = encSite(VAR.cold.mouth.box);
+    return [
+      { paint: [{ box: encSite(VAR.cold.body[2]) }].concat(walls), material: 'plastic', label: 'Cold supply duct, riser and filter cassette (2 mm, layout variant)', part: 'box-cold-duct' },
+      { carve: inner.map((b) => ({ box: b })).concat([{ box: [m[0], m[1], m[2], m[3], m[5] - 1, m[5] + 12] }]), label: 'Cold supply duct air and its mouth at the unit outlet' }
+    ];
   }
 
   // What-if material of a part by its sim part id (sim-export --option partMaterial='{"poc-spacer":"stainless"}').
@@ -450,7 +494,7 @@ Wiring.siteSim = (function () {
   ];
   const DIR = { xMinus: 0, xPlus: 1, yMinus: 2, yPlus: 3, zMinus: 4, zPlus: 5 };
   function linkFaces() {
-    const d = itemBox('cold-duct');
+    const d = coldDuct();
     const cf = itemBox('conduit-flange');
     const slab = (b, axis, at, depth) => {
       const o = b.slice();
@@ -458,8 +502,6 @@ Wiring.siteSim = (function () {
       o[2 * axis + 1] = depth > 0 ? at + depth : at;
       return { box: o };
     };
-    const g2 = itemBox('GQ2');
-    const g3 = itemBox('GQ3');
     const ret = itemBox('EC1-ret');
     const cold = itemBox('EC1-cold');
     const box = (group) => (spec, dir, title) => ({ air: spec, dir, title, group });
@@ -468,15 +510,25 @@ Wiring.siteSim = (function () {
       towerHose: { port: 'hose', title: 'hose stub of the tower' },
       towerConduit: { port: 'conduit', title: 'conduit stub of the tower' },
       boxHose: inBox(slab(d, 2, d[4], 12), DIR.zMinus, 'booster intake (end of the suction duct)'),
-      boxConduit: inBox({ cyl: { r: (cf[1] - cf[0]) / 2 - 3, a: [0, S.ports.conduit.boxY, cf[5]], b: [0, S.ports.conduit.boxY, cf[5] + 12] } }, DIR.zMinus, 'conduit stub in the box'),
+      boxConduit: inBox({ cyl: { r: (cf[1] - cf[0]) / 2 - 3, a: [0, conduitY(), cf[5]], b: [0, conduitY(), cf[5] + 12] } }, DIR.zMinus, 'conduit stub in the box'),
       unitIn: inBox(slab(ret, 2, B.z1, -12), DIR.zPlus, 'climate unit intake'),
       unitOut: inBox(slab(cold, 2, B.z1, -12), DIR.zPlus, 'climate unit cold outlet'),
-      gq2In: inBox(slab(g2, 1, g2[2], -12), DIR.yPlus, '-GQ2 intake'),
-      gq2Out: inBox(slab(g2, 1, g2[3], 12), DIR.yMinus, '-GQ2 outlet'),
+      ...(hasItem('GQ2') ? (() => {
+        const g2 = itemBox('GQ2');
+        return {
+          gq2In: inBox(slab(g2, 1, g2[2], -12), DIR.yPlus, '-GQ2 intake'),
+          gq2Out: inBox(slab(g2, 1, g2[3], 12), DIR.yMinus, '-GQ2 outlet')
+        };
+      })() : {}),
       // -GQ3 on its cradle off the wall: in at its face towards the box, out towards the far
       // wall, into the climate unit's intake 35 mm away.
-      gq3In: inBox(slab(g3, 2, g3[4], -12), DIR.zPlus, '-GQ3 intake'),
-      gq3Out: inBox(slab(g3, 2, g3[5], 12), DIR.zMinus, '-GQ3 outlet'),
+      ...(hasItem('GQ3') ? (() => {
+        const g3 = itemBox('GQ3');
+        return {
+          gq3In: inBox(slab(g3, 2, g3[4], -12), DIR.zPlus, '-GQ3 intake'),
+          gq3Out: inBox(slab(g3, 2, g3[5], 12), DIR.zMinus, '-GQ3 outlet')
+        };
+      })() : {}),
       // -EB3: in under its body, out at its top (outlet direction assumed).
       eb3In: inBox(slab(eb3Body(), 1, eb3Body()[2], -12), DIR.yPlus, '-EB3 intake'),
       eb3Out: inBox(slab(eb3Body(), 1, eb3Body()[3], 12), DIR.yMinus, '-EB3 outlet')
@@ -636,8 +688,8 @@ Wiring.siteSim = (function () {
         { name: 'hose', a: 'boxHose', b: 'towerHose', mode: 'law', R2: hoseR2, R1: FILTER.dpPa / (FILTER.atM3h / 3600) + hoseR2 * 0.02 * 0.01, fan: { p0: BOOSTER.p0, qFreeM3h: BOOSTER.qFreeM3h }, ua: HOSE.ua, heatW: BOOSTER.heatW },
         { name: 'conduit', a: 'towerConduit', b: 'boxConduit', mode: 'law', R2: conduitR2, ua: CONDUIT.ua },
         { name: 'climate unit', a: 'unitIn', b: 'unitOut', mode: 'unit', m3h: UNIT.m3h, unit: UNIT },
-        fan('-GQ2', 'gq2In', 'gq2Out'),
-        fan('-GQ3', 'gq3In', 'gq3Out'),
+        ...(present.has('GQ2') ? [fan('-GQ2', 'gq2In', 'gq2Out')] : []),
+        ...(present.has('GQ3') ? [fan('-GQ3', 'gq3In', 'gq3Out')] : []),
         heater(EB3.setHeat)
       ],
       vents: [{ name: 'breather 1', cells: 'vent', C: BREATHER.C / 2 }, { name: 'breather 2', cells: 'vent2', C: BREATHER.C / 2 }],

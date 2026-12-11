@@ -5,10 +5,16 @@
 // without arguments for the menu; the last choices are offered again (projects/lh-mvp/boxgen/
 // out/.last.json). Flags for scripted use: --check (the drawn layout through the box model),
 // --run with --minutes 300 --jobs 10 --threads 2 --pop 40 --seed 1, --resume <run id>,
-// --best [run id]. Runs go to projects/lh-mvp/boxgen/out/<run id>/ (gitignored): state.json
-// every two minutes (resumable), log.txt, best.json (the ten best feasible layouts). The search is
-// steady-state: many small solver jobs (the box grid gains little from more than two threads
-// each) and no generation barrier.
+// --best [run id], --verify [run id] with --pick 1,2,3 --cell 5 --coarse 8 --jobs 6 --threads 4.
+// Runs go to projects/lh-mvp/boxgen/out/<run id>/ (gitignored): state.json every two minutes
+// (resumable), log.txt, best.json (the ten best feasible layouts). The search is steady-state:
+// many small solver jobs (the box grid gains little from more than two threads each) and no
+// generation barrier. Verify takes the best layout of the chosen structural families (column
+// sides, block order, box fans, baffle, return duct; listed best first) into the coupled study
+// (projects/lh-mvp/tower-sim.js with --option boxVariant, solved as the study is: a coarse pass,
+// then the fine grid) for the summer peak and the winter night with -EB3 held on, in
+// <run id>/coupled-<n>/, and compares them with the study's runs of the drawn layout
+// (coupled.json).
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -17,11 +23,16 @@ const SP = require('./lib/sim-project.js');
 const L = require('./boxgen/layout.js');
 const E = require('./boxgen/eval.js');
 const S = require('./boxgen/score.js');
+const { spawnSync } = require('child_process');
 const { mulberry32 } = require('./fitgen/ga.js');
+const SR = require('./sim-run.js');
 
 const OUT = path.join(SP.ROOT, 'projects', 'lh-mvp', 'boxgen', 'out');
 const LAST = path.join(OUT, '.last.json');
 const DEFAULTS = { minutes: 300, jobs: 10, threads: 2, pop: 40, seed: 1 };
+const VERIFY = { pick: '1,2,3', cell: 5, coarse: 8, jobs: 6, threads: 4 };
+const VERIFY_CASES = ['summer-peak.coupled', 'winter-night.coupled.eb3-on'];
+const STUDY = path.join(SP.ROOT, 'projects', 'lh-mvp', 'sim');
 
 function parseArgs(argv) {
   const o = {};
@@ -29,8 +40,9 @@ function parseArgs(argv) {
     const a = argv[i];
     if (a === '--check' || a === '--run' || a === '--yes') o[a.slice(2)] = true;
     else if (a === '--resume') o.resume = argv[++i];
-    else if (a === '--best') o.best = argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[++i] : true;
-    else if (['--minutes', '--jobs', '--threads', '--pop', '--seed'].includes(a)) o[a.slice(2)] = Number(argv[++i]);
+    else if (a === '--best' || a === '--verify') o[a.slice(2)] = argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[++i] : true;
+    else if (a === '--pick') o.pick = argv[++i];
+    else if (['--minutes', '--jobs', '--threads', '--pop', '--seed', '--cell', '--coarse'].includes(a)) o[a.slice(2)] = Number(argv[++i]);
     else throw new Error(`unknown argument ${a}`);
   }
   return o;
@@ -168,6 +180,110 @@ async function evolve(o, resumeId) {
   log(dir, `done: best ${st.pop[0].score.toFixed(2)} after ${st.solved} solved layouts; ${path.join(dir, 'best.json')}`);
 }
 
+// Structural family of a layout: the gene switches that change what is built.
+const SWITCHES = [
+  ['mirror', 'narrow column on the unit side', 'wide column on the unit side'],
+  ['boardTop', 'supply row low, board above', 'board low, supply row above'],
+  ['iepTop', '-KF5 above the drive', 'drive above -KF5'],
+  ['fan2', '-GQ2', null], ['fan3', '-GQ3', null],
+  ['baffle', 'baffle', 'no baffle'],
+  ['retDuct', 'return duct', 'return straight in']
+];
+function familyOf(x) {
+  const g = Object.fromEntries(L.GENES.map((gn, i) => [gn.key, x[i] >= 0.5]));
+  const words = SWITCHES.map(([k, on, off]) => (g[k] ? on : off)).filter(Boolean);
+  if (!g.fan2 && !g.fan3) words.splice(3, 0, 'no box fan');
+  return words.join(', ');
+}
+function families(st) {
+  const seen = new Map();
+  Object.entries(st.cache).filter(([, e]) => e.feasible).sort((a, b) => a[1].score - b[1].score).forEach(([key, e]) => {
+    const x = key.split(',').map(Number);
+    const f = familyOf(x);
+    if (!seen.has(f)) seen.set(f, { family: f, key, x, score: e.score, count: 0 });
+    seen.get(f).count++;
+  });
+  return [...seen.values()];
+}
+function runDir(id) {
+  const runs = fs.existsSync(OUT) ? fs.readdirSync(OUT).filter((d) => fs.existsSync(path.join(OUT, d, 'state.json'))).sort() : [];
+  const pick = id === true || !id ? runs[runs.length - 1] : id;
+  if (!pick) throw new Error('no run yet');
+  return path.join(OUT, pick);
+}
+
+function exportCoupled(dir, variantPath, h) {
+  const r = spawnSync('node', ['tools/sim-export.js', '--project', 'lh-mvp', '--cell', String(h), '--dir', dir, '--option', `boxVariant=${variantPath}`], { cwd: SP.ROOT, encoding: 'utf8' });
+  if (r.status !== 0) throw new Error(`sim-export (${h} mm) failed: ${(r.stderr || r.stdout).trim().slice(-400)}`);
+}
+
+// The numbers compared between a variant's coupled run and the study's drawn layout.
+function coupledDigest(stem, W) {
+  const s = JSON.parse(fs.readFileSync(`${stem}.json`, 'utf8'));
+  const g = JSON.parse(fs.readFileSync(path.join(path.dirname(stem), `grid-${s.cellMm}mm.json`), 'utf8')).grid;
+  const link = (n) => (s.links || []).find((l) => l.name === n) || {};
+  const pick = (o) => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [k, Math.round(v * 10) / 10]));
+  return {
+    converged: s.converged, iterations: s.iterations, geometry: s.geometry,
+    hose: { m3h: link('hose').m3h, tTaken: link('hose').tA }, ret: { m3h: link('conduit').m3h, tIn: link('conduit').tIn },
+    unit: { coolW: link('climate unit').coolW, heatW: link('climate unit').heatW }, heater: { tOut: link('-EB3').tIn, heatW: link('-EB3').heatW },
+    zones: Object.fromEntries(Object.entries(s.zones || {}).map(([k, z]) => [k, { mean: Math.round(z.mean * 10) / 10, max: Math.round(z.max * 10) / 10 }])),
+    air: pick(s.airAround), airMax: pick(s.airAroundMax),
+    parts: Object.fromEntries(Object.entries(s.parts || {}).map(([k, p]) => [k, Math.round(p.max * 10) / 10])),
+    spread: E.fieldSpread(stem, g, E.deviceLayer(W, 200))
+  };
+}
+
+async function verify(o) {
+  const dir = runDir(o.verify);
+  const st = JSON.parse(fs.readFileSync(path.join(dir, 'state.json'), 'utf8'));
+  const fams = families(st);
+  fams.slice(0, 8).forEach((f, i) => log(null, `${i + 1}. ${f.score.toFixed(2)}  ${f.family} (${f.count} solved)`));
+  const picks = String(o.pick || VERIFY.pick).split(',').map((v) => fams[Number(v) - 1]).filter(Boolean);
+  const W = loadW();
+  const cfg = { cell: o.cell || VERIFY.cell, coarse: o.coarse || VERIFY.coarse, jobs: o.jobs || VERIFY.jobs, threads: o.threads || VERIFY.threads };
+  log(dir, `coupled check of ${picks.length} layouts: ${cfg.coarse} then ${cfg.cell} mm, ${cfg.jobs} jobs x ${cfg.threads} threads`);
+  const work = [];
+  picks.forEach((f, n) => {
+    const v = L.variant(W, f.x);
+    if (v.ret) throw new Error(`${f.family}: the coupled model takes no return duct yet`);
+    if (v.checks.overlaps.length) throw new Error(`${f.family}: overlaps ${v.checks.overlaps.join('; ')}`);
+    const cdir = path.join(dir, `coupled-${n + 1}`);
+    fs.mkdirSync(cdir, { recursive: true });
+    const variantPath = path.join(cdir, 'variant.json');
+    fs.writeFileSync(variantPath, JSON.stringify({ family: f.family, score: f.score, key: f.key, genes: v.genes, stubs: v.stubs, checks: Object.assign({}, v.checks, { overlaps: undefined }), items: v.items, cold: v.cold, ret: v.ret, fans: v.fans, baffle: v.baffle, heater: v.heater, filter: v.filter, boosters: v.boosters }));
+    [...new Set([cfg.coarse, cfg.cell])].forEach((h) => exportCoupled(cdir, variantPath, h));
+    log(dir, `coupled-${n + 1}: ${f.family} (${f.score.toFixed(2)}), grids written`);
+    VERIFY_CASES.forEach((id) => work.push({ cdir, id }));
+  });
+  const queue = work.slice();
+  await Promise.all(Array.from({ length: Math.min(cfg.jobs, queue.length) }, async () => {
+    while (queue.length) {
+      const w = queue.shift();
+      const [r] = await SR.runMany({ dir: w.cdir, cell: cfg.cell, coarse: cfg.coarse, jobs: 1, threads: cfg.threads }, [w.id]);
+      log(dir, `${path.basename(w.cdir)} ${w.id}: ${r.ok ? 'done' : 'FAILED'}`);
+    }
+  }));
+  const out = { drawn: {}, layouts: [] };
+  VERIFY_CASES.forEach((id) => { out.drawn[id] = coupledDigest(path.join(STUDY, id), W); });
+  picks.forEach((f, n) => {
+    const cdir = path.join(dir, `coupled-${n + 1}`);
+    const runs = {};
+    VERIFY_CASES.forEach((id) => { if (fs.existsSync(path.join(cdir, `${id}.json`))) runs[id] = coupledDigest(path.join(cdir, id), W); });
+    out.layouts.push({ n: n + 1, family: f.family, score: f.score, key: f.key, runs });
+  });
+  fs.writeFileSync(path.join(dir, 'coupled.json'), JSON.stringify(out, null, 1));
+  const r1 = (v) => (Number.isFinite(v) ? v.toFixed(1) : '-');
+  VERIFY_CASES.forEach((id) => {
+    log(dir, id);
+    [['drawn', out.drawn[id]]].concat(out.layouts.map((l) => [`${l.n}`, l.runs[id]])).forEach(([name, d]) => {
+      if (!d) return;
+      log(dir, `  ${name}: box ${r1(d.zones.box.mean)} (max ${r1(d.zones.box.max)}), layer sd ${r1(d.spread.sd)} p05-p95 ${r1(d.spread.p05)}-${r1(d.spread.p95)}, to tower ${r1(d.hose.tTaken)} C ${r1(d.hose.m3h)} m3/h, unit ${r1(d.unit.coolW)} W cool ${r1(d.unit.heatW)} W heat, camera ${r1(d.air.camera)}, devices max ${Object.entries(d.airMax).filter(([k]) => !['camera', 'lens', 'motor'].includes(k)).map(([k, t]) => `${k} ${r1(t)}`).join(' ')}${d.converged ? '' : ' (not converged)'}`);
+    });
+  });
+  log(dir, `comparison: ${path.join(dir, 'coupled.json')}`);
+}
+
 function writeBest(dir, st) {
   const rows = Object.entries(st.cache).filter(([, e]) => e.feasible).sort((a, b) => a[1].score - b[1].score).slice(0, 10)
     .map(([key, e]) => {
@@ -190,21 +306,28 @@ async function menu() {
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   const ask = (q) => new Promise((resolve) => rl.question(q, (a) => resolve(a.trim())));
   const last = fs.existsSync(LAST) ? JSON.parse(fs.readFileSync(LAST, 'utf8')) : { choice: '2', opts: DEFAULTS };
-  console.log('Box layout study (lh-mvp)\n  1. Check the drawn layout in the box model\n  2. Run the genetic search\n  3. Resume a run\n  4. Show the best layouts of a run');
+  console.log('Box layout study (lh-mvp)\n  1. Check the drawn layout in the box model\n  2. Run the genetic search\n  3. Resume a run\n  4. Show the best layouts of a run\n  5. Check the best layouts in the coupled study');
   const choice = (await ask(`Choice [${last.choice}]: `)) || last.choice;
   const opts = Object.assign({}, DEFAULTS, last.opts);
   if (choice === '2') {
     for (const k of ['minutes', 'jobs', 'threads', 'pop', 'seed']) opts[k] = Number((await ask(`${k} [${opts[k]}]: `)) || opts[k]);
   }
   let resumeId = null;
-  if (choice === '3' || choice === '4') resumeId = (await ask(`run id [${last.run || 'latest'}]: `)) || last.run || true;
+  if (choice === '3' || choice === '4' || choice === '5') resumeId = (await ask(`run id [${last.run || 'latest'}]: `)) || last.run || true;
+  const vopts = Object.assign({}, VERIFY, last.verify);
+  if (choice === '5') {
+    families(JSON.parse(fs.readFileSync(path.join(runDir(resumeId), 'state.json'), 'utf8'))).slice(0, 8).forEach((f, i) => console.log(`  ${i + 1}. ${f.score.toFixed(2)}  ${f.family}`));
+    vopts.pick = (await ask(`families to check [${vopts.pick}]: `)) || vopts.pick;
+    for (const k of ['cell', 'coarse', 'jobs', 'threads']) vopts[k] = Number((await ask(`${k} [${vopts[k]}]: `)) || vopts[k]);
+  }
   rl.close();
   fs.mkdirSync(OUT, { recursive: true });
-  fs.writeFileSync(LAST, JSON.stringify({ choice, opts, run: typeof resumeId === 'string' ? resumeId : last.run }));
+  fs.writeFileSync(LAST, JSON.stringify({ choice, opts, verify: vopts, run: typeof resumeId === 'string' ? resumeId : last.run }));
   if (choice === '1') return check(opts);
   if (choice === '2') return evolve(opts, null);
   if (choice === '3') return evolve(opts, resumeId);
   if (choice === '4') return showBest(resumeId);
+  if (choice === '5') return verify(Object.assign({ verify: resumeId }, vopts));
   return null;
 }
 
@@ -216,6 +339,7 @@ async function main() {
   if (o.run) return evolve(opts, null);
   if (o.resume) return evolve(opts, o.resume);
   if (o.best) return showBest(o.best);
+  if (o.verify) return verify(o);
   return menu();
 }
 
