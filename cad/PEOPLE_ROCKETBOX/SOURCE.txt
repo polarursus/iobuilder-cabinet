@@ -16,12 +16,14 @@ d143f1cfef994f440840564cc4955e5f17a1c7a40d15f9cb0f5a20f358da9075  12582956  raw/
 5b9f70e2cefb06ad4fdc76a5e3e84b35f9c72f07f397100c2ecc7eeccc3ea5b2  6291500  raw/Construction_Female_01/f101_helmet_color.tga
 
 Converted with tools/avatar-to-glb.py (Blender 5.2, headless): arms turned down at the shoulders
-(10 deg out), pose baked into the mesh, textures shrunk to 1024 px JPEG, scaled to the body
+(10 deg out), pose baked into the mesh, textures shrunk to 1024 px JPEG, the safety vests turned
+the fluorescent yellow-green of the airport's ground staff vests (#CDF514, user 2026-12-11: the
+man's orange and the woman's yellow vest in the body map), scaled to the body
 height without the helmet (man 1780 mm, woman 1650 mm), placed in the site assembly frame where
 they stand (person-*.json: at, face, bbox):
 
-  person-man.glb    Construction_Male_07   --height 1780 --at -430,1900 --face 150
-  person-woman.glb  Construction_Female_01 --height 1650 --at 430,1900 --face 210
+  person-man.glb    Construction_Male_07   --height 1780 --at -430,1900 --face 150 --recolour '5,45,#CDF514,0.27,0,0.74,0.74'
+  person-woman.glb  Construction_Female_01 --height 1650 --at 430,1900 --face 210 --recolour '40,70,#CDF514,0.27,0,0.74,0.74'
 
 Licence of the source (raw/LICENSE.md):
 

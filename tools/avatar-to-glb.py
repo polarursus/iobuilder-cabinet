@@ -2,18 +2,24 @@
 # static, textured GLB placed in a site assembly's frame (mm, Y up), run headless in Blender:
 #   /opt/blender/blender -b --factory-startup --python tools/avatar-to-glb.py -- \
 #     <avatar.fbx> <out.glb> --height <mm> --at <x>,<z> --face <deg> [--tex 1024] [--arms 10]
+#     [--recolour <h0>,<h1>,<#rrggbb>[,<x0>,<y0>,<x1>,<y1>]]
 # --height: body height without headwear (the top of the faces that carry no helmet material);
 # --at: where it stands on the ground (assembly x, z); --face: the direction it looks in (degrees,
 # 0 = +z, 90 = +x); --arms: the upper arms hang this many degrees out from the vertical (the
 # avatar's A or T pose is turned down at the shoulders, the forearms follow); --tex: largest
-# texture side, written as JPEG. The pose is baked into the mesh and the armature dropped.
+# texture side, written as JPEG; --recolour: in the body colour map (its file name holds 'body'),
+# the strongly coloured pixels whose hue lies between h0 and h1 degrees take the hue of the given
+# colour, their saturation and brightness scaled so that the median pixel gets the colour's own
+# (the painted folds and shadows stay); x0..y1 limit it to a part of the map (fractions, from the
+# top left). The pose is baked into the mesh and the armature dropped.
 # Prints the placed bounding box (assembly frame, mm) and writes it to <out>.json.
 import bpy, sys, os, math, json
+import numpy as np
 from mathutils import Vector, Matrix
 
 argv = sys.argv[sys.argv.index('--') + 1:]
 src, out = argv[0], argv[1]
-opt = {'--height': '1750', '--at': '0,0', '--face': '0', '--tex': '1024', '--arms': '10'}
+opt = {'--height': '1750', '--at': '0,0', '--face': '0', '--tex': '1024', '--arms': '10', '--recolour': ''}
 for i in range(2, len(argv) - 1, 2):
     opt[argv[i]] = argv[i + 1]
 height = float(opt['--height'])
@@ -21,6 +27,63 @@ at = [float(v) for v in opt['--at'].split(',')]
 face = float(opt['--face'])
 tex = int(opt['--tex'])
 arms = math.radians(float(opt['--arms']))
+recolour = opt['--recolour'].split(',') if opt['--recolour'] else None
+
+
+def hsv(rgb):
+    mx, mn = rgb.max(axis=1), rgb.min(axis=1)
+    d = mx - mn
+    r, g, b = rgb[:, 0], rgb[:, 1], rgb[:, 2]
+    h = np.zeros_like(mx)
+    safe = np.where(d > 0, d, 1.0)
+    h = np.where(mx == r, ((g - b) / safe) % 6.0, h)
+    h = np.where(mx == g, (b - r) / safe + 2.0, h)
+    h = np.where(mx == b, (r - g) / safe + 4.0, h)
+    h = np.where(d > 0, h * 60.0, 0.0)
+    s = np.where(mx > 0, d / np.where(mx > 0, mx, 1.0), 0.0)
+    return h, s, mx
+
+
+def from_hsv(h, s, v):
+    c = v * s
+    hp = (h / 60.0) % 6.0
+    x = c * (1 - np.abs(hp % 2 - 1))
+    z = np.zeros_like(h)
+    k = np.floor(hp).astype(int)
+    r = np.choose(k, [c, x, z, z, x, c])
+    g = np.choose(k, [x, c, c, x, z, z])
+    b = np.choose(k, [z, z, x, c, c, x])
+    m = v - c
+    return np.stack([r + m, g + m, b + m], axis=1)
+
+
+def recolour_image(img, spec):
+    h0, h1 = float(spec[0]), float(spec[1])
+    t = spec[2].lstrip('#')
+    th, ts, tv = (a[0] for a in hsv(np.array([[int(t[i:i + 2], 16) / 255.0 for i in (0, 2, 4)]])))
+    x0, y0, x1, y1 = [float(v) for v in spec[3:7]] if len(spec) >= 7 else [0.0, 0.0, 1.0, 1.0]
+    w, hgt = img.size
+    px = np.empty(w * hgt * 4, dtype=np.float32)
+    img.pixels.foreach_get(px)
+    px = px.reshape(hgt, w, 4)
+    # Blender's rows run from the bottom; the box is given from the top.
+    rows = slice(int((1 - y1) * hgt), int((1 - y0) * hgt))
+    cols = slice(int(x0 * w), int(x1 * w))
+    part = px[rows, cols, :3].reshape(-1, 3)
+    h, s, v = hsv(part)
+    # Strongly coloured only: skin and the reflective stripes have the same hue but little colour.
+    sel = (h >= h0) & (h <= h1) & (s > 0.5)
+    if not sel.any():
+        print('RECOLOUR nothing in', img.name, flush=True)
+        return
+    ms, mv = np.median(s[sel]), np.median(v[sel])
+    ns = np.clip(s[sel] * ts / ms, 0, 1)
+    nv = np.clip(v[sel] * tv / mv, 0, 1)
+    part[sel] = from_hsv(np.full(int(sel.sum()), th), ns, nv)
+    px[rows, cols, :3] = part.reshape(px[rows, cols, :3].shape)
+    img.pixels.foreach_set(px.ravel())
+    img.update()
+    print('RECOLOUR %s: %d px, median s %.2f v %.2f' % (img.name, int(sel.sum()), ms, mv), flush=True)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.fbx(filepath=src)
@@ -79,6 +142,9 @@ for mat in mesh.data.materials:
             s = min(1.0, tex / max(w, h))
             if s < 1.0:
                 n.image.scale(max(1, int(w * s)), max(1, int(h * s)))
+            if recolour and 'body' in os.path.basename(n.image.filepath).lower() and not n.image.get('recoloured'):
+                recolour_image(n.image, recolour)
+                n.image['recoloured'] = True
 
 # Height without headwear, then into the assembly frame: Blender (x, y, z) is glTF (x, z, -y).
 helmet = {i for i, m in enumerate(mesh.data.materials) if m and 'helmet' in m.name.lower()}

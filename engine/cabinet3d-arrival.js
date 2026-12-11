@@ -86,7 +86,7 @@ Wiring.cabinet3dArrival = (function () {
       else obj.children.forEach((k) => collect(k, out));
       return out;
     };
-    function place(list, deg) {
+    function turnParts(list, deg) {
       const a = (deg * Math.PI) / 180;
       const c = Math.cos(a);
       const s = Math.sin(a);
@@ -99,13 +99,13 @@ Wiring.cabinet3dArrival = (function () {
       const now = stage.sections.site ? collect(stage.sections.site, []) : [];
       if (now.length === rotating.length && now.every((x, i) => x === rotating[i])) return;
       const known = new Set(rotating);
-      place(now.filter((x) => !known.has(x)), headDeg);
+      turnParts(now.filter((x) => !known.has(x)), headDeg);
       rotating = now;
     }
     function turnHead(deg) {
       refresh();
       headDeg = deg;
-      place(rotating, deg);
+      turnParts(rotating, deg);
     }
     refresh();
     stage.beforeRender.push(refresh);
