@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11T09:40:30.371Z",
+ "generated": "2026-12-11T11:27:01.067Z",
  "files": {
   "BG3_XCSZ13/XCSZ13_MCADID0003704_3D-CAD.glb": {
    "source": "BG3_XCSZ13/XCSZ13_MCADID0003704_3D-CAD.stp",
@@ -1883,9 +1883,9 @@
   "TOWER_MI-24678/mi-head-tube.glb": {
    "source": "TOWER_MI-24678/mi-head-tube-mod.step",
    "split": "mi-head-tube",
-   "hash": "5e0e63f9943de9736050bdb3dcb377745d34886018377ab390f766093475ef22",
-   "bytes": 116548,
-   "triangles": 4076,
+   "hash": "8a905d87bba3568581f8f28799cd89a35422afcfeceb825482d6a30b1ddce506",
+   "bytes": 133156,
+   "triangles": 4636,
    "min": [
     -209.5,
     881.739990234375,
@@ -2068,20 +2068,20 @@
    ]
   },
   "TOWER_MI-24678/mi-rain-hood.glb": {
-   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-10-v1.step",
+   "source": "TOWER_MI-24678/mi-rain-hood-mod.step",
    "split": "mi-rain-hood",
-   "hash": "6ea7c6ffd734fe629e0d81c20d3771522df74eb23cdd5a34dc6ebad4864109c6",
-   "bytes": 12620,
-   "triangles": 324,
+   "hash": "95682067eacdea8c481de62d3cbdfbfe5a549b886463a46fd553283b3d5948a5",
+   "bytes": 34384,
+   "triangles": 1098,
    "min": [
-    -106.5296859741211,
-    1037.73876953125,
+    -128.07928466796875,
+    1043.73876953125,
     -276.63067626953125
    ],
    "max": [
-    106.47559356689453,
-    1160.700927734375,
-    -220.0496368408203
+    128.07928466796875,
+    1175.7049560546875,
+    -167.7017822265625
    ]
   },
   "TOWER_MI-24678/mi-roof.glb": {

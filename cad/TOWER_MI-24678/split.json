@@ -4,7 +4,8 @@
   "mi": "sw-mi-00024678-2026-12-10-v1.step",
   "mount3": "mount3-trimmed-40.step",
   "tube": "mi-main-tube-mod.step",
-  "head": "mi-head-tube-mod.step"
+  "head": "mi-head-tube-mod.step",
+  "hood": "mi-rain-hood-mod.step"
  },
  "transforms": {
   "site": {
@@ -334,10 +335,8 @@
   },
   {
    "id": "mi-rain-hood",
-   "source": "mi",
-   "meshes": [
-    92
-   ],
+   "source": "hood",
+   "meshes": "all",
    "transform": "head",
    "colour": [
     0.89,
