@@ -34,6 +34,7 @@ Wiring.surroundings = (function () {
     motion: { axis: [0, 0], sweep: Wiring.towerParams.sector, period: 8 },
     layers: [
       { key: 'footprint', title: 'Footprint', on: true, icon: 'mdi-vector-square' },
+      { key: 'people', title: 'People for scale', on: true, icon: 'mdi-human-male-female' },
       { key: 'sight', title: 'Sight line', on: false, icon: 'mdi-eye-outline' },
       { key: 'reserve', title: 'Reserve', on: false, icon: 'mdi-waves-arrow-up' },
       { key: 'poc-frame', title: 'PoC frame', on: false, icon: 'mdi-cube-scan' },

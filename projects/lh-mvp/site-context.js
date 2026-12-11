@@ -209,6 +209,66 @@ Wiring.siteParts.context = (function () {
   });
   Wiring.siteFootprint = footprint;
 
+  // Two people for scale (user 2026-12-11): a man of 178 cm and a woman of 165 cm, average
+  // build (the Central European adult means), standing on the ground at the two ends of the
+  // unit and facing it, clear of the door. Plain stand-ins from body proportions of the height H: an elliptical loft for the
+  // trunk and neck (half-widths across the shoulders and front to back), an ellipsoid head,
+  // round limbs, box feet. Their own layer; they do not frame the view.
+  const loft = (cx, cz, rings, n) => {
+    const points = [];
+    rings.forEach(([y, side, front]) => {
+      for (let i = 0; i < n; i++) {
+        const a = (2 * Math.PI * i) / n;
+        points.push([cx + front * Math.sin(a), y, cz + side * Math.cos(a)]);
+      }
+    });
+    const faces = [];
+    for (let k = 0; k + 1 < rings.length; k++) {
+      for (let i = 0; i < n; i++) faces.push([k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i]);
+    }
+    const last = rings.length - 1;
+    points.push([cx, rings[0][0], cz], [cx, rings[last][0], cz]);
+    for (let i = 0; i < n; i++) {
+      faces.push([points.length - 2, (i + 1) % n, i]);
+      faces.push([points.length - 1, last * n + i, last * n + (i + 1) % n]);
+    }
+    return { mesh: { points, faces } };
+  };
+  const ellipsoid = (cx, cy, cz, side, front, up) => loft(cx, cz, Array.from({ length: 11 }, (_, k) => {
+    const t = -Math.PI / 2 + (Math.PI * k) / 10;
+    const c = Math.max(0.02, Math.cos(t));
+    return [cy + up * Math.sin(t), side * c, front * c];
+  }), 20);
+  // b: build in mm at height H; the figure is built facing -x at the origin, then turned by deg
+  // about the vertical and set at (x, z).
+  const person = (id, label, colour, at, deg, H, b) => {
+    const x = 0;
+    const z = 0;
+    const y = (f) => f * H;
+    const limb = (pts, r) => ({ tube: { points: pts, r, curve: true } });
+    const prims = [
+      loft(x, z, [[y(0.47), b.hip * 0.8, b.hipF * 0.9], [y(0.53), b.hip, b.hipF], [y(0.61), b.waist, b.waistF], [y(0.72), b.chest, b.chestF], [y(0.76), b.chest + 8, b.chestF - 4], [y(0.805), b.shoulder, b.chestF - 22], [y(0.83), b.shoulder * 0.55, b.chestF * 0.5], [y(0.845), b.neck, b.neck * 0.95], [y(0.875), b.neck * 0.92, b.neck * 0.9]], 24),
+      ellipsoid(x - 6, y(0.935), z, b.head[0], b.head[1], b.head[2])
+    ];
+    [-1, 1].forEach((s) => {
+      const hz = z + s * b.legGap;
+      prims.push(limb([[x, y(0.5), hz], [x - 3, y(0.39), hz + s * 2], [x - 6, y(0.285), hz + s * 4]], b.thigh));
+      prims.push(limb([[x - 6, y(0.285), hz + s * 4], [x - 2, y(0.16), hz + s * 6], [x, y(0.045), hz + s * 8]], b.calf));
+      prims.push({ box: [x - b.foot + 40, x + 40, 0, y(0.045), hz + s * 8 - b.footW / 2, hz + s * 8 + b.footW / 2] });
+      const az = z + s * (b.shoulder - b.arm);
+      prims.push(limb([[x, y(0.805), az], [x + 2, y(0.71), az + s * 6], [x + 4, y(0.62), az + s * 12]], b.arm));
+      prims.push(limb([[x + 4, y(0.62), az + s * 12], [x - 1, y(0.55), az + s * 15], [x - 6, y(0.485), az + s * 18]], b.arm * 0.8));
+      prims.push(limb([[x - 6, y(0.485), az + s * 18], [x - 10, y(0.40), az + s * 18]], b.hand));
+    });
+    const placed = prims.map((p) => Object.assign({}, p, { rotY: deg, move: [at[0], 0, at[1]] }));
+    add({ id, label, material: 'plastic', colour, layer: 'people', frame: false, edges: false, kicker: 'Scale', dims: `${(H / 10).toFixed(0)} cm tall, ${2 * b.shoulder} mm across the shoulders`, prims: placed });
+  };
+  person('site-person-man', 'Man of average height and build (178 cm), for scale', '#8f9aa6', [hx - 60, fz1 + 420], -90, 1780,
+    { hip: 175, hipF: 115, waist: 150, waistF: 110, chest: 170, chestF: 125, shoulder: 220, neck: 62, head: [78, 98, 116], legGap: 92, thigh: 72, calf: 52, foot: 270, footW: 100, arm: 46, hand: 36 });
+  person('site-person-woman', 'Woman of average height and build (165 cm), for scale', '#a39a91', [hx - 60, fz0 - 420], 90, 1650,
+    { hip: 185, hipF: 118, waist: 135, waistF: 98, chest: 160, chestF: 128, shoulder: 190, neck: 54, head: [72, 92, 108], legGap: 88, thigh: 70, calf: 48, foot: 240, footW: 90, arm: 38, hand: 32 });
+
+
   // Hose and conduit between the box stubs and the tower stubs (site.js run).
   const conduitRun = S.run('conduit');
   parts.push({ id: 'link-supply-hose', material: 'epdm', label: 'Supply hose, flexible, insulated', group: 'link', moves: 'stationary', kicker: 'Box to tower', colour: '#30405a', dims: `ID ${hp.id}, OD ${hp.od}, box Y ${hp.boxY} to tower Y ${hp.towerY}`, prims: [{ tube: { r: hp.od / 2, curve: true, points: S.run('hose') } }] });
