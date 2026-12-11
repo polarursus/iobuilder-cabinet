@@ -102,13 +102,13 @@ Wiring.bomDefaults = (function () {
     // bom-tower.js), -MA1 (in the -TA1 kit), the camera -BR1 (LH), the site supply -XD0, the
     // heater -EB1 (inside the climate unit 570801201), the earth point -XE3 (tower bond point).
     devices: ['QB1', 'FA1', 'RF1', 'PG1', 'FB1', 'FC1', 'FC2', 'FC3', 'FC4', 'FC5', 'FC6', 'TB1', 'TB2', 'TA1', 'QA1', 'EC1', 'EB3',
-      'KF2', 'SF1', 'BG3', 'PF2', 'PF3', 'PF4', 'KF1', 'KF5', 'TF1', 'BT6', 'BT7', 'BL1', 'GQ1', 'GQ4', 'GQ2', 'GQ3'],
+      'KF2', 'SF1', 'BG3', 'PF2', 'PF3', 'PF4', 'KF1', 'KF5', 'TF1', 'BT6', 'BT7', 'BL1', 'GQ1', 'GQ4'],
 
     extras: [
       { id: 'breather', group: 'Enclosure and mechanics', item: 'Breather STEGO DA 084, pack of 2', spec: 'two pressure compensation devices in the gland plate (box-breather)', qty: 1, unit: 'pack' },
       { id: 'lining-19', group: 'Enclosure and mechanics', item: 'Box lining, self-adhesive rubber foam 19 mm', spec: 'sides, top, bottom and door, 1.55 m2 per box with offcuts (box-lining); the tower takes about 1.0 m2 of the same roll (bom-tower.js lining-19)', qty: 1.55, unit: 'm2' },
       { id: 'lining-10', group: 'Enclosure and mechanics', item: 'Box lining K-Flex ST self-adhesive 10 mm', spec: 'back wall behind the plate, 0.48 m2 per box (box-lining)', qty: 0.48, unit: 'm2' },
-      { id: 'box-prints', group: 'Enclosure and mechanics', item: 'Box prints in black PPS-CF (shape and strength, UL 94 V-0): hose bulkhead with its nut and flange, fan mounts -GQ2 / -GQ3, duct stand-off', spec: 'printed in house; 242 cm3, about 315 g plus 15 % (user 2026-11-26)', qty: 0.36, unit: 'kg' },
+      { id: 'box-prints', group: 'Enclosure and mechanics', item: 'Box prints in black PPS-CF (shape and strength, UL 94 V-0): hose bulkhead with its nut and flange, filter cassette', spec: 'printed in house; the fan mounts and the duct stand-off are gone (layout study 2026-12-11): about 0.30 kg left of the 0.36 kg estimate of 2026-11-26 (to weigh from the models)', qty: 0.3, unit: 'kg' },
       { id: 'box-prints-asa', group: 'Enclosure and mechanics', item: 'Box prints in blue ASA (supply air path): booster seat with its posts, booster transition, suction duct (110 x 70, in two pieces round the filter cassette)', spec: 'printed in house; 359 cm3, about 384 g plus 15 % (user 2026-11-26)', qty: 0.44, unit: 'kg' },
       { id: 'qb1-lock', group: 'Devices', item: 'Padlock adaptor for the -QB1 switch-disconnector, Schneider A9A26970', spec: 'pack of 10: locks -QB1 in the off position (EN 60204-1 5.3)', qty: 1 },
       { id: 'kf2-pcb', group: 'Devices', item: '-KF2 printed circuit board rev 0.3 and its assembly', spec: '270 x 152 mm, 6 layers, assembled at JLCPCB (the parts are in the -KF2 row)', qty: 1 },
@@ -165,9 +165,6 @@ Wiring.bomDefaults = (function () {
       'dev:BL1': eur(Math.round((33.2 + 18.1) * 100) / 100, { mfrPart: 'ELKO EP HRH-5 level relay (24-230 V AC/DC, DIN rail, 1 CO) with the Finder 072.11 floor probe', supplier: 'Lumenet', url: 'https://lumenet.hu/hrh-5-24-230vac-dc-folyadekszint-kapcsolo-elko-ep-5058-8595188136396', stock: 'relay more than 10; probe supplier stock', source: 'Lumenet: HRH-5 16 867 Ft gross, Finder 072.11 9 195 Ft gross (2026-11-25)', note: 'user 2026-11-25; the relay sits on R3 (17.6 mm); that the probe suits the relay and the setting for a contact closed when dry are to check' }),
       'dev:GQ1': eur(30.24, { mfrPart: 'Delta AFC0912D-AF00', supplier: 'Radiomag (DE)', stock: '576 at the supplier', leadTime: '10-14 days', source: 'radiomag.com.de 30.24 EUR net (live 2026-11-25); DigiKey 18.46 EUR but 0 in stock, 32 weeks', note: 'second source Same Sky CFM-9225BG-150-502-22' }),
       'dev:GQ4': eur(30.24, { mfrPart: 'Delta AFC0912D-AF00', supplier: 'Radiomag (DE)', stock: '576 at the supplier', leadTime: '10-14 days', source: 'radiomag.com.de 30.24 EUR net (live 2026-11-25); DigiKey 18.46 EUR but 0 in stock, 32 weeks', note: 'second source Same Sky CFM-9225BG-150-502-22' }),
-      'dev:GQ2': eur(7.48, { mfrPart: 'Arctic P9 Max ACFAN00300A (black)', supplier: 'Caseking (DE)', stock: 'in stock', source: 'caseking.de 8.90 EUR incl. VAT (live 2026-11-25); alza.hu 3 090-3 490 Ft gross' }),
-      'dev:GQ3': eur(7.48, { mfrPart: 'Arctic P9 Max ACFAN00300A (black)', supplier: 'Caseking (DE)', stock: 'in stock', source: 'caseking.de 8.90 EUR incl. VAT (live 2026-11-25); alza.hu 3 090-3 490 Ft gross' }),
-
       // Box extras.
       'extra:breather': eur(gbp(11.2), { mfrPart: 'STEGO DA 084, 08400.0-02-9002 (pack of 2)', supplier: 'RS UK', stock: 'Farnell 466 packs', source: 'box-breather (DECISIONS): RS UK about 11.2 GBP per pack; Farnell about 19.6 USD per pack' }),
       'extra:lining-19': eur(Math.round((6799 / 400) * 100) / 100, { mfrPart: 'Evocell IT-FLEX C1 self-adhesive 19 mm, 1 x 10 m roll', supplier: 'kalyhasbolt.hu', responsibility: 'us', stock: 'in stock (dispatch 2026-12-14 if ordered on 2026-12-10)', source: 'kalyhasbolt.hu 2026-12-10: 67 993 HUF net per 10 m2 roll (6 799 HUF/m2 net); tower-lining-19 (DECISIONS)', note: 'insulation is IO Builder work (user 2026-11-25); one roll for the box and tower lining of both units' }),

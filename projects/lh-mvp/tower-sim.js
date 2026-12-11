@@ -270,8 +270,7 @@ Wiring.siteSim = (function () {
     // Booster suction duct and riser (drawn, or the layout variant's).
     const d = coldDuct();
     const w = 2;
-    if (VAR) out.push(...variantColdSteps(d, w));
-    else out.push(drawnColdStep(d, w));
+    out.push(...(VAR ? variantColdSteps(d, w) : drawnColdSteps(d, w)));
     const g1 = itemBox('GQ1');
     const g4 = itemBox('GQ4');
     const fans = [
@@ -304,36 +303,26 @@ Wiring.siteSim = (function () {
     return out;
   }
 
-  // The drawn booster suction duct: 2 mm plastic walls round its inside (placeholder), the far
-  // end closed by the booster, the left end closed under the riser. The riser stands on the duct
-  // (its top wall left open under it) and is open only on its face towards the unit, over the
-  // height of the unit's cold outlet.
-  function drawnColdStep(d, w) {
+  // The drawn booster suction duct and its riser: one channel of the two boxes, its face towards
+  // the unit open over the height of the unit's cold outlet.
+  function drawnColdSteps(d, w) {
     const r = itemBox('cold-duct-riser');
     const c = itemBox('EC1-cold');
-    const top = [{ box: [d[0] - w, d[1] + w, d[3], d[3] + w, d[4], r[4]], grow: 'hi' }];
-    if (r[0] > d[0]) top.push({ box: [d[0] - w, r[0], d[3], d[3] + w, r[4], d[5] + w], grow: 'hi' });
-    if (r[1] < d[1]) top.push({ box: [r[1], d[1] + w, d[3], d[3] + w, r[4], d[5] + w], grow: 'hi' });
-    return { paint: top.concat([
-      { box: [d[0] - w, d[1] + w, d[2] - w, d[2], d[4], d[5]], grow: 'lo' },
-      { box: [d[1], d[1] + w, d[2] - w, d[3] + w, d[4], d[5]], grow: 'hi' },
-      { box: [d[0] - w, d[0], d[2] - w, d[3] + w, d[4], d[5]], grow: 'lo' },
-      { box: [d[0] - w, d[1] + w, d[2] - w, d[3] + w, d[5], d[5] + w], grow: 'hi' },
-      { box: [r[0] - w, r[0], r[2], r[3] + w, r[4] - w, r[5] + w], grow: 'lo' },
-      { box: [r[1], r[1] + w, r[2], r[3] + w, r[4] - w, r[5] + w], grow: 'hi' },
-      { box: [r[0] - w, r[1] + w, r[3], r[3] + w, r[4] - w, r[5] + w], grow: 'hi' },
-      { box: [r[0] - w, r[1] + w, r[2], r[3] + w, r[4] - w, r[4]], grow: 'lo' },
-      { box: [r[0] - w, r[1] + w, r[2], c[2], r[5], r[5] + w], grow: 'hi' }
-    ]), material: 'plastic', label: 'Booster suction duct and riser (2 mm, placeholder)', part: 'box-cold-duct' };
+    return ductSteps([d, r], [r[0], r[1], Math.max(r[2], c[2]), Math.min(r[3], c[3]), r[4], r[5]], null, w, 'Booster suction duct and riser (2 mm, placeholder)');
   }
 
-  // The variant's cold supply duct: 2 mm plastic walls round the duct and the riser (one
-  // channel: the walls inside either are carved out again), the filter cassette as a solid
-  // printed body round the duct (the filter's drop is in the hose link), the mouth open towards
-  // the unit's cold outlet (carved through the wall grown to a cell), the far end closed by the
-  // booster.
+  // The variant's cold supply duct (with its riser when it has one), the filter cassette as a
+  // solid printed body round the duct (the filter's drop is in the hose link).
   function variantColdSteps(d, w) {
     const inner = [d].concat(VAR.cold.body[3] ? [encSite(VAR.cold.body[3])] : []);
+    return ductSteps(inner, encSite(VAR.cold.mouth.box), encSite(VAR.cold.body[2]), w, 'Cold supply duct, riser and filter cassette (2 mm, layout variant)');
+  }
+
+  // Plastic walls w thick (grown to a cell) round the boxes of one air channel (site frame),
+  // carved out again inside any of them, and its mouth m (the unit side face, site z max)
+  // carved through the wall; solid: a printed body round the channel, or null. The far end is
+  // closed by the booster's port block.
+  function ductSteps(inner, m, solid, w, label) {
     const walls = [];
     inner.forEach((b) => walls.push(
       { box: [b[0] - w, b[0], b[2] - w, b[3] + w, b[4] - w, b[5] + w], grow: 'lo' },
@@ -343,9 +332,8 @@ Wiring.siteSim = (function () {
       { box: [b[0] - w, b[1] + w, b[2] - w, b[3] + w, b[4] - w, b[4]], grow: 'lo' },
       { box: [b[0] - w, b[1] + w, b[2] - w, b[3] + w, b[5], b[5] + w], grow: 'hi' }
     ));
-    const m = encSite(VAR.cold.mouth.box);
     return [
-      { paint: [{ box: encSite(VAR.cold.body[2]) }].concat(walls), material: 'plastic', label: 'Cold supply duct, riser and filter cassette (2 mm, layout variant)', part: 'box-cold-duct' },
+      { paint: (solid ? [{ box: solid }] : []).concat(walls), material: 'plastic', label, part: 'box-cold-duct' },
       { carve: inner.map((b) => ({ box: b })).concat([{ box: [m[0], m[1], m[2], m[3], m[5] - 1, m[5] + 12] }]), label: 'Cold supply duct air and its mouth at the unit outlet' }
     ];
   }
@@ -621,7 +609,7 @@ Wiring.siteSim = (function () {
   // 20 C: assumptions, the set points are open); the booster -GQ1 (Delta AFC0912D-AF00, user
   // 2026-11-23: 131 Pa shut-off, 174 m3/h free, a straight curve between them, 9 W into its
   // air) with the hose (K 2 for the fan exit into the stub, the S bends and the run); the
-  // conduit with its cables (the stage 1 law); the box fans -GQ2 and -GQ3 at a fixed 40 m3/h
+  // conduit with its cables (the stage 1 law); the box fans -GQ2 and -GQ3 (when drawn) at a fixed 40 m3/h
   // each; the cabinet heater -EB3 (STEGO CR 027: 35 m3/h free blowing, 475 W at +20 C) on its
   // own thermostat at 12 C at its intake (off at 12 C, full on at 5 C), a reserve below the
   // unit's 20 C. The two breathers
@@ -786,7 +774,7 @@ Wiring.siteSim = (function () {
   function index(items, validation, summaries) {
     const notes = [
       'Native 3D solver (tools/sim/): steady incompressible flow with Boussinesq buoyancy on a voxel grid of the new tower (MI 24678 second iteration, on its levelling nuts, with the fitted supply duct, the mirror line cut under the pane with its slot cap, mount 3 shortened, the moved return opening and the return channel from the tower bottom) and the electrical box beside it, conjugate heat transfer through tubes, glass, box walls, mounting plate and every part (the tower lined with 19 mm rubber foam), Chen-Xu zero-equation turbulence with a log-law wall shear, wall films from the natural/forced correlations of the cabinet CFD, long-wave exchange inside each zone, outer faces with wind, sky, ground and sun as in stage 1 (box walls under the sun shield and behind the unit shaded). Same cases as stage 1.',
-      `Lumped: the climate unit (Seifert 570801201: its intake and cold outlet in the box wall, ${UNIT.m3h} m3/h, cooling above ${UNIT.setCool} C at the intake and heating below ${UNIT.setHeat} C, data sheet capacities), the booster -GQ1 with the hose (Delta AFC0912D: ${BOOSTER.p0} Pa shut-off, ${BOOSTER.qFreeM3h} m3/h free), the conduit with the cables, the box fans (40 m3/h each), the heater -EB3 (${EB3.heatW} W, ${EB3.m3h} m3/h, thermostat ${EB3.setHeat} C), the two breathers (together 2.5 m3/h at 5 Pa), the rotating joint (V-ring, taken as the earlier brush seal law) and the feed from the ring channel through the bearing housing and the head floor into the mirror line (${Math.round(feedR2 * (40 / 3600) ** 2)} Pa at 40 m3/h, from the opening areas; placeholder); the box parts are blocks from the 3D cabinet layout with typical loads, the box lined with foam as drawn (20 mm, 10 mm behind the plate).`
+      `Lumped: the climate unit (Seifert 570801201: its intake and cold outlet in the box wall, ${UNIT.m3h} m3/h, cooling above ${UNIT.setCool} C at the intake and heating below ${UNIT.setHeat} C, data sheet capacities), the booster -GQ1 with the hose (Delta AFC0912D: ${BOOSTER.p0} Pa shut-off, ${BOOSTER.qFreeM3h} m3/h free), the conduit with the cables, ${['GQ2', 'GQ3'].some(hasItem) ? 'the box fans (40 m3/h each), ' : ''}the heater -EB3 (${EB3.heatW} W, ${EB3.m3h} m3/h, thermostat ${EB3.setHeat} C), the two breathers (together 2.5 m3/h at 5 Pa), the rotating joint (V-ring, taken as the earlier brush seal law) and the feed from the ring channel through the bearing housing and the head floor into the mirror line (${Math.round(feedR2 * (40 / 3600) ** 2)} Pa at 40 m3/h, from the opening areas; placeholder); the box parts are blocks from the 3D cabinet layout with typical loads, the box lined with foam as drawn (20 mm, 10 mm behind the plate).`
     ];
     if (validation && validation.rows) {
       const best = {};

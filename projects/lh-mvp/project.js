@@ -17,17 +17,14 @@ Wiring.project = {
     view3d: {
       labels: false,
       display: 'step',
-      // The box fans drawn as fans (engine/cabinet3d-fans.js): -GQ2 and -GQ3 92 x 92 x 25 mm 12 V
-      // PC fans (Arctic P9 Max class), -GQ1 the Delta AFC0912D-AF00 (92 x 92 x 25.4 mm); blow:
-      // where the air goes in the 3D frame (x towards the tower wall, y up, z towards the door),
-      // from cabinet.js and the air study links (tower-sim.js): -GQ1 on the hose stub blows into
-      // the hose, -GQ2 under -KF5 blows up along it, -GQ3 on its cradle over duct V1 blows across
-      // the box. link: the study's link of the fan.
+      // The fans drawn as fans (engine/cabinet3d-fans.js): the booster pair -GQ1 and -GQ4, Delta
+      // AFC0912D-AF00 (92 x 92 x 25.4 mm); blow: where the air goes in the 3D frame (x towards the
+      // tower wall, y up, z towards the door), from cabinet.js and the air study links
+      // (tower-sim.js): on the hose stub they blow into the hose. link: the study's link of the
+      // fan. The box has no box fans since the layout study of 2026-12-11.
       fans: [
         { ref: 'GQ1', blow: '+x', size: 92, depth: 25.4, link: 'hose', material: 'fan-black' },
-        { ref: 'GQ4', blow: '+x', size: 92, depth: 25.4, link: 'hose', material: 'fan-black' },
-        { ref: 'GQ2', blow: '+y', size: 92, depth: 25, link: '-GQ2', material: 'fan-black' },
-        { ref: 'GQ3', blow: '-x', size: 92, depth: 25, link: '-GQ3', material: 'fan-black' }
+        { ref: 'GQ4', blow: '+x', size: 92, depth: 25.4, link: 'hose', material: 'fan-black' }
       ],
       // Surfaces of the 3D view (engine/cabinet3d-materials.js) for parts without a library part:
       // the climate unit in brushed stainless steel, the PPS fan mounts and the gaskets dark grey;
@@ -42,7 +39,7 @@ Wiring.project = {
         refs: {
           EC1: 'powder-ral7035',
           'GQ1-gasket': 'plastic-dark',
-          'GQ1-cassette': 'pps-black', 'GQ2-mount': 'pps-black', 'GQ3-mount': 'pps-black', 'duct-standoff': 'pps-black',
+          'GQ1-cassette': 'pps-black',
           'hose-nut': 'pps-black', 'hose-flange': 'pps-black', 'hose-bulkhead-flange': 'pps-black',
           'GQ1-seat': 'pps-supply', 'GQ1-transition': 'pps-supply', 'cold-duct': 'pps-supply', 'cold-duct-riser': 'pps-supply', 'cold-baffle': 'pps-supply',
           'conduit-flange': 'pps-return'

@@ -54,8 +54,8 @@ Wiring.site = (function () {
   const ac = { h: 830, w: 304, d: 270, top: 10, zEnc: 36, cut: { w: 265, ret: [618, 798], cold: [408, 568] } };
   ac.bottom = box.h - ac.top - ac.h;
 
-  // Hose (cold supply) and conduit (cables and return air) on the tower axis plane (site X 0,
-  // the middle of the box depth): box stub height, tower stub height, sizes. The hose sits above
+  // Hose (cold supply) and conduit (cables and return air): box stub height and its site X (0 =
+  // the middle of the box depth, the tower axis plane), tower stub height (on the axis plane), sizes. The hose sits above
   // the conduit, both above the reserve with their whole stub at the box. The tower ends are the
   // new tower's openings (tower: stub radii and the stub end's distance from the tower axis):
   // the supply through the D120 opening on the assembly 4 inline duct's D100 x 2 stub fitted
@@ -64,39 +64,42 @@ Wiring.site = (function () {
   // bottom reserve, so the conduit runs about level and an inner channel takes the air from the
   // tower bottom (tower-fit.js). The box ends and the run sizes (id, od) are still the D80 / D56 ones until the
   // box side is redone for D100 / D80 (DECISIONS asm4-box-ports).
-  // The box hose end at 376 mm keeps the booster transition on its axis out of the drive's 50 mm
-  // bottom clearance; the box conduit end at 280 mm keeps the hose stub's inner nut clear of the
-  // conduit stub. The box hose stub is a PPS bulkhead: coarse M88 x 4 thread through a D89
+  // Box ends from the layout study of 2026-12-11 (tools/boxgen, DECISIONS box-layout-study): the
+  // hose at 700 mm (enclosure 500), its axis 80 mm from the box mid depth towards the door (x),
+  // so the booster stack and the suction duct pass in front of the supply row; the conduit at
+  // the top, 920 mm (enclosure 720): the tower's warm return air comes in under the box top and
+  // runs along it to the unit's intake. The box hose stub is a PPS bulkhead: coarse M88 x 4 thread through a D89
   // hole, flange outside on an EPDM gasket, a round PPS nut inside that clamps the booster seat
   // against the bare wall (user 2026-11-24 draft: no new holes in the box).
   const ports = {
     hose: {
-      id: 75, od: 105, stubIn: 37.5, stubOut: 40, flange: 54, boxY: 376, towerY: miY(mi.supplyY),
+      id: 75, od: 105, stubIn: 37.5, stubOut: 40, flange: 54, boxY: 700, x: 80, towerY: miY(mi.supplyY),
       tower: { stubIn: 48, stubOut: 50, end: 209.2 },
       bulkhead: { thread: 'M88 x 4', hole: 89, flangeD: 120, flangeT: 6, nutD: 102, nutT: 12, material: 'PPS' }
     },
-    conduit: { id: 56, od: 66, stubIn: 28, stubOut: 31, flange: 43, boxY: 280, towerY: miY(mi.returnY), tower: { stubIn: 38, stubOut: 40, end: 214 } }
+    conduit: { id: 56, od: 66, stubIn: 28, stubOut: 31, flange: 43, boxY: 920, x: 0, towerY: miY(mi.returnY), tower: { stubIn: 38, stubOut: 40, end: 214 } }
   };
   // Stub ends: 30 mm out of the box wall; at the tower each port's own stub end.
   const stubs = { box: box.z0 - 30, tower: { hose: ports.hose.tower.end, conduit: ports.conduit.tower.end } };
 
-  // The flexible run between the stubs (S shape, through these control points).
+  // The flexible run between the stubs (S shape, through these control points), from the box
+  // end's X to the tower axis plane.
   function run(key) {
     const p = ports[key];
     const zb = stubs.box;
     const zt = stubs.tower[key];
+    const xb = p.x || 0;
     const rise = Math.sign(p.towerY - p.boxY);
-    return [[0, p.boxY, zb], [0, p.boxY + 6 * rise, zb - 30], [0, (p.boxY + p.towerY) / 2, (zb + zt) / 2], [0, p.towerY - 6 * rise, zt + 30], [0, p.towerY, zt]];
+    return [[xb, p.boxY, zb], [xb, p.boxY + 6 * rise, zb - 30], [xb / 2, (p.boxY + p.towerY) / 2, (zb + zt) / 2], [0, p.towerY - 6 * rise, zt + 30], [0, p.towerY, zt]];
   }
 
   // Air in the box (user 2026-11-23): the climate unit blows freely into the box; the booster fan
-  // -GQ1 sits against the hose stub and draws through a 120 x 70 mm duct on the hose axis whose
+  // -GQ1 sits against the hose stub and draws through a 110 x 70 mm duct on the hose axis whose
   // mouth faces the unit's cold outlet with an open gap, not sealed to the unit: 80 mm from the
-  // bare wall, 60 mm from the face of the 20 mm lining (cabinet.js DUCT_MOUTH). 110 mm wide, so it
-  // passes -TB2 behind it and the -EB3 bracket in front of it with 6.5 and 10 mm. The unit's
-  // outlet sits above the hose axis, so the duct's mouth end turns up in a riser (riser.d across
-  // the box, riser.w along the depth, set riser.back towards the door so it passes -TB1) whose
-  // open face looks at the outlet; its top is level with the outlet's top.
+  // bare wall, 60 mm from the face of the 20 mm lining (cabinet.js DUCT_MOUTH). The hose axis
+  // (enclosure 500) sits at the top of the unit's outlet (368-528), so the duct's mouth end
+  // turns down in a riser (riser.d across the box, riser.w along the depth, set riser.back
+  // towards the door) whose open face looks at the whole outlet.
   const duct = { w: 110, h: 70, gap: 80, riser: { d: 70, w: 100, back: 10 } };
   const booster = { d: 110, l: 62 };
 

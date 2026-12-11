@@ -99,7 +99,7 @@ Wiring.siteParts.context = (function () {
       { box: [-hx - so, bx, sy0, B.y1, B.z0, B.z1] },
       { box: [bx, bx + FL, sy0, sy0 + t, B.z0, B.z1] }, { box: [bx, bx + FL, B.y1 - t, B.y1, B.z0, B.z1] },
       { box: [bx, bx + FL, sy0, B.y1, B.z0, B.z0 + t] }, { box: [bx, bx + FL, sy0, B.y1, B.z1 - t, B.z1] },
-      { plate: { outline: [[-hx - so, sy0], [hx, sy0], [hx, B.y1], [-hx - so, B.y1]], holes: [circle(0, hp.boxY, hp.stubOut + 22, 36), circle(0, cp.boxY, cp.stubOut + 12, 32)], axis: 'z', at: B.z0 - so, t } },
+      { plate: { outline: [[-hx - so, sy0], [hx, sy0], [hx, B.y1], [-hx - so, B.y1]], holes: [circle(hp.x || 0, hp.boxY, hp.stubOut + 22, 36), circle(cp.x || 0, cp.boxY, cp.stubOut + 12, 32)], axis: 'z', at: B.z0 - so, t } },
       { box: [-hx - so, hx, sy0, sy0 + t, sz, sz + FL] }, { box: [-hx - so, hx, B.y1 - t, B.y1, sz, sz + FL] },
       { box: [hx - t, hx, sy0, B.y1, sz, sz + FL] }, { box: [-hx - so, -hx - so + t, sy0, B.y1, sz, sz + FL] }
     ]

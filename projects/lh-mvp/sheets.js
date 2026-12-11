@@ -53,9 +53,9 @@ Wiring.sheets = [
   },
   {
     id: '7', kind: 'wiring', short: 'Fans & box NTC',
-    title: 'Booster and box fans, box temperature points', width: 1600, height: 1130,
+    title: 'Booster fans, box temperature points', width: 1600, height: 1130,
     positions: {
-      KF2: [40, 60], GQ2: [520, 200], GQ3: [520, 400], GQ1: [520, 600], GQ4: [520, 800], BT6: [850, 60], BT7: [850, 260]
+      KF2: [40, 60], GQ1: [520, 600], GQ4: [520, 800], BT6: [850, 60], BT7: [850, 260]
     }
   }
 ];
