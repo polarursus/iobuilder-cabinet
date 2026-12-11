@@ -47,3 +47,6 @@ projects/*/site-ortho/raw/
 
 # Downloaded avatar sources (FBX, TGA): the converted GLBs are committed
 cad/PEOPLE_ROCKETBOX/raw/
+
+# Box layout study runs (tools/boxgen-run.js)
+projects/*/boxgen/out/
