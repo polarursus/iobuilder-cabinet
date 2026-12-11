@@ -210,8 +210,8 @@ Wiring.siteParts.context = (function () {
   Wiring.siteFootprint = footprint;
 
   // Two people for scale (user 2026-12-11): a man of 178 cm and a woman of 165 cm, average
-  // build (the Central European adult means), standing on the ground at the two ends of the
-  // unit and facing it, clear of the door. Plain stand-ins from body proportions of the height H: an elliptical loft for the
+  // build (the Central European adult means), standing side by side on the ground behind the
+  // unit (back side, out of the camera's sight and clear of the door) and facing it. Plain stand-ins from body proportions of the height H: an elliptical loft for the
   // trunk and neck (half-widths across the shoulders and front to back), an ellipsoid head,
   // round limbs, box feet. Their own layer; they do not frame the view.
   const loft = (cx, cz, rings, n) => {
@@ -263,9 +263,9 @@ Wiring.siteParts.context = (function () {
     const placed = prims.map((p) => Object.assign({}, p, { rotY: deg, move: [at[0], 0, at[1]] }));
     add({ id, label, material: 'plastic', colour, layer: 'people', frame: false, edges: false, kicker: 'Scale', dims: `${(H / 10).toFixed(0)} cm tall, ${2 * b.shoulder} mm across the shoulders`, prims: placed });
   };
-  person('site-person-man', 'Man of average height and build (178 cm), for scale', '#8f9aa6', [hx - 60, fz1 + 420], -90, 1780,
+  person('site-person-man', 'Man of average height and build (178 cm), for scale', '#8f9aa6', [fx0 - 380, (B.z0 + B.z1) / 2 - 300], 180, 1780,
     { hip: 175, hipF: 115, waist: 150, waistF: 110, chest: 170, chestF: 125, shoulder: 220, neck: 62, head: [78, 98, 116], legGap: 92, thigh: 72, calf: 52, foot: 270, footW: 100, arm: 46, hand: 36 });
-  person('site-person-woman', 'Woman of average height and build (165 cm), for scale', '#a39a91', [hx - 60, fz0 - 420], 90, 1650,
+  person('site-person-woman', 'Woman of average height and build (165 cm), for scale', '#a39a91', [fx0 - 380, (B.z0 + B.z1) / 2 + 300], 180, 1650,
     { hip: 185, hipF: 118, waist: 135, waistF: 98, chest: 160, chestF: 128, shoulder: 190, neck: 54, head: [72, 92, 108], legGap: 88, thigh: 70, calf: 48, foot: 240, footW: 90, arm: 38, hand: 32 });
 
 

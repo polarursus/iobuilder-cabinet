@@ -74,24 +74,41 @@ Wiring.cabinet3dArrival = (function () {
     pathLine.frustumCulled = false;
     g.add(pathLine);
 
-    // the head: the site's rotating parts turn about the tower axis (as the Motion sweep)
+    // the head: the site's rotating parts turn about the tower axis (as the Motion sweep). The
+    // STEP models of the parts load after the rendered view may have been built: the list is
+    // taken again before every frame, and parts that joined it take the head's angle.
     const axis = new THREE.Vector3(0, 0, 0).applyMatrix4(o.frame);
-    const rotating = [];
-    const collect = (obj) => {
+    let rotating = [];
+    let headDeg = 0;
+    const collect = (obj, out) => {
       const meta = obj.userData.meta;
-      if (meta && meta.moves === 'rotating') rotating.push(obj);
-      else obj.children.forEach(collect);
+      if (meta && meta.moves === 'rotating') out.push(obj);
+      else obj.children.forEach((k) => collect(k, out));
+      return out;
     };
-    if (stage.sections.site) collect(stage.sections.site);
-    function turnHead(deg) {
+    function place(list, deg) {
       const a = (deg * Math.PI) / 180;
       const c = Math.cos(a);
       const s = Math.sin(a);
-      rotating.forEach((obj) => {
+      list.forEach((obj) => {
         obj.rotation.y = a;
         obj.position.set(axis.x - (c * axis.x + s * axis.z), 0, axis.z - (-s * axis.x + c * axis.z));
       });
     }
+    function refresh() {
+      const now = stage.sections.site ? collect(stage.sections.site, []) : [];
+      if (now.length === rotating.length && now.every((x, i) => x === rotating[i])) return;
+      const known = new Set(rotating);
+      place(now.filter((x) => !known.has(x)), headDeg);
+      rotating = now;
+    }
+    function turnHead(deg) {
+      refresh();
+      headDeg = deg;
+      place(rotating, deg);
+    }
+    refresh();
+    stage.beforeRender.push(refresh);
 
     // inset: the camera's own view
     const headCam = new THREE.PerspectiveCamera(2 * sight.halfV, sight.halfH / sight.halfV, 1000, 4e6);
@@ -346,6 +363,8 @@ Wiring.cabinet3dArrival = (function () {
         active = false;
         setPlaying(false);
         turnHead(0);
+        const k = stage.beforeRender.indexOf(refresh);
+        if (k >= 0) stage.beforeRender.splice(k, 1);
         o.group.remove(g);
         box.hidden = true;
         if (stage.motionDriver === driver) stage.motionDriver = null;

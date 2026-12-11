@@ -54,6 +54,8 @@ Wiring.cabinet3dSite = (function () {
     function tick(now) {
       if (!t0) t0 = now;
       if (!stage.paused) {
+        // models that load while it sweeps join it
+        list = collect(stage.sections.site, []);
         turn((m.sweep / 2) * Math.sin((2 * Math.PI * (now - t0)) / ((m.period || 8) * 1000)));
         stage.requestRender();
       }
