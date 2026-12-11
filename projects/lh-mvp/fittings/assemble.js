@@ -181,21 +181,30 @@ function headPieces(h) {
     const last = k === spans.length - 1;
     const tongue = last ? b : b + dAng(151);
     const solids = [(x, y, z) => Math.max(body(x, y, z), win(a, tongue)(x, y, z))];
+    const extraCuts = [];
     if (k > 0) {
       const g = X.WALL + JOINT.gap;
       solids.push((x, y, z) => Math.max(env(x, y, z) - g, -(env(x, y, z) - JOINT.gap), flangeTop - y, win(a, a + dAng(151))(x, y, z)));
     }
     const branches = k === 1 ? [nozzle, camTop] : [];
+    if (k === 1) {
+      // The nozzle's flange under the window block, its two screw holes and its port opening.
+      const W = X.WINDOW;
+      const fy1 = W.port.y - W.gasket;
+      solids.push(F.box(-W.flange.u, W.flange.u, fy1 - W.flange.t, fy1, -W.flange.w1, -W.flange.w0));
+      extraCuts.push(...W.flange.screws.map((u) => F.upright(u, -(W.port.w0 + W.port.w1) / 2, 2.25, fy1 - W.flange.t - 1, fy1 + 1)));
+      extraCuts.push(F.box(-W.port.u + 2, W.port.u - 2, fy1 - W.flange.t - 2, fy1 + 1, -(W.port.w1 - 1), -(W.port.w0 + 1)));
+    }
     // Grid over the piece's arc.
     const ps = [];
     for (let p = a; p <= tongue + 0.01; p += 2) [X.R.in - 8, X.R.out + 8].forEach((r) => ps.push(F.polar(r, p)));
     const xs = ps.map((q) => q[0]);
     const zs = ps.map((q) => q[1]);
-    const box = [Math.min(...xs), Math.max(...xs), flangeBot - 1, k === 1 ? 975 : flangeTop + 40, Math.min(...zs) - (k === 1 ? 50 : 0), Math.max(...zs)];
+    const box = [Math.min(...xs), Math.max(...xs), flangeBot - 1, k === 1 ? 950 : flangeTop + 40, Math.min(...zs) - (k === 1 ? 50 : 0), Math.max(...zs)];
     const grid = X.gridFor(box, h);
     const fb = branches.length ? field(branches, { h, grid, blend: 3 }) : null;
     const sol = F.sample(F.union(...solids), grid);
-    const cut = F.sample(cuts, grid);
+    const cut = F.sample(extraCuts.length ? F.union(cuts, ...extraCuts) : cuts, grid);
     const ai = F.sample(air, grid);
     const vals = new Float32Array(sol.length);
     for (let c = 0; c < vals.length; c++) {

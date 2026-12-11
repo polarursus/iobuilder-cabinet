@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10T17:17:58.298Z",
+ "generated": "2026-12-11T09:40:30.371Z",
  "files": {
   "BG3_XCSZ13/XCSZ13_MCADID0003704_3D-CAD.glb": {
    "source": "BG3_XCSZ13/XCSZ13_MCADID0003704_3D-CAD.stp",
@@ -935,17 +935,17 @@
   },
   "TOWER_FITGEN/pieces/head-air.glb": {
    "source": "the supply air through the head floor kidneys, the gallery, the pane nozzle and the camera branch (fittings/assemble.js, lh-mvp)",
-   "hash": "09885503cc60d17a32aa7c14b8bcc8b1e4f743d162ea3e9c113816f207fe1d52",
-   "bytes": 1162400,
-   "triangles": 60000,
+   "hash": "f2642479160ac77e6f1faafd7e513770ca7d9c2e1f3194452ebfb28e6d2d438f",
+   "bytes": 1165436,
+   "triangles": 59998,
    "min": [
     -167.99786376953125,
     638.645751953125,
-    -195.74351501464844
+    -188.01983642578125
    ],
    "max": [
-    168.0006866455078,
-    968.2610473632812,
+    168.0005645751953,
+    947.001708984375,
     151.8101043701172
    ]
   },
@@ -983,17 +983,17 @@
   },
   "TOWER_FITGEN/pieces/head-gallery-2.glb": {
    "source": "gallery piece 2, phi 129..231, a U collar over the earlier piece's tongue; the pane nozzle and the camera branch top (fittings/assemble.js, lh-mvp)",
-   "hash": "7d2571497c7c4c496b49435f57e86efc718e5603e72dec92bec243c4c6841242",
-   "bytes": 6750932,
-   "triangles": 264511,
+   "hash": "d9c980d609bb463fcae3005154f9056dd20eea50c491ee9ad1e5e2f04197c694",
+   "bytes": 6614228,
+   "triangles": 255350,
    "min": [
     -139.9234161376953,
     882.600830078125,
-    -197.7350311279297
+    -194
    ],
    "max": [
     133.56741333007812,
-    966.5364990234375,
+    945.7000732421875,
     -74.95195770263672
    ]
   },
@@ -1191,98 +1191,98 @@
   },
   "TOWER_FITGEN/xfer/xfer-air-head.glb": {
    "source": "the supply air through the head floor kidneys, the gallery and the nozzle (fittings/transfer.js, lh-mvp)",
-   "hash": "110b77ea144140ab79b45645aea068d8bcb1be2ee3aac6811d8d49a22402a370",
-   "bytes": 1232300,
+   "hash": "2caa85be85db17c6da78c40bef10320e8040b50b30c228991a32c7e67862f6a6",
+   "bytes": 1368468,
    "triangles": 60000,
    "min": [
-    -167.99874877929688,
-    873.69970703125,
-    -195.82225036621094
+    -168.0008087158203,
+    873.69921875,
+    -195.737060546875
    ],
    "max": [
-    168.00328063964844,
-    967.9296264648438,
-    152.0831298828125
+    168.00140380859375,
+    967.573486328125,
+    152.0965576171875
    ]
   },
   "TOWER_FITGEN/xfer/xfer-air-stationary.glb": {
    "source": "the supply air through the manifold and the housing kidneys (fittings/transfer.js, lh-mvp)",
-   "hash": "ba1a4a8f135b2c395207b4e26d682b3f2496859d2676eb73d8a4060e17fb1d3d",
-   "bytes": 1285764,
+   "hash": "9a3de082184a251a14b15d606d5b1fe35989c29347577e8ee4f2ef136195fb08",
+   "bytes": 1465836,
    "triangles": 60000,
    "min": [
-    -142.11080932617188,
+    -142.30239868164062,
     813.7000122070312,
-    -167.99905395507812
+    -167.9996337890625
    ],
    "max": [
-    142.11080932617188,
+    142.30239868164062,
     873.7000732421875,
-    -71.83075714111328
+    -71.71397399902344
    ]
   },
   "TOWER_FITGEN/xfer/xfer-gallery-gasket.glb": {
    "source": "EPDM gasket 2 mm (fittings/transfer.js, lh-mvp)",
-   "hash": "be4096c56d0aeb98d628fa6deeb81e67d024a041b271a8e50108af1cb587eafa",
-   "bytes": 1786888,
-   "triangles": 98952,
+   "hash": "03cdc6271c3604a030668c0670ea7078b9f6477b7833a76f4205c4c2d468c83f",
+   "bytes": 3204156,
+   "triangles": 120000,
    "min": [
-    -169.99905395507812,
-    881.7000122070312,
-    -169.99905395507812
+    -170.000244140625,
+    881.6996459960938,
+    -170.000244140625
    ],
    "max": [
-    169.99905395507812,
-    883.7000122070312,
-    154.9127960205078
+    170.000244140625,
+    883.7000732421875,
+    155.07229614257812
    ]
   },
   "TOWER_FITGEN/xfer/xfer-gallery.glb": {
    "source": "gallery with the pane nozzle and the top of the camera branch (fittings/transfer.js, lh-mvp)",
-   "hash": "209a26db10258fdb08d399110ed727a375f0363bc5fb743208b0d9a957915c66",
-   "bytes": 3208488,
+   "hash": "b19a2aff8ca2925a726a795b982d2f249c68764b9ad9172c77ca6637e64a0dad",
+   "bytes": 3356280,
    "triangles": 120000,
    "min": [
-    -170.00296020507812,
-    883.2078247070312,
-    -197.77249145507812
+    -170.0005645751953,
+    883.5000610351562,
+    -197.7350616455078
    ],
    "max": [
-    170.0033416748047,
-    966.8070678710938,
-    160.8539581298828
+    170.00067138671875,
+    966.4644775390625,
+    160.919189453125
    ]
   },
   "TOWER_FITGEN/xfer/xfer-manifold-gasket.glb": {
    "source": "EPDM gasket 2 mm (fittings/transfer.js, lh-mvp)",
-   "hash": "66dfb2bfc32e3b9f147ece1b3aadc64552035b4d91d9b3f6ad631b6ab1750076",
-   "bytes": 839940,
-   "triangles": 46584,
+   "hash": "b29a3a5842b9a6ba92cf7cf3155ff508bc6d55090168622098c988204d519830",
+   "bytes": 2053960,
+   "triangles": 113984,
    "min": [
-    -145.2656707763672,
+    -145.55796813964844,
     836.7000122070312,
-    -169.97073364257812
+    -169.9996337890625
    ],
    "max": [
-    145.2656707763672,
+    145.55796813964844,
     838.7000122070312,
-    -68.76922607421875
+    -68.6520004272461
    ]
   },
   "TOWER_FITGEN/xfer/xfer-manifold.glb": {
    "source": "manifold under the bearing housing (fittings/transfer.js, lh-mvp)",
-   "hash": "ca3417470bf7c49ff5bc731f36294c081790bfd63e6c7b060bd2370b8156d908",
-   "bytes": 3169036,
+   "hash": "518b1c1fb2e9019532a0c290b29eb7bea10133a29436b614daf173065b44f3fb",
+   "bytes": 3590048,
    "triangles": 120000,
    "min": [
-    -154.62095642089844,
+    -154.85513305664062,
     811.7000122070312,
-    -170.96759033203125
+    -170.9874725341797
    ],
    "max": [
-    154.62095642089844,
+    154.85513305664062,
     836.7000732421875,
-    -49.58689880371094
+    -49.61689758300781
    ]
   },
   "TOWER_LH-POC-ASSY3/poc-bearing-housing.glb": {
@@ -1881,11 +1881,11 @@
    ]
   },
   "TOWER_MI-24678/mi-head-tube.glb": {
-   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-10-v1.step",
+   "source": "TOWER_MI-24678/mi-head-tube-mod.step",
    "split": "mi-head-tube",
-   "hash": "66568ed496659df46b64b943fc6c59c2389d0d1f6b7dac7f3cfd554fbe8f3a8e",
-   "bytes": 86272,
-   "triangles": 3038,
+   "hash": "5e0e63f9943de9736050bdb3dcb377745d34886018377ab390f766093475ef22",
+   "bytes": 116548,
+   "triangles": 4076,
    "min": [
     -209.5,
     881.739990234375,
@@ -1893,7 +1893,7 @@
    ],
    "max": [
     209.5,
-    1196.6251220703125,
+    1196.7117919921875,
     209.5
    ]
   },
@@ -2326,6 +2326,102 @@
     130,
     1131.699951171875,
     129
+   ]
+  },
+  "TOWER_WINDOW/window-block.glb": {
+   "source": "TOWER_WINDOW/window-block.step",
+   "hash": "47ed7ea4f538b02e8aa068dd221e088a229fb07ff5890d2480de848ef7541ac5",
+   "bytes": 87892,
+   "triangles": 2780,
+   "min": [
+    -115,
+    946.7000122070312,
+    -209
+   ],
+   "max": [
+    115,
+    1166.699951171875,
+    -150
+   ]
+  },
+  "TOWER_WINDOW/window-clamp-frame.glb": {
+   "source": "TOWER_WINDOW/window-clamp-frame.step",
+   "hash": "ebcb67bbb7d362fd6230e1595b1dc44e634e3bc90f4db13b7995bb0273d930d2",
+   "bytes": 41172,
+   "triangles": 1300,
+   "min": [
+    -103.69999694824219,
+    953,
+    -174.5
+   ],
+   "max": [
+    103.69999694824219,
+    1160.4000244140625,
+    -162.5
+   ]
+  },
+  "TOWER_WINDOW/window-inner-gasket.glb": {
+   "source": "TOWER_WINDOW/window-inner-gasket.step",
+   "hash": "36461fe1a55056d51e75ec57a87aebe5e8d8b4bd3bfa2eaac1b418bab50072d2",
+   "bytes": 2292,
+   "triangles": 28,
+   "min": [
+    -84.19999694824219,
+    978.7000122070312,
+    -175.5
+   ],
+   "max": [
+    84.19999694824219,
+    1140.9000244140625,
+    -174.5
+   ]
+  },
+  "TOWER_WINDOW/window-pane.glb": {
+   "source": "TOWER_WINDOW/window-pane.step",
+   "hash": "cb2958bf87f44d5d1e3497144bf5e4457e8ad1fdc55b5b32cc7ddea56ccc3fbc",
+   "bytes": 1588,
+   "triangles": 12,
+   "min": [
+    -83.80000305175781,
+    972.9000244140625,
+    -179.5
+   ],
+   "max": [
+    83.80000305175781,
+    1140.5,
+    -175.5
+   ]
+  },
+  "TOWER_WINDOW/window-seat-gasket.glb": {
+   "source": "TOWER_WINDOW/window-seat-gasket.step",
+   "hash": "468e06e88da7a919fde37e624e02338872b64cf64c3c240be48136a4a178c42c",
+   "bytes": 2304,
+   "triangles": 32,
+   "min": [
+    -84.19999694824219,
+    972.5,
+    -180.5
+   ],
+   "max": [
+    84.19999694824219,
+    1140.9000244140625,
+    -179.5
+   ]
+  },
+  "TOWER_WINDOW/window-thermal-break.glb": {
+   "source": "TOWER_WINDOW/window-thermal-break.step",
+   "hash": "b725836d4ae02dc1697af2d457c9626a1bd6ca876a08b1f66f397af020b073db",
+   "bytes": 8428,
+   "triangles": 236,
+   "min": [
+    -115,
+    946.7000122070312,
+    -204.5
+   ],
+   "max": [
+    115,
+    1166.699951171875,
+    -165.46072387695312
    ]
   },
   "WAGO_2002-1201/2002-1201_HI.glb": {

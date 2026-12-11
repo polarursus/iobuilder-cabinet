@@ -30,6 +30,10 @@ const FLOOR_KID = [[29.7, 78], [79.7, 128], [129.7, 178], [182, 230.3], [232, 28
 const HOUSING_Y = 838.7;
 const FLOOR_Y = 881.7;
 const GASKET = 2;
+// The window block's inlet port (Calc/window-2026-12-11/window_block.py: PORT, the block's
+// bottom face at YC - 110): u +-65, w 175..187; the nozzle's flange (4 mm, two M4 at u +-78)
+// on a 1 mm gasket under it.
+const WINDOW = { port: { u: 65, w0: 175, w1: 187, y: 946.7 }, gasket: 1, flange: { u: 86, w0: 168, w1: 194, t: 4, screws: [-78, 78] } };
 const FLANGE = 3;
 const WALL = 2;
 const R = { in: 133, out: 170 };
@@ -122,10 +126,13 @@ function galleryAir() {
 function headBranches(genes) {
   const g = genes;
   const top = GAL.flangeTop + H(180);
+  // The pane nozzle: from the gallery's roof at the window up to the window block's inlet port
+  // (u +-65, w 175..187 in its bottom face at Y 946.7, fittings/../Calc/window-2026-12-11), where
+  // its flange seals on a 1 mm gasket.
   const nozzle = branch({
-    points: [cyl(151.5, 180, top - 6), cyl(151.5, 180, top + 6), [0, g.ys - 14, g.zs], [0, g.ys, g.zs]],
+    points: [cyl(151.5, 180, top - 6), cyl(151.5, 180, top + 6), [0, WINDOW.port.y - 18, -(WINDOW.port.w0 + WINDOW.port.w1) / 2], [0, WINDOW.port.y - 1 - WINDOW.gasket, -(WINDOW.port.w0 + WINDOW.port.w1) / 2]],
     wall: WALL, across: [1, 0, 0], ends: ['open', 'open'], samples: 16,
-    sections: [{ at: 0, a: Math.min(g.a0, 40), b: 13, n: 3 }, { at: 0.35, a: Math.min(g.a0, 40), b: 13, n: 3 }, { at: 0.85, a: g.w / 2, b: g.t / 2, n: 6 }, { at: 1, a: g.w / 2, b: g.t / 2, n: 6 }]
+    sections: [{ at: 0, a: 40, b: 13, n: 3 }, { at: 0.3, a: 40, b: 13, n: 3 }, { at: 0.85, a: WINDOW.port.u - 2, b: (WINDOW.port.w1 - WINDOW.port.w0) / 2 - 1, n: 6 }, { at: 1, a: WINDOW.port.u - 2, b: (WINDOW.port.w1 - WINDOW.port.w0) / 2 - 1, n: 6 }]
   });
   const pc = g.phc;
   const cameraSpec = ({
@@ -191,7 +198,7 @@ function build(h, genes) {
   return parts;
 }
 
-module.exports = { build, manifold, manifoldGasket, galleryBody, galleryCuts, galleryAir, galleryGasket, headBranches, gridFor, ring, MAN, GAL, H, MAN_SCREWS, GAL_SCREWS, HOUSING_KID, FLOOR_KID, K, R, WALL };
+module.exports = { WINDOW, build, manifold, manifoldGasket, galleryBody, galleryCuts, galleryAir, galleryGasket, headBranches, gridFor, ring, MAN, GAL, H, MAN_SCREWS, GAL_SCREWS, HOUSING_KID, FLOOR_KID, K, R, WALL };
 
 if (require.main === module) {
   const fs = require('fs');

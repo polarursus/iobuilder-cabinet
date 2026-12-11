@@ -194,6 +194,24 @@ Wiring.siteParts.fit = (function () {
       });
     });
   }
+  // The recessed window (user 2026-12-11; ~/Documents/LH/Engineering/MVP/Calc/window-2026-12-11/
+  // window_block.py): the pane 30 mm behind the head tube's outer surface in a CNC-machined
+  // 6082 block screwed into a smaller opening of the tube, a clamp frame whose relieved bottom
+  // bar forms the curtain slot (160 x 7 mm); it replaces the folded frame, the seat plate and
+  // the pane of the MI file.
+  const WIN = 'TOWER_WINDOW';
+  const winPart = (id, extra) => Object.assign({ id, group: 'head', moves: 'rotating', lift: P.dz, kicker: 'Recessed window', model: { file: `${WIN}/${id}.glb` } }, extra);
+  list.push(
+    winPart('window-block', { material: 'aluminium', colour: '#d6dadf', bbox: [[-115, 946.7, -209], [115, 1166.7, -150]], label: 'Window block, CNC-machined 6082 (1.07 kg)', dims: 'u +-115 x Y 946.7..1166.7 x r 150..209 (convex face R 201.5 on the tube); the pane pocket, the 160 mm aperture through the nose, a plenum channel round three sides of the pane fed from below (100 x 10 mm port), 11 x M4 for the clamp frame, 6 x M5 from outside through the tube' }),
+    winPart('window-clamp-frame', { material: 'aluminium', colour: '#d6dadf', bbox: [[-103.7, 953, -174.5], [103.7, 1160.4, -162.5]], label: 'Clamp and curtain frame, 12 mm 6082 (0.51 kg)', dims: 'presses the pane on its sides and top through a 1 mm EPDM gasket, covers the plenum; its bottom bar relieved 6 mm: the 160 x 7 mm curtain slot up the pane\'s inner face' }),
+    winPart('window-pane', { material: 'glass', colour: '#bfe6f5', bbox: [[-83.8, 972.9, -179.5], [83.8, 1140.5, -175.5]], label: 'Optical pane NiSi 6.6 x 6.6 in, 30 mm behind the tube\'s outer surface', dims: '167.6 x 167.6 x 4, outer face r 179.5' }),
+    winPart('window-seat-gasket', { material: 'foam-black', colour: '#2c2e31', bbox: [[-84.2, 972.5, -180.5], [84.2, 1140.9, -179.5]], label: 'Pane seat gasket, 1 mm EPDM' }),
+    winPart('window-inner-gasket', { material: 'foam-black', colour: '#2c2e31', bbox: [[-84.2, 978.7, -175.5], [84.2, 1140.9, -174.5]], label: 'Pane clamp gasket, 1 mm EPDM (sides and top)' }),
+    winPart('window-thermal-break', { material: 'foam-black', colour: '#3b3f44', bbox: [[-115, 946.7, -204.5], [115, 1166.7, -165.5]], label: 'Thermal break, G10 1.5 mm + EPDM 1.5 mm between the block and the tube' })
+  );
+  list.forEach((p) => {
+    if (['mi-window-frame', 'mi-window-seat', 'mi-pane'].includes(p.id)) Object.assign(p, { layer: 'earlier-fittings', kicker: 'Replaced by the recessed window' });
+  });
   if (!pcs.length) list.push({
     id: 'fitgen-supply-stub', group: 'tower', moves: 'stationary', material: 'pps-supply', colour: blue, kicker: 'Evolved air fitting',
     label: 'Supply stub D100 x 2 (blue ASA) through the D120 opening, the hose slides on it',

@@ -187,12 +187,12 @@ Wiring.fitgenTransfer = [
   "file": "TOWER_FITGEN/xfer/xfer-manifold.glb",
   "bbox": [
    [
-    -154.6,
+    -154.9,
     811.7,
     -171
    ],
    [
-    154.6,
+    154.9,
     836.7,
     -49.6
    ]
@@ -207,14 +207,14 @@ Wiring.fitgenTransfer = [
   "file": "TOWER_FITGEN/xfer/xfer-manifold-gasket.glb",
   "bbox": [
    [
-    -145.3,
+    -145.6,
     836.7,
     -170
    ],
    [
-    145.3,
+    145.6,
     838.7,
-    -68.8
+    -68.7
    ]
   ]
  },
@@ -228,12 +228,12 @@ Wiring.fitgenTransfer = [
   "bbox": [
    [
     -170,
-    883.2,
-    -197.8
+    883.5,
+    -197.7
    ],
    [
     170,
-    966.8,
+    966.5,
     160.9
    ]
   ]
@@ -254,7 +254,7 @@ Wiring.fitgenTransfer = [
    [
     170,
     883.7,
-    154.9
+    155.1
    ]
   ]
  },
@@ -267,14 +267,14 @@ Wiring.fitgenTransfer = [
   "file": "TOWER_FITGEN/xfer/xfer-air-stationary.glb",
   "bbox": [
    [
-    -142.1,
+    -142.3,
     813.7,
     -168
    ],
    [
-    142.1,
+    142.3,
     873.7,
-    -71.8
+    -71.7
    ]
   ]
  },
@@ -289,11 +289,11 @@ Wiring.fitgenTransfer = [
    [
     -168,
     873.7,
-    -195.8
+    -195.7
    ],
    [
     168,
-    967.9,
+    967.6,
     152.1
    ]
   ]
@@ -471,11 +471,11 @@ Wiring.fitgenPieces = [
    [
     -139.9,
     882.6,
-    -197.7
+    -194
    ],
    [
     133.6,
-    966.5,
+    945.7,
     -75
    ]
   ]
@@ -511,11 +511,11 @@ Wiring.fitgenPieces = [
    [
     -168,
     638.6,
-    -195.7
+    -188
    ],
    [
     168,
-    968.3,
+    947,
     151.8
    ]
   ]

@@ -37,11 +37,16 @@ Wiring.siteSim = (function () {
   const y = (v) => v + P.dz;
   // The new tower (measured on its models, file frame): main tube, head tube, roof, window,
   // rotating tube, motor deck, bearing housing and its kidney openings, head floor.
+  // The recessed window (tower-fit.js window-*, Calc/window-2026-12-11/window_block.py): the
+  // pane 30 mm behind the head tube's outer surface in an aluminium block, the curtain slot
+  // 160 x 7 mm formed by its clamp frame at Y 976.7, z -175.5..-168.5; the tunnel in front of
+  // the pane (+-80 square) is outside air.
+  const WIN = (Wiring.siteParts.fit || []).some((p) => p.id === 'window-block') && OPT.window !== 'old';
   const T = {
     tubeR: S.mi.tubeR, boreR: 174, tubeY0: 233.7, tubeY1: 843.7,
     headR: S.mi.headR, skirtY0: 823.7, skirtIn: 187, floorTop: 881.7, roofTop: 1199.1,
     roof: { deg: 15, phi: 180, at: S.mi.headR },
-    paneOut: -218.1, paneIn: -214.1, paneHalf: 83.8, paneY0: 972.9, paneY1: 1140.6, seatHalf: 96, seatY0: 960.7, seatY1: 1152.7,
+    paneOut: WIN ? -179.5 : -218.1, paneIn: WIN ? -175.5 : -214.1, paneHalf: 83.8, paneY0: 972.9, paneY1: 1140.6, seatHalf: 96, seatY0: 960.7, seatY1: 1152.7,
     hood: { half: 106.5, z0: -276.6 },
     rotBore: 93.5, discTop: 411.7, deckTop: 363.9,
     housing: { y0: 838.7, y1: 872.7, rIn: 125, rOut: 172, phi: [125, 55] },
@@ -57,7 +62,9 @@ Wiring.siteSim = (function () {
   // With the evolved fittings (projects/lh-mvp/fitgen.js, --option fittings=old for the earlier
   // ones) the outlet is the pane nozzle's slot.
   const FG = OPT.fittings !== 'old' && Wiring.fitgenLaw && Wiring.fitgenLaw.head ? Wiring.fitgenLaw : null;
-  const slot = FG
+  const slot = WIN
+    ? { half: 80, z0: -175.5, z1: -168.5, y1: y(976.7), y0: y(976.7) - 14, area: 0.00112 }
+    : FG
     ? { half: FG.head.slot.w / 2, z0: FG.head.slot.z - FG.head.slot.t / 2, z1: FG.head.slot.z + FG.head.slot.t / 2, y1: y(FG.head.slot.y), y0: y(FG.head.slot.y) - 14, area: FG.head.slot.w * FG.head.slot.t * 1e-6 }
     : { half: 70, z0: -170, z1: -158, y1: y(T.mlTop + 2), y0: y(T.mlTop) - 14, area: 0.00168 };
   // The feed's lumped law dp = R2 Q |Q| (placeholder, from the areas, K / A2): the Y branch's two
@@ -134,7 +141,7 @@ Wiring.siteSim = (function () {
   const envelope = [
     ring(0, T.tubeR, y(T.tubeY0), y(T.tubeY1)),
     ring(0, T.headR, y(T.skirtY0), y(T.roofTop), { slope: T.roof }),
-    { box: [-T.paneHalf, T.paneHalf, y(T.paneY0), y(T.paneY1), paneIn, -150] },
+    ...(WIN ? [] : [{ box: [-T.paneHalf, T.paneHalf, y(T.paneY0), y(T.paneY1), paneIn, -150] }]),
     { box: boxIn }
   ];
 
@@ -331,9 +338,16 @@ Wiring.siteSim = (function () {
     part('mi-head-tube', 'whiteSteel'),
     part('mi-roof', 'whiteSteel'),
     part('mi-rain-hood', 'whiteSteel'),
-    part('mi-window-frame', 'steel'),
-    part('mi-window-seat', 'steel'),
-    part('mi-pane', 'glass'),
+    ...(WIN ? [
+      part('window-thermal-break', 'epdm'),
+      part('window-block', 'aluminium'),
+      part('window-clamp-frame', 'aluminium'),
+      part('window-pane', 'glass')
+    ] : [
+      part('mi-window-frame', 'steel'),
+      part('mi-window-seat', 'steel'),
+      part('mi-pane', 'glass')
+    ]),
     ...(FG ? [
       // Evolved supply riser and manifold (printed ASA): their walls; the air inside belongs to
       // the hose up to the manifold's top under the housing kidneys.
@@ -347,7 +361,12 @@ Wiring.siteSim = (function () {
       ...['head-gallery-1', 'head-gallery-2', 'head-gallery-3', 'head-camera-tube'].map((id) => part(`piece-${id}`, 'duct')),
       part('piece-head-gallery-2', 'duct', { model: 'TOWER_FITGEN/pieces/head-air.glb', id: 'piece-head-air', label: 'Head side supply air (feed, lumped)' }),
       // The air beyond the two outlets (their models reach a little past their end planes).
-      { carve: [{ box: [-slot.half, slot.half, slot.y1, slot.y1 + 10, slot.z0 - 2, slot.z1 + 2] }], label: 'Above the pane slot' },
+      ...(WIN ? [
+        // The window block's inlet port, its plenum channel and the clamp frame's relieved
+        // bottom bar up to the slot: part of the feed block.
+        { paint: [{ box: [-65, 65, y(946.7), y(958.7), -187, -175] }, { box: [-97.5, 97.5, y(958.7), y(969.7), -186.5, -174.5] }, { box: [86.5, 97.5, y(958.7), y(1116.7), -186.5, -174.5] }, { box: [-97.5, -86.5, y(958.7), y(1116.7), -186.5, -174.5] }, { box: [-80, 80, y(958.7), y(976.7), -175.5, -168.5] }], material: 'duct', label: 'Window block plenum and slot (feed, lumped)', part: 'sim-feed-window' }
+      ] : []),
+      { carve: [{ box: [-slot.half, slot.half, slot.y1, slot.y1 + 10, slot.z0, slot.z1 + 2] }], label: 'Above the pane slot' },
       { carve: [{ cyl: { r: FG.head.camera.half + 4, a: camEnd(-12), b: camEnd(0) } }], label: 'Under the camera branch' }
     ] : [
       // Supply duct (printed ASA): its walls; the air inside belongs to the hose.
@@ -391,8 +410,10 @@ Wiring.siteSim = (function () {
     { carve: [{ cyl: { r: rp.rIn - 2, a: [0, rp.y, T.boreR - 8], b: [0, rp.y, rp.end] } }], label: 'Return stub, inside' },
     { paint: [{ pipe: { rIn: sp.rIn - 2, rOut: sp.rOut + 1, a: [0, sp.y, T.boreR], b: [0, sp.y, sp.end] } }], material: 'plastic', label: 'Hose stub wall', part: 'fit-inline' },
     { paint: [{ pipe: { rIn: rp.rIn - 2, rOut: rp.rOut + 1, a: [0, rp.y, T.boreR], b: [0, rp.y, rp.end] } }], material: 'steel', label: 'Return stub wall', part: 'fit-return-stub' },
-    // In front of the pane under the rain hood: outside air, sheltered.
+    // In front of the pane under the rain hood: outside air, sheltered; with the recessed window
+    // also the tunnel through the block's nose.
     { force: [{ box: [-T.paneHalf, T.paneHalf, y(T.paneY0), y(T.paneY1), T.hood.z0, T.paneOut] }], material: 'pocket', only: ['outside'] },
+    ...(WIN ? [{ force: [{ box: [-79.5, 79.5, y(976.7 + 0.5), y(1136.7 - 0.5), -209.4, T.paneOut - 0.6] }], material: 'pocket' }] : []),
     // Beyond the stub ends: the hose and the conduit (port cells).
     { force: [{ cyl: { r: sp.rIn, a: [0, sp.y, sp.end], b: [0, sp.y, sp.end + 40] } }, { cyl: { r: rp.rIn, a: [0, rp.y, rp.end], b: [0, rp.y, rp.end + 40] } }], material: 'port', only: ['outside', 'air', 'plastic', 'steel'] },
     // Under the base plate: the ground at its own temperature, and the grouted gap under the
@@ -488,17 +509,23 @@ Wiring.siteSim = (function () {
   // Contact resistances (m2K/W) between parts: the pane in an EPDM gasket on its seat plate and
   // in its frame (placeholders).
   // What-if contacts are added by sim-export --option contacts='[["mi-pane","mi-window-seat",0.001]]'.
-  const contacts = [
+  const contacts = (WIN ? [
+    ['window-block', 'window-pane', 0.015],
+    ['window-clamp-frame', 'window-pane', 0.015]
+  ] : [
     ['mi-window-seat', 'mi-pane', 0.015],
     ['mi-window-frame', 'mi-pane', 0.015]
-  ].concat(OPT.contacts ? optJson(OPT.contacts) : []);
+  ]).concat(OPT.contacts ? optJson(OPT.contacts) : []);
 
   // Grid: the tower and the box within their outer surfaces plus a margin; planes kept on cell
   // faces: the tower axis (x 0), the slot exit and the inner face of the pane.
   const grid = {
     min: [Math.min(-T.headR, -B.d / 2) - 30, -12, T.hood.z0 - 8],
     max: [Math.max(T.headR, B.d / 2) + 30, y(T.roofTop) + 6, B.z1 + 24],
-    align: [0, slot.y1, paneIn]
+    // With the recessed window the pane's inner face and the clamp bar's top sit 0.25 mm inside
+    // their own cells (a face on a cell boundary is voxelised into the next cell, closing the
+    // 7 mm slot).
+    align: WIN ? [0, slot.y1 + 0.25, paneIn + 0.25] : [0, slot.y1, paneIn]
   };
 
   // What the summary reports: parts by id, the pane faces, the curtain lines.
@@ -516,11 +543,11 @@ Wiring.siteSim = (function () {
   const boxIds = Object.fromEntries(Object.entries(BOX_PARTS).map(([k, v]) => [k, v.id]));
   const clearHalf = T.paneHalf - 4;
   const report = {
-    parts: Object.assign({ camera: 'scan-camera', lens: 'scan-lens', motor: 'mi-motor', gearbox: 'mi-gearbox', mirror: 'scan-mirror', pane: 'mi-pane', frame: 'mi-window-frame' }, boxIds),
+    parts: Object.assign({ camera: 'scan-camera', lens: 'scan-lens', motor: 'mi-motor', gearbox: 'mi-gearbox', mirror: 'scan-mirror', pane: WIN ? 'window-pane' : 'mi-pane', frame: WIN ? 'window-block' : 'mi-window-frame' }, boxIds),
     // Air temperature next to these parts: the camera body and the lens (the a9 III's 0 to 40 C
     // is its ambient), the motor, the box devices.
     airAround: Object.assign({ motor: 'mi-motor', camera: 'scan-camera', lens: 'scan-lens' }, boxIds),
-    pane: { part: 'mi-pane', inner: paneIn, outer: T.paneOut, clear: [clearHalf, S.lensHeight] },
+    pane: { part: WIN ? 'window-pane' : 'mi-pane', inner: paneIn, outer: T.paneOut, clear: [clearHalf, S.lensHeight] },
     curtain: { x: clearHalf, z0: paneIn, depth: 20, ys: [S.lensHeight - clearHalf + 10, S.lensHeight, S.lensHeight + clearHalf - 10] }
   };
 
