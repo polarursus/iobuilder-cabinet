@@ -577,6 +577,38 @@
     10.773502349853516
    ]
   },
+  "PEOPLE_ROCKETBOX/person-man.glb": {
+   "source": "Microsoft Rocketbox Construction_Male_07 (MIT), tools/avatar-to-glb.py; cad/PEOPLE_ROCKETBOX/SOURCE.txt",
+   "hash": "b272eff915b3bb2342aa9305ad7e1bef261588e909743dc16ce107da22b945dd",
+   "bytes": 479972,
+   "triangles": 8058,
+   "min": [
+    -855.9049072265625,
+    0,
+    74.07431030273438
+   ],
+   "max": [
+    -489.0950012207031,
+    1807.7967529296875,
+    699.9256591796875
+   ]
+  },
+  "PEOPLE_ROCKETBOX/person-woman.glb": {
+   "source": "Microsoft Rocketbox Construction_Female_01 (MIT), tools/avatar-to-glb.py; cad/PEOPLE_ROCKETBOX/SOURCE.txt",
+   "hash": "d568644981dfd11657ed22f27bb024cfc3c80a665641f1f1d7f1d3a869ede89a",
+   "bytes": 525368,
+   "triangles": 8662,
+   "min": [
+    -837.7581787109375,
+    0,
+    718.7513427734375
+   ],
+   "max": [
+    -507.2418212890625,
+    1678.176025390625,
+    1255.24853515625
+   ]
+  },
   "PF1_XVGB2W/XVGB2W_MCADID0005159_3D-simplified.glb": {
    "source": "PF1_XVGB2W/XVGB2W_MCADID0005159_3D-simplified.stp",
    "hash": "5e766a9e3c4cddd86cc1a37481f5d6c79046efbc9a2811364d6f6e5f265d717b",

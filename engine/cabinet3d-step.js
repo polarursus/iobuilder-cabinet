@@ -64,9 +64,16 @@ Wiring.cabinet3dStep = (function () {
   const M = () => Wiring.cabinet3dMaterials;
   const hexOf = (mat) => (M() ? M().sourceHex(mat) : (mat && mat.color ? mat.color.getHexString() : 'b8bcc4'));
 
-  function prepare(scene) {
+  // A model that keeps its own materials (manifest own: a textured glTF such as an avatar)
+  // keeps the loader's materials with their maps; the part's surface does not replace them.
+  function prepare(scene, own) {
     scene.traverse((o) => {
       if (!o.isMesh) return;
+      if (own) {
+        o.userData.ownMaterial = true;
+        o.raycast = () => {};
+        return;
+      }
       o.userData.sourceHex = hexOf(o.material);
       o.material = fallback(o.userData.sourceHex);
       // Picking goes through the box the model replaces, which is far cheaper.
@@ -240,7 +247,7 @@ Wiring.cabinet3dStep = (function () {
           const url = `cad/${file.split('/').map(encodeURIComponent).join('/')}?v=${encodeURIComponent(String(files[file].hash || '').slice(0, 12))}`;
           try {
             const gltf = await loader.loadAsync(url);
-            scenes.set(file, prepare(gltf.scene));
+            scenes.set(file, prepare(gltf.scene, manifest.some((e) => e.file === file && e.own)));
           } catch (err) {
             missing.push(file);
           }

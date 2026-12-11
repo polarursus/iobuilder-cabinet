@@ -1,0 +1,48 @@
+People for scale beside the lh-mvp unit (user 2026-12-11).
+
+Source: Microsoft Rocketbox avatar library, https://github.com/microsoft/Microsoft-Rocketbox
+(master), Assets/Avatars/Professions/Construction_Male_07 and Construction_Female_01: the FBX
+and the body, head and helmet colour textures (TGA), fetched 2026-12-11 from
+raw.githubusercontent.com, each checked against its git blob SHA-1 from the GitHub contents API.
+The downloads are in raw/ (gitignored); sha256, size and path:
+
+2d0745bf8551fbf6bf439c3cc36da36e600cab158b4f500041355b51d3a8e876  566144  raw/Construction_Male_07/Construction_Male_07.fbx
+8472cafe735a8b3f495dcd1021a92f0468ea720d7cfce86cdd85911ed1fed565  12582956  raw/Construction_Male_07/m107_body_color.tga
+d143f1cfef994f440840564cc4955e5f17a1c7a40d15f9cb0f5a20f358da9075  12582956  raw/Construction_Male_07/m107_head_color.tga
+5177905cdddefd5fe0729b0b7d3b8bf187b5d7c1d278bbf83c130070148436c0  6291500  raw/Construction_Male_07/m107_helmet_color.tga
+17d236c4e880bc10742a48dba643dc4cc13cd408bc10a18608de7a6cdb8b1e3b  603248  raw/Construction_Female_01/Construction_Female_01.fbx
+1d7cc8b2e04c1664de8243642ffdbb21b97ddc8d004819b13a2bba0123f53145  12582956  raw/Construction_Female_01/f101_body_color.tga
+2c97fa8deac807f40ddb43b628f5ac6ec6866dc9429d17ade1a54a4323ab2e4a  12582956  raw/Construction_Female_01/f101_head_color.tga
+5b9f70e2cefb06ad4fdc76a5e3e84b35f9c72f07f397100c2ecc7eeccc3ea5b2  6291500  raw/Construction_Female_01/f101_helmet_color.tga
+
+Converted with tools/avatar-to-glb.py (Blender 5.2, headless): arms turned down at the shoulders
+(10 deg out), pose baked into the mesh, textures shrunk to 1024 px JPEG, scaled to the body
+height without the helmet (man 1780 mm, woman 1650 mm), placed in the site assembly frame where
+they stand (person-*.json: at, face, bbox):
+
+  person-man.glb    Construction_Male_07   --height 1780 --at -672.5,387 --face 90
+  person-woman.glb  Construction_Female_01 --height 1650 --at -672.5,987 --face 90
+
+Licence of the source (raw/LICENSE.md):
+
+MIT License
+
+Copyright (c) 2020 Microsoft
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

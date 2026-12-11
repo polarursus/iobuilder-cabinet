@@ -7,7 +7,7 @@ window.Wiring = window.Wiring || {};
 //   parts     [{ id, label, group, moves ('rotating', 'stationary', 'flexible'), layer, colour,
 //               alpha, edges, dims, note, material (surface preset, cabinet3d-materials.js), prims (engine/assembly-geom.js specs: box, cyl, pipe,
 //               ring, plate, tube, mesh), model: { file,
-//               opacity } (a converted model under cad/, in the assembly frame), bbox: [min, max]
+//               opacity, own (keeps the model's own textured materials) } (a converted model under cad/, in the assembly frame), bbox: [min, max]
 //               (assembly frame; required with a model, else taken from the prims), lift: mm
 //               the part (model, box and prims) moves up in the assembly frame, frame: false
 //               keeps a large overlay out of the view framing }]
@@ -132,7 +132,7 @@ Wiring.cabinet3dAssembly = (function () {
   function models() {
     const S = site();
     if (!S) return [];
-    return (S.parts || []).filter((p) => p.model).map((p) => ({ ref: p.id, file: p.model.file, frame: transform(lifted(S.frame || {}, p.lift)).matrix, opacity: p.model.opacity, material: p.material }));
+    return (S.parts || []).filter((p) => p.model).map((p) => ({ ref: p.id, file: p.model.file, frame: transform(lifted(S.frame || {}, p.lift)).matrix, opacity: p.model.opacity, material: p.material, own: !!p.model.own }));
   }
 
   // Open items the site assembly adds to the project's list.

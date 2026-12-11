@@ -44,3 +44,6 @@ projects/*/site-terrain/raw/
 # Orthophoto tiles of the rendered surroundings (tools/ortho-build.py builds the committed texture
 # levels from them; sources, licence and hashes in site-ortho/SOURCE.txt).
 projects/*/site-ortho/raw/
+
+# Downloaded avatar sources (FBX, TGA): the converted GLBs are committed
+cad/PEOPLE_ROCKETBOX/raw/
