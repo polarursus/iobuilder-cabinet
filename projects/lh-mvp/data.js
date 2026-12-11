@@ -403,12 +403,30 @@ Wiring.data = {
       ]
     },
     {
-      id: 'PF1', name: 'Signal tower', type: 'LED signal tower red / amber / green, 24 V DC, IP65, D40, on a pole on the box top through the sun shield roof', group: 'operator', location: 'top',
+      id: 'PF2', name: 'Signal lamp red', type: 'AUSPICIOUS L22 \u00b7 \u00d822.5 LED, red, 24 V DC, IP65 \u00b7 in the sun shield roof beside the antenna', group: 'operator', location: 'top',
       x: 2330, y: 1400, w: 190, h: 140,
-      part: 'Patlite LR4-302LJBW-RYG (proposal)', source: 'switched by the drive outputs DO1-DO3 of -TA1 (EL8-EC: master control through object 60FEh, isolated, 50 mA at 24 V; DO1 is free without a brake, DO2 and DO3 give up S-RDY and ALM, which the master reads over EtherCAT): red fault, amber warning (climate alarm, maintenance due), green ready; steady or flashing by software', state: 'planned',
-      note: 'User 2026-12-10: status lamps where they are seen. The tier current is to check against the 50 mA of a drive output (an interposing relay otherwise). Visible from all sides above the sun shield; its cable goes straight down into the box under its base.',
+      part: 'AUSPICIOUS L22 24VDC R (\u00d822.5 mm hole, domed lens)', source: 'switched by a drive output of -TA1 (EL8-EC: DO1-DO3 by master control through object 60FEh, isolated, 50 mA at 24 V; the lamp draws about 20 mA): red, fault; steady or flashing by software', state: 'planned',
+      note: 'User 2026-12-11: single lamps as in the PoC instead of the signal tower, beside the antenna, cabled in one bundle with the antenna leads through a gland of their own. Body in a \u00d822.5 hole of the shield roof, nut and terminals in the 40 mm gap under it.',
       pins: [
-        { id: 'IN', side: 'l', at: 90, label: 'red / amber / green, 0 V', kind: 'conn' }
+        { id: 'IN', side: 'l', at: 90, label: 'red +, 0 V', kind: 'conn' }
+      ]
+    },
+    {
+      id: 'PF3', name: 'Signal lamp amber', type: 'AUSPICIOUS L22 \u00b7 \u00d822.5 LED, amber, 24 V DC, IP65 \u00b7 in the sun shield roof beside the antenna', group: 'operator', location: 'top',
+      x: 2330, y: 1560, w: 190, h: 140,
+      part: 'AUSPICIOUS L22 24VDC Y (\u00d822.5 mm hole, domed lens)', source: 'switched by a drive output of -TA1 (EL8-EC: DO1-DO3 by master control through object 60FEh, isolated, 50 mA at 24 V; the lamp draws about 20 mA): amber, warning (climate alarm, maintenance due); steady or flashing by software', state: 'planned',
+      note: 'User 2026-12-11: single lamps as in the PoC instead of the signal tower, beside the antenna, cabled in one bundle with the antenna leads through a gland of their own. Body in a \u00d822.5 hole of the shield roof, nut and terminals in the 40 mm gap under it.',
+      pins: [
+        { id: 'IN', side: 'l', at: 90, label: 'amber +, 0 V', kind: 'conn' }
+      ]
+    },
+    {
+      id: 'PF4', name: 'Signal lamp green', type: 'AUSPICIOUS L22 \u00b7 \u00d822.5 LED, green, 24 V DC, IP65 \u00b7 in the sun shield roof beside the antenna', group: 'operator', location: 'top',
+      x: 2330, y: 1720, w: 190, h: 140,
+      part: 'AUSPICIOUS L22 24VDC G (\u00d822.5 mm hole, domed lens)', source: 'switched by a drive output of -TA1 (EL8-EC: DO1-DO3 by master control through object 60FEh, isolated, 50 mA at 24 V; the lamp draws about 20 mA): green, ready; steady or flashing by software', state: 'planned',
+      note: 'User 2026-12-11: single lamps as in the PoC instead of the signal tower, beside the antenna, cabled in one bundle with the antenna leads through a gland of their own. Body in a \u00d822.5 hole of the shield roof, nut and terminals in the 40 mm gap under it.',
+      pins: [
+        { id: 'IN', side: 'l', at: 90, label: 'green +, 0 V', kind: 'conn' }
       ]
     },
     {
@@ -903,9 +921,15 @@ Wiring.data = {
       note: 'Inside the box. X19.1 is an open drain to M with a 10k pull-up (R1502) to +24V_NET, the router supply, on the board: closed = OK (low), open = alarm (high) while the board MCU is in reset or dead. The router reads it against its ground on pin 2, which only the -WD9 ground core feeds.'
     },
     {
-      id: 'WG37', name: 'Signal tower cable', spec: '4-core control cable 0.5 mm2 (type open) from the drive I/O plug CN1 (DO1+..DO3+, the DO- to 0 V) to the signal tower -PF1', mode: 'bundle', sheet: '5', from: 'TA1.CN1', to: 'PF1.IN',
+      id: 'WG39', name: 'Signal lamp cable', spec: '4-core control cable 0.5 mm2, UV resistant (type open) from the drive I/O plug CN1 (DO1+..DO3+, the DO- to 0 V) to the signal lamps -PF2, -PF3, -PF4', mode: 'cores', sheet: '5',
       sold: 'm', status: 'to verify', state: 'planned', shielded: false,
-      note: 'Inside the box up to the box top, through the signal tower base; length open.'
+      note: 'Out of the box through a gland of its own in the gland plate beside the antenna bulkheads, then in one bundle with the antenna leads under the base frame, up the shaded gap behind the box and in under the shield roof to the lamps; the 0 V core is looped from lamp to lamp at their terminals. Length open.',
+      cores: [
+        { core: '1', fn: 'Red: fault', from: 'TA1.CN1', to: 'PF2.IN', mm2: 0.5, color: 'CORE', kind: 'ctl', sheet: '5' },
+        { core: '2', fn: 'Amber: warning', from: 'TA1.CN1', to: 'PF3.IN', mm2: 0.5, color: 'CORE', kind: 'ctl', sheet: '5' },
+        { core: '3', fn: 'Green: ready', from: 'TA1.CN1', to: 'PF4.IN', mm2: 0.5, color: 'CORE', kind: 'ctl', sheet: '5' },
+        { core: '4', fn: '0 V (DO-), looped to -PF3 and -PF4', from: 'TA1.CN1', to: 'PF2.IN', mm2: 0.5, color: 'CORE', kind: 'ctl', sheet: '5' }
+      ]
     },
     {
       id: 'WG20', name: 'EtherCAT cable', spec: 'Cat 6A S/FTP patch cable', mode: 'bundle', sheet: '5', from: 'KF1.LAN1', to: 'TA1.CN3',

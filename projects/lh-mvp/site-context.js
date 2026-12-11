@@ -65,11 +65,11 @@ Wiring.siteParts.context = (function () {
   add({ id: 'site-ac-cradle', material: 'galvanised', label: 'Cradle for the climate unit, cantilevered from the base frame', colour: '#a9afb4', dims: `two 60 x 60 arms from the far legs, shelf at Y ${shelf}`, prims: cradle });
 
   // Sun shield 40 mm off the box: roof (also over the unit), back, tower side with the hose and
-  // conduit holes. No shield on the door side: it would cover the door (open item).
+  // conduit holes. No shield on the door side: it would cover the door (open item). Every free
+  // edge is flanged 12 mm towards the box (user 2026-12-11); the antenna and lamp bundle runs
+  // inside the flanges, 18 mm off the back wall.
   const gap = 40;
-  // The signal tower -PF1 stands on the box top 500 mm from the far wall (cabinet.js top), centred
-  // in depth; the roof has a D60 hole round its pole.
-  const LAMP_X = 500;
+  const FL = 12;
   const t = 2;
   const so = gap + t;
   const over = 50;
@@ -77,12 +77,31 @@ Wiring.siteParts.context = (function () {
   const circle = Wiring.towerParams.circle;
   const hp = S.ports.hose;
   const cp = S.ports.conduit;
+  // The antenna (below) and, beside it over the box top near the far wall, the three signal
+  // lamps -PF2..-PF4 (user 2026-12-11: single lamps as in the PoC): bodies in D22.5 holes of the
+  // shield roof, nuts and terminals in the 40 mm gap under it.
+  const ant = { x: -100, z: B.z1 + 120, r: 85 };
+  const lampZ = B.z1 - 35;
+  const lamps = [['PF2', 'red', '#d8322b', -140], ['PF3', 'amber', '#f2a21b', -100], ['PF4', 'green', '#2fa25a', -60]];
+  const yb = B.y1 + gap;
+  const X0 = -hx - so - over;
+  const X1 = hx + so + over;
+  const Z0 = B.z0 - so - over;
+  const Z1 = acZ1 + over;
+  const bx = -hx - gap;
+  const sz = B.z0 - gap;
   add({
-    id: 'site-sun-shield', material: 'powder', label: 'White sun shield, 40 mm off the box', colour: '#ffffff', alpha: 0.75, dims: `${t} mm Al, ${gap} mm air gap, on the four rear lugs NSYAEFPFSC`,
+    id: 'site-sun-shield', material: 'powder', label: 'White sun shield, 40 mm off the box', colour: '#ffffff', alpha: 0.75, dims: `${t} mm Al, ${gap} mm air gap, on the four rear lugs NSYAEFPFSC; free edges flanged ${FL} mm towards the box; three D22.5 lamp holes in the roof`,
     prims: [
-      { plate: { outline: [[-hx - so - over, B.z0 - so - over], [hx + so + over, B.z0 - so - over], [hx + so + over, acZ1 + over], [-hx - so - over, acZ1 + over]], holes: [circle(0, B.z1 - LAMP_X, 30, 32)], axis: 'y', at: B.y1 + gap, t } },
-      { box: [-hx - so, -hx - gap, sy0, B.y1, B.z0, B.z1] },
-      { plate: { outline: [[-hx - so, sy0], [hx, sy0], [hx, B.y1], [-hx - so, B.y1]], holes: [circle(0, hp.boxY, hp.stubOut + 22, 36), circle(0, cp.boxY, cp.stubOut + 12, 32)], axis: 'z', at: B.z0 - so, t } }
+      { plate: { outline: [[X0, Z0], [X1, Z0], [X1, Z1], [X0, Z1]], holes: lamps.map(([, , , x]) => circle(x, lampZ, 11.25, 24)), axis: 'y', at: yb, t } },
+      { box: [X0, X0 + t, yb - FL, yb, Z0, Z1] }, { box: [X1 - t, X1, yb - FL, yb, Z0, Z1] },
+      { box: [X0, X1, yb - FL, yb, Z0, Z0 + t] }, { box: [X0, X1, yb - FL, yb, Z1 - t, Z1] },
+      { box: [-hx - so, bx, sy0, B.y1, B.z0, B.z1] },
+      { box: [bx, bx + FL, sy0, sy0 + t, B.z0, B.z1] }, { box: [bx, bx + FL, B.y1 - t, B.y1, B.z0, B.z1] },
+      { box: [bx, bx + FL, sy0, B.y1, B.z0, B.z0 + t] }, { box: [bx, bx + FL, sy0, B.y1, B.z1 - t, B.z1] },
+      { plate: { outline: [[-hx - so, sy0], [hx, sy0], [hx, B.y1], [-hx - so, B.y1]], holes: [circle(0, hp.boxY, hp.stubOut + 22, 36), circle(0, cp.boxY, cp.stubOut + 12, 32)], axis: 'z', at: B.z0 - so, t } },
+      { box: [-hx - so, hx, sy0, sy0 + t, sz, sz + FL] }, { box: [-hx - so, hx, B.y1 - t, B.y1, sz, sz + FL] },
+      { box: [hx - t, hx, sy0, B.y1, sz, sz + FL] }, { box: [-hx - so, -hx - so + t, sy0, B.y1, sz, sz + FL] }
     ]
   });
 
@@ -93,7 +112,6 @@ Wiring.siteParts.context = (function () {
   // the far end of the back wall, down in the shaded gap behind the box, under the base frame
   // beams (their bottom is 60 mm under the box) and up to the SMA bulkheads in the gland plate.
   const roofTop = B.y1 + so;
-  const ant = { x: -100, z: B.z1 + 120, r: 85 };
   const dome = (cx, y0, cz, profile, n) => {
     const points = [];
     profile.forEach(([r, dy]) => {
@@ -124,13 +142,34 @@ Wiring.siteParts.context = (function () {
   });
   const lead = [
     [ant.x - ant.r, roofTop + 9, ant.z], [-hx - so - over, roofTop + 9, ant.z], [-hx - so - over - 12, roofTop - 4, ant.z],
-    [-hx - so - over - 12, B.y1 + 14, ant.z], [-hx - 30, B.y1 + 14, ant.z], [-hx - 30, B.y1 + 14, B.z1 - 75],
-    [-hx - 30, B.base - 70, B.z1 - 75], [8, B.base - 70, B.z1 - 75], [8, B.base - 4, B.z1 - 75]
+    [-hx - so - over - 12, B.y1 + 14, ant.z], [-hx - 18, B.y1 + 14, ant.z], [-hx - 18, B.y1 + 14, B.z1 - 75],
+    [-hx - 18, B.base - 70, B.z1 - 75], [8, B.base - 70, B.z1 - 75], [8, B.base - 4, B.z1 - 75]
   ];
   add({
     id: 'site-5g-antenna-leads', material: 'fan-black', label: '-TF1 antenna leads, 4 x 2 m RTK-031 with SMA plugs', colour: '#2b2e33',
     dims: 'over the roof edge, in the shaded gap behind the box and under it to the four SMA bulkheads in the gland plate, a drip loop below them',
     prims: [{ tube: { points: lead, r: 6 } }]
+  });
+  lamps.forEach(([ref, colour, lens, x]) => add({
+    id: `site-lamp-${ref}`, material: 'fan-black', label: `-${ref} signal lamp ${colour} (AUSPICIOUS L22, D22.5 LED, 24 V DC, IP65) in the sun shield roof`, colour: '#2b2e33',
+    dims: `D29 bezel and domed lens 10 mm over the roof at Y ${roofTop}, D22.5 body 35 mm into the gap under it; beside the antenna, over the box top ${B.z1 - lampZ} mm from the far wall`,
+    prims: [
+      { cyl: { r: 14.5, a: [x, roofTop, lampZ], b: [x, roofTop + 3, lampZ] } },
+      { cyl: { r: 11, a: [x, roofTop + 3, lampZ], b: [x, roofTop + 10, lampZ] }, colour: lens, material: 'plastic' },
+      { cyl: { r: 11.25, a: [x, yb - 35, lampZ], b: [x, yb, lampZ] } }
+    ]
+  }));
+  // Signal lamp cable -WG39: from the lamps' terminals in the gap along the far wall to the
+  // antenna bundle, with it down the back and under the base frame, then to its own gland
+  // beside the antenna bulkheads (cabinet.js).
+  const lampCable = [
+    [-60, B.y1 + 9, lampZ], [-60, B.y1 + 9, lampZ - 17], [-hx - 18, B.y1 + 9, lampZ - 17], [-hx - 18, B.y1 + 24, B.z1 - 64],
+    [-hx - 18, B.base - 70, B.z1 - 64], [45, B.base - 70, B.z1 - 64], [45, B.base - 70, B.z1 - 75], [45, B.base - 4, B.z1 - 75]
+  ];
+  add({
+    id: 'site-lamp-cable', material: 'fan-black', label: '-WG39 signal lamp cable, 4 x 0.5 mm2, in the antenna lead bundle', colour: '#2b2e33',
+    dims: 'from the lamps in the gap under the shield roof to the antenna bundle behind the box, with it under the base frame, up into its M16 gland in the gland plate beside the antenna bulkheads',
+    prims: [{ tube: { points: lampCable, r: 3.5 } }]
   });
 
   // Markings on the tower (CE technical file 11): ISO 7010 W018 automatic start-up on both sides

@@ -393,6 +393,9 @@ Wiring.cabinet = (function () {
       // plate, left of -WD1 and in front of -RF1; inside, 1 m RG316 leads run to duct V1 along
       // the left lining, up V1 and along the top of D6, outside it, to the antenna sockets of
       // -TF1, away from the motor cable and the drive. The floor lining is cut out round them.
+      // The signal lamp cable -WG39 (user 2026-12-11): in one bundle with the antenna leads
+      // outside, through a gland of its own beside the bulkheads.
+      { ref: 'WG39', label: '-WG39 gland', tag: 'M16', wall: 'bottom', x: 86, z: 245, w: 22, h: 22, round: true, in: 12, out: 20, note: 'signal lamp cable gland, M16 x 1.5 polyamide, IP68, for the 4-core lamp cable (about D6, type open)' },
       ...[[75, 197], [97, 197], [75, 219], [97, 219]].map(([x, z], i) => ({
         ref: `ant-${i + 1}`, label: `antenna bulkhead ${i + 1}`, tag: 'SMA IP68', wall: 'bottom', x, z, w: 10, h: 10, round: true, in: 12, out: 12,
         note: 'Amphenol RF 132170-12SS SMA jack to jack bulkhead, stainless, IP68; outside the antenna lead, inside a 1 m RG316 lead to -TF1 (about 0.7-0.8 m of route); outside joint wrapped in self-amalgamating tape'
@@ -450,12 +453,9 @@ Wiring.cabinet = (function () {
     ],
 
     panels: [],
-    // Signal tower on the box top, through a hole in the sun shield roof above it: red fault,
-    // amber warning, green ready (steady or flashing by software); its cable goes straight down
-    // into the box under its base, which seals the hole (IP65), sheltered by the shield.
-    top: [
-      { ref: 'PF1', x: 500, dia: 40, h: 225, levels: ['cab-top-red', 'cab-top-orange', 'cab-top-green', null, null], note: 'Patlite LR4-302LJBW-RYG LED signal tower D40, 24 V DC, IP65, on its pole through the sun shield roof; the lamps 1042 mm and more above the ground' }
-    ],
+    // No device on the box top: the signal lamps -PF2..-PF4 sit in the sun shield roof beside the
+    // antenna (site-context.js).
+    top: [],
     // 5 x 20 mm glass fuses of -KF2 (Littelfuse 218 time-lag in 646 holders); the other branches
     // have resettable PTCs. The engine adds one spare per rating to the material list.
     fuses: [
