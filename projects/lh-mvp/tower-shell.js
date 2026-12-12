@@ -77,7 +77,7 @@ Wiring.siteParts.shell = (function () {
   const top = P.topBase.y0;
   add({
     id: 'tower-body-lining', material: 'foam-black', edges: false, label: 'Main tube lining (where no duct lies against the wall)', colour: '#ead889',
-    dims: `${P.insul} mm K-Flex ST plain sheet, contact adhesive over the whole face, up to the top base; left out over +-${P.duct.wall.map((z) => z.phi).join(' / ')} deg on the box side where the supply duct lies on the wall (Y ${Math.round(P.duct.wall[0].y0)}..${Math.round(P.duct.wall[P.duct.wall.length - 1].y1)}) and round the return stub; the bottom lined across`,
+    dims: `${P.insul} mm Kaiflex KKplus s1 plain sheet, contact adhesive over the whole face, up to the top base; left out over +-${P.duct.wall.map((z) => z.phi).join(' / ')} deg on the box side where the supply duct lies on the wall (Y ${Math.round(P.duct.wall[0].y0)}..${Math.round(P.duct.wall[P.duct.wall.length - 1].y1)}) and round the return stub; the bottom lined across`,
     prims: [
       { ring: { rIn: B.lin, rOut: B.rIn, y0: P.floorTop, y1: top, cuts: [portCuts((B.lin + B.rIn) / 2)[1]].concat(ductCuts) } },
       { ring: { rIn: 0, rOut: B.rIn - 0.3, y0: B.y0 + B.bottomT, y1: P.floorTop } }

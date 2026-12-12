@@ -273,6 +273,12 @@ Wiring.siteSim = (function () {
     const w = 2;
     out.push(...(VAR ? variantColdSteps(d, w) : drawnColdSteps(d, w)));
     if (retPath()) out.push(...returnSteps(w));
+    // Insulation of the drawn ducts (cabinet.js duct-lining, 10 mm): painted after the duct walls,
+    // so a cell shared with a wall grown to the cell size takes the foam.
+    if (!VAR) {
+      const ins = boxItems().filter((it) => it.ref === 'duct-lining').map((it) => clipIn(siteBox(it.box))).filter(Boolean);
+      if (ins.length) out.push({ paint: ins.map((b) => ({ box: b })), material: 'foam', label: 'Duct insulation (10 mm, as drawn)', part: 'box-duct-lining' });
+    }
     const g = ['GQ1', 'GQ4'].filter(hasItem).map(itemBox);
     const fans = [
       { box: [Math.min(...g.map((b) => b[0]), d[0] - w - 1), Math.max(...g.map((b) => b[1]), d[1] + w + 1), Math.min(...g.map((b) => b[2]), d[2] - w - 1), Math.max(...g.map((b) => b[3]), d[3] + w + 1), B.z0 - 1, d[4]] },
@@ -658,7 +664,8 @@ Wiring.siteSim = (function () {
   // proportional band of 7 K below 12 C, full power at 5 C.
   const EB3 = { m3h: 35, setHeat: 12, gain: 475 / 7, heatW: 475 };
   const HOSE = { K: 2.0, ua: 0.1 };
-  const CONDUIT = { ua: 0.25 };
+  // The conduit between the box and the tower is insulated like the hose (13 mm tube).
+  const CONDUIT = { ua: 0.1 };
   const BOX_FANS = { m3h: 40, heatW: 2.5 };
   const BREATHER = { C: 2.5 / 3600 / 5 };
   const BOX_LOADS = { KF5: 30, KF1: 15, KF2: 5.4, TF1: 10, TB1: 7, TB2: 3.5, TA1: 8, QA1: 2.6, PG1: 1, RF1: 0.5, FB1: 1.5 };
@@ -801,7 +808,7 @@ Wiring.siteSim = (function () {
   function index(items, validation, summaries) {
     const notes = [
       'Native 3D solver (tools/sim/): steady incompressible flow with Boussinesq buoyancy on a voxel grid of the new tower (MI 24678 second iteration, on its levelling nuts, with the fitted supply duct, the mirror line cut under the pane with its slot cap, mount 3 shortened, the moved return opening and the return channel from the tower bottom) and the electrical box beside it, conjugate heat transfer through tubes, glass, box walls, mounting plate and every part (the tower lined with 19 mm rubber foam), Chen-Xu zero-equation turbulence with a log-law wall shear, wall films from the natural/forced correlations of the cabinet CFD, long-wave exchange inside each zone, outer faces with wind, sky, ground and sun as in stage 1 (box walls under the sun shield and behind the unit shaded). Same cases as stage 1.',
-      `Lumped: the climate unit (Seifert 570801201: its intake and cold outlet in the box wall, ${UNIT.m3h} m3/h, cooling above ${UNIT.setCool} C at the intake and heating below ${UNIT.setHeat} C, data sheet capacities), the booster -GQ1 with the hose (Delta AFC0912D: ${BOOSTER.p0} Pa shut-off, ${BOOSTER.qFreeM3h} m3/h free), the conduit with the cables, ${['GQ2', 'GQ3'].some(hasItem) ? 'the box fans (40 m3/h each), ' : ''}the heater -EB3 (${EB3.heatW} W, ${EB3.m3h} m3/h, thermostat ${EB3.setHeat} C), the two breathers (together 2.5 m3/h at 5 Pa), the rotating joint (V-ring, taken as the earlier brush seal law) and the feed from the ring channel through the bearing housing and the head floor into the mirror line (${Math.round(feedR2 * (40 / 3600) ** 2)} Pa at 40 m3/h, from the opening areas; placeholder); the box parts are blocks from the 3D cabinet layout with typical loads, the box lined with foam as drawn (20 mm, 10 mm behind the plate).`
+      `Lumped: the climate unit (Seifert 570801201: its intake and cold outlet in the box wall, ${UNIT.m3h} m3/h, cooling above ${UNIT.setCool} C at the intake and heating below ${UNIT.setHeat} C, data sheet capacities), the booster -GQ1 with the hose (ebm-papst 3214 J/2H4P at 50 % PWM: ${BOOSTER.p0} Pa shut-off, ${BOOSTER.qFreeM3h} m3/h free), the conduit with the cables, ${['GQ2', 'GQ3'].some(hasItem) ? 'the box fans (40 m3/h each), ' : ''}the heater -EB3 (${EB3.heatW} W, ${EB3.m3h} m3/h, thermostat ${EB3.setHeat} C), the two breathers (together 2.5 m3/h at 5 Pa), the rotating joint (V-ring, taken as the earlier brush seal law) and the feed from the ring channel through the bearing housing and the head floor into the mirror line (${Math.round(feedR2 * (40 / 3600) ** 2)} Pa at 40 m3/h, from the opening areas; placeholder); the box parts are blocks from the 3D cabinet layout with typical loads, the box lined with foam as drawn (20 mm, 10 mm behind the plate) and its ducts wrapped in 10 mm foam; the hose and the conduit insulated.`
     ];
     if (validation && validation.rows) {
       const best = {};

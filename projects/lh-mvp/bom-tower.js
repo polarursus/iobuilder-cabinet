@@ -29,7 +29,7 @@ Wiring.bomTower = (function () {
   }, o);
   const mi = (id, description, note) => item({ id, group: 'metalwork', description, responsibility: 'metal-industry', supplier: 'Metal Industry', note: note || '' });
   // Filaments by duty (user 2026-11-26): ASA for the air paths, blue for the supply and red for
-  // the return; black PPS-CF where shape or strength matters. Nothing of the rotation and no
+  // the return, flame retardant (UL 94 V-0, user 2026-12-12); black PPS-CF where shape or strength matters. Nothing of the rotation and no
   // holder of the camera, optics, mirror or pane is printed: those are metal. Density g/cm3 and
   // the average print rate g/h assumed on the H2D (0.4 mm nozzle, hardened for PPS-CF).
   const FILAMENTS = {
@@ -96,10 +96,10 @@ Wiring.bomTower = (function () {
 
     // Insulation.
     item({
-      id: 'lining-19', group: 'lining', description: 'Self-adhesive synthetic rubber foam 19 mm, the new tower (main tube 0.52 m2, head tube 0.23, under the roof 0.11 = 0.86 m2, plus 20 % offcuts; tower-fit.js fit-lining-*)',
-      partNo: 'Evocell IT-FLEX C1 self-adhesive 19 mm, 1 x 10 m roll (evo_19_tap_tekercs)', qtyPerUnit: 1.0, unit: 'm2', responsibility: 'bought', supplier: 'kalyhasbolt.hu',
-      unitPriceEur: HUF(6799), stock: 'in stock (dispatch 2026-12-14 if ordered on 2026-12-10)', leadTime: '2 working days',
-      source: 'kalyhasbolt.hu 2026-12-10: 67 993 HUF net per 10 m2 roll (6 799 HUF/m2 net, 86 351 HUF gross); sheet B-s3,d0, mu 10000, -50..+110 C, lambda 0.036 W/mK at 20 C (pipe figure; none given for the sheet)', note: 'the same roll as the box lining (1.55 m2 per box): 5.1 m2 for both units, one 10 m2 roll'
+      id: 'lining-19', group: 'lining', description: 'Self-adhesive elastomeric foam 19 mm, fire rated (EN 13501-1 B-s1,d0), the new tower (main tube 0.52 m2, head tube 0.23, under the roof 0.11 = 0.86 m2, plus 20 % offcuts; tower-fit.js fit-lining-*)',
+      partNo: 'Kaimann Kaiflex KKplus s1 endless sheet, self-adhesive, 19 mm', qtyPerUnit: 1.0, unit: 'm2', responsibility: 'bought', supplier: 'quote needed',
+      unitPriceEur: 30, stock: 'not confirmed', leadTime: '',
+      source: 'no KKplus s1 shop price found on 2026-12-12 (German shops list KKplus without a stated grade at 12-17 EUR/m2 incl. VAT; Armaflex Ultima SK 19 mm, B-s2,d0, 232.64 GBP ex VAT per 5 m2 at pipelagging.com): estimate, quote from Kaimann or a distributor needed', note: 'the same sheet as the box lining (1.55 m2 per box): 5.1 m2 for both units (insul-fire-class)'
     }),
     item({
       id: 'lining-adhesive', group: 'lining', description: 'K-Flex K-414 adhesive for seams and edges, 0.5 l', partNo: 'K-414 (850CL020002)', qtyPerUnit: 0.5, unit: 'can',
@@ -116,16 +116,16 @@ Wiring.bomTower = (function () {
     print('print-port-flanges-return', 'Return port stub flange pair (D86) on EPDM gaskets', 2, 33, 'ASA red', ''),
     print('print-conduit-ports', 'Return conduit adapters at the box and tower stubs and the box conduit stub (D62)', 3, 100, 'ASA red', 'replace the bought conduit fittings'),
     item({
-      id: 'filament-asa-blue', group: 'prints', description: 'ASA filament blue 1.75 mm, 1 kg: the blue ASA prints above (1.18 kg) plus 15 %',
-      partNo: 'Fiberlogy ASA Blue 1 kg', qtyPerUnit: 1.36, unit: 'kg', responsibility: 'bought', supplier: '3DJake (HU)',
-      unitPriceEur: HUF(NET(8850, 0.27)), stock: '9 in stock', leadTime: 'days',
-      source: '3djake.com 2026-11-26: 8 850 HUF incl. VAT per kg (sale, regular 12 644 HUF)', note: 'about 59 h of printing per unit; the box prints of the supply path take the same filament (box BOM)'
+      id: 'filament-asa-blue', group: 'prints', description: 'Flame retardant ASA filament blue 1.75 mm, 1 kg (UL 94 V-0): the blue ASA prints above (1.18 kg) plus 15 %',
+      partNo: 'Spectrum FlameGuard ASA 275 Navy Blue 1 kg (SPC-81568)', qtyPerUnit: 1.36, unit: 'kg', responsibility: 'bought', supplier: '3DJake (HU)',
+      unitPriceEur: HUF(NET(16790, 0.27)), stock: '0 on 2026-12-12 (next delivery on its way)', leadTime: 'restock',
+      source: '3djake.hu 2026-12-12: 16 790 HUF incl. VAT per kg', note: 'about 59 h of printing per unit; the box prints of the supply path take the same filament (box BOM)'
     }),
     item({
-      id: 'filament-asa-red', group: 'prints', description: 'ASA filament red 1.75 mm, 1 kg: the red ASA prints above (0.14 kg) plus 15 %',
-      partNo: 'Fiberlogy ASA Red 1 kg', qtyPerUnit: 0.17, unit: 'kg', responsibility: 'bought', supplier: '3DJake (HU)',
-      unitPriceEur: HUF(NET(8850, 0.27)), stock: 'listed, count not shown', leadTime: 'days',
-      source: '3djake.com 2026-11-26: 8 850 HUF incl. VAT per kg (sale, regular 12 644 HUF)', note: 'one spool covers both units'
+      id: 'filament-asa-red', group: 'prints', description: 'Flame retardant ASA filament red 1.75 mm, 1 kg (UL 94 V-0): the red ASA prints above (0.14 kg) plus 15 %',
+      partNo: 'Spectrum FlameGuard ASA 275 Blood Red 1 kg (SPC-81567)', qtyPerUnit: 0.17, unit: 'kg', responsibility: 'bought', supplier: '3DJake (HU)',
+      unitPriceEur: HUF(NET(16790, 0.27)), stock: '0 on 2026-12-12 (next delivery on its way)', leadTime: 'restock',
+      source: '3djake.hu 2026-12-12: 16 790 HUF incl. VAT per kg', note: 'one spool covers both units'
     }),
     item({
       id: 'filament-pps-cf', group: 'prints', description: 'Bambu Lab PPS-CF black 1.75 mm, 0.75 kg (UL 94 V-0): the filter cassette (0.12 kg) plus 15 %',
@@ -184,9 +184,14 @@ Wiring.bomTower = (function () {
       source: 'ie.rs-online.com: 36.78 EUR ex VAT per 5 m reel', note: 'one reel for both units; 0.15 m between the stubs plus the ends over the stubs'
     }),
     item({
-      id: 'hose-insulation', group: 'hose-conduit', description: 'Hose insulation to OD 105: K-Flex ST tube about 13-15 mm wall for 76-80 mm, or 19 mm sheet offcut wrapped and taped', qtyPerUnit: 0.4, unit: 'm',
-      responsibility: 'bought', supplier: '', unitPriceEur: 12, source: 'estimate: no 76 mm K-Flex tube price found', note: ''
+      id: 'hose-insulation', group: 'hose-conduit', description: 'Hose insulation to OD 105: Kaiflex KKplus s1 tube (B-s1,d0 sheet grade; tube class to confirm) about 13 mm wall for 76-80 mm, or 19 mm sheet offcut wrapped and taped', qtyPerUnit: 0.4, unit: 'm',
+      responsibility: 'bought', supplier: 'quote needed', unitPriceEur: 15, source: 'estimate: no KKplus s1 tube price found (2026-12-12)', note: 'outdoors: painted with Kaifinish or under a UV-proof cladding (insulation-uv)'
     }),
+    item({
+      id: 'conduit-insulation', group: 'hose-conduit', description: 'Conduit insulation to about OD 92: Kaiflex KKplus s1 tube about 13 mm wall for the NW 56 conduit (OD 66)', qtyPerUnit: 0.4, unit: 'm',
+      responsibility: 'bought', supplier: 'quote needed', unitPriceEur: 15, source: 'estimate: no KKplus s1 tube price found (2026-12-12)', note: 'slit, closed over the conduit and its braid sleeve with the seam glued (insul-outside)'
+    }),
+    item({ id: 'insulation-uv', group: 'hose-conduit', description: 'UV protection of the outside hose and conduit insulation: Kaifinish paint or an aluminium foil cladding', qtyPerUnit: 1, unit: 'set', responsibility: 'bought', supplier: '', unitPriceEur: 10, source: 'estimate; the maker asks for paint or a UV-proof cladding within a day of fitting outdoors', note: '' }),
     item({ id: 'hose-clamps', group: 'hose-conduit', description: 'Stainless worm-drive clamps for the hose ends', qtyPerUnit: 2, responsibility: 'bought', unitPriceEur: 2, source: 'estimate', note: '' }),
     item({
       id: 'conduit', group: 'hose-conduit', description: 'Return conduit NW 56 (cables and return air), polyamide corrugated', partNo: 'HellermannTyton 166-11109 (ID 56.3 mm)',

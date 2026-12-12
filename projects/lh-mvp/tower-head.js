@@ -60,7 +60,7 @@ Wiring.siteParts.head = (function () {
   });
   add({
     id: 'head-lining', material: 'foam-black', edges: false, label: 'Head lining (where no duct lies against the wall)', colour: '#ead889',
-    dims: `${insul} mm K-Flex ST plain sheet on the wall from the head floor up, left out round the window and over +-${ML.phi} deg at the window side up to Y ${Math.round(ML.y1)} where the mirror line rises; ${H.roofInsul} mm under the lid (the mirror's back edge stands 11 mm under the roof)`,
+    dims: `${insul} mm Kaiflex KKplus s1 plain sheet on the wall from the head floor up, left out round the window and over +-${ML.phi} deg at the window side up to Y ${Math.round(ML.y1)} where the mirror line rises; ${H.roofInsul} mm under the lid (the mirror's back edge stands 11 mm under the roof)`,
     prims: [
       { ring: { rIn: H.lin, rOut: rimIn, y0: H.wallY0, y1: H.rimTop, cuts: cut((H.lin + rimIn) / 2).concat([ductCut]) } },
       { ring: { rIn: H.lin, rOut: H.rIn, y0: H.rimTop, y1: H.innerTop, cuts: cut((H.lin + H.rIn) / 2).concat([ductCut]), slope: slope() } },

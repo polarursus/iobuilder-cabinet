@@ -19,7 +19,8 @@ Wiring.cabinet = (function () {
   // 2014-11-19), in place of the former Delta pair (user 2026-12-12).
   const booster = { size: 92, depth: 38 };
   // Box lining (user 2026-11-23): closed-cell elastomeric foam, 20 mm on the side walls, the top,
-  // the bottom and the door, 10 mm on the back wall behind the mounting plate. The side walls are
+  // the bottom and the door, 10 mm on the back wall behind the mounting plate; fire rated
+  // (user 2026-12-12): Kaiflex KKplus s1, EN 13501-1 B-s1,d0. The side walls are
   // flat over the first 377 mm of the depth; the front frame beyond (z 377-400) carries the door
   // seal on its land, and its clear opening is taken as 20 mm in from the box outline (assumed,
   // to measure). Rim strips 10 mm thick line the inner edges of that frame opening on the hinge
@@ -84,7 +85,9 @@ Wiring.cabinet = (function () {
   // The riser at the duct's mouth end spans the duct and the unit's cold outlet.
   const RISER_Y0 = Math.min(DUCT_Y0, UNIT_COLD.y);
   const RISER_Y1 = Math.max(DUCT_Y0 + S.duct.h, UNIT_COLD.y + UNIT_COLD.h);
-  // Tower return duct (red ASA print; the air boxes are drawn, the 2 mm walls stand outside
+  // Cold air baffle: from the left lining 150 mm into the box.
+  const BAFFLE_W = 150;
+  // Tower return duct (red flame retardant ASA print; the air boxes are drawn, the 2 mm walls stand outside
   // them): a foot over the conduit stub low on the right wall, the duct up the right lining
   // behind the booster stack, and its head at 690-750 mm over the box bottom open towards the
   // unit side: the return air comes in under the box top at the right and sweeps along the top
@@ -92,7 +95,48 @@ Wiring.cabinet = (function () {
   // under the hose (DECISIONS box-return-duct, box-stub-order). Air 40 x 60 mm; the foot 40 x 76 mm
   // round the D62 stub, from 40 mm under its axis to 45 mm over it.
   const COND_Y = S.encY(conduit.boxY);
-  const RET = { x0: 538, x1: B.w - LINING - 2, z0: 158, z1: 218, head: { y0: B.h - 750, y1: B.h - 690 }, foot: { z0: 162, z1: 238, below: 40, above: 45 } };
+  const RET = { x0: 538, x1: B.w - LINING - 2, z0: 148, z1: 208, head: { y0: B.h - 750, y1: B.h - 690 }, foot: { z0: 152, z1: 238, below: 40, above: 45 } };
+  // Duct insulation: 10 mm self-adhesive sheet of the box lining's material on the outer faces of
+  // the 2 mm printed duct walls. One slab per face of a duct's air box [x0, x1, y0, y1, z0, z1]
+  // (y from the box top, so -y is the top face): a side slab (x) also spans the slabs on its y and
+  // z faces, a top or bottom slab (y) those on its z faces, so the corners close; lim narrows the
+  // slabs along the other axes ({ x: [a, b] }).
+  const DUCT_WALL = 2;
+  const DUCT_INS = 10;
+  const FACE_NAME = { '-x': 'left', '+x': 'right', '-y': 'top', '+y': 'bottom', '-z': 'back', '+z': 'front' };
+  function ductLining(air, faces, note, lim = {}) {
+    const e = air.map((v, i) => v + (i % 2 ? DUCT_WALL : -DUCT_WALL));
+    const span = { x: [1, 2], y: [2], z: [] };
+    return faces.map((f) => {
+      const k = 'xyz'.indexOf(f[1]);
+      const b = e.slice();
+      if (f[0] === '-') {
+        b[2 * k + 1] = e[2 * k];
+        b[2 * k] = e[2 * k] - DUCT_INS;
+      } else {
+        b[2 * k] = e[2 * k + 1];
+        b[2 * k + 1] = e[2 * k + 1] + DUCT_INS;
+      }
+      span[f[1]].forEach((a) => { b[2 * a] -= DUCT_INS; b[2 * a + 1] += DUCT_INS; });
+      Object.keys(lim).forEach((ax) => {
+        const a = 'xyz'.indexOf(ax);
+        if (a === k) return;
+        b[2 * a] = Math.max(b[2 * a], lim[ax][0]);
+        b[2 * a + 1] = Math.min(b[2 * a + 1], lim[ax][1]);
+      });
+      return { ref: 'duct-lining', label: false, fill: LINING_FILL, x: b[0], y: b[2], w: b[1] - b[0], h: b[3] - b[2], z: b[4], d: b[5] - b[4], note: `${DUCT_INS} mm KKplus s1 on the ${note}, ${FACE_NAME[f]} face` };
+    });
+  }
+  // Air boxes of the return duct (foot, body, head) and of the suction duct and its riser.
+  const RET_AIR = {
+    foot: [RET.x0, RET.x1, COND_Y - RET.foot.above, COND_Y + RET.foot.below, RET.foot.z0, RET.foot.z1],
+    body: [RET.x0, RET.x1, RET.head.y1, COND_Y - RET.foot.above, RET.z0, RET.z1],
+    head: [RET.x0, RET.x1, RET.head.y0, RET.head.y1, RET.z0, RET.z1]
+  };
+  const COLD_AIR = {
+    duct: [DUCT_MOUTH, TRANS_X0, DUCT_Y0, DUCT_Y0 + S.duct.h, DUCT_Z0, DUCT_Z0 + S.duct.w],
+    riser: [DUCT_MOUTH, DUCT_MOUTH + S.duct.riser.d, RISER_Y0, RISER_Y1, DUCT_Z0 + S.duct.riser.back, DUCT_Z0 + S.duct.riser.back + S.duct.riser.w]
+  };
 
   // Terminal blocks of one designation in a row, closed by its end plate.
   const block = (ref, types, end) => types.map((part) => ({ ref, part })).concat(end ? [{ ref, part: end }] : []);
@@ -388,7 +432,7 @@ Wiring.cabinet = (function () {
       // the main switch and the MCBs stay free to reach (a rule of the layout search), and the
       // outlet blows up along the right end of the supply row (-TB1, -TB2, -XD3: 85 C parts), V3
       // and the return duct, clear of the drive, -KF5 and -TF1 (layout study 2026-12-11).
-      { ref: 'EB3', label: 'EB3 cabinet heater', tag: 'CR 027, reserve at 12 C', wall: 'bottom', inside: true, x: 494, z: 320, w: 128, h: 110, in: 225, out: 0, fill: '#e8a87c', note: 'STEGO CR 027 PTC fan heater with its own thermostat (dial at +12 C: a reserve below the 20 C of the climate unit), on -FC6; body x 430-558, z 275-375, 60-225 mm above the box bottom; 5 mm from the door lining in front; its plume rises along -TB1, -TB2, V3 and the return duct (ASA)' },
+      { ref: 'EB3', label: 'EB3 cabinet heater', tag: 'CR 027, reserve at 12 C', wall: 'bottom', inside: true, x: 494, z: 320, w: 128, h: 110, in: 225, out: 0, fill: '#e8a87c', note: 'STEGO CR 027 PTC fan heater with its own thermostat (dial at +12 C: a reserve below the 20 C of the climate unit), on -FC6; body x 430-558, z 275-375, 60-225 mm above the box bottom; 5 mm from the door lining in front, which carries aluminium foil over its face there; its plume rises along -TB1, -TB2, V3 and the insulated return duct (flame retardant ASA, UL 94 V-0)' },
       // Mains EMC filter -RF1 on the inner face of the gland plate beside the -WD1 gland, its metal
       // case screwed on bare metal (Schaffner FN2090-16-06: 113.5 x 57.5 x 45.4 mm).
       { ref: 'RF1', tag: 'EMC filter 16 A', wall: 'bottom', inside: true, x: 120, z: 150, w: 113.5, h: 57.5, in: 45.4, out: 0, note: 'Schaffner FN2090-16-06 on the gland plate next to the mains gland, case on bare metal; line wires from -QB1 and load wires to -PG1/-FB1 leave on opposite sides (placement proposal)' },
@@ -409,13 +453,13 @@ Wiring.cabinet = (function () {
       // Baffle between the unit's cold outlet and its intake 50 mm above it (2026-12-10): without it
       // most of the cold air went straight back into the intake; under it the cold air spreads
       // into the box, over it the intake takes the warm air from the top.
-      { ref: 'cold-baffle', title: 'cold air baffle (PPS print)', x: LINING, y: B.h - 545, w: 150, h: 5, z: 80, d: 246, note: '5 mm plate from the left lining 150 mm into the box at 540..545 mm over the box bottom, between the cold outlet (top 528) and the intake (bottom 578), under -KF5; the suction duct riser hangs from it on two printed tabs (the layout study found the box much warmer round -KF2 without it)' },
+      { ref: 'cold-baffle', title: 'cold air baffle (PPS print)', x: LINING, y: B.h - 545, w: BAFFLE_W, h: 5, z: 80, d: 246, note: '5 mm plate from the left lining 150 mm into the box at 540..545 mm over the box bottom, between the cold outlet (top 528) and the intake (bottom 578), under -KF5; the suction duct riser hangs from it on two printed tabs (the layout study found the box much warmer round -KF2 without it)' },
       { ref: 'cold-duct-riser', title: 'booster suction duct, riser', x: DUCT_MOUTH, y: RISER_Y0, w: S.duct.riser.d, h: RISER_Y1 - RISER_Y0, z: DUCT_Z0 + S.duct.riser.back, d: S.duct.riser.w, note: `${S.duct.riser.w} x ${S.duct.riser.d} mm, from the duct over the whole unit outlet; open face towards the outlet over its ${UNIT_COLD.h} mm height, ${DUCT_MOUTH - LINING} mm from the face of the left lining (open gap)` },
       // Tower return duct: the foot over the conduit stub, the duct up the right lining, its head
       // open towards the unit side.
-      { ref: 'ret-duct-foot', title: 'tower return duct, foot (red ASA print)', x: RET.x0, y: COND_Y - RET.foot.above, w: RET.x1 - RET.x0, h: RET.foot.above + RET.foot.below, z: RET.foot.z0, d: RET.foot.z1 - RET.foot.z0, note: `boot over the conduit stub through the right lining, its air ${RET.x1 - RET.x0} x ${RET.foot.z1 - RET.foot.z0} mm; the tower cables leave it through a split foam grommet in its back face into V3 and D6 (placeholder); screwed to the stub flange` },
-      { ref: 'ret-duct', title: 'tower return duct (red ASA print)', x: RET.x0, y: RET.head.y1, w: RET.x1 - RET.x0, h: COND_Y - RET.foot.above - RET.head.y1, z: RET.z0, d: RET.z1 - RET.z0, note: `air ${RET.x1 - RET.x0} x ${RET.z1 - RET.z0} mm up the right lining from the foot, behind the booster stack; 2 mm walls; clipped to V3 (placeholder)` },
-      { ref: 'ret-duct-top', title: 'tower return duct, head (red ASA print)', x: RET.x0, y: RET.head.y0, w: RET.x1 - RET.x0, h: RET.head.y1 - RET.head.y0, z: RET.z0, d: RET.z1 - RET.z0, note: `closed at the top, open over its ${RET.head.y1 - RET.head.y0} mm height towards the unit side: the return air blows along the top, over -KF2 and -KF1, to the unit's intake (where the former conduit stub let it in)` }
+      { ref: 'ret-duct-foot', title: 'tower return duct, foot (red FR ASA print)', x: RET.x0, y: COND_Y - RET.foot.above, w: RET.x1 - RET.x0, h: RET.foot.above + RET.foot.below, z: RET.foot.z0, d: RET.foot.z1 - RET.foot.z0, note: `boot over the conduit stub through the right lining, its air ${RET.x1 - RET.x0} x ${RET.foot.z1 - RET.foot.z0} mm; the tower cables leave it through a split foam grommet in its back face into V3 and D6 (placeholder); screwed to the stub flange` },
+      { ref: 'ret-duct', title: 'tower return duct (red FR ASA print)', x: RET.x0, y: RET.head.y1, w: RET.x1 - RET.x0, h: COND_Y - RET.foot.above - RET.head.y1, z: RET.z0, d: RET.z1 - RET.z0, note: `air ${RET.x1 - RET.x0} x ${RET.z1 - RET.z0} mm up the right lining from the foot, behind the booster stack; 2 mm walls; clipped to V3 (placeholder)` },
+      { ref: 'ret-duct-top', title: 'tower return duct, head (red FR ASA print)', x: RET.x0, y: RET.head.y0, w: RET.x1 - RET.x0, h: RET.head.y1 - RET.head.y0, z: RET.z0, d: RET.z1 - RET.z0, note: `closed at the top, open over its ${RET.head.y1 - RET.head.y0} mm height towards the unit side: the return air blows along the top, over -KF2 and -KF1, to the unit's intake (where the former conduit stub let it in)` }
     ],
 
     // Lining pieces (engine/cabinet3d.js layoutAir), enclosure coordinates. The cut-outs round
@@ -425,7 +469,7 @@ Wiring.cabinet = (function () {
     // (open through the lining), -RF1, -BL1, the gland plate braid and the -EB3 bracket
     // (bottom); the backstuds and the plate braid (back); -SF1 (door).
     lining: [
-      { ref: 'lining', title: 'box lining 20 mm', fill: LINING_FILL, x: B.w - LINING, y: 0, w: LINING, h: B.h, z: LINING_BACK, d: FLAT - LINING_BACK, note: 'K-Flex ST self-adhesive 19 mm (EN 13501-1 B-s3,d0), right wall' },
+      { ref: 'lining', title: 'box lining 20 mm', fill: LINING_FILL, x: B.w - LINING, y: 0, w: LINING, h: B.h, z: LINING_BACK, d: FLAT - LINING_BACK, note: 'Kaiflex KKplus s1 self-adhesive 19 mm (EN 13501-1 B-s1,d0), right wall' },
       ...sideLayer(0, LINING / 2, [cutAround(UNIT_BOTH, CUT_WALL, CUT_RET_TOP)], 'left wall, wall layer, cut out round the unit openings'),
       ...sideLayer(LINING / 2, LINING / 2, [cutAround(UNIT_BOTH, CUT_FACE, CUT_RET_TOP)], 'left wall, face layer, cut out wider round the unit openings'),
       { ref: 'lining', label: false, fill: LINING_FILL, x: LINING, y: 0, w: B.w - 2 * LINING, h: LINING, z: LINING_BACK, d: FLAT - LINING_BACK, note: 'top' },
@@ -435,7 +479,23 @@ Wiring.cabinet = (function () {
       { ref: 'lining', label: false, fill: LINING_FILL, x: LINING, y: LINING, w: RIM, h: B.h - 2 * LINING, z: FLAT, d: B.d - FLAT - 3, note: 'rim strip, hinge side of the frame opening' },
       { ref: 'lining', label: false, fill: LINING_FILL, x: LINING + RIM, y: LINING, w: LOCK_BAR - PLAY - (LINING + RIM), h: RIM, z: FLAT, d: B.d - FLAT - 3, note: 'rim strip, top of the frame opening, up to the lock bar path' },
       { ref: 'lining', label: false, fill: LINING_FILL, x: LINING + RIM, y: B.h - LINING - RIM, w: LOCK_BAR - PLAY - (LINING + RIM), h: RIM, z: FLAT, d: B.d - FLAT - 3, note: 'rim strip, bottom of the frame opening, up to the lock bar path' },
-      { ref: 'lining', label: false, fill: LINING_FILL, on: 'door', x: LINING + RIM + PLAY, y: LINING + RIM + PLAY, w: LOCK_BAR - PLAY - (LINING + RIM + PLAY), h: B.h - 2 * (LINING + RIM + PLAY), z: B.d - LINING, d: LINING, note: 'door, inside the rim strips with 5 mm play and 5 mm short of the lock bar' }
+      { ref: 'lining', label: false, fill: LINING_FILL, on: 'door', x: LINING + RIM + PLAY, y: LINING + RIM + PLAY, w: LOCK_BAR - PLAY - (LINING + RIM + PLAY), h: B.h - 2 * (LINING + RIM + PLAY), z: B.d - LINING, d: LINING, note: 'door, inside the rim strips with 5 mm play and 5 mm short of the lock bar; self-adhesive aluminium foil over its face in front of -EB3 (placeholder until the STEGO clearances are read)' },
+      // Ducts: the return duct on every face but the one against the right lining and its head's
+      // open face; the suction duct between the riser, the filter cassette and the booster
+      // transition's socket, its top only past the baffle; the riser on its front, right and
+      // bottom faces (its back faces the -TA1 clearance, its top the baffle).
+      ...ductLining(RET_AIR.foot, ['-x', '-z', '+z', '+y'], 'return duct foot', { y: [RET_AIR.foot[2], Infinity] }),
+      ...ductLining(RET_AIR.foot, ['-y'], 'return duct foot in front of the duct', { z: [RET.z1 + DUCT_WALL + DUCT_INS, Infinity] }),
+      ...ductLining(RET_AIR.body, ['-x'], 'return duct', { y: [RET.head.y1, Infinity] }),
+      ...ductLining(RET_AIR.body, ['-z', '+z'], 'return duct', { y: [-Infinity, RET_AIR.body[3]] }),
+      ...ductLining(RET_AIR.head, ['-z', '+z', '-y'], 'return duct head'),
+      ...[[COLD_AIR.riser[1] + DUCT_WALL, FIL_X0 - 2], [FIL_X1 + 2, TRANS_X0 - STACK.socket - 2]].flatMap((seg) => [
+        ...ductLining(COLD_AIR.duct, ['-z', '+z', '+y'], 'booster suction duct', { x: seg }),
+        ...ductLining(COLD_AIR.duct, ['-y'], 'booster suction duct', { x: [Math.max(seg[0], LINING + BAFFLE_W + DUCT_WALL), seg[1]] })
+      ]),
+      ...ductLining(COLD_AIR.riser, ['+z'], 'suction duct riser'),
+      ...ductLining(COLD_AIR.riser, ['+x'], 'suction duct riser', { y: [DUCT_Y0 + S.duct.h + DUCT_WALL + DUCT_INS, Infinity] }),
+      ...ductLining(COLD_AIR.riser, ['+y'], 'suction duct riser', { z: [COLD_AIR.riser[4] - DUCT_WALL, Infinity] })
     ],
 
     panels: [],

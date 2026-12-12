@@ -124,7 +124,7 @@ Wiring.towerNotes = (function () {
     { title: 'User decisions of 2026-11-24', items: [
       'Head tube: a bought tube cut at an angle with a flat plate welded on as the lid (a hand weld is fine there), white powder coat (the 7 deg of then is 21.7 deg in assembly 4).',
       'Stationary tubes: the visible outer shell a thin-wall steel tube with white powder coat.',
-      'Tower lining: 19 mm K-Flex ST, as in the box.',
+      'Tower lining: 19 mm Kaiflex KKplus s1 (EN 13501-1 B-s1,d0), as in the box.',
       'As narrow as possible around the given camera tube (D200) and its 61840 bearing.',
       'Printed parts only where they have nothing to do with the rotation or with holding the camera, optics and mirror: those are metal (user 2026-11-26).'
     ] },
@@ -140,7 +140,7 @@ Wiring.towerNotes = (function () {
     ] },
     { title: 'Air arrangement study, stage 1: thermal network (before assembly 4)', items: airStudy() },
     { title: 'Main dimensions (earlier tower)', items: [
-      `Main tube ${B.od} x ${B.wall} (Y ${f1(B.y0)}..${f1(B.y1)}, closed bottom), top cover ${H.od} x ${H.wall} (Y ${f1(H.skirtY0)}..${f1(H.top)} at the window edge), white powder coat; base tube ${BS.od} x ${BS.wall} (Y ${BS.y0}..${f1(BS.y1)}); ${P.insul} mm K-Flex ST where no duct lies on the wall, ${H.roofInsul} mm under the roof.`,
+      `Main tube ${B.od} x ${B.wall} (Y ${f1(B.y0)}..${f1(B.y1)}, closed bottom), top cover ${H.od} x ${H.wall} (Y ${f1(H.skirtY0)}..${f1(H.top)} at the window edge), white powder coat; base tube ${BS.od} x ${BS.wall} (Y ${BS.y0}..${f1(BS.y1)}); ${P.insul} mm Kaiflex KKplus s1 where no duct lies on the wall, ${H.roofInsul} mm under the roof.`,
       `Window: one pane ${P.win.paneHalf * 2} x ${P.win.paneHalf * 2} x ${P.win.paneT}, clear ${P.win.clearHalf * 2} x ${P.win.clearHalf * 2}, centre at Y ${S.lensHeight}.`,
       `Tower stubs (assembly 4): supply D${2 * sp.rStub} x 2 at Y ${sp.y}, ${f1(sp.end - B.rOut)} mm out; return D${2 * rp.rStub} x 2 at Y ${rp.y}, ${f1(rp.end - B.rOut)} mm out. Hose and conduit as drawn so far: hose ID ${S.ports.hose.id} / OD ${S.ports.hose.od} from box Y ${S.ports.hose.boxY}, conduit ID ${S.ports.conduit.id} / OD ${S.ports.conduit.od} from box Y ${S.ports.conduit.boxY} (to resize for the D100 and D80 stubs).`,
       `Box bottom at Y ${S.box.base} (flood gap), top at Y ${S.box.y1}, sun shield roof at Y ${S.box.y1 + 42}.`,

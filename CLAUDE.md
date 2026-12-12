@@ -138,7 +138,7 @@ study models the box and the tower in one domain: `tower-sim.js` builds
 the box from the 3D cabinet layout (`tools/lib/sim-project.js` loads the engine modules it needs);
 the climate unit, booster (one fan since 2026-12-12), hose, conduit and box fans (lh-mvp has none since the layout study of
 2026-12-11; the links follow the drawn fans) are lumped links (`tools/sim/src/links.cpp`); a
-drawn or variant return duct carries the conduit's air to the unit intake; the box breather is a vent. Each run is solved on an 8 mm grid, then on a finer one from it
+drawn or variant return duct carries the conduit's air to the unit intake; the drawn ducts' 10 mm insulation (cabinet.js `duct-lining`, left out of boxgen variants) is painted as foam after their walls; the box breather is a vent. Each run is solved on an 8 mm grid, then on a finer one from it
 (lh-mvp uses `--cell 5`: about 30 min per run, two at a time, about 1 h for the study). Results go
 to `projects/<id>/sim/`, which is generated and never committed: `<run>.json` plus the whole 3D
 field `<run>.field.json/.bin` (about 10 MB per run at 5 mm); each run summary carries `lossByPart`

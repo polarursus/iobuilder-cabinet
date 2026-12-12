@@ -47,7 +47,7 @@ const GROUPS = {
   heater: ['EB3', 'label-EB3']
 };
 const RAIL_OF = { 'rail R1': 'iep', 'rail R2': 'supply' };
-const DROPPED = ['cold-duct', 'cold-duct-riser', 'cold-baffle', 'ret-duct', 'ret-duct-foot', 'ret-duct-top', 'GQ1-cassette', 'GQ1-filter', 'duct-standoff', 'D1', 'V1', 'V2', 'V3', 'D4', 'D6'];
+const DROPPED = ['cold-duct', 'cold-duct-riser', 'cold-baffle', 'ret-duct', 'ret-duct-foot', 'ret-duct-top', 'duct-lining', 'GQ1-cassette', 'GQ1-filter', 'duct-standoff', 'D1', 'V1', 'V2', 'V3', 'D4', 'D6'];
 // The cold air baffle when a variant keeps it: 5 mm from the left lining 150 mm into the box,
 // between the unit's cold outlet (top 528) and its intake (bottom 578).
 const BAFFLE = [20, 170, 540, 545, 80, 326];

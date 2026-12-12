@@ -16,7 +16,7 @@ Wiring.towerParams = (function () {
   'use strict';
 
   const S = Wiring.site;
-  // Sheet parts (decks, floors, lids) and the 19 mm K-Flex ST lining glued inside the tubes.
+  // Sheet parts (decks, floors, lids) and the 19 mm Kaiflex KKplus s1 lining (EN 13501-1 B-s1,d0) glued inside the tubes.
   const sheet = 2;
   const insul = 19;
   // Lens height of the drive chain as converted: the window centre of the new tower (MI 24678,
