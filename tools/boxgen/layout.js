@@ -76,6 +76,7 @@ const FILTERS = { 'CUK 1919': { a: 194, b: 215, t: 30, dpPa: 28, atM3h: 41 } };
 // cross): the conduit stub's axis at least this far under the hose stub's (the hose seat's half
 // width, the conduit stub's radius and a margin, as drawn before the study).
 const STUB_GAP = 96;
+const OPERATED = ['QB1', 'FA1', 'PG1', 'FB1', 'FC1', 'FC2', 'FC3', 'FC4', 'FC5', 'FC6'];
 const SENSITIVE = { KF5: 50, TA1: 55, KF1: 70, TF1: 75, QA1: 70, QB1: 60, FA1: 60, PG1: 55, FB1: 60, FC1: 60, FC2: 60, FC3: 60, FC4: 60, FC5: 60, FC6: 60 };
 
 const stick = (u, n) => {
@@ -276,6 +277,13 @@ function variant(W, x) {
   }
   // The conduit stub under the hose stub.
   if (hoseY - conduitY < STUB_GAP) { overlaps.push('conduit stub not under the hose stub'); overlapCm3 += (STUB_GAP - (hoseY - conduitY)) * 10; }
+  // The main switch, the SPD, the meter, the RCCB and the MCBs stay free to reach and see: the
+  // heater never stands in front of them.
+  out.filter((it) => OPERATED.includes(it.ref) && it.kind === 'device').forEach((it) => {
+    const b = encBox(it);
+    const w = Math.min(b[1], heatBody[1]) - Math.max(b[0], heatBody[0]);
+    if (w > 0) { overlaps.push(`heater in front of -${it.ref}`); overlapCm3 += w * 10; }
+  });
   // The duct reaches the booster transition only up to COLD.zMax (the transition takes the offset).
   if (zc > COLD.zMax + dzHose) { overlaps.push('cold duct pushed in front of the booster transition'); overlapCm3 += (zc - COLD.zMax - dzHose) * 10; }
   // The control board's I/O edge (its left side) faces a vertical duct within 50 mm.
