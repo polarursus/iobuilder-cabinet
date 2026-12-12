@@ -71,6 +71,25 @@ Wiring.siteParts.fit = (function () {
       label: 'Mirror mount ST136 mount 3 (user), shortened by 40 mm, on the new head floor',
       dims: `${Y(881.7, 1091.7)}: horseshoe base plate 260 x 129 x 10 round the head floor opening (inner r 103), curved side walls and a middle rib up to the D80 x 5 plate that carries the mirror's boss and its clamp block; walls and rib cut 40 mm shorter (the new tower file stood it 35 mm low, through the head floor) so the base sits on the floor and the mirror centre on the window centre, and a relief of r 86 in the rib over Y ${y(938)}..${y(986)} clears the lens front by 3 mm; 1.48 kg in aluminium (1.92 before); metal (print rule: nothing printed holds optics)`
     }),
+    // Optics shroud (user 2026-12-12): a PPS print round the light path from the lens front up to
+    // the mirror and from the mirror to the window block, flocked inside against stray light; a
+    // 1.5 mm lip 0.5 mm under the mirror's lowest edge catches the mirror should its bond let go
+    // (the edge stands about 6 mm over the lens front). Its +z side is the mirror, the window
+    // side ends 2 mm short of the window block. Chain frame: the mirror's face plane y = 1054.1 -
+    // 0.9967 z (cad/TOWER_OPTICS_SCAN/fit.json mirrorAssy4 face, the scan lowered 48 mm), the
+    // walls 0.5 mm under it; checked against the lens and mirror scans, mount 3 and the window
+    // block (1 mm voxels, no contact).
+    {
+      id: 'optics-shroud', group: 'head', moves: 'rotating', material: 'pps-black', colour: '#1c1d20', kicker: 'Optics shroud',
+      label: 'Optics shroud (PPS print, flocked inside) with the mirror catch lip',
+      dims: `side walls x +-76..78.5 from ${Y(978, 1130.5)} up to 0.5 mm under the mirror face, a top over the reflected beam (${Y(1128, 1130.5)}), a bottom round the lens front with an r 86 cut (${Y(978, 980.5)}), z from -148 to the mirror; the lip ${Y(986, 987.5)}, z 56..68 under the mirror's lowest edge (lowest at ${y(988)}, x -8, z 65; 0.5 mm, about 3 mm over the lens front); about 170 cm3; fixing to the window block or mount 3 open`,
+      prims: [
+        ...[-78.5, 76].map((at) => ({ plate: { axis: 'x', at, t: 2.5, outline: [[-148, yn(978)], [-30, yn(978)], [-30, yn(985)], [62, yn(985)], [62, yn(991.6)], [-77.4, yn(1130.5)], [-148, yn(1130.5)]] } })),
+        { box: [-78.5, 78.5, yn(1128), yn(1130.5), -148, -74.9] },
+        { plate: { axis: 'y', at: yn(978), t: 2.5, outline: [[-78.5, -148], [78.5, -148], [78.5, -35.12], [68.03, -52.61], [57.57, -63.89], [47.1, -71.96], [36.63, -77.81], [26.17, -81.92], [15.7, -84.55], [5.23, -85.84], [-5.23, -85.84], [-15.7, -84.55], [-26.17, -81.92], [-36.63, -77.81], [-47.1, -71.96], [-57.57, -63.89], [-68.03, -52.61], [-78.5, -35.12]] } },
+        { plate: { axis: 'y', at: yn(986), t: 1.5, outline: [[-76, 56], [76, 56], [76, 61], [55, 61], [55, 68], [-55, 68], [-55, 61], [-76, 61]] } }
+      ]
+    },
     // Return channel (user 2026-12-10: the warm return higher, and inside the tube a part that
     // makes the air leave from the bottom): a flat channel on the inside of the main tube's wall
     // on the box side, open at the bottom, closed at the top, round the moved return opening.
@@ -145,7 +164,7 @@ Wiring.siteParts.fit = (function () {
     'supply-manifold': 'Supply manifold under the bearing housing, evolved (blue ASA): open top over the two kidneys',
     'head-gallery': 'Head gallery on the head floor, evolved (blue ASA): open bottom over the six kidneys, takes the air round to the window at any angle',
     'head-nozzle': 'Pane nozzle, evolved (blue ASA): from the gallery up to the slot under the pane',
-    'head-camera': 'Camera branch, evolved (blue ASA): from the gallery down the free ring r 75..92 to the a9 III',
+    'head-camera': 'Camera branch, evolved: from the gallery a short way down the free ring beside the lens',
     'return-collector': 'Return collector, evolved (red ASA): from the tower bottom to the conduit stub'
   };
   evolved.forEach((e) => {

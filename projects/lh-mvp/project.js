@@ -41,10 +41,10 @@ Wiring.project = {
           EC1: 'powder-ral7035',
           'GQ1-gasket': 'plastic-dark',
           'hose-nut': 'pps-black', 'hose-flange': 'pps-black', 'hose-bulkhead-flange': 'pps-black',
-          'GQ1-seat': 'pps-supply', 'GQ1-transition': 'pps-supply', 'GQ1-cassette': 'pps-supply', 'cold-hood': 'pps-supply', 'cold-baffle': 'pps-supply',
+          'GQ1-seat': 'pps-supply', 'GQ1-transition': 'pps-supply', 'GQ1-holder': 'pps-supply', 'cold-baffle': 'pps-supply',
           'duct-standoff': 'pps-black',
           'conduit-flange': 'pps-return', 'ret-duct-foot': 'pps-return', 'ret-duct-top': 'pps-return',
-          'cold-hose': 'aluminium', 'ret-hose': 'aluminium'
+          'ret-hose': 'aluminium'
         },
         rules: [
           // the new tower (MI 24678, tower-mi.js): outer tubes white, plates and holders grey,
@@ -95,7 +95,7 @@ Wiring.project = {
           { id: 'window-inner-gasket', step: 26.7, side: { phi: 0, step: 2.4 }, label: 'Pane clamp gasket' },
           { id: 'window-clamp-frame', step: 26.7, side: { phi: 0, step: 3 }, label: 'Clamp frame with the curtain slot' },
           { id: 'fit-lining-head', step: 23.9, label: 'Head tube lining' },
-          { id: ['mount3-mirror-mount', 'scan-mirror'], step: 21.4, label: 'Mirror and mount' },
+          { id: ['mount3-mirror-mount', 'scan-mirror', 'optics-shroud'], step: 21.4, label: 'Mirror, mount and optics shroud' },
           { id: ['piece-head-air', 'piece-supply-air', 'fitgen-xfer-air-head', 'fitgen-xfer-air-stationary'], hide: true },
           { prefix: ['piece-head-', 'fitgen-head-'], id: ['fitgen-xfer-gallery', 'fit-mirror-line', 'fit-mirror-line-cap'], step: 20.8, label: 'Head air gallery and camera branch (blue ASA)' },
           { id: 'fitgen-xfer-gallery-gasket', step: 18.4, label: 'Gallery gasket' },

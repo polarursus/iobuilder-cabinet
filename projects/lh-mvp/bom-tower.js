@@ -114,6 +114,8 @@ Wiring.bomTower = (function () {
     print('print-top-cap', 'Top cap ring r 165..173.5 x 30 with the channel to the floor slot, four segments', 4, 123, 'PC/ABS FR', '136 cm3 solid at 90 %'),
     print('print-port-flanges-supply', 'Supply port stub flange pair (D108) on EPDM gaskets', 2, 50, 'ASA FR', 'outside, in the sun'),
     print('print-port-flanges-return', 'Return port stub flange pair (D86) on EPDM gaskets', 2, 33, 'ASA FR', 'outside, in the sun'),
+    print('print-optics-shroud', 'Optics shroud round the light path from the lens front to the mirror and the window block, with the 1.5 mm mirror catch lip (tower-fit.js optics-shroud)', 1, 170, 'PPS-CF', 'flocked inside; one piece (157 x 153 x 223 mm fits the bed)'),
+    item({ id: 'flock-shroud', group: 'prints', description: 'Black flocking of the optics shroud\'s inner faces (adhesive and matt black flock, or a flocking service)', qtyPerUnit: 1, unit: 'set', responsibility: 'bought', supplier: '', unitPriceEur: 25, source: 'estimate; quote needed', note: 'user 2026-12-12: the shroud flocked inside' }),
     print('print-conduit-ports', 'Return conduit adapters at the box and tower stubs and the box conduit stub (D62)', 3, 100, 'ASA FR', 'replace the bought conduit fittings; outside, in the sun'),
     item({
       id: 'filament-pcabs', group: 'prints', description: 'PC/ABS FR V0 filament black 1.75 mm, 1 kg (UL 94 V-0, halogen free): the PC/ABS prints above (1.23 kg) plus 15 %',
@@ -128,8 +130,8 @@ Wiring.bomTower = (function () {
       source: '3djake.hu 2026-12-12: 16 790 HUF incl. VAT per kg', note: 'one spool covers both units'
     }),
     item({
-      id: 'filament-pps-cf', group: 'prints', description: 'Bambu Lab PPS-CF black 1.75 mm, 0.75 kg (UL 94 V-0): the filter cassette (0.12 kg) plus 15 %',
-      partNo: 'Bambu Lab PPS-CF black 0.75 kg', qtyPerUnit: 0.14, unit: 'kg', responsibility: 'bought', supplier: '3DJake (HU)',
+      id: 'filament-pps-cf', group: 'prints', description: 'Bambu Lab PPS-CF black 1.75 mm, 0.75 kg (UL 94 V-0): the optics shroud (0.22 kg) plus 15 %',
+      partNo: 'Bambu Lab PPS-CF black 0.75 kg', qtyPerUnit: 0.25, unit: 'kg', responsibility: 'bought', supplier: '3DJake (HU)',
       unitPriceEur: HUF(NET(70609, 0.27)), stock: '0 at 3DJake HU ("in stock from February 05", orderable)', leadTime: 'restock',
       source: '3djake.com 2026-11-26: 52 957 HUF incl. VAT per 0.75 kg (70 609 HUF/kg)', note: 'the other PPS-CF prints (hose bulkhead, fan mounts, duct stand-off) are in the box BOM'
     }),
@@ -237,13 +239,13 @@ Wiring.bomTower = (function () {
     item({ id: 'poc-mirror', group: 'poc-parts', description: 'SkyWatcher 136 mm minor-axis Newton secondary mirror, glued on its factory holder, as the PoC (tested by the customer)', partNo: 'st136', responsibility: 'bought', supplier: 'tavcso.hu (Budapesti Tavcso Centrum)', unitPriceEur: Math.round(348700 / 1.27 / 400 * 100) / 100, stock: 'limited: 1 by courier, Budapest shop restocking (2026-11-25); 2 needed, ask the shop', source: 'https://tavcso.hu/termek/st136, 348 700 HUF incl. 27 % VAT (user 2026-11-25: the mirror comes from tavcso.hu)', note: 'the 50 cm Dobson secondary; arrives glued on the factory holder' }),
     item({ id: 'poc-camera', group: 'poc-parts', description: 'Sony a9 III, FE 600 mm F4 GM, 1.4x teleconverter', unit: 'set', responsibility: 'bought', supplier: 'LH (customer supplied)', unitPriceEur: 0, source: 'site-camera-fov', note: 'not in our scope' }),
 
-    // Filter of the loop air to the tower: a car cabin filter in a cassette on the suction duct.
+    // Filter of the loop air to the tower: a HEPA filter in a holder on the booster intake (the
+    // holder is a box print, bom-defaults.js).
     item({
-      id: 'filter-cabin', group: 'air-filter', description: 'Cabin (pollen) filter 194 x 215 x 30 mm, pleated, in the cassette on the suction duct', partNo: 'MANN-FILTER CU 1919',
-      qtyPerUnit: 1, responsibility: 'bought', supplier: 'Spareto (HU prices)', unitPriceEur: Math.round(NET(7.55, 0.27) * 100) / 100, stock: 'dispatch next working day', leadTime: '1-8 days',
-      source: 'spareto.com 2026-11-25: CU 1919 7.55 EUR incl. 27 % VAT (CUK 1919 with carbon 14.63 EUR); fits Toyota Yaris, Corolla, RAV4 2005 on and others, so stocked widely', note: 'user 2026-11-25: a car cabin filter, cheaper; changed once a year'
-    }),
-    print('filter-cassette', 'Filter cassette on the suction duct: box 38 x 202 x 223 mm, 3 mm walls, inlet and outlet faces open to the duct, door-side lid', 1, 92, 'PPS-CF', 'shape matters (the filter seal); UL 94 V-0 in the box')
+      id: 'filter-hepa', group: 'air-filter', description: 'HEPA 13 filter 156 x 109 x 25 mm, pleated, in the holder on the booster intake', partNo: 'Kaercher 2.863-237.0 (VC 2)',
+      qtyPerUnit: 1, responsibility: 'bought', supplier: 'Rapid Electronics (UK)', unitPriceEur: Math.round(16.97 * 1.17 * 100) / 100, stock: '1 in stock (search snapshot 2026-12-12)', leadTime: '',
+      source: 'search 2026-12-12: rapidonline.com 16.97 GBP ex VAT; size 156 x 109 x 25 mm, 0.1 kg (aio.lv); Hungarian price not found', note: 'user 2026-12-12; its pressure drop at the loop flow is not published (about 200 Pa estimated, to measure); the change interval follows the drop'
+    })
   ];
 
   return { units: 2, items };

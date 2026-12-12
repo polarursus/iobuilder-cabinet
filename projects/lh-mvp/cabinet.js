@@ -49,8 +49,6 @@ Wiring.cabinet = (function () {
   const CUT_WALL = 30;
   const CUT_FACE = 45;
   const CUT_RET_TOP = 20;
-  // The booster's suction hood opens towards the unit's cold outlet 60 mm from the left lining face.
-  const DUCT_MOUTH = LINING + 60;
   // Mounting plate NSYMM86 on the backstuds (offset from the back wall assumed, to measure).
   const PLATE = { w: 550, h: 750, x: 25, y: 25, standoff: 15 };
   // Hose stub: a PPS bulkhead (site.js hose.bulkhead): threaded body through the wall hole,
@@ -59,35 +57,25 @@ Wiring.cabinet = (function () {
   // Booster stack on the hose stub, from the bare right wall inwards (2026-11-24 draft): a PPS
   // seat plate clamped to the wall by the bulkhead nut, four posts of the seat at the fan's
   // 82.5 mm holes beside the nut, a silicone gasket on the nut face, the fan, a gasket, the
-  // printed transition from its 80 x 80 mm socket to the 92 mm fan face.
-  const STACK = { seat: 6, seatSize: 120, gasket: 2, transition: 55, socket: 34, wall: 2, post: 7 };
+  // filter holder's transition from the fan face to the filter's frame.
+  const STACK = { seat: 6, seatSize: 120, gasket: 2, transition: 35, wall: 2, post: 7 };
   const NUT_X0 = B.w - STACK.seat - BULK.nutT;
   const FAN1_X1 = NUT_X0 - STACK.gasket;
   const FAN1_X0 = FAN1_X1 - booster.depth;
   const TRANS_X0 = FAN1_X0 - STACK.gasket - STACK.transition;
   const HOSE_Y = S.encY(hose.boxY);
   const HOSE_Z = S.encZ(hose.x || 0);
-  // Cold path (user 2026-12-12: real duct geometry, flexible aluminium ventilation hose where
-  // it can be, the printed fittings in PC/ABS FR V0, nothing insulated inside the box): a hood at
-  // the unit's cold outlet, open towards it, its spigot on the hose axis; an aluminium flex hose
-  // (bore d, outer od) straight along the hose axis to the filter cassette; the cassette's square
-  // outlet into the transition's 80 x 80 mm socket.
-  const COLD = { d: 80, od: 84, bend: 80 };
-  const HOOD = { x0: DUCT_MOUTH, x1: DUCT_MOUTH + 70, y0: UNIT_COLD.y, y1: HOSE_Y + COLD.od / 2 + 3, z0: HOSE_Z - 55, z1: HOSE_Z + 45 };
-  // Filter cassette on the cold path (PC/ABS FR print): a 194 x 215 x 30 mm cabin filter
-  // (MANN-FILTER CU 1919 size) across it, its 194 mm upright and centred on the hose axis, its
-  // 215 mm towards the door, in a box 3 mm thick with 1 mm play round the filter; inlet and outlet
-  // faces open only to the hose bore. It stands in front of the supply row (z from 154, the
-  // parts there end at 148), its front at the flat depth of the side walls, the filter slides out
-  // towards the door; left of the drive.
-  const FILTER = { a: 194, b: 215, h: 30, wall: 3, play: 1 };
-  const FIL_OUT = { a: FILTER.a + 2 * (FILTER.wall + FILTER.play), b: FILTER.b + 2 * (FILTER.wall + FILTER.play) };
-  const FIL_X1 = TRANS_X0 - STACK.socket;
-  const FIL_X0 = FIL_X1 - FILTER.h - 2 * (FILTER.wall + FILTER.play);
-  const FIL_Y0 = HOSE_Y - FIL_OUT.a / 2;
-  const FIL_Y1 = HOSE_Y + FIL_OUT.a / 2;
-  const FIL_Z1 = FLAT;
-  const FIL_Z0 = FIL_Z1 - FIL_OUT.b;
+  // Booster intake (user 2026-12-12: the booster takes the box air through a filter, no duct to
+  // the unit's outlet): a printed holder (PC/ABS FR V0) on the transition with a Kaercher
+  // 2.863-237.0 HEPA 13 filter (156 x 109 x 25 mm, the Kaercher VC 2's), its 156 mm upright and
+  // its face open to the box; the frame 3 mm with 1 mm play round the filter, centred 20 mm over
+  // the hose axis so it keeps clear of the return foot below.
+  const HEPA = { a: 156, b: 109, t: 25, frame: 3, play: 1, rise: 20 };
+  const FILT = {
+    x0: TRANS_X0 - HEPA.t - 2 * (HEPA.frame + HEPA.play), x1: TRANS_X0,
+    y0: HOSE_Y - HEPA.rise - HEPA.a / 2 - HEPA.frame - HEPA.play, y1: HOSE_Y - HEPA.rise + HEPA.a / 2 + HEPA.frame + HEPA.play,
+    z0: HOSE_Z - HEPA.b / 2 - HEPA.frame - HEPA.play, z1: HOSE_Z + HEPA.b / 2 + HEPA.frame + HEPA.play
+  };
   // Cold air baffle: from the left lining 150 mm into the box.
   const BAFFLE_W = 150;
   // Tower return path: a printed foot over the conduit stub low on the right wall (the cables
@@ -185,7 +173,7 @@ Wiring.cabinet = (function () {
       { id: 'D1', x: 0, y: 0, w: 550, h: 40, size: '40 x 60', carries: 'the braided tower signal bundle from V3 to -KF2, -KF1, -KF5 and V2; network' },
       { id: 'V1', x: 0, y: 590, w: 40, h: 160, size: '40 x 60', carries: 'the -TF1 antenna leads and the signal lamp cable -WG39 from the gland plate up to D6 (then along the top of D6, outside it, to -TF1); no 230 V' },
       { id: 'V2', x: 40, y: 40, w: 40, h: 510, size: '40 x 60', carries: 'the -KF1 network and DC plugs (its I/O edge faces V2), signals and DC from D1 and D4 to the left end of R2; no 230 V, no motor cable' },
-      { id: 'D4', x: 80, y: 303, w: 347, h: 40, size: '40 x 60', carries: '24 V and 12 V DC from R2 to -KF2, signals to -KF2, the -TF1 network' },
+      { id: 'D4', x: 80, y: 325, w: 430, h: 40, size: '40 x 60', carries: 'between the top row (-TF1, -XD3, the drive, -KF5) and the middle row (-KF2 with -KF1, the supplies): 24 V and 12 V DC, signals, the -TF1 network' },
       { id: 'V3', x: 510, y: 40, w: 40, h: 510, size: '40 x 60', carries: 'the braided tower signal bundle from the return duct foot up to D1, -KF5 and drive I/O, EtherCAT, 24 V and 12 V DC to -KF5 and the drive electronics, the booster lead from D1 to -GQ1; no motor cable, no 230 V' },
       { id: 'D6', x: 40, y: 550, w: 510, h: 40, size: '40 x 60', carries: '230 V of R3 and the drive feed, the motor cable -WD2 from the return duct foot to -TA1' }
     ],
@@ -201,26 +189,31 @@ Wiring.cabinet = (function () {
         ]
       },
       {
-        id: 'R2', title: '24 V and 12 V supplies, 24 V distribution, 5G router', x: 87, y: 434, length: 340, zone: [343, 550],
+        id: 'R4', title: '5G router and 24 V distribution', x: 100, y: 163, length: 230, zone: [40, 325],
         items: [
-          // The supply row under -KF2 with D4 between: -TF1 at the left end under -KF1 (clear of
-          // the free zone in front of the climate unit), the supplies at the right end beside the
-          // drive, where the plume of the heater -EB3 below rises (they take 85 C). -TB2 beside -TB1 (user 2026-11-25: "move the 12 V
-          // power supply up one"), 5 mm apart (Mean Well side clearance; both run far below full
-          // load).
-          { gap: 38 },
           // -TF1 upright (user 2026-11-25: the antennas could not be plugged in when it lay along
           // the rail): the 130.4 mm width along the rail, the 103.4 mm length upright, the
-          // Ethernet and power front up towards D4, the antenna sockets down towards D6; its sides
-          // carry no sockets.
-          placeholder('TF1', 'TF1 5G router', 130.4, 103.4, 42.6, 51.7, 'Teltonika RUTC50 (130.4 x 42.6 x 103.4 mm, W x H x D, Teltonika wiki) on its DIN rail kit, bottom face to the rail, upright: Ethernet and power front up, antenna sockets down; the kit and its position on the bottom are assumed (centred), the kit depth is not included'),
-          { gap: 40 },
+          // Ethernet and power front up towards D1, the antenna sockets down towards D4; its sides
+          // carry no sockets. In the top row with the drive and -KF5 (user 2026-12-12: the board
+          // and the industrial PC in the middle row).
+          placeholder('TF1', 'TF1 5G router', 130.4, 103.4, 42.6, 51.7, 'Teltonika RUTC50 (130.4 x 42.6 x 103.4 mm, W x H x D, Teltonika wiki) on its DIN rail kit, bottom face to the rail, upright: Ethernet and power front up, antenna sockets down; the kit and its position on the bottom are assumed (centred), the kit depth is not published'),
+          { gap: 15 },
           { part: 'END-STOP' },
           ...block('XD3', ['TB-2.5-Q', 'TB-2.5-Q', 'TB-2.5-Q', 'TB-2.5-Q'], 'END-PLATE-Q'),
-          { gap: 15 },
+          { part: 'END-STOP' }
+        ]
+      },
+      {
+        id: 'R2', title: '24 V and 12 V supplies', x: 412, y: 450, length: 98, zone: [365, 550],
+        items: [
+          // The supplies in the middle row right of -KF2, where the plume of the heater -EB3 below
+          // rises (they take 85 C). -TB2 beside -TB1 (user 2026-11-25: "move the 12 V power supply
+          // up one"), 5 mm apart (Mean Well side clearance; both run far below full load).
+          { part: 'END-STOP' },
           size('TB2', 'TB2 12 V 120 W'),
           { gap: 5 },
-          size('TB1', 'TB1 24 V 480 W')
+          size('TB1', 'TB1 24 V 480 W'),
+          { part: 'END-STOP' }
         ]
       },
       {
@@ -271,48 +264,44 @@ Wiring.cabinet = (function () {
     // (board x 28.5). Drive clearances as in the A6 manual 2.2.
     free: [
       {
-        ref: 'KF2', label: 'KF2 control board', x: 138, y: 84, w: 270, h: 152, d: 13.3, raise: 20,
+        ref: 'KF2', label: 'KF2 control board', x: 138, y: 378, w: 270, h: 152, d: 13.3, raise: 20,
         where: 'on 9 x M4 x 20 mm standoffs on the mounting plate (each an RF bond to the plate)',
         note: 'rev 0.3: every standoff is a plated hole of its own (CHASSIS_Hn) on bare plate metal, with a 4.7 nF 1 kV capacitor to M beside it; H5 also takes the bus 3 shield (X42.5). Phoenix SKS 8-D shield clamps on the bare plate beside the board near X46 (top right, -WG4) and X48 (top left, tower NTC leads -WG30 to -WG33); their shields are earthed at this end only (placement proposal)',
         standoffs: { d: 8.1, at: [[5.5, 146.5], [264.5, 146.5], [264.5, 5.5], [5.5, 5.5], [96, 34], [162, 90], [8.5, 126.5], [79, 104], [217, 119]] }
       },
       {
-        ref: 'KF1', label: 'KF1 UP Squared 7100', x: 138, y: 95.4, w: 90, h: 85.6, d: 28.6, raise: 23.8,
+        ref: 'KF1', label: 'KF1 UP Squared 7100', x: 138, y: 389.4, w: 90, h: 85.6, d: 28.6, raise: 23.8,
         where: 'upside down on -KF2, heatsink towards the door, on 4 x M2.5 x 11 mm standoffs',
         note: 'board 85.6 x 90 mm, CN8 straight into the -KF2 J1 socket; I/O edge (DC jack, USB, HDMI, 2x GbE) to the left through the notch: angled RJ45 and DC plugs towards V2 (USB and HDMI for service only)',
         standoffs: { d: 5.8, from: 21.6, to: 32.6, on: 'KF2', at: [[3.5, 5.5], [37.5, 81.5], [86.5, 81.5], [86.5, 23.5]] }
       },
       {
-        ref: 'KF1', label: 'KF1 I/O band', x: 131.1, y: 104.25, w: 35.4, h: 70.75, d: 27.8, raise: 4.8,
+        ref: 'KF1', label: 'KF1 I/O band', x: 131.1, y: 398.25, w: 35.4, h: 70.75, d: 27.8, raise: 4.8,
         where: 'UP I/O connectors through the notch in the -KF2 left edge, down to 15.2 mm below the -KF2 bottom',
         note: 'DC jack face 6.9 mm, RJ45, USB and HDMI faces 1.3 mm left of the -KF2 edge (UP STEP): 51 mm and 56.7 mm to duct V2 for the plugs'
       },
       {
-        ref: 'TA1', label: 'TA1 servo drive', x: 447, y: 293, w: 40, h: 170, d: 150, clearance: { t: 50, b: 50, l: 20, r: 20 }, cableBend: true,
+        ref: 'TA1', label: 'TA1 servo drive', x: 352, y: 90, w: 40, h: 170, d: 150, clearance: { t: 50, b: 50, l: 20, r: 20 }, cableBend: true,
         note: 'whole conductive bottom on the bare galvanised plate (A6 manual 3.4.3); two Phoenix SKS 8-D shield clamps on the bare plate under it, in its bottom clearance, for the motor cable -WD2 and the encoder cable -WG1 (placement proposal)'
       },
       // Booster stack on the hose stub (user 2026-11-24 draft), from the wall inwards: the seat
-      // (four heat-set M4 inserts on 82.5 mm), gaskets, the fan, the transition and its socket
-      // round the cassette outlet (2 mm walls, drawn as four strips so the path stays open).
+      // (four heat-set M4 inserts on 82.5 mm), gaskets, the fan, the transition and the filter
+      // holder with the HEPA filter.
       encBox('GQ1-seat', 'GQ1 seat (PPS)', [B.w - STACK.seat, B.w], [HOSE_Y - STACK.seatSize / 2, HOSE_Y + STACK.seatSize / 2], [HOSE_Z - STACK.seatSize / 2, HOSE_Z + STACK.seatSize / 2], { where: 'on the bare right wall, clamped by the bulkhead nut', note: `PPS print, ${STACK.seatSize} x ${STACK.seatSize} x ${STACK.seat} mm plate with a D${BULK.hole} hole for the bulkhead` }),
       encBox('hose-nut', 'hose bulkhead nut (PPS)', [NUT_X0, B.w - STACK.seat], [HOSE_Y - BULK.nutD / 2, HOSE_Y + BULK.nutD / 2], [HOSE_Z - BULK.nutD / 2, HOSE_Z + BULK.nutD / 2], { where: 'on the bulkhead thread inside, clamping the booster seat', note: `round PPS nut D${BULK.nutD} x ${BULK.nutT} mm on the ${BULK.thread} thread (square envelope drawn)` }),
       ...[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([a, b]) => encBox('GQ1-seat', 'GQ1 seat (PPS)', [FAN1_X1, B.w - STACK.seat], [HOSE_Y + a * 41.25 - STACK.post / 2, HOSE_Y + a * 41.25 + STACK.post / 2], [HOSE_Z + b * 41.25 - STACK.post / 2, HOSE_Z + b * 41.25 + STACK.post / 2], { where: 'post of the seat at a fan hole', note: `PPS post ${STACK.post} mm with a heat-set M4 insert, ${B.w - STACK.seat - FAN1_X1} mm tall` })),
       encBox('GQ1-gasket', 'GQ1 gasket', [FAN1_X1, NUT_X0], [HOSE_Y - 46, HOSE_Y + 46], [HOSE_Z - 46, HOSE_Z + 46], { where: 'between the bulkhead nut and the fan', note: '2 mm silicone gasket' }),
       encBox('GQ1', 'GQ1 booster', [FAN1_X0, FAN1_X1], [HOSE_Y - 46, HOSE_Y + 46], [HOSE_Z - 46, HOSE_Z + 46], { group: 'cooling', where: 'on the hose stub seat, on four M4 screws through its flange into the seat posts', note: 'ebm-papst 3214 J/2H4P (user 2026-12-12: one fan), 92 x 92 x 38 mm, 24 V, PWM 1-5 kHz and tach; about 50 % PWM (7500 1/min, 12 W) for 34 m3/h, 800 Pa and 285 m3/h at full speed; M4 holes on 82.5 mm' }),
       encBox('GQ1-gasket', 'GQ1 gasket', [FAN1_X0 - STACK.gasket, FAN1_X0], [HOSE_Y - 46, HOSE_Y + 46], [HOSE_Z - 46, HOSE_Z + 46], { where: 'between the fan and the transition', note: '2 mm silicone gasket' }),
-      encBox('GQ1-transition', 'GQ1 transition (PC/ABS FR)', [TRANS_X0, FAN1_X0 - STACK.gasket], [HOSE_Y - 46, HOSE_Y + 46], [HOSE_Z - 46, HOSE_Z + 46], { where: 'between the filter cassette and the fan', note: 'PC/ABS FR V0 print, from the 80 x 80 mm socket to the 92 x 92 mm fan face over 55 mm (envelope drawn)' }),
-      ...[[HOSE_Y - 40 - STACK.wall, HOSE_Y - 40, HOSE_Z - 40 - STACK.wall, HOSE_Z + 40 + STACK.wall, 'top'], [HOSE_Y + 40, HOSE_Y + 40 + STACK.wall, HOSE_Z - 40 - STACK.wall, HOSE_Z + 40 + STACK.wall, 'bottom'], [HOSE_Y - 40, HOSE_Y + 40, HOSE_Z - 40 - STACK.wall, HOSE_Z - 40, 'back'], [HOSE_Y - 40, HOSE_Y + 40, HOSE_Z + 40, HOSE_Z + 40 + STACK.wall, 'front']]
-        .map(([y0, y1, z0, z1, side]) => encBox('GQ1-transition', 'GQ1 transition (PC/ABS FR)', [FIL_X1, TRANS_X0], [y0, y1], [z0, z1], { where: `socket round the cassette outlet, ${side}`, note: `PC/ABS FR V0 print, ${STACK.socket} mm square socket` })),
-      // Filter cassette on the cold path: four walls, the inlet and outlet faces round the
-      // 80 x 80 mm opening, and the filter across it.
-      ...[[FIL_Y0, FIL_Y0 + FILTER.wall, FIL_Z0, FIL_Z1], [FIL_Y1 - FILTER.wall, FIL_Y1, FIL_Z0, FIL_Z1], [FIL_Y0, FIL_Y1, FIL_Z0, FIL_Z0 + FILTER.wall], [FIL_Y0, FIL_Y1, FIL_Z1 - FILTER.wall, FIL_Z1]]
-        .map(([y0, y1, z0, z1]) => encBox('GQ1-cassette', 'GQ1 filter cassette (PC/ABS FR)', [FIL_X0, FIL_X1], [y0, y1], [z0, z1], { where: 'on the cold path, in front of the supply row', note: `PC/ABS FR V0 print: box for the cabin filter, ${FIL_X1 - FIL_X0} x ${FIL_Y1 - FIL_Y0} x ${FIL_Z1 - FIL_Z0} mm; the door-side wall is the lid the filter slides out through` })),
-      ...[FIL_X0, FIL_X1 - FILTER.wall].flatMap((x) => [[FIL_Y0, HOSE_Y - 40, FIL_Z0, FIL_Z1], [HOSE_Y + 40, FIL_Y1, FIL_Z0, FIL_Z1], [HOSE_Y - 40, HOSE_Y + 40, FIL_Z0, HOSE_Z - 40], [HOSE_Y - 40, HOSE_Y + 40, HOSE_Z + 40, FIL_Z1]]
-        .map(([y0, y1, z0, z1]) => encBox('GQ1-cassette', 'GQ1 filter cassette (PC/ABS FR)', [x, x + FILTER.wall], [y0, y1], [z0, z1], { where: 'inlet and outlet face round the 80 x 80 mm opening', note: 'PC/ABS FR V0 print; the inlet face carries the D80 spigot the hose is clamped on' }))),
-      encBox('GQ1-filter', 'GQ1 cabin air filter', [FIL_X0 + FILTER.wall + FILTER.play, FIL_X1 - FILTER.wall - FILTER.play], [FIL_Y0 + FILTER.wall + FILTER.play, FIL_Y1 - FILTER.wall - FILTER.play], [FIL_Z0 + FILTER.wall + FILTER.play, FIL_Z1 - FILTER.wall - FILTER.play], { where: 'in the cassette across the cold path', note: 'MANN-FILTER CU 1919 pollen filter (194 x 215 x 30 mm, pleated): the loop air to the tower passes it; changed once a year (user 2026-11-25: a car cabin filter, cheaper)' }),
+      encBox('GQ1-transition', 'GQ1 filter holder transition (PC/ABS FR)', [TRANS_X0, FAN1_X0 - STACK.gasket], [HOSE_Y - 46, HOSE_Y + 46], [HOSE_Z - 46, HOSE_Z + 46], { where: 'between the filter holder and the fan', note: `PC/ABS FR V0 print, from the filter's frame (${FILT.y1 - FILT.y0} x ${FILT.z1 - FILT.z0} mm) to the 92 x 92 mm fan face over ${STACK.transition} mm (the fan face drawn)` }),
+      // Filter holder on the transition: four walls round the filter, its face open to the box (a
+      // grille of the holder keeps the pleats in place), the filter slides in from the door side.
+      ...[[FILT.y0, FILT.y0 + HEPA.frame, FILT.z0, FILT.z1], [FILT.y1 - HEPA.frame, FILT.y1, FILT.z0, FILT.z1], [FILT.y0, FILT.y1, FILT.z0, FILT.z0 + HEPA.frame], [FILT.y0, FILT.y1, FILT.z1 - HEPA.frame, FILT.z1]]
+        .map(([y0, y1, z0, z1]) => encBox('GQ1-holder', 'GQ1 filter holder (PC/ABS FR)', [FILT.x0, FILT.x1], [y0, y1], [z0, z1], { where: 'on the booster transition, face to the box', note: `PC/ABS FR V0 print: frame for the HEPA filter, ${FILT.x1 - FILT.x0} x ${FILT.y1 - FILT.y0} x ${FILT.z1 - FILT.z0} mm; the door-side wall is the lid the filter slides out through` })),
+      encBox('GQ1-filter', 'GQ1 HEPA filter', [FILT.x0 + HEPA.frame + HEPA.play, FILT.x1 - HEPA.frame - HEPA.play], [FILT.y0 + HEPA.frame + HEPA.play, FILT.y1 - HEPA.frame - HEPA.play], [FILT.z0 + HEPA.frame + HEPA.play, FILT.z1 - HEPA.frame - HEPA.play], { where: 'in the holder on the booster intake', note: 'Kaercher 2.863-237.0 HEPA 13 filter (156 x 109 x 25 mm, the VC 2 handheld vacuum\'s; user 2026-12-12): the loop air to the tower passes it; its pressure drop at 34 m3/h is not published (about 200 Pa estimated, to measure)' }),
       {
-        ref: 'BT6', label: 'BT6 NTC1', group: 'field', x: 405, y: 48, w: 8, h: 8, d: 20, raise: 60,
-        where: 'on a holder in the air of the hot zone near -KF5 and -KF1',
+        ref: 'BT6', label: 'BT6 NTC1', group: 'field', x: 495, y: 48, w: 8, h: 8, d: 20, raise: 60,
+        where: 'on a holder in the air of the hot zone near -KF5 under D1',
         note: 'NTC1, 10k temperature point on -KF2 X45.1/2; position to tune'
       }
     ],
@@ -409,24 +398,21 @@ Wiring.cabinet = (function () {
     ],
 
     // Air path fittings (printed, PC/ABS FR V0; drawn solid in the colour of their path) and the
-    // flexible aluminium hoses between them. Cold: the hood at the unit's cold outlet (open face
-    // towards it over the outlet's height, closed below and above; the unit blows freely into the
-    // box), hung from the baffle above it on two printed tabs (placeholder). Return: the foot over
-    // the conduit stub and the head under the box top, open towards the unit side.
+    // flexible aluminium hose between them: the return's foot over the conduit stub and its head
+    // under the box top, open towards the unit side. The booster takes the box air through its
+    // filter holder (devices above); cold-intake is the air in front of the filter.
     airDucts: [
-      { ref: 'cold-hood', solid: true, title: 'booster suction hood (PC/ABS FR print)', x: HOOD.x0, y: HOOD.y0, w: HOOD.x1 - HOOD.x0, h: HOOD.y1 - HOOD.y0, z: HOOD.z0, d: HOOD.z1 - HOOD.z0, note: `air ${HOOD.x1 - HOOD.x0} x ${HOOD.z1 - HOOD.z0} mm, ${HOOD.y1 - HOOD.y0} mm tall; its face towards the unit open over the cold outlet (${UNIT_COLD.h} mm), ${DUCT_MOUTH - LINING} mm from the face of the left lining (open gap); a D${COLD.d} spigot on the hose axis in its right face; 2 mm walls` },
       // Baffle between the unit's cold outlet and its intake 50 mm above it (2026-12-10): without it
       // most of the cold air went straight back into the intake; under it the cold air spreads
       // into the box, over it the intake takes the warm air from the top.
-      { ref: 'cold-socket', label: false, title: 'booster transition socket (air)', x: FIL_X1, y: HOSE_Y - 40, w: TRANS_X0 - FIL_X1, h: 80, z: HOSE_Z - 40, d: 80, note: 'the air between the filter cassette\'s square outlet and the transition (its walls are the -GQ1 transition socket)' },
-      { ref: 'cold-baffle', title: 'cold air baffle (PC/ABS FR print)', x: LINING, y: B.h - 545, w: BAFFLE_W, h: 5, z: 80, d: 246, note: '5 mm plate from the left lining 150 mm into the box at 540..545 mm over the box bottom, between the cold outlet (top 528) and the intake (bottom 578); the suction hood hangs from it on two printed tabs (the layout study found the box much warmer round -KF2 without it)' },
+      { ref: 'cold-intake', label: false, title: 'booster intake (air in front of the filter)', x: FILT.x0 - 12, y: FILT.y0 + HEPA.frame + HEPA.play, w: 12, h: HEPA.a, z: FILT.z0 + HEPA.frame + HEPA.play, d: HEPA.b, note: 'the box air the booster takes through the HEPA filter (the air model\'s booster link face)' },
+      { ref: 'cold-baffle', title: 'cold air baffle (PC/ABS FR print)', x: LINING, y: B.h - 545, w: BAFFLE_W, h: 5, z: 80, d: 246, note: '5 mm plate from the left lining 150 mm into the box at 540..545 mm over the box bottom, between the cold outlet (top 528) and the intake (bottom 578); (the layout study found the box much warmer round -KF2 without it)' },
       { ref: 'ret-duct-foot', solid: true, title: 'tower return foot (PC/ABS FR print)', x: RET_AIR.foot[0], y: RET_AIR.foot[2], w: RET_AIR.foot[1] - RET_AIR.foot[0], h: RET_AIR.foot[3] - RET_AIR.foot[2], z: RET_AIR.foot[4], d: RET_AIR.foot[5] - RET_AIR.foot[4], note: `boot over the conduit stub through the right lining, its air ${RET.x1 - RET.x0} x ${RET.foot.z1 - RET.foot.z0} mm; the tower cables leave it through a split foam grommet in its back face into V3 and D6 (placeholder); a D${RET.hose.d} spigot on its top; screwed to the stub flange` },
       { ref: 'ret-duct-top', solid: true, title: 'tower return head (PC/ABS FR print)', x: RET_AIR.head[0], y: RET_AIR.head[2], w: RET_AIR.head[1] - RET_AIR.head[0], h: RET_AIR.head[3] - RET_AIR.head[2], z: RET_AIR.head[4], d: RET_AIR.head[5] - RET_AIR.head[4], note: `closed at the top, a D${RET.hose.d} spigot below, open over its ${RET.head.y1 - RET.head.y0} mm height towards the unit side: the return air blows along the top, over -KF5, -KF1 and -KF2, to the unit's intake` }
     ],
     // Flexible aluminium ventilation hose (semi-rigid, non-combustible), clamped on the printed
     // spigots with worm-drive clips; not insulated inside the box (user 2026-12-12).
     hoses: [
-      { ref: 'cold-hose', title: 'booster suction hose, aluminium flex D80', d: COLD.d, od: COLD.od, bend: COLD.bend, material: 'aluminium', fill: '#c9ced3', path: [[HOOD.x1, HOSE_Y, HOSE_Z], [FIL_X0, HOSE_Y, HOSE_Z]], note: `D${COLD.d} on the hose axis from the hood's spigot to the filter cassette's, ${FIL_X0 - HOOD.x1} mm, in front of the supply row and -TF1` },
       { ref: 'ret-hose', title: 'tower return hose, aluminium flex D63', d: RET.hose.d, od: RET.hose.od, bend: 60, material: 'aluminium', fill: '#c9ced3', path: [[RET.hose.x, RET_AIR.foot[2], RET.hose.z], [RET.hose.x, RET_AIR.head[3], RET.hose.z]], note: `D${RET.hose.d} straight up the right lining from the foot to the head, ${RET_AIR.foot[2] - RET_AIR.head[3]} mm; between -KF5 and the drive behind it and the booster stack in front` }
     ],
 

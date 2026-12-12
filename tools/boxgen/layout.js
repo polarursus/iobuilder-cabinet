@@ -47,7 +47,7 @@ const GROUPS = {
   heater: ['EB3', 'label-EB3']
 };
 const RAIL_OF = { 'rail R1': 'iep', 'rail R2': 'supply' };
-const DROPPED = ['cold-hood', 'cold-socket', 'cold-hose', 'cold-baffle', 'ret-duct-foot', 'ret-hose', 'ret-duct-top', 'GQ1-cassette', 'GQ1-filter', 'duct-standoff', 'D1', 'V1', 'V2', 'V3', 'D4', 'D6'];
+const DROPPED = ['cold-intake', 'cold-baffle', 'ret-duct-foot', 'ret-hose', 'ret-duct-top', 'GQ1-holder', 'GQ1-filter', 'duct-standoff', 'D1', 'V1', 'V2', 'V3', 'D4', 'D6'];
 // The cold air baffle when a variant keeps it: 5 mm from the left lining 150 mm into the box,
 // between the unit's cold outlet (top 528) and its intake (bottom 578).
 const BAFFLE = [20, 170, 540, 545, 80, 326];
@@ -324,25 +324,24 @@ function variant(W, x) {
   };
 }
 
-// The drawn layout: the cold path from the hood's open face at the unit outlet through the flex
-// hose (its bounding box), the filter cassette and the booster to the hose stub; the return
+// The drawn layout: the booster takes the box air through the HEPA filter in its holder (the
+// intake in front of the filter is the cold path's mouth); the return
 // through the drawn foot, flex hose and head to the unit intake, or straight into the box; the
 // box fans and the baffle it has, the heater; the cabin filter.
 function baseline(W) {
   const list = items(W);
-  const hood = boxOfRef(list, 'cold-hood');
-  const cold = boxOfRef(list, 'EC1-cold');
-  const body = ['cold-hose', 'cold-hood', 'GQ1-cassette', 'cold-socket', 'GQ1-transition', 'GQ1-gasket', 'GQ1', 'GQ1-seat', 'hose-nut']
+  const intake = boxOfRef(list, 'cold-intake');
+  const body = ['cold-intake', 'GQ1-holder', 'GQ1-filter', 'GQ1-transition', 'GQ1-gasket', 'GQ1', 'GQ1-seat', 'hose-nut']
     .map((ref) => boxOfRef(list, ref)).filter(Boolean);
   const retTop = boxOfRef(list, 'ret-duct-top');
   return {
     items: list,
-    cold: { body, mouth: { box: [hood[0], hood[1], cold[2], cold[3], hood[4], hood[5]], side: '-x' } },
+    cold: { body, mouth: { box: intake, side: '-x' } },
     ret: retTop ? { body: ['ret-duct-foot', 'ret-hose', 'ret-duct-top'].map((ref) => boxOfRef(list, ref)), outlet: { box: retTop, side: '-x' } } : null,
     fans: Object.assign({}, boxOfRef(list, 'GQ2') ? { GQ2: { from: '-y', to: '+y' } } : {}, boxOfRef(list, 'GQ3') ? { GQ3: { from: '+x', to: '-x' } } : {}),
     baffle: !!boxOfRef(list, 'cold-baffle'),
     heater: true,
-    filter: { id: 'CU 1919', dpPa: 15, atM3h: 41 },
+    filter: { id: 'Kaercher 2.863-237.0 HEPA 13', dpPa: 200, atM3h: 34 },
     stubs: { hoseY: (boxOfRef(list, 'hose-hole')[2] + boxOfRef(list, 'hose-hole')[3]) / 2, conduitY: (boxOfRef(list, 'conduit-flange')[2] + boxOfRef(list, 'conduit-flange')[3]) / 2 },
     boosters: 1
   };

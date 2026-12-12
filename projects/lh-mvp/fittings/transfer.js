@@ -136,7 +136,7 @@ function headBranches(genes) {
   });
   const pc = g.phc;
   const cameraSpec = ({
-    points: [cyl(141, pc, GAL.flangeTop + H(pc) / 2), cyl(118, pc + g.d1, GAL.flangeTop + 8), cyl(86, pc + g.d2, GAL.flangeTop + 8), cyl(84, pc + g.d2, FLOOR_Y - 12), cyl(84, pc + g.d3, 780), cyl(83, pc + g.d4, g.yo)],
+    points: [cyl(141, pc, GAL.flangeTop + H(pc) / 2), cyl(118, pc + g.d1, GAL.flangeTop + 8), cyl(86, pc + g.d2, GAL.flangeTop + 8), cyl(84, pc + g.d2, FLOOR_Y - 12), cyl(83, pc + g.d4, g.yo)],
     wall: WALL, normal: 'radial', ends: ['open', 'open'], samples: 10,
     sections: [{ at: 0, a: g.ac, b: g.bc, n: g.nc }]
   });

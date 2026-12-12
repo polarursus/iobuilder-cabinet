@@ -822,51 +822,51 @@
    }
   },
   "TOWER_FITGEN/air/head-camera-air.glb": {
-   "source": "air inside the evolved fitting head-s3 (tools/fitgen-run.js, lh-mvp; air model only)",
-   "hash": "6fe8ad0e57953ff916d2a1f015a2e447de4e2610bbbb2bae6532e83b08da3821",
-   "bytes": 374516,
+   "source": "air inside the evolved fitting head-s1 (tools/fitgen-run.js, lh-mvp; air model only)",
+   "hash": "94e2fc47f9d93030855c2d64f0aa3afc8e27c3ce07cb5fdd892611f0e6a38f45",
+   "bytes": 368808,
    "triangles": 20000,
    "min": [
-    -10.337932586669922,
-    639.3095703125,
-    -147.52491760253906
+    -74.11578369140625,
+    829.9312744140625,
+    -135.59521484375
    ],
    "max": [
-    39.56013488769531,
-    908.2284545898438,
-    -76.9278793334961
+    -2.5511927604675293,
+    907.5291748046875,
+    -57.41022872924805
    ]
   },
   "TOWER_FITGEN/air/head-gallery-air.glb": {
-   "source": "air inside the evolved fitting head-s3 (tools/fitgen-run.js, lh-mvp; air model only)",
-   "hash": "e75392486c746259e18f6ca9b7524f6abd85608532e06a89046cb14cc735317d",
-   "bytes": 395500,
+   "source": "air inside the evolved fitting head-s1 (tools/fitgen-run.js, lh-mvp; air model only)",
+   "hash": "1381cf3c3cb5db6bf2384bd3d1b0c24da0429b7733ae6a882c09078c1b51ea05",
+   "bytes": 366360,
    "triangles": 20000,
    "min": [
-    -179.92556762695312,
-    884.9838256835938,
-    -180.00726318359375
+    -170.3802490234375,
+    884.9802856445312,
+    -170.46568298339844
    ],
    "max": [
-    179.9272918701172,
-    929.1639404296875,
-    161.09466552734375
+    170.3833465576172,
+    927.3623657226562,
+    152.25694274902344
    ]
   },
   "TOWER_FITGEN/air/head-nozzle-air.glb": {
-   "source": "air inside the evolved fitting head-s3 (tools/fitgen-run.js, lh-mvp; air model only)",
-   "hash": "d29e9bbdd17bc0b63f85673570111cf22b826ff356521d05171c9e543d4163d5",
-   "bytes": 372140,
+   "source": "air inside the evolved fitting head-s1 (tools/fitgen-run.js, lh-mvp; air model only)",
+   "hash": "aee6c5ac87d448073b97b06ee5b1b0807d95860ae6cf66e611be888a72d188e0",
+   "bytes": 368112,
    "triangles": 20000,
    "min": [
-    -59.70777893066406,
-    891.1665649414062,
-    -195.43408203125
+    -50.45705032348633,
+    890.727783203125,
+    -196.38137817382812
    ],
    "max": [
-    59.70777893066406,
-    967.57861328125,
-    -144.43980407714844
+    50.45705032348633,
+    963.0028686523438,
+    -140.05056762695312
    ]
   },
   "TOWER_FITGEN/air/return-collector-air.glb": {
@@ -918,83 +918,83 @@
    ]
   },
   "TOWER_FITGEN/head-camera.glb": {
-   "source": "evolved air fitting head-s3 (tools/fitgen-run.js, lh-mvp)",
-   "hash": "bc599b38d375de2b2cda85c92264cdb2ea6a2e8e6f0c72e3233d6c5333268b49",
-   "bytes": 727892,
+   "source": "evolved air fitting head-s1 (tools/fitgen-run.js, lh-mvp)",
+   "hash": "79e253c9ebfb339aa92ea4aab98f6d41c8af1e228e4479eb012bc226b9c71790",
+   "bytes": 721312,
    "triangles": 40000,
    "min": [
-    -12.299123764038086,
-    640.7564086914062,
-    -147.5956268310547
+    -75.84231567382812,
+    830.83056640625,
+    -134.17323303222656
    ],
    "max": [
-    39.66703414916992,
-    910.2157592773438,
-    -75.35777282714844
+    -0.5754204988479614,
+    909.13232421875,
+    -56.27946853637695
    ]
   },
   "TOWER_FITGEN/head-gallery.glb": {
-   "source": "evolved air fitting head-s3 (tools/fitgen-run.js, lh-mvp)",
-   "hash": "cad1ebcfd3f4b8a72f3ed48d734dc26e86e161f2318dfaa16f98f1815d5fb678",
-   "bytes": 761040,
+   "source": "evolved air fitting head-s1 (tools/fitgen-run.js, lh-mvp)",
+   "hash": "2b98ccbeafa89fe9f15285a0af4726f4347b5f3a84ee624065e4219cf9fb83ec",
+   "bytes": 735596,
    "triangles": 40000,
    "min": [
-    -181.9204559326172,
-    883.0032958984375,
-    -182.00469970703125
+    -172.37933349609375,
+    882.9776611328125,
+    -172.4619140625
    ],
    "max": [
-    181.92745971679688,
-    931.2459716796875,
-    163.65658569335938
+    172.3853759765625,
+    929.4251708984375,
+    155.11595153808594
    ]
   },
   "TOWER_FITGEN/head-nozzle.glb": {
-   "source": "evolved air fitting head-s3 (tools/fitgen-run.js, lh-mvp)",
-   "hash": "6408896378f177be64b8e38f8cf3b4e87283252a60d31548fc8324eafcabbe15",
-   "bytes": 807232,
+   "source": "evolved air fitting head-s1 (tools/fitgen-run.js, lh-mvp)",
+   "hash": "f2c204871bbae21ec02b4d1fd6b7d1e0c46d974f36f0060b9078e645b82f28ae",
+   "bytes": 724120,
    "triangles": 40000,
    "min": [
-    -61.70656204223633,
-    891.3544921875,
-    -197.42037963867188
+    -52.455894470214844,
+    892.4140625,
+    -198.3704071044922
    ],
    "max": [
-    61.70656204223633,
-    966.1355590820312,
-    -142.43643188476562
+    52.455894470214844,
+    961.7125854492188,
+    -138.0512237548828
    ]
   },
   "TOWER_FITGEN/pieces/head-air.glb": {
    "source": "the supply air through the head floor kidneys, the gallery, the pane nozzle and the camera branch (fittings/assemble.js, lh-mvp)",
-   "hash": "f2642479160ac77e6f1faafd7e513770ca7d9c2e1f3194452ebfb28e6d2d438f",
-   "bytes": 1165436,
-   "triangles": 59998,
+   "hash": "0ecf7a9d644f4892dcea0ef300ae62d0d7234e882fdcc828b4d5ecff45431d4d",
+   "bytes": 1165088,
+   "triangles": 60000,
    "min": [
     -167.99786376953125,
-    638.645751953125,
+    838.839599609375,
     -188.01983642578125
    ],
    "max": [
-    168.0005645751953,
+    168.00054931640625,
     947.001708984375,
     151.8101043701172
    ]
   },
   "TOWER_FITGEN/pieces/head-camera-tube.glb": {
-   "source": "camera tube 249 mm down the free ring r 75..92, plugged up onto the gallery's camera branch (fittings/assemble.js, lh-mvp)",
-   "hash": "d5c0c866a7a264b0383a4799a46a4e21a302f64f5ba93b7373658101ea149af7",
-   "bytes": 1846280,
-   "triangles": 100000,
+   "source": "camera tube 47 mm down the free ring r 75..92, plugged up onto the gallery's camera branch (fittings/assemble.js, lh-mvp)",
+   "hash": "7b10bb4514625443b237d43aadcc88bd0b016502cffbfc255930b254a7420dd5",
+   "bytes": 1794892,
+   "triangles": 99616,
    "min": [
-    -12.317399978637695,
-    640.4291381835938,
-    -93.39598083496094
+    -66.451171875,
+    830.6543579101562,
+    -93.58686828613281
    ],
    "max": [
-    24.56218719482422,
-    890.4578857421875,
-    -72.55687713623047
+    1.6804734468460083,
+    891.6427001953125,
+    -56.209075927734375
    ]
   },
   "TOWER_FITGEN/pieces/head-gallery-1.glb": {
@@ -1015,18 +1015,18 @@
   },
   "TOWER_FITGEN/pieces/head-gallery-2.glb": {
    "source": "gallery piece 2, phi 129..231, a U collar over the earlier piece's tongue; the pane nozzle and the camera branch top (fittings/assemble.js, lh-mvp)",
-   "hash": "4c590f66f70f79668e33a5089b326f8bc451764db40798ec03cd550de3e188d5",
-   "bytes": 6543812,
-   "triangles": 253308,
+   "hash": "2149a3a14f44e4d509394e5147ec7e2234823d2bc97ec72b9f2c586e3ce2b6ae",
+   "bytes": 6858128,
+   "triangles": 269705,
    "min": [
     -139.9234161376953,
-    882.600830078125,
+    882.613525390625,
     -194
    ],
    "max": [
     133.56741333007812,
     945.7000732421875,
-    -74.95195770263672
+    -71.40003204345703
    ]
   },
   "TOWER_FITGEN/pieces/head-gallery-3.glb": {

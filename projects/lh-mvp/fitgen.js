@@ -53,71 +53,71 @@ Wiring.fitgenParts = [
  {
   "id": "head-camera",
   "problem": "head",
-  "design": "head-s3",
+  "design": "head-s1",
   "frame": "rotating",
   "file": "TOWER_FITGEN/head-camera.glb",
   "bbox": [
    [
-    -12.3,
-    640.8,
-    -147.6
+    -75.8,
+    830.8,
+    -134.2
    ],
    [
-    39.7,
-    910.2,
-    -75.4
+    -0.6,
+    909.1,
+    -56.3
    ]
   ],
   "q": 40,
-  "dp": 74.5,
+  "dp": 64.8,
   "pieces": 1,
-  "length": 322
+  "length": 107
  },
  {
   "id": "head-gallery",
   "problem": "head",
-  "design": "head-s3",
+  "design": "head-s1",
   "frame": "rotating",
   "file": "TOWER_FITGEN/head-gallery.glb",
   "bbox": [
    [
-    -181.9,
+    -172.4,
     883,
-    -182
+    -172.5
    ],
    [
-    181.9,
-    931.2,
-    163.7
+    172.4,
+    929.4,
+    155.1
    ]
   ],
   "q": 40,
-  "dp": 74.5,
+  "dp": 64.8,
   "pieces": 3,
-  "length": 871
+  "length": 820
  },
  {
   "id": "head-nozzle",
   "problem": "head",
-  "design": "head-s3",
+  "design": "head-s1",
   "frame": "rotating",
   "file": "TOWER_FITGEN/head-nozzle.glb",
   "bbox": [
    [
-    -61.7,
-    891.4,
-    -197.4
+    -52.5,
+    892.4,
+    -198.4
    ],
    [
-    61.7,
-    966.1,
-    -142.4
+    52.5,
+    961.7,
+    -138.1
    ]
   ],
   "q": 40,
-  "dp": 74.5,
+  "dp": 64.8,
   "pieces": 1,
-  "length": 80
+  "length": 82
  },
  {
   "id": "return-collector",
@@ -145,22 +145,22 @@ Wiring.fitgenParts = [
 ];
 Wiring.fitgenLaw = {
  "head": {
-  "design": "head-s3",
+  "design": "head-s1",
   "q": 40,
-  "dpHome": 68.7,
+  "dpHome": 61.3,
   "transfer": 13.2,
-  "cameraShare": 0.1,
+  "cameraShare": 0.26,
   "slot": {
-   "w": 113,
-   "t": 9.4,
-   "y": 966,
+   "w": 101,
+   "t": 10.9,
+   "y": 960.8,
    "z": -190
   },
   "camera": {
-   "phi": 180.2,
-   "y": 641.075,
+   "phi": 210.2,
+   "y": 845.366,
    "r": 83,
-   "half": 9.992
+   "half": 30
   }
  },
  "return": {
@@ -476,7 +476,7 @@ Wiring.fitgenPieces = [
    [
     133.6,
     945.7,
-    -75
+    -71.4
    ]
   ]
  },
@@ -510,7 +510,7 @@ Wiring.fitgenPieces = [
   "bbox": [
    [
     -168,
-    638.6,
+    838.8,
     -188
    ],
    [
@@ -525,18 +525,18 @@ Wiring.fitgenPieces = [
   "frame": "rotating",
   "colour": "#2f6db5",
   "material": "pps-supply",
-  "note": "camera tube 249 mm down the free ring r 75..92, plugged up onto the gallery's camera branch",
+  "note": "camera tube 47 mm down the free ring r 75..92, plugged up onto the gallery's camera branch",
   "file": "TOWER_FITGEN/pieces/head-camera-tube.glb",
   "bbox": [
    [
-    -12.3,
-    640.4,
-    -93.4
+    -66.5,
+    830.7,
+    -93.6
    ],
    [
-    24.6,
-    890.5,
-    -72.6
+    1.7,
+    891.6,
+    -56.2
    ]
   ]
  },

@@ -9,7 +9,7 @@
 //     outside into a heat-set insert;
 //   supply-manifold: the manifold with a sleeve for each branch's top under its floor.
 // The head (rotating): the gallery in three pieces with the pane nozzle and the camera branch,
-// the camera tube (headPieces); the return collector with its stub (returnPieces, red ASA).
+// its short spout into the ring beside the lens (headPieces); the return collector with its stub (returnPieces, red ASA).
 // The supply air shows on the Air path layer. Writes fittings/out/assembly/ (GLB,
 // STL, parts.json, holes.json: what Metal Industry drills).
 //   node projects/lh-mvp/fittings/assemble.js [h mm, default 0.6]

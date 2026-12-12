@@ -3,7 +3,8 @@
 //   supply: the stationary riser from the hose stub (phi 0, fittings/stubs.js) up and round the
 //     annulus to a manifold under the bearing housing's window-side kidneys;
 //   head:   the rotating gallery on the head floor over its six kidneys, the nozzle from it to
-//     the slot under the pane, and the camera branch down the free ring r 75..92 to the a9 III;
+//     the slot under the pane, and a short wide camera branch down into the free ring beside the
+//     lens;
 //   return: the stationary collector from the tower bottom to the conduit stub (phi 0,
 //     fittings/stubs.js).
 // Each problem: genes [{ id, lo, hi }], build(x) -> branches, evaluate(x, ctx) -> { f, report }.
@@ -167,8 +168,8 @@ const head = {
     { id: 'ag0', lo: 6, hi: 22 }, { id: 'ag1', lo: 6, hi: 22 }, { id: 'ag2', lo: 6, hi: 30 },
     { id: 'a0', lo: 15, hi: 60 }, { id: 'b0', lo: 8, hi: 20 },
     { id: 'ys', lo: 952, hi: 966 }, { id: 'zs', lo: -204, hi: -190 }, { id: 'w', lo: 100, hi: 167 }, { id: 't', lo: 6, hi: 14 },
-    { id: 'phc', lo: 40, hi: 320 }, { id: 'd1', lo: -40, hi: 40 }, { id: 'd2', lo: -40, hi: 40 }, { id: 'd3', lo: -40, hi: 40 }, { id: 'd4', lo: -40, hi: 40 },
-    { id: 'yo', lo: 600, hi: 650 }, { id: 'ac', lo: 8, hi: 30 }, { id: 'bc', lo: 4, hi: 6.5 }, { id: 'nc', lo: 2, hi: 6 }
+    { id: 'phc', lo: 40, hi: 320 }, { id: 'd1', lo: -40, hi: 40 }, { id: 'd2', lo: -40, hi: 40 }, { id: 'd4', lo: -40, hi: 40 },
+    { id: 'yo', lo: 815, hi: 850 }, { id: 'ac', lo: 30, hi: 45 }, { id: 'bc', lo: 4, hi: 6.5 }, { id: 'nc', lo: 2, hi: 6 }
   ],
   build(x) {
     const g = named(this.genes, x);
@@ -193,9 +194,10 @@ const head = {
     });
     const pc = g.phc;
     const camera = branch({
-      // Out of the gallery's inner side, across the head floor 14 mm over it, down into the free
-      // ring r 75..92 and along the lens to the camera.
-      points: [cyl(g.rg - g.bg + 3, pc, base + agAt(pc)), cyl(118, pc + g.d1, FLOOR + 14), cyl(86, pc + g.d2, FLOOR + 14), cyl(84, pc + g.d2, FLOOR - 12), cyl(84, pc + g.d3, 780), cyl(83, pc + g.d4, g.yo)],
+      // Out of the gallery's inner side, across the head floor 14 mm over it and down a short way
+      // into the free ring r 75..92 beside the lens, wide and flat (user 2026-12-12: with the
+      // rotating tube's side windows closed no tube down to the camera).
+      points: [cyl(g.rg - g.bg + 3, pc, base + agAt(pc)), cyl(118, pc + g.d1, FLOOR + 14), cyl(86, pc + g.d2, FLOOR + 14), cyl(84, pc + g.d2, FLOOR - 12), cyl(83, pc + g.d4, g.yo)],
       wall: PRINT.wall, normal: 'radial', ends: ['open', 'open'], samples: 10,
       sections: [{ at: 0, a: g.ac, b: g.bc, n: g.nc }]
     });
