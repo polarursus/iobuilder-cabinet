@@ -15,7 +15,7 @@
 // (projects/lh-mvp/tower-sim.js with --option boxVariant, solved as the study is: a coarse pass,
 // then the fine grid) for the summer peak and the winter night with -EB3 held on, in
 // <run id>/coupled-<n>/, and compares them with the study's runs of the drawn layout
-// (coupled.json).
+// (coupled.json); --out <name> writes <name>-<n>/ and <name>.json instead.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -43,6 +43,7 @@ function parseArgs(argv) {
     else if (a === '--resume') o.resume = argv[++i];
     else if (a === '--best' || a === '--verify') o[a.slice(2)] = argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[++i] : true;
     else if (a === '--pick') o.pick = argv[++i];
+    else if (a === '--out') o.out = argv[++i];
     else if (a === '--seed-from') o.seedFrom = argv[++i];
     else if (['--minutes', '--jobs', '--threads', '--pop', '--seed', '--cell', '--coarse'].includes(a)) o[a.slice(2)] = Number(argv[++i]);
     else throw new Error(`unknown argument ${a}`);
@@ -258,6 +259,7 @@ function coupledDigest(stem, W) {
 
 async function verify(o) {
   const dir = runDir(o.verify);
+  const out = o.out || 'coupled';
   const st = JSON.parse(fs.readFileSync(path.join(dir, 'state.json'), 'utf8'));
   const fams = families(st);
   fams.slice(0, 8).forEach((f, i) => log(null, `${i + 1}. ${f.score.toFixed(2)}  ${f.family} (${f.count} solved)`));
@@ -283,12 +285,12 @@ async function verify(o) {
   picks.forEach((f, n) => {
     const v = L.variant(W, f.x);
     if (v.checks.overlaps.length) throw new Error(`${f.family}: overlaps ${v.checks.overlaps.join('; ')}`);
-    const cdir = path.join(dir, `coupled-${n + 1}`);
+    const cdir = path.join(dir, `${out}-${n + 1}`);
     fs.mkdirSync(cdir, { recursive: true });
     const variantPath = path.join(cdir, 'variant.json');
     fs.writeFileSync(variantPath, JSON.stringify({ family: f.family, score: f.score, key: f.key, genes: v.genes, stubs: v.stubs, checks: Object.assign({}, v.checks, { overlaps: undefined }), items: v.items, cold: v.cold, ret: v.ret, fans: v.fans, baffle: v.baffle, heater: v.heater, filter: v.filter, boosters: v.boosters }));
     [...new Set([cfg.coarse, cfg.cell])].forEach((h) => exportCoupled(cdir, variantPath, h));
-    log(dir, `coupled-${n + 1}: ${f.family} (${f.score.toFixed(2)}), grids written`);
+    log(dir, `${out}-${n + 1}: ${f.family} (${f.score.toFixed(2)}), grids written`);
     VERIFY_CASES.forEach((id) => work.push({ cdir, id }));
   });
   const queue = work.slice();
@@ -299,24 +301,24 @@ async function verify(o) {
       log(dir, `${path.basename(w.cdir)} ${w.id}: ${r.ok ? 'done' : 'FAILED'}`);
     }
   }));
-  const out = { drawn: {}, layouts: [] };
-  VERIFY_CASES.forEach((id) => { out.drawn[id] = coupledDigest(path.join(STUDY, id), W); });
+  const res = { drawn: {}, layouts: [] };
+  VERIFY_CASES.forEach((id) => { res.drawn[id] = coupledDigest(path.join(STUDY, id), W); });
   picks.forEach((f, n) => {
-    const cdir = path.join(dir, `coupled-${n + 1}`);
+    const cdir = path.join(dir, `${out}-${n + 1}`);
     const runs = {};
     VERIFY_CASES.forEach((id) => { if (fs.existsSync(path.join(cdir, `${id}.json`))) runs[id] = coupledDigest(path.join(cdir, id), W); });
-    out.layouts.push({ n: n + 1, family: f.family, score: f.score, key: f.key, runs });
+    res.layouts.push({ n: n + 1, family: f.family, score: f.score, key: f.key, runs });
   });
-  fs.writeFileSync(path.join(dir, 'coupled.json'), JSON.stringify(out, null, 1));
+  fs.writeFileSync(path.join(dir, `${out}.json`), JSON.stringify(res, null, 1));
   const r1 = (v) => (Number.isFinite(v) ? v.toFixed(1) : '-');
   VERIFY_CASES.forEach((id) => {
     log(dir, id);
-    [['drawn', out.drawn[id]]].concat(out.layouts.map((l) => [`${l.n}`, l.runs[id]])).forEach(([name, d]) => {
+    [['drawn', res.drawn[id]]].concat(res.layouts.map((l) => [`${l.n}`, l.runs[id]])).forEach(([name, d]) => {
       if (!d) return;
       log(dir, `  ${name}: box ${r1(d.zones.box.mean)} (max ${r1(d.zones.box.max)}), layer sd ${r1(d.spread.sd)} p05-p95 ${r1(d.spread.p05)}-${r1(d.spread.p95)}, to tower ${r1(d.hose.tTaken)} C ${r1(d.hose.m3h)} m3/h, unit ${r1(d.unit.coolW)} W cool ${r1(d.unit.heatW)} W heat, camera ${r1(d.air.camera)}, devices max ${Object.entries(d.airMax).filter(([k]) => !['camera', 'lens', 'motor'].includes(k)).map(([k, t]) => `${k} ${r1(t)}`).join(' ')}${d.converged ? '' : ' (not converged)'}`);
     });
   });
-  log(dir, `comparison: ${path.join(dir, 'coupled.json')}`);
+  log(dir, `comparison: ${path.join(dir, `${out}.json`)}`);
 }
 
 function writeBest(dir, st) {
