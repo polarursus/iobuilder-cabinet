@@ -173,7 +173,7 @@ Wiring.cabinet = (function () {
       { id: 'D1', x: 0, y: 0, w: 550, h: 40, size: '40 x 60', carries: 'the braided tower signal bundle from V3 to -KF2, -KF1, -KF5 and V2; network' },
       { id: 'V1', x: 0, y: 590, w: 40, h: 160, size: '40 x 60', carries: 'the -TF1 antenna leads and the signal lamp cable -WG39 from the gland plate up to D6 (then along the top of D6, outside it, to -TF1); no 230 V' },
       { id: 'V2', x: 40, y: 40, w: 40, h: 510, size: '40 x 60', carries: 'the -KF1 network and DC plugs (its I/O edge faces V2), signals and DC from D1 and D4 to the left end of R2; no 230 V, no motor cable' },
-      { id: 'D4', x: 80, y: 325, w: 430, h: 40, size: '40 x 60', carries: 'between the top row (-TF1, -XD3, the drive, -KF5) and the middle row (-KF2 with -KF1, the supplies): 24 V and 12 V DC, signals, the -TF1 network' },
+      { id: 'D4', x: 80, y: 310, w: 430, h: 40, size: '40 x 60', carries: 'between the top row (-TF1, -XD3, the drive, -KF5) and the middle row (-KF2 with -KF1, the supplies): 24 V and 12 V DC, signals, the -TF1 network' },
       { id: 'V3', x: 510, y: 40, w: 40, h: 510, size: '40 x 60', carries: 'the braided tower signal bundle from the return duct foot up to D1, -KF5 and drive I/O, EtherCAT, 24 V and 12 V DC to -KF5 and the drive electronics, the booster lead from D1 to -GQ1; no motor cable, no 230 V' },
       { id: 'D6', x: 40, y: 550, w: 510, h: 40, size: '40 x 60', carries: '230 V of R3 and the drive feed, the motor cable -WD2 from the return duct foot to -TA1' }
     ],
@@ -189,7 +189,7 @@ Wiring.cabinet = (function () {
         ]
       },
       {
-        id: 'R4', title: '5G router and 24 V distribution', x: 100, y: 163, length: 230, zone: [40, 325],
+        id: 'R4', title: '5G router and 24 V distribution', x: 100, y: 163, length: 230, zone: [40, 310],
         items: [
           // -TF1 upright (user 2026-11-25: the antennas could not be plugged in when it lay along
           // the rail): the 130.4 mm width along the rail, the 103.4 mm length upright, the
@@ -204,7 +204,7 @@ Wiring.cabinet = (function () {
         ]
       },
       {
-        id: 'R2', title: '24 V and 12 V supplies', x: 412, y: 450, length: 98, zone: [365, 550],
+        id: 'R2', title: '24 V and 12 V supplies', x: 412, y: 450, length: 98, zone: [350, 550],
         items: [
           // The supplies in the middle row right of -KF2, where the plume of the heater -EB3 below
           // rises (they take 85 C). -TB2 beside -TB1 (user 2026-11-25: "move the 12 V power supply
@@ -264,19 +264,19 @@ Wiring.cabinet = (function () {
     // (board x 28.5). Drive clearances as in the A6 manual 2.2.
     free: [
       {
-        ref: 'KF2', label: 'KF2 control board', x: 138, y: 378, w: 270, h: 152, d: 13.3, raise: 20,
+        ref: 'KF2', label: 'KF2 control board', x: 138, y: 388, w: 270, h: 152, d: 13.3, raise: 20,
         where: 'on 9 x M4 x 20 mm standoffs on the mounting plate (each an RF bond to the plate)',
         note: 'rev 0.3: every standoff is a plated hole of its own (CHASSIS_Hn) on bare plate metal, with a 4.7 nF 1 kV capacitor to M beside it; H5 also takes the bus 3 shield (X42.5). Phoenix SKS 8-D shield clamps on the bare plate beside the board near X46 (top right, -WG4) and X48 (top left, tower NTC leads -WG30 to -WG33); their shields are earthed at this end only (placement proposal)',
         standoffs: { d: 8.1, at: [[5.5, 146.5], [264.5, 146.5], [264.5, 5.5], [5.5, 5.5], [96, 34], [162, 90], [8.5, 126.5], [79, 104], [217, 119]] }
       },
       {
-        ref: 'KF1', label: 'KF1 UP Squared 7100', x: 138, y: 389.4, w: 90, h: 85.6, d: 28.6, raise: 23.8,
+        ref: 'KF1', label: 'KF1 UP Squared 7100', x: 138, y: 399.4, w: 90, h: 85.6, d: 28.6, raise: 23.8,
         where: 'upside down on -KF2, heatsink towards the door, on 4 x M2.5 x 11 mm standoffs',
         note: 'board 85.6 x 90 mm, CN8 straight into the -KF2 J1 socket; I/O edge (DC jack, USB, HDMI, 2x GbE) to the left through the notch: angled RJ45 and DC plugs towards V2 (USB and HDMI for service only)',
         standoffs: { d: 5.8, from: 21.6, to: 32.6, on: 'KF2', at: [[3.5, 5.5], [37.5, 81.5], [86.5, 81.5], [86.5, 23.5]] }
       },
       {
-        ref: 'KF1', label: 'KF1 I/O band', x: 131.1, y: 398.25, w: 35.4, h: 70.75, d: 27.8, raise: 4.8,
+        ref: 'KF1', label: 'KF1 I/O band', x: 131.1, y: 408.25, w: 35.4, h: 70.75, d: 27.8, raise: 4.8,
         where: 'UP I/O connectors through the notch in the -KF2 left edge, down to 15.2 mm below the -KF2 bottom',
         note: 'DC jack face 6.9 mm, RJ45, USB and HDMI faces 1.3 mm left of the -KF2 edge (UP STEP): 51 mm and 56.7 mm to duct V2 for the plugs'
       },
