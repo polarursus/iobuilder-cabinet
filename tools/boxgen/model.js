@@ -2,8 +2,9 @@
 // solver (tools/sim/): the box, its lining and its parts from the variant's layout items, the
 // cold supply path and the tower return as lumped ducts, and the camera tower as one lumped
 // link calibrated on the coupled study (projects/lh-mvp/sim, a291a12):
-//   flow   the booster pair's straight curve (2 x 131 Pa shut-off, 174 m3/h free) against the
-//          whole loop (filter, hose, tower, conduit) as dp = R1 Q + R2 Q^2: 34.3 m3/h as coupled
+//   flow   the booster's straight curve (one ebm-papst 3214 J/2H4P at 50 % PWM: 266 Pa shut-off,
+//          165 m3/h free; the Delta pair it replaced: 262 Pa, 174 m3/h) against the whole loop
+//          (filter, hose, tower, conduit) as dp = R1 Q + R2 Q^2: about 34 m3/h as coupled
 //   heat   T_return = T_amb + (T_intake - T_amb) exp(-UA / rho cp Q) + H / (rho cp Q):
 //          UA 6.5 W/K and H 30.5 W from the two winter runs (booster heat included), H 43.9 W
 //          at the summer peak and 48.8 W in humid summer (sun on the tower). All four coupled
@@ -15,7 +16,7 @@
 'use strict';
 
 const TOWER = {
-  p0: 262, qFreeM3h: 174, ua: 6.51,
+  p0: 266, qFreeM3h: 165, ua: 6.51,
   R2: 2.174e6,
   heatW: { 'summer-peak': 43.9, 'summer-humid': 48.8, 'winter-fog': 30.5, 'winter-night': 30.5 }
 };
@@ -195,8 +196,9 @@ function runs(W, v) {
   return CASES.map(([id, kind]) => {
     const r = all.find((x) => x.id === id);
     if (!r) throw new Error(`boxgen: no run ${id} in the coupled study`);
-    const qFree = TOWER.qFreeM3h * (v.boosters || 2) / 2;
-    const p0 = TOWER.p0 * (v.boosters || 2) / 2;
+    // Boosters in series: their pressures add, the free flow stays.
+    const qFree = TOWER.qFreeM3h;
+    const p0 = TOWER.p0 * (v.boosters || 1);
     const R1 = v.filter.dpPa / (v.filter.atM3h / 3600);
     const keep = (name) => r.links.find((l) => l.name === name);
     const links = [{ name: 'tower', a: 'boxHose', b: 'boxConduit', mode: 'law', R2: TOWER.R2, R1, fan: { p0, qFreeM3h: qFree }, ua: TOWER.ua, heatW: TOWER.heatW[kind] }, keep('climate unit')];

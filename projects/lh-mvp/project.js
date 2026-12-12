@@ -17,14 +17,13 @@ Wiring.project = {
     view3d: {
       labels: false,
       display: 'step',
-      // The fans drawn as fans (engine/cabinet3d-fans.js): the booster pair -GQ1 and -GQ4, Delta
-      // AFC0912D-AF00 (92 x 92 x 25.4 mm); blow: where the air goes in the 3D frame (x towards the
+      // The fans drawn as fans (engine/cabinet3d-fans.js): the booster -GQ1, ebm-papst 3214 J/2H4P
+      // (92 x 92 x 38 mm); blow: where the air goes in the 3D frame (x towards the
       // tower wall, y up, z towards the door), from cabinet.js and the air study links
       // (tower-sim.js): on the hose stub they blow into the hose. link: the study's link of the
       // fan. The box has no box fans since the layout study of 2026-12-11.
       fans: [
-        { ref: 'GQ1', blow: '+x', size: 92, depth: 25.4, link: 'hose', material: 'fan-black' },
-        { ref: 'GQ4', blow: '+x', size: 92, depth: 25.4, link: 'hose', material: 'fan-black' }
+        { ref: 'GQ1', blow: '+x', size: 92, depth: 38, link: 'hose', material: 'fan-black' }
       ],
       // Surfaces of the 3D view (engine/cabinet3d-materials.js) for parts without a library part:
       // the climate unit in brushed stainless steel, the PPS fan mounts and the gaskets dark grey;
@@ -42,7 +41,8 @@ Wiring.project = {
           'GQ1-cassette': 'pps-black',
           'hose-nut': 'pps-black', 'hose-flange': 'pps-black', 'hose-bulkhead-flange': 'pps-black',
           'GQ1-seat': 'pps-supply', 'GQ1-transition': 'pps-supply', 'cold-duct': 'pps-supply', 'cold-duct-riser': 'pps-supply', 'cold-baffle': 'pps-supply',
-          'conduit-flange': 'pps-return'
+          'duct-standoff': 'pps-black',
+          'conduit-flange': 'pps-return', 'ret-duct-foot': 'pps-return', 'ret-duct': 'pps-return', 'ret-duct-top': 'pps-return'
         },
         rules: [
           // the new tower (MI 24678, tower-mi.js): outer tubes white, plates and holders grey,

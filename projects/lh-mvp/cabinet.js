@@ -15,9 +15,9 @@ Wiring.cabinet = (function () {
   const A = S.ac;
   const hose = S.ports.hose;
   const conduit = S.ports.conduit;
-  // Booster -GQ1: Delta AFC0912D-AF00, 92 x 92 x 25.4 mm (Delta specification AFC0912D-AF00
-  // rev 00, dimension drawing).
-  const booster = { size: 92, depth: 25.4 };
+  // Booster -GQ1: one ebm-papst 3214 J/2H4P, 92 x 92 x 38 mm (ebm-papst data sheet 3214 J/2H4PU,
+  // 2014-11-19), in place of the former Delta pair (user 2026-12-12).
+  const booster = { size: 92, depth: 38 };
   // Box lining (user 2026-11-23): closed-cell elastomeric foam, 20 mm on the side walls, the top,
   // the bottom and the door, 10 mm on the back wall behind the mounting plate. The side walls are
   // flat over the first 377 mm of the depth; the front frame beyond (z 377-400) carries the door
@@ -57,17 +57,13 @@ Wiring.cabinet = (function () {
   const BULK = hose.bulkhead;
   // Booster stack on the hose stub, from the bare right wall inwards (2026-11-24 draft): a PPS
   // seat plate clamped to the wall by the bulkhead nut, four posts of the seat at the fan's
-  // 82.5 mm holes beside the nut, a silicone gasket on the nut face, the Delta, a gasket, the PPS
-  // transition from the 120 x 70 mm duct to the 92 mm fan face with a socket for the duct end.
+  // 82.5 mm holes beside the nut, a silicone gasket on the nut face, the fan, a gasket, the PPS
+  // transition from the 110 x 70 mm duct to the 92 mm fan face with a socket for the duct end.
   const STACK = { seat: 6, seatSize: 120, gasket: 2, transition: 55, socket: 20, wall: 2, post: 7 };
   const NUT_X0 = B.w - STACK.seat - BULK.nutT;
   const FAN1_X1 = NUT_X0 - STACK.gasket;
   const FAN1_X0 = FAN1_X1 - booster.depth;
-  // A second Delta in series in front of the first (-GQ4, 2026-12-10): with the OC 5708's slow
-  // outlet the booster alone drives the loop, so it needs about twice the pressure.
-  const FAN2_X1 = FAN1_X0 - STACK.gasket;
-  const FAN2_X0 = FAN2_X1 - booster.depth;
-  const TRANS_X0 = FAN2_X0 - STACK.gasket - STACK.transition;
+  const TRANS_X0 = FAN1_X0 - STACK.gasket - STACK.transition;
   const HOSE_Y = S.encY(hose.boxY);
   const HOSE_Z = S.encZ(hose.x || 0);
   const DUCT_Y0 = S.encY(hose.boxY + S.duct.h / 2);
@@ -75,19 +71,24 @@ Wiring.cabinet = (function () {
   // Filter cassette on the suction duct (PPS print): a 194 x 215 x 30 mm cabin filter (MANN-FILTER
   // CU 1919 size) across the duct, its 194 mm upright and centred on the hose axis, its 215 mm
   // towards the door, in a box 3 mm thick with 1 mm play round the filter; inlet and outlet faces
-  // open only to the duct. It stands in front of the board column (D4 and -TF1 behind it), its
+  // open only to the duct. It stands in front of the board column (-TF1 and D4 behind it), its
   // front at the flat depth of the side walls, and the filter slides out towards the door.
   const FILTER = { a: 194, b: 215, h: 30, wall: 3, play: 1 };
   const FIL_OUT = { a: FILTER.a + 2 * (FILTER.wall + FILTER.play), b: FILTER.b + 2 * (FILTER.wall + FILTER.play) };
-  const FIL_X0 = 355;
+  const FIL_X0 = 283;
   const FIL_X1 = FIL_X0 + FILTER.h + 2 * (FILTER.wall + FILTER.play);
   const FIL_Y0 = HOSE_Y - FIL_OUT.a / 2;
   const FIL_Y1 = HOSE_Y + FIL_OUT.a / 2;
   const FIL_Z0 = Math.min(DUCT_Z0 - 7, FLAT - FIL_OUT.b);
   const FIL_Z1 = FIL_Z0 + FIL_OUT.b;
-  // The riser at the duct's mouth end spans the duct and the unit's cold outlet.
-  const RISER_Y0 = Math.min(DUCT_Y0, UNIT_COLD.y);
-  const RISER_Y1 = Math.max(DUCT_Y0 + S.duct.h, UNIT_COLD.y + UNIT_COLD.h);
+  // Tower return duct (red ASA print; the air boxes are drawn, the 2 mm walls stand outside
+  // them): a foot over the conduit stub on the right wall, the duct up the wall behind the
+  // booster stack and along the top to the unit's intake, its open end 10 mm from the left
+  // lining's face in the lining's cut-out round the unit openings (layout study 2026-12-12,
+  // DECISIONS box-return-duct). Air 40 x 60 mm up the wall, 50 x 60 mm along the top; the foot
+  // 40 x 76 mm round the D62 stub, from 40 mm under its axis to 45 mm over it.
+  const COND_Y = S.encY(conduit.boxY);
+  const RET = { x0: 538, x1: B.w - LINING - 2, z0: 166, z1: 226, top: LINING + 20, h: 50, end: LINING + 10, foot: { z0: 162, z1: 238, below: 40, above: 45 } };
 
   // Terminal blocks of one designation in a row, closed by its end plate.
   const block = (ref, types, end) => types.map((part) => ({ ref, part })).concat(end ? [{ ref, part: end }] : []);
@@ -161,17 +162,17 @@ Wiring.cabinet = (function () {
     // (-KF5 over the drive, on the climate unit side) and the wide column (-KF2 over the supply
     // row), D4 between -KF2 and the supply row, V3 down the right side, D6 above the mains rail
     // and V1 beside the mains rail from the gland plate up to D6. carries: the circuits each duct
-    // takes (EMC segregation; not read by the engine). 230 V stays in D6; the conduit enters at the
-    // top right, so the braided signal bundle runs along D1 to -KF2, -KF1, -KF5 and down V2, and
-    // the motor cable runs from the conduit down V3 and along D6 to -TA1, apart from the signals;
-    // the booster leads share V3 with it over about 250 mm (shielded motor cable, open item).
+    // takes (EMC segregation; not read by the engine). 230 V stays in D6; the conduit enters low on
+    // the right wall into the return duct's foot, and the cables leave the foot at its back,
+    // where V3 meets D6: the braided signal bundle up V3 and along D1 to -KF2, -KF1, -KF5 and
+    // down V2, the motor cable along D6 to -TA1, apart from the signals.
     ducts: [
-      { id: 'D1', x: 0, y: 0, w: 550, h: 40, size: '40 x 60', carries: 'the braided tower signal bundle from the conduit to -KF2, -KF1, -KF5 and V2; network' },
+      { id: 'D1', x: 0, y: 0, w: 550, h: 40, size: '40 x 60', carries: 'the braided tower signal bundle from V3 to -KF2, -KF1, -KF5 and V2; network' },
       { id: 'V1', x: 0, y: 590, w: 40, h: 160, size: '40 x 60', carries: 'the -TF1 antenna leads and the signal lamp cable -WG39 from the gland plate up to D6 (then along the top of D6, outside it, to -TF1); no 230 V' },
       { id: 'V2', x: 120, y: 40, w: 40, h: 510, size: '40 x 60', carries: 'tower signals to -KF5 and the drive, -KF5 and drive I/O, EtherCAT, the -KF1 network and DC plugs (its I/O edge faces V2), 24 V and 12 V DC to -KF5 and the drive electronics; no 230 V, no motor cable' },
-      { id: 'D4', x: 160, y: 303, w: 350, h: 40, size: '40 x 60', carries: '24 V and 12 V DC from R2 to -KF2, signals to -KF2, the -TF1 network' },
-      { id: 'V3', x: 510, y: 40, w: 40, h: 510, size: '40 x 60', carries: 'the motor cable -WD2 from the conduit down to D6, the booster leads from D1 to -GQ1 and -GQ4; no signal bundle' },
-      { id: 'D6', x: 40, y: 550, w: 510, h: 40, size: '40 x 60', carries: '230 V of R3 and the drive feed, the motor cable from V3 to -TA1' }
+      { id: 'D4', x: 160, y: 245, w: 350, h: 40, size: '40 x 60', carries: '24 V and 12 V DC from R2 to -KF2, signals to -KF2, the -TF1 network' },
+      { id: 'V3', x: 510, y: 40, w: 40, h: 510, size: '40 x 60', carries: 'the braided tower signal bundle from the return duct foot up to D1, the booster lead from D1 to -GQ1; no motor cable, no 230 V' },
+      { id: 'D6', x: 40, y: 550, w: 510, h: 40, size: '40 x 60', carries: '230 V of R3 and the drive feed, the motor cable -WD2 from the return duct foot to -TA1' }
     ],
 
     // y = rail centre line; zone = free height between the ducts (or parts) above and below.
@@ -185,7 +186,7 @@ Wiring.cabinet = (function () {
         ]
       },
       {
-        id: 'R2', title: '24 V and 12 V supplies, 24 V distribution, 5G router', x: 165, y: 434, length: 340, zone: [343, 550],
+        id: 'R2', title: '24 V and 12 V supplies, 24 V distribution, 5G router', x: 165, y: 374, length: 340, zone: [285, 550],
         items: [
           // The supply row under -KF2 with D4 between (layout study 2026-12-11): -TF1 at the
           // left end under -KF1, the supplies at the right end, where the plume of the heater
@@ -255,19 +256,19 @@ Wiring.cabinet = (function () {
     // (board x 28.5). Drive clearances as in the A6 manual 2.2.
     free: [
       {
-        ref: 'KF2', label: 'KF2 control board', x: 210, y: 84, w: 270, h: 152, d: 13.3, raise: 20,
+        ref: 'KF2', label: 'KF2 control board', x: 210, y: 64, w: 270, h: 152, d: 13.3, raise: 20,
         where: 'on 9 x M4 x 20 mm standoffs on the mounting plate (each an RF bond to the plate)',
         note: 'rev 0.3: every standoff is a plated hole of its own (CHASSIS_Hn) on bare plate metal, with a 4.7 nF 1 kV capacitor to M beside it; H5 also takes the bus 3 shield (X42.5). Phoenix SKS 8-D shield clamps on the bare plate beside the board near X46 (top right, -WG4) and X48 (top left, tower NTC leads -WG30 to -WG33); their shields are earthed at this end only (placement proposal)',
         standoffs: { d: 8.1, at: [[5.5, 146.5], [264.5, 146.5], [264.5, 5.5], [5.5, 5.5], [96, 34], [162, 90], [8.5, 126.5], [79, 104], [217, 119]] }
       },
       {
-        ref: 'KF1', label: 'KF1 UP Squared 7100', x: 210, y: 95.4, w: 90, h: 85.6, d: 28.6, raise: 23.8,
+        ref: 'KF1', label: 'KF1 UP Squared 7100', x: 210, y: 75.4, w: 90, h: 85.6, d: 28.6, raise: 23.8,
         where: 'upside down on -KF2, heatsink towards the door, on 4 x M2.5 x 11 mm standoffs',
         note: 'board 85.6 x 90 mm, CN8 straight into the -KF2 J1 socket; I/O edge (DC jack, USB, HDMI, 2x GbE) to the left through the notch: angled RJ45 and DC plugs towards V2 (USB and HDMI for service only)',
         standoffs: { d: 5.8, from: 21.6, to: 32.6, on: 'KF2', at: [[3.5, 5.5], [37.5, 81.5], [86.5, 81.5], [86.5, 23.5]] }
       },
       {
-        ref: 'KF1', label: 'KF1 I/O band', x: 203.1, y: 104.25, w: 35.4, h: 70.75, d: 27.8, raise: 4.8,
+        ref: 'KF1', label: 'KF1 I/O band', x: 203.1, y: 84.25, w: 35.4, h: 70.75, d: 27.8, raise: 4.8,
         where: 'UP I/O connectors through the notch in the -KF2 left edge, down to 15.2 mm below the -KF2 bottom',
         note: 'DC jack face 6.9 mm, RJ45, USB and HDMI faces 1.3 mm left of the -KF2 edge (UP STEP): 43 mm and 48.7 mm to duct V2 for the plugs'
       },
@@ -282,11 +283,9 @@ Wiring.cabinet = (function () {
       encBox('hose-nut', 'hose bulkhead nut (PPS)', [NUT_X0, B.w - STACK.seat], [HOSE_Y - BULK.nutD / 2, HOSE_Y + BULK.nutD / 2], [HOSE_Z - BULK.nutD / 2, HOSE_Z + BULK.nutD / 2], { where: 'on the bulkhead thread inside, clamping the booster seat', note: `round PPS nut D${BULK.nutD} x ${BULK.nutT} mm on the ${BULK.thread} thread (square envelope drawn)` }),
       ...[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([a, b]) => encBox('GQ1-seat', 'GQ1 seat (PPS)', [FAN1_X1, B.w - STACK.seat], [HOSE_Y + a * 41.25 - STACK.post / 2, HOSE_Y + a * 41.25 + STACK.post / 2], [HOSE_Z + b * 41.25 - STACK.post / 2, HOSE_Z + b * 41.25 + STACK.post / 2], { where: 'post of the seat at a fan hole', note: `PPS post ${STACK.post} mm with a heat-set M4 insert, ${B.w - STACK.seat - FAN1_X1} mm tall` })),
       encBox('GQ1-gasket', 'GQ1 gasket', [FAN1_X1, NUT_X0], [HOSE_Y - 46, HOSE_Y + 46], [HOSE_Z - 46, HOSE_Z + 46], { where: 'between the bulkhead nut and the fan', note: '2 mm silicone gasket' }),
-      encBox('GQ1', 'GQ1 booster', [FAN1_X0, FAN1_X1], [HOSE_Y - 46, HOSE_Y + 46], [HOSE_Z - 46, HOSE_Z + 46], { group: 'cooling', where: 'on the hose stub seat, on rubber mounts (Noctua NA-SAV2 class)', note: 'Delta AFC0912D-AF00 (user 2026-11-23), 92 x 92 x 25.4 mm, 12 V 0.75 A, 131 Pa, 174 m3/h, four 4.5 mm holes on 82.5 mm' }),
-      encBox('GQ1-gasket', 'GQ1 gasket', [FAN1_X0 - STACK.gasket, FAN1_X0], [HOSE_Y - 46, HOSE_Y + 46], [HOSE_Z - 46, HOSE_Z + 46], { where: 'between the two fans', note: '2 mm silicone gasket' }),
-      encBox('GQ4', 'GQ4 booster 2', [FAN2_X0, FAN2_X1], [HOSE_Y - 46, HOSE_Y + 46], [HOSE_Z - 46, HOSE_Z + 46], { group: 'cooling', where: 'in series in front of -GQ1, on four long M4 screws through both fans into the seat posts', note: 'Delta AFC0912D-AF00, as -GQ1: the two in series give about 262 Pa shut-off' }),
-      encBox('GQ1-gasket', 'GQ1 gasket', [FAN2_X0 - STACK.gasket, FAN2_X0], [HOSE_Y - 46, HOSE_Y + 46], [HOSE_Z - 46, HOSE_Z + 46], { where: 'between the fan and the transition', note: '2 mm silicone gasket' }),
-      encBox('GQ1-transition', 'GQ1 transition (PPS)', [TRANS_X0, FAN2_X0 - STACK.gasket], [HOSE_Y - 46, HOSE_Y + 46], [DUCT_Z0, DUCT_Z0 + S.duct.w], { where: 'between the suction duct and the fan', note: 'PPS print, 120 x 70 mm to the 92 x 92 mm fan face over 55 mm (envelope drawn)' }),
+      encBox('GQ1', 'GQ1 booster', [FAN1_X0, FAN1_X1], [HOSE_Y - 46, HOSE_Y + 46], [HOSE_Z - 46, HOSE_Z + 46], { group: 'cooling', where: 'on the hose stub seat, on four M4 screws through its flange into the seat posts', note: 'ebm-papst 3214 J/2H4P (user 2026-12-12: one fan), 92 x 92 x 38 mm, 24 V, PWM 1-5 kHz and tach; about 50 % PWM (7500 1/min, 12 W) for 34 m3/h, 800 Pa and 285 m3/h at full speed; M4 holes on 82.5 mm' }),
+      encBox('GQ1-gasket', 'GQ1 gasket', [FAN1_X0 - STACK.gasket, FAN1_X0], [HOSE_Y - 46, HOSE_Y + 46], [HOSE_Z - 46, HOSE_Z + 46], { where: 'between the fan and the transition', note: '2 mm silicone gasket' }),
+      encBox('GQ1-transition', 'GQ1 transition (PPS)', [TRANS_X0, FAN1_X0 - STACK.gasket], [HOSE_Y - 46, HOSE_Y + 46], [DUCT_Z0, DUCT_Z0 + S.duct.w], { where: 'between the suction duct and the fan', note: 'PPS print, 120 x 70 mm to the 92 x 92 mm fan face over 55 mm (envelope drawn)' }),
       encBox('GQ1-transition', 'GQ1 transition (PPS)', [TRANS_X0 - STACK.socket, TRANS_X0], [DUCT_Y0 - STACK.wall, DUCT_Y0], [DUCT_Z0 - STACK.wall, DUCT_Z0 + S.duct.w + STACK.wall], { where: 'socket round the duct end, top', note: 'PPS print, 20 mm socket' }),
       encBox('GQ1-transition', 'GQ1 transition (PPS)', [TRANS_X0 - STACK.socket, TRANS_X0], [DUCT_Y0 + S.duct.h, DUCT_Y0 + S.duct.h + STACK.wall], [DUCT_Z0 - STACK.wall, DUCT_Z0 + S.duct.w + STACK.wall], { where: 'socket round the duct end, bottom', note: 'PPS print' }),
       encBox('GQ1-transition', 'GQ1 transition (PPS)', [TRANS_X0 - STACK.socket, TRANS_X0], [DUCT_Y0, DUCT_Y0 + S.duct.h], [DUCT_Z0 - STACK.wall, DUCT_Z0], { where: 'socket round the duct end, back', note: 'PPS print' }),
@@ -297,17 +296,21 @@ Wiring.cabinet = (function () {
         .map(([y0, y1, z0, z1]) => encBox('GQ1-cassette', 'GQ1 filter cassette (PPS)', [FIL_X0, FIL_X1], [y0, y1], [z0, z1], { where: 'on the suction duct, in front of the board column', note: `PPS print: box for the cabin filter, ${FIL_X1 - FIL_X0} x ${FIL_Y1 - FIL_Y0} x ${FIL_Z1 - FIL_Z0} mm; the door-side wall is the lid the filter slides out through` })),
       ...[FIL_X0, FIL_X1 - FILTER.wall].flatMap((x) => [[FIL_Y0, DUCT_Y0, FIL_Z0, FIL_Z1], [DUCT_Y0 + S.duct.h, FIL_Y1, FIL_Z0, FIL_Z1], [DUCT_Y0, DUCT_Y0 + S.duct.h, FIL_Z0, DUCT_Z0], [DUCT_Y0, DUCT_Y0 + S.duct.h, DUCT_Z0 + S.duct.w, FIL_Z1]]
         .map(([y0, y1, z0, z1]) => encBox('GQ1-cassette', 'GQ1 filter cassette (PPS)', [x, x + FILTER.wall], [y0, y1], [z0, z1], { where: 'inlet and outlet face round the duct', note: 'PPS print' }))),
+      // The suction duct's mouth end rests on a printed post through the base of V2 (its cover cut
+      // round it), M5 into a rivet nut in the plate (placeholder).
+      encBox('duct-standoff', 'suction duct stand-off (PPS)', [155, 175], [HOSE_Y - 10, HOSE_Y + 10], [PLATE.standoff, DUCT_Z0], { where: 'in duct V2, M5 through its base into the plate', note: `PPS print, 20 x 20 mm post, ${DUCT_Z0 - PLATE.standoff} mm up to the back of the suction duct (placeholder)` }),
       encBox('GQ1-filter', 'GQ1 cabin air filter', [FIL_X0 + FILTER.wall + FILTER.play, FIL_X1 - FILTER.wall - FILTER.play], [FIL_Y0 + FILTER.wall + FILTER.play, FIL_Y1 - FILTER.wall - FILTER.play], [FIL_Z0 + FILTER.wall + FILTER.play, FIL_Z1 - FILTER.wall - FILTER.play], { where: 'in the cassette across the suction duct', note: 'MANN-FILTER CU 1919 pollen filter (194 x 215 x 30 mm, pleated): the loop air to the tower passes it; changed once a year (user 2026-11-25: a car cabin filter, cheaper)' }),
       {
-        ref: 'BT6', label: 'BT6 NTC1', group: 'field', x: 482, y: 94, w: 8, h: 8, d: 20, raise: 60,
+        ref: 'BT6', label: 'BT6 NTC1', group: 'field', x: 482, y: 74, w: 8, h: 8, d: 20, raise: 60,
         where: 'on a holder in the air of the hot zone near -KF5 and -KF1',
         note: 'NTC1, 10k temperature point on -KF2 X45.1/2; position to tune'
       }
     ],
 
-    // M5 rivet nuts in the mounting plate for printed mounts (7 mm holes, plate coordinates):
-    // none since the box fans went (layout study 2026-12-11).
-    fixings: [],
+    // M5 rivet nuts in the mounting plate for printed mounts (7 mm holes, plate coordinates).
+    fixings: [
+      { id: 'SD-1', x: 140, y: HOSE_Y - PLATE.y, dia: 7, thread: 'M5', use: 'suction duct stand-off, through the V2 base' }
+    ],
 
     // Door items: x, y = centre of the front; dia = round front; depth = reach into the box.
     door: [
@@ -348,10 +351,11 @@ Wiring.cabinet = (function () {
       { ref: 'hose-bulkhead-flange', label: 'hose bulkhead flange', tag: `D${BULK.flangeD}`, wall: 'right', round: true, z: HOSE_Z - BULK.flangeD / 2, y: HOSE_Y - BULK.flangeD / 2, w: BULK.flangeD, h: BULK.flangeD, in: 0, out: BULK.flangeT, note: `PPS flange D${BULK.flangeD} x ${BULK.flangeT} mm outside on an EPDM gasket` },
       stub('conduit-flange', conduit, 'conduit stub', 'cables and return air', 46),
       // EMC bond of the tower cables at the conduit entry: the tinned copper braid sleeve over the
-      // signal bundle is clamped 360 deg on bare wall metal beside the stub, and the earth stud
-      // -XE2 takes PE from -XE1 and the 6 mm2 bonding conductor to the tower frame.
-      { ref: 'braid-bond', label: 'braid sleeve bond', tag: 'SK 35-D', wall: 'right', inside: true, z: S.encZ(0) + conduit.stubOut + 15, y: S.encY(conduit.boxY) - 15, w: 35, h: 30, in: 20, out: 0, fill: '#c9a227', note: 'Phoenix SK 35-D shield clamp on bare metal of the right wall (paint removed): 360 deg contact of the braid sleeve over the tower signal bundle at the box wall (placement proposal)' },
-      { ref: 'XE2', tag: 'M6, tower bond', wall: 'right', inside: true, round: true, z: S.encZ(0) + conduit.stubOut + 60, y: S.encY(conduit.boxY) - 10, w: 20, h: 20, in: 25, out: 0, note: 'M6 earth stud on bare metal next to the conduit stub: PE from -XE1 (wire 77) and the 6 mm2 bonding conductor to the tower frame (wire 78) (placement proposal)' },
+      // signal bundle is clamped 360 deg on bare wall metal behind the return duct's foot, where
+      // the cables leave it, and the earth stud -XE2 under the clamp takes PE from -XE1 and the
+      // 6 mm2 bonding conductor to the tower frame.
+      { ref: 'braid-bond', label: 'braid sleeve bond', tag: 'SK 35-D', wall: 'right', inside: true, z: 95, y: COND_Y - 15, w: 35, h: 30, in: 20, out: 0, fill: '#c9a227', note: 'Phoenix SK 35-D shield clamp on bare metal of the right wall (paint removed), behind the return duct foot: 360 deg contact of the braid sleeve over the tower signal bundle where it leaves the foot (placement proposal)' },
+      { ref: 'XE2', tag: 'M6, tower bond', wall: 'right', inside: true, round: true, z: 102.5, y: COND_Y + 30, w: 20, h: 20, in: 25, out: 0, note: 'M6 earth stud on bare metal under the braid clamp, behind and below the return duct foot: PE from -XE1 (wire 77) and the 6 mm2 bonding conductor to the tower frame (wire 78) (placement proposal)' },
       { ref: 'BT7', group: 'field', label: 'BT7 NTC2', tag: 'NTC2, cold outlet', wall: 'left', inside: true, z: S.encZ(70), y: UNIT_COLD.y + UNIT_COLD.h / 2 - 5, w: 10, h: 10, in: 25, out: 0, note: 'NTC2, 10k temperature point in the climate unit cold outlet, at its mid height (-KF2 X45.3/4)' },
       { ref: 'BG3', tag: 'X31', wall: 'top', inside: true, x: 545, z: 355, w: 30, h: 40, in: 60, out: 0, note: 'door contact at the top of the frame, lock side: intrusion signal only, NC to -KF2 DI2 (placement proposal; size from the former safety switch)' },
       { ref: 'glands', label: 'cable gland plate', tag: 'S3D standard, size assumed', wall: 'bottom', x: 300, z: 200, w: 495, h: 220, in: 2, out: 2, note: 'factory gland plate in the bottom; 495 x 220 mm assumed; the box bottom is the top of the flood gap' },
@@ -381,10 +385,10 @@ Wiring.cabinet = (function () {
       // gland plate, airflow upwards; the box is its envelope from the bare floor: bracket and
       // rail z 265-275, body z 275-375 and 60-225 mm above the box bottom (a 40 mm air inlet gap
       // over the 20 mm floor lining). Front right, in front of the terminals and the contactor:
-      // the main switch and the MCBs stay free to reach, and the outlet blows up along the right
-      // end of the supply row (-TB1, -TB2, -XD3: 85 C parts) and V3, clear of the drive, -KF5 and
-      // -TF1 (layout study 2026-12-11).
-      { ref: 'EB3', label: 'EB3 cabinet heater', tag: 'CR 027, reserve at 12 C', wall: 'bottom', inside: true, x: 494, z: 320, w: 128, h: 110, in: 225, out: 0, fill: '#e8a87c', note: 'STEGO CR 027 PTC fan heater with its own thermostat (dial at +12 C: a reserve below the 20 C of the climate unit), on -FC6; body x 430-558, z 275-375, 60-225 mm above the box bottom; 5 mm from the door lining in front; its plume rises along -TB1, -TB2 and V3' },
+      // the main switch and the MCBs stay free to reach (a rule of the layout search), and the
+      // outlet blows up along the right end of the supply row (-TB1, -TB2, -XD3: 85 C parts), V3
+      // and the return duct, clear of the drive, -KF5 and -TF1 (layout study 2026-12-11).
+      { ref: 'EB3', label: 'EB3 cabinet heater', tag: 'CR 027, reserve at 12 C', wall: 'bottom', inside: true, x: 494, z: 320, w: 128, h: 110, in: 225, out: 0, fill: '#e8a87c', note: 'STEGO CR 027 PTC fan heater with its own thermostat (dial at +12 C: a reserve below the 20 C of the climate unit), on -FC6; body x 430-558, z 275-375, 60-225 mm above the box bottom; 5 mm from the door lining in front; its plume rises along -TB1, -TB2, V3 and the return duct (ASA)' },
       // Mains EMC filter -RF1 on the inner face of the gland plate beside the -WD1 gland, its metal
       // case screwed on bare metal (Schaffner FN2090-16-06: 113.5 x 57.5 x 45.4 mm).
       { ref: 'RF1', tag: 'EMC filter 16 A', wall: 'bottom', inside: true, x: 120, z: 150, w: 113.5, h: 57.5, in: 45.4, out: 0, note: 'Schaffner FN2090-16-06 on the gland plate next to the mains gland, case on bare metal; line wires from -QB1 and load wires to -PG1/-FB1 leave on opposite sides (placement proposal)' },
@@ -396,23 +400,21 @@ Wiring.cabinet = (function () {
     ],
 
     // Suction duct of the booster on the hose axis (site.js duct): it ends in the socket of the
-    // booster transition. The hose axis sits at the top of the unit's cold outlet, so the left
-    // end turns down in a riser whose open face looks at the whole outlet with an open gap (the
-    // unit blows freely into the box); the riser is set back 10 mm towards the door and hangs
-    // from the baffle above it on two printed tabs (placeholder).
+    // booster transition; its left end is open towards the upper part of the unit's cold outlet
+    // with an open gap (the unit blows freely into the box). No baffle: with the return ducted
+    // to the intake the layout study found the box as even without it. The tower return duct
+    // (RET) takes the conduit's air from its foot over the stub to the unit's intake.
     airDucts: [
-      { ref: 'cold-duct', title: 'booster suction duct', x: DUCT_MOUTH, y: DUCT_Y0, w: TRANS_X0 - DUCT_MOUTH, h: S.duct.h, z: DUCT_Z0, d: S.duct.w, note: `${S.duct.w} x ${S.duct.h} mm on the hose axis, its left end open into the riser; through the filter cassette at x ${FIL_X0}..${FIL_X1}; its other end in the socket of the booster transition` },
-      // Baffle between the unit's cold outlet and its intake 50 mm above it (2026-12-10): without it
-      // most of the cold air went straight back into the intake; under it the cold air spreads
-      // into the box, over it the intake takes the warm air from the top.
-      { ref: 'cold-baffle', title: 'cold air baffle (PPS print)', x: LINING, y: B.h - 545, w: 150, h: 5, z: 80, d: 246, note: '5 mm plate from the left lining 150 mm into the box at 540..545 mm over the box bottom, between the cold outlet (top 528) and the intake (bottom 578), under -KF5; the suction duct riser hangs from it on two printed tabs (the layout study found the box much warmer round -KF2 without it)' },
-      { ref: 'cold-duct-riser', title: 'booster suction duct, riser', x: DUCT_MOUTH, y: RISER_Y0, w: S.duct.riser.d, h: RISER_Y1 - RISER_Y0, z: DUCT_Z0 + S.duct.riser.back, d: S.duct.riser.w, note: `${S.duct.riser.w} x ${S.duct.riser.d} mm, from the duct over the whole unit outlet; open face towards the outlet over its ${UNIT_COLD.h} mm height, ${DUCT_MOUTH - LINING} mm from the face of the left lining (open gap)` }
+      { ref: 'cold-duct', title: 'booster suction duct', x: DUCT_MOUTH, y: DUCT_Y0, w: TRANS_X0 - DUCT_MOUTH, h: S.duct.h, z: DUCT_Z0, d: S.duct.w, note: `${S.duct.w} x ${S.duct.h} mm on the hose axis, its left end open towards the unit's cold outlet ${DUCT_MOUTH - LINING} mm from the face of the left lining; through the filter cassette at x ${FIL_X0}..${FIL_X1}; its other end in the socket of the booster transition; on the stand-off in V2` },
+      { ref: 'ret-duct-foot', title: 'tower return duct, foot (red ASA print)', x: RET.x0, y: COND_Y - RET.foot.above, w: RET.x1 - RET.x0, h: RET.foot.above + RET.foot.below, z: RET.foot.z0, d: RET.foot.z1 - RET.foot.z0, note: `boot over the conduit stub through the right lining, its air ${RET.x1 - RET.x0} x ${RET.foot.z1 - RET.foot.z0} mm; the tower cables leave it through a split foam grommet in its back face into V3 and D6 (placeholder); screwed to the stub flange` },
+      { ref: 'ret-duct', title: 'tower return duct (red ASA print)', x: RET.x0, y: RET.top, w: RET.x1 - RET.x0, h: COND_Y - RET.foot.above - RET.top, z: RET.z0, d: RET.z1 - RET.z0, note: `air ${RET.x1 - RET.x0} x ${RET.z1 - RET.z0} mm up the right lining from the foot, behind the booster stack, to the top run; 2 mm walls; clipped to V3 (placeholder)` },
+      { ref: 'ret-duct-top', title: 'tower return duct, top run (red ASA print)', x: RET.end, y: RET.top, w: RET.x0 - RET.end, h: RET.h, z: RET.z0, d: RET.z1 - RET.z0, note: `air ${RET.h} x ${RET.z1 - RET.z0} mm along the top in front of D1, -KF1 and -KF5; its open end ${RET.end - LINING} mm from the left lining's face blows the tower's return air into the unit's intake; hung from the top lining on printed tabs (placeholder)` }
     ],
 
     // Lining pieces (engine/cabinet3d.js layoutAir), enclosure coordinates. The cut-outs round
     // the climate unit's openings are drawn (stepped). Cut-outs, not drawn: the door braid stud
     // (left wall; -BT7 stands in the outlet cut-out); the hose and conduit stubs, the -GQ1 seat,
-    // the braid sleeve bond and -XE2 (right wall); -BG3 (top); the glands, the breathers
+    // the braid sleeve bond and -XE2 (right wall; the return duct foot covers the stub); -BG3 (top); the glands, the breathers
     // (open through the lining), -RF1, -BL1, the gland plate braid and the -EB3 bracket
     // (bottom); the backstuds and the plate braid (back); -SF1 (door).
     lining: [

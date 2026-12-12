@@ -70,7 +70,7 @@ const GENES = [
 const BAND = [225, 735];
 const DUCT = 40;
 const GAP = 15;
-const COLD = { d: 110, h: 70, riserW: 70, mouthX: 80, x1: 470, z0: 145, zMax: 205 };
+const COLD = { d: 110, h: 70, riserW: 70, mouthX: 80, x1: 485, z0: 145, zMax: 205 };
 const UNIT_COLD = [368, 528];
 const RET = { w: 40, h: 50, d: 60, top: 760, outX: 30, z0: 170 };
 const FILTERS = { 'CUK 1919': { a: 194, b: 215, t: 30, dpPa: 28, atM3h: 41 } };
@@ -318,7 +318,7 @@ function variant(W, x) {
     cold: { body: coldBody, mouth },
     ret,
     fans: Object.assign({}, fan2 ? { GQ2: { from: '-y', to: '+y' } } : {}, fan3 ? { GQ3: { from: '+x', to: '-x' } } : {}),
-    baffle, heater: true, heaterBody: heatBody, filter, boosters: 2,
+    baffle, heater: true, heaterBody: heatBody, filter, boosters: 1,
     stubs: { hoseY, hoseZ: 200 + dzHose, conduitY },
     checks: { overlaps, overlapCm3, ioDuct, heaterNear, cableM, printedKg, fans: (fan2 ? 1 : 0) + (fan3 ? 1 : 0), baffle, retDuct }
   };
@@ -345,7 +345,7 @@ function baseline(W) {
     heater: true,
     filter: { id: 'CU 1919', dpPa: 15, atM3h: 41 },
     stubs: { hoseY: (boxOfRef(list, 'hose-hole')[2] + boxOfRef(list, 'hose-hole')[3]) / 2, conduitY: (boxOfRef(list, 'conduit-flange')[2] + boxOfRef(list, 'conduit-flange')[3]) / 2 },
-    boosters: 2
+    boosters: 1
   };
 }
 

@@ -273,14 +273,13 @@ Wiring.siteSim = (function () {
     const w = 2;
     out.push(...(VAR ? variantColdSteps(d, w) : drawnColdSteps(d, w)));
     if (retPath()) out.push(...returnSteps(w));
-    const g1 = itemBox('GQ1');
-    const g4 = itemBox('GQ4');
+    const g = ['GQ1', 'GQ4'].filter(hasItem).map(itemBox);
     const fans = [
-      { box: [Math.min(g1[0], g4[0], d[0] - w - 1), Math.max(g1[1], g4[1], d[1] + w + 1), Math.min(g1[2], g4[2], d[2] - w - 1), Math.max(g1[3], g4[3], d[3] + w + 1), B.z0 - 1, d[4]] },
+      { box: [Math.min(...g.map((b) => b[0]), d[0] - w - 1), Math.max(...g.map((b) => b[1]), d[1] + w + 1), Math.min(...g.map((b) => b[2]), d[2] - w - 1), Math.max(...g.map((b) => b[3]), d[3] + w + 1), B.z0 - 1, d[4]] },
       ...['GQ2', 'GQ3'].filter(hasItem).map((ref) => ({ box: itemBox(ref) })),
       { box: eb3Body() }
     ];
-    out.push({ force: fans, material: 'port', label: 'Fans -GQ1 and -GQ4 (booster pair, closes the duct), -GQ2, -GQ3, heater -EB3' });
+    out.push({ force: fans, material: 'port', label: 'Booster (closes the duct), box fans, heater -EB3' });
     // Baffle between the unit's cold outlet and its intake (printed).
     if ((!VAR || VAR.baffle) && hasItem('cold-baffle')) out.push({ paint: [{ box: itemBox('cold-baffle') }], material: 'plastic', label: 'Cold air baffle', part: 'box-cold-baffle' });
     // Conduit stub inside the box: its air is the end of the conduit link.
@@ -646,9 +645,11 @@ Wiring.siteSim = (function () {
   const SIGMA = 5.67e-8;
   const RHO = 1.16;
   const UNIT = { m3h: 165, setCool: 25, setHeat: 20, gain: 500, coolL35L35: 750, coolL35L50: 650, tiSlope: 0.013, heatW: 400 };
-  // Booster: two Delta AFC0912D-AF00 in series (-GQ1 and -GQ4): twice the pressure, the free flow
-  // of one (a straight curve between them), twice the heat.
-  const BOOSTER = { p0: 2 * 131, qFreeM3h: 174, heatW: 18 };
+  // Booster -GQ1: one ebm-papst 3214 J/2H4P at 50 % PWM (7500 1/min). Its 13 000 1/min curve
+  // (data sheet: 800 Pa shut-off, about 630 Pa at 60 m3/h) scaled by the fan laws gives 266 Pa
+  // shut-off and about 210 Pa at 35 m3/h; a straight line through those (free flow 165 m3/h).
+  // 12 W at 50 % PWM.
+  const BOOSTER = { p0: 266, qFreeM3h: 165, heatW: 12 };
   // Cabin filter at the booster suction (MANN-FILTER CU 1919, 194 x 215 mm, 0.27 m/s face
   // velocity at 41 m3/h): pleated media, its drop about proportional to the flow; 15 Pa at
   // 41 m3/h as the design case (scaled from cabin filter data: 7-20 Pa new, 30-50 Pa loaded).
