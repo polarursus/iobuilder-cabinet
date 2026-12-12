@@ -65,16 +65,16 @@ Wiring.site = (function () {
   // tower bottom (tower-fit.js). The box ends and the run sizes (id, od) are still the D80 / D56 ones until the
   // box side is redone for D100 / D80 (DECISIONS asm4-box-ports).
   // Box ends from the layout study (tools/boxgen, DECISIONS box-layout-study, box-stub-order):
-  // the hose at 690 mm (enclosure 490), its axis 90 mm from the box mid depth towards the door
+  // the hose at 700 mm (enclosure 500), its axis 80 mm from the box mid depth towards the door
   // (x), so the booster stack and the suction duct pass in front of the supply row; the conduit
   // under it at 415 mm (enclosure 215), so the warm return stays under the cold supply all the
   // way and the two runs never cross; in the box a return duct takes its air up the right wall
-  // and along the top to the unit's intake. The box hose stub is a PPS bulkhead: coarse M88 x 4 thread through a D89
+  // and lets it out under the box top, towards the unit's intake. The box hose stub is a PPS bulkhead: coarse M88 x 4 thread through a D89
   // hole, flange outside on an EPDM gasket, a round PPS nut inside that clamps the booster seat
   // against the bare wall (user 2026-11-24 draft: no new holes in the box).
   const ports = {
     hose: {
-      id: 75, od: 105, stubIn: 37.5, stubOut: 40, flange: 54, boxY: 690, x: 90, towerY: miY(mi.supplyY),
+      id: 75, od: 105, stubIn: 37.5, stubOut: 40, flange: 54, boxY: 700, x: 80, towerY: miY(mi.supplyY),
       tower: { stubIn: 48, stubOut: 50, end: 209.2 },
       bulkhead: { thread: 'M88 x 4', hole: 89, flangeD: 120, flangeT: 6, nutD: 102, nutT: 12, material: 'PPS' }
     },
@@ -97,11 +97,10 @@ Wiring.site = (function () {
   // Air in the box (user 2026-11-23): the climate unit blows freely into the box; the booster fan
   // -GQ1 sits against the hose stub and draws through a 110 x 70 mm duct on the hose axis whose
   // mouth faces the unit's cold outlet with an open gap, not sealed to the unit: 80 mm from the
-  // bare wall, 60 mm from the face of the 20 mm lining (cabinet.js DUCT_MOUTH). The duct
-  // (enclosure 455-525 round the hose axis at 490) stays within the height of the unit's outlet
-  // (368-528), so it needs no riser and its open end looks at the outlet's upper part (riser:
-  // the sizes of a riser when the hose stands outside that height: riser.d across the box,
-  // riser.w along the depth, set riser.back towards the door).
+  // bare wall, 60 mm from the face of the 20 mm lining (cabinet.js DUCT_MOUTH). The hose axis
+  // (enclosure 500) sits at the top of the unit's outlet (368-528), so the duct's mouth end
+  // turns down in a riser (riser.d across the box, riser.w along the depth, set riser.back
+  // towards the door) whose open face looks at the whole outlet.
   const duct = { w: 110, h: 70, gap: 80, riser: { d: 70, w: 100, back: 10 } };
   const booster = { d: 110, l: 62 };
 
