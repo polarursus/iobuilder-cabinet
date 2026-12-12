@@ -29,7 +29,7 @@ Wiring.towerAir = (function () {
   const ringY = (D.ring.y0 + D.ring.y1) / 2;
   const mirrorZ = -150;
   // Intake and cold outlet of the climate unit (centres of its cut-outs, site.js ac.cut) and the
-  // booster duct's riser in front of the outlet (cabinet.js cold-duct-riser).
+  // booster's suction hood in front of the outlet (cabinet.js cold-hood).
   const mid = ([lo, hi]) => B.base + A.bottom + (lo + hi) / 2;
   const unitIn = mid(A.cut.ret);
   const unitOut = mid(A.cut.cold);

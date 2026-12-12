@@ -310,12 +310,78 @@ Wiring.cabinet3d = (function () {
       const box = F.enc(a.x, a.y, a.w, a.h, a.z, a.z + a.d);
       // the project's materials may tint a duct by its air path (supply, return)
       const tint = Wiring.cabinet3dMaterials && Wiring.cabinet3dMaterials.ghostColour ? Wiring.cabinet3dMaterials.ghostColour(a.ref) : null;
+      // a solid piece (a printed fitting) is drawn in its material, the others see-through
       ctx.items.push({
-        section, kind: 'entry', ref: a.ref, fill: tint || a.fill || fill, style: 'ghost', box,
+        section, kind: 'entry', ref: a.ref, fill: a.solid ? a.fill || fill : tint || a.fill || fill, style: a.solid ? undefined : 'ghost', box,
         meta: { kind: 'entry', ref: a.ref, label: a.title || a.ref, where: a.where || 'inside the enclosure', size: [a.w, a.h, a.d], note: a.note, kicker, listGroup }
       });
       if (a.label !== false) ctx.labels.push({ section, kind: 'device', lines: [a.title || a.ref], at: centre(box) });
     }));
+    layoutHoses(ctx);
+  }
+
+  // A centreline through the points with each inner corner rounded by an arc of radius r (as far
+  // as half of each neighbouring segment allows), sampled every 10 deg or less.
+  function filletPath(pts, r) {
+    if (!(r > 0) || pts.length < 3) return pts.map((p) => p.slice());
+    const sub = (a, b) => a.map((v, i) => v - b[i]);
+    const len = (a) => Math.hypot(a[0], a[1], a[2]);
+    const at = (p, d, t) => p.map((v, i) => v + d[i] * t);
+    const out = [pts[0].slice()];
+    for (let i = 1; i + 1 < pts.length; i++) {
+      const a = sub(pts[i - 1], pts[i]);
+      const b = sub(pts[i + 1], pts[i]);
+      const la = len(a);
+      const lb = len(b);
+      const ua = a.map((v) => v / la);
+      const ub = b.map((v) => v / lb);
+      const cos = Math.max(-1, Math.min(1, ua[0] * ub[0] + ua[1] * ub[1] + ua[2] * ub[2]));
+      const half = Math.acos(cos) / 2;
+      if (half < 1e-3 || half > Math.PI / 2 - 1e-3) { out.push(pts[i].slice()); continue; }
+      const t = Math.min(r / Math.tan(half), la / 2, lb / 2);
+      const rr = t * Math.tan(half);
+      const p0 = at(pts[i], ua, t);
+      const p1 = at(pts[i], ub, t);
+      const bis = ua.map((v, k) => v + ub[k]);
+      const lbis = len(bis);
+      const c = at(pts[i], bis.map((v) => v / lbis), rr / Math.sin(half));
+      const v0 = sub(p0, c);
+      const v1 = sub(p1, c);
+      const turn = Math.PI - 2 * half;
+      const n = Math.max(1, Math.ceil(turn / (Math.PI / 18)));
+      for (let k = 0; k <= n; k++) {
+        const s = k / n;
+        // slerp between the two radius vectors
+        const w0 = Math.sin((1 - s) * turn) / Math.sin(turn);
+        const w1 = Math.sin(s * turn) / Math.sin(turn);
+        out.push(c.map((v, j) => v + w0 * v0[j] + w1 * v1[j]));
+      }
+    }
+    out.push(pts[pts.length - 1].slice());
+    return out;
+  }
+
+  // Flexible hoses inside the enclosure (cab.hoses: ref, d bore, od outer diameter, bend radius,
+  // path through enclosure points x, y from the box top, z from the back wall): a round tube of
+  // the outer diameter along the rounded centreline, in the hose's material; the centreline and
+  // the bore go with the item (hose) for the air model.
+  const IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  function layoutHoses(ctx) {
+    const { cab, F } = ctx;
+    (cab.hoses || []).forEach((h) => {
+      const points = filletPath(h.path, h.bend || 0).map(([x, y, z]) => F.encPoint(x, y, z));
+      const rOut = h.od / 2;
+      const min = [0, 1, 2].map((a) => Math.min(...points.map((p) => p[a])) - rOut);
+      const max = [0, 1, 2].map((a) => Math.max(...points.map((p) => p[a])) + rOut);
+      let length = 0;
+      for (let i = 1; i < points.length; i++) length += Math.hypot(...points[i].map((v, k) => v - points[i - 1][k]));
+      ctx.items.push({
+        section: 'walls', kind: 'entry', ref: h.ref, fill: h.fill || FILL.entry, material: h.material, box: { min, max },
+        prims: [{ tube: { points, r: rOut } }], frame: IDENTITY, hose: { points, rIn: h.d / 2, rOut },
+        meta: { kind: 'entry', ref: h.ref, label: h.title || h.ref, where: h.where || 'inside the enclosure', size: [h.od, h.od, Math.round(length)], note: h.note, kicker: 'Hose', listGroup: 'air' }
+      });
+      if (h.label !== false) ctx.labels.push({ section: 'walls', kind: 'device', lines: [h.title || h.ref], at: points[Math.floor(points.length / 2)] });
+    });
   }
 
   // Wall items: side walls reach from outside (out) through the wall into the enclosure (in);

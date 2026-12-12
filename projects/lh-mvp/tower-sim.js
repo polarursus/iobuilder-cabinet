@@ -189,7 +189,13 @@ Wiring.siteSim = (function () {
   const hasItem = (ref) => boxItems().some((x) => x.ref === ref);
   // Site box of an enclosure box [x0, x1, y0, y1, z0, z1].
   const encSite = (b) => siteBox({ min: [b[0], b[2], b[4]], max: [b[1], b[3], b[5]] });
-  const coldDuct = () => (VAR ? encSite(VAR.cold.body[0]) : itemBox('cold-duct'));
+  const coldDuct = () => (VAR ? encSite(VAR.cold.body[0]) : itemBox('cold-socket'));
+  // A drawn hose (cabinet.js hoses): its centreline in the site frame, its bore and outer radius.
+  const hoseOf = (ref) => {
+    const it = boxItems().find((x) => x.ref === ref && x.hose);
+    if (!it) throw new Error(`tower-sim: no hose ${ref} in the cabinet layout`);
+    return { points: it.hose.points.map(toSite), rIn: it.hose.rIn, rOut: it.hose.rOut };
+  };
   // Height of the conduit stub's axis: the drawn port, or the variant's flange.
   const conduitY = () => {
     if (!VAR) return S.ports.conduit.boxY;
@@ -271,14 +277,8 @@ Wiring.siteSim = (function () {
     // Booster suction duct and riser (drawn, or the layout variant's).
     const d = coldDuct();
     const w = 2;
-    out.push(...(VAR ? variantColdSteps(d, w) : drawnColdSteps(d, w)));
+    out.push(...(VAR ? variantColdSteps(d, w) : drawnColdSteps(w)));
     if (retPath()) out.push(...returnSteps(w));
-    // Insulation of the drawn ducts (cabinet.js duct-lining, 10 mm): painted after the duct walls,
-    // so a cell shared with a wall grown to the cell size takes the foam.
-    if (!VAR) {
-      const ins = boxItems().filter((it) => it.ref === 'duct-lining').map((it) => clipIn(siteBox(it.box))).filter(Boolean);
-      if (ins.length) out.push({ paint: ins.map((b) => ({ box: b })), material: 'foam', label: 'Duct insulation (10 mm, as drawn)', part: 'box-duct-lining' });
-    }
     const g = ['GQ1', 'GQ4'].filter(hasItem).map(itemBox);
     const fans = [
       { box: [Math.min(...g.map((b) => b[0]), d[0] - w - 1), Math.max(...g.map((b) => b[1]), d[1] + w + 1), Math.min(...g.map((b) => b[2]), d[2] - w - 1), Math.max(...g.map((b) => b[3]), d[3] + w + 1), B.z0 - 1, d[4]] },
@@ -310,13 +310,32 @@ Wiring.siteSim = (function () {
     return out;
   }
 
-  // The drawn booster suction duct and its riser: one channel of the two boxes, its face towards
-  // the unit open over the height of the unit's cold outlet.
-  function drawnColdSteps(d, w) {
-    if (!hasItem('cold-duct-riser')) return ductSteps([d], d, null, w, 'Booster suction duct (2 mm, placeholder)');
-    const r = itemBox('cold-duct-riser');
+  // The drawn cold path: the hood at the unit's cold outlet (its face towards the unit open over
+  // the outlet's height) and the transition's socket as printed boxes, the aluminium flex hose's
+  // wall between them, and the hose's bore carved from inside the hood through the filter
+  // cassette into the socket (the filter's drop is in the hose link).
+  function drawnColdSteps(w) {
+    const hood = itemBox('cold-hood');
     const c = itemBox('EC1-cold');
-    return ductSteps([d, r], [r[0], r[1], Math.max(r[2], c[2]), Math.min(r[3], c[3]), r[4], r[5]], null, w, 'Booster suction duct and riser (2 mm, placeholder)');
+    const sock = coldDuct();
+    const mouth = [hood[0], hood[1], Math.max(hood[2], c[2]), Math.min(hood[3], c[3]), hood[4], hood[5]];
+    const h = hoseOf('cold-hose');
+    const a = h.points[0];
+    const bore = [[a[0], a[1], (hood[4] + hood[5]) / 2]].concat(h.points, [[a[0], a[1], (sock[4] + sock[5]) / 2]]);
+    return ductSteps([hood, sock], mouth, null, w, 'Booster suction hood and transition socket (2 mm prints)')
+      .concat(hoseSteps(h, bore, 'Booster suction hose (aluminium flex)', 'box-cold-hose', 'Booster suction hose bore, through the filter cassette'));
+  }
+
+  // A flex hose's wall (a pipe per straight segment, at least a cell thick on any grid, flat at
+  // its ends) and its bore carved along the given centreline, which runs on into the fittings at
+  // both ends.
+  function hoseSteps(h, bore, label, part, airLabel) {
+    const walls = [];
+    for (let i = 0; i + 1 < h.points.length; i++) walls.push({ pipe: { rIn: h.rIn, rOut: h.rIn + 9, a: h.points[i], b: h.points[i + 1] } });
+    return [
+      { paint: walls, material: 'aluminium', label, part },
+      { carve: [{ tube: { points: bore, r: h.rIn } }], label: airLabel }
+    ];
   }
 
   // The variant's cold supply duct (with its riser when it has one), the filter cassette as a
@@ -332,9 +351,9 @@ Wiring.siteSim = (function () {
   // stub. Its foot up to the stub's top is the conduit's port block; the link's air face sits on it.
   const retPath = () => {
     if (VAR) return VAR.ret ? { inner: VAR.ret.body.map(encSite), outlet: encSite(VAR.ret.outlet.box), foot: encSite(VAR.ret.body[0]), drawn: false } : null;
-    if (!hasItem('ret-duct')) return null;
-    const inner = ['ret-duct-foot', 'ret-duct', 'ret-duct-top'].map(itemBox);
-    return { inner, outlet: inner[2], foot: inner[0], drawn: true };
+    if (!hasItem('ret-hose')) return null;
+    const inner = ['ret-duct-foot', 'ret-duct-top'].map(itemBox);
+    return { inner, outlet: inner[1], foot: inner[0], drawn: true, hose: hoseOf('ret-hose') };
   };
   const retFoot = () => {
     const u = retPath().foot;
@@ -343,8 +362,15 @@ Wiring.siteSim = (function () {
   };
   function returnSteps(w) {
     const r = retPath();
-    return ductSteps(r.inner, r.outlet, null, w, `Tower return duct over the conduit stub, up the wall and along the top (2 mm, ${r.drawn ? 'drawn' : 'layout variant'})`, 'box-return-duct', 'Tower return duct air and its outlet at the unit intake')
-      .concat([{ force: [{ box: retFoot() }], material: 'port', label: 'Return duct foot over the conduit stub' }]);
+    const steps = ductSteps(r.inner, r.outlet, null, w, `Tower return duct over the conduit stub, up the wall and along the top (2 mm, ${r.drawn ? 'drawn' : 'layout variant'})`, 'box-return-duct', 'Tower return duct air and its outlet at the unit intake');
+    if (r.hose) {
+      const f = r.inner[0];
+      const t = r.inner[1];
+      const a = r.hose.points[0];
+      const bore = [[a[0], (f[2] + f[3]) / 2, a[2]]].concat(r.hose.points, [[a[0], (t[2] + t[3]) / 2, a[2]]]);
+      steps.push(...hoseSteps(r.hose, bore, 'Tower return hose (aluminium flex)', 'box-return-hose', 'Tower return hose bore'));
+    }
+    return steps.concat([{ force: [{ box: retFoot() }], material: 'port', label: 'Return duct foot over the conduit stub' }]);
   }
 
   // Plastic walls w thick (grown to a cell) round the boxes of one air channel (site frame),

@@ -303,7 +303,7 @@ async function verify(o) {
     }
   }));
   const res = { drawn: {}, layouts: [] };
-  const drawnRet = ['ret-duct-foot', 'ret-duct', 'ret-duct-top'].map((ref) => L.boxOfRef(L.items(W), ref)).filter(Boolean);
+  const drawnRet = ['ret-duct-foot', 'ret-hose', 'ret-duct-top'].map((ref) => L.boxOfRef(L.items(W), ref)).filter(Boolean);
   VERIFY_CASES.forEach((id) => { res.drawn[id] = coupledDigest(path.join(STUDY, id), W, drawnRet); });
   picks.forEach((f, n) => {
     const cdir = path.join(dir, `${out}-${n + 1}`);

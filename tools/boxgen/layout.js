@@ -47,7 +47,7 @@ const GROUPS = {
   heater: ['EB3', 'label-EB3']
 };
 const RAIL_OF = { 'rail R1': 'iep', 'rail R2': 'supply' };
-const DROPPED = ['cold-duct', 'cold-duct-riser', 'cold-baffle', 'ret-duct', 'ret-duct-foot', 'ret-duct-top', 'duct-lining', 'GQ1-cassette', 'GQ1-filter', 'duct-standoff', 'D1', 'V1', 'V2', 'V3', 'D4', 'D6'];
+const DROPPED = ['cold-hood', 'cold-socket', 'cold-hose', 'cold-baffle', 'ret-duct-foot', 'ret-hose', 'ret-duct-top', 'GQ1-cassette', 'GQ1-filter', 'duct-standoff', 'D1', 'V1', 'V2', 'V3', 'D4', 'D6'];
 // The cold air baffle when a variant keeps it: 5 mm from the left lining 150 mm into the box,
 // between the unit's cold outlet (top 528) and its intake (bottom 578).
 const BAFFLE = [20, 170, 540, 545, 80, 326];
@@ -324,22 +324,21 @@ function variant(W, x) {
   };
 }
 
-// The drawn layout: the cold path from the duct's open end (or its riser's face) at the unit
-// outlet through the duct, the filter cassette and the booster pair to the hose stub; the return
-// through the drawn return duct to the unit intake, or straight into the box; the box fans and
-// the baffle it has, the heater; the cabin filter.
+// The drawn layout: the cold path from the hood's open face at the unit outlet through the flex
+// hose (its bounding box), the filter cassette and the booster to the hose stub; the return
+// through the drawn foot, flex hose and head to the unit intake, or straight into the box; the
+// box fans and the baffle it has, the heater; the cabin filter.
 function baseline(W) {
   const list = items(W);
-  const riser = boxOfRef(list, 'cold-duct-riser');
+  const hood = boxOfRef(list, 'cold-hood');
   const cold = boxOfRef(list, 'EC1-cold');
-  const duct = boxOfRef(list, 'cold-duct');
-  const body = ['cold-duct', 'cold-duct-riser', 'GQ1-cassette', 'GQ1-transition', 'GQ1-gasket', 'GQ1', 'GQ4', 'GQ1-seat', 'hose-nut']
+  const body = ['cold-hose', 'cold-hood', 'GQ1-cassette', 'cold-socket', 'GQ1-transition', 'GQ1-gasket', 'GQ1', 'GQ1-seat', 'hose-nut']
     .map((ref) => boxOfRef(list, ref)).filter(Boolean);
   const retTop = boxOfRef(list, 'ret-duct-top');
   return {
     items: list,
-    cold: { body, mouth: riser ? { box: [riser[0], riser[1], cold[2], cold[3], riser[4], riser[5]], side: '-x' } : { box: duct, side: '-x' } },
-    ret: retTop ? { body: ['ret-duct-foot', 'ret-duct', 'ret-duct-top'].map((ref) => boxOfRef(list, ref)), outlet: { box: retTop, side: '-x' } } : null,
+    cold: { body, mouth: { box: [hood[0], hood[1], cold[2], cold[3], hood[4], hood[5]], side: '-x' } },
+    ret: retTop ? { body: ['ret-duct-foot', 'ret-hose', 'ret-duct-top'].map((ref) => boxOfRef(list, ref)), outlet: { box: retTop, side: '-x' } } : null,
     fans: Object.assign({}, boxOfRef(list, 'GQ2') ? { GQ2: { from: '-y', to: '+y' } } : {}, boxOfRef(list, 'GQ3') ? { GQ3: { from: '+x', to: '-x' } } : {}),
     baffle: !!boxOfRef(list, 'cold-baffle'),
     heater: true,

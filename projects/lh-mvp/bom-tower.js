@@ -28,13 +28,14 @@ Wiring.bomTower = (function () {
     partNo: '', qtyPerUnit: 1, unit: 'pc', supplier: '', unitPriceEur: null, stock: '', leadTime: '', source: '', note: ''
   }, o);
   const mi = (id, description, note) => item({ id, group: 'metalwork', description, responsibility: 'metal-industry', supplier: 'Metal Industry', note: note || '' });
-  // Filaments by duty (user 2026-11-26): ASA for the air paths, blue for the supply and red for
-  // the return, flame retardant (UL 94 V-0, user 2026-12-12); black PPS-CF where shape or strength matters. Nothing of the rotation and no
+  // Filaments by duty: the air path prints inside in PC/ABS FR V0 (user 2026-12-12; drawn blue
+  // for the supply and red for the return), the ones outside in the sun in flame retardant ASA
+  // (UV stable, UL 94 V-0); black PPS-CF where shape or strength matters. Nothing of the rotation and no
   // holder of the camera, optics, mirror or pane is printed: those are metal. Density g/cm3 and
   // the average print rate g/h assumed on the H2D (0.4 mm nozzle, hardened for PPS-CF).
   const FILAMENTS = {
-    'ASA blue': { density: 1.07, rate: 20 },
-    'ASA red': { density: 1.07, rate: 20 },
+    'PC/ABS FR': { density: 1.17, rate: 18 },
+    'ASA FR': { density: 1.07, rate: 20 },
     'PPS-CF': { density: 1.3, rate: 14 }
   };
   // A print of the drawn volume cm3 (walls as printed, solid parts at their fill) in a filament.
@@ -107,23 +108,22 @@ Wiring.bomTower = (function () {
       source: 'frigopartners.com 30.89 EUR (in stock); aio.lv 22.49 EUR incl. taxes', note: 'one can for both units'
     }),
 
-    // Prints (user 2026-11-26): the supply air path in blue ASA, the return in red ASA (see the
-    // filament lines); the box prints are in the box BOM.
-    print('print-riser', 'Supply riser duct, 2 mm walls: segment 1 (r 108..150 x 40 deg, 450 mm) split in two for the 325 mm build height, transition, step and top segments', 5, 462, 'ASA blue', 'drawn as four segments (site-riser-narrow)'),
-    print('print-feed', 'Air-curtain feed: ring plenum r 160..180 x 95 (2 mm walls) in three 120 deg arcs, riser box and flat nozzle', 5, 470, 'ASA blue', 'the D360 ring does not fit the 350 x 320 bed in one piece'),
-    print('print-top-cap', 'Top cap ring r 165..173.5 x 30 with the channel to the floor slot, four segments', 4, 123, 'ASA blue', '136 cm3 solid at 90 %'),
-    print('print-port-flanges-supply', 'Supply port stub flange pair (D108) on EPDM gaskets', 2, 50, 'ASA blue', ''),
-    print('print-port-flanges-return', 'Return port stub flange pair (D86) on EPDM gaskets', 2, 33, 'ASA red', ''),
-    print('print-conduit-ports', 'Return conduit adapters at the box and tower stubs and the box conduit stub (D62)', 3, 100, 'ASA red', 'replace the bought conduit fittings'),
+    // Prints (see the filament lines); the box prints are in the box BOM.
+    print('print-riser', 'Supply riser duct, 2 mm walls: segment 1 (r 108..150 x 40 deg, 450 mm) split in two for the 325 mm build height, transition, step and top segments', 5, 462, 'PC/ABS FR', 'drawn as four segments (site-riser-narrow)'),
+    print('print-feed', 'Air-curtain feed: ring plenum r 160..180 x 95 (2 mm walls) in three 120 deg arcs, riser box and flat nozzle', 5, 470, 'PC/ABS FR', 'the D360 ring does not fit the 350 x 320 bed in one piece'),
+    print('print-top-cap', 'Top cap ring r 165..173.5 x 30 with the channel to the floor slot, four segments', 4, 123, 'PC/ABS FR', '136 cm3 solid at 90 %'),
+    print('print-port-flanges-supply', 'Supply port stub flange pair (D108) on EPDM gaskets', 2, 50, 'ASA FR', 'outside, in the sun'),
+    print('print-port-flanges-return', 'Return port stub flange pair (D86) on EPDM gaskets', 2, 33, 'ASA FR', 'outside, in the sun'),
+    print('print-conduit-ports', 'Return conduit adapters at the box and tower stubs and the box conduit stub (D62)', 3, 100, 'ASA FR', 'replace the bought conduit fittings; outside, in the sun'),
     item({
-      id: 'filament-asa-blue', group: 'prints', description: 'Flame retardant ASA filament blue 1.75 mm, 1 kg (UL 94 V-0): the blue ASA prints above (1.18 kg) plus 15 %',
-      partNo: 'Spectrum FlameGuard ASA 275 Navy Blue 1 kg (SPC-81568)', qtyPerUnit: 1.36, unit: 'kg', responsibility: 'bought', supplier: '3DJake (HU)',
-      unitPriceEur: HUF(NET(16790, 0.27)), stock: '0 on 2026-12-12 (next delivery on its way)', leadTime: 'restock',
-      source: '3djake.hu 2026-12-12: 16 790 HUF incl. VAT per kg', note: 'about 59 h of printing per unit; the box prints of the supply path take the same filament (box BOM)'
+      id: 'filament-pcabs', group: 'prints', description: 'PC/ABS FR V0 filament black 1.75 mm, 1 kg (UL 94 V-0, halogen free): the PC/ABS prints above (1.23 kg) plus 15 %',
+      partNo: 'Spectrum PC/ABS FR V0 Black 1 kg (SPC-81011)', qtyPerUnit: 1.42, unit: 'kg', responsibility: 'bought', supplier: '3DJake (HU)',
+      unitPriceEur: HUF(NET(14490, 0.27)), stock: '91 on 2026-12-12', leadTime: 'days',
+      source: '3djake.hu 2026-12-12: 14 490 HUF incl. VAT per kg; print 240-265 C, bed 90-110 C', note: 'the box air path prints take the same filament (box BOM)'
     }),
     item({
-      id: 'filament-asa-red', group: 'prints', description: 'Flame retardant ASA filament red 1.75 mm, 1 kg (UL 94 V-0): the red ASA prints above (0.14 kg) plus 15 %',
-      partNo: 'Spectrum FlameGuard ASA 275 Blood Red 1 kg (SPC-81567)', qtyPerUnit: 0.17, unit: 'kg', responsibility: 'bought', supplier: '3DJake (HU)',
+      id: 'filament-asa-fr', group: 'prints', description: 'Flame retardant ASA filament 1.75 mm, 1 kg (UL 94 V-0, UV stable): the outside prints above (0.20 kg) plus 15 %',
+      partNo: 'Spectrum FlameGuard ASA 275 Blood Red 1 kg (SPC-81567)', qtyPerUnit: 0.23, unit: 'kg', responsibility: 'bought', supplier: '3DJake (HU)',
       unitPriceEur: HUF(NET(16790, 0.27)), stock: '0 on 2026-12-12 (next delivery on its way)', leadTime: 'restock',
       source: '3djake.hu 2026-12-12: 16 790 HUF incl. VAT per kg', note: 'one spool covers both units'
     }),

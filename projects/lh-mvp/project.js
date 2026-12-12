@@ -31,18 +31,20 @@ Wiring.project = {
       // are the engine defaults.
       // Colour code of the unit (user 2026-11-26): the outer housing white powder coat, the inner
       // metal grey powder coat (also the parts of the rotation and the optics holders, which are
-      // metal), the linings K-Flex, the prints of the supply air path blue ASA and of the return
-      // red ASA, the other prints black PPS-CF, the air paths tinted supply blue and return red.
+      // metal), the linings K-Flex, the prints of the supply air path blue and of the return red
+      // (printed in black PC/ABS FR V0; the colour marks the path, user 2026-12-12), the flexible
+      // hoses aluminium, the other prints black PPS-CF, the air paths tinted supply blue and
+      // return red.
       // The S3D box keeps its RAL 7035, bought parts their own colours.
       materials: {
         refs: {
           EC1: 'powder-ral7035',
           'GQ1-gasket': 'plastic-dark',
-          'GQ1-cassette': 'pps-black',
           'hose-nut': 'pps-black', 'hose-flange': 'pps-black', 'hose-bulkhead-flange': 'pps-black',
-          'GQ1-seat': 'pps-supply', 'GQ1-transition': 'pps-supply', 'cold-duct': 'pps-supply', 'cold-duct-riser': 'pps-supply', 'cold-baffle': 'pps-supply',
+          'GQ1-seat': 'pps-supply', 'GQ1-transition': 'pps-supply', 'GQ1-cassette': 'pps-supply', 'cold-hood': 'pps-supply', 'cold-baffle': 'pps-supply',
           'duct-standoff': 'pps-black',
-          'conduit-flange': 'pps-return', 'ret-duct-foot': 'pps-return', 'ret-duct': 'pps-return', 'ret-duct-top': 'pps-return'
+          'conduit-flange': 'pps-return', 'ret-duct-foot': 'pps-return', 'ret-duct-top': 'pps-return',
+          'cold-hose': 'aluminium', 'ret-hose': 'aluminium'
         },
         rules: [
           // the new tower (MI 24678, tower-mi.js): outer tubes white, plates and holders grey,
