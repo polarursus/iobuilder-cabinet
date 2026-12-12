@@ -68,8 +68,9 @@ function solve(args) {
 }
 
 // Spread of the air temperature over the air cells of a run's 3D field inside a site box
-// [x0, x1, y0, y1, z0, z1] (grid: nx, ny, nz, h, origin).
-function fieldSpread(stem, g, box) {
+// [x0, x1, y0, y1, z0, z1] (grid: nx, ny, nz, h, origin), leaving out the cells inside any of the
+// exclude boxes (the air inside a duct is not box air).
+function fieldSpread(stem, g, box, exclude = []) {
   const fj = JSON.parse(fs.readFileSync(`${stem}.field.json`, 'utf8'));
   const bin = fs.readFileSync(`${stem}.field.bin`);
   const n = g.nx * g.ny * g.nz;
@@ -86,7 +87,8 @@ function fieldSpread(stem, g, box) {
     const x = g.origin[0] + (i + 0.5) * g.h;
     const y = g.origin[1] + (j + 0.5) * g.h;
     const z = g.origin[2] + (k + 0.5) * g.h;
-    if (x >= box[0] && x < box[1] && y >= box[2] && y < box[3] && z >= box[4] && z < box[5]) ts.push(tLo + (bin[o] / 255) * (tHi - tLo));
+    const inBox = (b) => x >= b[0] && x < b[1] && y >= b[2] && y < b[3] && z >= b[4] && z < b[5];
+    if (inBox(box) && !exclude.some(inBox)) ts.push(tLo + (bin[o] / 255) * (tHi - tLo));
     o += 4;
   }
   ts.sort((a, b) => a - b);
@@ -101,6 +103,12 @@ function fieldSpread(stem, g, box) {
 const deviceLayer = (W, layerZ) => {
   const B = W.site.box;
   return [-B.d / 2, layerZ - B.d / 2, B.base, B.y1, B.z0, B.z1];
+};
+// Site box of an enclosure box [x0, x1, y0, y1, z0, z1] (x from the left wall, y up from the box
+// bottom, z from the back wall): the ducts' air to leave out of the spread.
+const encToSite = (W, b) => {
+  const B = W.site.box;
+  return [b[4] - B.d / 2, b[5] - B.d / 2, b[2] + B.base, b[3] + B.base, B.z1 - b[1], B.z1 - b[0]];
 };
 const spread = (stem, res, W, layerZ) => fieldSpread(stem, res.grid, deviceLayer(W, layerZ));
 
@@ -135,4 +143,4 @@ async function evaluate(W, v, dir, opts) {
   return out;
 }
 
-module.exports = { evaluate, fieldSpread, deviceLayer };
+module.exports = { evaluate, fieldSpread, deviceLayer, encToSite };

@@ -240,8 +240,9 @@ function exportCoupled(dir, variantPath, h) {
   if (r.status !== 0) throw new Error(`sim-export (${h} mm) failed: ${(r.stderr || r.stdout).trim().slice(-400)}`);
 }
 
-// The numbers compared between a variant's coupled run and the study's drawn layout.
-function coupledDigest(stem, W) {
+// The numbers compared between a variant's coupled run and the study's drawn layout; ret: the
+// return duct's air boxes (enclosure frame), left out of the device layer's spread.
+function coupledDigest(stem, W, ret = []) {
   const s = JSON.parse(fs.readFileSync(`${stem}.json`, 'utf8'));
   const g = JSON.parse(fs.readFileSync(path.join(path.dirname(stem), `grid-${s.cellMm}mm.json`), 'utf8')).grid;
   const link = (n) => (s.links || []).find((l) => l.name === n) || {};
@@ -253,7 +254,7 @@ function coupledDigest(stem, W) {
     zones: Object.fromEntries(Object.entries(s.zones || {}).map(([k, z]) => [k, { mean: Math.round(z.mean * 10) / 10, max: Math.round(z.max * 10) / 10 }])),
     air: pick(s.airAround), airMax: pick(s.airAroundMax),
     parts: Object.fromEntries(Object.entries(s.parts || {}).map(([k, p]) => [k, Math.round(p.max * 10) / 10])),
-    spread: E.fieldSpread(stem, g, E.deviceLayer(W, 200))
+    spread: E.fieldSpread(stem, g, E.deviceLayer(W, 200), ret.map((b) => E.encToSite(W, b)))
   };
 }
 
@@ -302,11 +303,13 @@ async function verify(o) {
     }
   }));
   const res = { drawn: {}, layouts: [] };
-  VERIFY_CASES.forEach((id) => { res.drawn[id] = coupledDigest(path.join(STUDY, id), W); });
+  const drawnRet = ['ret-duct-foot', 'ret-duct', 'ret-duct-top'].map((ref) => L.boxOfRef(L.items(W), ref)).filter(Boolean);
+  VERIFY_CASES.forEach((id) => { res.drawn[id] = coupledDigest(path.join(STUDY, id), W, drawnRet); });
   picks.forEach((f, n) => {
     const cdir = path.join(dir, `${out}-${n + 1}`);
     const runs = {};
-    VERIFY_CASES.forEach((id) => { if (fs.existsSync(path.join(cdir, `${id}.json`))) runs[id] = coupledDigest(path.join(cdir, id), W); });
+    const ret = L.variant(W, f.x).ret;
+    VERIFY_CASES.forEach((id) => { if (fs.existsSync(path.join(cdir, `${id}.json`))) runs[id] = coupledDigest(path.join(cdir, id), W, ret ? ret.body : []); });
     res.layouts.push({ n: n + 1, family: f.family, score: f.score, key: f.key, runs });
   });
   fs.writeFileSync(path.join(dir, `${out}.json`), JSON.stringify(res, null, 1));
