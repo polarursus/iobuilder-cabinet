@@ -191,7 +191,7 @@ function variant(W, x) {
   const stack = moveBox(extent('hose'), 0, dyHose);
   stack[4] += dzMove;
   stack[5] += dzMove;
-  const condBox = moveBox(extent('conduit'), 0, dyCond);
+  const condParts = groups.conduit.map((it) => moveBox(encBox(it), 0, dyCond));
   // Solids on the plate and the walls, for the clearance of the lumped ducts.
   // (the booster stack, the conduit stub and the heater are placed against them, not in front of them)
   const own = GROUPS.hose.concat(GROUPS.conduit, GROUPS.heater);
@@ -242,7 +242,7 @@ function variant(W, x) {
   Object.entries(ducts).forEach(([k, b]) => named.push([`duct ${k}`, b]));
   coldBody.forEach((b, i) => named.push([`cold path ${i}`, b]));
   if (ret) ret.body.forEach((b, i) => named.push([`return duct ${i}`, b]));
-  named.push(['heater', heatBody], ['conduit stub', condBox]);
+  named.push(['heater', heatBody], ...condParts.map((b) => ['conduit stub', b]));
   if (baffle) named.push(['baffle', boxOfRef(base, 'cold-baffle')]);
   const mains = keep.filter((it) => it.section === 'plate' && it.kind !== 'entry' && it.kind !== 'plate').map(encBox);
   named.push(['mains row', union(mains)]);

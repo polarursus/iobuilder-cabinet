@@ -249,14 +249,27 @@ async function verify(o) {
   const st = JSON.parse(fs.readFileSync(path.join(dir, 'state.json'), 'utf8'));
   const fams = families(st);
   fams.slice(0, 8).forEach((f, i) => log(null, `${i + 1}. ${f.score.toFixed(2)}  ${f.family} (${f.count} solved)`));
-  const picks = String(o.pick || VERIFY.pick).split(',').map((v) => fams[Number(v) - 1]).filter(Boolean);
+  // A pick is a family's number, optionally with gene overrides: 1:heaterX=0.95:boardX=0.6.
+  const picks = String(o.pick || VERIFY.pick).split(',').map((tok) => {
+    const [n, ...sets] = tok.trim().split(':');
+    const f = fams[Number(n) - 1];
+    if (!f || !sets.length) return f;
+    const x = f.x.slice();
+    sets.forEach((s) => {
+      const [k, val] = s.split('=');
+      const i = L.GENES.findIndex((g) => g.key === k);
+      if (i < 0 || !Number.isFinite(Number(val))) throw new Error(`pick ${tok}: no gene ${k} or no value`);
+      x[i] = Number(val);
+    });
+    const key = keyOf(x);
+    return { family: `${f.family}; ${sets.join(', ')}`, key, x, score: st.cache[key] ? st.cache[key].score : NaN, count: 0 };
+  }).filter(Boolean);
   const W = loadW();
   const cfg = { cell: o.cell || VERIFY.cell, coarse: o.coarse || VERIFY.coarse, jobs: o.jobs || VERIFY.jobs, threads: o.threads || VERIFY.threads };
   log(dir, `coupled check of ${picks.length} layouts: ${cfg.coarse} then ${cfg.cell} mm, ${cfg.jobs} jobs x ${cfg.threads} threads`);
   const work = [];
   picks.forEach((f, n) => {
     const v = L.variant(W, f.x);
-    if (v.ret) throw new Error(`${f.family}: the coupled model takes no return duct yet`);
     if (v.checks.overlaps.length) throw new Error(`${f.family}: overlaps ${v.checks.overlaps.join('; ')}`);
     const cdir = path.join(dir, `coupled-${n + 1}`);
     fs.mkdirSync(cdir, { recursive: true });
