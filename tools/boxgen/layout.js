@@ -47,7 +47,10 @@ const GROUPS = {
   heater: ['EB3', 'label-EB3']
 };
 const RAIL_OF = { 'rail R1': 'iep', 'rail R2': 'supply' };
-const DROPPED = ['cold-duct', 'cold-duct-riser', 'GQ1-cassette', 'GQ1-filter', 'duct-standoff', 'D1', 'V1', 'V2', 'V3', 'D4', 'D6'];
+const DROPPED = ['cold-duct', 'cold-duct-riser', 'cold-baffle', 'ret-duct', 'ret-duct-foot', 'ret-duct-top', 'GQ1-cassette', 'GQ1-filter', 'duct-standoff', 'D1', 'V1', 'V2', 'V3', 'D4', 'D6'];
+// The cold air baffle when a variant keeps it: 5 mm from the left lining 150 mm into the box,
+// between the unit's cold outlet (top 528) and its intake (bottom 578).
+const BAFFLE = [20, 170, 540, 545, 80, 326];
 function groupOf(it) {
   const m = it.meta || {};
   if (it.kind === 'part' && !it.ref && RAIL_OF[m.where]) return RAIL_OF[m.where];
@@ -237,6 +240,7 @@ function variant(W, x) {
   const heatBody = moveBox(boxOfRef(groups.heater, 'EB3'), dxHeat, 0);
   heatBody[2] = 60;
   const baffle = g.baffle >= 0.5;
+  if (baffle) out.push({ section: 'walls', kind: 'entry', ref: 'cold-baffle', box: { min: [BAFFLE[0], BAFFLE[2], BAFFLE[4]], max: [BAFFLE[1], BAFFLE[3], BAFFLE[5]] } });
   // Checks: overlaps of the moved and new solids with everything else, clearances kept free.
   const named = [];
   Object.entries(boxes).forEach(([k, b]) => named.push([k, b]));
@@ -244,7 +248,7 @@ function variant(W, x) {
   coldBody.forEach((b, i) => named.push([`cold path ${i}`, b]));
   if (ret) ret.body.forEach((b, i) => named.push([`return duct ${i}`, b]));
   named.push(['heater', heatBody], ...condParts.map((b) => ['conduit stub', b]));
-  if (baffle) named.push(['baffle', boxOfRef(base, 'cold-baffle')]);
+  if (baffle) named.push(['baffle', BAFFLE]);
   const mains = keep.filter((it) => it.section === 'plate' && it.kind !== 'entry' && it.kind !== 'plate').map(encBox);
   named.push(['mains row', union(mains)]);
   // The emergency stop's contact blocks reach 35 mm into the box from the door lining.
@@ -320,21 +324,24 @@ function variant(W, x) {
   };
 }
 
-// The drawn layout: the cold path from the riser's open face at the unit outlet through the
-// duct, the filter cassette and the booster pair to the hose stub; the return through the
-// conduit stub straight into the box; both box fans, the baffle, the heater; the cabin filter.
+// The drawn layout: the cold path from the duct's open end (or its riser's face) at the unit
+// outlet through the duct, the filter cassette and the booster pair to the hose stub; the return
+// through the drawn return duct to the unit intake, or straight into the box; the box fans and
+// the baffle it has, the heater; the cabin filter.
 function baseline(W) {
   const list = items(W);
   const riser = boxOfRef(list, 'cold-duct-riser');
   const cold = boxOfRef(list, 'EC1-cold');
+  const duct = boxOfRef(list, 'cold-duct');
   const body = ['cold-duct', 'cold-duct-riser', 'GQ1-cassette', 'GQ1-transition', 'GQ1-gasket', 'GQ1', 'GQ4', 'GQ1-seat', 'hose-nut']
     .map((ref) => boxOfRef(list, ref)).filter(Boolean);
+  const retTop = boxOfRef(list, 'ret-duct-top');
   return {
     items: list,
-    cold: { body, mouth: { box: [riser[0], riser[1], cold[2], cold[3], riser[4], riser[5]], side: '-x' } },
-    ret: null,
+    cold: { body, mouth: riser ? { box: [riser[0], riser[1], cold[2], cold[3], riser[4], riser[5]], side: '-x' } : { box: duct, side: '-x' } },
+    ret: retTop ? { body: ['ret-duct-foot', 'ret-duct', 'ret-duct-top'].map((ref) => boxOfRef(list, ref)), outlet: { box: retTop, side: '-x' } } : null,
     fans: Object.assign({}, boxOfRef(list, 'GQ2') ? { GQ2: { from: '-y', to: '+y' } } : {}, boxOfRef(list, 'GQ3') ? { GQ3: { from: '+x', to: '-x' } } : {}),
-    baffle: true,
+    baffle: !!boxOfRef(list, 'cold-baffle'),
     heater: true,
     filter: { id: 'CU 1919', dpPa: 15, atM3h: 41 },
     stubs: { hoseY: (boxOfRef(list, 'hose-hole')[2] + boxOfRef(list, 'hose-hole')[3]) / 2, conduitY: (boxOfRef(list, 'conduit-flange')[2] + boxOfRef(list, 'conduit-flange')[3]) / 2 },

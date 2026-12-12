@@ -157,7 +157,8 @@ Wiring.siteSim = (function () {
   // layout.js written by tools/boxgen-run.js): its items in place of the drawn ones, its cold
   // supply duct (cold.body: the duct, the booster stack, the filter cassette and the riser when
   // the hose stands outside the unit outlet's height; cold.mouth: the open face at the outlet),
-  // and only the box fans and the baffle it keeps.
+  // its tower return duct (ret, or null: the return straight into the box) and only the box fans
+  // and the baffle it keeps.
   const VAR = OPT.boxVariant && typeof OPT.boxVariant === 'object' ? OPT.boxVariant : null;
   let layoutItems = null;
   function boxItems() {
@@ -271,7 +272,7 @@ Wiring.siteSim = (function () {
     const d = coldDuct();
     const w = 2;
     out.push(...(VAR ? variantColdSteps(d, w) : drawnColdSteps(d, w)));
-    if (VAR && VAR.ret) out.push(...variantReturnSteps(w));
+    if (retPath()) out.push(...returnSteps(w));
     const g1 = itemBox('GQ1');
     const g4 = itemBox('GQ4');
     const fans = [
@@ -281,7 +282,7 @@ Wiring.siteSim = (function () {
     ];
     out.push({ force: fans, material: 'port', label: 'Fans -GQ1 and -GQ4 (booster pair, closes the duct), -GQ2, -GQ3, heater -EB3' });
     // Baffle between the unit's cold outlet and its intake (printed).
-    if (!VAR || VAR.baffle) out.push({ paint: [{ box: itemBox('cold-baffle') }], material: 'plastic', label: 'Cold air baffle', part: 'box-cold-baffle' });
+    if ((!VAR || VAR.baffle) && hasItem('cold-baffle')) out.push({ paint: [{ box: itemBox('cold-baffle') }], material: 'plastic', label: 'Cold air baffle', part: 'box-cold-baffle' });
     // Conduit stub inside the box: its air is the end of the conduit link.
     const cf = itemBox('conduit-flange');
     out.push({ force: [{ cyl: { r: (cf[1] - cf[0]) / 2, a: [0, conduitY(), B.z0 - 2], b: [0, conduitY(), cf[5]] } }], material: 'port', label: 'Conduit stub inside the box' });
@@ -307,6 +308,7 @@ Wiring.siteSim = (function () {
   // The drawn booster suction duct and its riser: one channel of the two boxes, its face towards
   // the unit open over the height of the unit's cold outlet.
   function drawnColdSteps(d, w) {
+    if (!hasItem('cold-duct-riser')) return ductSteps([d], d, null, w, 'Booster suction duct (2 mm, placeholder)');
     const r = itemBox('cold-duct-riser');
     const c = itemBox('EC1-cold');
     return ductSteps([d, r], [r[0], r[1], Math.max(r[2], c[2]), Math.min(r[3], c[3]), r[4], r[5]], null, w, 'Booster suction duct and riser (2 mm, placeholder)');
@@ -319,18 +321,24 @@ Wiring.siteSim = (function () {
     return ductSteps(inner, encSite(VAR.cold.mouth.box), encSite(VAR.cold.body[2]), w, 'Cold supply duct, riser and filter cassette (2 mm, layout variant)');
   }
 
-  // The variant's tower return duct (ret.body: up the tower-side wall from the conduit stub, then
-  // along the top; ret.outlet: its open end at the unit intake). Its foot up to the stub's top is
-  // the conduit's port block; the link's air face sits on it.
-  const retUp = () => encSite(VAR.ret.body[0]);
+  // The tower return duct, drawn (ret-duct-foot over the conduit stub, ret-duct up the wall,
+  // ret-duct-top along the top) or the variant's (ret.body: up the wall from the stub, then along
+  // the top), as site boxes of its air: inner, its outlet at the unit intake and the box over the
+  // stub. Its foot up to the stub's top is the conduit's port block; the link's air face sits on it.
+  const retPath = () => {
+    if (VAR) return VAR.ret ? { inner: VAR.ret.body.map(encSite), outlet: encSite(VAR.ret.outlet.box), foot: encSite(VAR.ret.body[0]), drawn: false } : null;
+    if (!hasItem('ret-duct')) return null;
+    const inner = ['ret-duct-foot', 'ret-duct', 'ret-duct-top'].map(itemBox);
+    return { inner, outlet: inner[2], foot: inner[0], drawn: true };
+  };
   const retFoot = () => {
-    const u = retUp();
+    const u = retPath().foot;
     const cf = itemBox('conduit-flange');
     return [u[0], u[1], u[2], Math.min(u[3], cf[3]), u[4], u[5]];
   };
-  function variantReturnSteps(w) {
-    const inner = VAR.ret.body.map(encSite);
-    return ductSteps(inner, encSite(VAR.ret.outlet.box), null, w, 'Tower return duct up the wall and along the top (2 mm, layout variant)', 'box-return-duct', 'Tower return duct air and its outlet at the unit intake')
+  function returnSteps(w) {
+    const r = retPath();
+    return ductSteps(r.inner, r.outlet, null, w, `Tower return duct over the conduit stub, up the wall and along the top (2 mm, ${r.drawn ? 'drawn' : 'layout variant'})`, 'box-return-duct', 'Tower return duct air and its outlet at the unit intake')
       .concat([{ force: [{ box: retFoot() }], material: 'port', label: 'Return duct foot over the conduit stub' }]);
   }
 
@@ -514,7 +522,7 @@ Wiring.siteSim = (function () {
       towerHose: { port: 'hose', title: 'hose stub of the tower' },
       towerConduit: { port: 'conduit', title: 'conduit stub of the tower' },
       boxHose: inBox(slab(d, 2, d[4], 12), DIR.zMinus, 'booster intake (end of the suction duct)'),
-      boxConduit: VAR && VAR.ret
+      boxConduit: retPath()
         ? inBox(slab(retFoot(), 1, retFoot()[3], 12), DIR.yMinus, 'tower return duct over the conduit stub')
         : inBox({ cyl: { r: (cf[1] - cf[0]) / 2 - 3, a: [0, conduitY(), cf[5]], b: [0, conduitY(), cf[5] + 12] } }, DIR.zMinus, 'conduit stub in the box'),
       unitIn: inBox(slab(ret, 2, B.z1, -12), DIR.zPlus, 'climate unit intake'),
