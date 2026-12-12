@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11T11:27:01.067Z",
+ "generated": "2026-12-12T19:56:43.697Z",
  "files": {
   "BG3_XCSZ13/XCSZ13_MCADID0003704_3D-CAD.glb": {
    "source": "BG3_XCSZ13/XCSZ13_MCADID0003704_3D-CAD.stp",
@@ -870,19 +870,19 @@
    ]
   },
   "TOWER_FITGEN/air/return-collector-air.glb": {
-   "source": "air inside the evolved fitting return-s1 (tools/fitgen-run.js, lh-mvp; air model only)",
-   "hash": "5dc4dd453158c963208abf63215480af6b483fadd5fcff39d927dcb9ba4f7413",
-   "bytes": 370256,
+   "source": "air inside the evolved fitting return-s2 (tools/fitgen-run.js, lh-mvp; air model only)",
+   "hash": "9c760eb338a761fbb1c7b8430e035774415f4a031a63a6808d5ff82853fb9dd1",
+   "bytes": 366104,
    "triangles": 20000,
    "min": [
-    -50.4245719909668,
-    252.41400146484375,
-    114.75236511230469
+    -52.619041442871094,
+    259.21295166015625,
+    96.96720886230469
    ],
    "max": [
-    51.796546936035156,
-    492.9906921386719,
-    176.35606384277344
+    52.17043685913086,
+    676.6676635742188,
+    176.60972595214844
    ]
   },
   "TOWER_FITGEN/air/supply-manifold-air.glb": {
@@ -1046,77 +1046,77 @@
    ]
   },
   "TOWER_FITGEN/pieces/return-collector.glb": {
-   "source": "return collector from the tower bottom with its D80 x 2 stub out through the D110 opening (EPDM grommet) (fittings/assemble.js, lh-mvp)",
-   "hash": "d803d959aefe0f7ac31e2d69c4573227e484903d4aed585db7f6050b3dde1563",
-   "bytes": 7930260,
-   "triangles": 325028,
+   "source": "return collector from the tower bottom with its D62 stub out through the D82 opening (EPDM grommet) (fittings/assemble.js, lh-mvp)",
+   "hash": "d93db87666da8a81ce28fb902e8632125105eec69ef8bfdc6bcf3ab709fd2b3e",
+   "bytes": 12820336,
+   "triangles": 533102,
    "min": [
-    -52.25519561767578,
-    253.8535919189453,
-    112.92887878417969
+    -54.50519561767578,
+    261.09417724609375,
+    95.05680847167969
    ],
    "max": [
-    53.541587829589844,
-    495.3900451660156,
-    214.07144165039062
+    54.25358963012695,
+    679.8156127929688,
+    210.40533447265625
    ]
   },
   "TOWER_FITGEN/pieces/supply-air.glb": {
    "source": "the supply air from the hose stub through both branches (fittings/assemble.js, lh-mvp)",
-   "hash": "4903ddc463fb6652c263ff2b214f6f36100a780e7577c02bfeb976c884f358a0",
-   "bytes": 1091148,
+   "hash": "4ad777feca4b9e1f72c917b1ff206d6d61fa1fcbbeb311eb9fb29bc27a156105",
+   "bytes": 1094604,
    "triangles": 60000,
    "min": [
-    -151.4849395751953,
-    574.1217651367188,
-    -111.63397979736328
+    -147.78431701660156,
+    702.2099609375,
+    -111.76039123535156
    ],
    "max": [
-    151.482666015625,
-    825.8262939453125,
-    211.39999389648438
+    147.78746032714844,
+    825.7543334960938,
+    212.1999969482422
    ]
   },
   "TOWER_FITGEN/pieces/supply-left-1.glb": {
-   "source": "left branch, piece 1: 182 mm, a sleeve at its lower end (fittings/assemble.js, lh-mvp)",
-   "hash": "bac97a1d7d039c9e59fc1fb01e5fbfe86e56eb41d9776779bf46a833c70132f8",
-   "bytes": 5295296,
-   "triangles": 220176,
+   "source": "left branch, piece 1: 163 mm, a sleeve at its lower end (fittings/assemble.js, lh-mvp)",
+   "hash": "95145d06e9f9de2ce3b6261919d641ccba9bfc837731ba14e5b364e29bf003cf",
+   "bytes": 5172608,
+   "triangles": 214774,
    "min": [
-    -152.69224548339844,
-    582.7418823242188,
-    -16.632347106933594
+    -149.74046325683594,
+    697.1979370117188,
+    -24.600969314575195
    ],
    "max": [
-    -29.542936325073242,
-    714.0527954101562,
-    145.48486328125
+    -30.124345779418945,
+    815.0894775390625,
+    144.6023406982422
    ]
   },
   "TOWER_FITGEN/pieces/supply-left-2.glb": {
-   "source": "left branch, piece 2: 170 mm, a sleeve at its lower end (fittings/assemble.js, lh-mvp)",
-   "hash": "08b907f690ffb9cf174a9e10256a175dcd4cac72becff4113116af970662f618",
-   "bytes": 4271312,
-   "triangles": 177802,
+   "source": "left branch, piece 2: 151 mm, a sleeve at its lower end (fittings/assemble.js, lh-mvp)",
+   "hash": "d8a441fc9c2f7e0ee35fd9a2e2e8fbefc24b79a18380b3c09b6ed9cfb3d34133",
+   "bytes": 3844300,
+   "triangles": 159848,
    "min": [
-    -164.26943969726562,
-    649.9854125976562,
-    -113.40538787841797
+    -164.95762634277344,
+    697.903564453125,
+    -113.63325500488281
    ],
    "max": [
-    -86.17292022705078,
-    825.0287475585938,
-    32.08875274658203
+    -85.7835464477539,
+    824.8097534179688,
+    29.821138381958008
    ]
   },
   "TOWER_FITGEN/pieces/supply-manifold.glb": {
    "source": "manifold under the bearing housing: open flange over the two kidneys, 3 x M4 into the housing, sleeves for both branch tops under its floor (fittings/assemble.js, lh-mvp)",
-   "hash": "e39913f57b8cd74527bfbd6494450c38738a6c738919146c047db0870738a12f",
-   "bytes": 5525764,
-   "triangles": 192682,
+   "hash": "3d17c2290a781769c478fe100ff3d4c3d9fb8b9bbab7379159959b143c7cbb63",
+   "bytes": 5514988,
+   "triangles": 192714,
    "min": [
     -154.759765625,
-    789.6024169921875,
+    789.608642578125,
     -170.98191833496094
    ],
    "max": [
@@ -1126,67 +1126,67 @@
    ]
   },
   "TOWER_FITGEN/pieces/supply-right-1.glb": {
-   "source": "right branch, piece 1: 182 mm, a sleeve at its lower end (fittings/assemble.js, lh-mvp)",
-   "hash": "7958c1bda11d908659b8b0a256226fa575c00471a6490ceb49de40fb4403f45a",
-   "bytes": 5296060,
-   "triangles": 220176,
+   "source": "right branch, piece 1: 163 mm, a sleeve at its lower end (fittings/assemble.js, lh-mvp)",
+   "hash": "8301c1c01a4d60c8e7b9e71068673c67eb1f9015d9f88a14d6abbf2227d0b4eb",
+   "bytes": 5173424,
+   "triangles": 214774,
    "min": [
-    29.542936325073242,
-    582.7418823242188,
-    -16.632892608642578
+    30.124345779418945,
+    697.1978149414062,
+    -24.60101318359375
    ],
    "max": [
-    152.69224548339844,
-    714.052734375,
-    145.48486328125
+    149.740478515625,
+    815.0891723632812,
+    144.6023406982422
    ]
   },
   "TOWER_FITGEN/pieces/supply-right-2.glb": {
-   "source": "right branch, piece 2: 170 mm, a sleeve at its lower end (fittings/assemble.js, lh-mvp)",
-   "hash": "339de28d83cd5c61270bacaf8d85272b2adfae1ac7d727097fe21f96d0fde85a",
-   "bytes": 4271336,
-   "triangles": 177802,
+   "source": "right branch, piece 2: 151 mm, a sleeve at its lower end (fittings/assemble.js, lh-mvp)",
+   "hash": "9c4ce37b4d8f08ed581bcb827d8541be572bac601c9797f668cee5019f78f2b3",
+   "bytes": 3844660,
+   "triangles": 159848,
    "min": [
-    86.17292022705078,
-    649.9854125976562,
-    -113.40546417236328
+    85.7835464477539,
+    697.903564453125,
+    -113.63325500488281
    ],
    "max": [
-    164.26943969726562,
-    825.0287475585938,
-    32.08875274658203
+    164.95762634277344,
+    824.8097534179688,
+    29.821138381958008
    ]
   },
   "TOWER_FITGEN/pieces/supply-y.glb": {
-   "source": "D100 x 2 stub through the D120 opening (EPDM grommet), split into the two branches (fittings/assemble.js, lh-mvp)",
-   "hash": "3d68d2452189ff74268f0dd1e3f5b2f61f8c0bcee0eee1e5568dff42154a506b",
-   "bytes": 5395072,
-   "triangles": 224066,
+   "source": "D80 stub through the D100 opening (EPDM grommet), split into the two branches (fittings/assemble.js, lh-mvp)",
+   "hash": "55e2d6cc658d8710903c14a38c2e64a966008d879e7cedc9661353e4ad4fec44",
+   "bytes": 5447320,
+   "triangles": 225894,
    "min": [
-    -95.40001678466797,
-    572.4844360351562,
-    88.75296020507812
+    -61.22518539428711,
+    707.3999633789062,
+    114.28844451904297
    ],
    "max": [
-    95.40001678466797,
-    681.0001220703125,
-    209.2724609375
+    61.22518539428711,
+    813.7734375,
+    210.37367248535156
    ]
   },
   "TOWER_FITGEN/return-collector.glb": {
-   "source": "evolved air fitting return-s1 (tools/fitgen-run.js, lh-mvp)",
-   "hash": "14e06b1a6b4db66f93085a4466a5a6071a9108aa7509b0fce5904d479300859d",
-   "bytes": 742540,
+   "source": "evolved air fitting return-s2 (tools/fitgen-run.js, lh-mvp)",
+   "hash": "ded0b982bc265ea446c27ba5105c3960da665273ec63b21bd6ea9413a6d97da0",
+   "bytes": 723076,
    "triangles": 40000,
    "min": [
-    -52.212677001953125,
-    253.74073791503906,
-    112.89196014404297
+    -54.38208770751953,
+    261.20941162109375,
+    95.1419906616211
    ],
    "max": [
-    53.628997802734375,
-    494.50537109375,
-    175.02552795410156
+    54.20130157470703,
+    678.1885375976562,
+    174.58413696289062
    ]
   },
   "TOWER_FITGEN/supply-manifold.glb": {
@@ -1777,9 +1777,9 @@
    ]
   },
   "TOWER_MI-24678/mi-base-plate.glb": {
-   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-10-v1.step",
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-11.step",
    "split": "mi-base-plate",
-   "hash": "6c20590bc7ac877393c81f3cc2e0010984d726a1e84cdedf11f1dd75e8ef079b",
+   "hash": "90d69e320c59b926fb3b44ea05e766b341617c27eb2c077280feed2aa2e7fdc3",
    "bytes": 115248,
    "triangles": 3756,
    "min": [
@@ -1794,9 +1794,9 @@
    ]
   },
   "TOWER_MI-24678/mi-base-ring.glb": {
-   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-10-v1.step",
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-11.step",
    "split": "mi-base-ring",
-   "hash": "38a92ff1ede3e2bf13f4297adef0b2d04002887ed0dc704f63f4aeebd51b7016",
+   "hash": "ae679e44064b2c86d633061ca9a654fcf02d7279608b368c251fa3b8ff661fb8",
    "bytes": 129096,
    "triangles": 4224,
    "min": [
@@ -1811,77 +1811,111 @@
    ]
   },
   "TOWER_MI-24678/mi-bearing.glb": {
-   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-10-v1.step",
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-11.step",
    "split": "mi-bearing",
-   "hash": "9eaa8a7b1e4bc1590ed3c50082f572aa076a35830c42c68bf6b2c7a403ee1997",
-   "bytes": 226144,
+   "hash": "e2acbc684a3f5ab697523535be16938cf9f4a283269927d9eb6fa7df79e4771b",
+   "bytes": 226116,
    "triangles": 9722,
    "min": [
-    -124.89347076416016,
+    -124.9921875,
     842.739990234375,
-    -124.68058013916016
+    -124.9921875
    ],
    "max": [
-    124.89347076416016,
+    124.9921875,
     866.739990234375,
-    124.68058013916016
+    124.9921875
+   ]
+  },
+  "TOWER_MI-24678/mi-cable-bracket.glb": {
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-11.step",
+   "split": "mi-cable-bracket",
+   "hash": "0eb62394effb81109df68ae298ec6a0d04f26de5d433eee6534bd27eb496777e",
+   "bytes": 7044,
+   "triangles": 156,
+   "min": [
+    -15,
+    318.739990234375,
+    -160
+   ],
+   "max": [
+    15,
+    401.739990234375,
+    -50
+   ]
+  },
+  "TOWER_MI-24678/mi-cable-buffer.glb": {
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-11.step",
+   "split": "mi-cable-buffer",
+   "hash": "63eec1cc39d335469512491ceba78a5abec8c0775a6d3036483e5f9f3df95b72",
+   "bytes": 9276,
+   "triangles": 272,
+   "min": [
+    -169,
+    278.739990234375,
+    -169
+   ],
+   "max": [
+    169,
+    318.739990234375,
+    169
    ]
   },
   "TOWER_MI-24678/mi-camera-holder.glb": {
-   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-10-v1.step",
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-11.step",
    "split": "mi-camera-holder",
-   "hash": "fafba73f60f7c1341d6a5357d076be39c64efcfa9362a00c2d206fd911dfa44d",
-   "bytes": 46808,
+   "hash": "fb5679d745f064c2bd3e15ec5a55666d4e6119a0f7f99cdff61164cfc1f388d0",
+   "bytes": 46780,
    "triangles": 1396,
    "min": [
-    -63.00423812866211,
+    -63,
     411.739990234375,
-    -38.21698760986328
+    -38.209999084472656
    ],
    "max": [
-    63.004302978515625,
+    63,
     528.989990234375,
-    46.79610061645508
+    46.790000915527344
    ]
   },
   "TOWER_MI-24678/mi-camera-placeholder.glb": {
-   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-10-v1.step",
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-11.step",
    "split": "mi-camera-placeholder",
-   "hash": "35b76106c6c1f37e521f5ff9037a78e44505c791258b05d74ead90d0f55b07ef",
+   "hash": "0c2ed935a2878d649f4731106b82b9818d95bf3fa38001aae3ca6380610c942f",
    "bytes": 28792,
    "triangles": 888,
    "min": [
-    -30.080402374267578,
+    -30.080034255981445,
     480.4827880859375,
-    -30.349491119384766
+    -30.349445343017578
    ],
    "max": [
-    30.92698860168457,
+    30.926536560058594,
     693.6400146484375,
-    69.68295288085938
+    69.68077087402344
    ]
   },
   "TOWER_MI-24678/mi-floor-plate.glb": {
-   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-10-v1.step",
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-11.step",
    "split": "mi-floor-plate",
-   "hash": "add81072d5ddc4b031d8b0a06015d74c847281d48ae7cc7b84735bed87dca93f",
-   "bytes": 76592,
+   "hash": "0470bde6ed18b8885e29edcadc6618eeadc5a485402d6792b3848ed444c0bec2",
+   "bytes": 76596,
    "triangles": 3640,
    "min": [
-    -117.3330307006836,
+    -123.85504913330078,
     870.7509155273438,
-    -165.80487060546875
+    -165.02015686035156
    ],
    "max": [
-    129.9281463623047,
+    123.85504913330078,
     873.7290649414062,
-    -82.9637222290039
+    -89.71366882324219
    ]
   },
   "TOWER_MI-24678/mi-gearbox.glb": {
-   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-10-v1.step",
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-11.step",
    "split": "mi-gearbox",
-   "hash": "d0c5118814fea487e2801cb5654504b0ca75ab740f5bd90e0a229945fa331ad8",
+   "hash": "e5138bfd8e871a255ec7c51c5c66626c089c01a28129c64896a2a695dd4501c7",
    "bytes": 324872,
    "triangles": 11788,
    "min": [
@@ -1896,9 +1930,9 @@
    ]
   },
   "TOWER_MI-24678/mi-head-floor.glb": {
-   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-10-v1.step",
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-11.step",
    "split": "mi-head-floor",
-   "hash": "8d7830bc80a6fe47a9d4ebf1b9aa8afb4830213775844fdd251e1d21248426de",
+   "hash": "684ab013e54c42cf3886924d238d56113647507e92e55d35acc23a161f7cf7f1",
    "bytes": 260624,
    "triangles": 8456,
    "min": [
@@ -1930,11 +1964,11 @@
    ]
   },
   "TOWER_MI-24678/mi-housing.glb": {
-   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-10-v1.step",
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-11.step",
    "split": "mi-housing",
-   "hash": "8f9bb92c8b0f0115b8e7cb02004d49a20d0ec73d6201522c876651dc94798866",
-   "bytes": 209612,
-   "triangles": 7088,
+   "hash": "85ef3d3bc8c8279cfbd879a2617329e60c0cc831b26459bedff2cd6a1d76c037",
+   "bytes": 209852,
+   "triangles": 7096,
    "min": [
     -184,
     838.739990234375,
@@ -1947,43 +1981,43 @@
    ]
   },
   "TOWER_MI-24678/mi-inner-ring.glb": {
-   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-10-v1.step",
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-11.step",
    "split": "mi-inner-ring",
-   "hash": "8ed6275c443f7419c0d739ef4bcbdb1177a8f8f5841350709c027c5978543517",
-   "bytes": 134864,
+   "hash": "47b01ed2bf7d461a22539adfeca404ec6da1a7c109d933774b068c89566ef0b5",
+   "bytes": 134804,
    "triangles": 4584,
    "min": [
-    -132.99664306640625,
+    -133,
     866.739990234375,
-    -132.99664306640625
+    -133
    ],
    "max": [
-    132.99664306640625,
+    133,
     871.739990234375,
-    132.99664306640625
+    133
    ]
   },
   "TOWER_MI-24678/mi-lens-support.glb": {
-   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-10-v1.step",
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-11.step",
    "split": "mi-lens-support",
-   "hash": "69a3444393f280318852791054a009b168d83a32010ed91a0e64e4d3228a3f80",
-   "bytes": 106640,
-   "triangles": 3384,
+   "hash": "7faa3b2d5c2af0e1677fde321b4653ef2af115a696c37ceae33b6d0ddc34dd8c",
+   "bytes": 106384,
+   "triangles": 3376,
    "min": [
-    -64.37115478515625,
-    657.739990234375,
-    69.67855072021484
+    -64.38069915771484,
+    649.239990234375,
+    69.68077087402344
    ],
    "max": [
-    64.39024353027344,
-    706.239990234375,
-    109.00232696533203
+    64.38069915771484,
+    697.739990234375,
+    109
    ]
   },
   "TOWER_MI-24678/mi-limit-sensors.glb": {
-   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-10-v1.step",
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-11.step",
    "split": "mi-limit-sensors",
-   "hash": "ff15b65f64b99290a78624c0ff2cd6873d1cd7491b48ea0c6fc946aa74746e96",
+   "hash": "a1de2bcc9663200171087d4c36d217c4cb7053379a3a9e1994c77dea14325036",
    "bytes": 150036,
    "triangles": 4664,
    "min": [
@@ -1994,15 +2028,15 @@
    "max": [
     101.46524047851562,
     401.739990234375,
-    105.3079833984375
+    106.58911895751953
    ]
   },
   "TOWER_MI-24678/mi-main-tube.glb": {
    "source": "TOWER_MI-24678/mi-main-tube-mod.step",
    "split": "mi-main-tube",
-   "hash": "d125342bc9a3975ad1564af111e00865eae27d3713489989ad5b7d1506cbaf0d",
-   "bytes": 126436,
-   "triangles": 4552,
+   "hash": "636e85976ba71d87e15511ffa6ff34a07520514c96d3fe30a7d23fb5c3b26d2a",
+   "bytes": 135508,
+   "triangles": 4840,
    "min": [
     -184,
     243.74000549316406,
@@ -2015,9 +2049,9 @@
    ]
   },
   "TOWER_MI-24678/mi-motor-deck.glb": {
-   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-10-v1.step",
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-11.step",
    "split": "mi-motor-deck",
-   "hash": "e35816715daa515aef9696f1fc070b5f42bbd917772b46c4127d21035335f0b0",
+   "hash": "e8a351770646b986fa100b546e7667b8d04e63da376da93cfb51190b2154d1fc",
    "bytes": 136536,
    "triangles": 4696,
    "min": [
@@ -2032,11 +2066,11 @@
    ]
   },
   "TOWER_MI-24678/mi-motor.glb": {
-   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-10-v1.step",
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-11.step",
    "split": "mi-motor",
-   "hash": "16c420f3f5c34c320674d7e1f49971c794ead6e2593192f464c975968deb2536",
-   "bytes": 484316,
-   "triangles": 15830,
+   "hash": "9053440daccb9ad2e2319e8c67288c373b0283d5916db611e8fc292399cb7edd",
+   "bytes": 485248,
+   "triangles": 15869,
    "min": [
     -30.100000381469727,
     266.8999938964844,
@@ -2066,26 +2100,26 @@
    ]
   },
   "TOWER_MI-24678/mi-pane.glb": {
-   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-10-v1.step",
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-11.step",
    "split": "mi-pane",
-   "hash": "6d07827bc4c2e7e8ba1c7c95b3ec78076f807e0d46e1b1b68bf8c18b60f40ca3",
-   "bytes": 1608,
+   "hash": "737ac9a1c70baa1522537442d9ad090a6be2ea532d02bebb7901f769f65f5b4e",
+   "bytes": 1604,
    "triangles": 12,
    "min": [
-    -83.84418487548828,
+    -83.81999969482422,
     972.9199829101562,
-    -218.07073974609375
+    -218.0614471435547
    ],
    "max": [
-    83.79625701904297,
+    83.81999969482422,
     1140.56005859375,
-    -214.05215454101562
+    -214.0614471435547
    ]
   },
   "TOWER_MI-24678/mi-post.glb": {
-   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-10-v1.step",
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-11.step",
    "split": "mi-post",
-   "hash": "f3d5632b9461c3f14419124b47561f10c35ce9ba145cf5ee0eb8a1f8417d90af",
+   "hash": "b99e7f928c3702b976c028cce232e4a97bcca906bb23a921f60615c880191186",
    "bytes": 60976,
    "triangles": 2064,
    "min": [
@@ -2117,28 +2151,28 @@
    ]
   },
   "TOWER_MI-24678/mi-roof.glb": {
-   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-10-v1.step",
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-11.step",
    "split": "mi-roof",
-   "hash": "3a6d59fb5088d492ef9536879a4bffaab7b1f5984175d14c418ec9127ccfc564",
-   "bytes": 6080,
+   "hash": "7512e8a0ac3a57514ef950657f4866c8a92bd9fde3ce6a6cb9cd9a9d901e26a1",
+   "bytes": 6076,
    "triangles": 164,
    "min": [
-    -207.32318115234375,
+    -207.2376708984375,
     1084.9869384765625,
-    -207.56813049316406
+    -207.568115234375
    ],
    "max": [
-    207.44786071777344,
+    207.48297119140625,
     1199.1201171875,
     208.3446044921875
    ]
   },
   "TOWER_MI-24678/mi-rot-tube.glb": {
-   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-10-v1.step",
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-11.step",
    "split": "mi-rot-tube",
-   "hash": "5f8ebee98f3fea0710c7d591f510a79bde2265c01d808dadc7b65b5ee705cc66",
-   "bytes": 175752,
-   "triangles": 6088,
+   "hash": "0ac06560cd6d0e9fb42369762b9e65fa9e2e71fc151bcc538a54fb35b6241f22",
+   "bytes": 164424,
+   "triangles": 5736,
    "min": [
     -101.5,
     408.739990234375,
@@ -2151,28 +2185,28 @@
    ]
   },
   "TOWER_MI-24678/mi-skirt.glb": {
-   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-10-v1.step",
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-11.step",
    "split": "mi-skirt",
-   "hash": "b73d82f663e95f9971ce6a19fae784d888390a1599a40c055987977d713da3be",
-   "bytes": 91528,
+   "hash": "1df2d3f80271d3783b6460c5a4c75ebe96474730988e651da4249c3acacaf8e2",
+   "bytes": 91520,
    "triangles": 3328,
    "min": [
     -197,
     823.739990234375,
-    -196.32894897460938
+    -196.3271484375
    ],
    "max": [
     197,
     873.739990234375,
-    196.32894897460938
+    196.3271484375
    ]
   },
   "TOWER_MI-24678/mi-tube-disc.glb": {
-   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-10-v1.step",
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-11.step",
    "split": "mi-tube-disc",
-   "hash": "8981dfae6357ee4ec3ca7a13b0825c673443bb0dbbedfe1a6dac6364ee5487ae",
-   "bytes": 233632,
-   "triangles": 7574,
+   "hash": "e44bc5f5f3a453acfd1f41597b405694fae3c8c4f9e6dfa3cd8498673667dd8b",
+   "bytes": 233752,
+   "triangles": 7578,
    "min": [
     -101.5,
     401.739990234375,
@@ -2185,54 +2219,54 @@
    ]
   },
   "TOWER_MI-24678/mi-v-ring.glb": {
-   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-10-v1.step",
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-11.step",
    "split": "mi-v-ring",
-   "hash": "48f324c22a501b7a65def0d1d06e5da8ea785dc666ac13a43c70fd7547876587",
+   "hash": "36ee56f586f8b5737bde7f297b8faece3f1236ded16793ab55c46e46e215ee17",
    "bytes": 30164,
    "triangles": 1080,
    "min": [
-    -175.91920471191406,
+    -175.36724853515625,
     865.739990234375,
-    -175.91920471191406
+    -175.36724853515625
    ],
    "max": [
-    175.91920471191406,
+    175.36724853515625,
     873.739990234375,
-    175.91920471191406
+    175.36724853515625
    ]
   },
   "TOWER_MI-24678/mi-window-frame.glb": {
-   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-10-v1.step",
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-11.step",
    "split": "mi-window-frame",
-   "hash": "d0b05bf341a02d2fdfb299b9b6fbac967dd59f373c8a2e3bc989c1c17dba7900",
-   "bytes": 53508,
-   "triangles": 1656,
+   "hash": "677d93f382f084bea9ae6300c0ac7af63b3142e074090bddfa4dc382bdcd21ae",
+   "bytes": 53328,
+   "triangles": 1650,
    "min": [
-    -146.1912384033203,
+    -146.17430114746094,
     915.6517944335938,
-    -220.07308959960938
+    -220.0614471435547
    ],
    "max": [
-    146.15736389160156,
+    146.17430114746094,
     1177.9327392578125,
-    -151.7294464111328
+    -151.74546813964844
    ]
   },
   "TOWER_MI-24678/mi-window-seat.glb": {
-   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-10-v1.step",
+   "source": "TOWER_MI-24678/sw-mi-00024678-2026-12-11.step",
    "split": "mi-window-seat",
-   "hash": "b733807fa72a9768cd586dac0246786d3970d125573e9f79a70d0e071094c524",
-   "bytes": 35360,
+   "hash": "c16877b30aa2520683db755c21c7cd6d7a380f598c5ccf4f0c0dc5204364c4d5",
+   "bytes": 35328,
    "triangles": 1120,
    "min": [
-    -96.02374267578125,
+    -96,
     960.739990234375,
-    -214.0720977783203
+    -214.0614471435547
    ],
    "max": [
-    95.97659301757812,
+    96,
     1152.739990234375,
-    -211.05079650878906
+    -211.0614471435547
    ]
   },
   "TOWER_OPTICS_SCAN/scan-camera-lens-light.glb": {

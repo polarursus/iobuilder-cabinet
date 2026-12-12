@@ -88,10 +88,10 @@ Wiring.siteParts.fit = (function () {
     },
     // The mantle openings filled and sealed round their stubs: an EPDM grommet in the hole and a
     // printed saddle flange outside on the tube (supply blue, return red).
-    ...[['supply', S.ports.hose, 60, 50, 'pps-supply', blue], ['return', rp, 55, 40, 'pps-return', '#c0504d']].map(([name, port, hole, stub, mat, col]) => ({
+    ...[['supply', S.ports.hose, 'pps-supply', blue], ['return', rp, 'pps-return', '#c0504d']].map(([name, port, mat, col]) => [name, port, port.tower.hole, port.tower.stubOut, mat, col]).map(([name, port, hole, stub, mat, col]) => ({
       id: `fit-${name}-seal`, group: 'tower', moves: 'stationary', material: mat, colour: col, kicker: 'Fitted into the new tower',
       label: `${name === 'supply' ? 'Supply' : 'Return'} opening D${2 * hole} filled and sealed round its D${2 * stub} stub`,
-      dims: `EPDM grommet D${2 * stub}/D${2 * hole} through the 10 mm wall and a printed saddle flange 3 mm on the tube round it (${2 * hole + 40} mm), at Y ${port.towerY}; sizes are placeholders`,
+      dims: `EPDM grommet D${2 * stub}/D${2 * hole} through the 10 mm wall and a printed saddle flange 3 mm on the tube round it (${2 * hole + 40} mm; the two flanges are one print, the openings 19 mm apart), at Y ${port.towerY}; sizes are placeholders`,
       prims: [
         { pipe: { rIn: stub, rOut: hole, a: [0, port.towerY, 172], b: [0, port.towerY, 186], material: 'epdm' } },
         { ring: { rIn: S.mi.tubeR, rOut: S.mi.tubeR + 3, y0: port.towerY - hole - 20, y1: port.towerY + hole + 20, phi: [-26, 52], cuts: [{ y0: port.towerY - stub, y1: port.towerY + stub, gap: [-16, 16] }] } }
@@ -106,8 +106,11 @@ Wiring.siteParts.fit = (function () {
     {
       id: 'fit-lining-tube', group: 'tower', moves: 'stationary', material: 'foam-black', colour: '#2c2e31', kicker: 'Lining',
       label: 'Main tube lining, 19 mm self-adhesive rubber foam',
-      dims: `r 155..174, ${Y(243.7, 798.7)} (the base ring to the ring channel); cut out round the return channel down to the base ring, its inlet (+-22 deg, ${Y(243.7, 522)}), the inline duct (+-34 deg, ${Y(563.7, 723.7)}) and the Y branch (+-45 deg, ${Y(723.7, 798.7)}); 0.52 m2`,
-      prims: [{ ring: { rIn: 155, rOut: 174, y0: yn(243.7), y1: yn(798.7), cuts: [{ y0: yn(243.7), y1: yn(522), gap: [-22, 22] }, { y0: yn(563.7), y1: yn(723.7), gap: [-34, 34] }, { y0: yn(723.7), y1: yn(798.7), gap: [-45, 45] }] } }]
+      dims: `r 155..174, ${Y(243.7, 278.7)} under the cable buffer and ${Y(318.7, 798.7)} over it up to the manifold; cut out round the return collector's stub (+-25 deg, ${Y(593.7, 703.7)}) and round the supply stub and its split (+-45 deg, ${Y(710.7, 798.7)}); about 0.5 m2`,
+      prims: [
+        { ring: { rIn: 155, rOut: 174, y0: yn(243.7), y1: yn(278.7) } },
+        { ring: { rIn: 155, rOut: 174, y0: yn(318.7), y1: yn(798.7), cuts: [{ y0: yn(593.7), y1: yn(703.7), gap: [-25, 25] }, { y0: yn(710.7), y1: yn(798.7), gap: [-45, 45] }] } }
+      ]
     },
     {
       id: 'fit-lining-head', group: 'head', moves: 'rotating', material: 'foam-black', colour: '#2c2e31', kicker: 'Lining',
@@ -123,7 +126,7 @@ Wiring.siteParts.fit = (function () {
     },
     {
       id: 'fit-return-stub', group: 'tower', moves: 'stationary', material: 'powder-white', colour: '#e4edf6', kicker: 'Fitted into the new tower',
-      label: 'Return stub D80 x 2 in the moved D110 return opening (placeholder, as assembly 4)',
+      label: `Return stub D${2 * rp.tower.stubOut} in the moved D${2 * rp.tower.hole} return opening (placeholder)`,
       dims: `D${2 * rp.tower.stubOut} x ${rp.tower.stubOut - rp.tower.stubIn} at Y ${rp.towerY}, r 168..${rp.tower.end} (${rp.tower.end - S.mi.tubeR} mm out of the main tube); the return conduit slides over it; how it is held and sealed in the opening is open`,
       prims: [{ pipe: { rIn: rp.tower.stubIn, rOut: rp.tower.stubOut, a: [0, rp.towerY, 168], b: [0, rp.towerY, rp.tower.end] } }]
     }
@@ -214,7 +217,7 @@ Wiring.siteParts.fit = (function () {
   });
   if (!pcs.length) list.push({
     id: 'fitgen-supply-stub', group: 'tower', moves: 'stationary', material: 'pps-supply', colour: blue, kicker: 'Evolved air fitting',
-    label: 'Supply stub D100 x 2 (blue ASA) through the D120 opening, the hose slides on it',
+    label: `Supply stub D${2 * hp.tower.stubOut} through the D${2 * hp.tower.hole} opening, the hose slides on it`,
     dims: `D${2 * hp.tower.stubOut} x ${hp.tower.stubOut - hp.tower.stubIn} at Y ${hp.towerY}, r 170..${hp.tower.end}; the riser's socket takes it inside the lining`,
     prims: [{ pipe: { rIn: hp.tower.stubIn, rOut: hp.tower.stubOut, a: [0, hp.towerY, 170], b: [0, hp.towerY, hp.tower.end] } }]
   });

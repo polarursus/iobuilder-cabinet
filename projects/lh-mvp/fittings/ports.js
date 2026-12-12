@@ -7,9 +7,11 @@
 //   zone:   { y: [y0, y1], r: [r0, r1], phi? } a region the duct ends in, any shape
 'use strict';
 
+const ST = require('./stubs.js');
+
 module.exports = [
-  // Hose stub D100 x 2 in the main tube's D120 supply opening (MI), with its EPDM grommet.
-  { id: 'supply-in', frame: 'stationary', role: 'inlet', centre: [0, 623.7, 174], normal: [0, 0, -1], shape: { kind: 'circle', d: 96 } },
+  // Hose stub in the main tube's moved supply opening (fittings/stubs.js), with its EPDM grommet.
+  { id: 'supply-in', frame: 'stationary', role: 'inlet', centre: [0, ST.supply.y, 174], normal: [0, 0, -1], shape: { kind: 'circle', d: 2 * ST.supply.rIn } },
   // The bearing housing's two window-side kidneys, entered from below (housing Y 838.7..872.7).
   { id: 'housing-kidneys', frame: 'stationary', role: 'outlet', y: 838.7, normal: [0, 1, 0], shape: { kind: 'arcs', r0: 144, r1: 159, arcs: [[131, 177], [183, 229]] } },
   // The head floor's six kidneys over them (head floor Y 873.7..881.7): over the +-95 deg travel
@@ -23,7 +25,8 @@ module.exports = [
   // lens support (657.7), blowing down along the body.
   { id: 'camera-jet', frame: 'rotating', role: 'outlet', normal: [0, -1, 0], shape: { kind: 'zone', y: [590, 650], r: [70, 92] } },
   // Return: in at the tower bottom (the user: the air goes from below), out through the conduit
-  // stub D80 x 2 in the moved D110 return opening (Metal Industry proposal, air2-return-up).
+  // stub in the moved return opening (fittings/stubs.js); the cable buffer ring (r 135..169,
+  // Y 278.7..318.7) stands over the bottom.
   { id: 'return-in', frame: 'stationary', role: 'inlet', normal: [0, -1, 0], shape: { kind: 'zone', y: [244, 300], r: [110, 155] } },
-  { id: 'return-out', frame: 'stationary', role: 'outlet', centre: [0, 455, 174], normal: [0, 0, 1], shape: { kind: 'circle', d: 76 } }
+  { id: 'return-out', frame: 'stationary', role: 'outlet', centre: [0, ST.ret.y, 174], normal: [0, 0, 1], shape: { kind: 'circle', d: 2 * ST.ret.rIn } }
 ];

@@ -122,25 +122,25 @@ Wiring.fitgenParts = [
  {
   "id": "return-collector",
   "problem": "return",
-  "design": "return-s1",
+  "design": "return-s2",
   "frame": "stationary",
   "file": "TOWER_FITGEN/return-collector.glb",
   "bbox": [
    [
-    -52.2,
-    253.7,
-    112.9
+    -54.4,
+    261.2,
+    95.1
    ],
    [
-    53.6,
-    494.5,
-    175
+    54.2,
+    678.2,
+    174.6
    ]
   ],
   "q": 40,
-  "dp": 38.4,
-  "pieces": 1,
-  "length": 230
+  "dp": 36.2,
+  "pieces": 2,
+  "length": 417
  }
 ];
 Wiring.fitgenLaw = {
@@ -164,13 +164,13 @@ Wiring.fitgenLaw = {
   }
  },
  "return": {
-  "design": "return-s1",
+  "design": "return-s2",
   "inlet": [
-   0.7,
-   253.993,
-   133.2
+   -3.5,
+   261.309,
+   115
   ],
-  "half": 53.1
+  "half": 51.1
  },
  "kidneys": {
   "q": 40,
@@ -305,18 +305,18 @@ Wiring.fitgenPieces = [
   "frame": "stationary",
   "colour": "#2f6db5",
   "material": "pps-supply",
-  "note": "D100 x 2 stub through the D120 opening (EPDM grommet), split into the two branches",
+  "note": "D80 stub through the D100 opening (EPDM grommet), split into the two branches",
   "file": "TOWER_FITGEN/pieces/supply-y.glb",
   "bbox": [
    [
-    -95.4,
-    572.5,
-    88.8
+    -61.2,
+    707.4,
+    114.3
    ],
    [
-    95.4,
-    681,
-    209.3
+    61.2,
+    813.8,
+    210.4
    ]
   ]
  },
@@ -325,18 +325,18 @@ Wiring.fitgenPieces = [
   "frame": "stationary",
   "colour": "#2f6db5",
   "material": "pps-supply",
-  "note": "right branch, piece 1: 182 mm, a sleeve at its lower end",
+  "note": "right branch, piece 1: 163 mm, a sleeve at its lower end",
   "file": "TOWER_FITGEN/pieces/supply-right-1.glb",
   "bbox": [
    [
-    29.5,
-    582.7,
-    -16.6
+    30.1,
+    697.2,
+    -24.6
    ],
    [
-    152.7,
-    714.1,
-    145.5
+    149.7,
+    815.1,
+    144.6
    ]
   ]
  },
@@ -345,18 +345,18 @@ Wiring.fitgenPieces = [
   "frame": "stationary",
   "colour": "#2f6db5",
   "material": "pps-supply",
-  "note": "right branch, piece 2: 170 mm, a sleeve at its lower end",
+  "note": "right branch, piece 2: 151 mm, a sleeve at its lower end",
   "file": "TOWER_FITGEN/pieces/supply-right-2.glb",
   "bbox": [
    [
-    86.2,
-    650,
-    -113.4
+    85.8,
+    697.9,
+    -113.6
    ],
    [
-    164.3,
-    825,
-    32.1
+    165,
+    824.8,
+    29.8
    ]
   ]
  },
@@ -365,18 +365,18 @@ Wiring.fitgenPieces = [
   "frame": "stationary",
   "colour": "#2f6db5",
   "material": "pps-supply",
-  "note": "left branch, piece 1: 182 mm, a sleeve at its lower end",
+  "note": "left branch, piece 1: 163 mm, a sleeve at its lower end",
   "file": "TOWER_FITGEN/pieces/supply-left-1.glb",
   "bbox": [
    [
-    -152.7,
-    582.7,
-    -16.6
+    -149.7,
+    697.2,
+    -24.6
    ],
    [
-    -29.5,
-    714.1,
-    145.5
+    -30.1,
+    815.1,
+    144.6
    ]
   ]
  },
@@ -385,18 +385,18 @@ Wiring.fitgenPieces = [
   "frame": "stationary",
   "colour": "#2f6db5",
   "material": "pps-supply",
-  "note": "left branch, piece 2: 170 mm, a sleeve at its lower end",
+  "note": "left branch, piece 2: 151 mm, a sleeve at its lower end",
   "file": "TOWER_FITGEN/pieces/supply-left-2.glb",
   "bbox": [
    [
-    -164.3,
-    650,
-    -113.4
+    -165,
+    697.9,
+    -113.6
    ],
    [
-    -86.2,
-    825,
-    32.1
+    -85.8,
+    824.8,
+    29.8
    ]
   ]
  },
@@ -429,14 +429,14 @@ Wiring.fitgenPieces = [
   "file": "TOWER_FITGEN/pieces/supply-air.glb",
   "bbox": [
    [
-    -151.5,
-    574.1,
-    -111.6
+    -147.8,
+    702.2,
+    -111.8
    ],
    [
-    151.5,
+    147.8,
     825.8,
-    211.4
+    212.2
    ]
   ]
  },
@@ -545,18 +545,18 @@ Wiring.fitgenPieces = [
   "frame": "stationary",
   "colour": "#c0392b",
   "material": "pps-return",
-  "note": "return collector from the tower bottom with its D80 x 2 stub out through the D110 opening (EPDM grommet)",
+  "note": "return collector from the tower bottom with its D62 stub out through the D82 opening (EPDM grommet)",
   "file": "TOWER_FITGEN/pieces/return-collector.glb",
   "bbox": [
    [
-    -52.3,
-    253.9,
-    112.9
+    -54.5,
+    261.1,
+    95.1
    ],
    [
-    53.5,
-    495.4,
-    214.1
+    54.3,
+    679.8,
+    210.4
    ]
   ]
  }
@@ -565,26 +565,26 @@ Wiring.fitgenHoles = [
  {
   "part": "supply-right-1",
   "what": "D4.5 through the main tube, M4 screw from outside into a heat-set insert",
-  "y": 647.7,
-  "phi": 57.5
+  "y": 749.4,
+  "phi": 52.6
  },
  {
   "part": "supply-right-2",
   "what": "D4.5 through the main tube, M4 screw from outside into a heat-set insert",
-  "y": 743,
-  "phi": 110.7
+  "y": 752,
+  "phi": 109.9
  },
  {
   "part": "supply-left-1",
   "what": "D4.5 through the main tube, M4 screw from outside into a heat-set insert",
-  "y": 647.7,
-  "phi": 302.5
+  "y": 749.4,
+  "phi": 307.4
  },
  {
   "part": "supply-left-2",
   "what": "D4.5 through the main tube, M4 screw from outside into a heat-set insert",
-  "y": 743,
-  "phi": 249.3
+  "y": 752,
+  "phi": 250.1
  },
  {
   "part": "supply-manifold",
@@ -643,7 +643,7 @@ Wiring.fitgenHoles = [
  {
   "part": "return-collector",
   "what": "D4.5 through the main tube, M4 screw from outside into a heat-set insert",
-  "y": 366,
+  "y": 472,
   "phi": 359.9
  }
 ];

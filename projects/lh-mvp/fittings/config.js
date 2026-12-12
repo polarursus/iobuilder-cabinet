@@ -12,8 +12,8 @@ module.exports = {
   box: { x: [-220, 220], y: [228, 1204], z: [-224, 220] },
   // Parts that stay, by frame (Wiring.siteParts ids; the scans with the lifts of tower-poc.js).
   keep: {
-    stationary: ['mi-base-plate', 'mi-base-ring', 'mi-main-tube', 'mi-motor-deck', 'mi-post', 'mi-gearbox', 'mi-motor', 'mi-limit-sensors', 'mi-bearing', 'mi-housing'],
-    rotating: ['mi-tube-disc', 'mi-rot-tube', 'mi-camera-holder', 'mi-lens-support', 'mi-inner-ring', 'mi-v-ring', 'mi-floor-plate', 'mi-head-floor', 'mi-skirt', 'mi-head-tube', 'mi-roof', 'mi-rain-hood', 'mi-window-frame', 'mi-window-seat', 'mi-pane', 'mount3-mirror-mount', 'scan-camera-lens', 'scan-mirror']
+    stationary: ['mi-base-plate', 'mi-base-ring', 'mi-main-tube', 'mi-motor-deck', 'mi-post', 'mi-gearbox', 'mi-motor', 'mi-limit-sensors', 'mi-cable-buffer', 'mi-bearing', 'mi-housing'],
+    rotating: ['mi-tube-disc', 'mi-rot-tube', 'mi-cable-bracket', 'mi-camera-holder', 'mi-lens-support', 'mi-inner-ring', 'mi-v-ring', 'mi-floor-plate', 'mi-head-floor', 'mi-skirt', 'mi-head-tube', 'mi-roof', 'mi-rain-hood', 'mi-window-frame', 'mi-window-seat', 'mi-pane', 'mount3-mirror-mount', 'scan-camera-lens', 'scan-mirror']
   },
   // Open scans flooded layer by layer across Y (as tower-sim.js does).
   slices: { 'scan-camera-lens': 1 },

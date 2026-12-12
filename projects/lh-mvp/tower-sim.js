@@ -54,8 +54,8 @@ Wiring.siteSim = (function () {
     yTop: 798.7,
     mlTop: 968
   };
-  const sp = { y: S.ports.hose.towerY, rIn: S.ports.hose.tower.stubIn, rOut: S.ports.hose.tower.stubOut, end: S.ports.hose.tower.end, hole: 60 };
-  const rp = { y: S.ports.conduit.towerY, rIn: S.ports.conduit.tower.stubIn, rOut: S.ports.conduit.tower.stubOut, end: S.ports.conduit.tower.end, hole: 55 };
+  const sp = { y: S.ports.hose.towerY, rIn: S.ports.hose.tower.stubIn, rOut: S.ports.hose.tower.stubOut, end: S.ports.hose.tower.end, hole: S.ports.hose.tower.hole };
+  const rp = { y: S.ports.conduit.towerY, rIn: S.ports.conduit.tower.stubIn, rOut: S.ports.conduit.tower.stubOut, end: S.ports.conduit.tower.end, hole: S.ports.conduit.tower.hole };
   const paneIn = T.paneIn;
   // Mirror line outlet: the 12 x 140 mm slot of the cap on its cut top (tower-fit.js), drawn as a
   // 'duct' block up to the cap's top whose top faces are the slot.

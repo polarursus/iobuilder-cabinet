@@ -22,7 +22,7 @@ Wiring.site = (function () {
   // measured on the model). It stands with the base plate on its levelling nuts 40 mm over the
   // ground (anchor.tower.gap; user 2026-12-10: no plinth under it, rods with locked nuts).
   // hoodR: the rain hood's farthest vertex from the axis, the farthest point of the turning head.
-  const mi = { floor: 218.7, lens: 1056.7, supplyY: 623.7, returnY: 455, plate: 450, headR: 209.5, hoodR: 292.5, tubeR: 184 };
+  const mi = { floor: 218.7, lens: 1056.7, supplyY: 758.7, returnY: 648.7, plate: 450, headR: 209.5, hoodR: 292.5, tubeR: 184 };
   // Anchoring (user 2026-12-10): threaded rods, two nuts locked against each other under and over
   // each base plate. The nuts under it level the plate and hold it off the ground by the gap,
   // which is grouted: the tower's base plate on M20 rods in its four D24 corner holes (gap 40), the
@@ -55,30 +55,27 @@ Wiring.site = (function () {
   ac.bottom = box.h - ac.top - ac.h;
 
   // Hose (cold supply) and conduit (cables and return air): box stub height and its site X (0 =
-  // the middle of the box depth, the tower axis plane), tower stub height (on the axis plane), sizes. The hose sits above
-  // the conduit, both above the reserve with their whole stub at the box. The tower ends are the
-  // new tower's openings (tower: stub radii and the stub end's distance from the tower axis):
-  // the supply through the D120 opening on the assembly 4 inline duct's D100 x 2 stub fitted
-  // into it (tower-fit.js), the return through the D110 opening on a D80 x 2 stub (placeholder,
-  // as assembly 4's); the return opening is moved up (user 2026-12-10) to chain 455, above the
-  // bottom reserve, so the conduit runs about level and an inner channel takes the air from the
-  // tower bottom (tower-fit.js). The box ends and the run sizes (id, od) are still the D80 / D56 ones until the
-  // box side is redone for D100 / D80 (DECISIONS asm4-box-ports).
-  // Box ends from the layout study (tools/boxgen, DECISIONS box-layout-study, box-stub-order):
-  // the hose at 700 mm (enclosure 500), its axis 80 mm from the box mid depth towards the door
-  // (x), so the booster stack and the suction duct pass in front of the supply row; the conduit
-  // under it at 415 mm (enclosure 215), so the warm return stays under the cold supply all the
-  // way and the two runs never cross; in the box a return duct takes its air up the right wall
-  // and lets it out under the box top, towards the unit's intake. The box hose stub is a PPS bulkhead: coarse M88 x 4 thread through a D89
+  // the middle of the box depth, the tower axis plane), tower stub height (on the axis plane),
+  // sizes. Both run level (user 2026-12-12): the supply at Y 580 over the return at Y 470, so the
+  // warm return stays under the cold supply all the way and the two runs never cross
+  // (DECISIONS box-stub-order). The tower ends are openings moved in the main tube (tower: stub
+  // radii, the stub end's distance from the tower axis, the opening's radius): a D80 x 2.5 supply
+  // stub in a D100 opening and a D62 x 3 return stub in a D82 opening, both radial and sized to
+  // the hose and the conduit, so the two openings keep a 19 mm web (Calc/tower-2026-12-12/
+  // main_tube.py); inside, the evolved ducts take the supply up to the manifold and the return
+  // from the tower bottom (fittings/stubs.js holds the same stubs in the chain frame).
+  // The box hose stub's axis stands 80 mm from the box mid depth towards the door (x), so the
+  // booster stack and the suction path pass in front of the plate; the hose takes the 80 mm in a
+  // flat S. The box hose stub is a PPS bulkhead: coarse M88 x 4 thread through a D89
   // hole, flange outside on an EPDM gasket, a round PPS nut inside that clamps the booster seat
   // against the bare wall (user 2026-11-24 draft: no new holes in the box).
   const ports = {
     hose: {
-      id: 75, od: 105, stubIn: 37.5, stubOut: 40, flange: 54, boxY: 700, x: 80, towerY: miY(mi.supplyY),
-      tower: { stubIn: 48, stubOut: 50, end: 209.2 },
+      id: 75, od: 105, stubIn: 37.5, stubOut: 40, flange: 54, boxY: 580, x: 80, towerY: miY(mi.supplyY),
+      tower: { stubIn: 37.5, stubOut: 40, end: 210, hole: 50 },
       bulkhead: { thread: 'M88 x 4', hole: 89, flangeD: 120, flangeT: 6, nutD: 102, nutT: 12, material: 'PPS' }
     },
-    conduit: { id: 56, od: 66, stubIn: 28, stubOut: 31, flange: 43, boxY: 415, x: 0, towerY: miY(mi.returnY), tower: { stubIn: 38, stubOut: 40, end: 214 } }
+    conduit: { id: 56, od: 66, stubIn: 28, stubOut: 31, flange: 43, boxY: 470, x: 0, towerY: miY(mi.returnY), tower: { stubIn: 28, stubOut: 31, end: 210, hole: 41 } }
   };
   // Stub ends: 30 mm out of the box wall; at the tower each port's own stub end.
   const stubs = { box: box.z0 - 30, tower: { hose: ports.hose.tower.end, conduit: ports.conduit.tower.end } };

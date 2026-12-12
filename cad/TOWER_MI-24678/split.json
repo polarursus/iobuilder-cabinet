@@ -1,7 +1,7 @@
 {
  "note": "SW-MI-00024678_2026-12-10_v1.STEP of 2026-12-10 (SolidWorks, the new tower from Metal Industry, second iteration: the camera 35 mm lower, the window 15 mm lower, a shorter head with a steeper roof, the drive 19.8 mm lower with the KOFON KBG-HF-25, no motor flange) cut into its parts. Assembly frame: tower axis at x = z = 0, Y DOWN, window towards -X. Site frame: Y up, window towards -Z: x <- z, y <- -y, z <- x, lifted 358.9 mm so the base plate underside stays at Y 218.7 and the 61840 at 842.7..866.7 as in assembly 4. Its rotating parts are drawn turned 3.45 deg about the axis (the pane yawed by that, its centre 13 mm aside); transform 'head' turns them back so the window faces -Z. The gearbox and the motor are shells in the file (no solids). The file's mirror mount 3 (meshes 110-113) stands 35 mm too low, its base in the head floor; it is left out and mount3-trimmed-40.step takes its place: the same mount shortened by 40 mm (FreeCAD, Calc/tower-2026-12-10/trim.py) with its base on the head floor. Mesh indices are the occt-import-js order of the source (114 meshes). The main tube is drawn from mi-main-tube-mod.step: the file's tube with its D110 return opening moved up (the old one, centre chain 338.7, filled; the new one centred at chain 455, above the 200 mm flood reserve; Calc/tower-2026-12-10/ducts.py), a proposal to Metal Industry.",
  "sources": {
-  "mi": "sw-mi-00024678-2026-12-10-v1.step",
+  "mi": "sw-mi-00024678-2026-12-11.step",
   "mount3": "mount3-trimmed-40.step",
   "tube": "mi-main-tube-mod.step",
   "head": "mi-head-tube-mod.step",
@@ -94,9 +94,9 @@
    "source": "mi",
    "meshes": [
     1,
-    106,
-    107,
-    109
+    112,
+    113,
+    115
    ],
    "transform": "site",
    "colour": [
@@ -152,7 +152,7 @@
    "meshes": [
     31
    ],
-   "transform": "head",
+   "transform": "site",
    "colour": [
     0.72,
     0.75,
@@ -165,7 +165,7 @@
    "meshes": [
     73
    ],
-   "transform": "head",
+   "transform": "site",
    "colour": [
     0.78,
     0.8,
@@ -178,7 +178,7 @@
    "meshes": [
     74
    ],
-   "transform": "head",
+   "transform": "site",
    "colour": [
     0.24,
     0.26,
@@ -192,7 +192,7 @@
     75,
     76
    ],
-   "transform": "head",
+   "transform": "site",
    "colour": [
     0.24,
     0.26,
@@ -208,7 +208,7 @@
      79
     ]
    ],
-   "transform": "head",
+   "transform": "site",
    "colour": [
     0.3,
     0.3,
@@ -250,7 +250,7 @@
    "meshes": [
     84
    ],
-   "transform": "head",
+   "transform": "site",
    "colour": [
     0.72,
     0.75,
@@ -263,7 +263,7 @@
    "meshes": [
     86
    ],
-   "transform": "head",
+   "transform": "site",
    "colour": [
     0.15,
     0.15,
@@ -276,7 +276,7 @@
    "meshes": [
     87
    ],
-   "transform": "head",
+   "transform": "site",
    "colour": [
     0.72,
     0.75,
@@ -289,7 +289,7 @@
    "meshes": [
     88
    ],
-   "transform": "head",
+   "transform": "site",
    "colour": [
     0.89,
     0.92,
@@ -313,7 +313,7 @@
    "meshes": [
     90
    ],
-   "transform": "head",
+   "transform": "site",
    "colour": [
     0.72,
     0.75,
@@ -326,7 +326,7 @@
    "meshes": [
     91
    ],
-   "transform": "head",
+   "transform": "site",
    "colour": [
     0.72,
     0.75,
@@ -350,7 +350,7 @@
    "meshes": [
     93
    ],
-   "transform": "head",
+   "transform": "site",
    "colour": [
     0.89,
     0.92,
@@ -365,7 +365,7 @@
      94,
      102
     ],
-    105
+    111
    ],
    "transform": "site",
    "colour": [
@@ -375,13 +375,39 @@
    ]
   },
   {
+   "id": "mi-cable-buffer",
+   "source": "mi",
+   "meshes": [
+    110
+   ],
+   "transform": "site",
+   "colour": [
+    0.3,
+    0.32,
+    0.35
+   ]
+  },
+  {
+   "id": "mi-cable-bracket",
+   "source": "mi",
+   "meshes": [
+    109
+   ],
+   "transform": "site",
+   "colour": [
+    0.72,
+    0.75,
+    0.78
+   ]
+  },
+  {
    "id": "mi-floor-plate",
    "source": "mi",
    "meshes": [
     103,
-    108
+    114
    ],
-   "transform": "head",
+   "transform": "site",
    "colour": [
     0.72,
     0.75,
@@ -394,7 +420,7 @@
    "meshes": [
     104
    ],
-   "transform": "head",
+   "transform": "site",
    "colour": [
     0.75,
     0.85,

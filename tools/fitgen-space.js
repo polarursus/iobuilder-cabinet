@@ -117,7 +117,7 @@ function main() {
     section(space, f, path.join(out, `${f}-x0.png`), 'x', 0);
     section(space, f, path.join(out, `${f}-z0.png`), 'z', 0);
   });
-  [300, 455, 623.7, 760, 820, 890, 960].forEach((y) => FRAMES.forEach((f) => section(space, f, path.join(out, `${f}-y${Math.round(y)}.png`), 'y', y)));
+  [300, 648.7, 758.7, 820, 890, 960].forEach((y) => FRAMES.forEach((f) => section(space, f, path.join(out, `${f}-y${Math.round(y)}.png`), 'y', y)));
   console.log(`space built in ${((Date.now() - t0) / 1000).toFixed(1)} s, written to ${path.relative(SP.ROOT, out)}`);
 }
 

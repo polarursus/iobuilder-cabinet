@@ -1,10 +1,11 @@
 // The evolved air fittings of the lh-mvp tower as optimisation problems (tools/fitgen-run.js).
 // Chain frame, mm, phi 0 = +z (box side), 180 = the window (projects/lh-mvp/fittings/ports.js).
-//   supply: the stationary riser from the hose stub (phi 0, Y 623.7) up and round the annulus to
-//     a manifold under the bearing housing's window-side kidneys;
+//   supply: the stationary riser from the hose stub (phi 0, fittings/stubs.js) up and round the
+//     annulus to a manifold under the bearing housing's window-side kidneys;
 //   head:   the rotating gallery on the head floor over its six kidneys, the nozzle from it to
 //     the slot under the pane, and the camera branch down the free ring r 75..92 to the a9 III;
-//   return: the stationary collector from the tower bottom to the conduit stub (phi 0, Y 455).
+//   return: the stationary collector from the tower bottom to the conduit stub (phi 0,
+//     fittings/stubs.js).
 // Each problem: genes [{ id, lo, hi }], build(x) -> branches, evaluate(x, ctx) -> { f, report }.
 // The loss is at the design flow (opts.q, m3/h); penalties in Pa-equivalent.
 'use strict';
@@ -12,6 +13,7 @@
 const { branch } = require('../../../tools/fitgen/duct.js');
 const L = require('../../../tools/fitgen/loss.js');
 const C = require('../../../tools/fitgen/constraints.js');
+const ST = require('./stubs.js');
 
 const D2R = Math.PI / 180;
 const cyl = (r, phi, y) => [r * Math.sin(phi * D2R), y, r * Math.cos(phi * D2R)];
@@ -60,16 +62,16 @@ const supply = {
     const [y1, y2, y3] = sorted(g.y1, g.y2, g.y3);
     const pe = g.phiEnd * s;
     const points = [
-      cyl(174, 0, 623.7), cyl(150, 0, 623.7),
+      cyl(174, 0, ST.supply.y), cyl(150, 0, ST.supply.y),
       cyl(g.r1, f1 * pe, y1), cyl(g.r2, f2 * pe, y2), cyl(g.r3, f3 * pe, y3),
       // Up into the manifold's floor; under 798.7 it stays inside the lining (r 155).
       cyl(g.rEnd, pe, 800), cyl(g.rEnd, pe, MANIFOLD.y - MANIFOLD.halfY + 2)
     ];
     const riser = branch({
       points, wall: PRINT.wall, normal: 'radial', ends: ['open', 'open'], samples: 12,
-      // The D96 stub stays round for its first 12 mm (inside the main tube's wall and the
+      // The stub's bore stays round for its first 12 mm (inside the main tube's wall and the
       // stub's grommet), then turns flat.
-      sections: [{ at: 0, a: 48, b: 48, n: 2 }, { at: 12 / 470, a: 48, b: 48, n: 2 }, { at: 0.08, a: g.a1, b: g.b1, n: g.n1 }, { at: 0.5, a: g.a2, b: g.b2, n: g.n2 }, { at: 0.94, a: g.a3, b: g.b3, n: g.n3 }, { at: 1, a: g.a3, b: g.b3, n: g.n3 }]
+      sections: [{ at: 0, a: ST.supply.rIn, b: ST.supply.rIn, n: 2 }, { at: 12 / 470, a: ST.supply.rIn, b: ST.supply.rIn, n: 2 }, { at: 0.08, a: g.a1, b: g.b1, n: g.n1 }, { at: 0.5, a: g.a2, b: g.b2, n: g.n2 }, { at: 0.94, a: g.a3, b: g.b3, n: g.n3 }, { at: 1, a: g.a3, b: g.b3, n: g.n3 }]
     });
     const arc = [];
     for (let p = MANIFOLD.phi[0]; p <= MANIFOLD.phi[1] + 1e-9; p += 12) arc.push(cyl(MANIFOLD.r, p, MANIFOLD.y));
@@ -100,7 +102,7 @@ const supply2 = {
   id: 'supply2', frame: 'stationary',
   genes: [
     { id: 'f1', lo: 0.1, hi: 0.9 }, { id: 'f2', lo: 0.1, hi: 0.9 },
-    { id: 'y1', lo: 640, hi: 790 }, { id: 'y2', lo: 640, hi: 790 },
+    { id: 'y1', lo: 745, hi: 800 }, { id: 'y2', lo: 745, hi: 800 },
     { id: 'r1', lo: 118, hi: 145 }, { id: 'r2', lo: 118, hi: 145 },
     { id: 'a1', lo: 12, hi: 48 }, { id: 'b1', lo: 6, hi: 16 }, { id: 'n1', lo: 1.1, hi: 4 },
     { id: 'a2', lo: 12, hi: 48 }, { id: 'b2', lo: 6, hi: 16 }, { id: 'n2', lo: 1.1, hi: 4 },
@@ -115,13 +117,13 @@ const supply2 = {
     const side = (s) => {
       const PE = 128;
       const points = [
-        cyl(174, 0, 623.7), cyl(150, 0, 623.7), cyl(140, s * 14, 630),
+        cyl(174, 0, ST.supply.y), cyl(150, 0, ST.supply.y), cyl(140, s * 14, ST.supply.y + 6.3),
         cyl(g.r1, s * f1 * PE, y1), cyl(g.r2, s * f2 * PE, y2),
         cyl(g.rEnd, s * (PE - 3), 796), cyl(g.rEnd, s * PE, 812)
       ];
       return {
         points, wall: PRINT.wall, normal: 'radial', ends: ['open', 'open'], samples: 12,
-        sections: [{ at: 0, a: 48, b: 48, n: 2 }, { at: 12 / 520, a: 48, b: 48, n: 2 }, { at: 0.08, a: g.a1, b: g.b1, n: g.n1 }, { at: 0.5, a: g.a2, b: g.b2, n: g.n2 }, { at: 0.92, a: g.a3, b: g.b3, n: g.n3 }, { at: 1, a: g.a3, b: g.b3, n: g.n3 }]
+        sections: [{ at: 0, a: ST.supply.rIn, b: ST.supply.rIn, n: 2 }, { at: 12 / 320, a: ST.supply.rIn, b: ST.supply.rIn, n: 2 }, { at: 0.08, a: g.a1, b: g.b1, n: g.n1 }, { at: 0.5, a: g.a2, b: g.b2, n: g.n2 }, { at: 0.92, a: g.a3, b: g.b3, n: g.n3 }, { at: 1, a: g.a3, b: g.b3, n: g.n3 }]
       };
     };
     return { right: side(1), left: side(-1) };
@@ -243,21 +245,21 @@ const head = {
 };
 
 // ---------------------------------------------------------------------------------------------
-// Return: in at the tower bottom (a bell mouth), up to the conduit stub at phi 0, Y 455.
+// Return: in at the tower bottom (a bell mouth), up to the conduit stub at phi 0 (fittings/stubs.js).
 const ret = {
   id: 'return', frame: 'stationary',
   genes: [
     { id: 'rs', lo: 115, hi: 148 }, { id: 'ps', lo: -70, hi: 70 }, { id: 'ys', lo: 252, hi: 290 },
-    { id: 'rm', lo: 112, hi: 148 }, { id: 'pm', lo: -50, hi: 50 }, { id: 'ym', lo: 300, hi: 430 },
+    { id: 'rm', lo: 112, hi: 148 }, { id: 'pm', lo: -50, hi: 50 }, { id: 'ym', lo: 330, hi: 600 },
     { id: 'a1', lo: 15, hi: 60 }, { id: 'b1', lo: 8, hi: 18 }, { id: 'n1', lo: 1.2, hi: 4 },
     { id: 'a2', lo: 15, hi: 60 }, { id: 'b2', lo: 8, hi: 18 }, { id: 'n2', lo: 1.2, hi: 4 }
   ],
   build(x) {
     const g = named(this.genes, x);
     const br = branch({
-      points: [cyl(g.rs, g.ps, g.ys), cyl(g.rs, g.ps, g.ys + 12), cyl(g.rm, g.pm, g.ym), cyl(140, 0, 455 - 10), cyl(150, 0, 455), cyl(174, 0, 455)],
+      points: [cyl(g.rs, g.ps, g.ys), cyl(g.rs, g.ps, g.ys + 12), cyl(g.rm, g.pm, g.ym), cyl(140, 0, ST.ret.y - 10), cyl(150, 0, ST.ret.y), cyl(174, 0, ST.ret.y)],
       wall: PRINT.wall, normal: 'radial', ends: ['open', 'open'], samples: 12,
-      sections: [{ at: 0, a: g.a1 + 6, b: g.b1 + 4, n: g.n1 }, { at: 0.08, a: g.a1, b: g.b1, n: g.n1 }, { at: 0.6, a: g.a2, b: g.b2, n: g.n2 }, { at: 0.9, a: g.a2, b: g.b2, n: g.n2 }, { at: 1, a: 38, b: 38, n: 2 }]
+      sections: [{ at: 0, a: g.a1 + 6, b: g.b1 + 4, n: g.n1 }, { at: 0.08, a: g.a1, b: g.b1, n: g.n1 }, { at: 0.6, a: g.a2, b: g.b2, n: g.n2 }, { at: 0.9, a: g.a2, b: g.b2, n: g.n2 }, { at: 1, a: ST.ret.rIn, b: ST.ret.rIn, n: 2 }]
     });
     return [{ id: 'return-collector', frame: 'stationary', br, skip: [0, 30] }];
   },
