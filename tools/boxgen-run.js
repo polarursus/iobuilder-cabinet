@@ -76,10 +76,22 @@ function seeds(W, n, rnd, from) {
   const out = [];
   if (from) {
     const old = JSON.parse(fs.readFileSync(path.join(OUT, from, 'state.json'), 'utf8'));
-    Object.entries(old.cache).filter(([, e]) => e.feasible).sort((a, b) => a[1].score - b[1].score).forEach(([key]) => {
-      const x = key.split(',').map(Number);
-      if (out.length < n / 2 && !L.variant(W, x).checks.overlaps.length) out.push(x);
-    });
+    // An old layout that breaks only today's heater rule comes back with the heater moved along
+    // the floor to the first place that passes. The best of each structural family first, then
+    // the rest by score.
+    const hi = L.GENES.findIndex((g) => g.key === 'heaterX');
+    const keys = new Set();
+    const fams = new Set();
+    const ranked = Object.entries(old.cache).filter(([, e]) => e.feasible).sort((a, b) => a[1].score - b[1].score).map(([key]) => key.split(',').map(Number));
+    [true, false].forEach((firstOfFamily) => ranked.forEach((x) => {
+      if (out.length >= n / 2 || (firstOfFamily && fams.has(familyOf(x)))) return;
+      const tries = [x].concat([0.95, 0.85, 0.75].map((h) => x.map((v, i) => (i === hi ? h : v))));
+      const ok = tries.find((t) => !L.variant(W, t).checks.overlaps.length);
+      if (!ok || keys.has(keyOf(ok))) return;
+      keys.add(keyOf(ok));
+      fams.add(familyOf(x));
+      out.push(ok);
+    }));
   }
   for (let i = 0; i < 40000 && out.length < n; i++) {
     const x = L.GENES.map(() => rnd());
