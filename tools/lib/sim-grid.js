@@ -115,8 +115,9 @@ function build(opts) {
         const m = matId(step.material);
         ids.forEach((c) => { if (keep(c)) { mat[c] = m; part[c] = pid; count++; } });
       } else {
-        // One material variant per primitive, after its own wall scale.
-        (p.prims || []).forEach((spec) => {
+        // One material variant per primitive, after its own wall scale; primitives marked
+        // sim: false (details below the cell size) are drawn only.
+        (p.prims || []).filter((spec) => spec.sim !== false).forEach((spec) => {
           const t = prims.compile(spec, minT);
           const own = step.materialOf && spec.material ? step.materialOf[spec.material] : null;
           const m = matId(own || step.material, t ? t.scale : 1);

@@ -114,8 +114,9 @@ Wiring.bomTower = (function () {
     print('print-top-cap', 'Top cap ring r 165..173.5 x 30 with the channel to the floor slot, four segments', 4, 123, 'PC/ABS FR', '136 cm3 solid at 90 %'),
     print('print-port-flanges-supply', 'Supply port stub flange pair (D108) on EPDM gaskets', 2, 50, 'ASA FR', 'outside, in the sun'),
     print('print-port-flanges-return', 'Return port stub flange pair (D86) on EPDM gaskets', 2, 33, 'ASA FR', 'outside, in the sun'),
-    print('print-optics-shroud', 'Optics shroud round the light path from the lens front to the mirror and the window block, clamped on the lens (split collar, M3 screw and nut, 1 mm EPDM foam tape), its rim under the mirror edge, with gills (tower-shroud.js)', 1, 260, 'PPS-CF', 'flocked inside; one piece (175 x 192 x 236 mm fits the bed); volume from the drawn prims (1 mm voxels), not weighed'),
-    item({ id: 'flock-shroud', group: 'prints', description: 'Black flocking of the optics shroud\'s inner faces (adhesive and matt black flock, or a flocking service)', qtyPerUnit: 1, unit: 'set', responsibility: 'bought', supplier: '', unitPriceEur: 25, source: 'estimate; quote needed', note: 'user 2026-12-12: the shroud flocked inside' }),
+    print('print-optics-shroud', 'Optics shroud round the light path from the lens front to the mirror and the window block, clamped on the lens (split collar, M3 screw and nut, 1 mm EPDM foam tape), its rim under the mirror edge, saw-toothed walls, rings in the half tube, gills (tower-shroud.js)', 1, 290, 'PPS-CF', 'matt black 2K paint over a plastic primer; one piece (175 x 192 x 236 mm fits the bed), printed with the beam axis vertical; volume from the drawn prims (1 mm voxels), not weighed'),
+    item({ id: 'paint-shroud', group: 'prints', description: 'Matt black 2K spray paint for the optics shroud (RAL 9005 matt, solvent 2K with its hardener in the can), two coats inside and out', partNo: 'HORNBACH 2K PRO spray paint matt RAL 9005, 400 ml (art. 10340507)', qtyPerUnit: 1, unit: 'can', perOrder: true, responsibility: 'bought', supplier: 'HORNBACH', unitPriceEur: Math.round(NET(19.95, 0.19) * 100) / 100, stock: 'not shown (search 2026-12-13); not found on hornbach.hu', leadTime: '', source: 'search 2026-12-13: hornbach.de 19.95 EUR incl. VAT (also AT; CZ 459 CZK, RO 69.90 lei); 3.75 m2/l per coat, about 1.5 m2 per can', note: 'user 2026-12-13: paint, no flock; one can covers both shrouds (about 0.25 m2 each, two coats); cure fully (or 60 C) before fitting, so it does not outgas onto the optics' }),
+    item({ id: 'primer-shroud', group: 'prints', description: 'Plastic adhesion primer under the shroud paint (PPS: sand P400, clean with IPA, one thin coat)', partNo: 'Motip plastic primer 400 ml, transparent', qtyPerUnit: 1, unit: 'can', perOrder: true, responsibility: 'bought', supplier: 'maxiscoot.com', unitPriceEur: Math.round(NET(18.5, 0.19) * 100) / 100, stock: 'not shown (search 2026-12-13); no Hungarian listing found', leadTime: '', source: 'search 2026-12-13: maxiscoot.com 18.50 EUR incl. VAT', note: 'adhesion on PPS to try on a print offcut first' }),
     print('print-conduit-ports', 'Return conduit adapters at the box and tower stubs and the box conduit stub (D62)', 3, 100, 'ASA FR', 'replace the bought conduit fittings; outside, in the sun'),
     item({
       id: 'filament-pcabs', group: 'prints', description: 'PC/ABS FR V0 filament black 1.75 mm, 1 kg (UL 94 V-0, halogen free): the PC/ABS prints above (1.23 kg) plus 15 %',
@@ -130,8 +131,8 @@ Wiring.bomTower = (function () {
       source: '3djake.hu 2026-12-12: 16 790 HUF incl. VAT per kg', note: 'one spool covers both units'
     }),
     item({
-      id: 'filament-pps-cf', group: 'prints', description: 'Bambu Lab PPS-CF black 1.75 mm, 0.75 kg (UL 94 V-0): the optics shroud (0.34 kg) plus 15 %',
-      partNo: 'Bambu Lab PPS-CF black 0.75 kg', qtyPerUnit: 0.39, unit: 'kg', responsibility: 'bought', supplier: '3DJake (HU)',
+      id: 'filament-pps-cf', group: 'prints', description: 'Bambu Lab PPS-CF black 1.75 mm, 0.75 kg (UL 94 V-0): the optics shroud (0.38 kg) plus 15 %',
+      partNo: 'Bambu Lab PPS-CF black 0.75 kg', qtyPerUnit: 0.44, unit: 'kg', responsibility: 'bought', supplier: '3DJake (HU)',
       unitPriceEur: HUF(NET(70609, 0.27)), stock: '0 at 3DJake HU ("in stock from February 05", orderable)', leadTime: 'restock',
       source: '3djake.com 2026-11-26: 52 957 HUF incl. VAT per 0.75 kg (70 609 HUF/kg)', note: 'the other PPS-CF prints (hose bulkhead, fan mounts, duct stand-off) are in the box BOM'
     }),

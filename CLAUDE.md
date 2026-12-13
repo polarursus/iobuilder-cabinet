@@ -132,7 +132,7 @@ menu runner (it remembers the last choice; 7 = build, export, validate, run all,
 `tools/sim-export.js` voxelises the site parts (`tools/lib/voxel-prims.js`, `glb-voxel.js`,
 `sim-grid.js`; a step may take another model file such as a scan's light copy (`model`), fill a
 scan with open ends layer by layer across an axis (`fill: { slices: 1 }`), keep a box of it as
-its own part (`clip`, `id`, `label`) and set a material per primitive (`materialOf`); a `shell` step builds a thin duct
+its own part (`clip`, `id`, `label`) and set a material per primitive (`materialOf`); a site part's primitive marked `sim: false` (a detail under the cell size, such as the lh-mvp optics shroud's saw teeth and gill slats) is drawn but not voxelised; a `shell` step builds a thin duct
 from its closed air models: the air inside and a closed one-cell wall round it, `open` prims left free). The lh-mvp
 study models the box and the tower in one domain: `tower-sim.js` builds
 the box from the 3D cabinet layout (`tools/lib/sim-project.js` loads the engine modules it needs);
