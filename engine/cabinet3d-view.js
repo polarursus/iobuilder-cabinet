@@ -293,6 +293,7 @@ Wiring.cabinet3dView = (function () {
     if (Wiring.cabinet3dCut) stage.cut = Wiring.cabinet3dCut.attach(stage, container, model);
     if (Wiring.cabinet3dExplode) stage.explode = Wiring.cabinet3dExplode.attach(stage, container, model);
     if (Wiring.cabinet3dSim) stage.sim = Wiring.cabinet3dSim.attach(stage, container, model);
+    if (Wiring.cabinet3dLight) stage.light = Wiring.cabinet3dLight.attach(stage, container, model);
     if (Wiring.cabinet3dRender) stage.rendered = Wiring.cabinet3dRender.attach(stage, container, model);
     if (Wiring.cabinet3dEnvPanel) stage.envPanel = Wiring.cabinet3dEnvPanel.attach(stage, container, model);
     if (Wiring.cabinet3dWebgpu) stage.webgpu = Wiring.cabinet3dWebgpu.attach(stage, container, model);

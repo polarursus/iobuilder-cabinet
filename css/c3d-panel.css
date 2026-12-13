@@ -242,3 +242,4 @@
 /* Under the view: legends and the model status, in the app's own style */
 .c3d .c3d-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 8px; }
 .c3d .c3d-foot .c3d-cfd-legend { flex: 1 1 420px; }
+.c3d-ide .c3d-light-danger [data-light-note] { color: var(--ide-error); }

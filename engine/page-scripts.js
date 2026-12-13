@@ -111,6 +111,8 @@ Wiring.pageScripts = [
   'engine/sim-runs.js',
   'engine/cabinet3d-sim-flow.js',
   'engine/cabinet3d-sim.js',
+  'engine/ray-bvh.js',
+  'engine/cabinet3d-light.js',
   'engine/fan-geom.js',
   'engine/cabinet3d-fans.js',
   'engine/cabinet3d-explode.js',

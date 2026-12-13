@@ -19,6 +19,8 @@ window.Wiring = window.Wiring || {};
 //   motion    { axis: [x, z], sweep: degrees, period: s }: while Motion is on, the 'rotating'
 //             parts turn about the vertical axis through (x, z), across sweep and back
 //   notes     [{ title, kind, items: [text] }] for the notes panel; openItems [{ topic, text }]
+//   light     a camera window for the Sunlight view (engine/cabinet3d-light.js: pane, mirror,
+//             detector, glass, parts, models, danger, start), passed on as it is
 // Plain specs only; three.js objects come from engine/assembly-geom.js.
 Wiring.cabinet3dAssembly = (function () {
   'use strict';
@@ -126,6 +128,7 @@ Wiring.cabinet3dAssembly = (function () {
       section: sec ? { normal: T.dir(sec.normal), point: T.point(sec.point), title: sec.title || '' } : null,
       layers: S.layers || [],
       motion: S.motion || null,
+      light: S.light || null,
       notes: S.notes || []
     };
   }

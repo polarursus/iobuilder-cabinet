@@ -253,6 +253,15 @@
                   <div data-air-estimate></div>
                 </div>
               </details>
+              <details class="c3d-sec" data-sec="light" data-light-section hidden open>
+                <summary class="sec-head"><i class="mdi mdi-white-balance-sunny" aria-hidden="true"></i><span>Sunlight</span></summary>
+                <div class="sec-body">
+                  <button type="button" class="c3d-switch" data-light="toggle" aria-pressed="false" title="Sun rays into the camera window for the day and hour of the environment: yellow in, red where they reach the lens front, orange where the mirror sends them elsewhere, blue the pane's reflection"><i class="mdi mdi-flare" aria-hidden="true"></i><span>Sun rays</span></button>
+                  <div class="prow"><span class="plabel">Head <span class="mono" data-light-pan-at aria-live="polite">0 deg</span></span>
+                    <span class="pctl"><input type="range" class="c3d-range" id="c3d-light-pan" data-light="pan" min="-95" max="95" value="0" aria-label="Turn the camera head from home" title="Turn the camera head from home (while Motion is off)"></span></div>
+                  <p class="c3d-note" data-light-note aria-live="polite"></p>
+                </div>
+              </details>
               <details class="c3d-sec" data-sec="section" open>
                 <summary class="sec-head"><i class="mdi mdi-box-cutter" aria-hidden="true"></i><span>Section</span></summary>
                 <div class="sec-body c3d-cut" role="group" aria-label="Section plane" data-cut-group>

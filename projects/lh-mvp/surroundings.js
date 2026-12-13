@@ -32,6 +32,8 @@ Wiring.surroundings = (function () {
     section: { point: [0, 0, 0], normal: [-1, 0, 0], title: 'through the tower axis' },
     // Motion sweep: the rotating parts turn about the tower axis across the working sector.
     motion: { axis: [0, 0], sweep: Wiring.towerParams.sector, period: 8 },
+    // The camera window for the Sunlight view (tower-sunhood.js).
+    light: Wiring.towerSunHood.light(),
     layers: [
       { key: 'footprint', title: 'Footprint', on: true, icon: 'mdi-vector-square' },
       { key: 'people', title: 'People for scale', on: true, icon: 'mdi-human-male-female' },

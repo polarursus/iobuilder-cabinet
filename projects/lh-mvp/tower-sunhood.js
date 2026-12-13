@@ -39,6 +39,9 @@ Wiring.towerSunHood = (function () {
   const BEAM = 72;
   const LENS_FRONT = 978;
   const TO_LENS = S.M.cz - PANE_OUT + (S.plane(S.M.cz) - LENS_FRONT);
+  // The lens front under the window's axis, and its near edge towards the window.
+  const DROP = S.WIN.y - LENS_FRONT;
+  const NEAR_EDGE = S.M.cz - BEAM;
   const DEFAULTS = { length: 220, wall: 3, liner: 0.6, rc: 6, flange: { w: 12, t: 4 }, baffle: { pitch: 50, depth: 4, t: 2, from: 40 } };
   const N = 120;
   const ANG = Array.from({ length: N }, (_, i) => (i * 360) / N);
@@ -59,10 +62,13 @@ Wiring.towerSunHood = (function () {
       return { z, c, rIn: rect(hx + dIn, hy + dIn, rcIn + dIn), rOut: rect(hx + dOut, hy + dOut, o.rc + dOut) };
     };
     const mouth = half(z1);
-    // Directions from which the direct sun still reaches the lens front: a ray at slope t through
-    // the mouth (half m, the hood's length out from the pane) lands on the lens front within the
-    // beam (half BEAM) after the path TO_LENS: t (length + TO_LENS) < m + BEAM (half angles, deg).
-    const entry = { h: Math.atan((mouth[0] + BEAM) / (o.length + TO_LENS)) / D2R, v: Math.atan((mouth[1] + BEAM) / (o.length + TO_LENS)) / D2R };
+    // Directions from which the direct sun still reaches the lens front's glass (half angles,
+    // deg): by the mirror, a ray at slope t through the mouth (half m, the hood's length out from
+    // the pane) lands within the beam (half BEAM) after the path TO_LENS: t (length + TO_LENS) <
+    // m + BEAM; from above it can also pass under the mirror and fall on the lens front's near
+    // half at a steep angle (not focused, glare only): t < (m + DROP) / (NEAR_EDGE - z1).
+    const viaMirror = (m) => Math.atan((m + BEAM) / (o.length + TO_LENS)) / D2R;
+    const entry = { h: viaMirror(mouth[0]), v: Math.max(viaMirror(mouth[1]), Math.atan((mouth[1] + DROP) / (NEAR_EDGE - z1)) / D2R), focus: DANGER };
     function prims() {
       const out = [];
       // Black liner inside, the white wall round it, a saddle flange on the tube.
@@ -92,7 +98,7 @@ Wiring.towerSunHood = (function () {
     return {
       id: 'sun-hood', group: 'head', moves: 'rotating', material: 'powder-white', colour: '#eef1f4', kicker: 'Sun hood',
       label: 'Sun hood (ASA print, matt white outside, matt black inside): a flared tube in front of the window, clear of the camera\'s field',
-      dims: `from the head tube (r ${TUBE_R}) to the mouth ${d.o.length} mm out from the pane (z ${r1(d.z1)}), inner ${r1(2 * m[0])} x ${r1(2 * m[1])} mm there; walls ${CLEAR.deg} deg outside the field (${r1(FOV.h)} x ${r1(FOV.v)} deg half, 840 mm on the a9 III) and ${CLEAR.mm} mm outside the 160 mm aperture; ${d.o.wall} mm wall with a ${d.o.liner} mm black liner, ${d.nBaffles} knife-edge baffles ${d.o.baffle.depth} mm deep every ${d.o.baffle.pitch} mm, a saddle flange on the tube; the direct sun reaches the lens front only within ${r1(d.entry.h)} x ${r1(d.entry.v)} deg of the axis; the head now reaches r ${Math.round(d.reach)} (the rain hood: 292.5); about ${Math.round(d.cm3)} cm3, ${r1(d.cm3 * 1.07 / 1000)} kg in ASA; ${Yrange(r1(S.WIN.y - m[1] - d.o.wall), r1(S.WIN.y + m[1] + d.o.wall))} at the mouth`,
+      dims: `from the head tube (r ${TUBE_R}) to the mouth ${d.o.length} mm out from the pane (z ${r1(d.z1)}), inner ${r1(2 * m[0])} x ${r1(2 * m[1])} mm there; walls ${CLEAR.deg} deg outside the field (${r1(FOV.h)} x ${r1(FOV.v)} deg half, 840 mm on the a9 III) and ${CLEAR.mm} mm outside the 160 mm aperture; ${d.o.wall} mm wall with a ${d.o.liner} mm black liner, ${d.nBaffles} knife-edge baffles ${d.o.baffle.depth} mm deep every ${d.o.baffle.pitch} mm, a saddle flange on the tube; the direct sun reaches the lens front's glass only within ${r1(d.entry.h)} deg aside and ${r1(d.entry.v)} deg up of the axis (focused only within ${DANGER} deg); the head now reaches r ${Math.round(d.reach)} (the rain hood: 292.5); about ${Math.round(d.cm3)} cm3, ${r1(d.cm3 * 1.07 / 1000)} kg in ASA; ${Yrange(r1(S.WIN.y - m[1] - d.o.wall), r1(S.WIN.y + m[1] + d.o.wall))} at the mouth`,
       prims: d.prims()
     };
   }
@@ -117,10 +123,26 @@ Wiring.towerSunHood = (function () {
     const base = { group: 'head', moves: 'rotating', layer: 'light', edges: false };
     return [
       Object.assign({ id: 'light-field', colour: '#3d8bfd', alpha: 0.12, kicker: 'Camera field', label: `The camera's field (${r1(2 * FOV.h)} x ${r1(2 * FOV.v)} deg at 840 mm), from the pane out to 3 m`, dims: 'display only', prims: [frustum(PANE_OUT, PANE_OUT - 3000, [BEAM, BEAM], FOV.h, FOV.v)] }, base),
-      Object.assign({ id: 'light-entry', colour: '#f2b705', alpha: 0.14, kicker: 'Sun entry', label: `Directions from which the direct sun still reaches the lens front past the sun hood: within ${r1(d.entry.h)} x ${r1(d.entry.v)} deg of the axis (drawn from the mouth out to 1.5 m)`, dims: 'display only', prims: [frustum(d.z1, d.z1 - 1500, d.mouth, d.entry.h, d.entry.v)] }, base),
+      Object.assign({ id: 'light-entry', colour: '#f2b705', alpha: 0.14, kicker: 'Sun entry', label: `Directions from which the direct sun still reaches the lens front's glass past the sun hood: within ${r1(d.entry.h)} deg aside and ${r1(d.entry.v)} deg up of the axis (drawn from the mouth out to 1.5 m); only within ${DANGER} deg is it focused`, dims: 'display only', prims: [frustum(d.z1, d.z1 - 1500, d.mouth, d.entry.h, d.entry.v)] }, base),
       Object.assign({ id: 'light-danger', colour: '#e5484d', alpha: 0.1, kicker: 'Danger cone', label: `Danger cone: the sun within ${DANGER} deg of the axis is focused into the lens and the camera; the controller keeps the camera off it (DECISIONS sun-in-view)`, dims: 'display only', prims: [frustum(PANE_OUT, PANE_OUT - 3000, [BEAM, BEAM], DANGER, DANGER)] }, base)
     ];
   }
 
-  return { make, part, cones, FOV, DANGER, PANE_OUT, BEAM, TO_LENS, CLEAR, DEFAULTS };
+  // The window for the Sunlight view (engine/cabinet3d-light.js), assembly frame at home: the
+  // pane's outer face, the mirror's face plane and outline, the lens front, what passes the light
+  // and what stops it.
+  function light() {
+    const M = S.M;
+    return {
+      pane: { centre: [S.WIN.x, S.yn(S.WIN.y), PANE_OUT], half: [83.8, 83.8], axis: [0, 0, -1] },
+      mirror: { y0: S.yn(M.y0), k: M.k, cx: M.cx, cz: M.cz, r: M.r },
+      detector: { y: S.yn(LENS_FRONT), cx: M.cx, cz: M.cz, r: BEAM },
+      glass: ['window-pane'],
+      parts: ['sun-hood', 'optics-shroud', 'window-block', 'window-clamp-frame', 'mi-head-tube', 'mi-roof', 'mount3-mirror-mount'],
+      models: ['window-block', 'window-clamp-frame', 'window-pane', 'mi-head-tube', 'mi-roof', 'mount3-mirror-mount'],
+      danger: DANGER, start: 800, ground: 0
+    };
+  }
+
+  return { make, part, cones, light, FOV, DANGER, PANE_OUT, BEAM, TO_LENS, CLEAR, DEFAULTS };
 })();
