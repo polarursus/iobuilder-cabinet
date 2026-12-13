@@ -44,7 +44,7 @@ Wiring.bomDefaults = (function () {
   // (glass, insulation and prints are IO Builder's own work; LH supplies the camera).
   const TOWER_GROUPS = {
     metalwork: 'Tower: metalwork', glass: 'Tower: glass', lining: 'Tower: insulation', prints: 'Tower: 3D prints',
-    seals: 'Tower: seals', fasteners: 'Tower: fasteners', bonding: 'Tower: bonding', 'hose-conduit': 'Tower: hose and conduit', 'cable-belt': 'Tower: cable belt',
+    seals: 'Tower: seals', fasteners: 'Tower: fasteners', bonding: 'Tower: bonding', 'hose-conduit': 'Tower: hose and conduit', 'cable-belt': 'Tower: cable cassette',
     sensors: 'Tower: sensors and heaters', 'poc-parts': 'Tower: drive chain and optics', 'air-filter': 'Tower: air filter (proposal)'
   };
   const OWN_WORK = ['glass', 'lining', 'prints'];
@@ -263,7 +263,7 @@ Wiring.bomDefaults = (function () {
       'cable:WG8': cable(3, 'liycy4x025', { note: 'an M12 sensor cable instead if the M12 limit switches are chosen' }),
       'cable:WD3': cable(3, 'ysly2x075'),
       'cable:WD4': kit('lead of the camera supply -TB3 (tower BOM)'),
-      'cable:WG9': eur(57.66, { qty: 2, mfrPart: 'Tether Tools TetherPro CUC15RT-BLK (USB-C to USB-C, USB 3.2 Gen 1 5 Gbit/s, 4.6 m, right-angle C at the camera)', supplier: 'teamworkphoto.com (also aio.lv 58.99 EUR)', stock: 'in stock, call to confirm (search 2026-12-13)', source: 'teamworkphoto.com: 69.19 EUR incl. VAT, 57.66 EUR excl. VAT', note: 'one piece from -KF5 to the camera, no couplers (the maker rates the 4.6 m for 5 Gbit/s); in the belt it bends through about a 3.5-4 % strain range, which it is not rated for, so it is changed every six months (user 2026-12-13: 3 years first, the change in maintenance): 2 per unit = fitted plus the spare for the first change, 5 changes per unit in 3 years; P-clip clamps at both band ends and at the camera; the Orin watches the USB link (errors, resets, fall-back to USB 2) to call the change early; needs a USB-C host port on -KF5 (else the TetherPro USB-A to USB-C cable)' }),
+      'cable:WG9': eur(57.66, { qty: 2, mfrPart: 'Tether Tools TetherPro CUC15RT-BLK (USB-C to USB-C, USB 3.2 Gen 1 5 Gbit/s, 4.6 m, right-angle C at the camera)', supplier: 'teamworkphoto.com (also aio.lv 58.99 EUR)', stock: 'in stock, call to confirm (search 2026-12-13)', source: 'teamworkphoto.com: 69.19 EUR incl. VAT, 57.66 EUR excl. VAT', note: 'one piece from -KF5 to the camera, no couplers (the maker rates the 4.6 m for 5 Gbit/s); in the cassette round the gearbox it bends through about a 2-2.5 % strain range, which it is not rated for, so it is changed every six months (user 2026-12-13: 3 years first, the change in maintenance): 2 per unit = fitted plus the spare for the first change, 5 changes per unit in 3 years; P-clip clamps at both band ends and at the camera; the Orin watches the USB link (errors, resets, fall-back to USB 2) to call the change early; needs a USB-C host port on -KF5 (else the TetherPro USB-A to USB-C cable)' }),
       'cable:WD11': cable(3, 'ysly2x075'),
       'cable:WG3': kit('the leads of the booster fan; the AWG 22 extension from the wire stock'),
       'cable:WG25': kit('the lead of the fan'),

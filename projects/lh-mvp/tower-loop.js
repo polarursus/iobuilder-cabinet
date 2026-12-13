@@ -14,6 +14,9 @@ Wiring.siteParts = Wiring.siteParts || {};
 //   the return collector crosses every height of the annulus and has to end below the belt.
 // - now: between the MI motor deck and the base disc (rejected by the user 2026-12-13: on the
 //   mechanical stops and the limit sensors).
+// - gearbox (user 2026-12-14, the chosen direction): the stacked band in a stainless tray on the
+//   motor deck round the gearbox, a hub ring hanging from the base disc, the wall just inside the
+//   main tube's lining; the MI limit sensors and end stops move out of this gap.
 // MI's cable bracket and channel are left out (the layer MI cable buffer).
 Wiring.siteParts.loop = (function () {
   'use strict';
@@ -24,18 +27,21 @@ Wiring.siteParts.loop = (function () {
   if (K.space === 'helix') return helixParts(P, K);
   const D = K.design;
   const D2R = Math.PI / 180;
-  const belt = K.space === 'belt';
+  const belt = /^belt/.test(K.space);
+  // round the gearbox (user 2026-12-14): the stacked band in a tray on the motor deck
+  const gear = K.space === 'gearbox';
+  const stacked = belt || gear;
   // Chain heights. Deck: the deck's top, the disc's underside. Belt: the floor ring's top.
   const DECK = 363.9;
   const DISC = 401.7;
   // The belt's floor right above the base disc (top chain 411.7), at the tower's foot where the
   // cable conduit comes in from the box (user 2026-12-13); the return collector has to start above it.
   const BELT_Y = 418;
-  const FLOOR = belt ? 2 : 1.5;
+  const FLOOR = stacked ? 2 : 1.5;
   const base = belt ? BELT_Y : DECK + FLOOR;
   // The wall clamp's angle in the tower (phi from +Z towards +X): the box side for the belt (the
   // cables come in from the box), past the return collector for the deck.
-  const WALL_PHI = belt ? 0 : 50;
+  const WALL_PHI = stacked ? 0 : 50;
   const rIn = D.hubR + D.t / 2;
   const rOut = D.wallR - D.t / 2;
   const sweep = D.L / rOut + D.w * (D.L / rIn - D.L / rOut);
@@ -53,7 +59,7 @@ Wiring.siteParts.loop = (function () {
   const yStrip1 = yStrip0 + STRIP.h;
   const yHigh = yStrip1 + STRIP.gap + trunk.d / 2;
   const yTop = yHigh + trunk.d / 2 + 1;
-  const top = belt ? yTop : yTrunk + trunk.d / 2;
+  const top = stacked ? yTop : yTrunk + trunk.d / 2;
   const every = (pts) => pts.filter((p, i) => i % 3 === 0 || i === pts.length - 1);
   const tubeAt = (pts, yc, d) => ({ tube: { r: d / 2, curve: true, points: every(pts).map((p) => { const [x, z] = place(p); return [x, yc, z]; }) } });
   // The belt's band (user 2026-12-13): one cable at the bottom, the carrier strip in the middle
@@ -110,7 +116,7 @@ Wiring.siteParts.loop = (function () {
     }
     return { mesh: { points, faces }, colour: '#f2efe6' };
   };
-  const band = (f) => (belt ? [tubeAt(f.pts, yLow, usb.d), tubeAt(f.pts, yHigh, trunk.d), stripMesh(f.pts), clipsMesh(f.pts)] : [tubeAt(f.pts, yUsb, usb.d), tubeAt(f.pts, yTrunk, trunk.d)]);
+  const band = (f) => (stacked ? [tubeAt(f.pts, yLow, usb.d), tubeAt(f.pts, yHigh, trunk.d), stripMesh(f.pts), clipsMesh(f.pts)] : [tubeAt(f.pts, yUsb, usb.d), tubeAt(f.pts, yTrunk, trunk.d)]);
   const home = K.frames.find((f) => f.deg === 0);
   const strain = K.strain.map((s) => `${s.id.split(' (')[0]} ${s.range} % (floor ${s.floor} %)`).join(', ');
   const common = { lift: P.dz, layer: 'cable-loop', kicker: 'Cable cassette (study)' };
@@ -123,7 +129,7 @@ Wiring.siteParts.loop = (function () {
     Object.assign({
       id: 'loop-band', moves: 'flexible', colour: '#d0782b', edges: false,
       label: `Cable band in the cassette: two cables stacked on edge, ${D.L} mm`,
-      dims: `spiral r ${rIn}..${rOut} (centre line) from the hub clamp to the wall clamp, ${D.L} mm long, the winding ${D.w} of the way from out to in at home, clamps turned ${D.aIn} / ${D.aOut} deg off the tangent${formed}; over +-${K.motion.travel} deg the smallest bend radius is ${K.rMin} mm and the strain range ${strain} (loop study run ${K.run})${belt ? '; stacked: the USB at the bottom, a straight 0.3 x 10 mm 1.4310 spring steel strip on edge in the middle (the carrier: holds the band up and its shape in fast moves, the cables are changed on it), the trunk on top, held by capsule iglidur I150 clips about every 50 mm (oval in plan, 5 mm along the band, noses 3 mm past the cables, a foot on the floor)' : '; clips every 80-100 mm hold the cables together'}`,
+      dims: `spiral r ${rIn}..${rOut} (centre line) from the hub clamp to the wall clamp, ${D.L} mm long, the winding ${D.w} of the way from out to in at home, clamps turned ${D.aIn} / ${D.aOut} deg off the tangent${formed}; over +-${K.motion.travel} deg the smallest bend radius is ${K.rMin} mm and the strain range ${strain} (loop study run ${K.run})${stacked ? '; stacked: the USB at the bottom, a straight 0.3 x 10 mm 1.4310 spring steel strip on edge in the middle (the carrier: holds the band up and its shape in fast moves, the cables are changed on it), the trunk on top, held by capsule iglidur I150 clips about every 50 mm (oval in plan, 5 mm along the band, noses 3 mm past the cables, a foot on the floor)' : '; clips every 80-100 mm hold the cables together'}`,
       prims: band(home),
       morph: { degs: K.frames.map((f) => f.deg), prims: K.frames.map(band) }
     }, common)
@@ -173,6 +179,52 @@ Wiring.siteParts.loop = (function () {
         label: 'Band outer end: out through the main tube to the cable conduit',
         dims: 'from the wall clamp out through the main tube wall into the cable conduit (NW48) towards the box; the entry is a placeholder',
         prims: [{ tube: { r: trunk.d / 2, points: [[wallAt[0], yHigh, wallAt[1]], [out[0], yHigh, out[1]]] } }]
+      }, common)
+    );
+    return parts;
+  }
+  if (gear) {
+    // The cables come in through the main tube above the reserve height (chain ENTRY_Y, site
+    // ENTRY_Y + dz) on the box side and drop into the tray at the wall clamp.
+    const ENTRY_Y = 425;
+    const up = P.at(D.wallR - 6, WALL_PHI);
+    const entry = P.at(214, WALL_PHI);
+    parts.push(
+      Object.assign({
+        id: 'loop-hub', moves: 'rotating', material: 'stainless-brushed', colour: '#aeb8c2',
+        label: 'Cassette hub ring under the base disc, round the gearbox',
+        dims: `stainless ring r ${D.hubR - 3}..${D.hubR} (rolled), Y ${y(base + 1)}..${y(DISC)}, screwed to the base disc's underside on lugs, 3 mm clear of the gearbox (r 59); the band's inner end clamped on it at phi ${hubPhi} deg (home), rising through a slot in the disc. The MI home and limit sensors and the end stops stand in this gap today and move out of it (to agree with MI)`,
+        prims: [{ ring: { rIn: D.hubR - 3, rOut: D.hubR, y0: base + 1, y1: DISC } }]
+      }, common),
+      Object.assign({
+        id: 'loop-tray', moves: 'stationary', material: 'stainless-brushed', colour: '#aeb8c2',
+        label: 'Cassette tray on the motor deck: floor and wall ring, stainless',
+        dims: `2 mm 1.4301 floor ring r ${D.hubR + 1}..${D.wallR + 2.5} (sheet laser, deburred) on the deck (the deck ends at r 130, the floor reaches out to the wall), wall ring r ${D.wallR}..${D.wallR + 2.5} (rolled), Y ${y(DECK)}..${y(top + 4)}, just inside the main tube's lining (r 155); the clips' feet slide on the floor`,
+        prims: [{ ring: { rIn: D.hubR + 1, rOut: D.wallR + 2.5, y0: DECK, y1: DECK + FLOOR } }, { ring: { rIn: D.wallR, rOut: D.wallR + 2.5, y0: DECK, y1: top + 4 } }]
+      }, common),
+      Object.assign({
+        id: 'loop-clamp-hub', moves: 'rotating', material: 'stainless-brushed', colour: '#aeb8c2',
+        label: 'Band clamp on the hub ring (rubber-lined P-clips): the jackets take the pull, not the connectors',
+        dims: 'two rubber-lined stainless P-clips on a bracket at the hub clamp; a third at the camera holder 50-100 mm from the USB-C socket, with a slack loop to it',
+        prims: [{ box: [hubAt[0] - 7, hubAt[0] + 7, base, top + 2, hubAt[1] - 7, hubAt[1] + 7] }]
+      }, common),
+      Object.assign({
+        id: 'loop-clamp-wall', moves: 'stationary', material: 'stainless-brushed', colour: '#aeb8c2',
+        label: 'Band clamp at the wall (rubber-lined P-clips)',
+        dims: 'two rubber-lined stainless P-clips on a bracket at the wall clamp, where the cables drop in from the conduit entry',
+        prims: [{ box: [wallAt[0] - 7, wallAt[0] + 7, base, top + 2, wallAt[1] - 7, wallAt[1] + 7] }]
+      }, common),
+      Object.assign({
+        id: 'loop-band-riser', moves: 'rotating', colour: '#d0782b', edges: false,
+        label: 'Band inner end: up through a slot in the base disc to the rotating side',
+        dims: 'from the hub clamp up through a slot in the base disc (to cut by MI) into the camera tube, up to the camera',
+        prims: [{ tube: { r: trunk.d / 2, points: [[hubAt[0], yHigh, hubAt[1]], [hubAt[0], DISC + 20, hubAt[1]]] } }]
+      }, common),
+      Object.assign({
+        id: 'loop-band-exit', moves: 'stationary', colour: '#d0782b', edges: false,
+        label: 'Band outer end: up from the wall clamp and out through the main tube to the cable conduit',
+        dims: `from the wall clamp up beside the wall to the cable conduit's entry in the main tube at chain Y ${ENTRY_Y} (site ${y(ENTRY_Y)}, above the 200 mm reserve; a placeholder) on the box side`,
+        prims: [{ tube: { r: trunk.d / 2, curve: true, points: [[wallAt[0], yHigh, wallAt[1]], [up[0], yHigh + 8, up[1]], [up[0], ENTRY_Y - 8, up[1]], [entry[0], ENTRY_Y, entry[1]]] } }]
       }, common)
     );
     return parts;

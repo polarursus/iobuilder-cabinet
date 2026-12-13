@@ -8,7 +8,7 @@
 // +-check. The swing sets the cables' bending strain range, (d / 2) * dkappa; its floor for a band
 // of length L is (d / 2) * travel / L. Run without arguments for the menu (the last choices are
 // offered again, projects/lh-mvp/loopgen/out/.last.json). Flags: --run with --pop --gens --jobs
-// --seed --lengths 800,1000,1200,1500 --space now|free|belt|belt-lined|belt-cut --form 0|1; --check <hubR> <wallR> <L> <w> <aIn> <aOut>
+// --seed --lengths 800,1000,1200,1500 --space now|free|belt|belt-lined|belt-cut|gearbox --form 0|1; --check <hubR> <wallR> <L> <w> <aIn> <aOut>
 // [form] (one design, every frame); --helix with --pop --gens --jobs --seed (the band along a
 // helical ramp round the camera tube, tools/loopgen/helix.js); --alternatives (the loop shapes that roll through a U, in the spaces they would
 // have); --publish <run id> <L> writes the chosen length's design and its frames to
@@ -53,7 +53,12 @@ const SPACES = {
   // tube's 19 mm lining (its face at r 155): kept (wall face r 154 or less) or cut out at the
   // belt's height (wall face r 168 or less) (user 2026-12-13).
   'belt-lined': { hubR: [104, 106], wallR: [135, 154], aIn: [-10, 80], aOut: [-10, 80], t: 12.5 },
-  'belt-cut': { hubR: [104, 106], wallR: [150, 168], aIn: [-10, 80], aOut: [-10, 80], t: 12.5 }
+  'belt-cut': { hubR: [104, 106], wallR: [150, 168], aIn: [-10, 80], aOut: [-10, 80], t: 12.5 },
+  // Round the gearbox (user 2026-12-14: the cables round the gearbox, the limit sensors and the
+  // end stops moved out of the gap): a hub ring hanging from the base disc round the gearbox (r 59),
+  // its face at r 62 or more, the wall at the main tube's lining (face r 155), the band 12.5 mm
+  // thick with the clips; between the motor deck (top chain 363.9) and the disc (401.7).
+  gearbox: { hubR: [62, 72], wallR: [140, 154], aIn: [-10, 80], aOut: [-10, 80], t: 12.5 }
 };
 let SPACE = SPACES.now;
 // --form 1: the band may be formed to its home spiral (a gene 0..1, cassette.js form).
@@ -123,7 +128,7 @@ async function run(o) {
   const lengths = String(o.lengths).split(',').map(Number).filter((v) => v > 0);
   SPACE = SPACES[o.space] || SPACES.now;
   FORM = String(o.form) === '1';
-  log(`run ${id}: pop ${o.pop}, ${o.gens} generations, ${o.jobs} workers, seed ${o.seed}, travel +-${MOTION.travel} deg solved to +-${MOTION.check}, band ${T} mm thick, lengths ${lengths.join(', ')} mm, space ${o.space} (hub face r ${SPACE.hubR.join('..')}, wall face r ${SPACE.wallR.join('..')}, clamps ${SPACE.aIn.join('..')} / ${SPACE.aOut.join('..')} deg)`);
+  log(`run ${id}: pop ${o.pop}, ${o.gens} generations, ${o.jobs} workers, seed ${o.seed}, travel +-${MOTION.travel} deg solved to +-${MOTION.check}, band ${SPACE.t || T} mm thick, lengths ${lengths.join(', ')} mm, space ${o.space} (hub face r ${SPACE.hubR.join('..')}, wall face r ${SPACE.wallR.join('..')}, clamps ${SPACE.aIn.join('..')} / ${SPACE.aOut.join('..')} deg)`);
   log(`cables: ${CABLES.map((c) => `${c.id} d ${c.d} mm`).join('; ')}; strain ranges below in that order`);
   const P = pool(o.jobs);
   const out = { id, motion: MOTION, cables: CABLES, space: o.space, bounds: SPACE, lengths: [] };
