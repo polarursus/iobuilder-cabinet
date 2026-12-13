@@ -19,7 +19,7 @@ Wiring.projectRegistry = {
       "id": "lh-mvp",
       "title": "Digitize R MVP electrical box (draft)",
       "files": ["project.js", "parts.js", "site.js", "data.js", "sheets.js", "cabinet.js", "bom-tower.js", "bom-defaults.js", "schematic-pages.js",
-        "tower-params.js", "tower-shell.js", "tower-head.js", "tower-inside.js", "tower-poc.js", "tower-mi.js", "fitgen.js", "tower-shroud.js", "tower-sunhood.js", "tower-fit.js", "cassette.js", "tower-loop.js", "site-context.js",
+        "tower-params.js", "tower-shell.js", "tower-head.js", "tower-inside.js", "tower-poc.js", "tower-mi.js", "fitgen.js", "tower-shroud.js", "tower-sunhood.js", "tower-fit.js", "cassette.js", "tower-loop.js", "tower-stops.js", "site-context.js",
         "tower-sight.js", "tower-air.js", "tower-network.js", "tower-notes.js", "surroundings.js", "scenery.js", "site-climate.js"],
       "boards": [
         {
