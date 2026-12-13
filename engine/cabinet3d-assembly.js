@@ -81,6 +81,8 @@ Wiring.cabinet3dAssembly = (function () {
       b = { min: b.min.map((v) => v - r), max: b.max.map((v) => v + r) };
     } else if (spec.mesh) {
       b = boundsOf(spec.mesh.points);
+    } else if (spec.loft && Wiring.loftShape) {
+      b = Wiring.loftShape.bounds(Wiring.loftShape.prepare(spec.loft));
     } else {
       return null;
     }

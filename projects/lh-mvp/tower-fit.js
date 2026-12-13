@@ -69,7 +69,7 @@ Wiring.siteParts.fit = (function () {
       model: { file: 'TOWER_MI-24678/mi-mount3.glb' },
       kicker: 'Mirror mount (user, 2026-12-09)',
       label: 'Mirror mount ST136 mount 3 (user), shortened by 40 mm, on the new head floor',
-      dims: `${Y(881.7, 1091.7)}: horseshoe base plate 260 x 129 x 10 round the head floor opening (inner r 103), curved side walls and a middle rib up to the D80 x 5 plate that carries the mirror's boss and its clamp block; walls and rib cut 40 mm shorter (the new tower file stood it 35 mm low, through the head floor) so the base sits on the floor and the mirror centre on the window centre, and a relief of r 91 in the rib over Y ${y(936)}..${y(988)} (r 86 before; deepened 2026-12-13 for the optics shroud's collar on the lens, Calc/tower-2026-12-13/trim.py) clears the lens front by 7.5 mm; 1.44 kg in aluminium (1.92 before); metal (print rule: nothing printed holds optics)`
+      dims: `${Y(881.7, 1091.7)}: horseshoe base plate 260 x 129 x 10 round the head floor opening (inner r 103), curved side walls and a middle rib up to the D80 x 5 plate that carries the mirror's boss and its clamp block; walls and rib cut 40 mm shorter (the new tower file stood it 35 mm low, through the head floor) so the base sits on the floor and the mirror centre on the window centre, and a relief of r 86 in the rib over Y ${y(938)}..${y(986)} clears the lens front by 3 mm; 1.48 kg in aluminium (1.92 before); metal (print rule: nothing printed holds optics)`
     }),
     // Optics shroud clamped on the lens (tower-shroud.js).
     Wiring.towerShroud.part(Y),

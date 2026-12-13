@@ -8,13 +8,14 @@ window.Wiring = window.Wiring || {};
 //   cyl   { r, a: [x, y, z], b: [x, y, z] }              solid cylinder from a to b
 //   pipe  { rIn, rOut, a, b }                            hollow cylinder from a to b
 //   ring  { rIn, rOut, y0, y1, phi: [start, length], cuts: [{ y0, y1, gap: [from, to] }],
-//           slope: { deg, phi, at, whole } }
+//           slope: { deg, phi, at, whole }, step }
 //         annulus about the Y axis (rIn 0 = disc), an arc when phi is given, with openings (a
 //         cut { y0, y1, half, phi } instead of gap is straight-sided: it takes out what lies
 //         within half of the plane through the axis towards phi, on that side); with
 //         a slope the top is the plane through y1 at distance at (default rOut) from the axis
 //         towards slope.phi, falling at deg away from it: the ring stretches from y0, or moves
-//         down as a whole (whole: true, a sloped slab of the same thickness)
+//         down as a whole (whole: true, a sloped slab of the same thickness); step splits the
+//         walls into bands of that height (for a clip)
 //   plate { outline: [[u, v], ...], holes: [[[u, v], ...]], axis: 'x' | 'y' | 'z', at, t }
 //         flat outline with holes, t thick from at along the axis; (u, v) = (x, z) for 'y',
 //         (x, y) for 'z', (z, y) for 'x'
@@ -23,15 +24,24 @@ window.Wiring = window.Wiring || {};
 //   (a site item's face: the printed face of a marking, laid on its ring patches)
 //   mesh  { points: [[x, y, z], ...], faces: [[i, j, k(, l)], ...] }  triangles or quads by point
 //         index, for shapes the others cannot make (a view frustum); taken as open
-// Every geometry but tube and mesh is a closed solid; those two carry userData.open.
+//   loft  { sections, span, holes, step }  a wall about an axis along z whose section changes
+//         with z, with openings (engine/loft-shape.js)
+// Any spec may carry clip: [{ plane } | { cylY } | { cylZ }] (engine/loft-shape.js), applied after
+// rotY and move: what lies beyond is cut away and the solid left open at the cut.
+// Every geometry but tube, mesh and a clipped one is a closed solid; those carry userData.open.
 Wiring.assemblyGeom = (function () {
   'use strict';
 
   const D2R = Math.PI / 180;
   const V = (p) => new THREE.Vector3(p[0], p[1], p[2]);
 
-  function lathe(rIn, rOut, y0, y1, start, length) {
-    const pts = [[rIn, y0], [rOut, y0], [rOut, y1], [rIn, y1], [rIn, y0]].map(([r, y]) => new THREE.Vector2(r, y));
+  function lathe(rIn, rOut, y0, y1, start, length, step) {
+    // A step splits the walls into bands of that height (a clipped ring is cut on fine faces).
+    const n = step ? Math.max(1, Math.ceil((y1 - y0) / step)) : 1;
+    const up = [];
+    for (let k = 1; k < n; k++) up.push(y0 + ((y1 - y0) * k) / n);
+    const prof = [[rIn, y0], [rOut, y0], ...up.map((y) => [rOut, y]), [rOut, y1], [rIn, y1], ...up.slice().reverse().map((y) => [rIn, y]), [rIn, y0]];
+    const pts = prof.map(([r, y]) => new THREE.Vector2(r, y));
     const g = new THREE.LatheGeometry(pts, Math.max(6, Math.ceil(length / 4)), start * D2R, length * D2R);
     return length < 360 - 1e-6 ? closeEnds(g, rIn, rOut, y0, y1, start * D2R, (start + length) * D2R) : g;
   }
@@ -172,7 +182,7 @@ Wiring.assemblyGeom = (function () {
         return (r) => straightGap(c, Math.max(r, c.half))[side] + shift;
       };
       freeRanges(start, length, gaps).forEach(([a, b]) => {
-        parts.push(straighten(lathe(s.rIn, s.rOut, ya, yb, a, b - a), a, b, { a: edgeAt(a, 1), b: edgeAt(b, 0) }));
+        parts.push(straighten(lathe(s.rIn, s.rOut, ya, yb, a, b - a, s.step), a, b, { a: edgeAt(a, 1), b: edgeAt(b, 0) }));
       });
     }
     return s.slope ? parts.map((g) => slopeTop(g, s)) : parts;
@@ -239,6 +249,23 @@ Wiring.assemblyGeom = (function () {
     return g;
   }
 
+  function loftGeom(s) {
+    const LS = Wiring.loftShape;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(LS.triangles(LS.prepare(s)), 3));
+    g.computeVertexNormals();
+    return g;
+  }
+
+  function clipped(g, clips) {
+    const src = g.index ? g.toNonIndexed() : g;
+    const out = new THREE.BufferGeometry();
+    out.setAttribute('position', new THREE.Float32BufferAttribute(Wiring.loftShape.clipTriangles(src.attributes.position.array, clips), 3));
+    out.computeVertexNormals();
+    out.userData.open = true;
+    return out;
+  }
+
   function build(spec) {
     let list;
     if (spec.box) {
@@ -252,12 +279,13 @@ Wiring.assemblyGeom = (function () {
     else if (spec.plate) list = [plate(spec.plate)];
     else if (spec.tube) list = [tube(spec.tube)];
     else if (spec.mesh) list = [mesh(spec.mesh)];
+    else if (spec.loft && Wiring.loftShape) list = [loftGeom(spec.loft)];
     else list = [];
     list.forEach((g) => {
       if (spec.rotY) g.rotateY(spec.rotY * D2R);
       if (spec.move) g.translate(spec.move[0], spec.move[1], spec.move[2]);
     });
-    return list;
+    return spec.clip && spec.clip.length && Wiring.loftShape ? list.map((g) => clipped(g, spec.clip)) : list;
   }
 
   const materials = new Map();

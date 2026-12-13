@@ -1,6 +1,7 @@
 // Inside tests of the site assembly primitives (engine/assembly-geom.js specs) for a voxel grid,
 // without three.js: box, cyl, pipe, ring (phi arc, cuts by angle or straight-sided, slope),
-// plate (outline with holes) and tube (polyline or centripetal Catmull-Rom). A primitive thinner
+// plate (outline with holes), tube (polyline or centripetal Catmull-Rom) and loft
+// (engine/loft-shape.js). A primitive thinner
 // than minT across its wall is inflated about its mid-surface to minT, so a thin wall stays
 // closed for the cell-centre test (a wall at least one cell thick has a cell centre on every grid
 // line that crosses it); the returned scale is t / minT, for the conductivity of the inflated
@@ -8,6 +9,8 @@
 //   const t = compile(spec, minT); t.bounds -> { min, max } (mm); t.inside(x, y, z) -> bool;
 //   t.scale -> 1 or the inflation scale.
 'use strict';
+
+const LOFT = require('../../engine/loft-shape.js');
 
 const D2R = Math.PI / 180;
 
@@ -274,6 +277,12 @@ function compileTube(s, minT) {
   };
 }
 
+function compileLoft(s, minT) {
+  const L = LOFT.prepare(s);
+  const t = LOFT.thinnest(L);
+  return { local: LOFT.bounds(L), inside: (x, y, z) => LOFT.inside(L, x, y, z, minT), scale: minT && t < minT ? t / minT : 1 };
+}
+
 function compile(spec, minT) {
   const m = minT || 0;
   let c;
@@ -284,18 +293,21 @@ function compile(spec, minT) {
   else if (spec.ring) c = compileRing(spec.ring, m, grow || spec.ring.grow);
   else if (spec.plate) c = compilePlate(spec.plate, m, grow);
   else if (spec.tube) c = compileTube(spec.tube, m);
+  else if (spec.loft) c = compileLoft(spec.loft, m);
   else return null;
   const toLocal = rotYInverse(spec);
   const fwd = rotYForward(spec);
   const bounds = boundsOf(corners(c.local.min, c.local.max).map(fwd));
   const simple = !spec.rotY && !spec.move;
+  const own = simple ? c.inside : (x, y, z) => {
+    const p = toLocal(x, y, z);
+    return c.inside(p[0], p[1], p[2]);
+  };
+  const clips = spec.clip || [];
   return {
     bounds,
     scale: c.scale,
-    inside: simple ? c.inside : (x, y, z) => {
-      const p = toLocal(x, y, z);
-      return c.inside(p[0], p[1], p[2]);
-    }
+    inside: clips.length ? (x, y, z) => own(x, y, z) && LOFT.keptBy(clips, x, y, z) : own
   };
 }
 

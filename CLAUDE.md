@@ -175,7 +175,7 @@ collect puts the study's current ones on the index as `fingerprint`); a run whos
 
 ## 3D fans and exploded view
 
-A free device (cabinet.js `free`) with `shape: 'cylinder'` and `axis` is drawn and voxelised as a cylinder in its box (the lh-mvp booster filter, its flange and cap). A cabinet's `hoses` (cabinet.js: ref, bore d, outer od, bend radius, path through enclosure points) are drawn as round tubes along the centreline with its corners rounded (`engine/cabinet3d.js` layoutHoses; the item carries `hose` for the air model), and an `airDucts` entry with `solid: true` (a printed fitting) is drawn solid in its material instead of see-through.
+Site part primitives (engine/assembly-geom.js, the same in tools/lib/voxel-prims.js) include `loft` (a wall along z whose section changes, with partial spans and holes; engine/loft-shape.js, shared by both) and, on any primitive, `clip` (plane, vertical or horizontal cylinder; the cut is left open in the view); a ring's `step` splits its walls for a clip. A free device (cabinet.js `free`) with `shape: 'cylinder'` and `axis` is drawn and voxelised as a cylinder in its box (the lh-mvp booster filter, its flange and cap). A cabinet's `hoses` (cabinet.js: ref, bore d, outer od, bend radius, path through enclosure points) are drawn as round tubes along the centreline with its corners rounded (`engine/cabinet3d.js` layoutHoses; the item carries `hose` for the air model), and an `airDucts` entry with `solid: true` (a printed fitting) is drawn solid in its material instead of see-through.
 
 A project's `settings.view3d.fans` (project.js) draws the listed devices as axial fans in place of
 their boxes (`engine/fan-geom.js`, `engine/cabinet3d-fans.js`; the box stays the hidden picking

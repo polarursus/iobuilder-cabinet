@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-13T09:03:34.307Z",
+ "generated": "2026-12-13T10:30:34.230Z",
  "files": {
   "BG3_XCSZ13/XCSZ13_MCADID0003704_3D-CAD.glb": {
    "source": "BG3_XCSZ13/XCSZ13_MCADID0003704_3D-CAD.stp",
@@ -2085,9 +2085,9 @@
   "TOWER_MI-24678/mi-mount3.glb": {
    "source": "TOWER_MI-24678/mount3-trimmed-40.step",
    "split": "mi-mount3",
-   "hash": "ac0e5fa4c9a59f843318c1edc207c9613869729d15f62b5b788dbaa96011b39b",
-   "bytes": 138004,
-   "triangles": 4349,
+   "hash": "f3cb020fb399eeae87ccd0261276e2ce30f247429ce29748744bb9a3511f5fef",
+   "bytes": 137884,
+   "triangles": 4345,
    "min": [
     -130,
     881.739990234375,
