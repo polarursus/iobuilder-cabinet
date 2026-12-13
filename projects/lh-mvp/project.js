@@ -41,7 +41,7 @@ Wiring.project = {
           EC1: 'powder-ral7035',
           'GQ1-gasket': 'plastic-dark',
           'hose-nut': 'pps-black', 'hose-flange': 'pps-black', 'hose-bulkhead-flange': 'pps-black',
-          'GQ1-seat': 'pps-supply', 'GQ1-transition': 'pps-supply', 'GQ1-holder': 'pps-supply', 'cold-baffle': 'pps-supply',
+          'GQ1-seat': 'pps-supply', 'GQ1-adapter': 'pps-supply', 'GQ1-flange': 'pps-supply', 'GQ1-cap': 'pps-supply', 'cold-baffle': 'pps-supply',
           'duct-standoff': 'pps-black',
           'conduit-flange': 'pps-return', 'ret-duct-foot': 'pps-return', 'ret-duct-top': 'pps-return',
           'ret-hose': 'aluminium'

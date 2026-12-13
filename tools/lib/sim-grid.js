@@ -233,8 +233,9 @@ function build(opts) {
   });
 
   // Face patches (cfg.patches.faces): the faces between air cells inside the region `air` and
-  // the non-air cell next to them in direction dir (the ends of lumped links), or the faces of
-  // a port (`port`). Patches of one group (default: their own name) share an air component.
+  // the non-air cell next to them in direction dir, or in any of several directions (the ends of
+  // lumped links), or the faces of a port (`port`). Patches of one group (default: their own
+  // name) share an air component.
   const facePatches = {};
   Object.entries((cfg.patches && cfg.patches.faces) || {}).forEach(([key, spec]) => {
     if (spec.port) {
@@ -243,10 +244,13 @@ function build(opts) {
       return;
     }
     const faces = [];
+    const dirs = [].concat(spec.dir);
     eachInside(grid, [].concat(spec.air), 0, (c) => {
       if (kindOf(mat[c]) !== 'fluid') return;
-      const nb = neighbour(c, spec.dir);
-      if (nb >= 0 && kindOf(mat[nb]) !== 'fluid') faces.push(c * 6 + spec.dir);
+      dirs.forEach((dir) => {
+        const nb = neighbour(c, dir);
+        if (nb >= 0 && kindOf(mat[nb]) !== 'fluid') faces.push(c * 6 + dir);
+      });
     });
     if (!faces.length) throw new Error(`sim grid: face patch ${key} has no face`);
     facePatches[key] = { faces, title: spec.title || key, group: spec.group || key, area: faces.length * h * h * 1e-6 };

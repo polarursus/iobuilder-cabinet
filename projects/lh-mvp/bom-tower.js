@@ -114,7 +114,7 @@ Wiring.bomTower = (function () {
     print('print-top-cap', 'Top cap ring r 165..173.5 x 30 with the channel to the floor slot, four segments', 4, 123, 'PC/ABS FR', '136 cm3 solid at 90 %'),
     print('print-port-flanges-supply', 'Supply port stub flange pair (D108) on EPDM gaskets', 2, 50, 'ASA FR', 'outside, in the sun'),
     print('print-port-flanges-return', 'Return port stub flange pair (D86) on EPDM gaskets', 2, 33, 'ASA FR', 'outside, in the sun'),
-    print('print-optics-shroud', 'Optics shroud round the light path from the lens front to the mirror and the window block, with the 1.5 mm mirror catch lip (tower-fit.js optics-shroud)', 1, 170, 'PPS-CF', 'flocked inside; one piece (157 x 153 x 223 mm fits the bed)'),
+    print('print-optics-shroud', 'Optics shroud round the light path from the lens front to the mirror and the window block, clamped on the lens (split collar, M3 screw and nut, 1 mm EPDM foam tape), its rim under the mirror edge, with gills (tower-shroud.js)', 1, 260, 'PPS-CF', 'flocked inside; one piece (175 x 192 x 236 mm fits the bed); volume from the drawn prims (1 mm voxels), not weighed'),
     item({ id: 'flock-shroud', group: 'prints', description: 'Black flocking of the optics shroud\'s inner faces (adhesive and matt black flock, or a flocking service)', qtyPerUnit: 1, unit: 'set', responsibility: 'bought', supplier: '', unitPriceEur: 25, source: 'estimate; quote needed', note: 'user 2026-12-12: the shroud flocked inside' }),
     print('print-conduit-ports', 'Return conduit adapters at the box and tower stubs and the box conduit stub (D62)', 3, 100, 'ASA FR', 'replace the bought conduit fittings; outside, in the sun'),
     item({
@@ -130,8 +130,8 @@ Wiring.bomTower = (function () {
       source: '3djake.hu 2026-12-12: 16 790 HUF incl. VAT per kg', note: 'one spool covers both units'
     }),
     item({
-      id: 'filament-pps-cf', group: 'prints', description: 'Bambu Lab PPS-CF black 1.75 mm, 0.75 kg (UL 94 V-0): the optics shroud (0.22 kg) plus 15 %',
-      partNo: 'Bambu Lab PPS-CF black 0.75 kg', qtyPerUnit: 0.25, unit: 'kg', responsibility: 'bought', supplier: '3DJake (HU)',
+      id: 'filament-pps-cf', group: 'prints', description: 'Bambu Lab PPS-CF black 1.75 mm, 0.75 kg (UL 94 V-0): the optics shroud (0.34 kg) plus 15 %',
+      partNo: 'Bambu Lab PPS-CF black 0.75 kg', qtyPerUnit: 0.39, unit: 'kg', responsibility: 'bought', supplier: '3DJake (HU)',
       unitPriceEur: HUF(NET(70609, 0.27)), stock: '0 at 3DJake HU ("in stock from February 05", orderable)', leadTime: 'restock',
       source: '3djake.com 2026-11-26: 52 957 HUF incl. VAT per 0.75 kg (70 609 HUF/kg)', note: 'the other PPS-CF prints (hose bulkhead, fan mounts, duct stand-off) are in the box BOM'
     }),
@@ -239,12 +239,16 @@ Wiring.bomTower = (function () {
     item({ id: 'poc-mirror', group: 'poc-parts', description: 'SkyWatcher 136 mm minor-axis Newton secondary mirror, glued on its factory holder, as the PoC (tested by the customer)', partNo: 'st136', responsibility: 'bought', supplier: 'tavcso.hu (Budapesti Tavcso Centrum)', unitPriceEur: Math.round(348700 / 1.27 / 400 * 100) / 100, stock: 'limited: 1 by courier, Budapest shop restocking (2026-11-25); 2 needed, ask the shop', source: 'https://tavcso.hu/termek/st136, 348 700 HUF incl. 27 % VAT (user 2026-11-25: the mirror comes from tavcso.hu)', note: 'the 50 cm Dobson secondary; arrives glued on the factory holder' }),
     item({ id: 'poc-camera', group: 'poc-parts', description: 'Sony a9 III, FE 600 mm F4 GM, 1.4x teleconverter', unit: 'set', responsibility: 'bought', supplier: 'LH (customer supplied)', unitPriceEur: 0, source: 'site-camera-fov', note: 'not in our scope' }),
 
-    // Filter of the loop air to the tower: a HEPA filter in a holder on the booster intake (the
-    // holder is a box print, bom-defaults.js).
+    // Filter of the loop air to the tower: a cylindrical HEPA-type filter on the booster's adapter
+    // (the adapter, its flange and the end cap are box prints, bom-defaults.js).
     item({
-      id: 'filter-hepa', group: 'air-filter', description: 'HEPA 13 filter 156 x 109 x 25 mm, pleated, in the holder on the booster intake', partNo: 'Kaercher 2.863-237.0 (VC 2)',
-      qtyPerUnit: 1, responsibility: 'bought', supplier: 'Rapid Electronics (UK)', unitPriceEur: Math.round(16.97 * 1.17 * 100) / 100, stock: '1 in stock (search snapshot 2026-12-12)', leadTime: '',
-      source: 'search 2026-12-12: rapidonline.com 16.97 GBP ex VAT; size 156 x 109 x 25 mm, 0.1 kg (aio.lv); Hungarian price not found', note: 'user 2026-12-12; its pressure drop at the loop flow is not published (about 200 Pa estimated, to measure); the change interval follows the drop'
+      id: 'filter-cyl', group: 'air-filter', description: 'Cylindrical HEPA-type filter D166 x 154 mm (pleated, with pre-filter) on the booster adapter, its open end on the adapter flange, the far end closed by the printed cap', partNo: 'Philips FY0611/30 NanoProtect (Air Purifier 600 Series)',
+      qtyPerUnit: 1, responsibility: 'bought', supplier: 'Alza.hu', unitPriceEur: Math.round((14190 / 1.27 / 400) * 100) / 100, stock: '4 in stock (search snapshot 2026-12-13, to confirm)', leadTime: 'days',
+      source: 'search 2026-12-13: alza.hu 14 190 HUF incl. VAT; Philips AT 29.99 EUR incl. VAT; size 166 x 166 x 154 mm, 0.24 kg (Philips data sheet); bore not published', note: 'user 2026-12-13: a cylindrical filter, so the fan is not throttled; its pressure drop at the loop flow is not published (about 30 Pa estimated, to measure); not EN 1822 graded (Philips: 99.97 % of 0.003 um particles); not flame rated'
+    }),
+    item({
+      id: 'filter-rod', group: 'air-filter', description: 'Filter tie rod: M6 A2 threaded rod 200 mm, wing nut and two washers (adapter spider to end cap)', unit: 'set',
+      qtyPerUnit: 1, responsibility: 'bought', supplier: 'fastener stock', unitPriceEur: 3, source: 'estimate', note: 'length to set on the measured filter'
     })
   ];
 

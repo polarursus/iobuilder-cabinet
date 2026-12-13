@@ -189,7 +189,9 @@ Wiring.siteSim = (function () {
   const hasItem = (ref) => boxItems().some((x) => x.ref === ref);
   // Site box of an enclosure box [x0, x1, y0, y1, z0, z1].
   const encSite = (b) => siteBox({ min: [b[0], b[2], b[4]], max: [b[1], b[3], b[5]] });
-  const coldDuct = () => (VAR ? encSite(VAR.cold.body[0]) : itemBox('cold-intake'));
+  const coldDuct = () => (VAR ? encSite(VAR.cold.body[0]) : null);
+  // A cylinder along the box width (site z) from its site box.
+  const siteCylZ = (b, grow) => ({ cyl: { r: Math.min(b[1] - b[0], b[3] - b[2]) / 2 + (grow || 0), a: [(b[0] + b[1]) / 2, (b[2] + b[3]) / 2, b[4]], b: [(b[0] + b[1]) / 2, (b[2] + b[3]) / 2, b[5]] } });
   // A drawn hose (cabinet.js hoses): its centreline in the site frame, its bore and outer radius.
   const hoseOf = (ref) => {
     const it = boxItems().find((x) => x.ref === ref && x.hose);
@@ -211,10 +213,11 @@ Wiring.siteSim = (function () {
   // gland plate: cell patches.
   const FANS = ['GQ1', 'GQ4', 'GQ2', 'GQ3'];
   const LINKED = FANS.concat(['EB3', 'EC1']);
-  // Drawn only: the cabin filter in its cassette, which the duct passes; its pressure drop
-  // belongs to the booster link (FILTER). The cassette round the duct is solid (printed PC FR).
-  const DRAWN_ONLY = ['GQ1-filter'];
-  const OWN_MATERIAL = { 'GQ1-cassette': 'plastic' };
+  // Drawn only: the booster filter and its adapter neck, the booster's port block with the fan
+  // (their pressure drop belongs to the booster link, FILTER). The filter's flange and end cap
+  // are printed (PC/ABS FR).
+  const DRAWN_ONLY = ['GQ1-filter', 'GQ1-adapter'];
+  const OWN_MATERIAL = { 'GQ1-cassette': 'plastic', 'GQ1-flange': 'plastic', 'GQ1-cap': 'plastic' };
   const BREATHERS = ['vent', 'vent-2'];
   // -EB3 (STEGO CR 027) stands 60 mm above the bare box floor on its rail: air in under its body.
   const EB3_GAP = 60;
@@ -271,7 +274,8 @@ Wiring.siteSim = (function () {
       const id = it.kind === 'device' ? `box-${it.ref}` : PART_OF[it.kind];
       if (!groups.has(id)) groups.set(id, { material: OWN_MATERIAL[it.ref] || MATERIAL_OF[it.kind], prims: [] });
       // The mounting plate keeps its front face (the parts stand on it) when it grows to a cell.
-      groups.get(id).prims.push(it.kind === 'plate' ? { box: b, grow: 'lo' } : { box: b });
+      const prim = it.shape === 'cylinder' && it.axis === 'x' ? siteCylZ(b) : it.kind === 'plate' ? { box: b, grow: 'lo' } : { box: b };
+      groups.get(id).prims.push(prim);
     });
     groups.forEach((g, id) => out.push({ paint: g.prims, material: g.material, label: id, part: id }));
     // Booster suction duct and riser (drawn, or the layout variant's).
@@ -281,13 +285,18 @@ Wiring.siteSim = (function () {
     if (retPath()) out.push(...returnSteps(w));
     const g = ['GQ1', 'GQ4'].filter(hasItem).map(itemBox);
     const fans = [
-      { box: [Math.min(...g.map((b) => b[0]), d[0] - w - 1), Math.max(...g.map((b) => b[1]), d[1] + w + 1), Math.min(...g.map((b) => b[2]), d[2] - w - 1), Math.max(...g.map((b) => b[3]), d[3] + w + 1), B.z0 - 1, d[4]] },
+      ...(VAR
+        ? [{ box: [Math.min(...g.map((b) => b[0]), d[0] - w - 1), Math.max(...g.map((b) => b[1]), d[1] + w + 1), Math.min(...g.map((b) => b[2]), d[2] - w - 1), Math.max(...g.map((b) => b[3]), d[3] + w + 1), B.z0 - 1, d[4]] }]
+        : [{ box: [Math.min(...g.map((b) => b[0])), Math.max(...g.map((b) => b[1])), Math.min(...g.map((b) => b[2])), Math.max(...g.map((b) => b[3])), B.z0 - 1, itemBox('GQ1-adapter')[5]] }, siteCylZ(itemBox('GQ1-filter'))]),
       ...['GQ2', 'GQ3'].filter(hasItem).map((ref) => ({ box: itemBox(ref) })),
       { box: eb3Body() }
     ];
     out.push({ force: fans, material: 'port', label: 'Booster (closes the duct), box fans, heater -EB3' });
     // Baffle between the unit's cold outlet and its intake (printed).
     if ((!VAR || VAR.baffle) && hasItem('cold-baffle')) out.push({ paint: [{ box: itemBox('cold-baffle') }], material: 'plastic', label: 'Cold air baffle', part: 'box-cold-baffle' });
+    // Deflector plates that lead the unit's cold air to the booster's filter.
+    const vanes = VAR ? [] : boxItems().filter((x) => /^cold-deflector/.test(x.ref));
+    if (vanes.length) out.push({ paint: vanes.map((x) => ({ box: siteBox(x.box) })), material: 'plastic', label: 'Cold air deflector', part: 'box-cold-deflector' });
     // Conduit stub inside the box: its air is the end of the conduit link.
     const cf = itemBox('conduit-flange');
     out.push({ force: [{ cyl: { r: (cf[1] - cf[0]) / 2, a: [0, conduitY(), B.z0 - 2], b: [0, conduitY(), cf[5]] } }], material: 'port', label: 'Conduit stub inside the box' });
@@ -310,9 +319,9 @@ Wiring.siteSim = (function () {
     return out;
   }
 
-  // The drawn cold path: the booster takes the box air through the HEPA filter in its holder on
-  // the transition; the holder, the filter and the fan are the booster's port block, the air in
-  // front of the filter (cold-intake) its link face. Nothing to draw.
+  // The drawn cold path: the booster takes the box air through its cylindrical filter on the
+  // adapter; the fan, the adapter neck and the filter are the booster's port block, the filter's
+  // mantle its link face. Nothing to draw.
   function drawnColdSteps() {
     return [];
   }
@@ -545,7 +554,9 @@ Wiring.siteSim = (function () {
     return {
       towerHose: { port: 'hose', title: 'hose stub of the tower' },
       towerConduit: { port: 'conduit', title: 'conduit stub of the tower' },
-      boxHose: inBox(slab(d, 2, d[4], 12), DIR.zMinus, VAR ? 'booster intake (end of the suction duct)' : 'booster intake (in front of the HEPA filter)'),
+      boxHose: VAR
+        ? inBox(slab(d, 2, d[4], 12), DIR.zMinus, 'booster intake (end of the suction duct)')
+        : inBox(siteCylZ(itemBox('GQ1-filter'), 12), [DIR.xMinus, DIR.xPlus, DIR.yMinus, DIR.yPlus], 'booster intake (round the filter mantle)'),
       boxConduit: retPath()
         ? inBox(slab(retFoot(), 1, retFoot()[3], 12), DIR.yMinus, 'tower return duct over the conduit stub')
         : inBox({ cyl: { r: (cf[1] - cf[0]) / 2 - 3, a: [0, conduitY(), cf[5]], b: [0, conduitY(), cf[5] + 12] } }, DIR.zMinus, 'conduit stub in the box'),
@@ -670,17 +681,15 @@ Wiring.siteSim = (function () {
   const SIGMA = 5.67e-8;
   const RHO = 1.16;
   const UNIT = { m3h: 165, setCool: 25, setHeat: 20, gain: 500, coolL35L35: 750, coolL35L50: 650, tiSlope: 0.013, heatW: 400 };
-  // Booster -GQ1: one ebm-papst 3214 J/2H4P. Its 13 000 1/min curve (data sheet: 800 Pa
-  // shut-off, 285 m3/h free) taken as a straight line and scaled by the fan laws: at about 68 %
-  // PWM (9 960 1/min, 0.77 of full speed) 470 Pa shut-off and 218 m3/h free, about 22 W, so that
-  // the loop with the HEPA filter still passes about 34 m3/h (placeholder until the filter's
-  // drop is measured).
-  const BOOSTER = { p0: 470, qFreeM3h: 218, heatW: 22 };
-  // HEPA 13 filter at the booster intake (Kaercher 2.863-237.0, 156 x 109 x 25 mm, 0.56 m/s face
-  // velocity at 34 m3/h): pleated glass fibre, its drop about proportional to the flow; 200 Pa at
-  // 34 m3/h estimated (H13 media about 250 Pa at 5.3 cm/s, about ten times the face area in the
-  // pleats; not published, to measure).
-  const FILTER = { dpPa: OPT.filterDp !== undefined ? Number(OPT.filterDp) : 200, atM3h: 34 };
+  // Booster -GQ1: one ebm-papst 3214 J/2H4P at 50 % PWM (7500 1/min). Its 13 000 1/min curve
+  // (data sheet: 800 Pa shut-off, about 630 Pa at 60 m3/h) scaled by the fan laws gives 266 Pa
+  // shut-off and about 210 Pa at 35 m3/h; a straight line through those (free flow 165 m3/h).
+  // 12 W at 50 % PWM.
+  const BOOSTER = { p0: 266, qFreeM3h: 165, heatW: 12 };
+  // Cylindrical filter at the booster intake (Philips FY0611/30, D166 x 154 mm, 0.08 m2 of
+  // mantle, 0.12 m/s at 34 m3/h): pleated HEPA-type media with a pre-filter, its drop about
+  // proportional to the flow; 30 Pa at 34 m3/h estimated (not published, to measure).
+  const FILTER = { dpPa: OPT.filterDp !== undefined ? Number(OPT.filterDp) : 30, atM3h: 34 };
   // -EB3 thermostat: off at the dial value, on again 7 K lower (its switching difference): a
   // proportional band of 7 K below 12 C, full power at 5 C.
   const EB3 = { m3h: 35, setHeat: 12, gain: 475 / 7, heatW: 475 };
@@ -829,7 +838,7 @@ Wiring.siteSim = (function () {
   function index(items, validation, summaries) {
     const notes = [
       'Native 3D solver (tools/sim/): steady incompressible flow with Boussinesq buoyancy on a voxel grid of the new tower (MI 24678 second iteration, on its levelling nuts, with the fitted supply duct, the mirror line cut under the pane with its slot cap, mount 3 shortened, the moved return opening and the return channel from the tower bottom) and the electrical box beside it, conjugate heat transfer through tubes, glass, box walls, mounting plate and every part (the tower lined with 19 mm rubber foam), Chen-Xu zero-equation turbulence with a log-law wall shear, wall films from the natural/forced correlations of the cabinet CFD, long-wave exchange inside each zone, outer faces with wind, sky, ground and sun as in stage 1 (box walls under the sun shield and behind the unit shaded). Same cases as stage 1.',
-      `Lumped: the climate unit (Seifert 570801201: its intake and cold outlet in the box wall, ${UNIT.m3h} m3/h, cooling above ${UNIT.setCool} C at the intake and heating below ${UNIT.setHeat} C, data sheet capacities), the booster -GQ1 with its HEPA filter and the hose (ebm-papst 3214 J/2H4P at about 68 % PWM: ${BOOSTER.p0} Pa shut-off, ${BOOSTER.qFreeM3h} m3/h free; the filter ${FILTER.dpPa} Pa at ${FILTER.atM3h} m3/h, estimated), the conduit with the cables, ${['GQ2', 'GQ3'].some(hasItem) ? 'the box fans (40 m3/h each), ' : ''}the heater -EB3 (${EB3.heatW} W, ${EB3.m3h} m3/h, thermostat ${EB3.setHeat} C), the two breathers (together 2.5 m3/h at 5 Pa), the rotating joint (V-ring, taken as the earlier brush seal law) and the feed from the ring channel through the bearing housing and the head floor into the mirror line (${Math.round(feedR2 * (40 / 3600) ** 2)} Pa at 40 m3/h, from the opening areas; placeholder); the box parts are blocks from the 3D cabinet layout with typical loads, the box lined with foam as drawn (20 mm, 10 mm behind the plate); the booster takes the box air through its filter; the tower return comes in through the foot, an aluminium flex hose and the head under the box top; the hose and the conduit insulated outside.`
+      `Lumped: the climate unit (Seifert 570801201: its intake and cold outlet in the box wall, ${UNIT.m3h} m3/h, cooling above ${UNIT.setCool} C at the intake and heating below ${UNIT.setHeat} C, data sheet capacities), the booster -GQ1 with its cylindrical filter and the hose (ebm-papst 3214 J/2H4P at 50 % PWM: ${BOOSTER.p0} Pa shut-off, ${BOOSTER.qFreeM3h} m3/h free; the filter ${FILTER.dpPa} Pa at ${FILTER.atM3h} m3/h, estimated), the conduit with the cables, ${['GQ2', 'GQ3'].some(hasItem) ? 'the box fans (40 m3/h each), ' : ''}the heater -EB3 (${EB3.heatW} W, ${EB3.m3h} m3/h, thermostat ${EB3.setHeat} C), the two breathers (together 2.5 m3/h at 5 Pa), the rotating joint (V-ring, taken as the earlier brush seal law) and the feed from the ring channel through the bearing housing and the head floor into the mirror line (${Math.round(feedR2 * (40 / 3600) ** 2)} Pa at 40 m3/h, from the opening areas; placeholder); the box parts are blocks from the 3D cabinet layout with typical loads, the box lined with foam as drawn (20 mm, 10 mm behind the plate); the booster takes the box air through its filter; the tower return comes in through the foot, an aluminium flex hose and the head under the box top; the hose and the conduit insulated outside.`
     ];
     if (validation && validation.rows) {
       const best = {};

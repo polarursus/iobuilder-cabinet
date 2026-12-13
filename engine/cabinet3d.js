@@ -206,7 +206,8 @@ Wiring.cabinet3d = (function () {
       const z0 = F.plateZ + (f.raise || 0);
       const box = F.plate(f.x, f.y, f.w, f.h, z0, z0 + f.d);
       const where = f.where || (f.raise ? `on ${fmt(f.raise)} mm standoffs on the mounting plate` : 'on the mounting plate');
-      addDevice(ctx, 'plate', f.ref, box, { group: f.group, meta: { kind: 'device', ref: f.ref, label: f.label, where, size: [f.w, f.h, f.d], mount: { axis: 'z', at: z0, dir: 1 }, note: f.note } });
+      const shape = f.shape === 'cylinder' ? { shape: 'cylinder', axis: f.axis || 'z' } : {};
+      addDevice(ctx, 'plate', f.ref, box, Object.assign(shape, { group: f.group, meta: { kind: 'device', ref: f.ref, label: f.label, where, size: [f.w, f.h, f.d], mount: { axis: 'z', at: z0, dir: 1 }, note: f.note } }));
       standoffItems(F, f).forEach((item) => ctx.items.push(item));
       ctx.labels.push(deviceLabel('plate', f.ref, f.w, f.h, f.d, frontCentre(box)));
       clearanceBoxes(cab, F, f).forEach((b) => {

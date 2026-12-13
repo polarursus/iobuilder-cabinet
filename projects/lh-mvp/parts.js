@@ -34,7 +34,6 @@ Wiring.projectParts = {
     'ant-2': 'sma-bulkhead-ip68',
     'ant-3': 'sma-bulkhead-ip68',
     'ant-4': 'sma-bulkhead-ip68',
-    'GQ1-filter': 'mann-cu-1919',
     D1: 'duct-40x60-x550',
     D4: 'duct-40x60-x350',
     D6: 'duct-40x60-x510',
