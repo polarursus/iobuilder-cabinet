@@ -187,8 +187,8 @@ or `hide` (hidden while apart); the air result is hidden while the parts are apa
 steps stack every layer of the new tower so that nothing overlapping in plan meets. Motion only
 sweeps the rotating parts (or plays the arrival); the parts keep their materials. A 'flexible' site
 part may carry `morph` (its primitives at listed turns of the head, tubes with the same number of
-points): while Motion sweeps, `engine/cabinet3d-site.js` interpolates its tubes to the turn (lh-mvp:
-the cable band of the cassette study, `tower-loop.js`, layer Cable cassette); the Sunlight Head
+points): while Motion sweeps, `engine/cabinet3d-site.js` interpolates its tubes and meshes to the turn (lh-mvp:
+the cable band of the cassette study with its carrier strip and clips, `tower-loop.js`, layer Cable cassette); the Sunlight Head
 slider and the arrival turn the rotating parts only.
 
 ## 3D materials

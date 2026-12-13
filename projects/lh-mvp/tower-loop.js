@@ -28,7 +28,9 @@ Wiring.siteParts.loop = (function () {
   // Chain heights. Deck: the deck's top, the disc's underside. Belt: the floor ring's top.
   const DECK = 363.9;
   const DISC = 401.7;
-  const BELT_Y = 500;
+  // The belt's floor right above the base disc (top chain 411.7), at the tower's foot where the
+  // cable conduit comes in from the box (user 2026-12-13); the return collector has to start above it.
+  const BELT_Y = 418;
   const FLOOR = belt ? 2 : 1.5;
   const base = belt ? BELT_Y : DECK + FLOOR;
   // The wall clamp's angle in the tower (phi from +Z towards +X): the box side for the belt (the
@@ -47,7 +49,56 @@ Wiring.siteParts.loop = (function () {
   const top = yTrunk + trunk.d / 2;
   const every = (pts) => pts.filter((p, i) => i % 3 === 0 || i === pts.length - 1);
   const tubeAt = (pts, yc, d) => ({ tube: { r: d / 2, curve: true, points: every(pts).map((p) => { const [x, z] = place(p); return [x, yc, z]; }) } });
-  const band = (f) => [tubeAt(f.pts, yUsb, usb.d), tubeAt(f.pts, yTrunk, trunk.d)];
+  // The belt's carrier strip (0.3 x 15 mm on edge, on the drum side of the cables) and the clips
+  // (5 mm wide, about every 50 mm, a foot on the floor, 3 mm bumpers each side), as meshes that
+  // follow the band.
+  const STRIP = { t: 0.3, h: 15, gap: 0.5 };
+  const CLIP = { w: 5, every: 50, bumper: 3 };
+  const frame2 = (pts, i) => {
+    const a = pts[Math.max(0, i - 1)];
+    const b = pts[Math.min(pts.length - 1, i + 1)];
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const t = [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
+    let n = [-t[1], t[0]];
+    if (n[0] * -pts[i][0] + n[1] * -pts[i][1] < 0) n = [-n[0], -n[1]];
+    return { t, n };
+  };
+  const at3 = (q, yy) => { const [X, Z] = place(q); return [X, yy, Z]; };
+  const stripOff = trunk.d / 2 + STRIP.gap + STRIP.t / 2;
+  const stripMesh = (pts) => {
+    const points = [];
+    const faces = [];
+    const idx = pts.map((p, i) => i).filter((i) => i % 2 === 0 || i === pts.length - 1);
+    idx.forEach((i, k) => {
+      const { n } = frame2(pts, i);
+      const q = [pts[i][0] + n[0] * stripOff, pts[i][1] + n[1] * stripOff];
+      points.push(at3(q, base + 0.5), at3(q, base + 0.5 + STRIP.h));
+      if (k) faces.push([2 * k - 2, 2 * k, 2 * k + 1, 2 * k - 1]);
+    });
+    return { mesh: { points, faces }, material: 'stainless-brushed', colour: '#c2c8ce' };
+  };
+  const clipsMesh = (pts) => {
+    const ds = D.L / (pts.length - 1);
+    const step = Math.max(1, Math.round(CLIP.every / ds));
+    const points = [];
+    const faces = [];
+    const lo = -(trunk.d / 2 + CLIP.bumper);
+    const hi = stripOff + STRIP.t / 2 + CLIP.bumper;
+    for (let i = Math.round(step / 2); i < pts.length - 1; i += step) {
+      const { t, n } = frame2(pts, i);
+      const o = points.length;
+      for (const a of [-CLIP.w / 2, CLIP.w / 2]) for (const r of [lo, hi]) for (const yy of [base, base + STRIP.h + 1.5]) {
+        points.push(at3([pts[i][0] + t[0] * a + n[0] * r, pts[i][1] + t[1] * a + n[1] * r], yy));
+      }
+      // vertices: a(0/1) x r(0/1) x y(0/1) -> index a*4 + r*2 + y
+      const v = (a, r, yy) => o + a * 4 + r * 2 + yy;
+      faces.push([v(0, 0, 0), v(1, 0, 0), v(1, 1, 0), v(0, 1, 0)], [v(0, 0, 1), v(0, 1, 1), v(1, 1, 1), v(1, 0, 1)],
+        [v(0, 0, 0), v(0, 0, 1), v(1, 0, 1), v(1, 0, 0)], [v(0, 1, 0), v(1, 1, 0), v(1, 1, 1), v(0, 1, 1)],
+        [v(0, 0, 0), v(0, 1, 0), v(0, 1, 1), v(0, 0, 1)], [v(1, 0, 0), v(1, 0, 1), v(1, 1, 1), v(1, 1, 0)]);
+    }
+    return { mesh: { points, faces }, colour: '#f2efe6' };
+  };
+  const band = (f) => (belt ? [tubeAt(f.pts, yUsb, usb.d), tubeAt(f.pts, yTrunk, trunk.d), stripMesh(f.pts), clipsMesh(f.pts)] : [tubeAt(f.pts, yUsb, usb.d), tubeAt(f.pts, yTrunk, trunk.d)]);
   const home = K.frames.find((f) => f.deg === 0);
   const strain = K.strain.map((s) => `${s.id.split(' (')[0]} ${s.range} % (floor ${s.floor} %)`).join(', ');
   const common = { lift: P.dz, layer: 'cable-loop', kicker: 'Cable cassette (study)' };

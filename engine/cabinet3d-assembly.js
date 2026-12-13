@@ -12,8 +12,8 @@ window.Wiring = window.Wiring || {};
 //               the part (model, box and prims) moves up in the assembly frame, frame: false
 //               keeps a large overlay out of the view framing, morph: { degs: [turn, ...],
 //               prims: [[spec, ...] per turn] } (a 'flexible' part whose shape follows the turn:
-//               the same primitives at each listed turn of the head, tubes with the same number
-//               of points; prims is the shape at the home position) }]
+//               the same primitives at each listed turn of the head, tubes and meshes with the
+//               same number of points; prims is the shape at the home position) }]
 //   labels    [{ text, sub, at: [x, y, z] }]
 //   air       [{ kind, legs: [{ pts } | { curve, samples }], heads: [0..1], thin }]: air paths
 //   section   { point, normal, title }: the cut plane of the Section toggle (normal towards the

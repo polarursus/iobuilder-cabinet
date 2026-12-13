@@ -26,8 +26,8 @@ Wiring.cabinet3dSite = (function () {
   }
 
   // The shape of a 'flexible' part at a turn of the head (its meta.morph: the primitives at the
-  // listed turns): the tubes' points interpolated between the two nearest turns and the meshes'
-  // geometry replaced; its other primitives keep the home shape.
+  // listed turns): the points of its tubes and meshes interpolated between the two nearest turns
+  // and the geometry replaced; its other primitives keep the home shape.
   function morphTo(obj, deg) {
     const M = obj.userData.meta.morph;
     const degs = M.degs;
@@ -40,10 +40,11 @@ Wiring.cabinet3dSite = (function () {
     const m = new THREE.Matrix4().fromArray(M.frame);
     const meshes = obj.children.filter((c) => c.isMesh);
     M.prims[i].forEach((spec, k) => {
-      if (!spec.tube || !meshes[k]) return;
-      const b = M.prims[i + 1][k].tube.points;
-      const points = spec.tube.points.map((p, j) => p.map((v, c) => v + f * (b[j][c] - v)));
-      const g = Wiring.assemblyGeom.build({ tube: Object.assign({}, spec.tube, { points }) })[0];
+      const kind = spec.tube ? 'tube' : spec.mesh ? 'mesh' : null;
+      if (!kind || !meshes[k]) return;
+      const b = M.prims[i + 1][k][kind].points;
+      const points = spec[kind].points.map((p, j) => p.map((v, c) => v + f * (b[j][c] - v)));
+      const g = Wiring.assemblyGeom.build({ [kind]: Object.assign({}, spec[kind], { points }) })[0];
       g.applyMatrix4(m);
       meshes[k].geometry.dispose();
       meshes[k].geometry = g;
