@@ -124,15 +124,16 @@ function scene(opts) {
       }
     });
   });
-  // In front of the window (opts.front): 'rain' the MI rain hood (powder white), or { hood: length }
-  // the sun hood (tower-sunhood.js: its black liner and baffles, the white wall and flange). The
+  // In front of the window (opts.front): 'rain' the MI rain hood (powder white), or { hood: length,
+  // opts } the sun hood (tower-sunhood.js make options: its black liner and baffles, the white
+  // wall and flange). The
   // rays then start on a plane in front of it (front.z), aimed at the pane.
   let front = null;
   if (opts.front === 'rain') {
     GV.triangles(path.join(R, 'cad/TOWER_MI-24678/mi-rain-hood.glb')).forEach((t) => { pos.push(...t[0], ...t[1], ...t[2]); mat.push(MAT.white); });
     front = { z: -290 };
   } else if (opts.front && opts.front.hood) {
-    const H = W.towerSunHood.make({ length: opts.front.hood });
+    const H = W.towerSunHood.make(Object.assign({ length: opts.front.hood }, opts.front.opts || {}));
     H.prims().forEach((spec) => {
       const m = spec.material === 'pps-black' ? MAT.black : MAT.white;
       AG.build(spec).forEach((g) => {

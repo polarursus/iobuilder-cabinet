@@ -42,10 +42,14 @@ Wiring.towerSunHood = (function () {
   // The lens front under the window's axis, and its near edge towards the window.
   const DROP = S.WIN.y - LENS_FRONT;
   const NEAR_EDGE = S.M.cz - BEAM;
-  const DEFAULTS = { length: 220, wall: 3, liner: 0.6, rc: 6, flange: { w: 12, t: 4 }, baffle: { pitch: 50, depth: 4, t: 2, from: 40 } };
+  // visor (user 2026-12-13: like a traffic light's, so snow and water cannot collect in it): no
+  // floor, the top falling outwards (its inside rise mm higher at the head than the field needs,
+  // down to the field's edge at the mouth), the sides cut along a line from the window's bottom
+  // edge at the head to frontCut mm over the axis at the mouth; null for a closed tube.
+  const DEFAULTS = { length: 220, wall: 3, liner: 0.6, rc: 6, flange: { w: 12, t: 4 }, baffle: { pitch: 50, depth: 4, t: 2, from: 40 }, visor: { rise: 15, frontCut: 0, span: 150 } };
   const N = 120;
-  const ANG = Array.from({ length: N }, (_, i) => (i * 360) / N);
-  const rect = (hx, hy, rc) => ANG.map((a) => Math.round(LS.rectR(hx, hy, rc, a) * 100) / 100);
+  const ringAngles = Array.from({ length: N }, (_, i) => (i * 360) / N);
+  const rect = (angles, hx, hy, rc) => angles.map((a) => Math.round(LS.rectR(hx, hy, rc, a) * 100) / 100);
 
   function make(opts) {
     const o = Object.assign({}, DEFAULTS, opts || {});
@@ -56,11 +60,25 @@ Wiring.towerSunHood = (function () {
       const s = PANE_OUT - z;
       return [S.WIN.half + CLEAR.mm + s * Math.tan((FOV.h + CLEAR.deg) * D2R), S.WIN.half + CLEAR.mm + s * Math.tan((FOV.v + CLEAR.deg) * D2R)];
     };
-    const outside = [{ cylY: [0, 0, TUBE_R + 0.3] }];
+    const V = o.visor;
+    const angles = V ? Array.from({ length: N + 1 }, (_, i) => -V.span + (i * 2 * V.span) / N) : ringAngles;
+    // The visor's top rises towards the head: its section is taller there (the sides follow).
+    const lift = (z) => (V ? V.rise * (z - z1) / (z0 - z1) : 0);
     const sec = (z, dIn, dOut, rcIn) => {
-      const [hx, hy] = half(z);
-      return { z, c, rIn: rect(hx + dIn, hy + dIn, rcIn + dIn), rOut: rect(hx + dOut, hy + dOut, o.rc + dOut) };
+      const [hx, hy0] = half(z);
+      const hy = hy0 + lift(z);
+      return { z, c, rIn: rect(angles, hx + dIn, hy + dIn, rcIn + dIn), rOut: rect(angles, hx + dOut, hy + dOut, o.rc + dOut) };
     };
+    // Outside the head tube; for the visor also above the sides' cut, a plane along x through the
+    // window's bottom edge at the head and frontCut over the axis at the mouth.
+    const outside = [{ cylY: [0, 0, TUBE_R + 0.3] }];
+    if (V) {
+      const yr = c[1] - half(z0)[1];
+      const yf = c[1] + V.frontCut;
+      const m = (yf - yr) / (z1 - z0);
+      outside.push({ plane: [0, -1, m, m * z0 - yr] });
+    }
+    const loft = (sections) => ({ loft: Object.assign({ n: angles.length, sections }, V ? { span: [-V.span, V.span] } : {}) });
     const mouth = half(z1);
     // Directions from which the direct sun still reaches the lens front's glass (half angles,
     // deg): by the mirror, a ray at slope t through the mouth (half m, the hood's length out from
@@ -72,24 +90,27 @@ Wiring.towerSunHood = (function () {
     function prims() {
       const out = [];
       // Black liner inside, the white wall round it, a saddle flange on the tube.
-      out.push({ loft: { n: N, sections: [sec(z1, 0, o.liner, o.rc), sec(z0, 0, o.liner, o.rc)] }, clip: outside, material: 'pps-black', colour: '#1c1d20' });
-      out.push({ loft: { n: N, sections: [sec(z1, o.liner, o.wall, o.rc), sec(z0, o.liner, o.wall, o.rc)] }, clip: outside });
+      out.push(Object.assign(loft([sec(z1, 0, o.liner, o.rc), sec(z0, 0, o.liner, o.rc)]), { clip: outside, material: 'pps-black', colour: '#1c1d20' }));
+      out.push(Object.assign(loft([sec(z1, o.liner, o.wall, o.rc), sec(z0, o.liner, o.wall, o.rc)]), { clip: outside }));
       const zf = -(TUBE_R + o.flange.t);
-      out.push({ loft: { n: N, sections: [sec(zf, o.wall, o.wall + o.flange.w, o.rc), sec(z0, o.wall, o.wall + o.flange.w, o.rc)] }, clip: outside });
+      out.push(Object.assign(loft([sec(zf, o.wall, o.wall + o.flange.w, o.rc), sec(z0, o.wall, o.wall + o.flange.w, o.rc)]), { clip: outside }));
       // Knife-edge baffles from the mouth inwards, standing depth into the hood (black).
       for (let z = z1 + o.baffle.pitch; PANE_OUT - z >= o.baffle.from; z += o.baffle.pitch) {
-        out.push({ loft: { n: N, sections: [sec(z - o.baffle.t, -o.baffle.depth, 0.1, o.rc), sec(z, -o.baffle.depth, 0.1, o.rc)] }, material: 'pps-black', colour: '#1c1d20', sim: false });
+        out.push(Object.assign(loft([sec(z - o.baffle.t, -o.baffle.depth, 0.1, o.rc), sec(z, -o.baffle.depth, 0.1, o.rc)]), { clip: V ? outside.slice(1) : [], material: 'pps-black', colour: '#1c1d20', sim: false }));
       }
       return out;
     }
     // The farthest point from the tower axis (the mouth's outer corners): the head's new reach.
     const reach = Math.hypot(-z1, mouth[0] + o.wall);
-    // Wall area for the mass (ASA 1.07 g/cm3, the wall 3 mm; baffles and flange on top).
-    const perim = (h) => 2 * (h[0] + h[1]) * 2 + (2 * Math.PI - 8) * o.rc;
+    // Wall area for the mass (ASA 1.07 g/cm3, the wall 3 mm; baffles and flange on top); the
+    // visor has the top and the sides, those from the window's height at the head down to the cut
+    // at the mouth.
+    const perim = (h) => (V ? 2 * h[0] + (2 * h[1] + (h[1] - V.frontCut)) : 2 * (h[0] + h[1]) * 2 + (2 * Math.PI - 8) * o.rc);
+    const slope = V ? Math.atan((V.rise + half(z0)[1] - mouth[1]) / (z0 - z1)) / D2R : 0;
     const area = ((perim(mouth) + perim(half(z0))) / 2) * (z0 - z1);
     const nBaffles = Math.max(0, Math.floor((o.length - o.baffle.from) / o.baffle.pitch));
     const cm3 = (area * o.wall + nBaffles * perim(mouth) * o.baffle.depth * o.baffle.t + perim(half(z0)) * o.flange.w * o.flange.t) / 1000;
-    return { o, c, z0, z1, half, mouth, entry, reach, cm3, nBaffles, prims };
+    return { o, c, z0, z1, half, mouth, entry, reach, cm3, nBaffles, slope, prims };
   }
 
   function part(Yrange, opts) {
@@ -97,8 +118,10 @@ Wiring.towerSunHood = (function () {
     const m = d.mouth;
     return {
       id: 'sun-hood', group: 'head', moves: 'rotating', material: 'powder-white', colour: '#eef1f4', kicker: 'Sun hood',
-      label: 'Sun hood (ASA print, matt white outside, matt black inside): a flared tube in front of the window, clear of the camera\'s field',
-      dims: `from the head tube (r ${TUBE_R}) to the mouth ${d.o.length} mm out from the pane (z ${r1(d.z1)}), inner ${r1(2 * m[0])} x ${r1(2 * m[1])} mm there; walls ${CLEAR.deg} deg outside the field (${r1(FOV.h)} x ${r1(FOV.v)} deg half, 840 mm on the a9 III) and ${CLEAR.mm} mm outside the 160 mm aperture; ${d.o.wall} mm wall with a ${d.o.liner} mm black liner, ${d.nBaffles} knife-edge baffles ${d.o.baffle.depth} mm deep every ${d.o.baffle.pitch} mm, a saddle flange on the tube; the direct sun reaches the lens front's glass only within ${r1(d.entry.h)} deg aside and ${r1(d.entry.v)} deg up of the axis (focused only within ${DANGER} deg); the head now reaches r ${Math.round(d.reach)} (the rain hood: 292.5); about ${Math.round(d.cm3)} cm3, ${r1(d.cm3 * 1.07 / 1000)} kg in ASA; ${Yrange(r1(S.WIN.y - m[1] - d.o.wall), r1(S.WIN.y + m[1] + d.o.wall))} at the mouth`,
+      label: d.o.visor
+        ? 'Sun hood (ASA print, matt white outside, matt black inside): a visor over the window like a traffic light\'s, open below, clear of the camera\'s field'
+        : 'Sun hood (ASA print, matt white outside, matt black inside): a flared tube in front of the window, clear of the camera\'s field',
+      dims: `from the head tube (r ${TUBE_R}) to the mouth ${d.o.length} mm out from the pane (z ${r1(d.z1)}), inner ${r1(2 * m[0])} x ${r1(2 * m[1])} mm there;${d.o.visor ? ` a visor with no floor, its top falling ${r1(d.slope)} deg outwards, its sides cut from the window's bottom edge at the head to ${d.o.visor.frontCut} mm over the axis at the mouth;` : ''} walls ${CLEAR.deg} deg outside the field (${r1(FOV.h)} x ${r1(FOV.v)} deg half, 840 mm on the a9 III) and ${CLEAR.mm} mm outside the 160 mm aperture; ${d.o.wall} mm wall with a ${d.o.liner} mm black liner, ${d.nBaffles} knife-edge baffles ${d.o.baffle.depth} mm deep every ${d.o.baffle.pitch} mm, a saddle flange on the tube; the direct sun reaches the lens front's glass only within ${r1(d.entry.h)} deg aside and ${r1(d.entry.v)} deg up of the axis (focused only within ${DANGER} deg); the head now reaches r ${Math.round(d.reach)} (the rain hood: 292.5); about ${Math.round(d.cm3)} cm3, ${r1(d.cm3 * 1.07 / 1000)} kg in ASA; ${Yrange(r1(S.WIN.y - m[1] - d.o.wall), r1(S.WIN.y + m[1] + d.o.wall))} at the mouth`,
       prims: d.prims()
     };
   }
