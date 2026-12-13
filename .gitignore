@@ -35,6 +35,7 @@ projects/*/pcb/view/
 projects/*/sim/
 # Evolved air fittings: free-space maps, meshes and GA runs (tools/fitgen-*.js)
 projects/*/fittings/out/
+projects/*/shroudgen/out/
 tools/sim/build/
 
 # Elevation source tiles of the rendered surroundings (tools/terrain-build.js builds the committed
