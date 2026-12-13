@@ -2,7 +2,8 @@
 // tools/lib/sim-grid.js), its runs, the solver for each run, and the numbers the score reads
 // (link temperatures and flows, the air next to the devices, the spread of the air temperature
 // in the device layer in front of the mounting plate).
-//   evaluate(W, v, dir, { cell, threads, maxIter }) -> Promise<{ runs: { <case>: digest }, grid }>
+//   evaluate(W, v, dir, { cell, threads, maxIter, model }) -> Promise<{ runs: { <case>: digest }, grid }>
+//            (model: a module with config(W, v) and runs(W, v), model.js by default)
 //   fieldSpread(stem, grid, siteBox), deviceLayer(W, layerZ): the same spread on any run's field
 'use strict';
 const fs = require('fs');
@@ -126,10 +127,11 @@ function digest(s, sp) {
 async function evaluate(W, v, dir, opts) {
   const o = Object.assign({ cell: 10, threads: 5, maxIter: 700, minIter: 200, layerZ: 200 }, opts || {});
   fs.mkdirSync(dir, { recursive: true });
-  const cfg = M.config(W, v);
+  const Mod = o.model || M;
+  const cfg = Mod.config(W, v);
   const res = G.build({ cfg, parts: W.surroundings.parts, h: o.cell, cadDir: path.join(ROOT, 'cad') });
   writeGrid(dir, res, cfg);
-  const runs = M.runs(W, v);
+  const runs = Mod.runs(W, v);
   fs.writeFileSync(path.join(dir, 'runs.json'), JSON.stringify({ project: 'lh-mvp', runs }));
   fs.writeFileSync(path.join(dir, 'settings.json'), JSON.stringify({ threads: o.threads, maxIter: o.maxIter, minIter: o.minIter, report: 50, writeState: false }));
   const out = { grid: { nx: res.grid.nx, ny: res.grid.ny, nz: res.grid.nz, air: res.counts.air || 0 }, runs: {} };

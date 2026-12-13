@@ -14,13 +14,16 @@ function registry() {
 }
 
 // options: what-if settings for the sim config, read by it as Wiring.siteSimOptions; a
-// boxVariant given as a path is read from that JSON file (a tools/boxgen layout variant).
+// boxVariant (a tools/boxgen layout variant) or boxItems (a tools/boxtune design's layout items)
+// given as a path is read from that JSON file.
 function loadProject(entry, options) {
   process.env.CABINET_PROJECT = path.join('projects', entry.id);
   const M = require('./modules.js');
   global.Wiring = global.Wiring || {};
   const o = Object.assign({}, options || {});
-  if (typeof o.boxVariant === 'string' && o.boxVariant) o.boxVariant = JSON.parse(fs.readFileSync(path.resolve(ROOT, o.boxVariant), 'utf8'));
+  ['boxVariant', 'boxItems'].forEach((k) => {
+    if (typeof o[k] === 'string' && o[k]) o[k] = JSON.parse(fs.readFileSync(path.resolve(ROOT, o[k]), 'utf8'));
+  });
   global.Wiring.siteSimOptions = o;
   const engine3d = ['shell-sections.js', 'cabinet3d-assembly.js', 'model.js', 'cabinet-calc.js', 'cabinet3d.js', 'sun-position.js'];
   const files = entry.files.filter((f) => !/^(project|parts|site|thermal)\.js$/.test(f));

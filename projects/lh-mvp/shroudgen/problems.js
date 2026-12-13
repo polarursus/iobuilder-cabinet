@@ -4,6 +4,8 @@
 //           pressure, past the mirror and the lens front (air.js)
 //   optics  the horizontal leg's bore and where it passes into the window's square, the saw
 //           teeth, the half tube's rings: the light scattered onto the lens front (optics.js)
+//   gills   the gills and the vertical leg's bore again, the rest as tuned: the air score plus
+//           the light scattered onto the lens front against the starting design's (GILLS)
 'use strict';
 
 const air = require('./air.js');
@@ -94,4 +96,25 @@ const OPTICS = {
   }
 };
 
-module.exports = { AIR, OPTICS, ZONE };
+// The gills for the air and the light together: AIR's genes; the air score plus LAMBDA times the
+// stray light score relative to the starting design's (so 10 % less light is worth 5 % more of
+// the curtain past the mirror). Designs with gills outside their zone are not traced.
+const GILLS = {
+  LAMBDA: 0.5,
+  genes: AIR.genes,
+  decode: AIR.decode,
+  // Genes of a design's vertical leg bore and gills (the pairs as decodeGills makes them).
+  encode(vleg, gills) {
+    const x = [vleg.rIn];
+    for (let k = 0; k < GILL_PAIRS; k++) {
+      const g = gills[2 * k];
+      x.push(...(g ? [g.z0 + g.w / 2, g.w, (g.a0 + g.a1) / 2, g.a1 - g.a0] : [-100, 5, 60, 0]));
+    }
+    return x;
+  },
+  score(air, opt, ref) {
+    return air.f + (air.pen > 0 ? 1 : GILLS.LAMBDA * (opt / ref));
+  }
+};
+
+module.exports = { AIR, OPTICS, GILLS, ZONE };

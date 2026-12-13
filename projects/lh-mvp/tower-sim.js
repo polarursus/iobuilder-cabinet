@@ -160,11 +160,15 @@ Wiring.siteSim = (function () {
   // its tower return duct (ret, or null: the return straight into the box) and only the box fans
   // and the baffle it keeps.
   const VAR = OPT.boxVariant && typeof OPT.boxVariant === 'object' ? OPT.boxVariant : null;
+  // What-if items (sim-export --option boxItems=<file.json>, a tools/boxtune design: the drawn
+  // layout items with its return hose, head and deflector plates) in place of the drawn ones; the
+  // drawn cold path and return logic apply to them.
+  const ITEMS = Array.isArray(OPT.boxItems) ? OPT.boxItems : null;
   let layoutItems = null;
   function boxItems() {
     if (!layoutItems) {
-      if (!VAR && (!Wiring.cabinet3d || !Wiring.cabinetCalc)) throw new Error('tower-sim: the 3D cabinet layout modules are not loaded');
-      const list = VAR ? VAR.items : Wiring.cabinet3d.layout(Wiring.cabinet, Wiring.cabinetCalc.compute(Wiring.cabinet), Wiring.data.devices).items;
+      if (!VAR && !ITEMS && (!Wiring.cabinet3d || !Wiring.cabinetCalc)) throw new Error('tower-sim: the 3D cabinet layout modules are not loaded');
+      const list = ITEMS || (VAR ? VAR.items : Wiring.cabinet3d.layout(Wiring.cabinet, Wiring.cabinetCalc.compute(Wiring.cabinet), Wiring.data.devices).items);
       layoutItems = list.filter((it) => it.box && it.section !== 'site' && it.section !== 'wires').map((it) => {
         const p = it.ref && PLACE[it.ref];
         const d = it.ref && SHIFT[it.ref];
@@ -389,7 +393,12 @@ Wiring.siteSim = (function () {
       const f = r.inner[0];
       const t = r.inner[1];
       const a = r.hose.points[0];
-      const bore = [[a[0], (f[2] + f[3]) / 2, a[2]]].concat(r.hose.points, [[a[0], (t[2] + t[3]) / 2, a[2]]]);
+      const e = r.hose.points[r.hose.points.length - 1];
+      // The bore runs on from the hose's ends to the middle of the foot and of the head (a hose
+      // that ends level runs on along its last leg to the head's centre).
+      const level = Math.abs(e[1] - r.hose.points[r.hose.points.length - 2][1]) < 1;
+      const end = level ? [(t[0] + t[1]) / 2, e[1], (t[4] + t[5]) / 2] : [e[0], (t[2] + t[3]) / 2, e[2]];
+      const bore = [[a[0], (f[2] + f[3]) / 2, a[2]]].concat(r.hose.points, [end]);
       steps.push(...hoseSteps(r.hose, bore, 'Tower return hose (aluminium flex)', 'box-return-hose', 'Tower return hose bore'));
     }
     return steps.concat([{ force: [{ box: retFoot() }], material: 'port', label: 'Return duct foot over the conduit stub' }]);
@@ -877,5 +886,21 @@ Wiring.siteSim = (function () {
     return { title: 'Air study: box and tower in one 3D model', notes, default: rows.length ? `${rows[0][0].id}.coupled` : undefined, section: { axis: 'x', at: 0 } };
   }
 
-  return { materials, envelope, steps, zones, patches, contacts, grid, report, slices, runs, runForEnv, describe, index, lensY: S.lensHeight };
+  // The box alone for a list of layout items (tools/boxtune: the drawn box with a design's return
+  // hose and deflectors in it, the tower lumped): its steps, its link faces and the breathers'
+  // cells, built from those items in place of the drawn ones.
+  function boxOnly(items) {
+    const keep = layoutItems;
+    layoutItems = items;
+    try {
+      const faces = linkFaces();
+      delete faces.towerHose;
+      delete faces.towerConduit;
+      return { steps: boxSteps(), faces, cells: ventCells(), boxIn: boxIn.slice() };
+    } finally {
+      layoutItems = keep;
+    }
+  }
+
+  return { materials, envelope, steps, zones, patches, contacts, grid, report, slices, runs, runForEnv, describe, index, boxOnly, lensY: S.lensHeight };
 })();

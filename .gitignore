@@ -51,3 +51,4 @@ cad/PEOPLE_ROCKETBOX/raw/
 
 # Box layout study runs (tools/boxgen-run.js)
 projects/*/boxgen/out/
+projects/*/boxtune/out/

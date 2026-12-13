@@ -6,7 +6,10 @@
 //   gill: the slot (A = w x arc at the outer wall, K 1.5: through a 2.5 mm sharp-edged wall and
 //         into the hood), then the hood's two open ends (A = 2 x gap x hood arc, K 1.0 each way)
 //   lens gap: the annulus between the lens front (r 83.4) and the vertical leg's skirt over
-//         280 deg, 18 mm long (K 1.7: entry, friction, exit)
+//         280 deg, 18 mm long (K 1.7: entry, friction, exit); a skirt that reaches on past the
+//         lens front down to the rotating tube (the camera's) leads it into that tube: about
+//         +0.1 for the longer, mostly wider annulus. The tube's pressure is taken as the head's
+//         (the camera branch already blows down it); the coupled study tells the difference.
 // Flushing: the share of the curtain that leaves past the mirror, each outlet weighted by how far
 // from the window it lies along the leg (0 at the window, 1 at the mirror's middle, z -20); the
 // lens gap counts 1 (the air passes the mirror and the lens front to reach it).
@@ -18,7 +21,7 @@ const RHO = 1.16;
 const CURTAIN = 24 / 3600;
 const SLOT = { K: 1.5 };
 const HOOD = { K: 1.0, gap: 3, extra: 8 };
-const LENS = { r: 83.4, span: 280, K: 1.7 };
+const LENS = { r: 83.4, span: 280, K: 1.7, front: 944, Klong: 0.1 };
 const Z = { window: -159.5, mirror: -20 };
 const PMAX = 2;
 
@@ -44,7 +47,8 @@ function outlets(d) {
   });
   const rIn = d.VL.rIn;
   const A = (rIn - LENS.r) * Math.PI * (rIn + LENS.r) * (LENS.span / 360) * 1e-6;
-  list.push({ kind: 'lens gap', k: (0.5 * RHO * LENS.K) / (A * A), s: 1, area: A });
+  const K = LENS.K + (d.VL.skirt < LENS.front ? LENS.Klong : 0);
+  list.push({ kind: 'lens gap', k: (0.5 * RHO * K) / (A * A), s: 1, area: A });
   return list;
 }
 

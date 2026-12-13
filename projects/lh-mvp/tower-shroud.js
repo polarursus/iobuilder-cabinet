@@ -45,9 +45,12 @@ Wiring.towerShroud = (function () {
   // below from the runs of 2026-12-13): the vertical leg's bore (the gap round the lens front the
   // curtain air leaves by), the horizontal leg's bore and where it starts to pass into the
   // window's square, the saw teeth, the half tube's rings, the gills (slot z0 and width w along
-  // z, angles a0..a1 about the beam: 0 at the top, 90 towards +x).
+  // z, angles a0..a1 about the beam: 0 at the top, 90 towards +x). The skirt reaches down past the
+  // lens front between mount 3's side walls to 3 mm over the head floor, so the curtain air that
+  // leaves round the lens front goes on down into the rotating tube round the camera (user
+  // 2026-12-13).
   const DEFAULTS = {
-    vleg: { rIn: 91 },
+    vleg: { rIn: 91, skirt: 892 },
     leg: { rIn: 74.3, morph: -145 },
     tooth: { depth: 2, pitch: 1.5, from: -157, to: -80 },
     rings: { pitch: 3.5 },
@@ -138,7 +141,8 @@ Wiring.towerShroud = (function () {
       const out = [];
       const holes = GILLS.map((g) => ({ z0: g.z0, z1: g.z0 + g.w, a0: g.a0, a1: g.a1 }));
       // Vertical leg round the lens axis, cut by the mirror plane and where the horizontal leg's bore
-      // passes; below it a skirt round the lens front where mount 3 leaves room.
+      // passes; below it a skirt round the lens, open where mount 3's rib hugs it, down towards
+      // the rotating tube's mouth.
       out.push({ ring: { rIn: VL.rIn, rOut: VL.rOut, y0: yn(VL.y0), y1: yn(VL.y1), step: 2 }, clip: [PLANE, HBORE] });
       out.push({ ring: { rIn: VL.rIn, rOut: VL.rOut, y0: yn(VL.skirt), y1: yn(VL.y0), phi: [VL.open, 360 - 2 * VL.open], step: 2 }, clip: [HBORE] });
       // Deck over the lens front on the mirror side, its inner edge the half tube's foot (a knife
@@ -229,7 +233,7 @@ Wiring.towerShroud = (function () {
     return {
       id: 'optics-shroud', group: 'head', moves: 'rotating', material: 'pps-black', colour: '#1c1d20', kicker: 'Optics shroud',
       label: 'Optics shroud (PPS print): an elbow round the light path, fixed to mount 3, its rim under the mirror edge, the horizontal leg passing into the window aperture',
-      dims: `vertical leg r ${VL.rIn}..${VL.rOut} round the lens axis (${Yrange(VL.y0, VL.y1)}, cut by the mirror plane; a skirt down to Y ${r1(VL.skirt + P.dz)} away from mount 3's rib); horizontal leg r ${T.rIn}..${T.rIn + WALL} round the reflected beam, round to z ${T.morph}, then to the window's ${2 * WIN.half} mm square (R${WIN.rc}) at z ${Z_END}, on a ${WIN.gasket} mm EPDM foam gasket on the clamp frame; rim under the mirror edge, its knife edge 5 mm in at the top and bottom and 2 mm at the sides, its top 2 mm (normal) under the face plane (1..3 mm from the scanned face); rings every ${RINGS.pitch} mm in the half tube; saw teeth ${TOOTH.depth} mm at ${TOOTH.pitch} mm in the horizontal leg, steep faces to the window; ${GILLS.length} gills (slots ${[...new Set(GILLS.map((g) => g.w))].join('/')} mm along the beam, hoods ${GILL.gap} mm out overlapping ${[...new Set(GILLS.map(d.overOf))].join('/')} mm; ${Math.round(gillArea / 100) * 100} mm2); two tabs to mount 3's side walls (M3, holes to drill in the mount)`,
+      dims: `vertical leg r ${VL.rIn}..${VL.rOut} round the lens axis (${Yrange(VL.y0, VL.y1)}, cut by the mirror plane; a skirt down to Y ${r1(VL.skirt + P.dz)} into the rotating tube's mouth, open at mount 3's rib); horizontal leg r ${T.rIn}..${T.rIn + WALL} round the reflected beam, round to z ${T.morph}, then to the window's ${2 * WIN.half} mm square (R${WIN.rc}) at z ${Z_END}, on a ${WIN.gasket} mm EPDM foam gasket on the clamp frame; rim under the mirror edge, its knife edge 5 mm in at the top and bottom and 2 mm at the sides, its top 2 mm (normal) under the face plane (1..3 mm from the scanned face); rings every ${RINGS.pitch} mm in the half tube; saw teeth ${TOOTH.depth} mm at ${TOOTH.pitch} mm in the horizontal leg, steep faces to the window; ${GILLS.length} gills (slots ${[...new Set(GILLS.map((g) => g.w))].join('/')} mm along the beam, hoods ${GILL.gap} mm out overlapping ${[...new Set(GILLS.map(d.overOf))].join('/')} mm; ${Math.round(gillArea / 100) * 100} mm2); two tabs to mount 3's side walls (M3, holes to drill in the mount)`,
       prims: d.prims()
     };
   }
