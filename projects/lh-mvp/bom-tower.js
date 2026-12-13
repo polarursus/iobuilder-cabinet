@@ -66,7 +66,7 @@ Wiring.bomTower = (function () {
     mi('mi-posts', 'Four posts D16 round bar, about 488 mm, turned shoulders, tapped ends', 'lathe'),
     mi('mi-head-floor', 'Head floor ring 4 mm aluminium, r 164..200.2, with the feed arc slot', 'sheet laser'),
     mi('mi-window-frame', 'Window frame (bezel and pane seat) aluminium, 207.64 mm square, clear 159.64 mm', 'sheet laser or milled plate: to confirm with Metal Industry (no milling in house)'),
-    mi('mi-port-stubs', 'Port stubs, galvanised tube 76.1 x 2 (supply) and 60.3 x 2 (return)', 'tube laser'),
+    mi('mi-port-stubs', 'Port bosses welded radially into the main tube 368 x 10 at its D100 and D82 openings (link-tower-ports): supply a stub of steel tube 76.1 x 2.6, about 60 mm out, with a rolled bead for the hose; return a turned boss with a flat face and an M63 x 1.5 thread for the conduit fitting; welded before the powder coat, nothing sealed on the curved surface', 'tube laser (openings, the stub saddle end), lathe (boss, thread), manual welds'),
     mi('mi-limit-cam', 'Limit cam on the base disc', 'sheet laser'),
     mi('mi-platform', 'Rotating platform remade in laser-cut aluminium (the PoC one is printed, D323)', 'sheet laser (site-make-details)'),
     mi('mi-bearing-housing', '61840 bearing housing, turned aluminium, as the PoC', 'lathe'),
@@ -112,15 +112,12 @@ Wiring.bomTower = (function () {
     print('print-riser', 'Supply riser duct, 2 mm walls: segment 1 (r 108..150 x 40 deg, 450 mm) split in two for the 325 mm build height, transition, step and top segments', 5, 462, 'PC/ABS FR', 'drawn as four segments (site-riser-narrow)'),
     print('print-feed', 'Air-curtain feed: ring plenum r 160..180 x 95 (2 mm walls) in three 120 deg arcs, riser box and flat nozzle', 5, 470, 'PC/ABS FR', 'the D360 ring does not fit the 350 x 320 bed in one piece'),
     print('print-top-cap', 'Top cap ring r 165..173.5 x 30 with the channel to the floor slot, four segments', 4, 123, 'PC/ABS FR', '136 cm3 solid at 90 %'),
-    print('print-port-flanges-supply', 'Supply port stub flange pair (D108) on EPDM gaskets', 2, 50, 'ASA FR', 'outside, in the sun'),
-    print('print-port-flanges-return', 'Return port stub flange pair (D86) on EPDM gaskets', 2, 33, 'ASA FR', 'outside, in the sun'),
     print('print-optics-shroud', 'Optics shroud: an elbow round the light path from the lens front over the mirror to the window aperture, fixed to mount 3 by two tabs, its rim under the mirror edge, saw teeth 2 mm at 1.5 mm in the horizontal leg, rings in the half tube, two pairs of hooded gills, a skirt down round the lens into the camera tube (tower-shroud.js, tuned by tools/shroudgen-run.js)', 1, 355, 'PPS-CF', 'about 187 x 270 x 250 mm, likely printed in two pieces (the vertical leg with the skirt and the horizontal leg); volume from the drawn prims (1 mm voxels), not weighed'),
     item({ id: 'shroud-fixings', group: 'prints', description: 'Optics shroud fixings: 2 M3 heat-set inserts and M3 x 20 A2 screws through mount 3\'s side walls, 3 mm closed-cell EPDM foam strip for the gasket on the window clamp frame', unit: 'set', qtyPerUnit: 1, responsibility: 'bought', supplier: 'fastener stock', unitPriceEur: 4, source: 'estimate', note: 'the two holes in mount 3 drilled to the tabs on assembly' }),
     item({ id: 'paint-shroud', group: 'prints', description: 'Matt black 2K spray paint for the optics shroud (the stray light run: a third less scattered light on the lens front, 70 % less near its axis) (RAL 9005 matt, solvent 2K with its hardener in the can), two coats inside and out', partNo: 'HORNBACH 2K PRO spray paint matt RAL 9005, 400 ml (art. 10340507)', qtyPerUnit: 1, unit: 'can', perOrder: true, responsibility: 'bought', supplier: 'HORNBACH', unitPriceEur: Math.round(NET(19.95, 0.19) * 100) / 100, stock: 'not shown (search 2026-12-13); not found on hornbach.hu', leadTime: '', source: 'search 2026-12-13: hornbach.de 19.95 EUR incl. VAT (also AT; CZ 459 CZK, RO 69.90 lei); 3.75 m2/l per coat, about 1.5 m2 per can', note: 'user 2026-12-13: paint, no flock; one can covers both shrouds (about 0.25 m2 each, two coats); cure fully (or 60 C) before fitting, so it does not outgas onto the optics' }),
     item({ id: 'primer-shroud', group: 'prints', description: 'Plastic adhesion primer under the shroud paint (PPS: sand P400, clean with IPA, one thin coat)', partNo: 'Motip plastic primer 400 ml, transparent', qtyPerUnit: 1, unit: 'can', perOrder: true, responsibility: 'bought', supplier: 'maxiscoot.com', unitPriceEur: Math.round(NET(18.5, 0.19) * 100) / 100, stock: 'not shown (search 2026-12-13); no Hungarian listing found', leadTime: '', source: 'search 2026-12-13: maxiscoot.com 18.50 EUR incl. VAT', note: 'adhesion on PPS to try on a print offcut first' }),
     print('print-sun-hood', 'Sun hood in front of the window in place of the MI rain hood: a visor like a traffic light\'s, 220 mm out from the pane, open below, its top falling outwards, its sides shortening downwards, clear of the camera field, knife-edge baffles inside, a saddle flange on the head tube (tower-sunhood.js)', 2, 300, 'ASA FR', 'outside, in the sun; two pieces bolted at flanges (the 256 mm bed); matt white outside (no glint towards the taxiway), matt black inside; volume from the drawn prims, not weighed'),
     item({ id: 'paint-hood-white', group: 'prints', description: 'Matt white paint for the sun hood outside (gloss under 10 GU at 60 deg: no glint towards the cockpits), on the plastic primer', partNo: 'matt white 2K spray, 400 ml (to choose)', qtyPerUnit: 1, unit: 'can', perOrder: true, responsibility: 'bought', supplier: 'to choose', unitPriceEur: 20, stock: 'to check', leadTime: '', source: 'estimate, as the black 2K can', note: 'the inside takes the shroud black (paint-shroud)' }),
-    print('print-conduit-ports', 'Return conduit adapters at the box and tower stubs and the box conduit stub (D62)', 3, 100, 'ASA FR', 'replace the bought conduit fittings; outside, in the sun'),
     item({
       id: 'filament-pcabs', group: 'prints', description: 'PC/ABS FR V0 filament black 1.75 mm, 1 kg (UL 94 V-0, halogen free): the PC/ABS prints above (1.23 kg) plus 15 %',
       partNo: 'Spectrum PC/ABS FR V0 Black 1 kg (SPC-81011)', qtyPerUnit: 1.42, unit: 'kg', responsibility: 'bought', supplier: '3DJake (HU)',
@@ -128,8 +125,8 @@ Wiring.bomTower = (function () {
       source: '3djake.hu 2026-12-12: 14 490 HUF incl. VAT per kg; print 240-265 C, bed 90-110 C', note: 'the box air path prints take the same filament (box BOM)'
     }),
     item({
-      id: 'filament-asa-fr', group: 'prints', description: 'Flame retardant ASA filament 1.75 mm, 1 kg (UL 94 V-0, UV stable): the outside prints above (0.52 kg with the sun hood) plus 15 %',
-      partNo: 'Spectrum FlameGuard ASA 275 Blood Red 1 kg (SPC-81567); the sun hood in black (same line, stock to check)', qtyPerUnit: 0.6, unit: 'kg', responsibility: 'bought', supplier: '3DJake (HU)',
+      id: 'filament-asa-fr', group: 'prints', description: 'Flame retardant ASA filament 1.75 mm, 1 kg (UL 94 V-0, UV stable): the outside prints above (the sun hood, 0.32 kg) plus 15 %',
+      partNo: 'Spectrum FlameGuard ASA 275 Blood Red 1 kg (SPC-81567); the sun hood in black (same line, stock to check)', qtyPerUnit: 0.37, unit: 'kg', responsibility: 'bought', supplier: '3DJake (HU)',
       unitPriceEur: HUF(NET(16790, 0.27)), stock: '0 on 2026-12-12 (next delivery on its way)', leadTime: 'restock',
       source: '3djake.hu 2026-12-12: 16 790 HUF incl. VAT per kg', note: 'one spool covers both units'
     }),
@@ -151,7 +148,7 @@ Wiring.bomTower = (function () {
       responsibility: 'bought', supplier: '', unitPriceEur: 2, source: 'estimate, not searched', note: 'site-joint-screws'
     }),
     item({
-      id: 'seal-epdm-sheet', group: 'seals', description: 'EPDM sheet 2 mm for the port flange gaskets (4) and the window frame gasket', qtyPerUnit: 0.25, unit: 'm2',
+      id: 'seal-epdm-sheet', group: 'seals', description: 'EPDM sheet 2 mm for the window frame gasket', qtyPerUnit: 0.1, unit: 'm2',
       responsibility: 'bought', supplier: '', unitPriceEur: 25, source: 'estimate, not searched', note: ''
     }),
     item({
@@ -183,26 +180,48 @@ Wiring.bomTower = (function () {
     }),
     item({ id: 'bond-lugs', group: 'bonding', description: 'Crimp ring lugs 16 mm2 (M5, M6, M8)', qtyPerUnit: 14, responsibility: 'bought', unitPriceEur: 0.4, source: 'estimate', note: '' }),
 
-    // Hose and conduit (box to tower, about 150 mm between the stubs).
+    // Hose and conduit (box to tower, about 150 mm between the stubs; link-tower-ports): the
+    // hose over a spigot at each end (the box's printed bulkhead, the tower's welded stub), the
+    // conduit in an IP68 fitting at each end (through the box wall, into the tower's welded boss).
     item({
-      id: 'hose', group: 'hose-conduit', description: 'Supply hose: PU spiral ducting ID 76', partNo: 'Prosiflex translucent PU ducting 76 mm ID, 5 m reel (RS 027-1397)',
-      qtyPerUnit: 0.4, unit: 'm', responsibility: 'bought', supplier: 'RS', unitPriceEur: 7.36, stock: '',
-      source: 'ie.rs-online.com: 36.78 EUR ex VAT per 5 m reel', note: 'one reel for both units; 0.15 m between the stubs plus the ends over the stubs'
+      id: 'hose', group: 'hose-conduit', description: 'Supply hose: PU spiral ducting ID 76, OD 82', partNo: 'Prosiflex translucent PU ducting 76 mm ID, 5 m reel (RS 271-397)',
+      qtyPerUnit: 0.4, unit: 'm', responsibility: 'bought', supplier: 'RS', unitPriceEur: 7.36, stock: 'to check (RS IE)',
+      source: 'ie.rs-online.com: 36.78 EUR ex VAT per 5 m reel; the 10 m reel RS 271-403 61.31 GBP ex VAT (uk.rs-online.com)', note: 'one reel for both units; 0.15 m between the stubs plus 2 x 60 mm over the spigots (OD 76: the box bulkhead and the tower stub 76.1)'
     }),
     item({
-      id: 'hose-insulation', group: 'hose-conduit', description: 'Hose insulation to OD 105: Kaiflex KKplus s1 tube (B-s1,d0 sheet grade; tube class to confirm) about 13 mm wall for 76-80 mm, or 19 mm sheet offcut wrapped and taped', qtyPerUnit: 0.4, unit: 'm',
-      responsibility: 'bought', supplier: 'quote needed', unitPriceEur: 15, source: 'estimate: no KKplus s1 tube price found (2026-12-12)', note: 'outdoors: painted with Kaifinish or under a UV-proof cladding (insulation-uv)'
+      id: 'hose-clamps', group: 'hose-conduit', description: 'Hose clamps 70-90 mm, 12 mm band, stainless W4, one at each hose end', partNo: 'NORMA TORRO 70-90/12 C7 W4 (0136 7704 080)',
+      qtyPerUnit: 2, responsibility: 'bought', supplier: 'Tameson', unitPriceEur: Math.round((10.5 / 2) * 0.92 * 100) / 100, stock: 'to check',
+      source: 'tameson.com: 10.50 USD ex VAT for 2 (70-90 mm, 12 mm, stainless 304); Norma datasheet: W4 part 0136 7704 080, packs of 25', note: 'W4 for the outside; the hose OD 82 sits in the middle of the range'
     }),
     item({
-      id: 'conduit-insulation', group: 'hose-conduit', description: 'Conduit insulation to about OD 92: Kaiflex KKplus s1 tube about 13 mm wall for the NW 56 conduit (OD 66)', qtyPerUnit: 0.4, unit: 'm',
-      responsibility: 'bought', supplier: 'quote needed', unitPriceEur: 15, source: 'estimate: no KKplus s1 tube price found (2026-12-12)', note: 'slit, closed over the conduit and its braid sleeve with the seam glued (insul-outside)'
+      id: 'hose-insulation', group: 'hose-conduit', description: 'Hose insulation: Armaflex Ultima tube 13 mm for 89 mm (BL-s1,d0, the tube grade of the lining\'s B-s1,d0), slit over the hose (OD 82) and taped', partNo: 'Armacell Armaflex Ultima 13 x 89 (2 m lengths)',
+      qtyPerUnit: 0.3, unit: 'm', responsibility: 'bought', supplier: 'Onninen / Ahlsell (quote)', unitPriceEur: 22, stock: 'listed at Onninen and Ahlsell, price on login',
+      source: 'estimate: Armaflex XG 13 x 89 about 20 EUR/m on a distributor sheet (2026-12-13); no Kaiflex KKplus s1 tube price found', note: 'outdoors: two coats of Armafinish 99 (insulation-uv); replaces the KKplus s1 tube of insul-outside, the same fire class'
     }),
-    item({ id: 'insulation-uv', group: 'hose-conduit', description: 'UV protection of the outside hose and conduit insulation: Kaifinish paint or an aluminium foil cladding', qtyPerUnit: 1, unit: 'set', responsibility: 'bought', supplier: '', unitPriceEur: 10, source: 'estimate; the maker asks for paint or a UV-proof cladding within a day of fitting outdoors', note: '' }),
-    item({ id: 'hose-clamps', group: 'hose-conduit', description: 'Stainless worm-drive clamps for the hose ends', qtyPerUnit: 2, responsibility: 'bought', unitPriceEur: 2, source: 'estimate', note: '' }),
     item({
-      id: 'conduit', group: 'hose-conduit', description: 'Return conduit NW 56 (cables and return air), polyamide corrugated', partNo: 'HellermannTyton 166-11109 (ID 56.3 mm)',
-      qtyPerUnit: 0.4, unit: 'm', responsibility: 'bought', supplier: 'Buerklin', unitPriceEur: Math.round(NET(30.99, 0.19) * 100) / 100, stock: '',
-      source: 'buerklin.com: 30.99 EUR/m incl. VAT at 1 m; Lapp SILVYN FPAS 67/56 21.92 EUR/m (on request)', note: ''
+      id: 'conduit', group: 'hose-conduit', description: 'Return conduit NW 56 (cables and return air), polyamide corrugated, OD 67.2, ID 56.3', partNo: 'HellermannTyton HG-SW67 (166-11109)',
+      qtyPerUnit: 0.4, unit: 'm', responsibility: 'bought', supplier: 'Buerklin', unitPriceEur: Math.round(NET(30.99, 0.19) * 100) / 100, stock: 'to check',
+      source: 'buerklin.com: 30.99 EUR/m incl. VAT at 1 m; Lapp SILVYN FPAS 67/56 21.92 EUR/m (on request)', note: 'size 67 (NW 56): its fittings take M63'
+    }),
+    item({
+      id: 'conduit-fittings', group: 'hose-conduit', description: 'Conduit fitting straight, M63 external thread, with conduit seal and washer, IP68 (IP69K): one through the box wall (D63.5 hole, lock nut inside), one into the tower boss', partNo: 'HellermannTyton HGL67-S-M63-PA66/TPE-BK (166-21654)',
+      qtyPerUnit: 2, responsibility: 'bought', supplier: 'HellermannTyton distributor (quote)', unitPriceEur: Math.round(16.63 * 1.17 * 1.3 * 100) / 100, stock: 'no price or stock found',
+      source: 'estimate: the IP66 HG67-S-M63 (166-21009) is 16.63 GBP ex VAT at Rapid (3 in stock, 2026-12-13) and 20.83 EUR at Buerklin (0 in stock, 1 week); the IP68 one with its seal taken 30 % dearer', note: 'IP66 fallback 166-21009 (no conduit seal: a little of the return air may leak past the corrugation)'
+    }),
+    item({
+      id: 'conduit-seal-rings', group: 'hose-conduit', description: 'Sealing rings M63 under the fitting collars (box wall outside, tower boss face), chloroprene, ID 62.5, OD 73 x 1.5, pack of 10', partNo: 'HellermannTyton AWS-M63-CR-BK (166-50507)',
+      qtyPerUnit: 1, unit: 'pack', perOrder: true, responsibility: 'bought', supplier: 'Buerklin (42P7205)', unitPriceEur: 10, stock: 'to check',
+      source: 'estimate; listed at Buerklin 42P7205', note: 'whether the HGL67 washer already seals on the face is to read in its datasheet'
+    }),
+    item({
+      id: 'conduit-insulation', group: 'hose-conduit', description: 'Conduit insulation: Armaflex Ultima tube 13 mm for 70 mm (BL-s1,d0), slit over the conduit (OD 67.2) and its braid sleeve, the seam glued', partNo: 'Armacell Armaflex Ultima 13 x 70',
+      qtyPerUnit: 0.3, unit: 'm', responsibility: 'bought', supplier: 'Onninen / Ahlsell (quote)', unitPriceEur: 18, stock: 'to check',
+      source: 'estimate after the 13 x 89 tube', note: 'insul-outside'
+    }),
+    item({
+      id: 'insulation-uv', group: 'hose-conduit', description: 'UV protection of the outside insulation: Armafinish 99 white, two coats (the maker\'s rule for Armaflex outdoors)', partNo: 'Armacell Armafinish 99 white, 2.5 l',
+      qtyPerUnit: 1, unit: 'can', perOrder: true, responsibility: 'bought', supplier: 'pipelagging.com (UK)', unitPriceEur: Math.round(95.03 * 1.17 * 100) / 100, stock: 'to check',
+      source: 'pipelagging.com: 95.03 GBP ex VAT (white 2.5 l); grey 91.82 GBP elsewhere', note: 'far more than the two short runs need: an aluminium foil tape cladding would also do, cheaper'
     }),
     item({ id: 'braid-sleeve', group: 'hose-conduit', description: 'Tinned copper braid sleeve 25 mm over the tower signal cables in the conduit', qtyPerUnit: 0.6, unit: 'm', responsibility: 'bought', unitPriceEur: 5, source: 'emc-braid (DECISIONS): about 5 EUR/m', note: 'bonded at the box wall (SK 35-D, box BOM) and at the tower stub' }),
 
