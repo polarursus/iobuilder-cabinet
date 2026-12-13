@@ -45,7 +45,8 @@ Wiring.towerShroud = (function () {
   // below from the runs of 2026-12-13): the vertical leg's bore (the gap round the lens front the
   // curtain air leaves by), the horizontal leg's bore and where it starts to pass into the
   // window's square, the saw teeth, the half tube's rings, the gills (slot z0 and width w along
-  // z, angles a0..a1 about the beam: 0 at the top, 90 towards +x). The skirt reaches down past the
+  // z, angles a0..a1 about the beam: 0 at the top, 90 towards +x; tuned for the air and the stray
+  // light on the bare shroud together, the gills study). The skirt reaches down past the
   // lens front between mount 3's side walls to 3 mm over the head floor, so the curtain air that
   // leaves round the lens front goes on down into the rotating tube round the camera (user
   // 2026-12-13).
@@ -55,8 +56,8 @@ Wiring.towerShroud = (function () {
     tooth: { depth: 2, pitch: 1.5, from: -157, to: -80 },
     rings: { pitch: 3.5 },
     gills: [
-      { z0: -65.5, w: 6, a0: 39, a1: 89 }, { z0: -65.5, w: 6, a0: 271, a1: 321 },
-      { z0: -88.5, w: 6, a0: 53, a1: 103 }, { z0: -88.5, w: 6, a0: 257, a1: 307 }
+      { z0: -67.5, w: 6.5, a0: 72, a1: 122 }, { z0: -67.5, w: 6.5, a0: 238, a1: 288 },
+      { z0: -95, w: 7, a0: 40, a1: 90 }, { z0: -95, w: 7, a0: 270, a1: 320 }
     ]
   };
 
