@@ -70,8 +70,8 @@ Wiring.cabinet = (function () {
   // the box bottom.
   const DEFLECT = [];
   // Tower return path: a printed foot over the conduit stub low on the right wall (the cables
-  // leave it at its back), an aluminium flex hose straight up the right lining, between -KF5,
-  // the drive and the booster stack, and a printed head at 690-750 mm over the box bottom open
+  // leave it at its back), an aluminium flex hose straight up the right lining, beside the drive,
+  // the supplies and the booster stack, and a printed head at 690-750 mm over the box bottom open
   // towards the unit side: the return air comes in under the box top at the right and sweeps
   // along the top to the unit's intake (DECISIONS box-return-duct), while the conduit stays
   // under the hose (box-stub-order). The foot's air 64 x 80 mm round the D62 stub, 45 mm under
@@ -83,22 +83,60 @@ Wiring.cabinet = (function () {
     foot: [RET.x0, RET.x1, COND_Y - RET.foot.above, COND_Y + RET.foot.below, RET.foot.z0, RET.foot.z1],
     head: [RET.x0, RET.x1, RET.head.y0, RET.head.y1, RET.hose.z - RET.hose.od / 2, RET.hose.z + RET.hose.od / 2]
   };
-  // Booster filter (user 2026-12-13: a cylindrical filter, so it does not throttle the fan, on a
-  // fan adapter): Philips FY0611/30 NanoProtect HEPA (the Air Purifier 600 Series' filter),
-  // 166 mm across and 154 mm long (Philips data sheet); its bore is not published (D100 drawn as
-  // a placeholder, to measure on the filter). It lies along the box width, coaxial with the fan,
-  // its closed end towards the climate unit: the box air goes in round its mantle and out through
-  // its bore into the fan. The printed adapter (PC/ABS FR V0): a square neck on the fan's inlet
-  // face (four M4 screws through the fan into the seat posts), a round flange with a foam gasket
-  // ring that the filter's open end presses on, and a spider in the neck holding an M6 tie rod
-  // that runs through the bore to a printed end cap with a wing nut. The flange stays 4 mm clear
-  // of the return hose beside the fan.
-  const CYL = { d: 166, len: 154, bore: 100, flange: 172, flangeT: 5, capT: 5, clear: 4 };
-  const NECK_X1 = FAN1_X0 - STACK.gasket;
-  const FLANGE_X1 = RET.x0 - CYL.clear;
-  const FLANGE_X0 = FLANGE_X1 - CYL.flangeT;
-  const CYL_X0 = FLANGE_X0 - CYL.len;
+  // Booster filter (user 2026-12-13: a cylindrical filter, so it does not throttle the fan):
+  // Philips FY0611/30 NanoProtect HEPA (the Air Purifier 600 Series' filter), 166 mm across and
+  // 154 mm long (Philips data sheet); its bore is not published (D100 drawn as a placeholder, to
+  // measure on the filter). It lies along the box width, coaxial with the fan, its closed end
+  // towards the climate unit: the box air goes in round its mantle and out through its bore into
+  // the fan. It hangs on a printed funnel (PC/ABS FR V0; user 2026-12-13: a funnel mount on the
+  // fan): a 92 mm square plate on the fan's inlet face with a D88 opening (four M4 screws through
+  // the fan into the seat posts), a neck that turns from the fan's square to round within the
+  // fan's outline while it runs beside the return hose, a cone that widens at 45 deg past the
+  // hose to a cup the filter's open end sits in (its rim locates the filter, a closed-cell foam
+  // ring on the cup floor seals its end face), and a spider in the neck holding an M6 tie rod
+  // that runs through the bore to a printed end cap with a wing nut. Inside, the air from the
+  // bore narrows smoothly to the fan.
+  const CYL = { d: 166, len: 154, bore: 100, capT: 5, cap: 172 };
+  const FUN = { plate: 4, wall: 2, coneWall: 3.5, rc: 5, clear: 4, cup: 12, cupWall: 2, gasket: 3, seal: 70, neck: 46, fanOpen: 44 };
+  FUN.rCup = CYL.d / 2 + 1 + FUN.cupWall;
+  const FUN_X1 = FAN1_X0 - STACK.gasket;
+  const NECK_X0 = RET.x0 - FUN.clear;
+  const CONE_X0 = NECK_X0 - (FUN.rCup - FUN.neck);
+  const FUN_X0 = CONE_X0 - FUN.cup;
+  const CYL_X1 = CONE_X0 - FUN.gasket;
+  const CYL_X0 = CYL_X1 - CYL.len;
   const CAP_X0 = CYL_X0 - CYL.capT;
+  // The funnel as drawn: a loft along the box width (enclosure x) about the fan axis, sections
+  // at enclosure x (radii about the axis; the fan end a rounded square), the foam ring and the
+  // spider; and its radius profile for the air model (the outside of its wall).
+  const FUN_C = [B.h - HOSE_Y, HOSE_Z];
+  const funnelPrims = () => {
+    const n = 120;
+    const ang = Array.from({ length: n }, (_, i) => (i * 360) / n);
+    const square = (h, rc) => ang.map((a) => Math.round(Wiring.loftShape.squareR(h, rc, a) * 100) / 100);
+    const rCupIn = FUN.rCup - FUN.cupWall;
+    const along = { rotY: 90, move: [0, FUN_C[0], FUN_C[1]] };
+    const hub = 6;
+    const spokes = [0, 120, 240].map((a) => {
+      const u = Math.sin(a * Math.PI / 180);
+      const v = Math.cos(a * Math.PI / 180);
+      return { cyl: { r: 2, a: [NECK_X0 + 8, FUN_C[0] + hub * v, FUN_C[1] - hub * u], b: [NECK_X0 + 8, FUN_C[0] + (FUN.neck - 3) * v, FUN_C[1] - (FUN.neck - 3) * u] } };
+    });
+    return [
+      Object.assign({ loft: { n, sections: [
+        { z: FUN_X0, rIn: rCupIn, rOut: FUN.rCup },
+        { z: CONE_X0 - 1, rIn: rCupIn, rOut: FUN.rCup },
+        { z: CONE_X0, rIn: FUN.rCup - FUN.coneWall, rOut: FUN.rCup },
+        { z: NECK_X0, rIn: FUN.neck - FUN.coneWall, rOut: FUN.neck },
+        { z: FUN_X1 - FUN.plate, rIn: FUN.fanOpen, rOut: square(FUN.neck, FUN.rc) },
+        { z: FUN_X1, rIn: FUN.fanOpen, rOut: square(FUN.neck, FUN.rc) }
+      ] } }, along),
+      Object.assign({ loft: { sections: [CYL_X1, CONE_X0].map((z) => ({ z, rIn: FUN.seal, rOut: rCupIn })) }, material: 'foam-black' }, along),
+      { cyl: { r: hub, a: [NECK_X0 + 2, FUN_C[0], FUN_C[1]], b: [NECK_X0 + 14, FUN_C[0], FUN_C[1]] } },
+      ...spokes
+    ];
+  };
+  const FUN_PROFILE = { axis: 'x', c: FUN_C, r: [[FUN_X0, FUN.rCup], [CONE_X0, FUN.rCup], [NECK_X0, FUN.neck], [FUN_X1, FUN.neck]] };
   const round = (r) => ({ y: [HOSE_Y - r, HOSE_Y + r], z: [HOSE_Z - r, HOSE_Z + r] });
 
   // Terminal blocks of one designation in a row, closed by its end plate.
@@ -181,7 +219,7 @@ Wiring.cabinet = (function () {
       { id: 'D1', x: 0, y: 0, w: 550, h: 40, size: '40 x 60', carries: 'the braided tower signal bundle from V3 to -KF2, -KF1, -KF5 and V2; network' },
       { id: 'V1', x: 0, y: 590, w: 40, h: 160, size: '40 x 60', carries: 'the -TF1 antenna leads and the signal lamp cable -WG39 from the gland plate up to D6 (then along the top of D6, outside it, to -TF1); no 230 V' },
       { id: 'V2', x: 40, y: 40, w: 40, h: 510, size: '40 x 60', carries: 'the -KF1 network and DC plugs (its I/O edge faces V2), signals and DC from D1 and D4 to the left end of R2; no 230 V, no motor cable' },
-      { id: 'D4', x: 80, y: 310, w: 430, h: 40, size: '40 x 60', carries: 'between the top row (-TF1, -XD3, the drive, -KF5) and the middle row (-KF2 with -KF1, the supplies): 24 V and 12 V DC, signals, the -TF1 network' },
+      { id: 'D4', x: 80, y: 310, w: 430, h: 40, size: '40 x 60', carries: 'between the top row (-TF1, -XD3, -KF5, the drive) and the middle row (-KF2 with -KF1, the supplies): 24 V and 12 V DC, signals, the -TF1 network' },
       { id: 'V3', x: 510, y: 40, w: 40, h: 510, size: '40 x 60', carries: 'the braided tower signal bundle from the return duct foot up to D1, -KF5 and drive I/O, EtherCAT, 24 V and 12 V DC to -KF5 and the drive electronics, the booster lead from D1 to -GQ1; no motor cable, no 230 V' },
       { id: 'D6', x: 40, y: 550, w: 510, h: 40, size: '40 x 60', carries: '230 V of R3 and the drive feed, the motor cable -WD2 from the return duct foot to -TA1' }
     ],
@@ -189,7 +227,7 @@ Wiring.cabinet = (function () {
     // y = rail centre line; zone = free height between the ducts (or parts) above and below.
     rails: [
       {
-        id: 'R1', title: 'Image processing computer', x: 412, y: 137, length: 93, zone: [40, 243],
+        id: 'R1', title: 'Image processing computer', x: 334, y: 137, length: 93, zone: [40, 243],
         items: [
           { part: 'END-STOP' },
           size('KF5', 'KF5 iEP-6020E'),
@@ -289,24 +327,23 @@ Wiring.cabinet = (function () {
         note: 'DC jack face 6.9 mm, RJ45, USB and HDMI faces 1.3 mm left of the -KF2 edge (UP STEP): 51 mm and 56.7 mm to duct V2 for the plugs'
       },
       {
-        ref: 'TA1', label: 'TA1 servo drive', x: 352, y: 90, w: 40, h: 170, d: 150, clearance: { t: 50, b: 50, l: 20, r: 20 }, cableBend: true,
-        note: 'whole conductive bottom on the bare galvanised plate (A6 manual 3.4.3); two Phoenix SKS 8-D shield clamps on the bare plate under it, in its bottom clearance, for the motor cable -WD2 and the encoder cable -WG1 (placement proposal)'
+        ref: 'TA1', label: 'TA1 servo drive', x: 447, y: 90, w: 40, h: 170, d: 150, clearance: { t: 50, b: 50, l: 20, r: 20 }, cableBend: true,
+        note: 'at the right of the top row, beside V3 (user 2026-12-13: the drive beside -KF5 and near the wall, so its panel keys stay reachable beside the booster filter); whole conductive bottom on the bare galvanised plate (A6 manual 3.4.3); two Phoenix SKS 8-D shield clamps on the bare plate under it, in its bottom clearance, for the motor cable -WD2 and the encoder cable -WG1 (placement proposal)'
       },
       // Booster stack on the hose stub (user 2026-11-24 draft), from the wall inwards: the seat
-      // (four heat-set M4 inserts on 82.5 mm), gaskets, the fan, the filter adapter with the
-      // cylindrical filter.
+      // (four heat-set M4 inserts on 82.5 mm), gaskets, the fan, the funnel with the cylindrical
+      // filter.
       encBox('GQ1-seat', 'GQ1 seat (PPS)', [B.w - STACK.seat, B.w], [HOSE_Y - STACK.seatSize / 2, HOSE_Y + STACK.seatSize / 2], [HOSE_Z - STACK.seatSize / 2, HOSE_Z + STACK.seatSize / 2], { where: 'on the bare right wall, clamped by the bulkhead nut', note: `PPS print, ${STACK.seatSize} x ${STACK.seatSize} x ${STACK.seat} mm plate with a D${BULK.hole} hole for the bulkhead` }),
       encBox('hose-nut', 'hose bulkhead nut (PPS)', [NUT_X0, B.w - STACK.seat], [HOSE_Y - BULK.nutD / 2, HOSE_Y + BULK.nutD / 2], [HOSE_Z - BULK.nutD / 2, HOSE_Z + BULK.nutD / 2], { where: 'on the bulkhead thread inside, clamping the booster seat', note: `round PPS nut D${BULK.nutD} x ${BULK.nutT} mm on the ${BULK.thread} thread (square envelope drawn)` }),
       ...[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([a, b]) => encBox('GQ1-seat', 'GQ1 seat (PPS)', [FAN1_X1, B.w - STACK.seat], [HOSE_Y + a * 41.25 - STACK.post / 2, HOSE_Y + a * 41.25 + STACK.post / 2], [HOSE_Z + b * 41.25 - STACK.post / 2, HOSE_Z + b * 41.25 + STACK.post / 2], { where: 'post of the seat at a fan hole', note: `PPS post ${STACK.post} mm with a heat-set M4 insert, ${B.w - STACK.seat - FAN1_X1} mm tall` })),
       encBox('GQ1-gasket', 'GQ1 gasket', [FAN1_X1, NUT_X0], [HOSE_Y - 46, HOSE_Y + 46], [HOSE_Z - 46, HOSE_Z + 46], { where: 'between the bulkhead nut and the fan', note: '2 mm silicone gasket' }),
       encBox('GQ1', 'GQ1 booster', [FAN1_X0, FAN1_X1], [HOSE_Y - 46, HOSE_Y + 46], [HOSE_Z - 46, HOSE_Z + 46], { group: 'cooling', where: 'on the hose stub seat, on four M4 screws through its flange into the seat posts', note: 'ebm-papst 3214 J/2H4P (user 2026-12-12: one fan), 92 x 92 x 38 mm, 24 V, PWM 1-5 kHz and tach; about 50 % PWM (7500 1/min, 12 W) for 34 m3/h, 800 Pa and 285 m3/h at full speed; M4 holes on 82.5 mm' }),
-      encBox('GQ1-gasket', 'GQ1 gasket', [FAN1_X0 - STACK.gasket, FAN1_X0], [HOSE_Y - 46, HOSE_Y + 46], [HOSE_Z - 46, HOSE_Z + 46], { where: 'between the fan and the filter adapter', note: '2 mm silicone gasket' }),
-      encBox('GQ1-adapter', 'GQ1 filter adapter (PC/ABS FR)', [FLANGE_X1, NECK_X1], [HOSE_Y - 46, HOSE_Y + 46], [HOSE_Z - 46, HOSE_Z + 46], { where: 'on the fan inlet face', note: `PC/ABS FR V0 print: square neck 92 x 92 x ${NECK_X1 - FLANGE_X1} mm on the fan face (2 mm walls, its corner holes on the fan's 82.5 mm M4 screws), a spider inside with an M6 nut for the filter tie rod` }),
-      encBox('GQ1-flange', 'GQ1 filter flange (PC/ABS FR)', [FLANGE_X0, FLANGE_X1], round(CYL.flange / 2).y, round(CYL.flange / 2).z, { shape: 'cylinder', axis: 'x', where: 'on the filter adapter, face to the box', note: `PC/ABS FR V0 print, one piece with the adapter: D${CYL.flange} x ${CYL.flangeT} mm disc with a D88 opening to the fan and a 3 mm closed-cell foam gasket ring (D${CYL.d}/D${CYL.bore}) the filter's open end presses on` }),
-      encBox('GQ1-filter', 'GQ1 booster filter', [CYL_X0, FLANGE_X0], round(CYL.d / 2).y, round(CYL.d / 2).z, { shape: 'cylinder', axis: 'x', where: 'on the filter adapter, along the box width towards the climate unit', note: `Philips FY0611/30 NanoProtect HEPA filter (Air Purifier 600 Series; user 2026-12-13: cylindrical, so it does not throttle the fan): D${CYL.d} x ${CYL.len} mm (Philips data sheet), bore D${CYL.bore} placeholder (to measure); the loop air to the tower goes in round its mantle; its pressure drop at 34 m3/h is not published (about 30 Pa estimated, to measure)` }),
-      encBox('GQ1-cap', 'GQ1 filter end cap (PC/ABS FR)', [CAP_X0, CYL_X0], round(CYL.flange / 2).y, round(CYL.flange / 2).z, { shape: 'cylinder', axis: 'x', where: 'on the free end of the filter', note: `PC/ABS FR V0 print: D${CYL.flange} x ${CYL.capT} mm disc with a foam gasket ring, held by the M6 A2 tie rod through the filter bore and a wing nut (tool-free filter change from the door side)` }),
+      encBox('GQ1-gasket', 'GQ1 gasket', [FAN1_X0 - STACK.gasket, FAN1_X0], [HOSE_Y - 46, HOSE_Y + 46], [HOSE_Z - 46, HOSE_Z + 46], { where: 'between the fan and the filter funnel', note: '2 mm silicone gasket' }),
+      encBox('GQ1-funnel', 'GQ1 filter funnel (PC/ABS FR)', [FUN_X0, FUN_X1], round(FUN.rCup).y, round(FUN.rCup).z, { prims: funnelPrims(), profile: FUN_PROFILE, where: 'on the fan inlet face, the filter in its cup', note: `PC/ABS FR V0 print, ${FUN_X1 - FUN_X0} mm long: 92 x 92 x ${FUN.plate} mm plate on the fan face (D${2 * FUN.fanOpen} opening, holes on the fan's 82.5 mm M4 screws), neck ${FUN_X1 - FUN.plate - NECK_X0} mm from the fan's square to D${2 * FUN.neck} (${FUN.clear} mm clear of the return hose), cone ${NECK_X0 - CONE_X0} mm at 45 deg to D${2 * FUN.rCup}, cup ${FUN.cup} mm deep with a D${2 * (FUN.rCup - FUN.cupWall)} bore over the filter's end, a ${FUN.gasket} mm closed-cell foam ring D${2 * FUN.seal}/D${2 * (FUN.rCup - FUN.cupWall)} on the cup floor, a three-spoke spider with an M6 nut for the filter tie rod` }),
+      encBox('GQ1-filter', 'GQ1 booster filter', [CYL_X0, CYL_X1], round(CYL.d / 2).y, round(CYL.d / 2).z, { shape: 'cylinder', axis: 'x', where: 'in the funnel cup, along the box width towards the climate unit', note: `Philips FY0611/30 NanoProtect HEPA filter (Air Purifier 600 Series; user 2026-12-13: cylindrical, so it does not throttle the fan): D${CYL.d} x ${CYL.len} mm (Philips data sheet), bore D${CYL.bore} placeholder (to measure); the loop air to the tower goes in round its mantle; its pressure drop at 34 m3/h is not published (about 30 Pa estimated, to measure)` }),
+      encBox('GQ1-cap', 'GQ1 filter end cap (PC/ABS FR)', [CAP_X0, CYL_X0], round(CYL.cap / 2).y, round(CYL.cap / 2).z, { shape: 'cylinder', axis: 'x', where: 'on the free end of the filter', note: `PC/ABS FR V0 print: D${CYL.cap} x ${CYL.capT} mm disc with a foam gasket ring, held by the M6 A2 tie rod through the filter bore and a wing nut (tool-free filter change from the door side)` }),
       {
-        ref: 'BT6', label: 'BT6 NTC1', group: 'field', x: 495, y: 48, w: 8, h: 8, d: 20, raise: 60,
+        ref: 'BT6', label: 'BT6 NTC1', group: 'field', x: 325, y: 48, w: 8, h: 8, d: 20, raise: 60,
         where: 'on a holder in the air of the hot zone near -KF5 under D1',
         note: 'NTC1, 10k temperature point on -KF2 X45.1/2; position to tune'
       }
@@ -452,7 +489,7 @@ Wiring.cabinet = (function () {
     decals: [
       { ref: 'label-XD1', title: 'Warning: parts before the main switch stay live (ISO 7010 W012)', at: [150, 205, 78], w: 80, h: 32, where: 'on the cover of duct D6 above -QB1, beside -XD1',
         face: { kind: 'label', sign: 'ISO_7010_W012', lines: ['Teile vor dem Hauptschalter', 'stehen unter Spannung'] }, note: 'EN 60204-1 5.3.5: the incoming terminals stay live with -QB1 off' },
-      { ref: 'label-TA1', title: 'Warning: drive DC bus discharge time (ISO 7010 W012)', at: [85, 447, 168], w: 34, h: 52, where: 'on the front of -TA1',
+      { ref: 'label-TA1', title: 'Warning: drive DC bus discharge time (ISO 7010 W012)', at: [492, 560, 166], w: 34, h: 52, where: 'on the front of -TA1',
         face: { kind: 'label', sign: 'ISO_7010_W012', lines: ['Entladezeit', '10 min'] }, note: 'EN 60204-1 6.2.4; 10 min as in the PoC drive manual (the same A6 family); the MVP drive\'s own figure to confirm' },
       { ref: 'label-EB3', title: 'Warning: hot surface (ISO 7010 W017)', at: [494, 175, 375], w: 50, h: 44, where: 'on the front of the reserve heater -EB3',
         face: { kind: 'sign', sign: 'ISO_7010_W017' } }

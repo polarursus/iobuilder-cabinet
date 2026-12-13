@@ -22,7 +22,7 @@ const TOWER = {
 };
 // Linked parts (their blocks are ports of links), and the parts of the lumped cold path.
 const FANS = ['GQ2', 'GQ3'];
-const COLD_PATH = ['GQ1', 'GQ4', 'GQ1-seat', 'hose-nut', 'GQ1-gasket', 'GQ1-adapter', 'GQ1-flange', 'GQ1-cap', 'GQ1-cassette', 'GQ1-filter', 'duct-standoff'];
+const COLD_PATH = ['GQ1', 'GQ4', 'GQ1-seat', 'hose-nut', 'GQ1-gasket', 'GQ1-funnel', 'GQ1-cap', 'GQ1-cassette', 'GQ1-filter', 'duct-standoff'];
 const LINKED = FANS.concat(['EB3', 'EC1'], COLD_PATH);
 const MATERIAL_OF = { plate: 'plate', duct: 'wireDuct', rail: 'steel', part: 'plastic', device: 'device' };
 const PART_OF = { plate: 'box-plate', duct: 'box-wire-ducts', rail: 'box-rails', part: 'box-terminals' };

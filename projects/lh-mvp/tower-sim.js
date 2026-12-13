@@ -190,6 +190,28 @@ Wiring.siteSim = (function () {
   // Site box of an enclosure box [x0, x1, y0, y1, z0, z1].
   const encSite = (b) => siteBox({ min: [b[0], b[2], b[4]], max: [b[1], b[3], b[5]] });
   const coldDuct = () => (VAR ? encSite(VAR.cold.body[0]) : null);
+  // Stepped cylinders along the box width (site z) for a drawn part's radius profile (cabinet.js
+  // profile: enclosure x with the radius there, about the axis at world y, z): a cylinder per
+  // straight run, a cone in steps of `step` mm at the larger radius of each step.
+  const profileCyls = (ref, step = 6) => {
+    const it = boxItems().find((x) => x.ref === ref && x.profile);
+    if (!it) throw new Error(`tower-sim: no profile for ${ref} in the cabinet layout`);
+    const [cy, cz] = it.profile.c;
+    const P = it.profile.r;
+    const out = [];
+    for (let i = 0; i + 1 < P.length; i++) {
+      const [xa, ra] = P[i];
+      const [xb, rb] = P[i + 1];
+      const n = ra === rb ? 1 : Math.max(1, Math.ceil(Math.abs(xb - xa) / step));
+      for (let k = 0; k < n; k++) {
+        const at = (t) => [xa + (xb - xa) * t, ra + (rb - ra) * t];
+        const [x0, r0] = at(k / n);
+        const [x1, r1] = at((k + 1) / n);
+        out.push({ cyl: { r: Math.max(r0, r1), a: toSite([x0, cy, cz]), b: toSite([x1, cy, cz]) } });
+      }
+    }
+    return out;
+  };
   // A cylinder along the box width (site z) from its site box.
   const siteCylZ = (b, grow) => ({ cyl: { r: Math.min(b[1] - b[0], b[3] - b[2]) / 2 + (grow || 0), a: [(b[0] + b[1]) / 2, (b[2] + b[3]) / 2, b[4]], b: [(b[0] + b[1]) / 2, (b[2] + b[3]) / 2, b[5]] } });
   // A drawn hose (cabinet.js hoses): its centreline in the site frame, its bore and outer radius.
@@ -213,11 +235,11 @@ Wiring.siteSim = (function () {
   // gland plate: cell patches.
   const FANS = ['GQ1', 'GQ4', 'GQ2', 'GQ3'];
   const LINKED = FANS.concat(['EB3', 'EC1']);
-  // Drawn only: the booster filter and its adapter neck, the booster's port block with the fan
-  // (their pressure drop belongs to the booster link, FILTER). The filter's flange and end cap
-  // are printed (PC/ABS FR).
-  const DRAWN_ONLY = ['GQ1-filter', 'GQ1-adapter'];
-  const OWN_MATERIAL = { 'GQ1-cassette': 'plastic', 'GQ1-flange': 'plastic', 'GQ1-cap': 'plastic' };
+  // Drawn only: the booster filter and its funnel, the booster's port block with the fan (their
+  // pressure drop belongs to the booster link, FILTER). The filter's end cap is printed
+  // (PC/ABS FR).
+  const DRAWN_ONLY = ['GQ1-filter', 'GQ1-funnel'];
+  const OWN_MATERIAL = { 'GQ1-cassette': 'plastic', 'GQ1-cap': 'plastic' };
   const BREATHERS = ['vent', 'vent-2'];
   // -EB3 (STEGO CR 027) stands 60 mm above the bare box floor on its rail: air in under its body.
   const EB3_GAP = 60;
@@ -287,7 +309,7 @@ Wiring.siteSim = (function () {
     const fans = [
       ...(VAR
         ? [{ box: [Math.min(...g.map((b) => b[0]), d[0] - w - 1), Math.max(...g.map((b) => b[1]), d[1] + w + 1), Math.min(...g.map((b) => b[2]), d[2] - w - 1), Math.max(...g.map((b) => b[3]), d[3] + w + 1), B.z0 - 1, d[4]] }]
-        : [{ box: [Math.min(...g.map((b) => b[0])), Math.max(...g.map((b) => b[1])), Math.min(...g.map((b) => b[2])), Math.max(...g.map((b) => b[3])), B.z0 - 1, itemBox('GQ1-adapter')[5]] }, siteCylZ(itemBox('GQ1-filter'))]),
+        : [{ box: [Math.min(...g.map((b) => b[0])), Math.max(...g.map((b) => b[1])), Math.min(...g.map((b) => b[2])), Math.max(...g.map((b) => b[3])), B.z0 - 1, itemBox('GQ1-funnel')[4]] }, ...profileCyls('GQ1-funnel'), siteCylZ(itemBox('GQ1-filter'))]),
       ...['GQ2', 'GQ3'].filter(hasItem).map((ref) => ({ box: itemBox(ref) })),
       { box: eb3Body() }
     ];
@@ -319,9 +341,9 @@ Wiring.siteSim = (function () {
     return out;
   }
 
-  // The drawn cold path: the booster takes the box air through its cylindrical filter on the
-  // adapter; the fan, the adapter neck and the filter are the booster's port block, the filter's
-  // mantle its link face. Nothing to draw.
+  // The drawn cold path: the booster takes the box air through its cylindrical filter in the
+  // funnel; the fan, the funnel and the filter are the booster's port block, the filter's mantle
+  // its link face. Nothing to draw.
   function drawnColdSteps() {
     return [];
   }

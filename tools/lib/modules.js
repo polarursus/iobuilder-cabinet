@@ -38,6 +38,10 @@ const PRELUDE = [['engine', 'parts-lookup.js'], ['engine', 'settings.js'], ['par
 
 function prelude() {
   global.window = global;
+  // The loft primitive (engine/loft-shape.js) is a plain module that project files use while they
+  // load; set explicitly, as an earlier require (tools/lib/voxel-prims.js) caches it unbound.
+  global.Wiring = global.Wiring || {};
+  global.Wiring.loftShape = require(path.join(ROOT, 'engine', 'loft-shape.js'));
   PRELUDE.forEach(([dir, name]) => {
     const p = path.join(dir === 'project' ? projectDir() : path.join(ROOT, dir), name);
     if (fs.existsSync(p)) require(p);

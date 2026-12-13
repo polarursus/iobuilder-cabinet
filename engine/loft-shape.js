@@ -198,7 +198,27 @@
     return out;
   }
 
-  const api = { prepare, at, radii, inside, bounds, thinnest, triangles, clipValue, keptBy, clipTriangles };
+  // Radius of a rounded square (half side h, corner radius rc) about its centre at angle a (the
+  // section angle convention above), for a section's rIn or rOut list.
+  function squareR(h, rc, a) {
+    const dx = Math.sin(a * D2R);
+    const dy = Math.cos(a * D2R);
+    const sdf = (t) => {
+      const qx = Math.abs(t * dx) - (h - rc);
+      const qy = Math.abs(t * dy) - (h - rc);
+      return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rc;
+    };
+    let lo = 0;
+    let hi = 2 * h;
+    for (let i = 0; i < 40; i++) {
+      const mid = (lo + hi) / 2;
+      if (sdf(mid) > 0) hi = mid;
+      else lo = mid;
+    }
+    return lo;
+  }
+
+  const api = { prepare, at, radii, inside, bounds, thinnest, triangles, clipValue, keptBy, clipTriangles, squareR };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) {
     root.Wiring = root.Wiring || {};

@@ -42,12 +42,12 @@ const GROUPS = {
   supply: ['R2', 'TB1', 'TB2', 'XD3', 'TF1'],
   drive: ['TA1', 'label-TA1'],
   fan3: ['GQ3', 'GQ3-mount'],
-  hose: ['GQ1-seat', 'hose-nut', 'GQ1-gasket', 'GQ1', 'GQ4', 'GQ1-adapter', 'hose-hole', 'hose-flange', 'hose-bulkhead-flange'],
+  hose: ['GQ1-seat', 'hose-nut', 'GQ1-gasket', 'GQ1', 'GQ4', 'GQ1-funnel', 'hose-hole', 'hose-flange', 'hose-bulkhead-flange'],
   conduit: ['conduit-flange', 'braid-bond', 'XE2'],
   heater: ['EB3', 'label-EB3']
 };
 const RAIL_OF = { 'rail R1': 'iep', 'rail R2': 'supply' };
-const DROPPED = ['cold-baffle', 'ret-duct-foot', 'ret-hose', 'ret-duct-top', 'GQ1-flange', 'GQ1-filter', 'GQ1-cap', 'duct-standoff', 'D1', 'V1', 'V2', 'V3', 'D4', 'D6'];
+const DROPPED = ['cold-baffle', 'ret-duct-foot', 'ret-hose', 'ret-duct-top', 'GQ1-filter', 'GQ1-cap', 'duct-standoff', 'D1', 'V1', 'V2', 'V3', 'D4', 'D6'];
 // The cold air baffle when a variant keeps it: 5 mm from the left lining 150 mm into the box,
 // between the unit's cold outlet (top 528) and its intake (bottom 578).
 const BAFFLE = [20, 170, 540, 545, 80, 326];
@@ -331,7 +331,7 @@ function variant(W, x) {
 function baseline(W) {
   const list = items(W);
   const intake = boxOfRef(list, 'GQ1-filter');
-  const body = ['GQ1-filter', 'GQ1-cap', 'GQ1-flange', 'GQ1-adapter', 'GQ1-gasket', 'GQ1', 'GQ1-seat', 'hose-nut']
+  const body = ['GQ1-filter', 'GQ1-cap', 'GQ1-funnel', 'GQ1-gasket', 'GQ1', 'GQ1-seat', 'hose-nut']
     .map((ref) => boxOfRef(list, ref)).filter(Boolean);
   const retTop = boxOfRef(list, 'ret-duct-top');
   return {

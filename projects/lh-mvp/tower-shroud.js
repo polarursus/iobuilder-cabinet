@@ -78,24 +78,7 @@ Wiring.towerShroud = (function () {
   const centred = (ring) => ({ ring, move: [M.cx, 0, M.cz] });
   const sloped = (rIn, rOut, y0, y1, phi, whole) => centred(Object.assign({ rIn, rOut, y0: yn(y0), y1: yn(y1), slope: { deg: SLOPE, phi: 180, at: rOut, whole: !!whole } }, phi ? { phi } : {}));
 
-  // Radius of a rounded square (half side h, corner radius rc) about its centre at angle a.
-  function squareR(h, rc, a) {
-    const dx = Math.sin(a * D2R);
-    const dy = Math.cos(a * D2R);
-    const sdf = (t) => {
-      const qx = Math.abs(t * dx) - (h - rc);
-      const qy = Math.abs(t * dy) - (h - rc);
-      return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rc;
-    };
-    let lo = 0;
-    let hi = 2 * h;
-    for (let i = 0; i < 40; i++) {
-      const mid = (lo + hi) / 2;
-      if (sdf(mid) > 0) hi = mid;
-      else lo = mid;
-    }
-    return lo;
-  }
+  const squareR = Wiring.loftShape.squareR;
   const ANG = Array.from({ length: TN }, (_, i) => (i * 360) / TN);
   const square = (h, rc) => ANG.map((a) => Math.round(squareR(h, rc, a) * 100) / 100);
   const listOf = (v) => (Array.isArray(v) ? v : ANG.map(() => v));

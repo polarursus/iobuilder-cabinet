@@ -241,15 +241,15 @@ Wiring.bomTower = (function () {
     item({ id: 'poc-mirror', group: 'poc-parts', description: 'SkyWatcher 136 mm minor-axis Newton secondary mirror, glued on its factory holder, as the PoC (tested by the customer)', partNo: 'st136', responsibility: 'bought', supplier: 'tavcso.hu (Budapesti Tavcso Centrum)', unitPriceEur: Math.round(348700 / 1.27 / 400 * 100) / 100, stock: 'limited: 1 by courier, Budapest shop restocking (2026-11-25); 2 needed, ask the shop', source: 'https://tavcso.hu/termek/st136, 348 700 HUF incl. 27 % VAT (user 2026-11-25: the mirror comes from tavcso.hu)', note: 'the 50 cm Dobson secondary; arrives glued on the factory holder' }),
     item({ id: 'poc-camera', group: 'poc-parts', description: 'Sony a9 III, FE 600 mm F4 GM, 1.4x teleconverter', unit: 'set', responsibility: 'bought', supplier: 'LH (customer supplied)', unitPriceEur: 0, source: 'site-camera-fov', note: 'not in our scope' }),
 
-    // Filter of the loop air to the tower: a cylindrical HEPA-type filter on the booster's adapter
-    // (the adapter, its flange and the end cap are box prints, bom-defaults.js).
+    // Filter of the loop air to the tower: a cylindrical HEPA-type filter in the booster's funnel
+    // (the funnel and the end cap are box prints, bom-defaults.js).
     item({
-      id: 'filter-cyl', group: 'air-filter', description: 'Cylindrical HEPA-type filter D166 x 154 mm (pleated, with pre-filter) on the booster adapter, its open end on the adapter flange, the far end closed by the printed cap', partNo: 'Philips FY0611/30 NanoProtect (Air Purifier 600 Series)',
+      id: 'filter-cyl', group: 'air-filter', description: 'Cylindrical HEPA-type filter D166 x 154 mm (pleated, with pre-filter) in the cup of the printed funnel on the booster, its open end on the foam ring in the cup, the far end closed by the printed cap', partNo: 'Philips FY0611/30 NanoProtect (Air Purifier 600 Series)',
       qtyPerUnit: 1, responsibility: 'bought', supplier: 'Alza.hu', unitPriceEur: Math.round((14190 / 1.27 / 400) * 100) / 100, stock: '4 in stock (search snapshot 2026-12-13, to confirm)', leadTime: 'days',
       source: 'search 2026-12-13: alza.hu 14 190 HUF incl. VAT; Philips AT 29.99 EUR incl. VAT; size 166 x 166 x 154 mm, 0.24 kg (Philips data sheet); bore not published', note: 'user 2026-12-13: a cylindrical filter, so the fan is not throttled; its pressure drop at the loop flow is not published (about 30 Pa estimated, to measure); not EN 1822 graded (Philips: 99.97 % of 0.003 um particles); not flame rated'
     }),
     item({
-      id: 'filter-rod', group: 'air-filter', description: 'Filter tie rod: M6 A2 threaded rod 200 mm, wing nut and two washers (adapter spider to end cap)', unit: 'set',
+      id: 'filter-rod', group: 'air-filter', description: 'Filter tie rod: M6 A2 threaded rod 200 mm, wing nut and two washers (funnel spider to end cap)', unit: 'set',
       qtyPerUnit: 1, responsibility: 'bought', supplier: 'fastener stock', unitPriceEur: 3, source: 'estimate', note: 'length to set on the measured filter'
     })
   ];
