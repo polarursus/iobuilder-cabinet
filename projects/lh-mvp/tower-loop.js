@@ -60,7 +60,7 @@ Wiring.siteParts.loop = (function () {
     Object.assign({
       id: 'loop-band', moves: 'flexible', colour: '#d0782b', edges: false,
       label: `Cable band in the cassette: two cables stacked on edge, ${D.L} mm`,
-      dims: `spiral r ${rIn}..${rOut} (centre line) from the hub clamp to the wall clamp, ${D.L} mm long, the winding ${D.w} of the way from out to in at home, clamps turned ${D.aIn} / ${D.aOut} deg off the tangent${formed}; over +-${K.motion.travel} deg the smallest bend radius is ${K.rMin} mm and the strain range ${strain} (loop study run ${K.run}); clips every 80-100 mm hold the cables together`,
+      dims: `spiral r ${rIn}..${rOut} (centre line) from the hub clamp to the wall clamp, ${D.L} mm long, the winding ${D.w} of the way from out to in at home, clamps turned ${D.aIn} / ${D.aOut} deg off the tangent${formed}; over +-${K.motion.travel} deg the smallest bend radius is ${K.rMin} mm and the strain range ${strain} (loop study run ${K.run})${belt ? '; the cables clipped to a straight 0.3 x 15 mm 1.4310 spring steel strip on edge (the carrier: holds the band up and its shape in fast moves, the cables are changed on it) by iglidur I150 clips about every 50 mm, 5 mm wide, with a foot on the floor and bumpers to the drum and the wall' : '; clips every 80-100 mm hold the cables together'}`,
       prims: band(home),
       morph: { degs: K.frames.map((f) => f.deg), prims: K.frames.map(band) }
     }, common)
@@ -70,22 +70,34 @@ Wiring.siteParts.loop = (function () {
     const out = P.at(215, WALL_PHI);
     parts.push(
       Object.assign({
-        id: 'loop-drum', moves: 'rotating', material: 'aluminium', colour: '#8e9398',
+        id: 'loop-drum', moves: 'rotating', material: 'stainless-brushed', colour: '#aeb8c2',
         label: 'Belt drum clamped round the camera tube',
-        dims: `split ring r 101.5..${D.hubR}, Y ${y(base - 6)}..${y(top + 6)} with a lip under the band; the band's inner end clamped on it at phi ${hubPhi} deg (home) and led through a cut-out in the camera tube`,
+        dims: `stainless split ring r 101.5..${D.hubR} (sheet laser, rolled), Y ${y(base - 6)}..${y(top + 6)}, clamped on the camera tube; the band's inner end clamped on it at phi ${hubPhi} deg (home) and led through a cut-out in the camera tube`,
         prims: [{ ring: { rIn: 101.5, rOut: D.hubR, y0: base - 6, y1: top + 6 } }]
       }, common),
       Object.assign({
-        id: 'loop-wall', moves: 'stationary', material: 'aluminium', colour: '#8e9398',
-        label: 'Belt wall ring in the main tube',
+        id: 'loop-wall', moves: 'stationary', material: 'stainless-brushed', colour: '#aeb8c2',
+        label: 'Belt wall ring in the main tube (stainless, rolled)',
         dims: `r ${D.wallR}..${D.wallR + 2.5}, Y ${y(base - FLOOR)}..${y(top + 8)}, held in the main tube's bore (r 172); the band's outer end clamped on it at phi ${WALL_PHI} deg, beside the cable conduit's entry`,
         prims: [{ ring: { rIn: D.wallR, rOut: D.wallR + 2.5, y0: base - FLOOR, y1: top + 8 } }]
       }, common),
       Object.assign({
-        id: 'loop-floor', moves: 'stationary', colour: '#e8e4d8',
-        label: 'Belt floor ring, perforated (the annulus air passes it)',
-        dims: `${FLOOR} mm perforated ring r ${D.hubR + 1}..${D.wallR}, Y ${y(base - FLOOR)}..${y(base)}, on the wall ring: the band slides on it`,
+        id: 'loop-floor', moves: 'stationary', material: 'stainless-brushed', colour: '#aeb8c2',
+        label: 'Belt floor ring, perforated stainless sheet (the annulus air passes it)',
+        dims: `${FLOOR} mm perforated 1.4301 ring r ${D.hubR + 1}..${D.wallR} (sheet laser, edges deburred), Y ${y(base - FLOOR)}..${y(base)}, on the wall ring: the clips' feet slide on it`,
         prims: [{ ring: { rIn: D.hubR + 1, rOut: D.wallR, y0: base - FLOOR, y1: base } }]
+      }, common),
+      Object.assign({
+        id: 'loop-clamp-drum', moves: 'rotating', material: 'stainless-brushed', colour: '#aeb8c2',
+        label: 'Band clamp on the drum (rubber-lined P-clips): the jackets take the pull, not the connectors',
+        dims: 'two rubber-lined stainless P-clips on a bracket at the drum clamp; a third at the camera holder 50-100 mm from the USB-C socket, with a slack loop to it',
+        prims: [{ box: [hubAt[0] - 8, hubAt[0] + 8, base - 2, top + 4, hubAt[1] - 8, hubAt[1] + 8] }]
+      }, common),
+      Object.assign({
+        id: 'loop-clamp-wall', moves: 'stationary', material: 'stainless-brushed', colour: '#aeb8c2',
+        label: 'Band clamp at the wall (rubber-lined P-clips)',
+        dims: 'two rubber-lined stainless P-clips on a bracket at the wall clamp, where the cables come in from the conduit',
+        prims: [{ box: [wallAt[0] - 8, wallAt[0] + 8, base - 2, top + 4, wallAt[1] - 8, wallAt[1] + 8] }]
       }, common),
       Object.assign({
         id: 'loop-band-riser', moves: 'rotating', colour: '#d0782b', edges: false,

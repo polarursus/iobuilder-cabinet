@@ -36,7 +36,9 @@ Wiring.bomTower = (function () {
   const FILAMENTS = {
     'PC/ABS FR': { density: 1.17, rate: 18 },
     'ASA FR': { density: 1.07, rate: 20 },
-    'PPS-CF': { density: 1.3, rate: 14 }
+    'PPS-CF': { density: 1.3, rate: 14 },
+    // igus iglidur I150-PF tribo filament for the sliding cable clips (density and rate assumed)
+    'iglidur I150': { density: 1.3, rate: 12 }
   };
   // A print of the drawn volume cm3 (walls as printed, solid parts at their fill) in a filament.
   const print = (id, description, pieces, cm3, filament, note) => {
@@ -78,7 +80,6 @@ Wiring.bomTower = (function () {
     mi('mi-head-rim', 'Head rim ring r 191.2..200.2 x 15: three 5 mm aluminium rings (sheet laser), stacked and screwed to the floor ring, tapped M5 for the head tube screws', 'ADDITION to the quoted scope (was a print)'),
     mi('mi-skirt-ring', 'Skirt ring r 185.8..200.9 x 3 aluminium (sheet laser, edges deburred) on five 20 x 20 x 2 angle clips riveted through the head tube', 'ADDITION (was a print)'),
     mi('mi-window-pocket', 'Window pocket: top wall (rain hood), sill and side walls, 2 mm aluminium plates (sheet laser) riveted on angle strips and screwed to the window frame', 'ADDITION (was a print)'),
-    mi('mi-loop-hub-post', 'Cable loop hub (aluminium tube D92 x 3, tube laser, on three angle clips under the base disc) and post (12 x 12 x 1.5 aluminium square tube on the bottom deck)', 'ADDITION (were prints)'),
     mi('mi-gearbox-spacer', 'Spacer on the gearbox output, turned aluminium D72 x 25.5 (PoC shape)', 'ADDITION (was printed in the PoC)'),
     mi('mi-camera-cradle', 'Camera cradle for the a9 III with the 1.4x teleconverter: aluminium plates (sheet laser) screwed together, turned 1/4 in screw boss', 'ADDITION; design open (scan-open-cradle)'),
     mi('mi-lens-clamp', 'Lens support clamp: laser-cut aluminium half rings with rubber lining, screwed to a plate', 'ADDITION; design after the PoC part'),
@@ -136,6 +137,21 @@ Wiring.bomTower = (function () {
       unitPriceEur: HUF(NET(70609, 0.27)), stock: '0 at 3DJake HU ("in stock from February 05", orderable)', leadTime: 'restock',
       source: '3djake.com 2026-11-26: 52 957 HUF incl. VAT per 0.75 kg (70 609 HUF/kg)', note: 'the other PPS-CF prints (hose bulkhead, fan mounts, duct stand-off) are in the box BOM'
     }),
+
+    // Cable belt round the camera tube (cable-loop-belt, user 2026-12-13).
+    mi('mi-loop-belt', 'Cable belt: stainless split drum ring clamped on the camera tube (r 101.5..104, rolled), stainless wall ring in the main tube (r 168..170.5, rolled), 2 mm perforated 1.4301 floor ring r 105..168 (sheet laser, deburred), clamp brackets, a cut-out in the camera tube', 'sheet laser, rolling; metal because it is part of the rotation'),
+    item({
+      id: 'loop-strip', group: 'cable-belt', description: 'Carrier strip of the cable band: 1.4310 spring steel strip 0.3 x 15 mm, straight, on edge, the cables clipped to it (holds the band up and its shape in fast moves; stays when the cable is changed)',
+      partNo: 'Federbandstahl 1.4310 0.3 x 15 mm (a 2 m length or a coil)', qtyPerUnit: 1.7, unit: 'm', responsibility: 'bought', supplier: 'eBay DE (1 m lengths); coils from Zapp or Bucher Stahl',
+      unitPriceEur: Math.round((13.8 / 1.19) * 100) / 100, stock: 'listed', source: 'ebay.de 2026-12-13: 13.80 EUR incl. VAT for 1000 mm of nichtrostend Federbandstahl with 15 x 0.3 among the sizes', note: 'one piece of 1.7 m per unit: a 1 m length is too short, ask for a 2 m length or a coil'
+    }),
+    print('print-loop-clips', 'Cable band clips: about 32 per unit, 5 mm wide, holding the two cables and the strip, a foot on the floor and bumpers towards the drum and the wall, opening for a cable change', 32, 64, 'iglidur I150', 'iglidur on the stainless floor: the sliding pair igus designs it for'),
+    item({
+      id: 'filament-iglidur', group: 'prints', description: 'igus iglidur I150-PF tribo filament 1.75 mm, 750 g: the cable band clips (about 0.17 kg for both units)',
+      partNo: 'igus iglidur I150-PF-0175-0750', qtyPerUnit: 0.5, unit: 'spool', responsibility: 'bought', supplier: 'RS Components',
+      unitPriceEur: 75.13, stock: 'listed', source: 'ie.rs-online.com 2026-12-13: 75.13 EUR per 750 g spool (Belgium 74.57 excl. VAT)', note: 'one spool covers both units'
+    }),
+    item({ id: 'loop-clamps', group: 'cable-belt', description: 'Rubber-lined stainless P-clips for the cable band: two at each band end and one at the camera holder', qtyPerUnit: 5, responsibility: 'bought', unitPriceEur: 1, source: 'estimate', note: 'size to the cables chosen' }),
 
     // Seals.
     item({
