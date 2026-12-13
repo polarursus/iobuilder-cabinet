@@ -13,7 +13,7 @@ parentPort.on('message', ({ id, design, opts }) => {
       r: {
         ok: s.ok, rMin: s.rMin, dkMax: s.dkMax, dkBound: s.dkBound, torque: s.torque,
         hubMax: Math.max(...travel.map((f) => f.hub)), wallMax: Math.max(...travel.map((f) => f.wall)),
-        reached: Math.min(Math.max(0, ...s.frames.map((f) => f.deg)), -Math.min(0, ...s.frames.map((f) => f.deg)))
+        reached: s.reached
       }
     });
   } catch (e) {

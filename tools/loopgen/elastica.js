@@ -5,7 +5,8 @@
 // end on the standing wall (centreline radius rOut, at angle phiOut, arriving along the wall).
 // Stiff penalties keep the end on its clamp, the band between the hub and the wall and its turns
 // at least the band's thickness t apart (turns lie on each other, as in a clock spring). The
-// equilibrium is the minimum of the energy, found by a quasi-Newton (L-BFGS) descent. Lengths in
+// equilibrium is the minimum of the energy (a formed band bends from its natural curvature), found
+// by a quasi-Newton (L-BFGS) descent. Lengths in
 // mm, angles in radians, EI = 1 (the shape does not depend on the stiffness; forces scale with it).
 //   solve(spec, start) -> { theta, pts, kappa (signed, 1/mm, at the n + 1 nodes: the hub clamp,
 //     the joints, the wall clamp), rMin, energy, hub, wall (nodes on them), pen (largest
@@ -13,7 +14,9 @@
 //     spec: { L, n, rIn, rOut, phiIn, phiOut, t, dirIn (+1: the band leaves the hub turning with
 //             the angle), dirOut (+1: it meets the wall turning the same way), aIn, aOut (rad: the
 //             clamps turn the band off the tangent towards the outside by these), sweep (optional:
-//             the angle the start spiral turns through from the hub clamp to the wall clamp) }
+//             the angle the start spiral turns through from the hub clamp to the wall clamp), k0
+//             (optional: the band's natural curvature at the n + 1 nodes, a band formed to a
+//             spiral; else straight), theta0 (optional: the start shape's segment angles) }
 //     start: theta of a neighbouring solution (continuation) or null (a spiral guess)
 'use strict';
 
@@ -63,16 +66,17 @@ function energyGrad(theta, S, w) {
   const ds = S.ds;
   const g = new Float64Array(n);
   let E = 0;
-  const bend = (a, b, i, j) => {
-    const d = b - a;
+  const k0 = S.k0;
+  const bend = (a, b, i, j, q) => {
+    const d = b - a - (k0 ? k0[q] * ds : 0);
     E += (d * d) / ds;
     const gd = (2 * d) / ds;
     if (i >= 0) g[i] -= gd;
     if (j >= 0) g[j] += gd;
   };
-  bend(S.tIn, theta[0], -1, 0);
-  for (let i = 0; i + 1 < n; i++) bend(theta[i], theta[i + 1], i, i + 1);
-  bend(theta[n - 1], S.tOut, n - 1, -1);
+  bend(S.tIn, theta[0], -1, 0, 0);
+  for (let i = 0; i + 1 < n; i++) bend(theta[i], theta[i + 1], i, i + 1, i + 1);
+  bend(theta[n - 1], S.tOut, n - 1, -1, n);
   const { X, Y } = nodes(theta, S.p0, ds);
   const FX = new Float64Array(n + 1);
   const FY = new Float64Array(n + 1);
@@ -225,8 +229,8 @@ function solve(spec, start) {
   const n = spec.n;
   const ds = spec.L / n;
   const t = spec.t || 6.5;
-  const S = { ds, rIn: spec.rIn, rOut: spec.rOut, p0: C.p0, p1: C.p1, tIn: C.tIn, tOut: C.tOut, t, skip: Math.ceil((2 * t) / ds) + 1 };
-  let theta = start ? Float64Array.from(start) : guess(spec);
+  const S = { ds, rIn: spec.rIn, rOut: spec.rOut, p0: C.p0, p1: C.p1, tIn: C.tIn, tOut: C.tOut, t, skip: Math.ceil((2 * t) / ds) + 1, k0: spec.k0 || null };
+  let theta = start ? Float64Array.from(start) : spec.theta0 ? Float64Array.from(spec.theta0) : guess(spec);
   while (S.tIn - theta[0] > Math.PI) S.tIn -= TAU;
   while (S.tIn - theta[0] < -Math.PI) S.tIn += TAU;
   while (S.tOut - theta[n - 1] > Math.PI) S.tOut -= TAU;
@@ -240,7 +244,7 @@ function solve(spec, start) {
   let kmax = 0;
   for (const k of kappa) kmax = Math.max(kmax, Math.abs(k));
   let energy = 0;
-  for (const k of kappa) energy += 0.5 * k * k * ds;
+  kappa.forEach((k, q) => { const e = k - (S.k0 ? S.k0[q] : 0); energy += 0.5 * e * e * ds; });
   let hub = 0;
   let wall = 0;
   let pen = 0;
