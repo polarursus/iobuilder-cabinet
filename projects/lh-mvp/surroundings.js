@@ -22,11 +22,14 @@ Wiring.surroundings = (function () {
   // assembly 4 parts in their own place too; the scanned camera and mirror stay drawn.
   const KEEP = new Set(['scan-camera-lens', 'scan-mirror']);
   const earlier = (list) => list.map((p) => (p.layer || KEEP.has(p.id) ? p : Object.assign({}, p, { layer: 'earlier-tower' })));
+  // MI's cable bracket and channel go to their own layer (off) while the cable cassette study
+  // (tower-loop.js) is drawn in the same space.
+  const MI_CABLE = new Set(['mi-cable-bracket', 'mi-cable-buffer']);
 
   return {
     title: 'Camera tower and site',
     frame: S.frame,
-    parts: [].concat(SP.mi, SP.fit, earlier(SP.shell), earlier(SP.head), earlier(SP.inside), earlier(SP.poc), SP.context, SP.sight, [reserve]),
+    parts: [].concat(SP.mi.map((p) => (MI_CABLE.has(p.id) ? Object.assign({}, p, { layer: 'mi-cable' }) : p)), SP.fit, SP.loop || [], earlier(SP.shell), earlier(SP.head), earlier(SP.inside), earlier(SP.poc), SP.context, SP.sight, [reserve]),
     labels: Wiring.towerNotes.labels,
     air: Wiring.towerAir,
     section: { point: [0, 0, 0], normal: [-1, 0, 0], title: 'through the tower axis' },
@@ -46,6 +49,8 @@ Wiring.surroundings = (function () {
       { key: 'earlier-fittings', title: 'Earlier fittings', on: false, icon: 'mdi-history' },
       { key: 'light', title: 'Sun and field', on: true, icon: 'mdi-white-balance-sunny' },
       { key: 'air-path', title: 'Air path', on: true, icon: 'mdi-weather-windy' },
+      { key: 'cable-loop', title: 'Cable cassette', on: true, icon: 'mdi-cable-data' },
+      { key: 'mi-cable', title: 'MI cable buffer', on: false, icon: 'mdi-history' },
       { key: 'mi-placeholder', title: 'New tower camera placeholder', on: false, icon: 'mdi-cube-outline' }
     ],
     notes: Wiring.towerNotes.notes,

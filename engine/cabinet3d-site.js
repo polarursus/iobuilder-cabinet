@@ -25,21 +25,55 @@ Wiring.cabinet3dSite = (function () {
     box.hidden = !site.notes.length;
   }
 
+  // The shape of a 'flexible' part at a turn of the head (its meta.morph: the primitives at the
+  // listed turns): the tubes' points interpolated between the two nearest turns and the meshes'
+  // geometry replaced; its other primitives keep the home shape.
+  function morphTo(obj, deg) {
+    const M = obj.userData.meta.morph;
+    const degs = M.degs;
+    let i = 0;
+    while (i < degs.length - 2 && degs[i + 1] < deg) i++;
+    const f = Math.min(1, Math.max(0, (deg - degs[i]) / (degs[i + 1] - degs[i] || 1)));
+    const key = `${i}:${f.toFixed(3)}`;
+    if (obj.userData.morphKey === key) return;
+    obj.userData.morphKey = key;
+    const m = new THREE.Matrix4().fromArray(M.frame);
+    const meshes = obj.children.filter((c) => c.isMesh);
+    M.prims[i].forEach((spec, k) => {
+      if (!spec.tube || !meshes[k]) return;
+      const b = M.prims[i + 1][k].tube.points;
+      const points = spec.tube.points.map((p, j) => p.map((v, c) => v + f * (b[j][c] - v)));
+      const g = Wiring.assemblyGeom.build({ tube: Object.assign({}, spec.tube, { points }) })[0];
+      g.applyMatrix4(m);
+      meshes[k].geometry.dispose();
+      meshes[k].geometry = g;
+      meshes[k].children.filter((c) => c.isLineSegments).forEach((c) => { c.geometry.dispose(); c.geometry = new THREE.EdgesGeometry(g, 28); });
+    });
+  }
+
   // Sweep of the 'rotating' parts while Motion is on (site.motion): a sine about the vertical axis
-  // through the assembly point, from -sweep/2 to +sweep/2 and back; with reduced motion they stay
-  // at home. Returns set(on), called on every apply, so models that load later turn too.
+  // through the assembly point, from -sweep/2 to +sweep/2 and back, the 'flexible' parts with a
+  // morph following it; with reduced motion they stay at home. Returns set(on), called on every
+  // apply, so models that load later turn too.
   function sweeper(stage, site) {
     const m = site.motion;
     if (!m) return () => {};
     const c = new THREE.Vector3(m.axis[0], 0, m.axis[1]).applyMatrix4(new THREE.Matrix4().fromArray(site.frame));
     const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let list = [];
+    let morphs = [];
     let raf = 0;
     let t0 = 0;
     function collect(o, out) {
       const meta = o.userData.meta;
       if (meta && meta.moves === 'rotating') out.push(o);
       else o.children.forEach((k) => collect(k, out));
+      return out;
+    }
+    function collectMorphs(o, out) {
+      const meta = o.userData.meta;
+      if (meta && meta.morph && meta.morph.degs && meta.morph.degs.length > 1) out.push(o);
+      else o.children.forEach((k) => collectMorphs(k, out));
       return out;
     }
     function turn(deg) {
@@ -50,12 +84,14 @@ Wiring.cabinet3dSite = (function () {
         o.rotation.y = a;
         o.position.set(c.x - (cos * c.x + sin * c.z), 0, c.z - (-sin * c.x + cos * c.z));
       });
+      morphs.forEach((o) => morphTo(o, deg));
     }
     function tick(now) {
       if (!t0) t0 = now;
       if (!stage.paused) {
         // models that load while it sweeps join it
         list = collect(stage.sections.site, []);
+        morphs = collectMorphs(stage.sections.site, []);
         turn((m.sweep / 2) * Math.sin((2 * Math.PI * (now - t0)) / ((m.period || 8) * 1000)));
         stage.requestRender();
       }
@@ -65,6 +101,7 @@ Wiring.cabinet3dSite = (function () {
       const run = on && !reduced;
       if (run) {
         list = collect(stage.sections.site, []);
+        morphs = collectMorphs(stage.sections.site, []);
         if (!raf) {
           t0 = 0;
           raf = requestAnimationFrame(tick);

@@ -10,7 +10,10 @@ window.Wiring = window.Wiring || {};
 //               opacity, own (keeps the model's own textured materials) } (a converted model under cad/, in the assembly frame), bbox: [min, max]
 //               (assembly frame; required with a model, else taken from the prims), lift: mm
 //               the part (model, box and prims) moves up in the assembly frame, frame: false
-//               keeps a large overlay out of the view framing }]
+//               keeps a large overlay out of the view framing, morph: { degs: [turn, ...],
+//               prims: [[spec, ...] per turn] } (a 'flexible' part whose shape follows the turn:
+//               the same primitives at each listed turn of the head, tubes with the same number
+//               of points; prims is the shape at the home position) }]
 //   labels    [{ text, sub, at: [x, y, z] }]
 //   air       [{ kind, legs: [{ pts } | { curve, samples }], heads: [0..1], thin }]: air paths
 //   section   { point, normal, title }: the cut plane of the Section toggle (normal towards the
@@ -116,7 +119,7 @@ Wiring.cabinet3dAssembly = (function () {
       ctx.items.push({
         section: 'site', kind: 'site', ref: part.id, fill: part.colour || '#c9ced6', alpha: part.model ? Math.min(part.alpha === undefined ? 0.35 : part.alpha, 0.35) : part.alpha,
         edges: part.edges, prims, frame: P.matrix, box, noBounds: part.frame === false, material: part.material, face: part.face,
-        meta: { kind: 'entry', ref: part.id, label: part.label || part.id, where: [where, part.moves].filter(Boolean).join(', '), size, note: [part.dims, part.note].filter(Boolean).join('; '), kicker: part.kicker || where, listGroup: 'site', moves: part.moves || '', layer: part.layer || '' }
+        meta: { kind: 'entry', ref: part.id, label: part.label || part.id, where: [where, part.moves].filter(Boolean).join(', '), size, note: [part.dims, part.note].filter(Boolean).join('; '), kicker: part.kicker || where, listGroup: 'site', moves: part.moves || '', layer: part.layer || '', morph: part.morph ? Object.assign({ frame: P.matrix }, part.morph) : null }
       });
     });
     (S.labels || []).forEach((l) => ctx.labels.push({ section: 'site', kind: 'device', lines: [l.text, l.sub || ''], at: T.point(l.at) }));
