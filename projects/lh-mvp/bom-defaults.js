@@ -263,7 +263,7 @@ Wiring.bomDefaults = (function () {
       'cable:WG8': cable(3, 'liycy4x025', { note: 'an M12 sensor cable instead if the M12 limit switches are chosen' }),
       'cable:WD3': cable(3, 'ysly2x075'),
       'cable:WD4': kit('lead of the camera supply -TB3 (tower BOM)'),
-      'cable:WG9': est(3, { price: null, note: 'camera interface open' }),
+      'cable:WG9': eur(6.68, { mfrPart: 'EFB-Elektronik EBUSBC-USBC5GAK.2 (USB 3.2 Gen 1, 5 Gbit/s, A plug to C plug angled 90 deg, 2 m)', supplier: 'Buerklin (25P8512)', stock: '1 at once, 270 in about 5 days (search 2026-12-13)', source: 'buerklin.com: 7.95 EUR incl. VAT at 1, 6.18 EUR at 100', note: 'USB now (user 2026-12-13; Ethernet with a later camera): the flexible run from a coupler in the box through the conduit and the loop to the camera, its angled C plug at the camera; not rated for chains, so the loop keeps it well inside its bend (the loop study) and spares are cheap; 1 m and 3 m exist (25P8511, 25P8513); in the box a 1 m USB 3 extension from -KF5 to the coupler (to choose); about 3 m in all: test 5 Gbit/s with the PoC camera before ordering (USB 2.0 is the fallback)' }),
       'cable:WD11': cable(3, 'ysly2x075'),
       'cable:WG3': kit('the leads of the booster fan; the AWG 22 extension from the wire stock'),
       'cable:WG25': kit('the lead of the fan'),
