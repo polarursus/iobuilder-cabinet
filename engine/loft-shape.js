@@ -198,18 +198,19 @@
     return out;
   }
 
-  // Radius of a rounded square (half side h, corner radius rc) about its centre at angle a (the
-  // section angle convention above), for a section's rIn or rOut list.
-  function squareR(h, rc, a) {
+  // Radius of a rounded rectangle (half sides hx along x, hy along y, corner radius rc) about its
+  // centre at angle a (the section angle convention above), for a section's rIn or rOut list;
+  // squareR the rounded square.
+  function rectR(hx, hy, rc, a) {
     const dx = Math.sin(a * D2R);
     const dy = Math.cos(a * D2R);
     const sdf = (t) => {
-      const qx = Math.abs(t * dx) - (h - rc);
-      const qy = Math.abs(t * dy) - (h - rc);
+      const qx = Math.abs(t * dx) - (hx - rc);
+      const qy = Math.abs(t * dy) - (hy - rc);
       return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rc;
     };
     let lo = 0;
-    let hi = 2 * h;
+    let hi = 2 * Math.max(hx, hy);
     for (let i = 0; i < 40; i++) {
       const mid = (lo + hi) / 2;
       if (sdf(mid) > 0) hi = mid;
@@ -217,8 +218,9 @@
     }
     return lo;
   }
+  const squareR = (h, rc, a) => rectR(h, h, rc, a);
 
-  const api = { prepare, at, radii, inside, bounds, thinnest, triangles, clipValue, keptBy, clipTriangles, squareR };
+  const api = { prepare, at, radii, inside, bounds, thinnest, triangles, clipValue, keptBy, clipTriangles, squareR, rectR };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) {
     root.Wiring = root.Wiring || {};

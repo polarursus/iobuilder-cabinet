@@ -87,7 +87,7 @@ Wiring.project = {
         steps: [
           { id: 'mi-roof', step: 32.7, label: 'Roof' },
           { id: 'fit-lining-roof', step: 31.4, label: 'Roof lining' },
-          { id: ['mi-head-tube', 'mi-rain-hood', 'sign-head-mass', 'mi-window-frame', 'mi-window-seat'], step: 29.8, label: 'Head tube with the rain hood' },
+          { id: ['mi-head-tube', 'mi-rain-hood', 'sun-hood', 'sign-head-mass', 'mi-window-frame', 'mi-window-seat'], step: 29.8, label: 'Head tube with the sun hood' },
           { id: 'window-thermal-break', step: 26.7, label: 'Window thermal break (G10 and EPDM)' },
           { id: 'window-block', step: 26.7, side: { phi: 0, step: 0.6 }, label: 'Window block' },
           { id: 'window-seat-gasket', step: 26.7, side: { phi: 0, step: 1.2 }, label: 'Pane seat gasket' },

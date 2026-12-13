@@ -5,6 +5,8 @@
 // field that reaches the front element still makes veiling glare and flare inside the lens, so
 // the shroud, like a lens hood, should keep it away.
 //
+// With opts.front the rain hood or the sun hood stands in front of the window and the rays start
+// in front of it (so it shades the pane and scatters light into it).
 // Chain frame (the tower's own, as tower-shroud.js before the lift). Surfaces:
 //   shroud     the drawn prims (assembly-geom.js triangles), bare PPS-CF or painted (`finish`)
 //   gasket     EPDM foam
@@ -28,7 +30,7 @@ const BVH = require(path.join(R, 'tools/lib/ray-bvh.js'));
 const GV = require(path.join(R, 'tools/lib/glb-voxel.js'));
 const SP = require(path.join(R, 'tools/lib/sim-project.js'));
 
-const MAT = { shroud: 0, gasket: 1, window: 2, mirror: 3, black: 4, detector: 5 };
+const MAT = { shroud: 0, gasket: 1, window: 2, mirror: 3, black: 4, detector: 5, white: 6 };
 const FINISH = {
   bare: { kd: 0.05, f0: 0.045, exp: 25, spec: 1 },
   paint: { kd: 0.04, f0: 0.04, exp: 6, spec: 0.5 }
@@ -38,6 +40,7 @@ const WINDOW_FINISH = {
   anodised: { kd: 0.05, f0: 0.05, exp: 30, spec: 1 }
 };
 const OTHER = {
+  white: { kd: 0.8, f0: 0.04, exp: 10, spec: 1 },
   gasket: { kd: 0.04, f0: 0.02, exp: 3, spec: 1 },
   black: { kd: 0.04, f0: 0.04, exp: 10, spec: 1 }
 };
@@ -121,7 +124,29 @@ function scene(opts) {
       }
     });
   });
-  return { bvh: BVH.build(pos), mat: Uint8Array.from(mat) };
+  // In front of the window (opts.front): 'rain' the MI rain hood (powder white), or { hood: length }
+  // the sun hood (tower-sunhood.js: its black liner and baffles, the white wall and flange). The
+  // rays then start on a plane in front of it (front.z), aimed at the pane.
+  let front = null;
+  if (opts.front === 'rain') {
+    GV.triangles(path.join(R, 'cad/TOWER_MI-24678/mi-rain-hood.glb')).forEach((t) => { pos.push(...t[0], ...t[1], ...t[2]); mat.push(MAT.white); });
+    front = { z: -290 };
+  } else if (opts.front && opts.front.hood) {
+    const H = W.towerSunHood.make({ length: opts.front.hood });
+    H.prims().forEach((spec) => {
+      const m = spec.material === 'pps-black' ? MAT.black : MAT.white;
+      AG.build(spec).forEach((g) => {
+        const src = g.index ? g.toNonIndexed() : g;
+        const a = src.attributes.position.array;
+        for (let i = 0; i + 8 < a.length; i += 9) {
+          for (let k = 0; k < 9; k += 3) pos.push(a[i + k], a[i + k + 1] - dz, a[i + k + 2]);
+          mat.push(m);
+        }
+      });
+    });
+    front = { z: H.z1 - 5 };
+  }
+  return { bvh: BVH.build(pos), mat: Uint8Array.from(mat), front };
 }
 
 // Seeded uniform random numbers.
@@ -173,6 +198,11 @@ function traceSun(sc, opts, elev, azim, nRays, seed) {
   let direct = 0;
   for (let r = 0; r < nRays; r++) {
     let o = [(rnd() * 2 - 1) * PANE.x, PANE.yc + (rnd() * 2 - 1) * PANE.half, PANE.z];
+    if (sc.front) {
+      // Start in front of the hood, on the ray that would reach this point of the pane.
+      const back = (PANE.z - sc.front.z) / d0[2];
+      o = [o[0] - d0[0] * back, o[1] - d0[1] * back, sc.front.z];
+    }
     let d = d0;
     let w = 1;
     let scattered = 0;

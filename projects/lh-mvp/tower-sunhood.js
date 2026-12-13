@@ -1,0 +1,126 @@
+window.Wiring = window.Wiring || {};
+
+// Sun hood in front of the window (user 2026-12-13: bring the shade in front of the window out so
+// the sun cannot shine in, the optics being a fire risk at 840 mm, with no loss of light; of a
+// reasonable size): a flared rectangular tube from the head tube's surface round the window
+// pocket out to its mouth, in place of the MI rain hood. Its walls stay outside the camera's field
+// (the field widened by CLEAR, from 6 mm outside the window's 160 mm aperture), so no light of
+// the picture is lost; knife-edge baffles inside stop the glancing light off its walls. Printed
+// ASA in three pieces, matt white outside (no glint towards the taxiway), matt black inside.
+// Chain frame (the tower's own, before the lift), as tower-shroud.js: the window looks along -z,
+// its centre at (0, 1056.7).
+//   make(opts)   -> { prims(), z1 (the mouth), half(z) [hx, hy] inner, mouth, entry, ... }
+//   part(Yrange) -> the site part
+//   cones()      -> display parts: the camera's field, where the direct sun still reaches the lens
+//                   front, and the danger cone round the axis
+//   FOV, DANGER, PANE_OUT
+Wiring.towerSunHood = (function () {
+  'use strict';
+
+  const P = Wiring.towerParams;
+  const S = Wiring.towerShroud;
+  const LS = Wiring.loftShape;
+  const D2R = Math.PI / 180;
+  const r1 = (v) => Math.round(v * 10) / 10;
+  // Half field of the 600 mm F4 with the 1.4x converter (840 mm) on the a9 III's 35.9 x 24 mm
+  // sensor (a longer focal length only narrows it).
+  const FOCAL = 840;
+  const FOV = { h: Math.atan(17.95 / FOCAL) / D2R, v: Math.atan(12 / FOCAL) / D2R };
+  // The walls stand this far outside the field: 0.15 deg wider and 6 mm outside the aperture.
+  const CLEAR = { deg: 0.15, mm: 6 };
+  // Half angle round the axis where the sun is focused into the lens and the camera (the field
+  // and its surround; an assumption, not from Sony): the controller keeps the sun out of it.
+  const DANGER = 5;
+  // The pane's outer face, the head tube's outer radius, the beam's half size at the pane, the
+  // lens front's height and the path from the pane to it along the axis (to the mirror's middle,
+  // then down to the lens front).
+  const PANE_OUT = -179.5;
+  const TUBE_R = 209.5;
+  const BEAM = 72;
+  const LENS_FRONT = 978;
+  const TO_LENS = S.M.cz - PANE_OUT + (S.plane(S.M.cz) - LENS_FRONT);
+  const DEFAULTS = { length: 220, wall: 3, liner: 0.6, rc: 6, flange: { w: 12, t: 4 }, baffle: { pitch: 50, depth: 4, t: 2, from: 40 } };
+  const N = 120;
+  const ANG = Array.from({ length: N }, (_, i) => (i * 360) / N);
+  const rect = (hx, hy, rc) => ANG.map((a) => Math.round(LS.rectR(hx, hy, rc, a) * 100) / 100);
+
+  function make(opts) {
+    const o = Object.assign({}, DEFAULTS, opts || {});
+    const c = [S.WIN.x, S.yn(S.WIN.y)];
+    const z1 = PANE_OUT - o.length;
+    const z0 = -(TUBE_R - 12);
+    const half = (z) => {
+      const s = PANE_OUT - z;
+      return [S.WIN.half + CLEAR.mm + s * Math.tan((FOV.h + CLEAR.deg) * D2R), S.WIN.half + CLEAR.mm + s * Math.tan((FOV.v + CLEAR.deg) * D2R)];
+    };
+    const outside = [{ cylY: [0, 0, TUBE_R + 0.3] }];
+    const sec = (z, dIn, dOut, rcIn) => {
+      const [hx, hy] = half(z);
+      return { z, c, rIn: rect(hx + dIn, hy + dIn, rcIn + dIn), rOut: rect(hx + dOut, hy + dOut, o.rc + dOut) };
+    };
+    const mouth = half(z1);
+    // Directions from which the direct sun still reaches the lens front: a ray at slope t through
+    // the mouth (half m, the hood's length out from the pane) lands on the lens front within the
+    // beam (half BEAM) after the path TO_LENS: t (length + TO_LENS) < m + BEAM (half angles, deg).
+    const entry = { h: Math.atan((mouth[0] + BEAM) / (o.length + TO_LENS)) / D2R, v: Math.atan((mouth[1] + BEAM) / (o.length + TO_LENS)) / D2R };
+    function prims() {
+      const out = [];
+      // Black liner inside, the white wall round it, a saddle flange on the tube.
+      out.push({ loft: { n: N, sections: [sec(z1, 0, o.liner, o.rc), sec(z0, 0, o.liner, o.rc)] }, clip: outside, material: 'pps-black', colour: '#1c1d20' });
+      out.push({ loft: { n: N, sections: [sec(z1, o.liner, o.wall, o.rc), sec(z0, o.liner, o.wall, o.rc)] }, clip: outside });
+      const zf = -(TUBE_R + o.flange.t);
+      out.push({ loft: { n: N, sections: [sec(zf, o.wall, o.wall + o.flange.w, o.rc), sec(z0, o.wall, o.wall + o.flange.w, o.rc)] }, clip: outside });
+      // Knife-edge baffles from the mouth inwards, standing depth into the hood (black).
+      for (let z = z1 + o.baffle.pitch; PANE_OUT - z >= o.baffle.from; z += o.baffle.pitch) {
+        out.push({ loft: { n: N, sections: [sec(z - o.baffle.t, -o.baffle.depth, 0.1, o.rc), sec(z, -o.baffle.depth, 0.1, o.rc)] }, material: 'pps-black', colour: '#1c1d20', sim: false });
+      }
+      return out;
+    }
+    // The farthest point from the tower axis (the mouth's outer corners): the head's new reach.
+    const reach = Math.hypot(-z1, mouth[0] + o.wall);
+    // Wall area for the mass (ASA 1.07 g/cm3, the wall 3 mm; baffles and flange on top).
+    const perim = (h) => 2 * (h[0] + h[1]) * 2 + (2 * Math.PI - 8) * o.rc;
+    const area = ((perim(mouth) + perim(half(z0))) / 2) * (z0 - z1);
+    const nBaffles = Math.max(0, Math.floor((o.length - o.baffle.from) / o.baffle.pitch));
+    const cm3 = (area * o.wall + nBaffles * perim(mouth) * o.baffle.depth * o.baffle.t + perim(half(z0)) * o.flange.w * o.flange.t) / 1000;
+    return { o, c, z0, z1, half, mouth, entry, reach, cm3, nBaffles, prims };
+  }
+
+  function part(Yrange, opts) {
+    const d = make(opts);
+    const m = d.mouth;
+    return {
+      id: 'sun-hood', group: 'head', moves: 'rotating', material: 'powder-white', colour: '#eef1f4', kicker: 'Sun hood',
+      label: 'Sun hood (ASA print, matt white outside, matt black inside): a flared tube in front of the window, clear of the camera\'s field',
+      dims: `from the head tube (r ${TUBE_R}) to the mouth ${d.o.length} mm out from the pane (z ${r1(d.z1)}), inner ${r1(2 * m[0])} x ${r1(2 * m[1])} mm there; walls ${CLEAR.deg} deg outside the field (${r1(FOV.h)} x ${r1(FOV.v)} deg half, 840 mm on the a9 III) and ${CLEAR.mm} mm outside the 160 mm aperture; ${d.o.wall} mm wall with a ${d.o.liner} mm black liner, ${d.nBaffles} knife-edge baffles ${d.o.baffle.depth} mm deep every ${d.o.baffle.pitch} mm, a saddle flange on the tube; the direct sun reaches the lens front only within ${r1(d.entry.h)} x ${r1(d.entry.v)} deg of the axis; the head now reaches r ${Math.round(d.reach)} (the rain hood: 292.5); about ${Math.round(d.cm3)} cm3, ${r1(d.cm3 * 1.07 / 1000)} kg in ASA; ${Yrange(r1(S.WIN.y - m[1] - d.o.wall), r1(S.WIN.y + m[1] + d.o.wall))} at the mouth`,
+      prims: d.prims()
+    };
+  }
+
+  // Display only (layer 'light'): the camera's field from the pane out to 3 m (blue), the
+  // directions from which the direct sun still reaches the lens front, from the mouth out to
+  // 1.5 m (amber), the danger cone round the axis out to 3 m (red outline).
+  function cones(opts) {
+    const d = make(opts);
+    const [cx, cy] = d.c;
+    // A four-sided frustum along -z from z0 to z1: half sizes h0 at z0, widening at ah, av deg.
+    const frustum = (z0, z1, h0, ah, av) => {
+      const pts = [];
+      [z0, z1].forEach((z) => {
+        const s = Math.abs(z - z0);
+        const hx = h0[0] + s * Math.tan(ah * D2R);
+        const hy = h0[1] + s * Math.tan(av * D2R);
+        pts.push([cx - hx, cy - hy, z], [cx + hx, cy - hy, z], [cx + hx, cy + hy, z], [cx - hx, cy + hy, z]);
+      });
+      return { mesh: { points: pts, faces: [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]] } };
+    };
+    const base = { group: 'head', moves: 'rotating', layer: 'light', edges: false };
+    return [
+      Object.assign({ id: 'light-field', colour: '#3d8bfd', alpha: 0.12, kicker: 'Camera field', label: `The camera's field (${r1(2 * FOV.h)} x ${r1(2 * FOV.v)} deg at 840 mm), from the pane out to 3 m`, dims: 'display only', prims: [frustum(PANE_OUT, PANE_OUT - 3000, [BEAM, BEAM], FOV.h, FOV.v)] }, base),
+      Object.assign({ id: 'light-entry', colour: '#f2b705', alpha: 0.14, kicker: 'Sun entry', label: `Directions from which the direct sun still reaches the lens front past the sun hood: within ${r1(d.entry.h)} x ${r1(d.entry.v)} deg of the axis (drawn from the mouth out to 1.5 m)`, dims: 'display only', prims: [frustum(d.z1, d.z1 - 1500, d.mouth, d.entry.h, d.entry.v)] }, base),
+      Object.assign({ id: 'light-danger', colour: '#e5484d', alpha: 0.1, kicker: 'Danger cone', label: `Danger cone: the sun within ${DANGER} deg of the axis is focused into the lens and the camera; the controller keeps the camera off it (DECISIONS sun-in-view)`, dims: 'display only', prims: [frustum(PANE_OUT, PANE_OUT - 3000, [BEAM, BEAM], DANGER, DANGER)] }, base)
+    ];
+  }
+
+  return { make, part, cones, FOV, DANGER, PANE_OUT, BEAM, TO_LENS, CLEAR, DEFAULTS };
+})();

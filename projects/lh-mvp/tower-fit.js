@@ -73,6 +73,10 @@ Wiring.siteParts.fit = (function () {
     }),
     // Optics shroud clamped on the lens (tower-shroud.js).
     Wiring.towerShroud.part(Y),
+    // Sun hood in front of the window in place of the rain hood, and the field, sun entry and
+    // danger cones shown with it (tower-sunhood.js).
+    Wiring.towerSunHood.part(Y),
+    ...Wiring.towerSunHood.cones(),
     // Return channel (user 2026-12-10: the warm return higher, and inside the tube a part that
     // makes the air leave from the bottom): a flat channel on the inside of the main tube's wall
     // on the box side, open at the bottom, closed at the top, round the moved return opening.
