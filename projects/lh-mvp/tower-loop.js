@@ -46,14 +46,21 @@ Wiring.siteParts.loop = (function () {
   const trunk = K.cables[1];
   const yUsb = base + 0.5 + usb.d / 2;
   const yTrunk = yUsb + usb.d / 2 + 0.5 + trunk.d / 2;
-  const top = yTrunk + trunk.d / 2;
+  const STRIP = { t: 0.3, h: 10, gap: 0.5 };
+  const CLIP = { w: 5, every: 50, bumper: 3, foot: 2, seg: 14 };
+  const yLow = base + CLIP.foot + usb.d / 2;
+  const yStrip0 = yLow + usb.d / 2 + STRIP.gap;
+  const yStrip1 = yStrip0 + STRIP.h;
+  const yHigh = yStrip1 + STRIP.gap + trunk.d / 2;
+  const yTop = yHigh + trunk.d / 2 + 1;
+  const top = belt ? yTop : yTrunk + trunk.d / 2;
   const every = (pts) => pts.filter((p, i) => i % 3 === 0 || i === pts.length - 1);
   const tubeAt = (pts, yc, d) => ({ tube: { r: d / 2, curve: true, points: every(pts).map((p) => { const [x, z] = place(p); return [x, yc, z]; }) } });
-  // The belt's carrier strip (0.3 x 15 mm on edge, on the drum side of the cables) and the clips
-  // (5 mm wide, about every 50 mm, a foot on the floor, 3 mm bumpers each side), as meshes that
-  // follow the band.
-  const STRIP = { t: 0.3, h: 15, gap: 0.5 };
-  const CLIP = { w: 5, every: 50, bumper: 3 };
+  // The belt's band (user 2026-12-13): one cable at the bottom, the carrier strip in the middle
+  // (0.3 x 10 mm 1.4310 on edge: it bends about its thin side, so its own stress stays low, and it
+  // holds the two cables up), the other cable on top; capsule clips (oval in plan, 5 mm along the
+  // band, their noses 3 mm past the cables towards the drum and the wall, rounded so neighbouring
+  // turns slide past each other) about every 50 mm, a foot on the floor.
   const frame2 = (pts, i) => {
     const a = pts[Math.max(0, i - 1)];
     const b = pts[Math.min(pts.length - 1, i + 1)];
@@ -64,15 +71,12 @@ Wiring.siteParts.loop = (function () {
     return { t, n };
   };
   const at3 = (q, yy) => { const [X, Z] = place(q); return [X, yy, Z]; };
-  const stripOff = trunk.d / 2 + STRIP.gap + STRIP.t / 2;
   const stripMesh = (pts) => {
     const points = [];
     const faces = [];
     const idx = pts.map((p, i) => i).filter((i) => i % 2 === 0 || i === pts.length - 1);
     idx.forEach((i, k) => {
-      const { n } = frame2(pts, i);
-      const q = [pts[i][0] + n[0] * stripOff, pts[i][1] + n[1] * stripOff];
-      points.push(at3(q, base + 0.5), at3(q, base + 0.5 + STRIP.h));
+      points.push(at3(pts[i], yStrip0), at3(pts[i], yStrip1));
       if (k) faces.push([2 * k - 2, 2 * k, 2 * k + 1, 2 * k - 1]);
     });
     return { mesh: { points, faces }, material: 'stainless-brushed', colour: '#c2c8ce' };
@@ -82,23 +86,31 @@ Wiring.siteParts.loop = (function () {
     const step = Math.max(1, Math.round(CLIP.every / ds));
     const points = [];
     const faces = [];
-    const lo = -(trunk.d / 2 + CLIP.bumper);
-    const hi = stripOff + STRIP.t / 2 + CLIP.bumper;
+    const ra = trunk.d / 2 + CLIP.bumper;
+    const ta = CLIP.w / 2;
     for (let i = Math.round(step / 2); i < pts.length - 1; i += step) {
       const { t, n } = frame2(pts, i);
       const o = points.length;
-      for (const a of [-CLIP.w / 2, CLIP.w / 2]) for (const r of [lo, hi]) for (const yy of [base, base + STRIP.h + 1.5]) {
-        points.push(at3([pts[i][0] + t[0] * a + n[0] * r, pts[i][1] + t[1] * a + n[1] * r], yy));
+      const ring = [];
+      for (let k = 0; k < CLIP.seg; k++) {
+        const a = (2 * Math.PI * k) / CLIP.seg;
+        ring.push([pts[i][0] + t[0] * ta * Math.sin(a) + n[0] * ra * Math.cos(a), pts[i][1] + t[1] * ta * Math.sin(a) + n[1] * ra * Math.cos(a)]);
       }
-      // vertices: a(0/1) x r(0/1) x y(0/1) -> index a*4 + r*2 + y
-      const v = (a, r, yy) => o + a * 4 + r * 2 + yy;
-      faces.push([v(0, 0, 0), v(1, 0, 0), v(1, 1, 0), v(0, 1, 0)], [v(0, 0, 1), v(0, 1, 1), v(1, 1, 1), v(1, 0, 1)],
-        [v(0, 0, 0), v(0, 0, 1), v(1, 0, 1), v(1, 0, 0)], [v(0, 1, 0), v(1, 1, 0), v(1, 1, 1), v(0, 1, 1)],
-        [v(0, 0, 0), v(0, 1, 0), v(0, 1, 1), v(0, 0, 1)], [v(1, 0, 0), v(1, 0, 1), v(1, 1, 1), v(1, 1, 0)]);
+      ring.forEach((q) => points.push(at3(q, base)));
+      ring.forEach((q) => points.push(at3(q, yTop)));
+      points.push(at3(pts[i], base), at3(pts[i], yTop));
+      const cb = o + 2 * CLIP.seg;
+      const ct = cb + 1;
+      for (let k = 0; k < CLIP.seg; k++) {
+        const k1 = (k + 1) % CLIP.seg;
+        faces.push([o + k, o + k1, o + CLIP.seg + k1, o + CLIP.seg + k]);
+        faces.push([cb, o + k1, o + k]);
+        faces.push([ct, o + CLIP.seg + k, o + CLIP.seg + k1]);
+      }
     }
     return { mesh: { points, faces }, colour: '#f2efe6' };
   };
-  const band = (f) => (belt ? [tubeAt(f.pts, yUsb, usb.d), tubeAt(f.pts, yTrunk, trunk.d), stripMesh(f.pts), clipsMesh(f.pts)] : [tubeAt(f.pts, yUsb, usb.d), tubeAt(f.pts, yTrunk, trunk.d)]);
+  const band = (f) => (belt ? [tubeAt(f.pts, yLow, usb.d), tubeAt(f.pts, yHigh, trunk.d), stripMesh(f.pts), clipsMesh(f.pts)] : [tubeAt(f.pts, yUsb, usb.d), tubeAt(f.pts, yTrunk, trunk.d)]);
   const home = K.frames.find((f) => f.deg === 0);
   const strain = K.strain.map((s) => `${s.id.split(' (')[0]} ${s.range} % (floor ${s.floor} %)`).join(', ');
   const common = { lift: P.dz, layer: 'cable-loop', kicker: 'Cable cassette (study)' };
@@ -111,7 +123,7 @@ Wiring.siteParts.loop = (function () {
     Object.assign({
       id: 'loop-band', moves: 'flexible', colour: '#d0782b', edges: false,
       label: `Cable band in the cassette: two cables stacked on edge, ${D.L} mm`,
-      dims: `spiral r ${rIn}..${rOut} (centre line) from the hub clamp to the wall clamp, ${D.L} mm long, the winding ${D.w} of the way from out to in at home, clamps turned ${D.aIn} / ${D.aOut} deg off the tangent${formed}; over +-${K.motion.travel} deg the smallest bend radius is ${K.rMin} mm and the strain range ${strain} (loop study run ${K.run})${belt ? '; the cables clipped to a straight 0.3 x 15 mm 1.4310 spring steel strip on edge (the carrier: holds the band up and its shape in fast moves, the cables are changed on it) by iglidur I150 clips about every 50 mm, 5 mm wide, with a foot on the floor and bumpers to the drum and the wall' : '; clips every 80-100 mm hold the cables together'}`,
+      dims: `spiral r ${rIn}..${rOut} (centre line) from the hub clamp to the wall clamp, ${D.L} mm long, the winding ${D.w} of the way from out to in at home, clamps turned ${D.aIn} / ${D.aOut} deg off the tangent${formed}; over +-${K.motion.travel} deg the smallest bend radius is ${K.rMin} mm and the strain range ${strain} (loop study run ${K.run})${belt ? '; stacked: the USB at the bottom, a straight 0.3 x 10 mm 1.4310 spring steel strip on edge in the middle (the carrier: holds the band up and its shape in fast moves, the cables are changed on it), the trunk on top, held by capsule iglidur I150 clips about every 50 mm (oval in plan, 5 mm along the band, noses 3 mm past the cables, a foot on the floor)' : '; clips every 80-100 mm hold the cables together'}`,
       prims: band(home),
       morph: { degs: K.frames.map((f) => f.deg), prims: K.frames.map(band) }
     }, common)
@@ -154,13 +166,13 @@ Wiring.siteParts.loop = (function () {
         id: 'loop-band-riser', moves: 'rotating', colour: '#d0782b', edges: false,
         label: 'Band inner end: through a cut-out into the camera tube',
         dims: 'from the drum clamp through a cut-out in the camera tube, then up inside it to the camera',
-        prims: [{ tube: { r: trunk.d / 2, points: [[hubAt[0], yTrunk, hubAt[1]], [inner[0], yTrunk, inner[1]], [inner[0], yTrunk + 60, inner[1]]] } }]
+        prims: [{ tube: { r: trunk.d / 2, points: [[hubAt[0], yHigh, hubAt[1]], [inner[0], yHigh, inner[1]], [inner[0], yHigh + 60, inner[1]]] } }]
       }, common),
       Object.assign({
         id: 'loop-band-exit', moves: 'stationary', colour: '#d0782b', edges: false,
         label: 'Band outer end: out through the main tube to the cable conduit',
         dims: 'from the wall clamp out through the main tube wall into the cable conduit (NW48) towards the box; the entry is a placeholder',
-        prims: [{ tube: { r: trunk.d / 2, points: [[wallAt[0], yTrunk, wallAt[1]], [out[0], yTrunk, out[1]]] } }]
+        prims: [{ tube: { r: trunk.d / 2, points: [[wallAt[0], yHigh, wallAt[1]], [out[0], yHigh, out[1]]] } }]
       }, common)
     );
     return parts;
