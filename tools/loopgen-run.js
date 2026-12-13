@@ -9,7 +9,8 @@
 // of length L is (d / 2) * travel / L. Run without arguments for the menu (the last choices are
 // offered again, projects/lh-mvp/loopgen/out/.last.json). Flags: --run with --pop --gens --jobs
 // --seed --lengths 800,1000,1200,1500 --space now|free|belt --form 0|1; --check <hubR> <wallR> <L> <w> <aIn> <aOut>
-// [form] (one design, every frame); --alternatives (the loop shapes that roll through a U, in the spaces they would
+// [form] (one design, every frame); --helix with --pop --gens --jobs --seed (the band along a
+// helical ramp round the camera tube, tools/loopgen/helix.js); --alternatives (the loop shapes that roll through a U, in the spaces they would
 // have); --publish <run id> <L> writes the chosen length's design and its frames to
 // projects/lh-mvp/cassette.js (Wiring.cableCassette, committed: the view draws the band from it).
 // Runs go to projects/lh-mvp/loopgen/out/<run id>/ (gitignored): log.txt and best.json (per length
@@ -22,6 +23,7 @@ const readline = require('readline');
 const { Worker } = require('worker_threads');
 const GA = require('./lib/ga-batch.js');
 const C = require('./loopgen/cassette.js');
+const HX = require('./loopgen/helix.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'projects', 'lh-mvp', 'loopgen', 'out');
@@ -153,6 +155,70 @@ async function run(o) {
   log(`written ${path.relative(ROOT, path.join(dir, 'best.json'))}`);
 }
 
+// Helix (user 2026-12-13: the cable travels in height too): the band rises along a stationary
+// helical ramp round the camera tube, from a clamp at the main tube's wall to one on the camera
+// tube past the ramp's top. The band centre stays clear of the camera tube (r 101.5) and the main
+// tube's bore (r 172) by the clips' bumpers (4 mm) and half the band; on the ramp it rides 8 mm
+// up (the clip's foot and half the band) and at most p - 10 (the ramp above, 3 mm thick, half the
+// band, 1 mm). Stiffness and weight of the two cables together, assumed until measured: EI 15000
+// N mm2, GJ = EI / 1.3, 0.13 N/m (the shape hardly depends on them: weight is carried by the ramp).
+const HELIX = { rIn: 101.5 + 4 + 3.25, rOut: 172 - 4 - 3.25, hMin: 8, EI: 15000, GJ: 15000 / 1.3, q: 0.00013 };
+const HGENES = [
+  { name: 'turns', lo: 1, hi: 2.5 },
+  { name: 'p', lo: 24, hi: 50 },
+  { name: 'rMid', lo: HELIX.rIn + 4, hi: HELIX.rOut - 4 },
+  { name: 'dphiT', lo: -90, hi: 180 },
+  { name: 'dzT', lo: 0, hi: 50 },
+  { name: 'aB', lo: -10, hi: 60 },
+  { name: 'aT', lo: -20, hi: 80 }
+];
+const hdecode = (x) => {
+  const p = Math.round(x[1]);
+  return Object.assign({ kind: 'helix', turns: Math.round(x[0] * 20) / 20, p, rMid: Math.round(x[2]), dphiT: Math.round(x[3]), dzT: Math.round(x[4]), aB: Math.round(x[5]), aT: Math.round(x[6]) }, HELIX, { hMax: p - 10 });
+};
+function hdescribe(d, r) {
+  if (!r) return 'not solved';
+  const head = `${d.turns} turns of the ramp at ${d.p} mm pitch, radius ${d.rMid} half way, tube clamp ${d.dphiT} deg past the top and ${d.dzT} mm up, clamps ${d.aB}/${d.aT} deg`;
+  if (!r.ok) return `${head}: locks or stops solving at ${r.reached} deg`;
+  return `${head}: band ${Math.round(r.L)} mm, strain range ${CABLES.map((c) => `${strain(r.dkMax, c.d).toFixed(2)} %`).join(' / ')} (floor ${CABLES.map((c) => `${strain(r.dkBound, c.d).toFixed(2)} %`).join(' / ')}), twist rate swing ${(r.dtw * 1000).toFixed(2)} rad/m, smallest radius ${r.rMin.toFixed(0)} mm, on the tube up to ${r.tubeMax} nodes, on the wall ${r.wallMax}`;
+}
+
+async function runHelix(o) {
+  const id = stamp();
+  const dir = path.join(OUT, id);
+  fs.mkdirSync(dir, { recursive: true });
+  const log = (line) => { console.log(line); fs.appendFileSync(path.join(dir, 'log.txt'), `${line}\n`); };
+  log(`run ${id} (helix): pop ${o.pop}, ${o.gens} generations, ${o.jobs} workers, seed ${o.seed}, travel +-${MOTION.travel} deg solved to +-${MOTION.check}; band centre r ${HELIX.rIn}..${HELIX.rOut}`);
+  const P = pool(o.jobs);
+  const cache = new Map();
+  const key = (x) => JSON.stringify(hdecode(x));
+  const evaluate = async (xs) => {
+    const res = await Promise.all(xs.map((x) => {
+      const k = key(x);
+      if (!cache.has(k)) cache.set(k, P.run(hdecode(x)).then((r) => { cache.set(k, Promise.resolve(r)); cache.get(k).value = r; return r; }));
+      return cache.get(k);
+    }));
+    return res.map((r) => (r.ok ? strain(r.dkMax, T) : 100 + (MOTION.check - (r.reached || 0))));
+  };
+  let best = null;
+  await GA.evolve({
+    genes: HGENES, evaluate, pop: o.pop, generations: o.gens, seed: o.seed,
+    start: [[1.5, 30, 136, 60, 15, 10, 40], [2, 26, 140, 0, 10, 0, 30], [1.25, 36, 130, 120, 25, 20, 60]],
+    onGeneration: (g, b) => {
+      best = b;
+      if ((g + 1) % 3 === 0 || g + 1 === o.gens) log(`  generation ${g + 1}: ${hdescribe(hdecode(b.x), cache.get(key(b.x)).value)}`);
+    }
+  });
+  const d = hdecode(best.x);
+  const r = cache.get(key(best.x)).value;
+  log(`best: ${hdescribe(d, r)}`);
+  const full = HX.sweep(d, MOTION);
+  const out = { id, kind: 'helix', motion: MOTION, cables: CABLES, design: d, summary: r, frames: full.frames.map((f) => ({ deg: f.deg, rMin: f.rMin, tube: f.tube, wall: f.wall, pts: f.pts.map((p) => p.map((v) => Math.round(v * 10) / 10)) })), dk: full.dk };
+  fs.writeFileSync(path.join(dir, 'best.json'), JSON.stringify(out));
+  await P.close();
+  log(`written ${path.relative(ROOT, path.join(dir, 'best.json'))}`);
+}
+
 function check(args) {
   const [hubR, wallR, L, w, aIn, aOut, form] = args.map(Number);
   const d = { hubR, wallR, L, w, aIn: aIn || 0, aOut: aOut || 0, t: T, form: form || 0 };
@@ -182,6 +248,7 @@ function alternatives() {
 function publish(runId, L) {
   const src = path.join(OUT, runId, 'best.json');
   const run = JSON.parse(fs.readFileSync(src, 'utf8'));
+  if (run.kind === 'helix') return publishHelix(run);
   const e = run.lengths.find((v) => v.L === Number(L));
   if (!e) throw new Error(`run ${runId} has no band of ${L} mm`);
   const frames = e.frames.filter((f) => Math.abs(f.deg) <= run.motion.travel);
@@ -200,6 +267,24 @@ function publish(runId, L) {
   console.log(`written ${path.relative(ROOT, file)}: band ${e.design.L} mm, ${frames.length} turns`);
 }
 
+function publishHelix(run) {
+  const r = run.summary;
+  const frames = run.frames.filter((f) => Math.abs(f.deg) <= run.motion.travel);
+  const data = {
+    run: run.id, space: 'helix', design: run.design, motion: run.motion, cables: run.cables, L: Math.round(r.L),
+    strain: run.cables.map((c) => ({ id: c.id, d: c.d, range: Math.round(strain(r.dkMax, c.d) * 100) / 100, floor: Math.round(strain(r.dkBound, c.d) * 100) / 100 })),
+    rMin: Math.round(r.rMin * 10) / 10, twistRate: Math.round(r.dtw * 1e5) / 100,
+    frames: frames.map((f) => ({ deg: f.deg, pts: f.pts }))
+  };
+  const file = path.join(ROOT, 'projects', 'lh-mvp', 'cassette.js');
+  const head = '// Generated by tools/loopgen-run.js --publish: the cable band of the lh-mvp cable loop along a\n' +
+    '// helical ramp round the camera tube (space helix), its design and its shape at each turn of the\n' +
+    '// head (points x, y, z in mm: z up from the ramp\'s foot, the wall clamp at angle 0 at home).\n' +
+    '// Do not edit by hand.\n';
+  fs.writeFileSync(file, `${head}window.Wiring = window.Wiring || {};\nWiring.cableCassette = ${JSON.stringify(data)};\n`);
+  console.log(`written ${path.relative(ROOT, file)}: helical band ${data.L} mm, ${frames.length} turns`);
+}
+
 async function menu() {
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   const ask = (q) => new Promise((r) => rl.question(q, (a) => r(a.trim())));
@@ -207,6 +292,7 @@ async function menu() {
   console.log('Cable loop study (lh-mvp): the cable band in a cassette between the motor deck and the base disc');
   console.log('  1  genetic search per band length');
   console.log('  2  loops through a U, for comparison');
+  console.log('  3  genetic search for a helical band on a ramp round the camera tube');
   const pick = (await ask(`Choice [${last.pick || '1'}]: `)) || last.pick || '1';
   const opts = Object.assign({}, DEFAULTS, last.opts);
   if (pick === '1') for (const k of Object.keys(DEFAULTS)) opts[k] = (await ask(`${k} [${opts[k]}]: `)) || opts[k];
@@ -215,6 +301,7 @@ async function menu() {
   fs.mkdirSync(OUT, { recursive: true });
   fs.writeFileSync(LAST, JSON.stringify({ pick, opts }));
   if (pick === '2') return alternatives();
+  if (pick === '3') return runHelix(Object.assign({}, opts, { pop: Number(last.hpop || 32), gens: Number(last.hgens || 15) }));
   return run(opts);
 }
 
@@ -224,6 +311,12 @@ async function main() {
   if (a[0] === '--check') return check(a.slice(1));
   if (a[0] === '--alternatives') return alternatives();
   if (a[0] === '--publish') return publish(a[1], a[2]);
+  if (a[0] === '--helix') {
+    const o = Object.assign({}, DEFAULTS, { pop: 32, gens: 15 });
+    for (let i = 1; i < a.length; i += 2) o[a[i].replace(/^--/, '')] = a[i + 1];
+    ['pop', 'gens', 'jobs', 'seed'].forEach((k) => { o[k] = Number(o[k]); });
+    return runHelix(o);
+  }
   if (a[0] === '--run') {
     const o = Object.assign({}, DEFAULTS);
     for (let i = 1; i < a.length; i += 2) o[a[i].replace(/^--/, '')] = a[i + 1];

@@ -21,6 +21,7 @@ Wiring.siteParts.loop = (function () {
   const P = Wiring.towerParams;
   const K = Wiring.cableCassette;
   if (!K) return [];
+  if (K.space === 'helix') return helixParts(P, K);
   const D = K.design;
   const D2R = Math.PI / 180;
   const belt = K.space === 'belt';
@@ -136,4 +137,82 @@ Wiring.siteParts.loop = (function () {
     }, common)
   );
   return parts;
+
+  // The helical band (space helix): a stationary ramp (a printed spiral staircase shelf screwed to
+  // the main tube) rising round the camera tube from HELIX_Y; the band rides on it in its clips
+  // from the wall clamp at the ramp's foot (phi HELIX_PHI, the box side) to the clamp on the camera
+  // tube past the ramp's top. The solver's frame is z up with angles from +x towards +y.
+  function helixParts(P, K) {
+    const D = K.design;
+    const D2R = Math.PI / 180;
+    const HELIX_Y = 450;
+    const HELIX_PHI = 0;
+    const RAMP_T = 3;
+    const y = (v) => String(Math.round((v + P.dz) * 10) / 10);
+    const place = ([x, yy, z]) => {
+      const [X, Z] = P.at(Math.hypot(x, yy), Math.atan2(yy, x) / D2R + HELIX_PHI);
+      return [X, HELIX_Y + z, Z];
+    };
+    const usb = K.cables[0];
+    const trunk = K.cables[1];
+    const half = (usb.d + 0.5 + trunk.d) / 2;
+    const every = (pts) => pts.filter((q, i) => i % 2 === 0 || i === pts.length - 1);
+    const tubeAt = (pts, dz, d) => ({ tube: { r: d / 2, curve: true, points: every(pts).map((q) => { const [X, Y, Z] = place(q); return [X, Y + dz, Z]; }) } });
+    const band = (f) => [tubeAt(f.pts, -half + usb.d / 2, usb.d), tubeAt(f.pts, half - trunk.d / 2, trunk.d)];
+    const home = K.frames.find((f) => f.deg === 0);
+    // the ramp: a helicoid strip from the camera tube's clearance to the main tube's bore
+    const r1 = 101.5 + 2;
+    const r2 = 172;
+    const steps = Math.ceil((D.turns * 360) / 5);
+    const pts = [];
+    const faces = [];
+    for (let i = 0; i <= steps; i++) {
+      const phi = (D.turns * 360 * i) / steps;
+      const z = (D.p * phi) / 360;
+      for (const [r, dz] of [[r1, 0], [r2, 0], [r2, -RAMP_T], [r1, -RAMP_T]]) {
+        const [X, Z] = P.at(r, phi + HELIX_PHI);
+        pts.push([X, HELIX_Y + z + dz, Z]);
+      }
+      if (i) {
+        const a = 4 * (i - 1);
+        const b = 4 * i;
+        faces.push([a, b, b + 1, a + 1], [a + 1, b + 1, b + 2, a + 2], [a + 2, b + 2, b + 3, a + 3], [a + 3, b + 3, b, a]);
+      }
+    }
+    const strain = K.strain.map((q) => `${q.id.split(' (')[0]} ${q.range} % (floor ${q.floor} %)`).join(', ');
+    const common = { lift: P.dz, layer: 'cable-loop', kicker: 'Cable helix (study)' };
+    const last = home.pts.length - 1;
+    const tubeEnd = home.pts[last];
+    const inner = place([tubeEnd[0] * 0.8, tubeEnd[1] * 0.8, tubeEnd[2]]);
+    const wallEnd = home.pts[0];
+    const outer = place([wallEnd[0] * 1.3, wallEnd[1] * 1.3, wallEnd[2]]);
+    const top = HELIX_Y + D.p * D.turns;
+    return [
+      Object.assign({
+        id: 'loop-band', moves: 'flexible', colour: '#d0782b', edges: false,
+        label: `Cable band on the helical ramp: two cables stacked, ${K.L} mm`,
+        dims: `from the wall clamp at the ramp's foot round ${D.turns} turns of the ramp (pitch ${D.p} mm) to the camera tube clamp ${D.dphiT} deg past the ramp's top and ${D.dzT} mm higher, clamps ${D.aB} / ${D.aT} deg; over +-${K.motion.travel} deg the smallest bend radius is ${K.rMin} mm, the strain range ${strain}, the twist rate swing ${K.twistRate} rad/m (loop study run ${K.run}); iglidur clips ride on the ramp`,
+        prims: band(home),
+        morph: { degs: K.frames.map((f) => f.deg), prims: K.frames.map(band) }
+      }, common),
+      Object.assign({
+        id: 'loop-ramp', moves: 'stationary', colour: '#c9c2b0',
+        label: 'Helical ramp (printed spiral staircase shelf) round the camera tube',
+        dims: `${D.turns} turns at ${D.p} mm pitch, ${RAMP_T} mm thick, r ${r1}..${r2}, Y ${y(HELIX_Y - RAMP_T)}..${y(top)}, printed in segments and screwed to the main tube; the clips' feet slide on it`,
+        prims: [{ mesh: { points: pts, faces } }]
+      }, common),
+      Object.assign({
+        id: 'loop-band-riser', moves: 'rotating', colour: '#d0782b', edges: false,
+        label: 'Band inner end: through a cut-out into the camera tube',
+        dims: 'from the tube clamp through a cut-out in the camera tube up to the camera',
+        prims: [{ tube: { r: trunk.d / 2, points: [place(tubeEnd), inner, [inner[0], inner[1] + 60, inner[2]]] } }]
+      }, common),
+      Object.assign({
+        id: 'loop-band-exit', moves: 'stationary', colour: '#d0782b', edges: false,
+        label: 'Band outer end: out through the main tube to the cable conduit',
+        dims: 'from the wall clamp out through the main tube wall into the cable conduit towards the box; the entry is a placeholder',
+        prims: [{ tube: { r: trunk.d / 2, points: [place(wallEnd), outer] } }]
+      }, common)
+    ];
+  }
 })();
