@@ -3,7 +3,10 @@
 // exponent n: 2 = ellipse, large = rectangle) that changes along it, with a wall. The section's
 // normal follows a hint: 'radial' (away from the Y axis, so a duct in an annulus keeps its
 // depth radial), 'up' (+Y) or a fixed vector. Several branches join by a smooth union.
-//   branch({ points, sections: [{ at, a, b, n }], wall, normal, across, ends: ['open'|'closed', ...], samples })
+//   branch({ points, sections: [{ at, a, b, n }], wall, normal, across, bend, ends: ['open'|'closed', ...], samples })
+//   bend: true bends the section round the Y axis where the spine runs near vertical (a flat duct
+//     in an annular slot: its width a along the arc about the axis, its depth b radial), blended
+//     out where the spine leans past 40 deg from vertical, straight where it runs level.
 //   field(branches, { h, margin, blend }) -> { grid, air, outer } distance-like fields (mm,
 //     negative inside) on a grid; the wall material is max(outer, -air).
 'use strict';
@@ -76,7 +79,26 @@ function branch(spec) {
     const sec = sectionAt(spec.sections, L > 0 ? len[i] / L : 0);
     return { p, s: len[i], t, nv, bv: cross(t, nv), a: sec.a, b: sec.b, n: sec.n };
   });
+  if (spec.bend) samples.forEach((q) => { q.bw = Math.max(0, Math.min(1, (Math.abs(q.t[1]) - 0.75) / 0.15)); });
   return { samples, length: L, wall: spec.wall, ends: spec.ends || ['open', 'open'] };
+}
+
+// Section coordinates (u across, v along the normal) of q about the section centre c, bent
+// round the Y axis by the weight w: u along the arc at the centre's radius, v radial.
+function bentUV(c, q, bv, nv, u, v, w) {
+  const rc = Math.hypot(c[0], c[2]);
+  if (w <= 0 || rc < 20) return [u, v];
+  const pc = Math.atan2(c[0], c[2]);
+  let dp = Math.atan2(q[0], q[2]) - pc;
+  while (dp > Math.PI) dp -= 2 * Math.PI;
+  while (dp < -Math.PI) dp += 2 * Math.PI;
+  const eP = [Math.cos(pc), 0, -Math.sin(pc)];
+  const eR = [Math.sin(pc), 0, Math.cos(pc)];
+  const su = Math.sign(dot(bv, eP)) || 1;
+  const sv = Math.sign(dot(nv, eR)) || 1;
+  const ub = su * rc * dp;
+  const vb = sv * (Math.hypot(q[0], q[2]) - rc);
+  return [u + w * (ub - u), v + w * (vb - v)];
 }
 
 // Radius of the superellipse (half-widths a along the binormal, b along the normal) towards
@@ -98,7 +120,17 @@ function outline(sample, offset, k) {
     const s = Math.sin(th);
     const u = Math.sign(c) * Math.pow(Math.abs(c), 2 / sample.n) * (sample.a + offset);
     const v = Math.sign(s) * Math.pow(Math.abs(s), 2 / sample.n) * (sample.b + offset);
-    out.push([0, 1, 2].map((j) => sample.p[j] + u * sample.bv[j] + v * sample.nv[j]));
+    const flat = [0, 1, 2].map((j) => sample.p[j] + u * sample.bv[j] + v * sample.nv[j]);
+    const rc = Math.hypot(sample.p[0], sample.p[2]);
+    if (!sample.bw || rc < 20) { out.push(flat); continue; }
+    // bent: u along the arc about the Y axis, v radial (see bentUV)
+    const pc = Math.atan2(sample.p[0], sample.p[2]);
+    const su = Math.sign(dot(sample.bv, [Math.cos(pc), 0, -Math.sin(pc)])) || 1;
+    const sv = Math.sign(dot(sample.nv, [Math.sin(pc), 0, Math.cos(pc)])) || 1;
+    const ph = pc + (su * u) / rc;
+    const r = rc + sv * v;
+    const bent = [r * Math.sin(ph), sample.p[1], r * Math.cos(ph)];
+    out.push(flat.map((x, j) => x + sample.bw * (bent[j] - x)));
   }
   return out;
 }
@@ -114,8 +146,7 @@ function segmentDistance(A, B, q) {
   const nv = norm([0, 1, 2].map((j) => lerp(A.nv[j], B.nv[j])));
   const bv = norm([0, 1, 2].map((j) => lerp(A.bv[j], B.bv[j])));
   const d = sub(q, c);
-  const u = dot(d, bv);
-  const v = dot(d, nv);
+  const [u, v] = bentUV(c, q, bv, nv, dot(d, bv), dot(d, nv), lerp(A.bw || 0, B.bw || 0));
   const r = radiusToward(lerp(A.a, B.a), lerp(A.b, B.b), lerp(A.n, B.n), u, v);
   // Past the segment's ends the sweep stops at the end planes (flat caps; the union of the
   // short segments closes the joints).

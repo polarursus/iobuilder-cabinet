@@ -870,19 +870,19 @@
    ]
   },
   "TOWER_FITGEN/air/return-collector-air.glb": {
-   "source": "air inside the evolved fitting return-s2 (tools/fitgen-run.js, lh-mvp; air model only)",
-   "hash": "9c760eb338a761fbb1c7b8430e035774415f4a031a63a6808d5ff82853fb9dd1",
-   "bytes": 366104,
+   "source": "air inside the evolved fitting return-s3 (tools/fitgen-run.js, lh-mvp; air model only)",
+   "hash": "ffd1abb8ee882b684832fd3183696dd001bf13d69ddf97e2ca319aea03c830af",
+   "bytes": 367744,
    "triangles": 20000,
    "min": [
-    -52.619041442871094,
-    259.21295166015625,
-    96.96720886230469
+    -78,
+    247.9954833984375,
+    103.68931579589844
    ],
    "max": [
-    52.17043685913086,
-    676.6676635742188,
-    176.60972595214844
+    109.61886596679688,
+    676.6488647460938,
+    177.7334442138672
    ]
   },
   "TOWER_FITGEN/air/supply-manifold-air.glb": {
@@ -1047,16 +1047,16 @@
   },
   "TOWER_FITGEN/pieces/return-collector.glb": {
    "source": "return collector from the tower bottom with its D62 stub out through the D82 opening (EPDM grommet) (fittings/assemble.js, lh-mvp)",
-   "hash": "d93db87666da8a81ce28fb902e8632125105eec69ef8bfdc6bcf3ab709fd2b3e",
-   "bytes": 12820336,
-   "triangles": 533102,
+   "hash": "c813de736e9e8ced1b3e75cc0d16cdb8f8baad4149c31bd71bc17d29909e45b8",
+   "bytes": 16361416,
+   "triangles": 680426,
    "min": [
-    -54.50519561767578,
-    261.09417724609375,
-    95.05680847167969
+    -76.81656646728516,
+    249.588623046875,
+    101.85554504394531
    ],
    "max": [
-    54.25358963012695,
+    111.69135284423828,
     679.8156127929688,
     210.40533447265625
    ]
@@ -1174,19 +1174,19 @@
    ]
   },
   "TOWER_FITGEN/return-collector.glb": {
-   "source": "evolved air fitting return-s2 (tools/fitgen-run.js, lh-mvp)",
-   "hash": "ded0b982bc265ea446c27ba5105c3960da665273ec63b21bd6ea9413a6d97da0",
-   "bytes": 723076,
-   "triangles": 40000,
+   "source": "evolved air fitting return-s3 (tools/fitgen-run.js, lh-mvp)",
+   "hash": "6477ba7f03634ad8af4fa3c2bf824f79cf83e7bc7a730e80dddbf34d1c246ee1",
+   "bytes": 734800,
+   "triangles": 39998,
    "min": [
-    -54.38208770751953,
-    261.20941162109375,
-    95.1419906616211
+    -78.02262878417969,
+    247.98609924316406,
+    101.77448272705078
    ],
    "max": [
-    54.20130157470703,
-    678.1885375976562,
-    174.58413696289062
+    111.6510009765625,
+    678.1983032226562,
+    179.34727478027344
    ]
   },
   "TOWER_FITGEN/supply-manifold.glb": {

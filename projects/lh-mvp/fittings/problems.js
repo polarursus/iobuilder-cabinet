@@ -247,21 +247,36 @@ const head = {
 };
 
 // ---------------------------------------------------------------------------------------------
-// Return: in at the tower bottom (a bell mouth), up to the conduit stub at phi 0 (fittings/stubs.js).
+// Return: in at the tower bottom (a bell mouth in the motor space), up past the motor deck and the
+// cable cassette's tray in the lining's place on the box side (a flat section, the lining cut out
+// there; user 2026-12-14), then up the annulus to the conduit stub at phi 0 (fittings/stubs.js).
+// The air reaches the motor space from the annulus through the cassette and the tray's
+// perforated floor past the deck's edge.
 const ret = {
   id: 'return', frame: 'stationary',
   genes: [
-    { id: 'rs', lo: 115, hi: 148 }, { id: 'ps', lo: -70, hi: 70 }, { id: 'ys', lo: 252, hi: 290 },
-    { id: 'rm', lo: 112, hi: 148 }, { id: 'pm', lo: -50, hi: 50 }, { id: 'ym', lo: 330, hi: 600 },
-    { id: 'a1', lo: 15, hi: 60 }, { id: 'b1', lo: 8, hi: 18 }, { id: 'n1', lo: 1.2, hi: 4 },
+    { id: 'rs', lo: 138, hi: 162 }, { id: 'ps', lo: -30, hi: 30 }, { id: 'ys', lo: 252, hi: 300 },
+    { id: 'rw', lo: 163.5, hi: 165.5 }, { id: 'pw', lo: -12, hi: 12 }, { id: 'yw0', lo: 334, hi: 348 }, { id: 'yw1', lo: 404, hi: 416 },
+    { id: 'rm', lo: 125, hi: 150 }, { id: 'pm', lo: -25, hi: 25 }, { id: 'ym', lo: 470, hi: 600 },
+    { id: 'a1', lo: 20, hi: 60 }, { id: 'b1', lo: 8, hi: 18 }, { id: 'n1', lo: 1.2, hi: 4 },
+    { id: 'af', lo: 60, hi: 115 }, { id: 'bf', lo: 4, hi: 5.5 }, { id: 'nf', lo: 2, hi: 8 },
     { id: 'a2', lo: 15, hi: 60 }, { id: 'b2', lo: 8, hi: 18 }, { id: 'n2', lo: 1.2, hi: 4 }
   ],
   build(x) {
     const g = named(this.genes, x);
+    const points = [cyl(g.rs, g.ps, g.ys), cyl(g.rs, g.ps, g.ys + 12), cyl(g.rw, g.pw, g.yw0), cyl(g.rw, g.pw, g.yw1), cyl(g.rm, g.pm, g.ym), cyl(140, 0, ST.ret.y - 10), cyl(150, 0, ST.ret.y), cyl(174, 0, ST.ret.y)];
+    // the sections at the points, by their share of the polyline's length
+    const acc = [0];
+    for (let i = 1; i < points.length; i++) acc.push(acc[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1], points[i][2] - points[i - 1][2]));
+    const u = acc.map((v) => v / acc[acc.length - 1]);
     const br = branch({
-      points: [cyl(g.rs, g.ps, g.ys), cyl(g.rs, g.ps, g.ys + 12), cyl(g.rm, g.pm, g.ym), cyl(140, 0, ST.ret.y - 10), cyl(150, 0, ST.ret.y), cyl(174, 0, ST.ret.y)],
-      wall: PRINT.wall, normal: 'radial', ends: ['open', 'open'], samples: 12,
-      sections: [{ at: 0, a: g.a1 + 6, b: g.b1 + 4, n: g.n1 }, { at: 0.08, a: g.a1, b: g.b1, n: g.n1 }, { at: 0.6, a: g.a2, b: g.b2, n: g.n2 }, { at: 0.9, a: g.a2, b: g.b2, n: g.n2 }, { at: 1, a: ST.ret.rIn, b: ST.ret.rIn, n: 2 }]
+      points, wall: PRINT.wall, normal: 'radial', bend: true, ends: ['open', 'open'], samples: 12,
+      sections: [
+        { at: 0, a: g.a1 + 6, b: g.b1 + 4, n: g.n1 }, { at: u[1], a: g.a1, b: g.b1, n: g.n1 },
+        { at: u[2], a: g.af, b: g.bf, n: g.nf }, { at: u[3], a: g.af, b: g.bf, n: g.nf },
+        { at: u[4], a: g.a2, b: g.b2, n: g.n2 }, { at: u[5], a: g.a2, b: g.b2, n: g.n2 },
+        { at: 1, a: ST.ret.rIn, b: ST.ret.rIn, n: 2 }
+      ]
     });
     return [{ id: 'return-collector', frame: 'stationary', br, skip: [0, 30] }];
   },

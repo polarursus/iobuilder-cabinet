@@ -41,7 +41,9 @@ Wiring.siteParts.loop = (function () {
   const base = belt ? BELT_Y : DECK + FLOOR;
   // The wall clamp's angle in the tower (phi from +Z towards +X): the box side for the belt (the
   // cables come in from the box), past the return collector for the deck.
-  const WALL_PHI = stacked ? 0 : 50;
+  // the box side for the belt; round the gearbox 50 deg off it, clear of the return collector on
+  // the box side (user 2026-12-14)
+  const WALL_PHI = gear ? 50 : stacked ? 0 : 50;
   const rIn = D.hubR + D.t / 2;
   const rOut = D.wallR - D.t / 2;
   const sweep = D.L / rOut + D.w * (D.L / rIn - D.L / rOut);
@@ -199,7 +201,7 @@ Wiring.siteParts.loop = (function () {
       Object.assign({
         id: 'loop-tray', moves: 'stationary', material: 'stainless-brushed', colour: '#aeb8c2',
         label: 'Cassette tray on the motor deck: floor and wall ring, stainless',
-        dims: `2 mm 1.4301 floor ring r ${D.hubR + 1}..${D.wallR + 2.5} (sheet laser, deburred) on the deck (the deck ends at r 130, the floor reaches out to the wall), wall ring r ${D.wallR}..${D.wallR + 2.5} (rolled), Y ${y(DECK)}..${y(top + 4)}, just inside the main tube's lining (r 155); the clips' feet slide on the floor`,
+        dims: `2 mm 1.4301 floor ring r ${D.hubR + 1}..${D.wallR + 2.5} (sheet laser, deburred) on the deck (the deck ends at r 130, the floor reaches out to the wall), wall ring r ${D.wallR}..${D.wallR + 2.5} (rolled), Y ${y(DECK)}..${y(top + 4)}, just inside the main tube's lining (r 155); the clips' feet slide on the floor; the floor is perforated past the deck's edge (r 130..${D.wallR + 2.5}): the annulus air comes down through the cassette into the motor space, where the return collector draws it off`,
         prims: [{ ring: { rIn: D.hubR + 1, rOut: D.wallR + 2.5, y0: DECK, y1: DECK + FLOOR } }, { ring: { rIn: D.wallR, rOut: D.wallR + 2.5, y0: DECK, y1: top + 4 } }]
       }, common),
       Object.assign({
@@ -223,7 +225,7 @@ Wiring.siteParts.loop = (function () {
       Object.assign({
         id: 'loop-band-exit', moves: 'stationary', colour: '#d0782b', edges: false,
         label: 'Band outer end: up from the wall clamp and out through the main tube to the cable conduit',
-        dims: `from the wall clamp up beside the wall to the cable conduit's entry in the main tube at chain Y ${ENTRY_Y} (site ${y(ENTRY_Y)}, above the 200 mm reserve; a placeholder) on the box side`,
+        dims: `from the wall clamp up beside the wall to the cable conduit's entry in the main tube at chain Y ${ENTRY_Y} (site ${y(ENTRY_Y)}, above the 200 mm reserve; a placeholder), ${WALL_PHI} deg off the box side, clear of the return collector`,
         prims: [{ tube: { r: trunk.d / 2, curve: true, points: [[wallAt[0], yHigh, wallAt[1]], [up[0], yHigh + 8, up[1]], [up[0], ENTRY_Y - 8, up[1]], [entry[0], ENTRY_Y, entry[1]]] } }]
       }, common)
     );
