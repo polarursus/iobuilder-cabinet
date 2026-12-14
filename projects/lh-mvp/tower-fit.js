@@ -33,6 +33,8 @@ Wiring.siteParts.fit = (function () {
   const A4 = 'TOWER_LHP-ASSY4';
   const rp = S.ports.conduit;
   const hp = S.ports.hose;
+  // Half angle (deg) on the main tube's outer surface that holds a half width across the axis.
+  const flangeDeg = (half) => Math.asin(Math.min(1, half / S.mi.tubeR)) * 180 / Math.PI;
 
   const list = [
     fit('fit-inline', A4, {
@@ -100,7 +102,7 @@ Wiring.siteParts.fit = (function () {
       dims: `EPDM grommet D${2 * stub}/D${2 * hole} through the 10 mm wall and a printed saddle flange 3 mm on the tube round it (${2 * hole + 40} mm), at Y ${port.towerY}; sizes are placeholders`,
       prims: [
         { pipe: { rIn: stub, rOut: hole, a: [0, port.towerY, 172], b: [0, port.towerY, 186], material: 'epdm' } },
-        { ring: { rIn: S.mi.tubeR, rOut: S.mi.tubeR + 3, y0: Math.max(port.towerY - hole - 20, yn(244.7)), y1: port.towerY + hole + 20, phi: [-26, 52], cuts: [{ y0: port.towerY - stub, y1: port.towerY + stub, gap: [-16, 16] }] } }
+        { ring: { rIn: S.mi.tubeR, rOut: S.mi.tubeR + 3, y0: Math.max(port.towerY - hole - 20, yn(244.7)), y1: port.towerY + hole + 20, phi: [-flangeDeg(hole + 20), 2 * flangeDeg(hole + 20)], cuts: [{ y0: port.towerY - stub - 0.5, y1: port.towerY + stub + 0.5, half: stub + 0.5, phi: 0 }] } }
       ]
     })),
     // Lining of the new tower (user 2026-12-10): 19 mm self-adhesive synthetic rubber foam, the

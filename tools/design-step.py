@@ -148,9 +148,9 @@ def catmull_rom(P, samples):
 
 def tube(s):
     # A round section along the points (a centripetal Catmull-Rom curve when curve is set). A
-    # swept pipe is kept when it stays inside the path's box grown by the radius (a thick hose
-    # on a tight bend folds into itself and comes out wrong); otherwise the tube is cylinders
-    # along the sampled path joined by balls, fused.
+    # thin cable is a swept pipe, kept when it stays inside the path's box grown by the radius
+    # and has about the right volume; otherwise (and for any tube over 10 mm radius) the tube
+    # is cylinders along the sampled path joined by balls, fused.
     pts = catmull_rom(s['points'], 8) if s.get('curve') and len(s['points']) > 2 else s['points']
     pts = [V(*p) for p in pts]
     clean = [pts[0]]
@@ -163,7 +163,10 @@ def tube(s):
     lo = [min(p[k] for p in clean) - r - 1 for k in range(3)]
     hi = [max(p[k] for p in clean) + r + 1 for k in range(3)]
     length = sum((b - a).Length for a, b in zip(clean, clean[1:]))
+    # Only a thin cable is swept: a thick hose on its tight bend tilts the swept section.
     try:
+        if r > 10:
+            raise ValueError('thick tube')
         if s.get('curve') and len(clean) > 2:
             c = Part.BSplineCurve()
             c.interpolate(clean)
@@ -181,6 +184,12 @@ def tube(s):
     parts = [Part.makeCylinder(r, (b - a).Length, a, b - a) for a, b in zip(clean, clean[1:])]
     parts += [Part.makeSphere(r, p) for p in clean[1:-1]]
     out = parts[0].fuse(parts[1:]) if len(parts) > 1 else parts[0]
+    # The balls near the ends would stand out past the end planes: cut there.
+    t0 = clean[1] - clean[0]
+    t0.normalize()
+    t1 = clean[-1] - clean[-2]
+    t1.normalize()
+    out = out.common(half_space_below([-t0.x, -t0.y, -t0.z], -t0.dot(clean[0]))).common(half_space_below([t1.x, t1.y, t1.z], t1.dot(clean[-1])))
     return out.removeSplitter()
 
 
@@ -339,9 +348,6 @@ def split_matrix(t):
     return m
 
 
-_assign = {}
-
-
 def tight_box(shape):
     try:
         return shape.optimalBoundingBox(True, False)
@@ -350,44 +356,22 @@ def tight_box(shape):
 
 
 def split_bodies(p):
-    # The source's bodies, moved into the model frame and given to the part whose model box
-    # holds them (tight boxes; the smallest such box among the parts that share the source and
-    # transform). Solids first; a body drawn as surfaces only goes to a part that got no solid
-    # (the file's gearbox and motor), else to the smallest box that holds it.
+    # The source's bodies whose tight box matches one of the meshes the 3D converter made the
+    # part of (within 0.8 mm on every side), moved into the model frame.
     sp = p['split']
+    m = split_matrix(sp['transform'])
     if sp['all']:
-        return [moved(b, split_matrix(sp['transform'])) for b in bodies(read_step(p['file']))]
-    key = sp['key']
-    if key not in _assign:
-        m = split_matrix(sp['transform'])
-        boxes = [(q['id'], q['box']) for q in sp['siblings']]
-        got = {}
-
-        def holders(x, tol=1.0):
-            out = []
-            for qid, box in boxes:
-                lo, hi = box['min'], box['max']
-                if all(lo[k] - tol <= v for k, v in enumerate((x.XMin, x.YMin, x.ZMin))) and all(v <= hi[k] + tol for k, v in enumerate((x.XMax, x.YMax, x.ZMax))):
-                    out.append(((hi[0] - lo[0]) * (hi[1] - lo[1]) * (hi[2] - lo[2]), qid))
-            return sorted(out)
-        src = read_step(p['file'])
-        shells = []
-        for b in bodies(src):
-            bb = moved(b, m)
-            if b.ShapeType != 'Solid':
-                shells.append(bb)
-                continue
-            h = holders(tight_box(bb))
-            if h:
-                got.setdefault(h[0][1], []).append(bb)
-        for bb in shells:
-            h = holders(tight_box(bb))
-            if not h:
-                continue
-            empty = [q for q in h if q[1] not in got or all(x.ShapeType != 'Solid' for x in got[q[1]])]
-            got.setdefault((empty or h)[0][1], []).append(bb)
-        _assign[key] = got
-    return _assign[key].get(sp['part'], [])
+        return [moved(b, m) for b in bodies(read_step(p['file']))]
+    out = []
+    for b in bodies(read_step(p['file'])):
+        x = tight_box(b)
+        bx = (x.XMin, x.YMin, x.ZMin, x.XMax, x.YMax, x.ZMax)
+        for me in sp['meshes']:
+            mx = list(me['lo']) + list(me['hi'])
+            if max(abs(bx[k] - mx[k]) for k in range(6)) <= 0.8:
+                out.append(moved(b, m))
+                break
+    return out
 
 
 def glb_mesh(path):
@@ -571,7 +555,7 @@ def main():
             continue
         if resume and os.path.exists(target):
             s = Part.read(target)
-            how = 'from an earlier run'
+            how = ('faceted, ' if p['kind'] == 'glb' else '') + 'from an earlier run'
         else:
             open(marker, 'w').write(p['id'])
             try:
@@ -593,7 +577,7 @@ def main():
         o = doc.addObject('Part::Feature', p['id'].replace('.', '_'))
         o.Label = p['id']
         o.Shape = s
-        if how != 'from an earlier run':
+        if not how.endswith('from an earlier run'):
             Import.export([o], target)
             if os.path.exists(marker):
                 os.remove(marker)

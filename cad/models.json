@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-14T08:54:31.930Z",
+ "generated": "2026-12-14T22:10:30.841Z",
  "files": {
   "BG3_XCSZ13/XCSZ13_MCADID0003704_3D-CAD.glb": {
    "source": "BG3_XCSZ13/XCSZ13_MCADID0003704_3D-CAD.stp",
@@ -2082,9 +2082,9 @@
   "TOWER_MI-24678/mi-main-tube.glb": {
    "source": "TOWER_MI-24678/mi-main-tube-mod.step",
    "split": "mi-main-tube",
-   "hash": "759593c7f9c217098a97f1f394fee547511c673da4ea8da48e86ac1c93bd51f7",
-   "bytes": 133204,
-   "triangles": 4736,
+   "hash": "bdf59d82bd746f4eb848ae5fef961c7f60b23e3fb205281af5df72c40d25358e",
+   "bytes": 120736,
+   "triangles": 4362,
    "min": [
     -184,
     243.74000549316406,
@@ -2093,7 +2093,7 @@
    "max": [
     184,
     843.739990234375,
-    184.49972534179688
+    183.99998474121094
    ]
   },
   "TOWER_MI-24678/mi-motor-deck.glb": {

@@ -5,8 +5,9 @@
 //   step   a model's source STEP (cad/<source>, else the read-only PoC archive's cad/), placed
 //          by the same rules as the 3D view (engine/cabinet3d-step.js place(), or the site
 //          assembly's frame); a split assembly (cad/<dir>/split.json) names its source, the
-//          transform into the model's frame and the parts that share it, so the solids can be
-//          told apart by their boxes;
+//          transform into the model's frame and the boxes of the meshes the 3D converter made
+//          the part of (occt-import-js, split.json's mesh numbers), which the source's solids
+//          are matched to;
 //   brep   the printed fittings' exact solids (tools/fitgen-brep.py, the chain frame);
 //   glb    a model without a STEP source (a scan, a parametric or downloaded GLB): its
 //          triangles, as a faceted solid;
@@ -110,7 +111,30 @@ function placeMatrix(entry, glbBox, targets) {
   return m;
 }
 
-function main() {
+// Boxes and volumes of the meshes the 3D converter reads from a STEP file (occt-import-js with
+// tools/step-to-glb.js's settings), in its own frame, by mesh index (split.json's numbering).
+const OCCT_PARAMS = { linearUnit: 'millimeter', linearDeflectionType: 'bounding_box_ratio', linearDeflection: 0.002, angularDeflection: 0.5 };
+async function occtMeshes(occt, file) {
+  const r = occt.ReadStepFile(new Uint8Array(fs.readFileSync(file)), OCCT_PARAMS);
+  return r.meshes.map((m) => {
+    const p = m.attributes.position.array;
+    const idx = m.index.array;
+    const lo = [Infinity, Infinity, Infinity];
+    const hi = [-Infinity, -Infinity, -Infinity];
+    for (let k = 0; k < p.length; k += 3) for (let j = 0; j < 3; j++) { lo[j] = Math.min(lo[j], p[k + j]); hi[j] = Math.max(hi[j], p[k + j]); }
+    let vol = 0;
+    for (let t = 0; t < idx.length; t += 3) {
+      const a = idx[t] * 3;
+      const b = idx[t + 1] * 3;
+      const c = idx[t + 2] * 3;
+      vol += (p[a] * (p[b + 1] * p[c + 2] - p[b + 2] * p[c + 1]) - p[a + 1] * (p[b] * p[c + 2] - p[b + 2] * p[c]) + p[a + 2] * (p[b] * p[c + 1] - p[b + 1] * p[c])) / 6;
+    }
+    return { lo, hi, vol };
+  });
+}
+const meshList = (sel, count) => (sel === 'all' ? Array.from({ length: count }, (_, i) => i) : sel.flatMap((m) => (Array.isArray(m) ? Array.from({ length: m[1] - m[0] + 1 }, (_, i) => m[0] + i) : [m])));
+
+async function main() {
   const o = args(process.argv);
   const entry = SP.registry().projects.find((p) => p.id === o.project);
   const W = SP.loadProject(entry, {});
@@ -137,7 +161,7 @@ function main() {
     const spec = JSON.parse(fs.readFileSync(f, 'utf8'));
     spec.parts.forEach((p) => {
       const file = `${dir}/${p.id}.glb`;
-      splits[file] = { dir, part: p, source: path.join(ROOT, 'cad', dir, spec.sources[p.source]), sourceKey: p.source, transform: spec.transforms[p.transform] || null, transformKey: p.transform, siblings: spec.parts.filter((q) => q.source === p.source && q.transform === p.transform && q.meshes !== 'all' && p.meshes !== 'all').map((q) => ({ id: q.id, file: `${dir}/${q.id}.glb` })) };
+      splits[file] = { dir, part: p, source: path.join(ROOT, 'cad', dir, spec.sources[p.source]), transform: spec.transforms[p.transform] || null };
     });
   });
   const resolveStep = (glb) => {
@@ -177,7 +201,7 @@ function main() {
     const p = { id: uid(id), group: groupOf(extra.ref || id), glb, matrix, material: extra.material };
     if (brep) Object.assign(p, { kind: 'brep', file: brep });
     else if (split && fs.existsSync(split.source)) {
-      Object.assign(p, { kind: 'step', file: split.source, split: { key: `${split.dir}:${split.sourceKey}:${split.transformKey}`, part: split.part.id, transform: split.transform, all: split.part.meshes === 'all', box: glbBox(glb), siblings: split.siblings.map((q) => ({ id: q.id, box: index[q.file] ? glbBox(q.file) : null })).filter((q) => q.box) } });
+      Object.assign(p, { kind: 'step', file: split.source, split: { part: split.part.id, transform: split.transform, all: split.part.meshes === 'all', meshSel: split.part.meshes } });
     } else if (step) Object.assign(p, { kind: 'step', file: step });
     else Object.assign(p, { kind: 'glb', file: path.join(ROOT, 'cad', glb) });
     parts.push(p);
@@ -253,6 +277,18 @@ function main() {
     cuts: wallCuts.concat(glands ? [{ box: { min: [glands.box.min[0], -1, glands.box.min[2]], max: [glands.box.max[0], WALL_T + 1, glands.box.max[2]] } }] : [])
   });
 
+  // The meshes each split part is made of, as boxes the builder matches the source's solids to.
+  const occtFiles = [...new Set(parts.filter((p) => p.split && !p.split.all).map((p) => p.file))];
+  if (occtFiles.length) {
+    const occt = await require(path.join(ROOT, 'vendor', 'occt-import-js-0.0.23', 'occt-import-js.js'))();
+    for (const f of occtFiles) {
+      const meshes = await occtMeshes(occt, f);
+      parts.filter((p) => p.split && !p.split.all && p.file === f).forEach((p) => {
+        p.split.meshes = meshList(p.split.meshSel, meshes.length).map((i) => meshes[i]);
+      });
+    }
+  }
+
   // Output frame: the frame the site assembly's own models were converted in, taken back out
   // of the box's world, then the project's export frame (registry "step": { frame }).
   const ref = W.cabinetModels.find((m) => m.frame && /^mi-main-tube$/.test(m.ref));
@@ -267,4 +303,4 @@ function main() {
   console.log(`${parts.length} parts: ${Object.entries(count).map(([k, v]) => `${v} ${k}`).join(', ')}`);
 }
 
-main();
+main().catch((e) => { console.error(e); process.exit(1); });

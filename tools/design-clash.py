@@ -1,19 +1,26 @@
 # Pairwise interference of the parts of a design-step export (tools/design-step.py): every pair
 # whose boxes overlap is intersected solid by solid, and the pairs that share volume are listed
 # with the shared volume, its box and its depth across (the smallest edge of that box). Open
-# shells (a model drawn as surfaces) take part only through their bounding boxes, reported as
-# such. FreeCAD, headless:
+# shells (a model drawn as surfaces) and faceted reference bodies take part only through their
+# bounding boxes, reported as such. FreeCAD, headless:
 #   env CLASH_DIR=<export folder> CLASH_OUT=clash.json [CLASH_MIN=1] /snap/bin/freecad.cmd tools/design-clash.py
 import glob, json, os, sys
 import Part
 
 root = os.environ['CLASH_DIR']
 min_vol = float(os.environ.get('CLASH_MIN', '1'))
+# Bodies made from a model's triangles (summary.json 'faceted') are reference bodies: their
+# solids are not reliable in a boolean, so they take part through their boxes only.
+faceted = set()
+summ = os.path.join(root, 'summary.json')
+if os.path.exists(summ):
+    faceted = {p['id'] for p in json.load(open(summ))['parts'] if 'faceted' in (p.get('geometry') or '')}
 parts = []
 for f in sorted(glob.glob(os.path.join(root, '*', '*.step'))):
     s = Part.read(f)
-    parts.append({'id': os.path.basename(f)[:-5], 'group': os.path.basename(os.path.dirname(f)), 'shape': s, 'bb': s.BoundBox,
-                  'solids': s.Solids, 'open': len(s.Solids) == 0})
+    pid = os.path.basename(f)[:-5]
+    parts.append({'id': pid, 'group': os.path.basename(os.path.dirname(f)), 'shape': s, 'bb': s.BoundBox,
+                  'solids': s.Solids, 'open': len(s.Solids) == 0 or pid in faceted})
 print(len(parts), 'parts', file=sys.stderr)
 rows = []
 for i in range(len(parts)):
@@ -25,7 +32,7 @@ for i in range(len(parts)):
         if a['open'] or b['open']:
             ov = a['bb'].intersected(b['bb'])
             if ov.isValid() and min(ov.XLength, ov.YLength, ov.ZLength) > 1:
-                rows.append({'a': a['id'], 'b': b['id'], 'groups': [a['group'], b['group']], 'kind': 'surface model, boxes overlap', 'depth': round(min(ov.XLength, ov.YLength, ov.ZLength), 1)})
+                rows.append({'a': a['id'], 'b': b['id'], 'groups': [a['group'], b['group']], 'kind': 'surface or faceted model, boxes overlap', 'depth': round(min(ov.XLength, ov.YLength, ov.ZLength), 1)})
             continue
         vol = 0.0
         box = None
