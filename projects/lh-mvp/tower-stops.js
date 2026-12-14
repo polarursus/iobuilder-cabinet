@@ -23,13 +23,16 @@ Wiring.siteParts.stops = (function () {
   const y = (v) => String(Math.round((v + P.dz) * 10) / 10);
   const DISC = 401.7;
   const TUBE = 101.5;
+  // the main tube's wall (the stop blocks screw into it) and the lining's face (the sensors' bent
+  // sheet brackets stand on it, as before)
   const WALL = 173;
+  const LINING = 156;
   const HOME = 180;
   const STOP = 100;
   const LIMIT = 95;
   const SENSE = 115;
   const LOBE = 20;
-  const T = 4;
+  const T = 5;
   const RING = { y0: DISC - T, y1: DISC, rIn: 80, rCore: 120, rLobe: 140 };
   const DOG = { r1: 125, half: 10, y0: 416, y1: 436 };
   const RC = 115;
@@ -86,8 +89,8 @@ Wiring.siteParts.stops = (function () {
       dims: `axis vertical at r ${sr}, phi ${norm(sp)}, face ${SENSOR.gap} mm over the cam ring; the ${2 * LOBE} deg lobe comes under it at ${sign}${LIMIT} deg and stays under it past the stop, so the limit holds until the buffer${side < 0 ? '; its edge is also the home' : ''}; to the drive's ${side > 0 ? 'POT' : 'NOT'} input and to -KF2; on a bent sheet bracket screwed to the wall`,
       prims: [
         { cyl: { r: SENSOR.r, a: at(sr, sp, DISC + SENSOR.gap), b: at(sr, sp, DISC + SENSOR.gap + SENSOR.len) } },
-        polarBox(sp, -12, 12, WALL - 3, WALL, DISC + 20, DISC + SENSOR.gap + SENSOR.len - 3, steel),
-        polarBox(sp, -12, 12, sr - 10, WALL, DISC + SENSOR.gap + SENSOR.len - 6, DISC + SENSOR.gap + SENSOR.len - 3, steel)
+        polarBox(sp, -12, 12, LINING - 3, LINING, DISC + 20, DISC + SENSOR.gap + SENSOR.len - 3, steel),
+        polarBox(sp, -12, 12, sr - 10, LINING, DISC + SENSOR.gap + SENSOR.len - 6, DISC + SENSOR.gap + SENSOR.len - 3, steel)
       ]
     }, common));
   }
