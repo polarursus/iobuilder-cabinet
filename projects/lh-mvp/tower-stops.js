@@ -12,8 +12,8 @@ Wiring.siteParts = Wiring.siteParts || {};
 //   lower limit is also the home (no home sensor: the head homes to the lower limit's edge and the
 //   drive's absolute encoder keeps the position).
 // All wired without crossing the turn. The head's working sector faces away from the box, so the box
-// side (phi 0) is the dead sector the dog never enters (the return collector and the cable entry
-// share it). Angles (the dog at phi 180 at home): soft limit +-92 deg, limit sensors +-95, the
+// side (phi 0) is the dead sector the dog never enters (the return stub and the supply stub's
+// bulk spout lie in it). Angles (the dog at phi 180 at home): soft limit +-92 deg, limit sensors +-95, the
 // buffers +-100, fully pressed about +-105, the cable cassette solved to +-110. A proposal to agree
 // with MI (MI's present sensors and stops: layer MI cable buffer and sensors).
 Wiring.siteParts.stops = (function () {

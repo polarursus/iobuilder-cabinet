@@ -17,13 +17,13 @@ Wiring.project = {
     view3d: {
       labels: false,
       display: 'step',
-      // The fans drawn as fans (engine/cabinet3d-fans.js): the booster -GQ1, ebm-papst 3214 J/2H4P
-      // (92 x 92 x 38 mm); blow: where the air goes in the 3D frame (x towards the
+      // The fans drawn as fans (engine/cabinet3d-fans.js): the booster -GQ1, ebm-papst 4114 N/2H8P
+      // (119 x 119 x 38 mm); blow: where the air goes in the 3D frame (x towards the
       // tower wall, y up, z towards the door), from cabinet.js and the air study links
       // (tower-sim.js): on the hose stub they blow into the hose. link: the study's link of the
       // fan. The box has no box fans since the layout study of 2026-12-11.
       fans: [
-        { ref: 'GQ1', blow: '+x', size: 92, depth: 38, link: 'hose', material: 'fan-black' }
+        { ref: 'GQ1', blow: '+x', size: 119, depth: 38, link: 'hose', material: 'fan-black' }
       ],
       // Surfaces of the 3D view (engine/cabinet3d-materials.js) for parts without a library part:
       // the climate unit in brushed stainless steel, the PPS fan mounts and the gaskets dark grey;

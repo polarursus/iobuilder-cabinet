@@ -10,8 +10,7 @@ Wiring.siteParts = Wiring.siteParts || {};
 //   not under the drive): a drum clamped round the rotating tube is the hub, a wall ring in the
 //   main tube's bore the wall, a perforated floor ring under the band; the band's inner end goes
 //   through a cut-out in the camera tube (the tube may take one anywhere), its outer end out
-//   through the main tube towards the box (the cable conduit's entry). BELT_Y is a placeholder:
-//   the return collector crosses every height of the annulus and has to end below the belt.
+//   through the main tube towards the box (the cable conduit's entry). BELT_Y is a placeholder.
 // - now: between the MI motor deck and the base disc (rejected by the user 2026-12-13: on the
 //   mechanical stops and the limit sensors).
 // - gearbox (user 2026-12-14, the chosen direction): the stacked band in a stainless tray on the
@@ -35,14 +34,14 @@ Wiring.siteParts.loop = (function () {
   const DECK = 363.9;
   const DISC = 401.7;
   // The belt's floor right above the base disc (top chain 411.7), at the tower's foot where the
-  // cable conduit comes in from the box (user 2026-12-13); the return collector has to start above it.
+  // cable conduit comes in from the box (user 2026-12-13).
   const BELT_Y = 418;
   const FLOOR = stacked ? 2 : 1.5;
   const base = belt ? BELT_Y : DECK + FLOOR;
   // The wall clamp's angle in the tower (phi from +Z towards +X): the box side for the belt (the
-  // cables come in from the box), past the return collector for the deck.
-  // the box side for the belt; round the gearbox 85 deg off it: past the return collector on the
-  // box side and the end stop block at 61..68 deg, outside the stop dog's path (r 125)
+  // cables come in from the box), 50 deg for the deck; round the gearbox 85 deg off it: clear of
+  // the return stub on the box side (phi 0) and the end stop block at 61..68 deg, outside the stop
+  // dog's path (r 125)
   const WALL_PHI = gear ? 85 : stacked ? 0 : 50;
   const rIn = D.hubR + D.t / 2;
   const rOut = D.wallR - D.t / 2;
@@ -270,7 +269,7 @@ Wiring.siteParts.loop = (function () {
     Object.assign({
       id: 'loop-wall', moves: 'stationary', material: 'aluminium', colour: '#8e9398',
       label: 'Cassette wall ring on the motor deck',
-      dims: `r ${D.wallR}..${D.wallR + 2.5}, Y ${y(DECK)}..${y(DECK + 28)}, inside the return collector (r 107); the band's outer end clamped on it at phi ${WALL_PHI} deg`,
+      dims: `r ${D.wallR}..${D.wallR + 2.5}, Y ${y(DECK)}..${y(DECK + 28)}; the band's outer end clamped on it at phi ${WALL_PHI} deg`,
       prims: [{ ring: { rIn: D.wallR, rOut: D.wallR + 2.5, y0: DECK, y1: DECK + 28 } }]
     }, common),
     Object.assign({
