@@ -417,6 +417,22 @@
     60
    ]
   },
+  "PARAM_duct-40x60-x430/duct-40x60-x430.glb": {
+   "source": "parametric model from datasheet dimensions (tools/param-models.js), no manufacturer CAD downloaded: duct-40x60-x430",
+   "hash": "f192185ca68f5494da18c77d68bc018865830dc8425265ae7cf94c98511dcaf7",
+   "bytes": 68796,
+   "triangles": 936,
+   "min": [
+    0,
+    -0.6000000238418579,
+    0
+   ],
+   "max": [
+    430,
+    40.599998474121094,
+    60
+   ]
+  },
   "PARAM_duct-40x60-x510/duct-40x60-x510.glb": {
    "source": "parametric model from datasheet dimensions (tools/param-models.js), no manufacturer CAD downloaded: duct-40x60-x510",
    "hash": "a23c0999d8bd2caa619de7f4dc8b14fd0a00b3ceaa60764f7995428a05802e4d",
@@ -446,6 +462,22 @@
    "max": [
     550,
     40.599998474121094,
+    60
+   ]
+  },
+  "PARAM_duct-40x60-y160/duct-40x60-y160.glb": {
+   "source": "parametric model from datasheet dimensions (tools/param-models.js), no manufacturer CAD downloaded: duct-40x60-y160",
+   "hash": "5300e5b8f1540b18d2290b1334836e78a7e49c79c31161eacf774f13108b9d54",
+   "bytes": 29052,
+   "triangles": 384,
+   "min": [
+    -0.6000000238418579,
+    0,
+    0
+   ],
+   "max": [
+    40.599998474121094,
+    160,
     60
    ]
   },
