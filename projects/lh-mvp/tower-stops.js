@@ -30,8 +30,10 @@ Wiring.siteParts.stops = (function () {
   const HOME = 180;
   const STOP = 100;
   const LIMIT = 95;
-  const SENSE = 115;
-  const LOBE = 20;
+  // the limit sensors stand beyond the stop blocks (180 +- 125 deg); the lobe spans 180 -+ 30 deg so
+  // each sensor sees it from its limit (+-95 deg) until past the stop
+  const SENSE = 125;
+  const LOBE = 30;
   const T = 5;
   const RING = { y0: DISC - T, y1: DISC, rIn: 80, rCore: 120, rLobe: 140 };
   const DOG = { r1: 125, half: 10, y0: 416, y1: 436 };
@@ -52,8 +54,8 @@ Wiring.siteParts.stops = (function () {
     Object.assign({
       id: 'stop-dog', moves: 'rotating', material: 'steel-dark', colour: '#6a6f75',
       label: 'Stop dog: steel block screwed into the camera tube\'s wall',
-      dims: `${2 * DOG.half} mm wide, out to r ${DOG.r1}, Y ${y(DOG.y0)}..${y(DOG.y1)}, at phi ${HOME} (home), right above the base disc; two M6 into tapped holes in the 8 mm wall of the camera tube and a dowel pin (the angle must never slip)`,
-      prims: [polarBox(HOME, -DOG.half, DOG.half, TUBE, DOG.r1, DOG.y0, DOG.y1)]
+      dims: `a ring segment ${2 * DOG.half} mm wide (its inner face turned to the tube's R${TUBE}), out to r ${DOG.r1}, Y ${y(DOG.y0)}..${y(DOG.y1)}, at phi ${HOME} (home), right above the base disc; two M6 into tapped holes in the 8 mm wall of the camera tube and a dowel pin (the angle must never slip)`,
+      prims: [{ ring: { rIn: TUBE, rOut: DOG.r1, y0: DOG.y0, y1: DOG.y1, phi: [HOME - halfDeg, 2 * halfDeg] } }]
     }, common),
     Object.assign({
       id: 'limit-cam-ring', moves: 'rotating', material: 'stainless-brushed', colour: '#aeb8c2',
@@ -71,13 +73,12 @@ Wiring.siteParts.stops = (function () {
     const sign = side > 0 ? '+' : '-';
     const tip = HOME + side * (STOP + halfDeg);
     const base = tip + side * lenDeg(BUFFER.len);
-    const blockT = side > 0 ? [0, BLOCK.len] : [-BLOCK.len, 0];
     parts.push(Object.assign({
       id: `stop-block-${name}`, moves: 'stationary', material: 'steel-dark', colour: '#6a6f75',
       label: `End stop ${sign}${STOP} deg: steel block screwed into the main tube's wall, polyurethane buffer on it`,
       dims: `block ${BLOCK.len} mm along the wall from r ${BLOCK.r0} to the main tube's wall (r ${WALL}), Y ${y(BLOCK.y0)}..${y(BLOCK.y1)}, at phi ${norm(base)}, two M8 from outside into it through the wall (the lining cut out locally); buffer D${2 * BUFFER.r} x ${BUFFER.len} mm (about 90 Shore A, about 2.5 MPa at 500 N) at r ${RC} that the dog meets at ${sign}${STOP} deg; 12 mm of travel keep the torque on the strain wave gear near 54 N m at 150 deg/s (5.6 J), under its 127 N m repeated peak`,
       prims: [
-        polarBox(base, blockT[0], blockT[1], BLOCK.r0, WALL, BLOCK.y0, BLOCK.y1),
+        { ring: { rIn: BLOCK.r0, rOut: WALL, y0: BLOCK.y0, y1: BLOCK.y1, phi: side > 0 ? [base, lenDeg(BLOCK.len)] : [base - lenDeg(BLOCK.len), lenDeg(BLOCK.len)] } },
         { cyl: { r: BUFFER.r, a: at(RC, tip, BUFFER.y), b: at(RC, base, BUFFER.y) }, material: 'rubber', colour: '#d8b23a' }
       ]
     }, common));

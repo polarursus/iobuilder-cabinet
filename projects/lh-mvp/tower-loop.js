@@ -41,9 +41,9 @@ Wiring.siteParts.loop = (function () {
   const base = belt ? BELT_Y : DECK + FLOOR;
   // The wall clamp's angle in the tower (phi from +Z towards +X): the box side for the belt (the
   // cables come in from the box), past the return collector for the deck.
-  // the box side for the belt; round the gearbox 50 deg off it, clear of the return collector on
-  // the box side (user 2026-12-14)
-  const WALL_PHI = gear ? 50 : stacked ? 0 : 50;
+  // the box side for the belt; round the gearbox 85 deg off it: past the return collector on the
+  // box side and the end stop block at 61..68 deg, outside the stop dog's path (r 125)
+  const WALL_PHI = gear ? 85 : stacked ? 0 : 50;
   const rIn = D.hubR + D.t / 2;
   const rOut = D.wallR - D.t / 2;
   const sweep = D.L / rOut + D.w * (D.L / rIn - D.L / rOut);
@@ -189,7 +189,25 @@ Wiring.siteParts.loop = (function () {
     // The cables come in through the main tube above the reserve height (chain ENTRY_Y, site
     // ENTRY_Y + dz) on the box side and drop into the tray at the wall clamp.
     const ENTRY_Y = 425;
-    const up = P.at(D.wallR - 6, WALL_PHI);
+    const inTray = P.at(D.wallR - 6, WALL_PHI - 8);
+    // the inner end's way: up from the hub clamp over the band, round the hub ring to RISE_PHI
+    // (the camera holder stands over the disc at x +-63, z -38..47) and up through the disc
+    const RISE_PHI = 180;
+    const rr = D.hubR + 4;
+    const yRun = (top + DISC) / 2;
+    let a0 = ((HUB_PHI % 360) + 360) % 360;
+    let span = RISE_PHI - a0;
+    if (span > 180) span -= 360;
+    if (span < -180) span += 360;
+    const riserPts = [[...P.at(rr, a0)].reduce((q, v, i) => (i ? [q[0], yHigh, v] : [v]), []), [P.at(rr, a0)[0], yRun, P.at(rr, a0)[1]]];
+    for (let k = 1; k <= Math.max(2, Math.ceil(Math.abs(span) / 15)); k++) {
+      const ph = a0 + (span * k) / Math.max(2, Math.ceil(Math.abs(span) / 15));
+      const [x, z] = P.at(rr, ph);
+      riserPts.push([x, yRun, z]);
+    }
+    const [xr, zr] = P.at(rr, RISE_PHI);
+    riserPts.push([xr, DISC + 20, zr]);
+    const over = P.at(D.wallR + 8, WALL_PHI - 8);
     const entry = P.at(214, WALL_PHI);
     parts.push(
       Object.assign({
@@ -208,25 +226,25 @@ Wiring.siteParts.loop = (function () {
         id: 'loop-clamp-hub', moves: 'rotating', material: 'stainless-brushed', colour: '#aeb8c2',
         label: 'Band clamp on the hub ring (rubber-lined P-clips): the jackets take the pull, not the connectors',
         dims: 'two rubber-lined stainless P-clips on a bracket at the hub clamp; a third at the camera holder 50-100 mm from the USB-C socket, with a slack loop to it',
-        prims: [{ box: [hubAt[0] - 7, hubAt[0] + 7, base, top + 2, hubAt[1] - 7, hubAt[1] + 7] }]
+        prims: [{ ring: { rIn: D.hubR, rOut: D.hubR + 9, y0: base + 1, y1: top + 2, phi: [HUB_PHI - 6, 12] } }]
       }, common),
       Object.assign({
         id: 'loop-clamp-wall', moves: 'stationary', material: 'stainless-brushed', colour: '#aeb8c2',
         label: 'Band clamp at the wall (rubber-lined P-clips)',
         dims: 'two rubber-lined stainless P-clips on a bracket at the wall clamp, where the cables drop in from the conduit entry',
-        prims: [{ box: [wallAt[0] - 7, wallAt[0] + 7, base, top + 2, wallAt[1] - 7, wallAt[1] + 7] }]
+        prims: [{ ring: { rIn: D.wallR - 9, rOut: D.wallR, y0: base, y1: top + 2, phi: [WALL_PHI - 5, 10] } }]
       }, common),
       Object.assign({
         id: 'loop-band-riser', moves: 'rotating', colour: '#d0782b', edges: false,
-        label: 'Band inner end: up through a slot in the base disc to the rotating side',
-        dims: 'from the hub clamp up through a slot in the base disc (to cut by MI) into the camera tube, up to the camera',
-        prims: [{ tube: { r: trunk.d / 2, points: [[hubAt[0], yHigh, hubAt[1]], [hubAt[0], DISC + 20, hubAt[1]]] } }]
+        label: 'Band inner end: round the hub ring and up through a slot in the base disc',
+        dims: `from the hub clamp up over the band and along the hub ring (r ${D.hubR + 4}, between the band's top and the disc) to phi ${RISE_PHI}, clear of the camera holder, then up through a slot in the base disc (to cut by MI) into the camera tube to the camera`,
+        prims: [{ tube: { r: trunk.d / 2, curve: true, points: riserPts } }]
       }, common),
       Object.assign({
         id: 'loop-band-exit', moves: 'stationary', colour: '#d0782b', edges: false,
         label: 'Band outer end: up from the wall clamp and out through the main tube to the cable conduit',
-        dims: `from the wall clamp up beside the wall to the cable conduit's entry in the main tube at chain Y ${ENTRY_Y} (site ${y(ENTRY_Y)}, above the 200 mm reserve; a placeholder), ${WALL_PHI} deg off the box side, clear of the return collector`,
-        prims: [{ tube: { r: trunk.d / 2, curve: true, points: [[wallAt[0], yHigh, wallAt[1]], [up[0], yHigh + 8, up[1]], [up[0], ENTRY_Y - 8, up[1]], [entry[0], ENTRY_Y, entry[1]]] } }]
+        dims: `from the wall clamp over the tray's wall up to the cable conduit's entry in the main tube at chain Y ${ENTRY_Y} (site ${y(ENTRY_Y)}, above the 200 mm reserve; a placeholder), ${WALL_PHI} deg off the box side, clear of the return collector`,
+        prims: [{ tube: { r: trunk.d / 2, curve: true, points: [[inTray[0], yHigh, inTray[1]], [inTray[0], top + 10, inTray[1]], [over[0], top + 16, over[1]], [over[0], ENTRY_Y - 8, over[1]], [entry[0], ENTRY_Y, entry[1]]] } }]
       }, common)
     );
     return parts;
