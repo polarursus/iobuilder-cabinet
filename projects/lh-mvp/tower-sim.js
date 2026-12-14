@@ -441,7 +441,17 @@ Wiring.siteSim = (function () {
     part('mi-post', 'steel'),
     part('mi-gearbox', 'gearbox'),
     part('mi-motor', 'motor'),
-    part('mi-limit-sensors', 'sensor'),
+    // the cable cassette round the gearbox (tower-loop.js) and the end stops and limit sensors
+    // (tower-stops.js) in place of MI's limit sensors (user 2026-12-14); the cable band itself is
+    // left out (a thin band of cables inside the tray)
+    part('loop-tray', 'stainless'),
+    part('loop-hub', 'stainless'),
+    part('limit-cam-ring', 'stainless'),
+    part('stop-dog', 'steel'),
+    part('stop-block-plus', 'steel'),
+    part('stop-block-minus', 'steel'),
+    part('limit-sensor-plus', 'sensor'),
+    part('limit-sensor-minus', 'sensor'),
     part('mi-tube-disc', 'steel'),
     part('mi-rot-tube', 'steel'),
     part('mi-camera-holder', 'steel'),

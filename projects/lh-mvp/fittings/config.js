@@ -25,10 +25,9 @@ module.exports = {
   // The bore by frame: inside the 19 mm lining where it runs unbroken (main tube 243.7..798.7,
   // head tube from 904.5), the bare wall elsewhere; the rotating tube's inside (camera branch).
   envelope: {
-    // The lining is cut on the box side (phi -45..45) from chain 290 to 445, so the return
-    // collector passes the cassette's tray (r up to 155.5 from the deck to the disc) in its place
-    // (user 2026-12-14, the return drawn from the motor space as before).
-    stationary: [{ y0: 228, y1: 243.7, rMax: 174 }, { y0: 243.7, y1: 798.7, rMax: 155 }, { y0: 798.7, y1: 845, rMax: 174 }, { y0: 290, y1: 445, rMax: 173, phi: [315, 45] }],
+    // The cassette's tray ends at r 139 (user 2026-12-14), so the return collector passes it inside
+    // the lining (r 140..155) as a flat wide duct; the lining stays whole.
+    stationary: [{ y0: 228, y1: 243.7, rMax: 174 }, { y0: 243.7, y1: 798.7, rMax: 155 }, { y0: 798.7, y1: 845, rMax: 174 }],
     // The window tunnel through the head tube wall to the pane (the lining's cut-out there).
     rotating: [{ y0: 408, y1: 882, rMax: 101.5 }, { y0: 873.7, y1: 904.5, rMax: 199.5 }, { y0: 904.5, y1: 1204, rMax: 185.5 }, { y0: 904.5, y1: 1177.9, rMax: 216, phi: [134, 226] }]
   },

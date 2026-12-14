@@ -127,20 +127,20 @@ Wiring.fitgenParts = [
   "file": "TOWER_FITGEN/return-collector.glb",
   "bbox": [
    [
-    -78,
-    248,
-    101.8
+    -76,
+    245,
+    111.9
    ],
    [
-    111.7,
+    112.4,
     678.2,
-    179.3
+    174.6
    ]
   ],
   "q": 40,
-  "dp": 45.6,
+  "dp": 45.3,
   "pieces": 2,
-  "length": 391
+  "length": 393
  }
 ];
 Wiring.fitgenLaw = {
@@ -166,11 +166,11 @@ Wiring.fitgenLaw = {
  "return": {
   "design": "return-s3",
   "inlet": [
-   18.1,
-   296.858,
-   153.4
+   18,
+   287.793,
+   137.1
   ],
-  "half": 48.5
+  "half": 51.8
  },
  "kidneys": {
   "q": 40,
@@ -549,12 +549,12 @@ Wiring.fitgenPieces = [
   "file": "TOWER_FITGEN/pieces/return-collector.glb",
   "bbox": [
    [
-    -76.8,
-    249.6,
-    101.9
+    -75,
+    246.6,
+    110.2
    ],
    [
-    111.7,
+    112.4,
     679.8,
     210.4
    ]
@@ -643,7 +643,7 @@ Wiring.fitgenHoles = [
  {
   "part": "return-collector",
   "what": "D4.5 through the main tube, M4 screw from outside into a heat-set insert",
-  "y": 471,
-  "phi": 2.4
+  "y": 472,
+  "phi": 4.4
  }
 ];

@@ -29,7 +29,7 @@ Wiring.siteParts.loop = (function () {
   const D2R = Math.PI / 180;
   const belt = /^belt/.test(K.space);
   // round the gearbox (user 2026-12-14): the stacked band in a tray on the motor deck
-  const gear = K.space === 'gearbox';
+  const gear = /^gearbox/.test(K.space);
   const stacked = belt || gear;
   // Chain heights. Deck: the deck's top, the disc's underside. Belt: the floor ring's top.
   const DECK = 363.9;
@@ -207,7 +207,10 @@ Wiring.siteParts.loop = (function () {
     }
     const [xr, zr] = P.at(rr, RISE_PHI);
     riserPts.push([xr, DISC + 20, zr]);
-    const over = P.at(D.wallR + 8, WALL_PHI - 8);
+    // out through a slot in the wall ring at the band's height (the cam ring turns right over the
+    // wall's top, r 120..140), then up beyond the cam ring's reach
+    const out1 = P.at(D.wallR + 6, WALL_PHI - 8);
+    const over = P.at(D.wallR + 12, WALL_PHI - 8);
     const entry = P.at(214, WALL_PHI);
     parts.push(
       Object.assign({
@@ -219,7 +222,7 @@ Wiring.siteParts.loop = (function () {
       Object.assign({
         id: 'loop-tray', moves: 'stationary', material: 'stainless-brushed', colour: '#aeb8c2',
         label: 'Cassette tray on the motor deck: floor and wall ring, stainless',
-        dims: `2 mm 1.4301 floor ring r ${D.hubR + 1}..${D.wallR + 2.5} (sheet laser, deburred) on the deck (the deck ends at r 130, the floor reaches out to the wall), wall ring r ${D.wallR}..${D.wallR + 2.5} (rolled), Y ${y(DECK)}..${y(top + 4)}, just inside the main tube's lining (r 155); the clips' feet slide on the floor; the floor is perforated past the deck's edge (r 130..${D.wallR + 2.5}): the annulus air comes down through the cassette into the motor space, where the return collector draws it off`,
+        dims: `2 mm 1.4301 floor ring r ${D.hubR + 1}..${D.wallR + 2.5} (sheet laser, deburred) on the deck (the deck ends at r 130, the floor reaches out to the wall), wall ring r ${D.wallR}..${D.wallR + 2.5} (rolled) with a slot where the cables leave, Y ${y(DECK)}..${y(top + 4)}, just inside the main tube's lining (r 155); the clips' feet slide on the floor; the floor is perforated past the deck's edge (r 130..${D.wallR + 2.5}): the annulus air comes down through the cassette into the motor space, where the return collector draws it off`,
         prims: [{ ring: { rIn: D.hubR + 1, rOut: D.wallR + 2.5, y0: DECK, y1: DECK + FLOOR } }, { ring: { rIn: D.wallR, rOut: D.wallR + 2.5, y0: DECK, y1: top + 4 } }]
       }, common),
       Object.assign({
@@ -243,8 +246,8 @@ Wiring.siteParts.loop = (function () {
       Object.assign({
         id: 'loop-band-exit', moves: 'stationary', colour: '#d0782b', edges: false,
         label: 'Band outer end: up from the wall clamp and out through the main tube to the cable conduit',
-        dims: `from the wall clamp over the tray's wall up to the cable conduit's entry in the main tube at chain Y ${ENTRY_Y} (site ${y(ENTRY_Y)}, above the 200 mm reserve; a placeholder), ${WALL_PHI} deg off the box side, clear of the return collector`,
-        prims: [{ tube: { r: trunk.d / 2, curve: true, points: [[inTray[0], yHigh, inTray[1]], [inTray[0], top + 10, inTray[1]], [over[0], top + 16, over[1]], [over[0], ENTRY_Y - 8, over[1]], [entry[0], ENTRY_Y, entry[1]]] } }]
+        dims: `from the wall clamp out through a slot in the tray's wall ring, then up beyond the cam ring's reach (r 140) to the cable conduit's entry in the main tube at chain Y ${ENTRY_Y} (site ${y(ENTRY_Y)}, above the 200 mm reserve; a placeholder), ${WALL_PHI} deg off the box side, clear of the return collector`,
+        prims: [{ tube: { r: trunk.d / 2, curve: true, points: [[inTray[0], yHigh, inTray[1]], [out1[0], yHigh, out1[1]], [over[0], yHigh + 6, over[1]], [over[0], ENTRY_Y - 8, over[1]], [entry[0], ENTRY_Y, entry[1]]] } }]
       }, common)
     );
     return parts;

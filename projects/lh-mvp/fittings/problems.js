@@ -248,18 +248,19 @@ const head = {
 
 // ---------------------------------------------------------------------------------------------
 // Return: in at the tower bottom (a bell mouth in the motor space), up past the motor deck and the
-// cable cassette's tray in the lining's place on the box side (a flat section, the lining cut out
-// there; user 2026-12-14), then up the annulus to the conduit stub at phi 0 (fittings/stubs.js).
+// cable cassette's tray between the tray's wall (r 139) and the lining (r 155) on the box side (a
+// flat wide section bent round the axis; user 2026-12-14), then up the annulus to the conduit stub
+// at phi 0 (fittings/stubs.js).
 // The air reaches the motor space from the annulus through the cassette and the tray's
 // perforated floor past the deck's edge.
 const ret = {
   id: 'return', frame: 'stationary',
   genes: [
     { id: 'rs', lo: 138, hi: 162 }, { id: 'ps', lo: -30, hi: 30 }, { id: 'ys', lo: 252, hi: 300 },
-    { id: 'rw', lo: 163.5, hi: 165.5 }, { id: 'pw', lo: -12, hi: 12 }, { id: 'yw0', lo: 334, hi: 348 }, { id: 'yw1', lo: 404, hi: 416 },
+    { id: 'rw', lo: 147, hi: 148 }, { id: 'pw', lo: -12, hi: 12 }, { id: 'yw0', lo: 334, hi: 348 }, { id: 'yw1', lo: 404, hi: 416 },
     { id: 'rm', lo: 125, hi: 150 }, { id: 'pm', lo: -25, hi: 25 }, { id: 'ym', lo: 470, hi: 600 },
     { id: 'a1', lo: 20, hi: 60 }, { id: 'b1', lo: 8, hi: 18 }, { id: 'n1', lo: 1.2, hi: 4 },
-    { id: 'af', lo: 60, hi: 115 }, { id: 'bf', lo: 4, hi: 5.5 }, { id: 'nf', lo: 2, hi: 8 },
+    { id: 'af', lo: 90, hi: 150 }, { id: 'bf', lo: 3, hi: 5 }, { id: 'nf', lo: 2, hi: 8 },
     { id: 'a2', lo: 15, hi: 60 }, { id: 'b2', lo: 8, hi: 18 }, { id: 'n2', lo: 1.2, hi: 4 }
   ],
   build(x) {
