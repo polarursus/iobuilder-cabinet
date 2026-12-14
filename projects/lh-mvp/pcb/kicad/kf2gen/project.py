@@ -6,12 +6,12 @@ import os
 # name: (track mm, clearance mm, via dia, via drill, nets or patterns, description)
 NETCLASSES = [
     ('PWR_IN', 0.5, 0.2, 1.0, 0.5, ['+24V_IN', '+24V_F', '+24V', 'GND_X01', '+12V_IN', '+12V_F', '+12V', 'GND_X02'],
-     'input rails up to 10.6 A (24 V) and 10 A (12 V): carried by pours and the L4 split plane; tracks as stubs'),
-    ('BR_5A', 1.5, 0.2, 1.0, 0.5, ['+24V_IEP_SW', '+24V_IEP', '+12V_UP', '+24V_HEAT_SW', '+24V_HEAT'],
-     'T5A / T4A branches: 1.5 mm = 7.5 A (1.5 x 5 A) at 20 C rise on 2 oz outer'),
+     'input rails up to 15.2 A (24 V, with the booster at full speed) and 10 A (12 V): carried by pours and the L4 split plane; tracks as stubs'),
+    ('BR_5A', 1.5, 0.2, 1.0, 0.5, ['+24V_IEP_SW', '+24V_IEP', '+12V_UP', '+24V_HEAT_SW', '+24V_HEAT', '+24V_FAN3'],
+     'T6.3A / T5A / T4A branches: 1.5 mm = 7.5 A at 20 C rise on 2 oz outer'),
     ('BR_3A', 1.0, 0.2, 1.0, 0.5, ['+12V_CAM1_SW', '+12V_CAM1', '+12V_CAM2_SW', '+12V_CAM2'],
      'T3.15A branches: 1.0 mm = 4.7 A at 20 C rise on 2 oz outer'),
-    ('BR_2A', 0.6, 0.2, 0.8, 0.4, ['+24V_S1', '+24V_NET_SW', '+24V_NET', '+24V_SP_SW', '+24V_SP', '+12V_FAN3'],
+    ('BR_2A', 0.6, 0.2, 0.8, 0.4, ['+24V_S1', '+24V_NET_SW', '+24V_NET', '+24V_SP_SW', '+24V_SP'],
      'T2A branches: 0.6 mm = 3 A at 20 C rise on 2 oz outer'),
     ('BR_1A', 0.4, 0.2, 0.6, 0.3, ['+24V_SENS_SW', '+24V_SENS', '+12V_FAN1', '+12V_FAN2', '+24V_QA1_SW', '+24V_QA1'],
      'T1A branches'),

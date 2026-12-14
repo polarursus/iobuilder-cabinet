@@ -82,7 +82,7 @@ OUTPUTS = [
     ('B05', 'F05', '+24V_SENS_SW', '+24V_SENS', 'D14'),
     ('B06', 'F06', '+12V', '+12V_FAN1', 'D15'),
     ('B07', 'F07', '+12V', '+12V_FAN2', 'D16'),
-    ('B08', 'F08', '+12V', '+12V_FAN3', 'D17'),
+    ('B08', 'F08', '+24V', '+24V_FAN3', 'D17'),
     ('B09', 'F09', '+24V_HEAT_SW', '+24V_HEAT', 'D18'),
     ('B10', 'F10', '+24V_QA1_SW', '+24V_QA1', 'D19'),
     ('B11', 'F11', '+24V_SP_SW', '+24V_SP', 'D20'),
@@ -96,12 +96,13 @@ OUTPUTS = [
 def outputs(d):
     d.begin_sheet('outputs', 'Branch fuses, status LEDs and power outputs', notes=[
         'Every outgoing branch: switch channel (where switched), then a resettable polymer PTC (Littelfuse',
-        '1812L050/30 30 V, Bourns MF-SM150/33 33 V) or, for B03, B09, B11, B13, B14 and B15, a 5x20 mm time-lag',
+        '1812L050/30 30 V, Bourns MF-SM150/33 33 V) or, for B03, B08, B09, B11, B13, B14 and B15, a 5x20 mm time-lag',
         'glass fuse (Littelfuse 218) in a Littelfuse 646 block with the 648 clear cover; no one-shot SMD fuses.',
         'TVS at the connector (SMBJ33CA on 24 V, SMBJ15CA on 12 V), green LED after the fuse (lit = powered).',
         'MCU senses: BR_SENSE_A/B ladders, F13_OK, the switch current senses and the fan tachs (kf2-board.json).',
         'Fuse only (not switched): S1 safety chain and brake, S2 limit switches and drive DO, fans 1-3,',
-        'DI supply, UP 12 V. Fans 1-3 and the UP run on +12V from X02.',
+        'DI supply, UP 12 V. Fans 1-2 (spare PC fan headers) and the UP run on +12V; fan 3, the booster on X21,',
+        'on +24V through F08 T6.3A (up to 5 A).',
         'Fan, sensor and input connectors that these branches feed are on their own sheets.',
     ])
     for bid, fref, nin, nout, tvs in OUTPUTS:

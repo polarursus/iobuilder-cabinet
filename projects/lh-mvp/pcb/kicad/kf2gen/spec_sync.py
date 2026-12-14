@@ -14,7 +14,7 @@ RAILS = {
     '+24V_IN': '24 V from -TB1 at X01, before the common mode choke L4',
     '+24V': '24 V after Q1: L4 plane; feeds the 24 V switches, fuse-only branches and the logic supply',
     '+12V_IN': '12 V from -TB2 at X02, before the common mode choke L5',
-    '+12V': '12 V after Q2: L4 plane region; UP (F13), cameras (U24), fans (F06-F08)',
+    '+12V': '12 V after Q2: L4 plane region; UP (F13), cameras (U24), spare fans (F06-F07)',
     'VLOG': 'logic supply input after D3 and F17',
     '5V_SYS': 'LM5163 output: LDO U4, RS-485 bias, fan ESD clamp rail',
     '3V3_SYS': 'XC6206 output: MCU, isolator logic side, sensors, pull-ups',

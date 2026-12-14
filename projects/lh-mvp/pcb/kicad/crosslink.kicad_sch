@@ -1224,17 +1224,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "16b4b1fc-ab0b-5830-9ace-35f5756c5f5f")
-		(property "Reference" "#PWR0344"
+		(uuid "b1e14a41-9304-5ed0-a270-de8d09380130")
+		(property "Reference" "#PWR0343"
 			(at 93.98 58.42 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "3V3_SYS" (at 93.98 54.61 0) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "3a9c98ec-08cf-5857-b6fe-d46b7d0033f5"))
+		(pin "1" (uuid "038dab54-af8f-5b09-a495-60d59cc7e1a4"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/90f393dd-e6eb-5657-bb89-65a4925f53aa"
-					(reference "#PWR0344")
+					(reference "#PWR0343")
 					(unit 1)
 				)
 			)
@@ -1253,17 +1253,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "34f63f05-d76a-570d-b104-63008f9209dd")
-		(property "Reference" "#PWR0345"
+		(uuid "16b4b1fc-ab0b-5830-9ace-35f5756c5f5f")
+		(property "Reference" "#PWR0344"
 			(at 93.98 81.28 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 93.98 85.09 0) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "06090101-6160-579d-9db0-87cb8eb1da0e"))
+		(pin "1" (uuid "3a9c98ec-08cf-5857-b6fe-d46b7d0033f5"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/90f393dd-e6eb-5657-bb89-65a4925f53aa"
-					(reference "#PWR0345")
+					(reference "#PWR0344")
 					(unit 1)
 				)
 			)
@@ -1298,17 +1298,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "404e0095-dd4b-53e0-a39d-f22c48a7aac9")
-		(property "Reference" "#PWR0346"
+		(uuid "34f63f05-d76a-570d-b104-63008f9209dd")
+		(property "Reference" "#PWR0345"
 			(at 106.68 73.66 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "3V3_SYS" (at 113.6583 73.66 270) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "82292b0c-6e17-5545-97bd-516e7d52aa1e"))
+		(pin "1" (uuid "06090101-6160-579d-9db0-87cb8eb1da0e"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/90f393dd-e6eb-5657-bb89-65a4925f53aa"
-					(reference "#PWR0346")
+					(reference "#PWR0345")
 					(unit 1)
 				)
 			)
@@ -1406,17 +1406,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "c1704dd0-19b1-5cc7-9a40-12bb7e9b5b71")
-		(property "Reference" "#PWR0347"
+		(uuid "404e0095-dd4b-53e0-a39d-f22c48a7aac9")
+		(property "Reference" "#PWR0346"
 			(at 154.94 78.74 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 154.94 82.55 0) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "f5658f29-512f-5ea3-8d9e-5964d9e1a517"))
+		(pin "1" (uuid "82292b0c-6e17-5545-97bd-516e7d52aa1e"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/90f393dd-e6eb-5657-bb89-65a4925f53aa"
-					(reference "#PWR0347")
+					(reference "#PWR0346")
 					(unit 1)
 				)
 			)
@@ -1522,17 +1522,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "e12e9b58-e01a-508f-b61e-10f4fe56f7c6")
-		(property "Reference" "#PWR0348"
+		(uuid "c1704dd0-19b1-5cc7-9a40-12bb7e9b5b71")
+		(property "Reference" "#PWR0347"
 			(at 193.04 63.5 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 197.6592 63.5 90) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "42ae5183-2157-5d5e-b792-3f47a28331c8"))
+		(pin "1" (uuid "f5658f29-512f-5ea3-8d9e-5964d9e1a517"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/90f393dd-e6eb-5657-bb89-65a4925f53aa"
-					(reference "#PWR0348")
+					(reference "#PWR0347")
 					(unit 1)
 				)
 			)
@@ -1613,17 +1613,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "b1d9ac3b-fde4-56aa-bbf4-09d84f3b16c2")
-		(property "Reference" "#PWR0349"
+		(uuid "e12e9b58-e01a-508f-b61e-10f4fe56f7c6")
+		(property "Reference" "#PWR0348"
 			(at 223.52 58.42 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 218.9008 58.42 270) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "a7da3d36-3792-57e1-a613-8a7290a1cc02"))
+		(pin "1" (uuid "42ae5183-2157-5d5e-b792-3f47a28331c8"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/90f393dd-e6eb-5657-bb89-65a4925f53aa"
-					(reference "#PWR0349")
+					(reference "#PWR0348")
 					(unit 1)
 				)
 			)
@@ -1736,17 +1736,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "278ff7a6-fee1-5382-8054-ca3c4d053412")
-		(property "Reference" "#PWR0350"
+		(uuid "b1d9ac3b-fde4-56aa-bbf4-09d84f3b16c2")
+		(property "Reference" "#PWR0349"
 			(at 269.24 78.74 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 269.24 82.55 0) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "fff5b42d-c79a-5276-923d-1d6944e10014"))
+		(pin "1" (uuid "a7da3d36-3792-57e1-a613-8a7290a1cc02"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/90f393dd-e6eb-5657-bb89-65a4925f53aa"
-					(reference "#PWR0350")
+					(reference "#PWR0349")
 					(unit 1)
 				)
 			)
@@ -1832,17 +1832,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "dbc6da73-a717-56eb-ae3f-07e49fe1d099")
-		(property "Reference" "#PWR0351"
+		(uuid "278ff7a6-fee1-5382-8054-ca3c4d053412")
+		(property "Reference" "#PWR0350"
 			(at 304.8 81.28 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 304.8 85.09 0) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "ea4f829b-84ec-5f38-8810-96b8dda5c88c"))
+		(pin "1" (uuid "fff5b42d-c79a-5276-923d-1d6944e10014"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/90f393dd-e6eb-5657-bb89-65a4925f53aa"
-					(reference "#PWR0351")
+					(reference "#PWR0350")
 					(unit 1)
 				)
 			)
@@ -1928,17 +1928,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "28a079a1-9241-5df0-a31f-1acec4a95352")
-		(property "Reference" "#PWR0352"
+		(uuid "dbc6da73-a717-56eb-ae3f-07e49fe1d099")
+		(property "Reference" "#PWR0351"
 			(at 340.36 58.42 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "3V3_SYS" (at 340.36 54.61 0) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "5cd9f37e-1f2f-5662-bdc4-d4d8c5690ded"))
+		(pin "1" (uuid "ea4f829b-84ec-5f38-8810-96b8dda5c88c"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/90f393dd-e6eb-5657-bb89-65a4925f53aa"
-					(reference "#PWR0352")
+					(reference "#PWR0351")
 					(unit 1)
 				)
 			)
@@ -1957,17 +1957,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "dacc1d63-2dc1-545d-9d0e-2081e5ad913e")
-		(property "Reference" "#PWR0353"
+		(uuid "28a079a1-9241-5df0-a31f-1acec4a95352")
+		(property "Reference" "#PWR0352"
 			(at 340.36 88.9 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 340.36 92.71 0) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "bd5eec0b-86cd-5f51-9a0c-edbd4b3fde1f"))
+		(pin "1" (uuid "5cd9f37e-1f2f-5662-bdc4-d4d8c5690ded"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/90f393dd-e6eb-5657-bb89-65a4925f53aa"
-					(reference "#PWR0353")
+					(reference "#PWR0352")
 					(unit 1)
 				)
 			)
@@ -2284,17 +2284,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "3b8a6bfd-c89a-58ac-847a-e861696759bb")
-		(property "Reference" "#PWR0354"
+		(uuid "dacc1d63-2dc1-545d-9d0e-2081e5ad913e")
+		(property "Reference" "#PWR0353"
 			(at 387.35 78.74 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "3V3_SYS" (at 380.3718 78.74 90) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "339139d3-d05a-52d1-a271-d260e3000d81"))
+		(pin "1" (uuid "bd5eec0b-86cd-5f51-9a0c-edbd4b3fde1f"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/90f393dd-e6eb-5657-bb89-65a4925f53aa"
-					(reference "#PWR0354")
+					(reference "#PWR0353")
 					(unit 1)
 				)
 			)
@@ -2313,17 +2313,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "5895840e-f9b6-5b93-81fb-7d0ada296d0a")
-		(property "Reference" "#PWR0355"
+		(uuid "3b8a6bfd-c89a-58ac-847a-e861696759bb")
+		(property "Reference" "#PWR0354"
 			(at 400.05 78.74 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 404.6693 78.74 90) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "72116f84-f2e2-58ed-a71c-b5ebcb583caa"))
+		(pin "1" (uuid "339139d3-d05a-52d1-a271-d260e3000d81"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/90f393dd-e6eb-5657-bb89-65a4925f53aa"
-					(reference "#PWR0355")
+					(reference "#PWR0354")
 					(unit 1)
 				)
 			)
@@ -2392,17 +2392,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "a598981b-b838-5387-9c26-b47a7f967f21")
-		(property "Reference" "#PWR0356"
+		(uuid "5895840e-f9b6-5b93-81fb-7d0ada296d0a")
+		(property "Reference" "#PWR0355"
 			(at 410.21 88.9 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 414.8293 88.9 90) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "c83e35d7-ea81-5f2a-95a8-a96cd3f5fd5e"))
+		(pin "1" (uuid "72116f84-f2e2-58ed-a71c-b5ebcb583caa"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/90f393dd-e6eb-5657-bb89-65a4925f53aa"
-					(reference "#PWR0356")
+					(reference "#PWR0355")
 					(unit 1)
 				)
 			)
@@ -2468,17 +2468,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "e4e1496f-6d14-56e1-b20c-aa78c6081777")
-		(property "Reference" "#PWR0357"
+		(uuid "a598981b-b838-5387-9c26-b47a7f967f21")
+		(property "Reference" "#PWR0356"
 			(at 405.13 96.52 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 409.7493 96.52 90) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "2105a9fc-2f25-5808-9707-58011a831028"))
+		(pin "1" (uuid "c83e35d7-ea81-5f2a-95a8-a96cd3f5fd5e"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/90f393dd-e6eb-5657-bb89-65a4925f53aa"
-					(reference "#PWR0357")
+					(reference "#PWR0356")
 					(unit 1)
 				)
 			)
@@ -2531,17 +2531,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "7fa93d62-c35c-59f3-ba99-8da3e09bdea2")
-		(property "Reference" "#PWR0358"
+		(uuid "e4e1496f-6d14-56e1-b20c-aa78c6081777")
+		(property "Reference" "#PWR0357"
 			(at 402.59 104.14 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "3V3_SYS" (at 409.5682 104.14 270) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "b51f3627-5f1c-5eb5-a465-6b1777b805ee"))
+		(pin "1" (uuid "2105a9fc-2f25-5808-9707-58011a831028"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/90f393dd-e6eb-5657-bb89-65a4925f53aa"
-					(reference "#PWR0358")
+					(reference "#PWR0357")
 					(unit 1)
 				)
 			)
@@ -2648,17 +2648,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "e06dd455-fb97-5746-a2e5-abf089f8e3d3")
-		(property "Reference" "#PWR0359"
+		(uuid "7fa93d62-c35c-59f3-ba99-8da3e09bdea2")
+		(property "Reference" "#PWR0358"
 			(at 467.36 78.74 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 467.36 82.55 0) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "6e0cc44e-f100-5e3a-b3ca-f47a6d8ead04"))
+		(pin "1" (uuid "b51f3627-5f1c-5eb5-a465-6b1777b805ee"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/90f393dd-e6eb-5657-bb89-65a4925f53aa"
-					(reference "#PWR0359")
+					(reference "#PWR0358")
 					(unit 1)
 				)
 			)
@@ -2826,17 +2826,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "015d0d37-deab-5c3b-b137-c4b5474ebbb5")
-		(property "Reference" "#PWR0360"
+		(uuid "e06dd455-fb97-5746-a2e5-abf089f8e3d3")
+		(property "Reference" "#PWR0359"
 			(at 466.09 91.44 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "3V3_SYS" (at 473.0682 91.44 270) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "ff69ce9d-3de1-5a12-aadd-f68df9f58c58"))
+		(pin "1" (uuid "6e0cc44e-f100-5e3a-b3ca-f47a6d8ead04"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/90f393dd-e6eb-5657-bb89-65a4925f53aa"
-					(reference "#PWR0360")
+					(reference "#PWR0359")
 					(unit 1)
 				)
 			)

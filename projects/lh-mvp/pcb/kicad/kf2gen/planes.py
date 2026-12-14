@@ -1,7 +1,7 @@
 """Inner planes in the spec frame, and where a via of a plane net really reaches its plane.
 
 L2 (In1.Cu) and L5 (In4.Cu) are solid GND. L4 (In3.Cu) is the power split: +12V in the right
-band from the X02 input stage over F13, the camera switch U24 and the fan fuses F06-F08; 3V3_SYS
+band from the X02 input stage over F13, the camera switch U24 and the fan PTCs F06-F07; 3V3_SYS
 islands around the MCU and under the input isolators along the top headers; +24V everywhere else."""
 
 from .geom import OX, OY, H, W

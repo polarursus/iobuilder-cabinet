@@ -367,17 +367,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "a20d6192-2964-551c-bd4b-f7d42f8bfd4d")
-		(property "Reference" "#PWR0361"
+		(uuid "ab3038cd-7e23-55ad-8100-eee69fb2824a")
+		(property "Reference" "#PWR0360"
 			(at 40.64 78.74 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 40.64 82.55 0) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "6869d3b8-5422-5461-b781-3525805d505d"))
+		(pin "1" (uuid "61b41104-b3cc-58f0-a6de-3f47dd0d2b7c"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/01b1ef39-a75c-50c0-9b68-2c14db94159f"
-					(reference "#PWR0361")
+					(reference "#PWR0360")
 					(unit 1)
 				)
 			)
@@ -575,17 +575,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "59cfb8db-5cdc-5cee-9e50-ac9640176275")
-		(property "Reference" "#PWR0362"
+		(uuid "a20d6192-2964-551c-bd4b-f7d42f8bfd4d")
+		(property "Reference" "#PWR0361"
 			(at 72.39 68.58 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 77.0092 68.58 90) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "1cd6a757-c99f-511e-b906-4ff20a92cbe2"))
+		(pin "1" (uuid "6869d3b8-5422-5461-b781-3525805d505d"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/01b1ef39-a75c-50c0-9b68-2c14db94159f"
-					(reference "#PWR0362")
+					(reference "#PWR0361")
 					(unit 1)
 				)
 			)
@@ -654,17 +654,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "3b5d7e52-6a82-55ba-b00c-57f6509dc7bf")
-		(property "Reference" "#PWR0363"
+		(uuid "59cfb8db-5cdc-5cee-9e50-ac9640176275")
+		(property "Reference" "#PWR0362"
 			(at 55.88 83.82 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 55.88 87.63 0) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "b1ec9d19-7d5b-50a1-b9e8-c4e4f52ecc31"))
+		(pin "1" (uuid "1cd6a757-c99f-511e-b906-4ff20a92cbe2"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/01b1ef39-a75c-50c0-9b68-2c14db94159f"
-					(reference "#PWR0363")
+					(reference "#PWR0362")
 					(unit 1)
 				)
 			)

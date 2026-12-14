@@ -3,8 +3,8 @@
  "designation": "-KF2",
  "title": "IO Builder Digitize R MVP control board (carrier of -KF1 UP Squared 7100)",
  "project": "lh-mvp",
- "revision": "0.3 (draft)",
- "date": "2026-11-23",
+ "revision": "0.4 (draft)",
+ "date": "2026-12-14",
  "state": "DRAFT: nothing chosen or ordered",
  "units": "mm, A, V, W, EUR (net)",
  "frame": "top view of the board; origin at the bottom-left corner of the outline, x right, y up, z up from the board top; the board position in the electrical box is not set (enclosure not sized)",
@@ -2293,55 +2293,77 @@
   },
   {
    "id": "X21",
-   "function": "booster fan -GQ1: Delta AFC0912D-AF00 (user 2026-11-23): 12 V, 92 x 92 x 25.4 mm, 0.75 A (max 1.00 A), 9 W (max 10.8 W), 4800 rpm, 2 tach pulses per revolution, 4 x AWG 26 leads 305 mm (black -, red +, blue tach, yellow PWM); Intel 4-wire: 25 kHz open-drain PWM with 4.7k to 5V_SYS, open-collector tach",
+   "function": "booster fan -GQ1: ebm-papst 4114 N/2H8PU (user 2026-12-14; IP54 variant of 4114 N/2H8P): 24 V (16-30 V), 119 x 119 x 38 mm, 120 W / 5.0 A at full speed (11 000 1/min), about 45 W / 1.9 A at the 72 % of the design flow and about 14 W at the usual 50 %; PWM input (open collector, pulled up inside the fan; stops at 0 %, full speed when the PWM lead breaks), tach open collector; a 470 uF capacitor across its supply leads at the fan (data sheet); start current not published",
    "short_label": "BOOST FAN",
    "silk_label": "BOOST -GQ1",
-   "group": "signal",
-   "edge": "inner",
-   "family": "FAN4",
+   "group": "power",
+   "edge": "right",
+   "family": "TB381-GF",
    "poles": 4,
-   "pitch_mm": 2.54,
+   "pitch_mm": 3.81,
    "header": {
-    "mfr": "Molex",
-    "mpn": "47053-1000",
-    "lcsc": "C240840",
-    "jlc_class": "expand",
+    "mfr": "Degson",
+    "mpn": "15EDGRM-3.81-04P-14-00A(H)",
+    "lcsc": "C507017",
     "assembly": "tht_jlc",
+    "jlc_class": "expand",
+    "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
       "source": "jlc",
-      "order_no": "C240840",
+      "order_no": "C507017",
       "jlc_class": "expand",
-      "stock": 2848,
+      "stock": 1968,
       "moq": 1,
-      "unit_price_usd": 0.1793,
-      "unit_price_usd_qty10": 0.1793,
+      "unit_price_usd": 0.4304,
+      "unit_price_usd_qty10": 0.3388,
+      "checked": "2026-11-23"
+     }
+    ],
+    "replaces": "Phoenix MC 1,5/ 4-GF-3,81 + MC 1,5/ 4-STF-3,81 (rev 0.3 cost review 2026-11-23)"
+   },
+   "mating_plug": {
+    "mfr": "Degson",
+    "mpn": "15EDGKM-3.81-04P-14-1000A(H)",
+    "lcsc": "C506997",
+    "kind": "pluggable screw terminal, screw flange (locks to the header)",
+    "wire": "28-16 AWG, 0.5-1.5 mm2 (IEC; thin cores 0.14-0.34 mm2 with ferrules), M2 clamp screw 0.2 N m, strip 6-7 mm",
+    "offers": [
+     {
+      "source": "lcsc",
+      "order_no": "C506997",
+      "jlc_class": "expand",
+      "stock": 877,
+      "moq": 1,
+      "unit_price_usd": 0.8706,
+      "unit_price_usd_qty10": 0.702,
       "checked": "2026-11-23"
      }
     ]
    },
-   "mating_plug": {
-    "mfr": "Molex",
-    "mpn": "47054-1000 housing + 08-50-0114 KK crimps (22-30 AWG)",
-    "note": "the Delta comes with bare leads: crimp the plug on (1 black, 2 red, 3 blue, 4 yellow)",
-    "offers": []
-   },
-   "rating": "KK 254: 3 A per contact; the Delta draws 0.75 A (max 1.00 A)",
+   "rating": "cULus 8 A / 300 V, IEC 7 A / 250 V (II/2), VDE, CE; -40..+105 C (Degson drawing 15EDGRM / 15EDGKM); the booster draws up to 5.0 A on pins 1 and 2",
    "position": {
-    "pin1_xy": [
-     208.43,
-     108.0
-    ]
+    "face_centre_xy": [
+     270,
+     33.415
+    ],
+    "body": {
+     "x": 260.8,
+     "y": 20.6,
+     "w": 9.2,
+     "h": 25.63
+    }
    },
    "orientation": {
-    "facing": "up (vertical header)",
-    "rotation_deg": 0,
-    "note": "plugged from above"
+    "facing": "right",
+    "rotation_deg": 90,
+    "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
    },
    "height_mm": {
-    "header_above_board": 11.5,
-    "mated_above_board": 15.0,
-    "plug_beyond_face": 0.0
+    "header_above_board": 7.24,
+    "header_depth": 9.2,
+    "plug_depth": 15.6,
+    "note": "Degson drawings"
    },
    "branch": "B08",
    "datajs_pins": [
@@ -2352,29 +2374,29 @@
      "pin": 1,
      "net": "GND",
      "kind": "power",
-     "max_current_a": 1.0,
-     "note": "Intel 4-wire pin 1 GND"
+     "max_current_a": 5,
+     "note": "fan blue (GND)"
     },
     {
      "pin": 2,
-     "net": "+12V_FAN3",
+     "net": "+24V_FAN3",
      "kind": "power",
-     "max_current_a": 1.0,
-     "note": "PTC F08 MF-SM185/33, 12 V"
+     "max_current_a": 5,
+     "note": "fan red (+24 V); fuse F08 T6.3A"
     },
     {
      "pin": 3,
      "net": "FAN3_TACH",
      "kind": "signal",
-     "max_current_a": 0.005,
-     "note": "Delta open collector (0.5 V sat, 5 mA max), 2 pulses per revolution; 10k to 3V3, 1k, clamp; MCU timer capture"
+     "max_current_a": 0.01,
+     "note": "fan white, tach open collector: 10k to 3V3_SYS on the board"
     },
     {
      "pin": 4,
      "net": "FAN3_PWM",
      "kind": "signal",
      "max_current_a": 0.01,
-     "note": "open drain 2N7002, 47 ohm, 4.7k to 5V_SYS, 25 kHz (Delta: 30 Hz-300 kHz, high from 2.8 V, low below 0.8 V); released = 100 %"
+     "note": "fan violet, PWM: open drain from the board, pulled up inside the fan"
     }
    ]
   },
@@ -3368,7 +3390,7 @@
   {
    "net": "+12V",
    "class": "PWR_IN",
-   "pins": 13,
+   "pins": 12,
    "sheets": [
     "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
     "Branch fuses, status LEDs and power outputs",
@@ -3386,11 +3408,10 @@
     "C501.1",
     "F06.1",
     "F07.1",
-    "F08.1",
     "F13.1",
-    "... 1 more"
+    "R903.1"
    ],
-   "description": "12 V after Q2: L4 plane region; UP (F13), cameras (U24), fans (F06-F08)"
+   "description": "12 V after Q2: L4 plane region; UP (F13), cameras (U24), spare fans (F06-F07)"
   },
   {
    "net": "+12V_CAM1",
@@ -3476,7 +3497,7 @@
    "class": "BR_1A",
    "pins": 4,
    "sheets": [
-    "12 V PC fans X20, X22, X21 (Intel 4-wire)",
+    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
     "Branch fuses, status LEDs and power outputs"
    ],
    "connects": [
@@ -3491,7 +3512,7 @@
    "class": "BR_1A",
    "pins": 4,
    "sheets": [
-    "12 V PC fans X20, X22, X21 (Intel 4-wire)",
+    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
     "Branch fuses, status LEDs and power outputs"
    ],
    "connects": [
@@ -3499,21 +3520,6 @@
     "D16.1",
     "R607.1",
     "X22.2"
-   ]
-  },
-  {
-   "net": "+12V_FAN3",
-   "class": "BR_2A",
-   "pins": 4,
-   "sheets": [
-    "12 V PC fans X20, X22, X21 (Intel 4-wire)",
-    "Branch fuses, status LEDs and power outputs"
-   ],
-   "connects": [
-    "F08.2",
-    "D17.1",
-    "R608.1",
-    "X21.2"
    ]
   },
   {
@@ -3549,7 +3555,7 @@
   {
    "net": "+24V",
    "class": "PWR_IN",
-   "pins": 17,
+   "pins": 18,
    "sheets": [
     "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
     "Logic supply 5 V and 3.3 V",
@@ -3571,7 +3577,7 @@
     "U21.15",
     "C305.1",
     "U22.15",
-    "... 5 more"
+    "... 6 more"
    ],
    "description": "24 V after Q1: L4 plane; feeds the 24 V switches, fuse-only branches and the logic supply"
   },
@@ -3615,6 +3621,21 @@
     "Q1.1",
     "Q1.2",
     "Q1.3"
+   ]
+  },
+  {
+   "net": "+24V_FAN3",
+   "class": "BR_5A",
+   "pins": 4,
+   "sheets": [
+    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
+    "Branch fuses, status LEDs and power outputs"
+   ],
+   "connects": [
+    "F08.2",
+    "D17.1",
+    "R608.1",
+    "X21.2"
    ]
   },
   {
@@ -3883,7 +3904,7 @@
    "sheets": [
     "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
     "Cross-link to -KF5 (optional) and J4 to the UP reset header",
-    "12 V PC fans X20, X22, X21 (Intel 4-wire)",
+    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
     "Digital inputs DI1-DI5 (IEC 61131-2 type 1/3)",
     "Logic supply 5 V and 3.3 V",
     "Board controller STM32G0B1RET6",
@@ -3927,9 +3948,9 @@
   {
    "net": "5V_SYS",
    "class": "SUPPLY",
-   "pins": 16,
+   "pins": 15,
    "sheets": [
-    "12 V PC fans X20, X22, X21 (Intel 4-wire)",
+    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
     "Logic supply 5 V and 3.3 V",
     "RS-485 bus 3: energy meter -PG1, climate unit -EC1"
    ],
@@ -3946,7 +3967,7 @@
     "TP4.1",
     "R1103.2",
     "R1108.2",
-    "... 4 more"
+    "... 3 more"
    ],
    "description": "LM5163 output: LDO U4, RS-485 bias, fan ESD clamp rail"
   },
@@ -4447,7 +4468,7 @@
    "class": "Default",
    "pins": 4,
    "sheets": [
-    "12 V PC fans X20, X22, X21 (Intel 4-wire)"
+    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)"
    ],
    "connects": [
     "R1102.2",
@@ -4461,7 +4482,7 @@
    "class": "Default",
    "pins": 2,
    "sheets": [
-    "12 V PC fans X20, X22, X21 (Intel 4-wire)"
+    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)"
    ],
    "connects": [
     "Q10.3",
@@ -4473,7 +4494,7 @@
    "class": "LOGIC",
    "pins": 3,
    "sheets": [
-    "12 V PC fans X20, X22, X21 (Intel 4-wire)",
+    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
@@ -4487,7 +4508,7 @@
    "class": "LOGIC",
    "pins": 2,
    "sheets": [
-    "12 V PC fans X20, X22, X21 (Intel 4-wire)"
+    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)"
    ],
    "connects": [
     "R1101.2",
@@ -4499,7 +4520,7 @@
    "class": "Default",
    "pins": 3,
    "sheets": [
-    "12 V PC fans X20, X22, X21 (Intel 4-wire)"
+    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)"
    ],
    "connects": [
     "R1104.1",
@@ -4512,7 +4533,7 @@
    "class": "LOGIC",
    "pins": 4,
    "sheets": [
-    "12 V PC fans X20, X22, X21 (Intel 4-wire)",
+    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
@@ -4527,7 +4548,7 @@
    "class": "Default",
    "pins": 4,
    "sheets": [
-    "12 V PC fans X20, X22, X21 (Intel 4-wire)"
+    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)"
    ],
    "connects": [
     "R1107.2",
@@ -4541,7 +4562,7 @@
    "class": "Default",
    "pins": 2,
    "sheets": [
-    "12 V PC fans X20, X22, X21 (Intel 4-wire)"
+    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)"
    ],
    "connects": [
     "Q11.3",
@@ -4553,7 +4574,7 @@
    "class": "LOGIC",
    "pins": 3,
    "sheets": [
-    "12 V PC fans X20, X22, X21 (Intel 4-wire)",
+    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
@@ -4567,7 +4588,7 @@
    "class": "LOGIC",
    "pins": 2,
    "sheets": [
-    "12 V PC fans X20, X22, X21 (Intel 4-wire)"
+    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)"
    ],
    "connects": [
     "R1106.2",
@@ -4579,7 +4600,7 @@
    "class": "Default",
    "pins": 3,
    "sheets": [
-    "12 V PC fans X20, X22, X21 (Intel 4-wire)"
+    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)"
    ],
    "connects": [
     "R1109.1",
@@ -4592,7 +4613,7 @@
    "class": "LOGIC",
    "pins": 4,
    "sheets": [
-    "12 V PC fans X20, X22, X21 (Intel 4-wire)",
+    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
@@ -4605,13 +4626,12 @@
   {
    "net": "FAN3_PWM",
    "class": "Default",
-   "pins": 4,
+   "pins": 3,
    "sheets": [
-    "12 V PC fans X20, X22, X21 (Intel 4-wire)"
+    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)"
    ],
    "connects": [
     "R1112.2",
-    "R1113.1",
     "X21.4",
     "U49.3"
    ]
@@ -4621,7 +4641,7 @@
    "class": "Default",
    "pins": 2,
    "sheets": [
-    "12 V PC fans X20, X22, X21 (Intel 4-wire)"
+    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)"
    ],
    "connects": [
     "Q12.3",
@@ -4633,7 +4653,7 @@
    "class": "LOGIC",
    "pins": 3,
    "sheets": [
-    "12 V PC fans X20, X22, X21 (Intel 4-wire)",
+    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
@@ -4647,7 +4667,7 @@
    "class": "LOGIC",
    "pins": 2,
    "sheets": [
-    "12 V PC fans X20, X22, X21 (Intel 4-wire)"
+    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)"
    ],
    "connects": [
     "R1111.2",
@@ -4659,10 +4679,10 @@
    "class": "Default",
    "pins": 3,
    "sheets": [
-    "12 V PC fans X20, X22, X21 (Intel 4-wire)"
+    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)"
    ],
    "connects": [
-    "R1114.1",
+    "R1113.1",
     "X21.3",
     "U49.1"
    ]
@@ -4672,13 +4692,13 @@
    "class": "LOGIC",
    "pins": 4,
    "sheets": [
-    "12 V PC fans X20, X22, X21 (Intel 4-wire)",
+    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
     "U10.64",
-    "R1114.2",
-    "R1115.1",
+    "R1113.2",
+    "R1114.1",
     "D52.3"
    ]
   },
@@ -4689,7 +4709,7 @@
    "sheets": [
     "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses",
     "Cross-link to -KF5 (optional) and J4 to the UP reset header",
-    "12 V PC fans X20, X22, X21 (Intel 4-wire)",
+    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
     "Digital inputs DI1-DI5 (IEC 61131-2 type 1/3)",
     "Logic supply 5 V and 3.3 V",
     "Board controller STM32G0B1RET6",
@@ -7456,35 +7476,35 @@
   },
   {
    "ref": "F08",
-   "mpn": "MF-SM185/33-2",
-   "lcsc": "C210847",
-   "footprint": "Fuse:Fuse_Bourns_MF-SM_9.5x6.71mm",
+   "mpn": "64600001003 + cover 64800001009; fuse 021806.3MXP T6.3A",
+   "lcsc": "C206887",
+   "footprint": "kf2:Fuseholder_Cylinder-5x20mm_Littelfuse_646_Horizontal",
    "sheet": "Branch fuses, status LEDs and power outputs",
-   "function": "B08 F08 PTC 1.85A to X21",
+   "function": "B08 F08 T6.3A to X21",
    "fit": "standard",
    "pins": [
     {
      "pin": "1",
-     "net": "+12V"
+     "net": "+24V"
     },
     {
      "pin": "2",
-     "net": "+12V_FAN3"
+     "net": "+24V_FAN3"
     }
    ]
   },
   {
    "ref": "D17",
-   "mpn": "SMBJ15CA",
-   "lcsc": "C78809",
+   "mpn": "SMBJ33CA",
+   "lcsc": "C83325",
    "footprint": "Diode_SMD:D_SMB",
    "sheet": "Branch fuses, status LEDs and power outputs",
-   "function": "B08 F08 PTC 1.85A to X21",
+   "function": "B08 F08 T6.3A to X21",
    "fit": "standard",
    "pins": [
     {
      "pin": "1",
-     "net": "+12V_FAN3"
+     "net": "+24V_FAN3"
     },
     {
      "pin": "2",
@@ -8472,7 +8492,7 @@
    "mpn": "2N7002",
    "lcsc": "C8545",
    "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "sheet": "12 V PC fans X20, X22, X21 (Intel 4-wire)",
+   "sheet": "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
    "function": "Fan 1",
    "fit": "standard",
    "pins": [
@@ -8495,7 +8515,7 @@
    "mpn": "BAT54S,215",
    "lcsc": "C47546",
    "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "sheet": "12 V PC fans X20, X22, X21 (Intel 4-wire)",
+   "sheet": "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
    "function": "Fan 1",
    "fit": "standard",
    "pins": [
@@ -8518,7 +8538,7 @@
    "mpn": "2N7002",
    "lcsc": "C8545",
    "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "sheet": "12 V PC fans X20, X22, X21 (Intel 4-wire)",
+   "sheet": "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
    "function": "Fan 2",
    "fit": "standard",
    "pins": [
@@ -8541,7 +8561,7 @@
    "mpn": "BAT54S,215",
    "lcsc": "C47546",
    "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "sheet": "12 V PC fans X20, X22, X21 (Intel 4-wire)",
+   "sheet": "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
    "function": "Fan 2",
    "fit": "standard",
    "pins": [
@@ -8564,7 +8584,7 @@
    "mpn": "2N7002",
    "lcsc": "C8545",
    "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "sheet": "12 V PC fans X20, X22, X21 (Intel 4-wire)",
+   "sheet": "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
    "function": "Fan 3",
    "fit": "standard",
    "pins": [
@@ -8587,7 +8607,7 @@
    "mpn": "BAT54S,215",
    "lcsc": "C47546",
    "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "sheet": "12 V PC fans X20, X22, X21 (Intel 4-wire)",
+   "sheet": "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
    "function": "Fan 3",
    "fit": "standard",
    "pins": [
@@ -8610,7 +8630,7 @@
    "mpn": "SRV05-4",
    "lcsc": "C85364",
    "footprint": "Package_TO_SOT_SMD:SOT-23-6",
-   "sheet": "12 V PC fans X20, X22, X21 (Intel 4-wire)",
+   "sheet": "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
    "function": "Fan ESD",
    "fit": "standard",
    "pins": [
@@ -8645,7 +8665,7 @@
    "mpn": "SRV05-4",
    "lcsc": "C85364",
    "footprint": "Package_TO_SOT_SMD:SOT-23-6",
-   "sheet": "12 V PC fans X20, X22, X21 (Intel 4-wire)",
+   "sheet": "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
    "function": "Fan ESD",
    "fit": "standard",
    "pins": [
@@ -9978,54 +9998,42 @@
   },
   {
    "id": "B08",
-   "rail": "12V",
+   "rail": "24V",
    "kind": "fuse_only",
-   "default_at_board_reset": "on (speed by PWM)",
+   "default_at_board_reset": "on, full speed (PWM released)",
    "connector": "X21",
-   "load": "booster fan -GQ1 at the hose stub in the box: Delta AFC0912D-AF00 (user 2026-11-23): 12 V, 92 x 92 x 25.4 mm, 0.75 A (max 1.00 A), 9 W (max 10.8 W), 4800 rpm, 2 tach pulses per revolution, 4 x AWG 26 leads 305 mm (black -, red +, blue tach, yellow PWM)",
+   "load": "booster fan -GQ1 at the hose stub in the box: ebm-papst 4114 N/2H8PU (user 2026-12-14; IP54 variant of 4114 N/2H8P): 24 V (16-30 V), 119 x 119 x 38 mm, 120 W / 5.0 A at full speed (11 000 1/min), about 45 W / 1.9 A at the 72 % of the design flow and about 14 W at the usual 50 %; PWM input (open collector, pulled up inside the fan; stops at 0 %, full speed when the PWM lead breaks), tach open collector; a 470 uF capacitor across its supply leads at the fan (data sheet); start current not published",
    "fuse": {
     "ref": "F08",
-    "rating": "PTC 1.85A",
-    "kind": "ptc",
-    "type": "resettable polymer PTC, Bourns MF-SM185/33 (SMD 9.5 x 6.7 mm, 3 mm high)",
+    "rating": "T6.3A",
+    "kind": "glass",
+    "type": "5 x 20 mm time-lag glass fuse (IEC 60127-2/3) in a Littelfuse 646 block with the 648 cover",
     "part": {
-     "mfr": "Bourns",
-     "series": "MF-SM",
-     "mpn": "MF-SM185/33-2",
-     "lcsc": "C210847",
+     "mfr": "Littelfuse",
+     "series": "218",
+     "mpn": "021806.3MXP",
+     "lcsc": "C142706",
      "offers": [
       {
-       "source": "jlc",
-       "order_no": "C210847",
-       "jlc_class": "expand",
-       "stock": 5673,
-       "moq": 1,
-       "unit_price_usd": 0.2085,
-       "unit_price_usd_qty10": 0.2085,
-       "checked": "2026-11-23"
+       "source": "lcsc",
+       "order_no": "C142706",
+       "note": "6.3 A 250 V time-lag; stock and price load live on the page (not read 2026-12-14)",
+       "checked": "2026-12-14"
       }
      ]
     },
-    "vmax_v": 33,
-    "imax_a": 40,
-    "hold_a_23c": 1.85,
-    "trip_a_23c": 3.6,
-    "hold_a_45c": 1.52,
-    "load_at_45c_pct": 66,
-    "drop_v_at_max": 0.15,
-    "tripped_residual_v_max": 1.2,
-    "datasheet": "Bourns MF-SM series: MF-SM185/33 Ihold 1.85 A / Itrip 3.60 A at 23 C, 33 V, 40 A, R1max 0.15 ohm; derating 1.60 A at 40 C, 1.44 A at 50 C",
-    "reason": "Delta booster up to 1.00 A (0.75 A typical, 49 % of the 45 C hold), start current well below a trip; stuck fan or cable fault recovers by itself; the fan leads are AWG 26, so run the extension to X21 in 0.5 mm2 or more",
-    "replaces": "T1A glass fuse in a 646 holder"
+    "reason": "the booster draws up to 5.0 A at full speed (the watchdog and a broken PWM lead both run it at full speed), so the branch carries 5 A for good; T6.3A leaves 1.26 x and rides the start current; one-shot fuse: a stuck fan or a cable fault opens it and the tach and LED show it",
+    "replaces": "PTC 1.85A MF-SM185/33 (rev 0.3, 12 V Delta AFC0912D)"
    },
    "switch": null,
-   "conductor": "0.75 mm2",
+   "conductor": "1.0 mm2 to the fan (0.75 mm2 at least); the fan leads are AWG 20 for the supply, AWG 22 for PWM and tach",
    "est_power_w": {
-    "typ": 9.0,
-    "max": 10.8
+    "typ": 14,
+    "design": 45,
+    "max": 120
    },
-   "est_current_max_a": 1.0,
-   "basis": "Delta specification AFC0912D-AF00 rev 00 (2006-05-02): input current 0.75 A, limit 1.00 A; no start current given (allow up to about 2 A for under a second); PWM 0-15 % = 650 rpm, 0.01 A",
+   "est_current_max_a": 5.0,
+   "basis": "ebm-papst web data sheet 4114 N/2H8P; loop study 2026-12-14 (Calc/airflow-2026-12-14): 72 % speed for 120 m3/h at the hottest and coldest cases, about 50 % in mild weather (the +50 Pa tower overpressure as the floor)",
    "status_led": "green LED after the fuse or PTC: lit = branch powered",
    "sense": "fan 3 tach and the LED"
   },
@@ -10871,6 +10879,18 @@
    },
    "out": "right",
    "side": null,
+   "height_mm": 14.5
+  },
+  {
+   "ref": "F08",
+   "rect": {
+    "x": 249.0,
+    "y": 13.5,
+    "w": 9,
+    "h": 26.6
+   },
+   "out": "up",
+   "side": -8.0,
    "height_mm": 14.5
   }
  ],
@@ -12184,9 +12204,9 @@
  ],
  "power_budget": {
   "24V_direct_loads": {
-   "typ_w": 61.5,
-   "max_w": 170.9,
-   "items": "S1 8/12, S2 1.5/2.4, iEP 30/65, network 11/20, sensor 0.5/5, fans 7/16, heater 0/20, -QA1 3/5, spare 0/24, DI 0.5/1.5"
+   "typ_w": 68.5,
+   "max_w": 281.9,
+   "items": "S1 8/12, S2 1.5/2.4, iEP 30/65, network 11/20, sensor 0.5/5, spare fans 0/7, booster 14/120, heater 0/20, -QA1 3/5, spare 0/24, DI 0.5/1.5"
   },
   "board_logic_w": {
    "typ": 2.4,
@@ -12198,13 +12218,13 @@
    "note": "bucks, fuses, PROFETs, LM74700 MOSFET"
   },
   "24V_input_total": {
-   "typ_w": 92,
-   "max_w_all_at_max": 255,
-   "max_w_without_spare": 231,
-   "max_a": 10.6,
-   "realistic_peak_w": "about 230 (heater and cameras and iEP peak together, spare unused)"
+   "typ_w": 99,
+   "max_w_all_at_max": 366,
+   "max_w_without_spare": 342,
+   "max_a": 15.2,
+   "realistic_peak_w": "about 280 with the booster at its design 72 % (heater, cameras and iEP peak together, spare unused); 345 with it at full speed"
   },
-  "supply_recommendation": "-TB1 moves to a larger class (cabinet decision): the about 230 W peak (255 W with the spare 24 V output at 1 A) needs a 320 W / 13 A class 24 V supply. No board input fuse: the supply is current limited and the cabinet sizes the X01 wiring for its maximum current.",
+  "supply_recommendation": "-TB1 moves to a larger class (cabinet decision): the about 230 W peak (255 W with the spare 24 V output at 1 A) needs a 320 W / 13 A class 24 V supply. No board input fuse: the supply is current limited and the cabinet sizes the X01 wiring for its maximum current. Rev 0.4 (2026-12-14): the booster moved to 24 V (up to 120 W), the -TB1 Mean Well XDR-480E-24 (480 W, 20 A) covers the 366 W of every load at its maximum.",
   "flags": [
    "-KF5 iEP-6020E draw is an ESTIMATE (ASRock does not state it)",
    "5G modem, fans, cameras, heater and -QA1 coil are ESTIMATES until chosen"
@@ -12312,7 +12332,8 @@
   "NTC: six inputs on a second TLA2528 (U42, 0x11) replacing the ADS1115; X45 box, X48 tower.",
   "Fail-safe inputs: DI1 climate alarm (closed = normal), DI2 door NC, DI3 leak NC, DI4 -QA1 NC mirror contact.",
   "Datasheet checks: TLA2528 pinout fixed (rev 0.1 placeholder was wrong), EMC2305 straps fixed, LM5164 C_A 3.3 nF, PROFET values to the datasheet BOM, AQY212GS footprint to the Panasonic pad, TSDSO-24 parts dropped.",
-  "Phase 2: board 240 x 152 mm, low-profile logic under the UP, X11 merged, X18 added, tower lines on MC headers without wall sockets, watchdog arming latch and SW4, F09 T4A."
+  "Phase 2: board 240 x 152 mm, low-profile logic under the UP, X11 merged, X18 added, tower lines on MC headers without wall sockets, watchdog arming latch and SW4, F09 T4A.",
+  "Rev 0.4 (2026-12-14, draft, not routed): X21 booster -GQ1 on 24 V for the ebm-papst 4114 N/2H8PU (up to 120 W, 5 A; user 2026-12-14): branch B08 from +24V through F08 T6.3A (5 x 20 time-lag in a 646 holder, was PTC 1.85A from +12V), X21 a Degson 15EDGRM 4-pole pluggable header on the right edge under X10 (was a Molex KK fan header inside the board), no board pull-up on its PWM line (the fan pulls up inside), the 470 uF capacitor at the fan; fan 1 and 2 (X20, X22) stay spare 12 V PC fan headers."
  ],
  "sensor_cost_estimate_eur_per_unit": {
   "probes_2x": "30-50",
@@ -12916,23 +12937,6 @@
     83.6
    ],
    "height_mm": 1.25
-  },
-  {
-   "ref": "F08",
-   "rating": "PTC 1.85A",
-   "rect": {
-    "x": 203.0,
-    "y": 76.6,
-    "w": 9.0,
-    "h": 14.0
-   },
-   "out": "up",
-   "side": 8.0,
-   "xy": [
-    207.5,
-    83.6
-   ],
-   "height_mm": 3.0
   }
  ],
  "ptcs_placed_note": "rect = the room of the PTC and its TVS / LED column (14 mm long at the end of the old holder rect toward the header); xy = PTC centre, output toward \"out\"",

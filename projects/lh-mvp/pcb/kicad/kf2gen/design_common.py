@@ -12,7 +12,8 @@ FP_FUSE = 'kf2:Fuseholder_Cylinder-5x20mm_Littelfuse_646_Horizontal'
 
 # Littelfuse 218 time-lag glass fuses (LCSC), in a Littelfuse 646 block with the 648 clear cover
 FUSE_ORDER = {'T0.5A': ('0218.500MXP', 'C142727'), 'T1A': ('0218001.MXP', 'C142743'), 'T2A': ('0218002.MXP', 'C142702'),
-              'T3.15A': ('02183.15MXP', 'C142708'), 'T4A': ('0218004.MXP', 'C142750'), 'T5A': ('0218005.MXP', 'C142728')}
+              'T3.15A': ('02183.15MXP', 'C142708'), 'T4A': ('0218004.MXP', 'C142750'), 'T5A': ('0218005.MXP', 'C142728'),
+              'T6.3A': ('021806.3MXP', 'C142706')}
 # resettable polymer PTCs: rating -> (mpn, lcsc, maker, footprint)
 PTC = {'PTC 0.5A': ('1812L050/30PR', 'C151168', 'Littelfuse', 'Fuse:Fuse_1812_4532Metric'),
        'PTC 1.5A': ('MF-SM150/33-2', 'C720640', 'Bourns', 'Fuse:Fuse_Bourns_MF-SM_9.5x6.71mm'),

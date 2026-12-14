@@ -7,11 +7,14 @@ OPT = 'optional (-KF5 cross-link)'
 
 
 def fans(d):
-    d.begin_sheet('fans', '12 V PC fans X20, X22, X21 (Intel 4-wire)', notes=[
-        'Arctic P9 Max class 12 V PWM fans on X20/X22, the booster Delta AFC0912D-AF00 (0.75 A, max 1.00 A) on X21;',
-        'Molex 47053 headers (1 GND, 2 +12 V, 3 tach, 4 PWM); PTC only F06-F08 (F08 MF-SM185/33 for the Delta).',
-        'PWM per the Intel 4-wire spec: 25 kHz open drain, plus 4.7k to 5V_SYS on the fan side: the Delta pulls its',
-        'input up through 100-300k only, too slow for 25 kHz on a cable (high from 2.8 V, low below 0.8 V).',
+    d.begin_sheet('fans', 'Spare 12 V PC fans X20, X22; booster fan X21 (24 V)', notes=[
+        'X20/X22: spare 12 V PWM PC fan headers (Molex 47053: 1 GND, 2 +12 V, 3 tach, 4 PWM; PTC F06/F07); Intel 4-wire',
+        'PWM: open drain with 4.7k to 5V_SYS on the fan side.',
+        'X21: the booster -GQ1, ebm-papst 4114 N/2H8PU on +24V (up to 120 W, 5 A) through F08 T6.3A, a Degson',
+        '15EDGRM 4-pole header (1 GND, 2 +24 V, 3 tach, 4 PWM). Its PWM input is open collector, pulled up inside the',
+        'fan: no board pull-up; the fan stops at 0 % and runs at full speed when the line breaks. Its 470 uF goes',
+        'across its leads at the fan. Its PWM frequency range to confirm in the full data sheet (1-5 kHz on the',
+        'S-Force 3214 J sheet): TIM3 runs CH1-3 at one frequency, set for the booster.',
         'MCU TIM3 CH1-3 -> 100 ohm -> 2N7002 -> 47 ohm -> fan PWM; gate 100k to M, so a dead or reset MCU releases',
         'the line and every fan runs at 100 %. MCU high = PWM low: the firmware inverts the duty.',
         'Tach: 1k series, 10k pull-up to 3V3_SYS, BAT54S clamp, MCU TIM1 CH1-3 input capture. SRV05-4 at the headers.',
@@ -21,7 +24,8 @@ def fans(d):
         d.R('100', 'FAN%d_PWM_G' % k, 'FAN%d_PWM_GG' % k, desc='gate series')
         d.NMOS(q, 'FAN%d_PWM_GG' % k, 'FAN%d_PWM_D' % k)
         d.R('47', 'FAN%d_PWM_D' % k, 'FAN%d_PWM' % k, desc='edge damping')
-        d.R('4.7k', 'FAN%d_PWM' % k, '5V_SYS', desc='PWM pull-up')
+        if x != 'X21':
+            d.R('4.7k', 'FAN%d_PWM' % k, '5V_SYS', desc='PWM pull-up')
         d.R('1k', 'FAN%d_TACH' % k, 'FAN%d_TACH_L' % k)
         d.R('10k', 'FAN%d_TACH_L' % k, '3V3_SYS')
         d.add(Part(dc, 'Diode:BAT54S', 'BAT54S', 'Package_TO_SOT_SMD:SOT-23',

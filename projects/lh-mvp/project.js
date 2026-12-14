@@ -17,7 +17,7 @@ Wiring.project = {
     view3d: {
       labels: false,
       display: 'step',
-      // The fans drawn as fans (engine/cabinet3d-fans.js): the booster -GQ1, ebm-papst 4114 N/2H8P
+      // The fans drawn as fans (engine/cabinet3d-fans.js): the booster -GQ1, ebm-papst 4114 N/2H8PU
       // (119 x 119 x 38 mm); blow: where the air goes in the 3D frame (x towards the
       // tower wall, y up, z towards the door), from cabinet.js and the air study links
       // (tower-sim.js): on the hose stub they blow into the hose. link: the study's link of the

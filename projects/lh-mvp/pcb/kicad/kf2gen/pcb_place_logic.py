@@ -137,14 +137,16 @@ def analog(P):
 def fans(P):
     f = P.find
     for k, cid in ((1, 'X20'), (2, 'X22'), (3, 'X21')):
-        px, py = pin_xy(P, cid, 1)
+        # the booster's X21 sits on the right edge (rev 0.4): its driver stays in the fan row
+        px, py = (208.43, 108.0) if cid == 'X21' else pin_xy(P, cid, 1)
         q = 'Q%d' % (9 + k)
         P.near(q, px + 5.0, py - 7.0, 0, radius=3)
         P.near(f('R', 'FAN%d_PWM_G' % k, 'FAN%d_PWM_GG' % k), px + 5.0, py - 10.4, 0, radius=3)
         P.near(f('R', 'FAN%d_PWM_D' % k, 'FAN%d_PWM' % k), px + 8.6, py - 7.0, 90, radius=3)
-        P.near(f('R', 'FAN%d_PWM' % k, '5V_SYS'), px + 10.4, py - 7.0, 90, radius=4)
+        if cid != 'X21':
+            P.near(f('R', 'FAN%d_PWM' % k, '5V_SYS'), px + 10.4, py - 7.0, 90, radius=4)
         P.near(f('R', 'FAN%d_TACH' % k, 'FAN%d_TACH_L' % k), px + 1.0, py - 7.0, 90, radius=3)
         P.near(f('R', '3V3_SYS', 'FAN%d_TACH_L' % k), px + 1.0, py - 10.4, 90, radius=3)
         P.near('D%d' % (49 + k), px + 9.4, py - 11.0, 0, radius=3)
     P.near('U48', 175.0, 108.0, 90, radius=3)
-    P.near('U49', 221.0, 108.0, 90, radius=3)
+    P.near('U49', 255.5, 44.0, 0, radius=4)

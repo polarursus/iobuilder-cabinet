@@ -12,7 +12,7 @@ import pcbnew
 from .geom import from_k
 
 OUT = '/home/bear/Documents/LH/Engineering/MVP/PCB'
-REV = 'rev0.3'
+REV = 'rev0.4'
 LAYERS = [('L1-F.Cu', 'F.Cu'), ('L2-In1.Cu-GND', 'In1.Cu'), ('L3-In2.Cu-signal', 'In2.Cu'),
           ('L4-In3.Cu-24V-12V-3V3', 'In3.Cu'), ('L5-In4.Cu-GND', 'In4.Cu'), ('L6-B.Cu', 'B.Cu'),
           ('silk-top', 'F.SilkS'), ('silk-bottom', 'B.SilkS')]

@@ -295,7 +295,7 @@
 		(stroke (width 0.1524) (type solid))
 		(fill (color 0 0 0 0))
 		(uuid "31683e08-b857-5b20-b261-21349dc723ce")
-		(property "Sheetname" "11 12 V PC fans X20, X22, X21 (Intel 4-wire)"
+		(property "Sheetname" "11 Spare 12 V PC fans X20, X22; booster fan X21"
 			(at 223.52 146.62 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom))
 		)
