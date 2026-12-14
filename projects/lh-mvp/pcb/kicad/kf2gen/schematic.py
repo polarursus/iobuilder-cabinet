@@ -436,7 +436,7 @@ def write(design, out_dir, root_name='kf2'):
 ROOT_NOTES = [
     'Board 240 x 152 x 1.6 mm, 6 layers (L1 signals, L2 GND, L3 signals, L4 +24V/+12V/3V3 split, L5 GND, L6 signals),',
     'FR-4 TG155, ENIG, JLCPCB. PELV 24 V (X01, -TB1) and 12 V (X02, -TB2): no 230 V and no PE on the board.',
-    'The -KF1 UP Squared 7100 is mounted upside down on M2.5 standoffs; its CN8 plugs straight into the J1 socket.',
+    'The -KF1 UP Squared TWL is mounted upside down on M2.5 standoffs; its CN8 plugs straight into the J1 socket.',
     'STM32G0B1 board controller (mcu sheet): switches, fans, inputs, sensors, RS-485; UART link and reset/boot to the UP.',
     'Reset defaults by pull resistors: -QA1 OFF, heater ON, network and sensor supply ON, fans 100 %, modem alarm open.',
     'EMC: common mode chokes and X/Y capacitors at both inputs, ESD/TVS on every external line, CHASSIS RF bond at the',

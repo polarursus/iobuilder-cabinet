@@ -205,7 +205,7 @@ def up_outline(board, design):
     for cx, cy, dy in ((x1, y0, 1), (x1, y1, -1)):
         line(board, (cx - leg, cy), (cx, cy))
         line(board, (cx, cy), (cx, cy + dy * leg))
-    text(board, '-KF1 UP Squared 7100 upside down above this outline on 4 x M2.5 x 11 mm standoffs; '
+    text(board, '-KF1 UP Squared TWL upside down above this outline on 4 x M2.5 x 11 mm standoffs; '
          'parts below max 2.6 mm', (x0 + x1) / 2, y0 + 1.5, 1.0, layer=pcbnew.F_Fab)
 
 

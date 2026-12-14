@@ -5746,7 +5746,7 @@
 			(at 215.9 203.2 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Description" "12 V to -KF1 UP Squared 7100 (always on, fuse only)"
+		(property "Description" "12 V to -KF1 UP Squared TWL (always on, fuse only)"
 			(at 215.9 203.2 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)

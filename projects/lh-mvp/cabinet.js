@@ -319,7 +319,7 @@ Wiring.cabinet = (function () {
         standoffs: { d: 8.1, at: [[5.5, 146.5], [264.5, 146.5], [264.5, 5.5], [5.5, 5.5], [96, 34], [162, 90], [8.5, 126.5], [79, 104], [217, 119]] }
       },
       {
-        ref: 'KF1', label: 'KF1 UP Squared 7100', x: 138, y: 399.4, w: 90, h: 85.6, d: 28.6, raise: 23.8,
+        ref: 'KF1', label: 'KF1 UP Squared TWL', x: 138, y: 399.4, w: 90, h: 85.6, d: 28.6, raise: 23.8,
         where: 'upside down on -KF2, heatsink towards the door, on 4 x M2.5 x 11 mm standoffs',
         note: 'board 85.6 x 90 mm, CN8 straight into the -KF2 J1 socket; I/O edge (DC jack, USB, HDMI, 2x GbE) to the left through the notch: angled RJ45 and DC plugs towards V2 (USB and HDMI for service only)',
         standoffs: { d: 5.8, from: 21.6, to: 32.6, on: 'KF2', at: [[3.5, 5.5], [37.5, 81.5], [86.5, 81.5], [86.5, 23.5]] }

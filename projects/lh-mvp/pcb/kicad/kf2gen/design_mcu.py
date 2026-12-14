@@ -112,7 +112,7 @@ def mcu(d):
 
 
 def up_link(d):
-    d.begin_sheet('up_link', 'Link to -KF1 UP Squared 7100: J1 socket on CN8, UART, reset and recovery requests', notes=[
+    d.begin_sheet('up_link', 'Link to -KF1 UP Squared TWL: J1 socket on CN8, UART, reset and recovery requests', notes=[
         'The UP is mounted upside down; CN8 plugs straight into the J1 socket. The socket footprint is the mirror',
         'of a header, so with J1 turned 180 deg pad k mates UP pin k (pin 1 = 3V3_UP). 3V3_UP only feeds the UP sense.',
         'UART at 3.3 V: 1k series both ways (no back-feed while one side is off), 100k idle pull-up on the MCU RX.',

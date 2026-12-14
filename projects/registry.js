@@ -28,7 +28,7 @@ Wiring.projectRegistry = {
           "view": "projects/lh-mvp/pcb/view/kf2",
           "attachments": [
             {
-              "id": "KF1", "title": "UP Squared 7100 and standoffs",
+              "id": "KF1", "title": "UP Squared TWL and standoffs",
               "model": "cad/KF1_up-squared-7100/up-squared-7100.glb",
               "frame": [0, 1000, 0, 0, -1000, 0, 0, 0, 0, 0, 1000, 0, 5.08, 35.1, -85.8, 1],
               "cylinders": [

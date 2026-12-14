@@ -214,7 +214,7 @@
 		(stroke (width 0.1524) (type solid))
 		(fill (color 0 0 0 0))
 		(uuid "f9bf31f0-0b42-5082-abed-a0f885ad7d17")
-		(property "Sheetname" "8 Link to -KF1 UP Squared 7100: J1 socket on C"
+		(property "Sheetname" "8 Link to -KF1 UP Squared TWL: J1 socket on CN"
 			(at 322.58 111.06 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom))
 		)
@@ -464,7 +464,7 @@
 		(effects (font (size 1.5 1.5)) (justify left bottom))
 		(uuid "548f6512-a7c8-5aaa-8456-c603c769f62f")
 	)
-	(text "The -KF1 UP Squared 7100 is mounted upside down on M2.5 standoffs; its CN8 plugs straight into the J1 socket."
+	(text "The -KF1 UP Squared TWL is mounted upside down on M2.5 standoffs; its CN8 plugs straight into the J1 socket."
 		(exclude_from_sim no)
 		(at 25.4 40.22 0)
 		(effects (font (size 1.5 1.5)) (justify left bottom))
