@@ -983,13 +983,13 @@
   },
   "TOWER_FITGEN/pieces/head-camera-tube.glb": {
    "source": "camera tube 43 mm down the free ring r 75..92, plugged up onto the gallery's camera branch (fittings/assemble.js, lh-mvp)",
-   "hash": "83720e3edbcb2de3019e87c5176bb60625d92b2a243aae4225901585b3c6efe7",
-   "bytes": 1613240,
-   "triangles": 89532,
+   "hash": "6cf01bdcd52c4bc57f16db9a10be5aa6bf0e72a35adc08d4c6ce3ce4d19b9807",
+   "bytes": 1664360,
+   "triangles": 92380,
    "min": [
     -57.40337371826172,
     833.8334350585938,
-    -93.77728271484375
+    -93.82581329345703
    ],
    "max": [
     12.718631744384766,
@@ -1015,18 +1015,18 @@
   },
   "TOWER_FITGEN/pieces/head-gallery-2.glb": {
    "source": "gallery piece 2, phi 129..231, a U collar over the earlier piece's tongue; the pane nozzle and the camera branch top (fittings/assemble.js, lh-mvp)",
-   "hash": "89faea13f885810d0a5197c850c10f2c42eafdc46b1f2dac9d3865402186a0a8",
-   "bytes": 7699460,
-   "triangles": 303546,
+   "hash": "311583e7c697192b456d924cdea9f41a18985b8c19c760a46878315367c1e772",
+   "bytes": 7812620,
+   "triangles": 309162,
    "min": [
     -139.9234161376953,
-    882.6050415039062,
+    875.5459594726562,
     -194
    ],
    "max": [
     133.56741333007812,
     945.7000732421875,
-    -71.40042877197266
+    -70.18180847167969
    ]
   },
   "TOWER_FITGEN/pieces/head-gallery-3.glb": {
@@ -1095,12 +1095,12 @@
   },
   "TOWER_FITGEN/pieces/supply-left-1.glb": {
    "source": "left branch, piece 1: 163 mm, a sleeve at its lower end (fittings/assemble.js, lh-mvp)",
-   "hash": "5cb93dc3213bcddbf10eb6f9ee2ed8b9dedaff42e3ceb331a2f539b694757921",
-   "bytes": 4991672,
-   "triangles": 207422,
+   "hash": "d61dd080b2610182a49ff758215305f4b467e9139d85a5b9c17b607f90cc8851",
+   "bytes": 5005808,
+   "triangles": 208144,
    "min": [
-    -151.20423889160156,
-    680.3890991210938,
+    -144.9145965576172,
+    684.0264892578125,
     9.206707000732422
    ],
    "max": [
@@ -1111,9 +1111,9 @@
   },
   "TOWER_FITGEN/pieces/supply-left-2.glb": {
    "source": "left branch, piece 2: 151 mm, a sleeve at its lower end (fittings/assemble.js, lh-mvp)",
-   "hash": "45ca77f87deead2f0d8885f593dcc9ddc59ecf29377a6127a2b7474a4ec63e16",
-   "bytes": 4159132,
-   "triangles": 173114,
+   "hash": "d8faa743d720e953d88892a5c08f0edaafbd46cc9fa23005b8251e01bc324865",
+   "bytes": 4191532,
+   "triangles": 174506,
    "min": [
     -163.3944854736328,
     683.26318359375,
@@ -1127,12 +1127,12 @@
   },
   "TOWER_FITGEN/pieces/supply-manifold.glb": {
    "source": "manifold under the bearing housing: open flange over the two kidneys, 3 x M4 into the housing, sleeves for both branch tops under its floor (fittings/assemble.js, lh-mvp)",
-   "hash": "7ed367c1ac8be28046bfe65e7cae2f4b23669840cfc7d8ee32103fc8f69cecff",
-   "bytes": 6218956,
-   "triangles": 241594,
+   "hash": "1833144c15c682b0f0a01b7a88485c81c75be838d8bc75680e541592c9b8a2d7",
+   "bytes": 6351412,
+   "triangles": 247314,
    "min": [
     -154.759765625,
-    777.6021728515625,
+    767.6048583984375,
     -170.98191833496094
    ],
    "max": [
@@ -1143,25 +1143,25 @@
   },
   "TOWER_FITGEN/pieces/supply-right-1.glb": {
    "source": "right branch, piece 1: 163 mm, a sleeve at its lower end (fittings/assemble.js, lh-mvp)",
-   "hash": "f97235c65a7e76189ff4d727d0adecebdcca8d2e62870b20f296d204920fbaee",
-   "bytes": 4989224,
-   "triangles": 207422,
+   "hash": "6b0a6a13908a821f50a1e3beba66ef919fdfd91cd198eb6dc45df6983ab6c3dc",
+   "bytes": 5004920,
+   "triangles": 208144,
    "min": [
     29.919261932373047,
-    680.38916015625,
+    684.0264892578125,
     9.206707000732422
    ],
    "max": [
-    151.20437622070312,
+    144.91494750976562,
     797.4556274414062,
     146.11346435546875
    ]
   },
   "TOWER_FITGEN/pieces/supply-right-2.glb": {
    "source": "right branch, piece 2: 151 mm, a sleeve at its lower end (fittings/assemble.js, lh-mvp)",
-   "hash": "be2f42d3cbd80ace73caa971aaaa0cd8e8fce392a4e26a3c9b918c155c8c96b3",
-   "bytes": 4158604,
-   "triangles": 173114,
+   "hash": "40e6524cff84ff61b4b3e40483a0a0ab88b6a6cbf1216a4942ceb5dc01658e81",
+   "bytes": 4191340,
+   "triangles": 174506,
    "min": [
     82.9447021484375,
     683.2633666992188,
@@ -1175,17 +1175,17 @@
   },
   "TOWER_FITGEN/pieces/supply-y.glb": {
    "source": "D127 stub through the D147 opening (EPDM grommet), split into the two curtain branches, with the bulk spout (90 x 28 mm oval, 1980 mm2) down into the annulus (fittings/assemble.js, lh-mvp)",
-   "hash": "1ceedef9dcb126e3ce7b69dc6cf449a4b750613dc333655452505f1d865e8a72",
-   "bytes": 7822876,
-   "triangles": 324670,
+   "hash": "0f0e46e9dc303498297eed1a2a491e75c1821713f7b42dc68994f02cfdf11bef",
+   "bytes": 7719640,
+   "triangles": 320794,
    "min": [
-    -90,
+    -64.5978012084961,
     631.44287109375,
-    105.5925521850586
+    113.99330139160156
    ],
    "max": [
-    90.00000762939453,
-    801.5999755859375,
+    64.5978012084961,
+    798.9652099609375,
     210.37428283691406
    ]
   },

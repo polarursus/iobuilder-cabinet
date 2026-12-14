@@ -22,7 +22,7 @@ const X = require('./transfer.js');
 const A = require('../../../tools/fitgen/assembly.js');
 const F = require('../../../tools/fitgen/features.js');
 const { branch, field, radiusToward } = require('../../../tools/fitgen/duct.js');
-const { surfaceNets, writeGlb, writeStl } = require('../../../tools/fitgen/mesh.js');
+const { surfaceNets, dropSmall, writeGlb, writeStl } = require('../../../tools/fitgen/mesh.js');
 const ST = require('./stubs.js');
 
 const D2R = Math.PI / 180;
@@ -82,7 +82,7 @@ function postAt(br, s) {
 }
 
 // Mesh a piece: walls of its branches and sleeves, extra solids, minus all their air and cuts.
-function piece(id, branches, sleeves, extraSolid, extraCuts, extraPts, h) {
+function piece(id, branches, sleeves, extraSolid, extraCuts, extraPts, h, trims) {
   const all = branches.concat(sleeves);
   const grid = gridAround(all, extraPts, h);
   const f = field(all, { h, grid, blend: 2 });
@@ -96,7 +96,10 @@ function piece(id, branches, sleeves, extraSolid, extraCuts, extraPts, h) {
     if (cut) v = Math.max(v, -cut[c]);
     vals[c] = v;
   }
-  return { id, mesh: surfaceNets(vals, grid) };
+  // brep: what the piece is made of, for the exact solids of fitgen-brep (B-rep STEP).
+  // trims: branches whose start the B-rep takes from a later arc length (their start lies in
+  // another branch's bore, where exact solids would share faces).
+  return { id, mesh: surfaceNets(vals, grid), brep: { branches, sleeves, trims: trims || [], solid: extraSolid ? F.csgOf(extraSolid) : null, cuts: extraCuts ? F.csgOf(extraCuts) : null } };
 }
 
 function build(h) {
@@ -132,10 +135,15 @@ function build(h) {
     const e = full.samples[full.samples.length - 1];
     tops.push(branch({ points: [e.p.map((v, k) => v - e.t[k] * 6), e.p, e.p.map((v, k) => v + e.t[k] * 5)], sections: [{ at: 0, a: e.a, b: e.b, n: e.n }], wall: full.wall, normal: 'radial', ends: ['open', 'open'], samples: 2 }));
   });
-  out.unshift(Object.assign(piece('supply-y', yParts, [], null, null, [], h), { frame: 'stationary', colour: BLUE, material: 'pps-supply', note: `D${2 * ST.supply.rOut} stub through the D${2 * ST.supply.hole} opening (EPDM grommet), split into the two curtain branches, with the bulk spout (${2 * BULK.a} x ${2 * BULK.b} mm oval, ${BULK.area} mm2) down into the annulus` }));
+  // The two branches start in the stub's bore with its section: the B-rep starts them at the
+  // stub's inner end, capped there (the stub carries the bore).
+  const inStub = BORE - 150;
+  out.unshift(Object.assign(piece('supply-y', yParts, [], null, null, [], h, [{ index: 2, from: inStub }, { index: 3, from: inStub }]), { frame: 'stationary', colour: BLUE, material: 'pps-supply', note: `D${2 * ST.supply.rOut} stub through the D${2 * ST.supply.hole} opening (EPDM grommet), split into the two curtain branches, with the bulk spout (${2 * BULK.a} x ${2 * BULK.b} mm oval, ${BULK.area} mm2) down into the annulus` }));
   // Manifold with the two sleeves: its own solid and cuts, the sleeves' walls added, the
   // sleeves' and the branch ends' air cut through its floor.
-  const gm = X.gridFor([-176, 176, X.MAN.yBot - 22, 841.7, -176, 176], h);
+  // The grid reaches down past the sockets (their flat sections stand tall under the floor).
+  const sockLo = tops.reduce((lo, b) => Math.min(lo, ...b.samples.map((q) => q.p[1] - Math.max(q.a, q.b) - b.wall - 6)), X.MAN.yBot - 22);
+  const gm = X.gridFor([-176, 176, sockLo, 841.7, -176, 176], h);
   const sleeves = tops.filter((b, i) => i % 2 === 0);
   const ends = tops.filter((b, i) => i % 2 === 1);
   const fs1 = field(sleeves, { h, grid: gm, blend: 1 });
@@ -143,7 +151,7 @@ function build(h) {
   const man = F.sample(X.manifold(), gm, X.ring(118, 176));
   const vals = new Float32Array(man.length);
   for (let c = 0; c < vals.length; c++) vals[c] = Math.max(Math.min(man[c], fs1.outer[c]), -fs1.air[c], -fe.air[c]);
-  out.push({ id: 'supply-manifold', mesh: surfaceNets(vals, gm), frame: 'stationary', colour: BLUE, material: 'pps-supply', note: 'manifold under the bearing housing: open flange over the two kidneys, 3 x M4 into the housing, sleeves for both branch tops under its floor' });
+  out.push({ id: 'supply-manifold', mesh: surfaceNets(vals, gm), brep: { branches: sleeves, airOnly: ends, solid: F.csgOf(X.manifold()) }, frame: 'stationary', colour: BLUE, material: 'pps-supply', note: 'manifold under the bearing housing: open flange over the two kidneys, 3 x M4 into the housing, sleeves for both branch tops under its floor' });
   X.MAN_SCREWS.forEach(([r, p]) => holes.push({ part: 'supply-manifold', what: 'M4 x 8 tapped in the bearing housing bottom face', r, phi: p }));
   // The supply air from the stub to the manifold (Air path layer).
   const airBranches = [stub, branch(specs.right), branch(specs.left)];
@@ -176,7 +184,7 @@ function headPieces(h) {
     const p = (Math.atan2(x, z) / D2R + 360) % 360;
     return Math.max(X.R.in - r, r - X.R.out, flangeBot - y, y - (flangeTop + X.H(p) + X.WALL));
   };
-  const win = (a, b) => (x, y, z) => F.arcSigned((Math.atan2(x, z) / D2R + 360) % 360, a, b, Math.hypot(x, z));
+  const win = (a, b) => F.tag((x, y, z) => F.arcSigned((Math.atan2(x, z) / D2R + 360) % 360, a, b, Math.hypot(x, z)), { op: 'arcSlab', rIn: 0, rOut: 1000, y0: -3000, y1: 3000, a, b });
   const dAng = (r) => DELTA / r / D2R;
   const spans = [[X.GAL.phi[0] - 10, CUTS[0]], [CUTS[0], CUTS[1]], [CUTS[1], X.GAL.phi[1] + 10]];
   // The camera branch: cut where it turns down over the head floor; the tube below is its own
@@ -189,11 +197,12 @@ function headPieces(h) {
     const id = `head-gallery-${k + 1}`;
     const last = k === spans.length - 1;
     const tongue = last ? b : b + dAng(151);
-    const solids = [(x, y, z) => Math.max(body(x, y, z), win(a, tongue)(x, y, z))];
+    const solids = [F.intersect(body, win(a, tongue))];
     const extraCuts = [];
     if (k > 0) {
       const g = X.WALL + JOINT.gap;
-      solids.push((x, y, z) => Math.max(env(x, y, z) - g, -(env(x, y, z) - JOINT.gap), flangeTop - y, win(a, a + dAng(151))(x, y, z)));
+      const collar = { op: 'intersect', of: [{ op: 'subtract', from: X.rampSlab(X.R.in - g, X.R.out + g, flangeBot - g, flangeTop + X.WALL + g, a, a + dAng(151)), of: [X.rampSlab(X.R.in - JOINT.gap, X.R.out + JOINT.gap, flangeBot - JOINT.gap, flangeTop + X.WALL + JOINT.gap, a - 1, a + dAng(151) + 1)] }, { op: 'box', x0: -600, x1: 600, y0: flangeTop, y1: 3000, z0: -600, z1: 600 }] };
+      solids.push(F.tag((x, y, z) => Math.max(env(x, y, z) - g, -(env(x, y, z) - JOINT.gap), flangeTop - y, win(a, a + dAng(151))(x, y, z)), collar));
     }
     const branches = k === 1 ? [nozzle, camTop] : [];
     if (k === 1) {
@@ -202,7 +211,7 @@ function headPieces(h) {
       const fy1 = W.port.y - W.gasket;
       // Trimmed to the block's convex face (r 201.5) less 1.5 mm: its corners stay off the tube wall.
       const flange = F.box(-W.flange.u, W.flange.u, fy1 - W.flange.t, fy1, -W.flange.w1, -W.flange.w0);
-      solids.push((x, y, z) => Math.max(flange(x, y, z), Math.hypot(x, z) - W.flange.r));
+      solids.push(F.tag((x, y, z) => Math.max(flange(x, y, z), Math.hypot(x, z) - W.flange.r), { op: 'intersect', of: [flange.csg, { op: 'arcSlab', rIn: 0, rOut: W.flange.r, y0: -3000, y1: 3000, a: 0, b: 360 }] }));
       extraCuts.push(...W.flange.screws.map((u) => F.upright(u, -(W.port.w0 + W.port.w1) / 2, 2.25, fy1 - W.flange.t - 1, fy1 + 1)));
       extraCuts.push(F.box(-W.port.u + 2, W.port.u - 2, fy1 - W.flange.t - 2, fy1 + 1, -(W.port.w1 - 1), -(W.port.w0 + 1)));
     }
@@ -211,7 +220,13 @@ function headPieces(h) {
     for (let p = a; p <= tongue + 0.01; p += 2) [X.R.in - 8, X.R.out + 8].forEach((r) => ps.push(F.polar(r, p)));
     const xs = ps.map((q) => q[0]);
     const zs = ps.map((q) => q[1]);
+    // The window piece's grid also takes in its branches whole (the camera branch's spigot
+    // reaches under the flange and in past the channel's inner wall).
     const box = [Math.min(...xs), Math.max(...xs), flangeBot - 1, k === 1 ? 950 : flangeTop + 40, Math.min(...zs) - (k === 1 ? 50 : 0), Math.max(...zs)];
+    branches.forEach((br) => br.samples.forEach((q) => {
+      const m = Math.max(q.a, q.b) + br.wall + 6;
+      [0, 1, 2].forEach((j) => { box[2 * j] = Math.min(box[2 * j], q.p[j] - m); box[2 * j + 1] = Math.max(box[2 * j + 1], q.p[j] + m); });
+    }));
     const grid = X.gridFor(box, h);
     const fb = branches.length ? field(branches, { h, grid, blend: 3 }) : null;
     const sol = F.sample(F.union(...solids), grid);
@@ -225,7 +240,8 @@ function headPieces(h) {
       if (fb) v = Math.max(v, -fb.air[c]);
       vals[c] = v;
     }
-    out.push({ id, mesh: surfaceNets(vals, grid), frame: 'rotating', colour: BLUE, material: 'pps-supply', note: `gallery piece ${k + 1}, phi ${a.toFixed(0)}..${b.toFixed(0)}${k > 0 ? ', a U collar over the earlier piece\'s tongue' : ''}${k === 1 ? '; the pane nozzle and the camera branch top' : ''}` });
+    const cutAll = extraCuts.length ? F.union(cuts, ...extraCuts) : cuts;
+    out.push({ id, mesh: surfaceNets(vals, grid), brep: { branches, solid: F.csgOf(F.union(...solids)), cuts: F.csgOf(F.union(cutAll, air)) }, frame: 'rotating', colour: BLUE, material: 'pps-supply', note: `gallery piece ${k + 1}, phi ${a.toFixed(0)}..${b.toFixed(0)}${k > 0 ? ', a U collar over the earlier piece\'s tongue' : ''}${k === 1 ? '; the pane nozzle and the camera branch top' : ''}` });
   });
   // The air of the head side (air model's feed block): the gallery's channel, the head floor
   // kidneys, the nozzle and the whole camera branch.
@@ -261,11 +277,17 @@ if (require.main === module) {
   const r = build(h);
   [headPieces(h), returnPieces(h)].forEach((q) => { r.parts.push(...q.parts); r.holes.push(...q.holes); });
   r.parts.forEach((p) => {
+    // Loose slivers under 200 mm3 (a cut plane beside a thin wall) are not part of a piece.
+    if (!p.id.includes('air')) {
+      const d = dropSmall(p.mesh, 200);
+      p.mesh = d.mesh;
+      if (d.dropped.length) console.log(`${p.id}: dropped ${d.dropped.length} loose bits of ${d.dropped.map((v) => v.toFixed(0)).join(', ')} mm3`);
+    }
     writeGlb(p.mesh, path.join(dir, `${p.id}.glb`), p.colour, p.id);
     if (!p.id.includes('air')) writeStl(p.mesh, path.join(dir, `${p.id}.stl`));
     console.log(`${p.id}: ${p.mesh.indices.length / 3} triangles (${p.note})`);
   });
-  fs.writeFileSync(path.join(dir, 'parts.json'), JSON.stringify(r.parts.map(({ mesh, ...p }) => p), null, 1));
+  fs.writeFileSync(path.join(dir, 'parts.json'), JSON.stringify(r.parts.map(({ mesh, brep, ...p }) => p), null, 1));
   fs.writeFileSync(path.join(dir, 'holes.json'), JSON.stringify(r.holes, null, 1));
   console.log(`design ${r.design}; ${r.holes.length} holes for Metal Industry; ${((Date.now() - t0) / 1000).toFixed(0)} s`);
   r.holes.forEach((x) => console.log('  ', JSON.stringify(x)));

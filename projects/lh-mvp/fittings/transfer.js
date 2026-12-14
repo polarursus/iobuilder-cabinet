@@ -74,7 +74,10 @@ function manifoldGasket() {
 // the flange up H(phi) (22 at the ends, 32 at the window, for the 45 m3/h curtain), phi 24..336;
 // tabs at both ends, bosses at two bridges near the outer wall.
 const GAL = { phi: [24, 336], flangeBot: FLOOR_Y + GASKET, flangeTop: FLOOR_Y + GASKET + FLANGE };
-const H = (phi) => 22 + 10 * Math.max(0, 1 - Math.abs(phi - 180) / 156);
+const RAMP = { base: 22, rise: 10, centre: 180, half: 156 };
+const H = (phi) => RAMP.base + RAMP.rise * Math.max(0, 1 - Math.abs(phi - RAMP.centre) / RAMP.half);
+// Construction record of an arc slab whose top rises with H(phi) (yTop + H), for the B-rep export.
+const rampSlab = (rIn, rOut, y0, yTop, a, b) => ({ op: 'rampSlab', rIn, rOut, y0, yTop, a, b, ramp: RAMP });
 // End tabs, then bosses at the head floor's kidney bridges (79, 281; 129 and 231 also clamp the
 // gallery's joints, so the window piece is held at both ends; the bridge at 180 lies under the
 // pane nozzle).
@@ -94,10 +97,11 @@ function galleryBody() {
     const ang = F.arcSigned(p, phi[0], phi[1], r);
     return Math.max(walls, ang);
   };
-  const ends = (p0, p1) => (x, y, z) => {
+  F.tag(channel, { op: 'subtract', from: rampSlab(R.in, R.out, flangeBot, flangeTop + WALL, phi[0], phi[1]), of: [rampSlab(R.in + WALL, R.out - WALL, flangeTop, flangeTop, phi[0] - 1, phi[1] + 1)] });
+  const ends = (p0, p1) => F.tag((x, y, z) => {
     const p = (Math.atan2(x, z) / D2R + 360) % 360;
     return F.arcSlab(R.in, R.out, flangeBot, flangeTop + H(p) + WALL, p0, p1)(x, y, z);
-  };
+  }, rampSlab(R.in, R.out, flangeBot, flangeTop + WALL, p0, p1));
   return F.union(channel, ends(phi[0], phi[0] + 1), ends(phi[1] - 1, phi[1]),
     F.arcSlab(138, 166, flangeBot, flangeTop, phi[0] - 10, phi[0]),
     F.arcSlab(138, 166, flangeBot, flangeTop, phi[1], phi[1] + 10),
@@ -115,12 +119,12 @@ function galleryGasket() {
 }
 // The channel's air (for the cuts where the branches join, and the air path).
 function galleryAir() {
-  return (x, y, z) => {
+  return F.tag((x, y, z) => {
     const r = Math.hypot(x, z);
     const p = (Math.atan2(x, z) / D2R + 360) % 360;
     const airTop = GAL.flangeTop + H(p);
     return Math.max(R.in + WALL - r, r - (R.out - WALL), GAL.flangeTop - y, y - airTop, F.arcSigned(p, GAL.phi[0] + 1, GAL.phi[1] - 1, r));
-  };
+  }, rampSlab(R.in + WALL, R.out - WALL, GAL.flangeTop, GAL.flangeTop, GAL.phi[0] + 1, GAL.phi[1] - 1));
 }
 
 // The pane nozzle and the camera branch of the head design (fittings/out/head/<best>).
@@ -199,7 +203,7 @@ function build(h, genes) {
   return parts;
 }
 
-module.exports = { WINDOW, build, manifold, manifoldGasket, galleryBody, galleryCuts, galleryAir, galleryGasket, headBranches, gridFor, ring, MAN, GAL, H, MAN_SCREWS, GAL_SCREWS, HOUSING_KID, FLOOR_KID, K, R, WALL };
+module.exports = { WINDOW, RAMP, rampSlab, build, manifold, manifoldGasket, galleryBody, galleryCuts, galleryAir, galleryGasket, headBranches, gridFor, ring, MAN, GAL, H, MAN_SCREWS, GAL_SCREWS, HOUSING_KID, FLOOR_KID, K, R, WALL };
 
 if (require.main === module) {
   const fs = require('fs');

@@ -64,6 +64,33 @@ function surfaceNets(F, grid) {
   return { positions: Float32Array.from(pos), indices: Uint32Array.from(idx) };
 }
 
+// The mesh without its loose bits: connected parts (by shared vertices) smaller than minVol
+// mm3 are dropped (slivers a cut plane leaves beside a thin wall). Returns the mesh and the
+// volumes it dropped.
+function dropSmall(m, minVol) {
+  const n = m.positions.length / 3;
+  const parent = new Int32Array(n).map((_, i) => i);
+  const find = (a) => { while (parent[a] !== a) { parent[a] = parent[parent[a]]; a = parent[a]; } return a; };
+  const I = m.indices;
+  for (let t = 0; t < I.length; t += 3) {
+    const r0 = find(I[t]);
+    [I[t + 1], I[t + 2]].forEach((v) => { const r = find(v); if (r !== r0) parent[r] = r0; });
+  }
+  const vol = new Map();
+  const P = m.positions;
+  for (let t = 0; t < I.length; t += 3) {
+    const [a, b, c] = [I[t] * 3, I[t + 1] * 3, I[t + 2] * 3];
+    const v = (P[a] * (P[b + 1] * P[c + 2] - P[b + 2] * P[c + 1]) - P[a + 1] * (P[b] * P[c + 2] - P[b + 2] * P[c]) + P[a + 2] * (P[b] * P[c + 1] - P[b + 1] * P[c])) / 6;
+    const r = find(I[t]);
+    vol.set(r, (vol.get(r) || 0) + v);
+  }
+  const dropped = [...vol].filter(([, v]) => Math.abs(v) < minVol).map(([, v]) => Math.abs(v));
+  if (!dropped.length) return { mesh: m, dropped };
+  const keep = [];
+  for (let t = 0; t < I.length; t += 3) if (Math.abs(vol.get(find(I[t]))) >= minVol) keep.push(I[t], I[t + 1], I[t + 2]);
+  return { mesh: { positions: m.positions, indices: Uint32Array.from(keep) }, dropped };
+}
+
 function volume(m) {
   const P = m.positions;
   let v = 0;
@@ -144,4 +171,4 @@ function writeGlb(m, file, colour, name) {
   fs.writeFileSync(file, Buffer.concat([head, ch(jsonChunk.length, 0x4e4f534a), jsonChunk, ch(bin.length, 0x004e4942), bin]));
 }
 
-module.exports = { surfaceNets, volume, writeStl, writeGlb };
+module.exports = { surfaceNets, dropSmall, volume, writeStl, writeGlb };

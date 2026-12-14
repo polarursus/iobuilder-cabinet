@@ -8,6 +8,7 @@
 'use strict';
 
 const { branch } = require('./duct.js');
+const { tag } = require('./features.js');
 
 // The full branch's samples with their sections, as the points and sections of a branch spec
 // over the arc length window [s0, s1].
@@ -48,7 +49,10 @@ function pieces(spec, cuts, opts) {
     let sleeve = null;
     if (k > 0) {
       const sw = window(full, s0, Math.min(full.length, s0 + o.L), spec.wall + o.gap);
-      sleeve = Object.assign({}, spec, { points: sw.points, sections: sw.sections, samples: 1, ends: ['open', 'open'] });
+      // Its inner end closed: the sleeve's air stops there and its wall runs on as a shoulder
+      // round the piece's own duct (an open end let the air on past it and cut the duct's wall
+      // off the sleeve).
+      sleeve = Object.assign({}, spec, { points: sw.points, sections: sw.sections, samples: 1, ends: ['open', 'closed'] });
     }
     out.push({ spec: piece, sleeve, from: s0, to: s1 });
   }
@@ -67,12 +71,12 @@ function post(at, dir, length, opts) {
     const along = q[0] * dir[0] + q[1] * dir[1] + q[2] * dir[2];
     return { d, along };
   };
-  return (x, y, z) => {
+  return tag((x, y, z) => {
     const s = seg(x, y, z);
     const body = Math.max(s.d - o.r, -s.along, s.along - length);
     const hole = Math.max(s.d - o.hole, length - o.depth - s.along, s.along - length - 1);
     return Math.max(body, -hole);
-  };
+  }, { op: 'post', at, dir, length, r: o.r, hole: o.hole, depth: o.depth });
 }
 
 module.exports = { pieces, post, window };

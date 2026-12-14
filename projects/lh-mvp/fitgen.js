@@ -118,29 +118,6 @@ Wiring.fitgenParts = [
   "dp": 78,
   "pieces": 1,
   "length": 83
- },
- {
-  "id": "return-collector",
-  "problem": "return",
-  "design": "return-s3",
-  "frame": "stationary",
-  "file": "TOWER_FITGEN/return-collector.glb",
-  "bbox": [
-   [
-    -76,
-    245,
-    111.9
-   ],
-   [
-    112.4,
-    678.2,
-    174.6
-   ]
-  ],
-  "q": 40,
-  "dp": 45.3,
-  "pieces": 2,
-  "length": 393
  }
 ];
 Wiring.fitgenLaw = {
@@ -162,15 +139,6 @@ Wiring.fitgenLaw = {
    "r": 83,
    "half": 30
   }
- },
- "return": {
-  "design": "return-s3",
-  "inlet": [
-   18,
-   287.793,
-   137.1
-  ],
-  "half": 51.8
  },
  "kidneys": {
   "q": 40,
@@ -309,13 +277,13 @@ Wiring.fitgenPieces = [
   "file": "TOWER_FITGEN/pieces/supply-y.glb",
   "bbox": [
    [
-    -90,
+    -64.6,
     631.4,
-    105.6
+    114
    ],
    [
-    90,
-    801.6,
+    64.6,
+    799,
     210.4
    ]
   ]
@@ -330,11 +298,11 @@ Wiring.fitgenPieces = [
   "bbox": [
    [
     29.9,
-    680.4,
+    684,
     9.2
    ],
    [
-    151.2,
+    144.9,
     797.5,
     146.1
    ]
@@ -369,8 +337,8 @@ Wiring.fitgenPieces = [
   "file": "TOWER_FITGEN/pieces/supply-left-1.glb",
   "bbox": [
    [
-    -151.2,
-    680.4,
+    -144.9,
+    684,
     9.2
    ],
    [
@@ -410,7 +378,7 @@ Wiring.fitgenPieces = [
   "bbox": [
    [
     -154.8,
-    777.6,
+    767.6,
     -171
    ],
    [
@@ -470,13 +438,13 @@ Wiring.fitgenPieces = [
   "bbox": [
    [
     -139.9,
-    882.6,
+    875.5,
     -194
    ],
    [
     133.6,
     945.7,
-    -71.4
+    -70.2
    ]
   ]
  },
