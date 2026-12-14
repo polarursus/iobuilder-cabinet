@@ -64,8 +64,8 @@ Wiring.siteParts.context = (function () {
   cradle.push({ box: [-hx, hx, shelf - 8, shelf, B.z1, acZ1 + 10] });
   add({ id: 'site-ac-cradle', material: 'galvanised', label: 'Cradle for the climate unit, cantilevered from the base frame', colour: '#a9afb4', dims: `two 60 x 60 arms from the far legs, shelf at Y ${shelf}`, prims: cradle });
 
-  // Sun shield 40 mm off the box: roof (also over the unit), back, tower side with the hose and
-  // conduit holes. No shield on the door side: it would cover the door (open item). Every free
+  // Sun shield 40 mm off the box: roof (also over the unit), back, tower side with the holes
+  // the supply hose and the return run pass through (their outer size and 8 mm round). No shield on the door side: it would cover the door (open item). Every free
   // edge is flanged 12 mm towards the box (user 2026-12-11); the antenna and lamp bundle runs
   // inside the flanges, 18 mm off the back wall.
   const gap = 40;
@@ -99,7 +99,7 @@ Wiring.siteParts.context = (function () {
       { box: [-hx - so, bx, sy0, B.y1, B.z0, B.z1] },
       { box: [bx, bx + FL, sy0, sy0 + t, B.z0, B.z1] }, { box: [bx, bx + FL, B.y1 - t, B.y1, B.z0, B.z1] },
       { box: [bx, bx + FL, sy0, B.y1, B.z0, B.z0 + t] }, { box: [bx, bx + FL, sy0, B.y1, B.z1 - t, B.z1] },
-      { plate: { outline: [[-hx - so, sy0], [hx, sy0], [hx, B.y1], [-hx - so, B.y1]], holes: [circle(hp.x || 0, hp.boxY, hp.stubOut + 22, 36), circle(cp.x || 0, cp.boxY, cp.stubOut + 12, 32)], axis: 'z', at: B.z0 - so, t } },
+      { plate: { outline: [[-hx - so, sy0], [hx, sy0], [hx, B.y1], [-hx - so, B.y1]], holes: [circle(hp.x || 0, hp.boxY, hp.od / 2 + 8, 36), circle(cp.x || 0, cp.boxY, cp.od / 2 + 8, 32)], axis: 'z', at: B.z0 - so, t } },
       { box: [-hx - so, hx, sy0, sy0 + t, sz, sz + FL] }, { box: [-hx - so, hx, B.y1 - t, B.y1, sz, sz + FL] },
       { box: [hx - t, hx, sy0, B.y1, sz, sz + FL] }, { box: [-hx - so, -hx - so + t, sy0, B.y1, sz, sz + FL] }
     ]

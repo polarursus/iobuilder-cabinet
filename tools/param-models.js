@@ -275,7 +275,7 @@ function duct(m, along, L) {
   B(0, L, -0.6, 0.6, D - 7, D - 2, C.light);
   B(0, L, W - 0.6, W + 0.6, D - 7, D - 2, C.light);
 }
-const DUCTS = { 'duct-40x60-x550': ['x', 550], 'duct-40x60-x510': ['x', 510], 'duct-40x60-x350': ['x', 350], 'duct-40x60-y710': ['y', 710], 'duct-40x60-y510': ['y', 510] };
+const DUCTS = { 'duct-40x60-x550': ['x', 550], 'duct-40x60-x510': ['x', 510], 'duct-40x60-x430': ['x', 430], 'duct-40x60-x350': ['x', 350], 'duct-40x60-y710': ['y', 710], 'duct-40x60-y510': ['y', 510], 'duct-40x60-y160': ['y', 160] };
 Object.entries(DUCTS).forEach(([id, [along, L]]) => { MODELS[id] = (m) => duct(m, along, L); });
 
 // MANN-FILTER CU 1919 cabin filter, 194 x 215 x 30 mm: pleated media (pleats across y, 4.6 mm

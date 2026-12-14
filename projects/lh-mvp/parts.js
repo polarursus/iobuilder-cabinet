@@ -35,10 +35,11 @@ Wiring.projectParts = {
     'ant-3': 'sma-bulkhead-ip68',
     'ant-4': 'sma-bulkhead-ip68',
     D1: 'duct-40x60-x550',
-    D4: 'duct-40x60-x350',
+    D4: 'duct-40x60-x430',
     D6: 'duct-40x60-x510',
-    V1: 'duct-40x60-y710',
-    V2: 'duct-40x60-y510'
+    V1: 'duct-40x60-y160',
+    V2: 'duct-40x60-y510',
+    V3: 'duct-40x60-y510'
   },
   // Devices mounted turned against their library part: -TF1 stands on R2 with its length upright,
   // the Ethernet and power front up and the antenna sockets down (cabinet.js R2).

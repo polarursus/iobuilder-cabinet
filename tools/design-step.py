@@ -147,6 +147,10 @@ def catmull_rom(P, samples):
 
 
 def tube(s):
+    # A round section along the points (a centripetal Catmull-Rom curve when curve is set). A
+    # swept pipe is kept when it stays inside the path's box grown by the radius (a thick hose
+    # on a tight bend folds into itself and comes out wrong); otherwise the tube is cylinders
+    # along the sampled path joined by balls, fused.
     pts = catmull_rom(s['points'], 8) if s.get('curve') and len(s['points']) > 2 else s['points']
     pts = [V(*p) for p in pts]
     clean = [pts[0]]
@@ -156,6 +160,9 @@ def tube(s):
     r = s['r']
     if len(clean) < 2:
         return None
+    lo = [min(p[k] for p in clean) - r - 1 for k in range(3)]
+    hi = [max(p[k] for p in clean) + r + 1 for k in range(3)]
+    length = sum((b - a).Length for a, b in zip(clean, clean[1:]))
     try:
         if s.get('curve') and len(clean) > 2:
             c = Part.BSplineCurve()
@@ -163,20 +170,18 @@ def tube(s):
             path = Part.Wire([c.toShape()])
         else:
             path = Part.makePolygon(clean)
-        t0 = clean[1] - clean[0]
-        circ = Part.Wire([Part.makeCircle(r, clean[0], t0)])
-        sweep = path.makePipeShell([circ], True, True, 2 if not s.get('curve') else 0)
-        if sweep.isValid() and sweep.Volume > 0:
+        circ = Part.Wire([Part.makeCircle(r, clean[0], clean[1] - clean[0])])
+        sweep = path.makePipeShell([circ], True, False, 2)
+        b = sweep.BoundBox
+        inside = b.XMin >= lo[0] and b.YMin >= lo[1] and b.ZMin >= lo[2] and b.XMax <= hi[0] and b.YMax <= hi[1] and b.ZMax <= hi[2]
+        if sweep.isValid() and inside and abs(sweep.Volume - math.pi * r * r * length) < 0.15 * math.pi * r * r * length:
             return sweep
     except Exception:
         pass
-    # Fall back on cylinders along the segments with balls at the joints.
-    parts = []
-    for a, b in zip(clean, clean[1:]):
-        parts.append(Part.makeCylinder(r, (b - a).Length, a, b - a))
-    for p in clean[1:-1]:
-        parts.append(Part.makeSphere(r, p))
-    return Part.makeCompound(parts)
+    parts = [Part.makeCylinder(r, (b - a).Length, a, b - a) for a, b in zip(clean, clean[1:])]
+    parts += [Part.makeSphere(r, p) for p in clean[1:-1]]
+    out = parts[0].fuse(parts[1:]) if len(parts) > 1 else parts[0]
+    return out.removeSplitter()
 
 
 def mesh_prim(s):
@@ -452,6 +457,9 @@ def faceted(path, place, max_tris=30000):
     me.transform(place)
     if me.CountFacets > max_tris:
         me.decimate(0.5, 1 - max_tris / float(me.CountFacets))
+    me.harmonizeNormals()
+    if me.Volume < 0:
+        me.flipNormals()
     sh = Part.Shape()
     sh.makeShapeFromMesh(me.Topology, 0.05, True)
     out = []
@@ -461,8 +469,13 @@ def faceted(path, place, max_tris=30000):
                 so = Part.Solid(shell)
                 if so.Volume < 0:
                     so.reverse()
-                out.append(so)
-                continue
+                b = so.BoundBox
+                far = V(b.XMax + 1000, b.YMax + 1000, b.ZMax + 1000)
+                # a solid that holds a far point is inside out (a shell the mesh could not
+                # orient): it stays a surface body
+                if so.isValid() and so.Volume > 0 and not so.isInside(far, 1e-3, True):
+                    out.append(so)
+                    continue
             except Exception:
                 pass
         out.append(shell)

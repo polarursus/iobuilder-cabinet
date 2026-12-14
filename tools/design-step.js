@@ -235,21 +235,22 @@ function main() {
   // Gland cuts are filled in after the loop: the plate is listed before its glands.
   parts.filter((p) => p.cuts === glandCuts).forEach((p) => { p.cuts = glandCuts.slice(); });
 
-  // The enclosure: walls and door as plates of WALL_T outside the inner box (frame W x H x D,
-  // back at z 0, door at z D), the gland opening in the bottom, the wall openings cut.
+  // The enclosure: walls and door as plates of WALL_T inside its outer size (frame W x H x D,
+  // back at z 0, door at z D; the view draws them without thickness), the gland opening in the
+  // bottom, the wall openings cut.
   const F = L.frame;
   const glands = items.find((it) => (it.ref || (it.meta && it.meta.ref)) === 'glands');
   parts.push({
     id: 'enclosure', group: 'box', kind: 'shell', matrix: world, material: 'powder',
     panels: [
-      [-WALL_T, F.W + WALL_T, -WALL_T, F.H + WALL_T, -WALL_T, 0],
-      [-WALL_T, 0, -WALL_T, F.H + WALL_T, 0, F.D],
-      [F.W, F.W + WALL_T, -WALL_T, F.H + WALL_T, 0, F.D],
-      [0, F.W, -WALL_T, 0, 0, F.D],
-      [0, F.W, F.H, F.H + WALL_T, 0, F.D],
-      [-WALL_T, F.W + WALL_T, -WALL_T, F.H + WALL_T, F.D - WALL_T, F.D]
+      [0, F.W, 0, F.H, 0, WALL_T],
+      [0, WALL_T, 0, F.H, 0, F.D],
+      [F.W - WALL_T, F.W, 0, F.H, 0, F.D],
+      [0, F.W, 0, WALL_T, 0, F.D],
+      [0, F.W, F.H - WALL_T, F.H, 0, F.D],
+      [0, F.W, 0, F.H, F.D - WALL_T, F.D]
     ],
-    cuts: wallCuts.concat(glands ? [{ box: { min: [glands.box.min[0], -WALL_T - 1, glands.box.min[2]], max: [glands.box.max[0], 1, glands.box.max[2]] } }] : [])
+    cuts: wallCuts.concat(glands ? [{ box: { min: [glands.box.min[0], -1, glands.box.min[2]], max: [glands.box.max[0], WALL_T + 1, glands.box.max[2]] } }] : [])
   });
 
   // Output frame: the frame the site assembly's own models were converted in, taken back out

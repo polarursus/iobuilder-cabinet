@@ -258,6 +258,8 @@ Wiring.partsLibrary.devices = {
   'duct-40x60-x550': { material: 'plastic-light', models: [{ file: 'PARAM_duct-40x60-x550/duct-40x60-x550.glb' }] },
   'duct-40x60-x510': { material: 'plastic-light', models: [{ file: 'PARAM_duct-40x60-x510/duct-40x60-x510.glb' }] },
   'duct-40x60-x350': { material: 'plastic-light', models: [{ file: 'PARAM_duct-40x60-x350/duct-40x60-x350.glb' }] },
+  'duct-40x60-x430': { material: 'plastic-light', models: [{ file: 'PARAM_duct-40x60-x430/duct-40x60-x430.glb' }] },
+  'duct-40x60-y160': { material: 'plastic-light', models: [{ file: 'PARAM_duct-40x60-y160/duct-40x60-y160.glb' }] },
   'duct-40x60-y710': { material: 'plastic-light', models: [{ file: 'PARAM_duct-40x60-y710/duct-40x60-y710.glb' }] },
   'duct-40x60-y510': { material: 'plastic-light', models: [{ file: 'PARAM_duct-40x60-y510/duct-40x60-y510.glb' }] }
 };
