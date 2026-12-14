@@ -53,71 +53,71 @@ Wiring.fitgenParts = [
  {
   "id": "head-camera",
   "problem": "head",
-  "design": "head-s1",
+  "design": "head-s2",
   "frame": "rotating",
   "file": "TOWER_FITGEN/head-camera.glb",
   "bbox": [
    [
-    -75.8,
-    830.8,
-    -134.2
+    -66.6,
+    833.9,
+    -145.6
    ],
    [
-    -0.6,
-    909.1,
-    -56.3
+    10.4,
+    905.2,
+    -64.6
    ]
   ],
-  "q": 40,
-  "dp": 64.8,
+  "q": 45,
+  "dp": 78,
   "pieces": 1,
   "length": 107
  },
  {
   "id": "head-gallery",
   "problem": "head",
-  "design": "head-s1",
+  "design": "head-s2",
   "frame": "rotating",
   "file": "TOWER_FITGEN/head-gallery.glb",
   "bbox": [
    [
-    -172.4,
+    -171.6,
     883,
-    -172.5
+    -171.6
    ],
    [
-    172.4,
-    929.4,
-    155.1
+    171.6,
+    929.9,
+    154.2
    ]
   ],
-  "q": 40,
-  "dp": 64.8,
+  "q": 45,
+  "dp": 78,
   "pieces": 3,
-  "length": 820
+  "length": 828
  },
  {
   "id": "head-nozzle",
   "problem": "head",
-  "design": "head-s1",
+  "design": "head-s2",
   "frame": "rotating",
   "file": "TOWER_FITGEN/head-nozzle.glb",
   "bbox": [
    [
-    -52.5,
+    -54.6,
     892.4,
-    -198.4
+    -198.2
    ],
    [
-    52.5,
-    961.7,
-    -138.1
+    54.6,
+    963.8,
+    -138.2
    ]
   ],
-  "q": 40,
-  "dp": 64.8,
+  "q": 45,
+  "dp": 78,
   "pieces": 1,
-  "length": 82
+  "length": 83
  },
  {
   "id": "return-collector",
@@ -145,20 +145,20 @@ Wiring.fitgenParts = [
 ];
 Wiring.fitgenLaw = {
  "head": {
-  "design": "head-s1",
-  "q": 40,
-  "dpHome": 61.3,
-  "transfer": 13.2,
-  "cameraShare": 0.26,
+  "design": "head-s2",
+  "q": 45,
+  "dpHome": 72,
+  "transfer": 16.7,
+  "cameraShare": 0.25,
   "slot": {
    "w": 101,
-   "t": 10.9,
-   "y": 960.8,
+   "t": 10.8,
+   "y": 963.2,
    "z": -190
   },
   "camera": {
-   "phi": 210.2,
-   "y": 845.366,
+   "phi": 201.8,
+   "y": 847.909,
    "r": 83,
    "half": 30
   }
@@ -187,12 +187,12 @@ Wiring.fitgenTransfer = [
   "file": "TOWER_FITGEN/xfer/xfer-manifold.glb",
   "bbox": [
    [
-    -154.9,
-    811.7,
+    -154.8,
+    800,
     -171
    ],
    [
-    154.9,
+    154.8,
     836.7,
     -49.6
    ]
@@ -207,12 +207,12 @@ Wiring.fitgenTransfer = [
   "file": "TOWER_FITGEN/xfer/xfer-manifold-gasket.glb",
   "bbox": [
    [
-    -145.6,
+    -145.5,
     836.7,
     -170
    ],
    [
-    145.6,
+    145.5,
     838.7,
     -68.7
    ]
@@ -228,12 +228,12 @@ Wiring.fitgenTransfer = [
   "bbox": [
    [
     -170,
-    883.5,
-    -197.7
+    883.8,
+    -190.5
    ],
    [
     170,
-    966.5,
+    945,
     160.9
    ]
   ]
@@ -254,7 +254,7 @@ Wiring.fitgenTransfer = [
    [
     170,
     883.7,
-    155.1
+    155
    ]
   ]
  },
@@ -267,14 +267,14 @@ Wiring.fitgenTransfer = [
   "file": "TOWER_FITGEN/xfer/xfer-air-stationary.glb",
   "bbox": [
    [
-    -142.3,
-    813.7,
+    -142.2,
+    802,
     -168
    ],
    [
-    142.3,
+    142.2,
     873.7,
-    -71.7
+    -71.8
    ]
   ]
  },
@@ -289,12 +289,12 @@ Wiring.fitgenTransfer = [
    [
     -168,
     873.7,
-    -195.7
+    -188.5
    ],
    [
     168,
-    967.6,
-    152.1
+    946.4,
+    152
    ]
   ]
  }
@@ -305,17 +305,17 @@ Wiring.fitgenPieces = [
   "frame": "stationary",
   "colour": "#2f6db5",
   "material": "pps-supply",
-  "note": "D80 stub through the D100 opening (EPDM grommet), split into the two branches",
+  "note": "D127 stub through the D147 opening (EPDM grommet), split into the two curtain branches, with the bulk spout (90 x 28 mm oval, 1980 mm2) down into the annulus",
   "file": "TOWER_FITGEN/pieces/supply-y.glb",
   "bbox": [
    [
-    -61.2,
-    707.4,
-    114.3
+    -90,
+    631.4,
+    105.6
    ],
    [
-    61.2,
-    813.8,
+    90,
+    801.6,
     210.4
    ]
   ]
@@ -329,14 +329,14 @@ Wiring.fitgenPieces = [
   "file": "TOWER_FITGEN/pieces/supply-right-1.glb",
   "bbox": [
    [
-    30.1,
-    697.2,
-    -24.6
+    29.9,
+    680.4,
+    9.2
    ],
    [
-    149.7,
-    815.1,
-    144.6
+    151.2,
+    797.5,
+    146.1
    ]
   ]
  },
@@ -349,14 +349,14 @@ Wiring.fitgenPieces = [
   "file": "TOWER_FITGEN/pieces/supply-right-2.glb",
   "bbox": [
    [
-    85.8,
-    697.9,
-    -113.6
+    82.9,
+    683.3,
+    -118.3
    ],
    [
-    165,
-    824.8,
-    29.8
+    163.4,
+    819.1,
+    25.9
    ]
   ]
  },
@@ -369,14 +369,14 @@ Wiring.fitgenPieces = [
   "file": "TOWER_FITGEN/pieces/supply-left-1.glb",
   "bbox": [
    [
-    -149.7,
-    697.2,
-    -24.6
+    -151.2,
+    680.4,
+    9.2
    ],
    [
-    -30.1,
-    815.1,
-    144.6
+    -29.9,
+    797.5,
+    146.1
    ]
   ]
  },
@@ -389,14 +389,14 @@ Wiring.fitgenPieces = [
   "file": "TOWER_FITGEN/pieces/supply-left-2.glb",
   "bbox": [
    [
-    -165,
-    697.9,
-    -113.6
+    -163.4,
+    683.3,
+    -118.3
    ],
    [
-    -85.8,
-    824.8,
-    29.8
+    -82.9,
+    819.1,
+    25.9
    ]
   ]
  },
@@ -410,13 +410,13 @@ Wiring.fitgenPieces = [
   "bbox": [
    [
     -154.8,
-    789.6,
+    777.6,
     -171
    ],
    [
     154.8,
     836.7,
-    -49.6
+    -47.9
    ]
   ]
  },
@@ -429,13 +429,13 @@ Wiring.fitgenPieces = [
   "file": "TOWER_FITGEN/pieces/supply-air.glb",
   "bbox": [
    [
-    -147.8,
-    702.2,
-    -111.8
+    -145.1,
+    672.6,
+    -116.8
    ],
    [
-    147.8,
-    825.8,
+    145.1,
+    819.8,
     212.2
    ]
   ]
@@ -455,7 +455,7 @@ Wiring.fitgenPieces = [
    ],
    [
     170,
-    909.7,
+    917.7,
     160.9
    ]
   ]
@@ -495,7 +495,7 @@ Wiring.fitgenPieces = [
    ],
    [
     -33.6,
-    911.7,
+    919.7,
     160.9
    ]
   ]
@@ -510,8 +510,8 @@ Wiring.fitgenPieces = [
   "bbox": [
    [
     -168,
-    838.8,
-    -188
+    841.2,
+    -188.5
    ],
    [
     168,
@@ -525,37 +525,37 @@ Wiring.fitgenPieces = [
   "frame": "rotating",
   "colour": "#2f6db5",
   "material": "pps-supply",
-  "note": "camera tube 47 mm down the free ring r 75..92, plugged up onto the gallery's camera branch",
+  "note": "camera tube 43 mm down the free ring r 75..92, plugged up onto the gallery's camera branch",
   "file": "TOWER_FITGEN/pieces/head-camera-tube.glb",
   "bbox": [
    [
-    -66.5,
-    830.7,
-    -93.6
+    -57.4,
+    833.8,
+    -93.8
    ],
    [
-    1.7,
-    891.6,
-    -56.2
+    12.7,
+    891.5,
+    -64.6
    ]
   ]
  },
  {
-  "id": "return-collector",
+  "id": "return-stub",
   "frame": "stationary",
   "colour": "#c0392b",
   "material": "pps-return",
-  "note": "return collector from the tower bottom with its D62 stub out through the D82 opening (EPDM grommet)",
-  "file": "TOWER_FITGEN/pieces/return-collector.glb",
+  "note": "return stub D102 through the D122 opening (EPDM grommet) out of the motor space, a bell mouth inside the lining",
+  "file": "TOWER_FITGEN/pieces/return-stub.glb",
   "bbox": [
    [
-    -75,
-    246.6,
-    110.2
+    -58.6,
+    250.4,
+    145.9
    ],
    [
-    112.4,
-    679.8,
+    58.6,
+    367.6,
     210.4
    ]
   ]
@@ -565,26 +565,26 @@ Wiring.fitgenHoles = [
  {
   "part": "supply-right-1",
   "what": "D4.5 through the main tube, M4 screw from outside into a heat-set insert",
-  "y": 749.4,
-  "phi": 52.6
+  "y": 724.7,
+  "phi": 50.4
  },
  {
   "part": "supply-right-2",
   "what": "D4.5 through the main tube, M4 screw from outside into a heat-set insert",
-  "y": 752,
-  "phi": 109.9
+  "y": 740,
+  "phi": 111.5
  },
  {
   "part": "supply-left-1",
   "what": "D4.5 through the main tube, M4 screw from outside into a heat-set insert",
-  "y": 749.4,
-  "phi": 307.4
+  "y": 724.7,
+  "phi": 309.6
  },
  {
   "part": "supply-left-2",
   "what": "D4.5 through the main tube, M4 screw from outside into a heat-set insert",
-  "y": 752,
-  "phi": 250.1
+  "y": 740,
+  "phi": 248.5
  },
  {
   "part": "supply-manifold",
@@ -639,11 +639,5 @@ Wiring.fitgenHoles = [
   "what": "M4 x 8 tapped in the head floor",
   "r": 166,
   "phi": 231
- },
- {
-  "part": "return-collector",
-  "what": "D4.5 through the main tube, M4 screw from outside into a heat-set insert",
-  "y": 472,
-  "phi": 4.4
  }
 ];

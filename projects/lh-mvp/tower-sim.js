@@ -37,9 +37,9 @@ Wiring.siteSim = (function () {
   const y = (v) => v + P.dz;
   // The new tower (measured on its models, file frame): main tube, head tube, roof, window,
   // rotating tube, motor deck, bearing housing and its kidney openings, head floor.
-  // The recessed window (tower-fit.js window-*, Calc/window-2026-12-11/window_block.py): the
+  // The recessed window (tower-fit.js window-*, Calc/window-2026-12-14/window_block.py): the
   // pane 30 mm behind the head tube's outer surface in an aluminium block, the curtain slot
-  // 160 x 7 mm formed by its clamp frame at Y 976.7, z -175.5..-168.5; the tunnel in front of
+  // 160 x 9 mm formed by its clamp frame at Y 976.7, z -175.5..-166.5; the tunnel in front of
   // the pane (+-80 square) is outside air.
   const WIN = (Wiring.siteParts.fit || []).some((p) => p.id === 'window-block') && OPT.window !== 'old';
   const T = {
@@ -63,7 +63,7 @@ Wiring.siteSim = (function () {
   // ones) the outlet is the pane nozzle's slot.
   const FG = OPT.fittings !== 'old' && Wiring.fitgenLaw && Wiring.fitgenLaw.head ? Wiring.fitgenLaw : null;
   const slot = WIN
-    ? { half: 80, z0: -175.5, z1: -168.5, y1: y(976.7), y0: y(976.7) - 14, area: 0.00112 }
+    ? { half: 80, z0: -175.5, z1: -166.5, y1: y(976.7), y0: y(976.7) - 14, area: 0.00144 }
     : FG
     ? { half: FG.head.slot.w / 2, z0: FG.head.slot.z - FG.head.slot.t / 2, z1: FG.head.slot.z + FG.head.slot.t / 2, y1: y(FG.head.slot.y), y0: y(FG.head.slot.y) - 14, area: FG.head.slot.w * FG.head.slot.t * 1e-6 }
     : { half: 70, z0: -170, z1: -158, y1: y(T.mlTop + 2), y0: y(T.mlTop) - 14, area: 0.00168 };
@@ -83,8 +83,23 @@ Wiring.siteSim = (function () {
   const qFg = FG ? FG.head.q / 3600 : 1;
   // The camera branch's end (site frame), dy above or below it.
   const camEnd = (dy) => FG ? [FG.head.camera.r * Math.sin(FG.head.camera.phi * Math.PI / 180), y(FG.head.camera.y) + dy, FG.head.camera.r * Math.cos(FG.head.camera.phi * Math.PI / 180)] : null;
-  const feedR2 = FG ? (FG.head.dpHome + FG.head.transfer + FG.kidneys.dp) / (qFg * qFg) : lawOf(FEED);
-  const feedRch = FG ? (2 * FG.kidneys.dp) / (qFg * qFg) : 2 * lawOf(FEED.slice(0, UPSTREAM));
+  // The kidneys' drop at the head's design flow (their law from the supply design's flow).
+  // Annulus baffle ring (chain Y), between the halves of the rotating tube's window row.
+  const BAFFLE = { y0: 495, y1: 500 };
+  // The loop sized for 120 m3/h (user 2026-12-14): of the air in the supply stub 45 m3/h go up
+  // the curtain branches, through the bearing platform to the head (33 to the pane slot, 12 down
+  // the camera branch), the other 75 through the stub's bulk spout (fittings/assemble.js BULK,
+  // sized to drop what the curtain path drops) into the annulus under the stub. The air model
+  // joins the supply to the tower's air through one lumped transfer: it takes the whole flow
+  // from the stub's bore, drops it by the curtain path's law and gives it out at the pane slot
+  // (its share) and at the bulk spout's mouth (the rest; the camera branch's 12 m3/h go with
+  // the bulk, the curtain branches carry no flow in the model).
+  const BULK_MOUTH = { y0: 640, y1: 665 };
+  const LOOP = { q: 120, curtain: 45, camera: 12, supplyDp: 14.1 };
+  const kidDp = FG ? FG.kidneys.dp * (FG.head.q / FG.kidneys.q) ** 2 : 0;
+  const qLoop = LOOP.q / 3600;
+  const feedR2 = FG ? (LOOP.supplyDp + FG.head.dpHome + FG.head.transfer + kidDp) * (LOOP.curtain / FG.head.q) ** 2 / (qLoop * qLoop) : lawOf(FEED);
+  const feedRch = FG ? (LOOP.supplyDp + 2 * kidDp) * (LOOP.curtain / FG.head.q) ** 2 / (qLoop * qLoop) : 2 * lawOf(FEED.slice(0, UPSTREAM));
 
   const materials = {
     outside: { kind: 'outside', exposure: 'open' },
@@ -377,6 +392,13 @@ Wiring.siteSim = (function () {
   // stub. Its foot up to the stub's top is the conduit's port block; the link's air face sits on it.
   const retPath = () => {
     if (VAR) return VAR.ret ? { inner: VAR.ret.body.map(encSite), outlet: encSite(VAR.ret.outlet.box), foot: encSite(VAR.ret.body[0]), drawn: false } : null;
+    // The flat duct of the 120 m3/h loop (46 mm across) is under ten cells wide on the study's
+    // grids, too narrow to resolve: it is drawn solid and its air carried in the return link
+    // (RET_DUCT), from the conduit stub to its head's mouth towards the unit.
+    if (hasItem('ret-duct-up')) {
+      const inner = ['ret-duct-foot', 'ret-duct-up', 'ret-duct-top'].map(itemBox);
+      return { inner, outlet: inner[2], foot: inner[0], drawn: true, lumped: true };
+    }
     if (!hasItem('ret-hose')) return null;
     const inner = ['ret-duct-foot', 'ret-duct-top'].map(itemBox);
     return { inner, outlet: inner[1], foot: inner[0], drawn: true, hose: hoseOf('ret-hose') };
@@ -388,6 +410,7 @@ Wiring.siteSim = (function () {
   };
   function returnSteps(w) {
     const r = retPath();
+    if (r.lumped) return [{ paint: r.inner.map((b) => ({ box: b })), material: 'plastic', label: 'Tower return duct in the box (flat print; its air in the return link)', part: 'box-return-duct' }];
     const steps = ductSteps(r.inner, r.outlet, null, w, `Tower return duct over the conduit stub, up the wall and along the top (2 mm, ${r.drawn ? 'drawn' : 'layout variant'})`, 'box-return-duct', 'Tower return duct air and its outlet at the unit intake');
     if (r.hose) {
       const f = r.inner[0];
@@ -480,6 +503,10 @@ Wiring.siteSim = (function () {
       // Evolved supply riser and manifold (printed ASA): their walls; the air inside belongs to
       // the hose up to the manifold's top under the housing kidneys.
       { shell: ['TOWER_FITGEN/pieces/supply-air.glb', 'TOWER_FITGEN/xfer/xfer-air-stationary.glb'], part: 'piece-supply-y', id: 'fitgen-supply', label: 'Supply branches and manifold (printed pieces, 2 mm ASA)', material: 'plastic', wall: 2 },
+      // The branch ends' air carried through the manifold's floor into its air, as the pieces cut
+      // it (fittings/assemble.js): the two junctions at phi +-128 (the branches end at Y 800, the
+      // manifold's air starts at 802).
+      ...(FG ? [{ carve: [-1, 1].map((sd) => ({ cyl: { r: 9, a: [140 * Math.sin(sd * 128 * Math.PI / 180), y(794), 140 * Math.cos(sd * 128 * Math.PI / 180)], b: [140 * Math.sin(sd * 128 * Math.PI / 180), y(810), 140 * Math.cos(sd * 128 * Math.PI / 180)] } })), label: 'Supply branch ends into the manifold', zone: 'riser' }] : []),
       // The housing's two kidneys, the head floor's six and the head's ducts (gallery, pane nozzle,
       // camera branch: walls and air) as the feed block: its cells give their heat to the lumped
       // feed air; the slot and the camera branch's end are its outlets.
@@ -492,7 +519,7 @@ Wiring.siteSim = (function () {
       ...(WIN ? [
         // The window block's inlet port, its plenum channel and the clamp frame's relieved
         // bottom bar up to the slot: part of the feed block.
-        { paint: [{ box: [-65, 65, y(946.7), y(958.7), -187, -175] }, { box: [-97.5, 97.5, y(958.7), y(969.7), -186.5, -174.5] }, { box: [86.5, 97.5, y(958.7), y(1116.7), -186.5, -174.5] }, { box: [-97.5, -86.5, y(958.7), y(1116.7), -186.5, -174.5] }, { box: [-80, 80, y(958.7), y(976.7), -175.5, -168.5] }], material: 'duct', label: 'Window block plenum and slot (feed, lumped)', part: 'sim-feed-window' }
+        { paint: [{ box: [-75, 75, y(946.7), y(958.7), -187, -175] }, { box: [-97.5, 97.5, y(958.7), y(969.7), -186.5, -174.5] }, { box: [86.5, 97.5, y(958.7), y(1116.7), -186.5, -174.5] }, { box: [-97.5, -86.5, y(958.7), y(1116.7), -186.5, -174.5] }, { box: [-80, 80, y(958.7), y(976.7), -175.5, -168.5] }], material: 'duct', label: 'Window block plenum and slot (feed, lumped)', part: 'sim-feed-window' }
       ] : []),
       { carve: [{ box: [-slot.half, slot.half, slot.y1, slot.y1 + 10, slot.z0, slot.z1 + 2] }], label: 'Above the pane slot' },
       { carve: [{ cyl: { r: FG.head.camera.half + 4, a: camEnd(-12), b: camEnd(0) } }], label: 'Under the camera branch' }
@@ -525,10 +552,14 @@ Wiring.siteSim = (function () {
       { pipe: { rIn: sp.rOut, rOut: sp.hole + 1, a: [0, sp.y, T.boreR - 2], b: [0, sp.y, T.tubeR + 2] } },
       { pipe: { rIn: rp.rOut, rOut: rp.hole + 1, a: [0, rp.y, T.boreR - 2], b: [0, rp.y, T.tubeR + 2] } }
     ], material: 'epdm', label: 'Seals in the main tube openings (placeholder)', part: 'sim-port-seals' },
-    part('fit-return-stub', 'steel'),
-    // Return collector (evolved) or channel (earlier, printed ASA) on the inside of the main
-    // tube: the air leaves the tower bottom through it to the moved return opening.
-    FG ? { shell: ['TOWER_FITGEN/air/return-collector-air.glb'], part: 'fitgen-return-collector', label: 'Return collector (evolved, 2 mm ASA)', material: 'plastic', wall: 2, open: [{ cyl: { r: FG.return.half + 8, a: [FG.return.inlet[0], y(FG.return.inlet[1]) - 14, FG.return.inlet[2]], b: [FG.return.inlet[0], y(FG.return.inlet[1]) + 2, FG.return.inlet[2]] } }] } : part('fit-return-channel', 'plastic'),
+    // Baffle ring in the annulus (user 2026-12-14: the air swept through the tower; laser-cut
+    // 1.5 mm stainless, on three brackets on the lining): the air over it passes the rotating
+    // tube's window row round the a9 III (chain 440..550) and across the camera body to get under
+    // it; a 4.5 mm running gap to the rotating tube.
+    { paint: [ring(106, 156, y(BAFFLE.y0), y(BAFFLE.y1))], material: 'steel', label: 'Annulus baffle ring (1.5 mm stainless, placeholder)', part: 'annulus-baffle' },
+    // The bulk spout's lower end as the feed block's outlet (its bottom faces, the transfer's
+    // bypass).
+    ...(FG ? [{ paint: [{ box: [-45, 45, y(BULK_MOUTH.y0), y(BULK_MOUTH.y1), 120, 150] }], material: 'duct', label: 'Bulk spout mouth (feed outlet into the annulus)', part: 'piece-supply-y' }] : []),
     // Tower lining, 19 mm rubber foam (tower-fit.js).
     part('fit-lining-tube', 'foam'),
     part('fit-lining-head', 'foam'),
@@ -539,7 +570,7 @@ Wiring.siteSim = (function () {
     { carve: [{ cyl: { r: sp.rIn - 2, a: [0, sp.y, FG ? T.boreR : T.boreR - 6], b: [0, sp.y, sp.end] } }], label: 'Hose stub, inside', zone: 'riser' },
     { carve: [{ cyl: { r: rp.rIn - 2, a: [0, rp.y, T.boreR - 8], b: [0, rp.y, rp.end] } }], label: 'Return stub, inside' },
     { paint: [{ pipe: { rIn: sp.rIn - 2, rOut: sp.rOut + 1, a: [0, sp.y, T.boreR], b: [0, sp.y, sp.end] } }], material: 'plastic', label: 'Hose stub wall', part: 'fit-inline' },
-    { paint: [{ pipe: { rIn: rp.rIn - 2, rOut: rp.rOut + 1, a: [0, rp.y, T.boreR], b: [0, rp.y, rp.end] } }], material: 'steel', label: 'Return stub wall', part: 'fit-return-stub' },
+    { paint: [{ pipe: { rIn: rp.rIn - 2, rOut: rp.rOut + 1, a: [0, rp.y, T.boreR], b: [0, rp.y, rp.end] } }], material: 'plastic', label: 'Return stub wall', part: 'piece-return-stub' },
     // In front of the pane under the rain hood: outside air, sheltered; with the recessed window
     // also the tunnel through the block's nose.
     { force: [{ box: [-T.paneHalf, T.paneHalf, y(T.paneY0), y(T.paneY1), T.hood.z0, T.paneOut] }], material: 'pocket', only: ['outside'] },
@@ -571,9 +602,8 @@ Wiring.siteSim = (function () {
   // Cells: the two breathers in the box bottom.
   // Take: the Y branch's air under its two outlets (both arcs of the box side).
   const take = FG ? [
-    // The manifold's air under the housing's two kidneys.
-    { phi: [129.7, 178], y0: y(824), y1: y(833.7), rIn: 137, rOut: 166 },
-    { phi: [-178, -129.7], y0: y(824), y1: y(833.7), rIn: 137, rOut: 166 }
+    // The supply stub's bore (the whole loop's air, LOOP).
+    { phi: [-15, 15], y0: sp.y - 55, y1: sp.y + 55, rIn: 160, rOut: 205 }
   ] : [
     { phi: [8, 52], y0: y(T.yTop) - 30, y1: y(T.yTop), rIn: 126, rOut: T.boreR },
     { phi: [-52, -8], y0: y(T.yTop) - 30, y1: y(T.yTop), rIn: 126, rOut: T.boreR }
@@ -598,7 +628,9 @@ Wiring.siteSim = (function () {
       boxHose: VAR
         ? inBox(slab(d, 2, d[4], 12), DIR.zMinus, 'booster intake (end of the suction duct)')
         : inBox(siteCylZ(itemBox('GQ1-filter'), 12), [DIR.xMinus, DIR.xPlus, DIR.yMinus, DIR.yPlus], 'booster intake (round the filter mantle)'),
-      boxConduit: retPath()
+      boxConduit: retPath() && retPath().lumped
+        ? inBox(slab(retPath().outlet, 2, retPath().outlet[5], 12), DIR.zMinus, 'tower return duct head, its mouth towards the unit')
+        : retPath()
         ? inBox(slab(retFoot(), 1, retFoot()[3], 12), DIR.yMinus, 'tower return duct over the conduit stub')
         : inBox({ cyl: { r: (cf[1] - cf[0]) / 2 - 3, a: [0, conduitY(), cf[5]], b: [0, conduitY(), cf[5] + 12] } }, DIR.zMinus, 'conduit stub in the box'),
       unitIn: inBox(slab(ret, 2, B.z1, -12), DIR.zPlus, 'climate unit intake'),
@@ -638,13 +670,13 @@ Wiring.siteSim = (function () {
     faces: linkFaces(),
     cells: ventCells(),
     leak: FG
-      ? { zone: 'riser', y0: y(822), y1: y(834.5), rIn: 136, rOut: 168, title: 'rotating joint (the gap between the housing and the head floor past the kidneys; the V-ring outside)' }
+      ? { zone: 'riser', y0: y(816), y1: y(846), rIn: 136, rOut: 168, title: 'rotating joint (the gap between the housing and the head floor past the kidneys; the V-ring outside)' }
       : { zone: 'riser', y0: y(T.yTop) - 30, y1: y(T.yTop) + 1, rIn: 120, rOut: T.boreR + 2, title: 'rotating joint (past the bearing housing, the V-ring and down the skirt gap)' },
     transfer: {
       take, title: 'bearing housing kidney openings, head floor openings and mirror line',
       slot: { x0: -slot.half, x1: slot.half, y: slot.y1, z0: slot.z0, z1: slot.z1, axis: 1, dir: 1 },
-      // The camera branch's end blows down along the a9 III (its bottom faces).
-      ...(FG ? { bypass: { y: y(FG.head.camera.y), rIn: FG.head.camera.r - 14, rOut: FG.head.camera.r + 14, phi: [FG.head.camera.phi - 25, 50], face: 2 } } : {})
+      // The bulk spout's mouth blows down into the annulus under the stub (its block's bottom faces).
+      ...(FG ? { bypass: { y: y(BULK_MOUTH.y0), rIn: 115, rOut: 155, phi: [-25, 50], face: 2 } } : {})
     }
   };
 
@@ -722,11 +754,12 @@ Wiring.siteSim = (function () {
   const SIGMA = 5.67e-8;
   const RHO = 1.16;
   const UNIT = { m3h: 165, setCool: 25, setHeat: 20, gain: 500, coolL35L35: 750, coolL35L50: 650, tiSlope: 0.013, heatW: 400 };
-  // Booster -GQ1: one ebm-papst 3214 J/2H4P at 50 % PWM (7500 1/min). Its 13 000 1/min curve
-  // (data sheet: 800 Pa shut-off, about 630 Pa at 60 m3/h) scaled by the fan laws gives 266 Pa
-  // shut-off and about 210 Pa at 35 m3/h; a straight line through those (free flow 165 m3/h).
-  // 12 W at 50 % PWM.
-  const BOOSTER = { p0: 266, qFreeM3h: 165, heatW: 12 };
+  // Booster -GQ1: one ebm-papst 4114 N/2H8P (user 2026-12-14). Its full-speed curve (data
+  // sheet: 1250 Pa shut-off, about 560 Pa at 220 m3/h before its stall dip) as a straight line,
+  // 3.12 Pa per m3/h, scaled by the fan laws to the speed s (option boosterSpeed, default 0.72:
+  // about 120 m3/h through the loop); its 120 W at full speed as s^3, all into the air.
+  const BOOST_S = OPT.boosterSpeed !== undefined ? Number(OPT.boosterSpeed) : 0.72;
+  const BOOSTER = { p0: 1250 * BOOST_S * BOOST_S, qFreeM3h: 1250 * BOOST_S / 3.12, heatW: 120 * BOOST_S ** 3 };
   // Cylindrical filter at the booster intake (Philips FY0611/30, D166 x 154 mm, 0.08 m2 of
   // mantle, 0.12 m/s at 34 m3/h): pleated HEPA-type media with a pre-filter, its drop about
   // proportional to the flow; 30 Pa at 34 m3/h estimated (not published, to measure).
@@ -735,8 +768,14 @@ Wiring.siteSim = (function () {
   // proportional band of 7 K below 12 C, full power at 5 C.
   const EB3 = { m3h: 35, setHeat: 12, gain: 475 / 7, heatW: 475 };
   const HOSE = { K: 2.0, ua: 0.1 };
-  // The conduit between the box and the tower is insulated like the hose (13 mm tube).
-  const CONDUIT = { ua: 0.1 };
+  // The return between the tower and the box: a DN 100 hose, air only, insulated like the supply
+  // (13 mm tube); rising from the motor space to the box, about 1 m with its two bends (K 2.5,
+  // corrugated f 0.05).
+  const CONDUIT = { ua: 0.1, K: 2.5, f: 0.05, L: 1.0 };
+  // The box's flat return duct (cabinet.js RET: air 42 x 139 mm, about 0.45 m from the stub up to
+  // the head's mouth): the turn out of the foot, the turn and the exit at the head (K 2.7) and
+  // smooth walls (f 0.03 on its hydraulic diameter).
+  const RET_DUCT = { a: 0.042 * 0.139, dh: 4 * 0.042 * 0.139 / (2 * (0.042 + 0.139)), K: 2.7, f: 0.03, L: 0.45 };
   const BOX_FANS = { m3h: 40, heatW: 2.5 };
   const BREATHER = { C: 2.5 / 3600 / 5 };
   const BOX_LOADS = { KF5: 30, KF1: 15, KF2: 5.4, TF1: 10, TB1: 7, TB2: 3.5, TA1: 8, QA1: 2.6, PG1: 1, RF1: 0.5, FB1: 1.5 };
@@ -753,7 +792,9 @@ Wiring.siteSim = (function () {
     });
     const hoseA = Math.PI * (S.ports.hose.id / 2000) ** 2;
     const hoseR2 = 0.5 * RHO * HOSE.K / (hoseA * hoseA);
-    const conduitR2 = 1 / N.returnFlow(1, hyd) ** 2;
+    const retD = S.ports.conduit.id / 1000;
+    const ductR2 = retPath() && retPath().lumped ? 0.5 * RHO * (RET_DUCT.K + RET_DUCT.f * RET_DUCT.L / RET_DUCT.dh) / RET_DUCT.a ** 2 : 0;
+    const conduitR2 = 0.5 * RHO * (CONDUIT.K + CONDUIT.f * CONDUIT.L / retD) / (Math.PI * retD * retD / 4) ** 2 + ductR2;
     const present = new Set(boxItems().map((it) => it.ref));
     const boxLoads = Object.fromEntries(Object.entries(BOX_LOADS).filter(([ref]) => present.has(ref)).map(([ref, w]) => [`box-${ref}`, w]));
     const fan = (name, a, b) => ({ name, a, b, mode: 'fixed', m3h: BOX_FANS.m3h, heatW: BOX_FANS.heatW });
@@ -773,9 +814,10 @@ Wiring.siteSim = (function () {
         horiz, diffVert: 0.5 * sun.diffuse + 0.5 * 0.2 * horiz, ground: 0.5 * 0.2 * horiz, window: sun.window, paneAbs: 0.06, paneTrans: 0.85
       } : null,
       pocket: { hFactor: 0.7 },
-      supply: { T: c.tSupply, m3h: N.FLOW.m3h },
+      // The solver's reference flow (it bounds the lumped transfer at twice it): the loop's design flow.
+      supply: { T: c.tSupply, m3h: FG ? LOOP.q : N.FLOW.m3h },
       leak: { curve: curve((p) => N.leakFlow(p, hyd), 0.01, 3000, 64), gapH: hyd.gapH },
-      transfer: { dir: 1, R2: feedR2, Rch: feedRch, slotArea: slot.area, slotShare: FG ? 1 - FG.head.cameraShare : 1 },
+      transfer: { dir: 1, R2: feedR2, Rch: feedRch, slotArea: slot.area, slotShare: FG ? (LOOP.curtain - LOOP.camera) / LOOP.q : 1 },
       links: [
         // The filter as the link's linear term, beside the solver's small default one.
         { name: 'hose', a: 'boxHose', b: 'towerHose', mode: 'law', R2: hoseR2, R1: FILTER.dpPa / (FILTER.atM3h / 3600) + hoseR2 * 0.02 * 0.01, fan: { p0: BOOSTER.p0, qFreeM3h: BOOSTER.qFreeM3h }, ua: HOSE.ua, heatW: BOOSTER.heatW },

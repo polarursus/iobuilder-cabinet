@@ -68,7 +68,7 @@ Wiring.bomTower = (function () {
     mi('mi-posts', 'Four posts D16 round bar, about 488 mm, turned shoulders, tapped ends', 'lathe'),
     mi('mi-head-floor', 'Head floor ring 4 mm aluminium, r 164..200.2, with the feed arc slot', 'sheet laser'),
     mi('mi-window-frame', 'Window frame (bezel and pane seat) aluminium, 207.64 mm square, clear 159.64 mm', 'sheet laser or milled plate: to confirm with Metal Industry (no milling in house)'),
-    mi('mi-port-stubs', 'Port bosses welded radially into the main tube 368 x 10 at its D100 and D82 openings (link-tower-ports): supply a stub of steel tube 76.1 x 2.6, about 60 mm out, with a rolled bead for the hose; return a turned boss with a flat face and an M63 x 1.5 thread for the conduit fitting; welded before the powder coat, nothing sealed on the curved surface', 'tube laser (openings, the stub saddle end), lathe (boss, thread), manual welds'),
+    mi('mi-port-stubs', 'Port stubs welded radially into the main tube 368 x 10 at its openings for the 120 m3/h loop (user 2026-12-14): supply a stub of steel tube 127 x 2.5 in the D147 opening at chain 735 (as high as the head skirt lets it), return a stub of steel tube 101.6 x 2.5 in the D122 opening at chain 309 into the motor space, both about 35 mm out with a rolled bead for the hose; welded before the powder coat', 'tube laser (openings, the stub saddle ends), manual welds'),
     mi('mi-limit-cam', 'Limit cam on the base disc', 'sheet laser'),
     mi('mi-platform', 'Rotating platform remade in laser-cut aluminium (the PoC one is printed, D323)', 'sheet laser (site-make-details)'),
     mi('mi-bearing-housing', '61840 bearing housing, turned aluminium, as the PoC', 'lathe'),
@@ -196,50 +196,48 @@ Wiring.bomTower = (function () {
     }),
     item({ id: 'bond-lugs', group: 'bonding', description: 'Crimp ring lugs 16 mm2 (M5, M6, M8)', qtyPerUnit: 14, responsibility: 'bought', unitPriceEur: 0.4, source: 'estimate', note: '' }),
 
-    // Hose and conduit (box to tower, about 150 mm between the stubs; link-tower-ports): the
-    // hose over a spigot at each end (the box's printed bulkhead, the tower's welded stub), the
-    // conduit in an IP68 fitting at each end (through the box wall, into the tower's welded boss).
+    // Supply hose and return hose (box to tower, the loop sized for 120 m3/h, user 2026-12-14):
+    // each over a spigot at each end (the box's printed bulkhead or return stub, the tower's
+    // welded stub); the cables to the tower in their own conduit to the cable entry at phi 85.
     item({
-      id: 'hose', group: 'hose-conduit', description: 'Supply hose: PU spiral ducting ID 76, OD 82', partNo: 'Prosiflex translucent PU ducting 76 mm ID, 5 m reel (RS 271-397)',
-      qtyPerUnit: 0.4, unit: 'm', responsibility: 'bought', supplier: 'RS', unitPriceEur: 7.36, stock: 'to check (RS IE)',
-      source: 'ie.rs-online.com: 36.78 EUR ex VAT per 5 m reel; the 10 m reel RS 271-403 61.31 GBP ex VAT (uk.rs-online.com)', note: 'one reel for both units; 0.15 m between the stubs plus 2 x 60 mm over the spigots (OD 76: the box bulkhead and the tower stub 76.1)'
+      id: 'hose', group: 'hose-conduit', description: 'Supply hose DN 125: flexible ventilation ducting ID 125, wire-reinforced', partNo: 'STERR CFD125 (10 m)',
+      qtyPerUnit: 0.5, unit: 'm', responsibility: 'bought', supplier: 'to choose (EU web shops)', unitPriceEur: 8.1, stock: 'listed abroad; no Hungarian stock found',
+      source: 'search 2026-12-14: STERR CFD125 10 m at about 81 EUR (desertcart HR, free shipping) and 105 USD (US); its material is given as PVC there, not aluminium/polyester as the CFD100: to confirm', note: 'one 10 m roll for both units; 0.25 m between the stubs plus 2 x 70 mm over the spigots (D127)'
     }),
     item({
-      id: 'hose-clamps', group: 'hose-conduit', description: 'Hose clamps 70-90 mm, 12 mm band, stainless W4, one at each hose end', partNo: 'NORMA TORRO 70-90/12 C7 W4 (0136 7704 080)',
-      qtyPerUnit: 2, responsibility: 'bought', supplier: 'Tameson', unitPriceEur: Math.round((10.5 / 2) * 0.92 * 100) / 100, stock: 'to check',
-      source: 'tameson.com: 10.50 USD ex VAT for 2 (70-90 mm, 12 mm, stainless 304); Norma datasheet: W4 part 0136 7704 080, packs of 25', note: 'W4 for the outside; the hose OD 82 sits in the middle of the range'
+      id: 'hose-clamps', group: 'hose-conduit', description: 'Hose clamps 110-130 mm, 12 mm band, stainless W4, one at each supply hose end', partNo: 'NORMA TORRO 110-130/12 W4',
+      qtyPerUnit: 2, responsibility: 'bought', supplier: 'Tameson', unitPriceEur: 6, stock: 'to check',
+      source: 'estimate after the 70-90 size (10.50 USD for 2 at tameson.com)', note: 'W4 for the outside'
     }),
     item({
-      id: 'hose-insulation', group: 'hose-conduit', description: 'Hose insulation: Armaflex Ultima tube 13 mm for 89 mm (BL-s1,d0, the tube grade of the lining\'s B-s1,d0), slit over the hose (OD 82) and taped', partNo: 'Armacell Armaflex Ultima 13 x 89 (2 m lengths)',
-      qtyPerUnit: 0.3, unit: 'm', responsibility: 'bought', supplier: 'Onninen / Ahlsell (quote)', unitPriceEur: 22, stock: 'listed at Onninen and Ahlsell, price on login',
-      source: 'estimate: Armaflex XG 13 x 89 about 20 EUR/m on a distributor sheet (2026-12-13); no Kaiflex KKplus s1 tube price found', note: 'outdoors: two coats of Armafinish 99 (insulation-uv); replaces the KKplus s1 tube of insul-outside, the same fire class'
+      id: 'hose-insulation', group: 'hose-conduit', description: 'Supply hose insulation: Armaflex Ultima tube 13 mm for 133 mm (BL-s1,d0), slit over the hose and taped', partNo: 'Armacell Armaflex Ultima 13 x 133',
+      qtyPerUnit: 0.4, unit: 'm', responsibility: 'bought', supplier: 'Onninen / Ahlsell (quote)', unitPriceEur: 30, stock: 'to check',
+      source: 'estimate after the 13 x 89 tube (about 20 EUR/m)', note: 'outdoors: two coats of Armafinish 99 (insulation-uv)'
     }),
     item({
-      id: 'conduit', group: 'hose-conduit', description: 'Return conduit NW 56 (cables and return air), polyamide corrugated, OD 67.2, ID 56.3', partNo: 'HellermannTyton HG-SW67 (166-11109)',
-      qtyPerUnit: 0.4, unit: 'm', responsibility: 'bought', supplier: 'Buerklin', unitPriceEur: Math.round(NET(30.99, 0.19) * 100) / 100, stock: 'to check',
-      source: 'buerklin.com: 30.99 EUR/m incl. VAT at 1 m; Lapp SILVYN FPAS 67/56 21.92 EUR/m (on request)', note: 'size 67 (NW 56): its fittings take M63'
+      id: 'return-hose', group: 'hose-conduit', description: 'Return hose DN 100 (air only): flexible ducting ID 100, OD 103, aluminium/polyester/PVC, -30..+140 C', partNo: 'STERR CFD100_10',
+      qtyPerUnit: 0.8, unit: 'm', responsibility: 'bought', supplier: 'to choose', unitPriceEur: Math.round((8161 / 1.27 / 400 / 10) * 100) / 100, stock: 'in stock on the page the user linked (2026-12-08)',
+      source: 'the user\'s link 2026-12-08: 8 161 Ft per 10 m; therasoft.com 26.90 USD per 10 m (2026-12-14)', note: 'rises from the motor space stub (site Y 130) to the box stub (site Y 430) over the 200 mm gap: about 0.55 m plus 2 x 60 mm over the spigots'
     }),
     item({
-      id: 'conduit-fittings', group: 'hose-conduit', description: 'Conduit fitting straight, M63 external thread, with conduit seal and washer, IP68 (IP69K): one through the box wall (D63.5 hole, lock nut inside), one into the tower boss', partNo: 'HellermannTyton HGL67-S-M63-PA66/TPE-BK (166-21654)',
-      qtyPerUnit: 2, responsibility: 'bought', supplier: 'HellermannTyton distributor (quote)', unitPriceEur: Math.round(16.63 * 1.17 * 1.3 * 100) / 100, stock: 'no price or stock found',
-      source: 'estimate: the IP66 HG67-S-M63 (166-21009) is 16.63 GBP ex VAT at Rapid (3 in stock, 2026-12-13) and 20.83 EUR at Buerklin (0 in stock, 1 week); the IP68 one with its seal taken 30 % dearer', note: 'IP66 fallback 166-21009 (no conduit seal: a little of the return air may leak past the corrugation)'
+      id: 'return-hose-clamps', group: 'hose-conduit', description: 'Hose clamps 90-110 mm, 12 mm band, stainless W4, one at each return hose end', partNo: 'NORMA TORRO 90-110/12 W4',
+      qtyPerUnit: 2, responsibility: 'bought', supplier: 'Tameson', unitPriceEur: 5.5, stock: 'to check', source: 'estimate after the 70-90 size', note: ''
     }),
     item({
-      id: 'conduit-seal-rings', group: 'hose-conduit', description: 'Sealing rings M63 under the fitting collars (box wall outside, tower boss face), chloroprene, ID 62.5, OD 73 x 1.5, pack of 10', partNo: 'HellermannTyton AWS-M63-CR-BK (166-50507)',
-      qtyPerUnit: 1, unit: 'pack', perOrder: true, responsibility: 'bought', supplier: 'Buerklin (42P7205)', unitPriceEur: 10, stock: 'to check',
-      source: 'estimate; listed at Buerklin 42P7205', note: 'whether the HGL67 washer already seals on the face is to read in its datasheet'
+      id: 'return-insulation', group: 'hose-conduit', description: 'Return hose insulation: Armaflex Ultima tube 13 mm for 108 mm (BL-s1,d0), slit over the hose and taped', partNo: 'Armacell Armaflex Ultima 13 x 108',
+      qtyPerUnit: 0.6, unit: 'm', responsibility: 'bought', supplier: 'Onninen / Ahlsell (quote)', unitPriceEur: 25, stock: 'to check', source: 'estimate after the 13 x 89 tube', note: 'insul-outside'
     }),
     item({
-      id: 'conduit-insulation', group: 'hose-conduit', description: 'Conduit insulation: Armaflex Ultima tube 13 mm for 70 mm (BL-s1,d0), slit over the conduit (OD 67.2) and its braid sleeve, the seam glued', partNo: 'Armacell Armaflex Ultima 13 x 70',
-      qtyPerUnit: 0.3, unit: 'm', responsibility: 'bought', supplier: 'Onninen / Ahlsell (quote)', unitPriceEur: 18, stock: 'to check',
-      source: 'estimate after the 13 x 89 tube', note: 'insul-outside'
+      id: 'cable-conduit', group: 'hose-conduit', description: 'Cable conduit NW 48 for the tower cables (16 cables, about 27 % fill, 33 % with a quarter spare; link-sizing), polyamide corrugated, with two IP68 fittings', partNo: 'HellermannTyton HG-SW54 and its fittings',
+      qtyPerUnit: 1, unit: 'set', responsibility: 'bought', supplier: 'Buerklin / HellermannTyton distributor', unitPriceEur: 45, stock: 'to check',
+      source: 'estimate after the NW 56 conduit (30.99 EUR/m incl. VAT at Buerklin) and its fittings', note: 'from the box wall to the tower\'s cable entry at phi 85 (tower-loop.js); its route and the box entry to draw'
     }),
     item({
       id: 'insulation-uv', group: 'hose-conduit', description: 'UV protection of the outside insulation: Armafinish 99 white, two coats (the maker\'s rule for Armaflex outdoors)', partNo: 'Armacell Armafinish 99 white, 2.5 l',
       qtyPerUnit: 1, unit: 'can', perOrder: true, responsibility: 'bought', supplier: 'pipelagging.com (UK)', unitPriceEur: Math.round(95.03 * 1.17 * 100) / 100, stock: 'to check',
       source: 'pipelagging.com: 95.03 GBP ex VAT (white 2.5 l); grey 91.82 GBP elsewhere', note: 'far more than the two short runs need: an aluminium foil tape cladding would also do, cheaper'
     }),
-    item({ id: 'braid-sleeve', group: 'hose-conduit', description: 'Tinned copper braid sleeve 25 mm over the tower signal cables in the conduit', qtyPerUnit: 0.6, unit: 'm', responsibility: 'bought', unitPriceEur: 5, source: 'emc-braid (DECISIONS): about 5 EUR/m', note: 'bonded at the box wall (SK 35-D, box BOM) and at the tower stub' }),
+    item({ id: 'braid-sleeve', group: 'hose-conduit', description: 'Tinned copper braid sleeve 25 mm over the tower signal cables in the cable conduit', qtyPerUnit: 0.6, unit: 'm', responsibility: 'bought', unitPriceEur: 5, source: 'emc-braid (DECISIONS): about 5 EUR/m', note: 'bonded at the box wall (SK 35-D, box BOM) and at the tower entry' }),
 
     // Sensors and heaters in the tower (no lights are drawn in the tower).
     item({

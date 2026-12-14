@@ -22,7 +22,7 @@ Wiring.site = (function () {
   // measured on the model). It stands with the base plate on its levelling nuts 40 mm over the
   // ground (anchor.tower.gap; user 2026-12-10: no plinth under it, rods with locked nuts).
   // hoodR: the rain hood's farthest vertex from the axis, the farthest point of the turning head.
-  const mi = { floor: 218.7, lens: 1056.7, supplyY: 758.7, returnY: 648.7, plate: 450, headR: 209.5, hoodR: 292.5, tubeR: 184 };
+  const mi = { floor: 218.7, lens: 1056.7, supplyY: 735, returnY: 309, plate: 450, headR: 209.5, hoodR: 292.5, tubeR: 184 };
   // Anchoring (user 2026-12-10): threaded rods, two nuts locked against each other under and over
   // each base plate. The nuts under it level the plate and hold it off the ground by the gap,
   // which is grouted: the tower's base plate on M20 rods in its four D24 corner holes (gap 40), the
@@ -54,28 +54,30 @@ Wiring.site = (function () {
   const ac = { h: 830, w: 304, d: 270, top: 10, zEnc: 36, cut: { w: 265, ret: [618, 798], cold: [408, 568] } };
   ac.bottom = box.h - ac.top - ac.h;
 
-  // Hose (cold supply) and conduit (cables and return air): box stub height and its site X (0 =
-  // the middle of the box depth, the tower axis plane), tower stub height (on the axis plane),
-  // sizes. Both run level (user 2026-12-12): the supply at Y 580 over the return at Y 470, so the
-  // warm return stays under the cold supply all the way and the two runs never cross
-  // (DECISIONS box-stub-order). The tower ends are openings moved in the main tube (tower: stub
-  // radii, the stub end's distance from the tower axis, the opening's radius): a D80 x 2.5 supply
-  // stub in a D100 opening and a D62 x 3 return stub in a D82 opening, both radial and sized to
-  // the hose and the conduit, so the two openings keep a 19 mm web (Calc/tower-2026-12-12/
-  // main_tube.py); inside, the evolved ducts take the supply up to the manifold and the return
-  // from the tower bottom (fittings/stubs.js holds the same stubs in the chain frame).
+  // Hose (cold supply) and return (air only): box stub height and its site X (0 = the middle of
+  // the box depth, the tower axis plane), tower stub height (on the axis plane), sizes. The loop
+  // is sized as a whole for 120 m3/h (user 2026-12-14; Calc/airflow-2026-12-14/optimize.js): a
+  // DN 125 supply (D127 x 2.5 stub in a D147 opening, as high as the head skirt lets it) and a
+  // DN 100 return (D102 x 2.5 stub in a D122 opening) straight out of the motor space, so the
+  // air sweeps the whole tower from the top down (user: the return from the motor space, the
+  // level runs given up). The warm return stays under the cold supply all the way, at the tower
+  // and at the box (DECISIONS box-stub-order), and the two runs never cross; the return rises
+  // from the tower to the box. Inside, the evolved ducts take the curtain air up to the manifold,
+  // the rest goes into the annulus (fittings/stubs.js holds the same stubs in the chain frame).
   // The box hose stub's axis stands 80 mm from the box mid depth towards the door (x), so the
   // booster stack and the suction path pass in front of the plate; the hose takes the 80 mm in a
-  // flat S. The box hose stub is a PPS bulkhead: coarse M88 x 4 thread through a D89
-  // hole, flange outside on an EPDM gasket, a round PPS nut inside that clamps the booster seat
-  // against the bare wall (user 2026-11-24 draft: no new holes in the box).
+  // flat S. The box hose stub is a PPS bulkhead: coarse M130 x 4 thread through a D131 hole,
+  // flange outside on an EPDM gasket, a round PPS nut inside that clamps the booster seat against
+  // the bare wall.
   const ports = {
     hose: {
-      id: 75, od: 105, stubIn: 37.5, stubOut: 40, flange: 54, boxY: 580, x: 80, towerY: miY(mi.supplyY),
-      tower: { stubIn: 37.5, stubOut: 40, end: 210, hole: 50 },
-      bulkhead: { thread: 'M88 x 4', hole: 89, flangeD: 120, flangeT: 6, nutD: 102, nutT: 12, material: 'PPS' }
+      id: 125, od: 155, stubIn: 61, stubOut: 63.5, flange: 82, boxY: 580, x: 80, towerY: miY(mi.supplyY),
+      tower: { stubIn: 61, stubOut: 63.5, end: 210, hole: 73.5 },
+      bulkhead: { thread: 'M130 x 4', hole: 131, flangeD: 170, flangeT: 6, nutD: 150, nutT: 14, material: 'PPS' }
     },
-    conduit: { id: 56, od: 66, stubIn: 28, stubOut: 31, flange: 43, boxY: 470, x: 0, towerY: miY(mi.returnY), tower: { stubIn: 28, stubOut: 31, end: 210, hole: 41 } }
+    // The return carries air only (DN 100, 130 mm over its insulation); the cables to the tower
+    // run in their own conduit to the cable entry at phi 85 (tower-loop.js).
+    conduit: { id: 100, od: 130, stubIn: 48.5, stubOut: 51, flange: 66, boxY: 430, x: 0, towerY: miY(mi.returnY), tower: { stubIn: 48.5, stubOut: 51, end: 210, hole: 61 } }
   };
   // Stub ends: 30 mm out of the box wall; at the tower each port's own stub end.
   const stubs = { box: box.z0 - 30, tower: { hose: ports.hose.tower.end, conduit: ports.conduit.tower.end } };

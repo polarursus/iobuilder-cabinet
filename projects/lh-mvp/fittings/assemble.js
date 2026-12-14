@@ -1,7 +1,7 @@
 // The air fittings of the lh-mvp tower as printable pieces. The supply side (blue ASA,
 // stationary), from the
 // two-branch design (fittings/out/supply2/<best>) and the manifold of fittings/transfer.js:
-//   supply-y: the supply stub through the main tube's opening (fittings/stubs.js, in to r 150) and the
+//   supply-y: the supply stub through the main tube's opening (fittings/stubs.js, in to r 150), the bulk spout and the
 //     split into the two branches, up to the first joint;
 //   supply-right-<k>, supply-left-<k>: the branches cut where a piece would outgrow the printer,
 //     each joined by a slip joint (spigot 12 mm into a sleeve, 0.3 mm gap, sealed with a bead
@@ -9,7 +9,7 @@
 //     outside into a heat-set insert;
 //   supply-manifold: the manifold with a sleeve for each branch's top under its floor.
 // The head (rotating): the gallery in three pieces with the pane nozzle and the camera branch,
-// its short spout into the ring beside the lens (headPieces); the return collector with its stub (returnPieces, red ASA).
+// its short spout into the ring beside the lens (headPieces); the DN 100 return stub out of the motor space (returnPieces, red ASA).
 // The supply air shows on the Air path layer. Writes fittings/out/assembly/ (GLB,
 // STL, parts.json, holes.json: what Metal Industry drills).
 //   node projects/lh-mvp/fittings/assemble.js [h mm, default 0.6]
@@ -30,6 +30,10 @@ const BORE = 174;
 const CUBE = 280;
 const JOINT = { L: 12, gap: 0.3 };
 const BLUE = '#2f6db5';
+// Bulk spout from the supply stub's bore (chain frame): from inside the bore just behind its
+// inner end, down and in to r 135 below the stub, an oval 90 x 28 mm (radial 28): 1980 mm2, so
+// that 75 m3/h drop about 115 Pa through it (K 1.8), what the curtain path drops at 45 m3/h.
+const BULK = { points: [[0, ST.supply.y - 30, 158], [0, ST.supply.y - 70, 142], [0, ST.supply.y - 100, 135]], a: 45, b: 14, area: 1980, k: 1.8 };
 
 // Arc lengths where a branch is cut after the split at sY: the fewest pieces of equal length
 // whose boxes all fit the printer.
@@ -103,7 +107,11 @@ function build(h) {
   const holes = [];
   const sY = 70;
   const stub = branch({ points: [[0, ST.supply.y, ST.supply.end], [0, ST.supply.y, 180], [0, ST.supply.y, 150]], sections: [{ at: 0, a: ST.supply.rIn, b: ST.supply.rIn, n: 2 }], wall: ST.supply.rOut - ST.supply.rIn, normal: 'up', ends: ['open', 'open'], samples: 4 });
-  const yParts = [stub];
+  // The bulk spout: the rest of the loop's air (75 of the 120 m3/h) leaves the stub's bore
+  // through it down into the annulus; its section is the orifice that keeps the curtain branches
+  // fed (BULK, sized to the curtain path's drop at 45 m3/h).
+  const spout = branch({ points: BULK.points, sections: [{ at: 0, a: BULK.a, b: BULK.b, n: 2 }], wall: 2, normal: 'radial', ends: ['open', 'open'], samples: 8 });
+  const yParts = [stub, spout];
   const tops = [];
   ['right', 'left'].forEach((side) => {
     const full = branch(specs[side]);
@@ -124,10 +132,10 @@ function build(h) {
     const e = full.samples[full.samples.length - 1];
     tops.push(branch({ points: [e.p.map((v, k) => v - e.t[k] * 6), e.p, e.p.map((v, k) => v + e.t[k] * 5)], sections: [{ at: 0, a: e.a, b: e.b, n: e.n }], wall: full.wall, normal: 'radial', ends: ['open', 'open'], samples: 2 }));
   });
-  out.unshift(Object.assign(piece('supply-y', yParts, [], null, null, [], h), { frame: 'stationary', colour: BLUE, material: 'pps-supply', note: `D${2 * ST.supply.rOut} stub through the D${2 * ST.supply.hole} opening (EPDM grommet), split into the two branches` }));
+  out.unshift(Object.assign(piece('supply-y', yParts, [], null, null, [], h), { frame: 'stationary', colour: BLUE, material: 'pps-supply', note: `D${2 * ST.supply.rOut} stub through the D${2 * ST.supply.hole} opening (EPDM grommet), split into the two curtain branches, with the bulk spout (${2 * BULK.a} x ${2 * BULK.b} mm oval, ${BULK.area} mm2) down into the annulus` }));
   // Manifold with the two sleeves: its own solid and cuts, the sleeves' walls added, the
   // sleeves' and the branch ends' air cut through its floor.
-  const gm = X.gridFor([-176, 176, 790, 841.7, -176, 176], h);
+  const gm = X.gridFor([-176, 176, X.MAN.yBot - 22, 841.7, -176, 176], h);
   const sleeves = tops.filter((b, i) => i % 2 === 0);
   const ends = tops.filter((b, i) => i % 2 === 1);
   const fs1 = field(sleeves, { h, grid: gm, blend: 1 });
@@ -236,20 +244,15 @@ function headPieces(h) {
   return { parts: out, holes, design: tag };
 }
 
-// Return (stationary): the collector from the tower bottom with the conduit stub out
-// through the moved return opening (fittings/stubs.js), one piece, a standoff to the bore.
+// Return (stationary): the DN 100 return stub straight out of the motor space through the main
+// tube's D122 opening (fittings/stubs.js), a bell mouth on its inner end inside the lining.
 function returnPieces(h) {
-  const tag = fs.readFileSync(path.join(__dirname, 'out', 'return', 'best.txt'), 'utf8').trim();
-  const genes = JSON.parse(fs.readFileSync(path.join(__dirname, 'out', 'return', tag, 'best.json'), 'utf8')).genes;
-  const parts = P.return.build(P.return.genes.map((g) => genes[g.id]));
-  const br = parts[0].br;
-  const stub = branch({ points: [[0, ST.ret.y, 150], [0, ST.ret.y, 180], [0, ST.ret.y, ST.ret.end]], sections: [{ at: 0, a: ST.ret.rIn, b: ST.ret.rIn, n: 2 }], wall: ST.ret.rOut - ST.ret.rIn, normal: 'up', ends: ['open', 'open'], samples: 4 });
-  const post = postAt(br, br.length * 0.45);
-  const p = piece('return-collector', [br, stub], [], post.fn, null, [post.end], h);
-  return { parts: [Object.assign(p, { frame: 'stationary', colour: '#c0392b', material: 'pps-return', note: `return collector from the tower bottom with its D${2 * ST.ret.rOut} stub out through the D${2 * ST.ret.hole} opening (EPDM grommet)` })], holes: [{ part: 'return-collector', what: 'D4.5 through the main tube, M4 screw from outside into a heat-set insert', y: post.y, phi: post.phi }], design: tag };
+  const stub = branch({ points: [[0, ST.ret.y, 146], [0, ST.ret.y, 158], [0, ST.ret.y, 180], [0, ST.ret.y, ST.ret.end]], sections: [{ at: 0, a: ST.ret.rIn + 8, b: ST.ret.rIn + 8, n: 2 }, { at: 0.2, a: ST.ret.rIn, b: ST.ret.rIn, n: 2 }, { at: 1, a: ST.ret.rIn, b: ST.ret.rIn, n: 2 }], wall: ST.ret.rOut - ST.ret.rIn, normal: 'up', ends: ['open', 'open'], samples: 8 });
+  const p = piece('return-stub', [stub], [], null, null, [], h);
+  return { parts: [Object.assign(p, { frame: 'stationary', colour: '#c0392b', material: 'pps-return', note: `return stub D${2 * ST.ret.rOut} through the D${2 * ST.ret.hole} opening (EPDM grommet) out of the motor space, a bell mouth inside the lining` })], holes: [], design: 'stub' };
 }
 
-module.exports = { build, headPieces, returnPieces };
+module.exports = { build, headPieces, returnPieces, BULK };
 
 if (require.main === module) {
   const h = Number(process.argv[2] || 0.6);

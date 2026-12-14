@@ -15,9 +15,12 @@ Wiring.cabinet = (function () {
   const A = S.ac;
   const hose = S.ports.hose;
   const conduit = S.ports.conduit;
-  // Booster -GQ1: one ebm-papst 3214 J/2H4P, 92 x 92 x 38 mm (ebm-papst data sheet 3214 J/2H4PU,
-  // 2014-11-19), in place of the former Delta pair (user 2026-12-12).
-  const booster = { size: 92, depth: 38 };
+  // Booster -GQ1: one ebm-papst 4114 N/2H8P, 119 x 119 x 38 mm, M4 holes on 104.8 mm (ebm-papst
+  // web data sheet: 24 V, 11 000 1/min, 120 W, 570 m3/h free, 1250 Pa shut-off), for the loop
+  // sized as a whole for 120 m3/h (user 2026-12-14: a bigger fan, Calc/airflow-2026-12-14).
+  const booster = { size: 119, depth: 38, pitch: 104.8 };
+  const BH = booster.size / 2;
+  const BP = booster.pitch / 2;
   // Box lining (user 2026-11-23): closed-cell elastomeric foam, 20 mm on the side walls, the top,
   // the bottom and the door, 10 mm on the back wall behind the mounting plate; fire rated
   // (user 2026-12-12): Kaiflex KKplus s1, EN 13501-1 B-s1,d0. The side walls are
@@ -58,7 +61,7 @@ Wiring.cabinet = (function () {
   // seat plate clamped to the wall by the bulkhead nut, four posts of the seat at the fan's
   // 82.5 mm holes beside the nut, a silicone gasket on the nut face, the fan, a gasket, the
   // filter holder's transition from the fan face to the filter's frame.
-  const STACK = { seat: 6, seatSize: 120, gasket: 2, transition: 35, wall: 2, post: 7 };
+  const STACK = { seat: 6, seatSize: 150, gasket: 2, transition: 35, wall: 2, post: 7 };
   const NUT_X0 = B.w - STACK.seat - BULK.nutT;
   const FAN1_X1 = NUT_X0 - STACK.gasket;
   const FAN1_X0 = FAN1_X1 - booster.depth;
@@ -69,19 +72,19 @@ Wiring.cabinet = (function () {
   // Cold air deflector plates (trial), enclosure boxes [x0, x1, y0, y1, z0, z1] with y up from
   // the box bottom.
   const DEFLECT = [];
-  // Tower return path: a printed foot over the conduit stub low on the right wall (the cables
-  // leave it at its back), an aluminium flex hose straight up the right lining, beside the drive,
-  // the supplies and the booster stack, and a printed head at 690-750 mm over the box bottom open
-  // towards the unit side: the return air comes in under the box top at the right and sweeps
-  // along the top to the unit's intake (DECISIONS box-return-duct), while the conduit stays
-  // under the hose (box-stub-order). The foot's air 64 x 80 mm round the D62 stub, 45 mm under
-  // and over its axis.
+  // Tower return path (air only, 120 m3/h): a printed foot over the DN 100 return stub low on the
+  // right wall, a flat printed duct straight up the right lining in the 46 mm between the drive
+  // and the lining, behind the booster stack and in front of V3, and a printed head at 690-750 mm
+  // over the box bottom open towards the unit side: the return air comes in under the box top at
+  // the right and sweeps along the top to the unit's intake (DECISIONS box-return-duct), while
+  // the return stays under the hose (box-stub-order). The duct's air 42 x 139 mm (about a DN 86).
   const COND_Y = S.encY(conduit.boxY);
-  const RET = { x0: 514, x1: B.w - LINING - 2, head: { y0: B.h - 750, y1: B.h - 690 }, foot: { z0: 168, z1: 248, below: 45, above: 45 }, hose: { d: 63, od: 66, x: 547, z: 190 } };
+  const RET = { x0: 533, x1: B.w - LINING - 2, head: { y0: B.h - 750, y1: B.h - 690 }, foot: { z0: 145, z1: 255, below: 56, above: 56 }, up: { z0: 76, z1: 219 }, wall: 2 };
   // Air boxes (x, y from the top, z) of the printed return fittings.
   const RET_AIR = {
     foot: [RET.x0, RET.x1, COND_Y - RET.foot.above, COND_Y + RET.foot.below, RET.foot.z0, RET.foot.z1],
-    head: [RET.x0, RET.x1, RET.head.y0, RET.head.y1, RET.hose.z - RET.hose.od / 2, RET.hose.z + RET.hose.od / 2]
+    up: [RET.x0, RET.x1, RET.head.y1, COND_Y - RET.foot.above, RET.up.z0, RET.up.z1],
+    head: [RET.x0, RET.x1, RET.head.y0, RET.head.y1, RET.up.z0, RET.up.z1]
   };
   // Booster filter (user 2026-12-13: a cylindrical filter, so it does not throttle the fan):
   // Philips FY0611/30 NanoProtect HEPA (the Air Purifier 600 Series' filter), 166 mm across and
@@ -97,7 +100,7 @@ Wiring.cabinet = (function () {
   // that runs through the bore to a printed end cap with a wing nut. Inside, the air from the
   // bore narrows smoothly to the fan.
   const CYL = { d: 166, len: 154, bore: 100, capT: 5, cap: 172 };
-  const FUN = { plate: 4, wall: 2, coneWall: 3.5, rc: 5, clear: 4, cup: 12, cupWall: 2, gasket: 3, seal: 70, neck: 46, fanOpen: 44 };
+  const FUN = { plate: 4, wall: 2, coneWall: 3.5, rc: 5, clear: 4, cup: 12, cupWall: 2, gasket: 3, seal: 70, neck: 60, fanOpen: 57 };
   FUN.rCup = CYL.d / 2 + 1 + FUN.cupWall;
   const FUN_X1 = FAN1_X0 - STACK.gasket;
   const NECK_X0 = RET.x0 - FUN.clear;
@@ -335,12 +338,12 @@ Wiring.cabinet = (function () {
       // filter.
       encBox('GQ1-seat', 'GQ1 seat (PPS)', [B.w - STACK.seat, B.w], [HOSE_Y - STACK.seatSize / 2, HOSE_Y + STACK.seatSize / 2], [HOSE_Z - STACK.seatSize / 2, HOSE_Z + STACK.seatSize / 2], { where: 'on the bare right wall, clamped by the bulkhead nut', note: `PPS print, ${STACK.seatSize} x ${STACK.seatSize} x ${STACK.seat} mm plate with a D${BULK.hole} hole for the bulkhead` }),
       encBox('hose-nut', 'hose bulkhead nut (PPS)', [NUT_X0, B.w - STACK.seat], [HOSE_Y - BULK.nutD / 2, HOSE_Y + BULK.nutD / 2], [HOSE_Z - BULK.nutD / 2, HOSE_Z + BULK.nutD / 2], { where: 'on the bulkhead thread inside, clamping the booster seat', note: `round PPS nut D${BULK.nutD} x ${BULK.nutT} mm on the ${BULK.thread} thread (square envelope drawn)` }),
-      ...[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([a, b]) => encBox('GQ1-seat', 'GQ1 seat (PPS)', [FAN1_X1, B.w - STACK.seat], [HOSE_Y + a * 41.25 - STACK.post / 2, HOSE_Y + a * 41.25 + STACK.post / 2], [HOSE_Z + b * 41.25 - STACK.post / 2, HOSE_Z + b * 41.25 + STACK.post / 2], { where: 'post of the seat at a fan hole', note: `PPS post ${STACK.post} mm with a heat-set M4 insert, ${B.w - STACK.seat - FAN1_X1} mm tall` })),
-      encBox('GQ1-gasket', 'GQ1 gasket', [FAN1_X1, NUT_X0], [HOSE_Y - 46, HOSE_Y + 46], [HOSE_Z - 46, HOSE_Z + 46], { where: 'between the bulkhead nut and the fan', note: '2 mm silicone gasket' }),
-      encBox('GQ1', 'GQ1 booster', [FAN1_X0, FAN1_X1], [HOSE_Y - 46, HOSE_Y + 46], [HOSE_Z - 46, HOSE_Z + 46], { group: 'cooling', where: 'on the hose stub seat, on four M4 screws through its flange into the seat posts', note: 'ebm-papst 3214 J/2H4P (user 2026-12-12: one fan), 92 x 92 x 38 mm, 24 V, PWM 1-5 kHz and tach; about 50 % PWM (7500 1/min, 12 W) for 34 m3/h, 800 Pa and 285 m3/h at full speed; M4 holes on 82.5 mm' }),
-      encBox('GQ1-gasket', 'GQ1 gasket', [FAN1_X0 - STACK.gasket, FAN1_X0], [HOSE_Y - 46, HOSE_Y + 46], [HOSE_Z - 46, HOSE_Z + 46], { where: 'between the fan and the filter funnel', note: '2 mm silicone gasket' }),
-      encBox('GQ1-funnel', 'GQ1 filter funnel (PC/ABS FR)', [FUN_X0, FUN_X1], round(FUN.rCup).y, round(FUN.rCup).z, { prims: funnelPrims(), profile: FUN_PROFILE, where: 'on the fan inlet face, the filter in its cup', note: `PC/ABS FR V0 print, ${FUN_X1 - FUN_X0} mm long: 92 x 92 x ${FUN.plate} mm plate on the fan face (D${2 * FUN.fanOpen} opening, holes on the fan's 82.5 mm M4 screws), neck ${FUN_X1 - FUN.plate - NECK_X0} mm from the fan's square to D${2 * FUN.neck} (${FUN.clear} mm clear of the return hose), cone ${NECK_X0 - CONE_X0} mm at 45 deg to D${2 * FUN.rCup}, cup ${FUN.cup} mm deep with a D${2 * (FUN.rCup - FUN.cupWall)} bore over the filter's end, a ${FUN.gasket} mm closed-cell foam ring D${2 * FUN.seal}/D${2 * (FUN.rCup - FUN.cupWall)} on the cup floor, a three-spoke spider with an M6 nut for the filter tie rod` }),
-      encBox('GQ1-filter', 'GQ1 booster filter', [CYL_X0, CYL_X1], round(CYL.d / 2).y, round(CYL.d / 2).z, { shape: 'cylinder', axis: 'x', where: 'in the funnel cup, along the box width towards the climate unit', note: `Philips FY0611/30 NanoProtect HEPA filter (Air Purifier 600 Series; user 2026-12-13: cylindrical, so it does not throttle the fan): D${CYL.d} x ${CYL.len} mm (Philips data sheet), bore D${CYL.bore} placeholder (to measure); the loop air to the tower goes in round its mantle; its pressure drop at 34 m3/h is not published (about 30 Pa estimated, to measure)` }),
+      ...[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([a, b]) => encBox('GQ1-seat', 'GQ1 seat (PPS)', [FAN1_X1, B.w - STACK.seat], [HOSE_Y + a * BP - STACK.post / 2, HOSE_Y + a * BP + STACK.post / 2], [HOSE_Z + b * BP - STACK.post / 2, HOSE_Z + b * BP + STACK.post / 2], { where: 'post of the seat at a fan hole', note: `PPS post ${STACK.post} mm with a heat-set M4 insert, ${B.w - STACK.seat - FAN1_X1} mm tall` })),
+      encBox('GQ1-gasket', 'GQ1 gasket', [FAN1_X1, NUT_X0], [HOSE_Y - BH, HOSE_Y + BH], [HOSE_Z - BH, HOSE_Z + BH], { where: 'between the bulkhead nut and the fan', note: '2 mm silicone gasket' }),
+      encBox('GQ1', 'GQ1 booster', [FAN1_X0, FAN1_X1], [HOSE_Y - BH, HOSE_Y + BH], [HOSE_Z - BH, HOSE_Z + BH], { group: 'cooling', where: 'on the hose stub seat, on four M4 screws through its flange into the seat posts', note: 'ebm-papst 4114 N/2H8P (user 2026-12-14: a bigger fan for 120 m3/h), 119 x 119 x 38 mm, 24 V (16-30 V), PWM and tach, 470 uF across its supply leads (data sheet); 1250 Pa shut-off and 570 m3/h free at full speed (11 000 1/min, 120 W); about 60 % speed (about 25 W) for 120 m3/h; L10 55 000 h at 40 C; M4 holes on 104.8 mm' }),
+      encBox('GQ1-gasket', 'GQ1 gasket', [FAN1_X0 - STACK.gasket, FAN1_X0], [HOSE_Y - BH, HOSE_Y + BH], [HOSE_Z - BH, HOSE_Z + BH], { where: 'between the fan and the filter funnel', note: '2 mm silicone gasket' }),
+      encBox('GQ1-funnel', 'GQ1 filter funnel (PC/ABS FR)', [FUN_X0, FUN_X1], round(FUN.rCup).y, round(FUN.rCup).z, { prims: funnelPrims(), profile: FUN_PROFILE, where: 'on the fan inlet face, the filter in its cup', note: `PC/ABS FR V0 print, ${FUN_X1 - FUN_X0} mm long: ${booster.size} x ${booster.size} x ${FUN.plate} mm plate on the fan face (D${2 * FUN.fanOpen} opening, holes on the fan's ${booster.pitch} mm M4 screws), neck ${FUN_X1 - FUN.plate - NECK_X0} mm from the fan's square to D${2 * FUN.neck} (${FUN.clear} mm clear of the return duct), cone ${NECK_X0 - CONE_X0} mm at 45 deg to D${2 * FUN.rCup}, cup ${FUN.cup} mm deep with a D${2 * (FUN.rCup - FUN.cupWall)} bore over the filter's end, a ${FUN.gasket} mm closed-cell foam ring D${2 * FUN.seal}/D${2 * (FUN.rCup - FUN.cupWall)} on the cup floor, a three-spoke spider with an M6 nut for the filter tie rod` }),
+      encBox('GQ1-filter', 'GQ1 booster filter', [CYL_X0, CYL_X1], round(CYL.d / 2).y, round(CYL.d / 2).z, { shape: 'cylinder', axis: 'x', where: 'in the funnel cup, along the box width towards the climate unit', note: `Philips FY0611/30 NanoProtect HEPA filter (Air Purifier 600 Series; user 2026-12-13: cylindrical, so it does not throttle the fan): D${CYL.d} x ${CYL.len} mm (Philips data sheet), bore D${CYL.bore} placeholder (to measure); the loop air to the tower goes in round its mantle; its pressure drop is not published (about 30 Pa at 34 m3/h estimated, so about 105 Pa at the 120 m3/h of the loop sized in 2026-12-14; to measure; at 3.5 times the old flow it loads about 3.5 times faster)` }),
       encBox('GQ1-cap', 'GQ1 filter end cap (PC/ABS FR)', [CAP_X0, CYL_X0], round(CYL.cap / 2).y, round(CYL.cap / 2).z, { shape: 'cylinder', axis: 'x', where: 'on the free end of the filter', note: `PC/ABS FR V0 print: D${CYL.cap} x ${CYL.capT} mm disc with a foam gasket ring, held by the M6 A2 tie rod through the filter bore and a wing nut (tool-free filter change from the door side)` }),
       {
         ref: 'BT6', label: 'BT6 NTC1', group: 'field', x: 325, y: 48, w: 8, h: 8, d: 20, raise: 60,
@@ -388,9 +391,9 @@ Wiring.cabinet = (function () {
       // Hose bulkhead: the D89 hole in the wall, the threaded body from the nut out to the hose, and
       // the flange outside on its EPDM gasket.
       { ref: 'hose-hole', label: 'hose bulkhead hole', tag: `D${BULK.hole}`, wall: 'right', round: true, z: HOSE_Z - BULK.hole / 2, y: HOSE_Y - BULK.hole / 2, w: BULK.hole, h: BULK.hole, in: 0, out: 1.5, note: `D${BULK.hole} hole in the right wall for the ${BULK.thread} bulkhead (site.js)` },
-      { ref: 'hose-flange', label: 'air hose bulkhead (PPS)', tag: BULK.thread, wall: 'right', round: true, z: HOSE_Z - 44, y: HOSE_Y - 44, w: 88, h: 88, in: STACK.seat + BULK.nutT, out: B.z0 - S.stubs.box, note: `PPS bulkhead ${BULK.thread} for the ${hose.id} / ${hose.od} mm hose at Y ${hose.boxY} (site.js): through the seat and the nut inside, ${B.z0 - S.stubs.box} mm out to the hose` },
+      { ref: 'hose-flange', label: 'air hose bulkhead (PPS)', tag: BULK.thread, wall: 'right', round: true, z: HOSE_Z - (BULK.hole - 1) / 2, y: HOSE_Y - (BULK.hole - 1) / 2, w: BULK.hole - 1, h: BULK.hole - 1, in: STACK.seat + BULK.nutT, out: B.z0 - S.stubs.box, note: `PPS bulkhead ${BULK.thread} for the ${hose.id} / ${hose.od} mm hose at Y ${hose.boxY} (site.js): through the seat and the nut inside, ${B.z0 - S.stubs.box} mm out to the hose` },
       { ref: 'hose-bulkhead-flange', label: 'hose bulkhead flange', tag: `D${BULK.flangeD}`, wall: 'right', round: true, z: HOSE_Z - BULK.flangeD / 2, y: HOSE_Y - BULK.flangeD / 2, w: BULK.flangeD, h: BULK.flangeD, in: 0, out: BULK.flangeT, note: `PPS flange D${BULK.flangeD} x ${BULK.flangeT} mm outside on an EPDM gasket` },
-      stub('conduit-flange', conduit, 'conduit stub', 'cables and return air', 46),
+      stub('conduit-flange', conduit, 'return stub', 'return air', 46),
       // EMC bond of the tower cables at the conduit entry: the tinned copper braid sleeve over the
       // signal bundle is clamped 360 deg on bare wall metal behind the return duct's foot, where
       // the cables leave it, and the earth stud -XE2 under the clamp takes PE from -XE1 and the
@@ -450,13 +453,13 @@ Wiring.cabinet = (function () {
       // into the box, over it the intake takes the warm air from the top.
       { ref: 'cold-baffle', title: 'cold air baffle (PC/ABS FR print)', x: LINING, y: B.h - 545, w: BAFFLE_W, h: 5, z: 80, d: 246, note: '5 mm plate from the left lining 150 mm into the box at 540..545 mm over the box bottom, between the cold outlet (top 528) and the intake (bottom 578); (the layout study found the box much warmer round -KF2 without it)' },
       ...DEFLECT.map((b, i) => ({ ref: `cold-deflector-${i + 1}`, solid: true, title: 'cold air deflector (trial)', x: b[0], y: B.h - b[3], w: b[1] - b[0], h: b[3] - b[2], z: b[4], d: b[5] - b[4], note: 'plate that leads the unit\'s cold air to the booster filter (trial)' })),
-      { ref: 'ret-duct-foot', solid: true, title: 'tower return foot (PC/ABS FR print)', x: RET_AIR.foot[0], y: RET_AIR.foot[2], w: RET_AIR.foot[1] - RET_AIR.foot[0], h: RET_AIR.foot[3] - RET_AIR.foot[2], z: RET_AIR.foot[4], d: RET_AIR.foot[5] - RET_AIR.foot[4], note: `boot over the conduit stub through the right lining, its air ${RET.x1 - RET.x0} x ${RET.foot.z1 - RET.foot.z0} mm; the tower cables leave it through a split foam grommet in its back face into V3 and D6 (placeholder); a D${RET.hose.d} spigot on its top; screwed to the stub flange` },
-      { ref: 'ret-duct-top', solid: true, title: 'tower return head (PC/ABS FR print)', x: RET_AIR.head[0], y: RET_AIR.head[2], w: RET_AIR.head[1] - RET_AIR.head[0], h: RET_AIR.head[3] - RET_AIR.head[2], z: RET_AIR.head[4], d: RET_AIR.head[5] - RET_AIR.head[4], note: `closed at the top, a D${RET.hose.d} spigot below, open over its ${RET.head.y1 - RET.head.y0} mm height towards the unit side: the return air blows along the top, over -KF5, -KF1 and -KF2, to the unit's intake` }
+      { ref: 'ret-duct-foot', solid: true, title: 'tower return foot (PC/ABS FR print)', x: RET_AIR.foot[0], y: RET_AIR.foot[2], w: RET_AIR.foot[1] - RET_AIR.foot[0], h: RET_AIR.foot[3] - RET_AIR.foot[2], z: RET_AIR.foot[4], d: RET_AIR.foot[5] - RET_AIR.foot[4], note: `boot over the DN 100 return stub through the right lining, its air ${RET.x1 - RET.x0} x ${RET.foot.z1 - RET.foot.z0} mm, open into the flat duct above; screwed to the stub flange` },
+      { ref: 'ret-duct-up', solid: true, title: 'tower return duct (PC/ABS FR print)', x: RET_AIR.up[0], y: RET_AIR.up[2], w: RET_AIR.up[1] - RET_AIR.up[0], h: RET_AIR.up[3] - RET_AIR.up[2], z: RET_AIR.up[4], d: RET_AIR.up[5] - RET_AIR.up[4], note: `flat duct ${RET.x1 - RET.x0} x ${RET.up.z1 - RET.up.z0} mm (${RET.wall} mm walls) straight up the right lining from the foot to the head, ${RET_AIR.up[3] - RET_AIR.up[2]} mm, in pieces with slip joints; between the drive and the lining, behind the booster stack, in front of V3` },
+      { ref: 'ret-duct-top', solid: true, title: 'tower return head (PC/ABS FR print)', x: RET_AIR.head[0], y: RET_AIR.head[2], w: RET_AIR.head[1] - RET_AIR.head[0], h: RET_AIR.head[3] - RET_AIR.head[2], z: RET_AIR.head[4], d: RET_AIR.head[5] - RET_AIR.head[4], note: `closed at the top, the flat duct below, open over its ${RET.head.y1 - RET.head.y0} mm height towards the unit side: the return air blows along the top, over -KF5, -KF1 and -KF2, to the unit's intake` }
     ],
     // Flexible aluminium ventilation hose (semi-rigid, non-combustible), clamped on the printed
     // spigots with worm-drive clips; not insulated inside the box (user 2026-12-12).
     hoses: [
-      { ref: 'ret-hose', title: 'tower return hose, aluminium flex D63', d: RET.hose.d, od: RET.hose.od, bend: 60, material: 'aluminium', fill: '#c9ced3', path: [[RET.hose.x, RET_AIR.foot[2], RET.hose.z], [RET.hose.x, RET_AIR.head[3], RET.hose.z]], note: `D${RET.hose.d} straight up the right lining from the foot to the head, ${RET_AIR.foot[2] - RET_AIR.head[3]} mm; between -KF5 and the drive behind it and the booster stack in front` }
     ],
 
     // Lining pieces (engine/cabinet3d.js layoutAir), enclosure coordinates. The cut-outs round

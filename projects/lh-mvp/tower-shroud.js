@@ -24,7 +24,7 @@ window.Wiring = window.Wiring || {};
 // outline is a circle r 68.7 about x -0.8, z -2.5 (the beam reflected towards -z: a circle r 68.7
 // about x -0.8, y 1056.6), the face up to 1 mm proud of the plane at the edge. Everything under the
 // mirror stays 2.8 mm (2 mm normal) under the plane: 1 to 3 mm from the scanned face. The window
-// (Calc/window-2026-12-11/window_block.py): the clamp frame's aperture 160 x 160 mm, R4 corners,
+// (Calc/window-2026-12-14/window_block.py): the clamp frame's aperture 160 x 160 mm, R4 corners,
 // about x 0, y 1056.7, its inner face at z -162.5. Lens front from the scan: r 83.4 at Y 964..968,
 // the hood bayonet r 80.8 up to Y 982. Mount 3's rib passes the lens at r 86 on the mirror side.
 Wiring.towerShroud = (function () {

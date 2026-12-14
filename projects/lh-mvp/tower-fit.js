@@ -97,7 +97,7 @@ Wiring.siteParts.fit = (function () {
     ...[['supply', S.ports.hose, 'pps-supply', blue], ['return', rp, 'pps-return', '#c0504d']].map(([name, port, mat, col]) => [name, port, port.tower.hole, port.tower.stubOut, mat, col]).map(([name, port, hole, stub, mat, col]) => ({
       id: `fit-${name}-seal`, group: 'tower', moves: 'stationary', material: mat, colour: col, kicker: 'Fitted into the new tower',
       label: `${name === 'supply' ? 'Supply' : 'Return'} opening D${2 * hole} filled and sealed round its D${2 * stub} stub`,
-      dims: `EPDM grommet D${2 * stub}/D${2 * hole} through the 10 mm wall and a printed saddle flange 3 mm on the tube round it (${2 * hole + 40} mm; the two flanges are one print, the openings 19 mm apart), at Y ${port.towerY}; sizes are placeholders`,
+      dims: `EPDM grommet D${2 * stub}/D${2 * hole} through the 10 mm wall and a printed saddle flange 3 mm on the tube round it (${2 * hole + 40} mm), at Y ${port.towerY}; sizes are placeholders`,
       prims: [
         { pipe: { rIn: stub, rOut: hole, a: [0, port.towerY, 172], b: [0, port.towerY, 186], material: 'epdm' } },
         { ring: { rIn: S.mi.tubeR, rOut: S.mi.tubeR + 3, y0: port.towerY - hole - 20, y1: port.towerY + hole + 20, phi: [-26, 52], cuts: [{ y0: port.towerY - stub, y1: port.towerY + stub, gap: [-16, 16] }] } }
@@ -112,11 +112,19 @@ Wiring.siteParts.fit = (function () {
     {
       id: 'fit-lining-tube', group: 'tower', moves: 'stationary', material: 'foam-black', colour: '#2c2e31', kicker: 'Lining',
       label: 'Main tube lining, 19 mm self-adhesive rubber foam',
-      dims: `r 155..174, ${Y(243.7, 278.7)} under the cable buffer and ${Y(318.7, 798.7)} over it up to the manifold; cut out round the return collector's stub (+-25 deg, ${Y(593.7, 703.7)}) and round the supply stub and its split (+-45 deg, ${Y(710.7, 798.7)}); about 0.5 m2`,
+      dims: `r 155..174, ${Y(243.7, 798.7)} up to the manifold; cut out round the return stub in the motor space (+-25 deg, ${Y(246, 372)}) and round the supply stub, its split and the bulk spout (+-45 deg, ${Y(655, 798.7)})`,
       prims: [
-        { ring: { rIn: 155, rOut: 174, y0: yn(243.7), y1: yn(278.7) } },
-        { ring: { rIn: 155, rOut: 174, y0: yn(318.7), y1: yn(798.7), cuts: [{ y0: yn(593.7), y1: yn(703.7), gap: [-25, 25] }, { y0: yn(710.7), y1: yn(798.7), gap: [-45, 45] }] } }
+        { ring: { rIn: 155, rOut: 174, y0: yn(243.7), y1: yn(798.7), cuts: [{ y0: yn(246), y1: yn(372), gap: [-25, 25] }, { y0: yn(655), y1: yn(798.7), gap: [-45, 45] }] } }
       ]
+    },
+    // Annulus baffle (user 2026-12-14: the air swept through the whole tower): the air the bulk
+    // spout blows into the upper annulus gets under it only through the rotating tube's window
+    // row round the a9 III (chain 440..550), across the camera body.
+    {
+      id: 'fit-annulus-baffle', group: 'tower', moves: 'stationary', material: 'stainless', colour: '#c9ced3', kicker: 'Fitted into the new tower',
+      label: 'Annulus baffle ring, 1.5 mm stainless (laser cut)',
+      dims: `r 106..155 at ${Y(495, 496.5)}, between the halves of the rotating tube's window row; a 4.5 mm running gap to the tube; on three bent sheet brackets screwed through the main tube (placeholder)`,
+      prims: [{ ring: { rIn: 106, rOut: 155, y0: yn(495), y1: yn(496.5) } }]
     },
     {
       id: 'fit-lining-head', group: 'head', moves: 'rotating', material: 'foam-black', colour: '#2c2e31', kicker: 'Lining',
@@ -203,10 +211,10 @@ Wiring.siteParts.fit = (function () {
       });
     });
   }
-  // The recessed window (user 2026-12-11; ~/Documents/LH/Engineering/MVP/Calc/window-2026-12-11/
+  // The recessed window (user 2026-12-11; ~/Documents/LH/Engineering/MVP/Calc/window-2026-12-14/
   // window_block.py): the pane 30 mm behind the head tube's outer surface in a CNC-machined
   // 6082 block screwed into a smaller opening of the tube, a clamp frame whose relieved bottom
-  // bar forms the curtain slot (160 x 7 mm); it replaces the folded frame, the seat plate and
+  // bar forms the curtain slot (160 x 9 mm, widened 2026-12-14); it replaces the folded frame, the seat plate and
   // the pane of the MI file.
   const WIN = 'TOWER_WINDOW';
   const winPart = (id, extra) => Object.assign({ id, group: 'head', moves: 'rotating', lift: P.dz, kicker: 'Recessed window', model: { file: `${WIN}/${id}.glb` } }, extra);

@@ -96,18 +96,19 @@ const supply = {
 
 // ---------------------------------------------------------------------------------------------
 // Supply in two branches: from the stub one riser each way round the annulus, each with half
-// the flow, into the two ends of the manifold under the housing (fittings/transfer.js: phi
-// 121..239, floor at Y 811.7), entering its floor at phi 128 and 232. The branches mirror each
-// other about phi 0; both are checked against the space.
+// the curtain flow, into the two ends of the manifold under the housing (fittings/transfer.js:
+// phi 121..239, floor at Y 800), entering its floor at phi 128 and 232. The branches mirror each
+// other about phi 0; both are checked against the space. The stub's Y also has the bulk opening
+// in its floor (the rest of the loop's air into the annulus, fittings/assemble.js).
 const supply2 = {
   id: 'supply2', frame: 'stationary',
   genes: [
     { id: 'f1', lo: 0.1, hi: 0.9 }, { id: 'f2', lo: 0.1, hi: 0.9 },
-    { id: 'y1', lo: 745, hi: 800 }, { id: 'y2', lo: 745, hi: 800 },
+    { id: 'y1', lo: 720, hi: 790 }, { id: 'y2', lo: 720, hi: 790 },
     { id: 'r1', lo: 118, hi: 145 }, { id: 'r2', lo: 118, hi: 145 },
-    { id: 'a1', lo: 12, hi: 48 }, { id: 'b1', lo: 6, hi: 16 }, { id: 'n1', lo: 1.1, hi: 4 },
-    { id: 'a2', lo: 12, hi: 48 }, { id: 'b2', lo: 6, hi: 16 }, { id: 'n2', lo: 1.1, hi: 4 },
-    { id: 'a3', lo: 10, hi: 30 }, { id: 'b3', lo: 6, hi: 12 }, { id: 'n3', lo: 1.1, hi: 4 },
+    { id: 'a1', lo: 12, hi: 60 }, { id: 'b1', lo: 6, hi: 20 }, { id: 'n1', lo: 1.1, hi: 4 },
+    { id: 'a2', lo: 12, hi: 60 }, { id: 'b2', lo: 6, hi: 20 }, { id: 'n2', lo: 1.1, hi: 4 },
+    { id: 'a3', lo: 10, hi: 40 }, { id: 'b3', lo: 6, hi: 16 }, { id: 'n3', lo: 1.1, hi: 4 },
     { id: 'rEnd', lo: 140, hi: 152 }
   ],
   // The two branches' specs (s = 1 right, -1 left).
@@ -120,11 +121,11 @@ const supply2 = {
       const points = [
         cyl(174, 0, ST.supply.y), cyl(150, 0, ST.supply.y), cyl(140, s * 14, ST.supply.y + 6.3),
         cyl(g.r1, s * f1 * PE, y1), cyl(g.r2, s * f2 * PE, y2),
-        cyl(g.rEnd, s * (PE - 3), 796), cyl(g.rEnd, s * PE, 812)
+        cyl(g.rEnd, s * (PE - 3), 786), cyl(g.rEnd, s * PE, 800)
       ];
       return {
         points, wall: PRINT.wall, normal: 'radial', ends: ['open', 'open'], samples: 12,
-        sections: [{ at: 0, a: ST.supply.rIn, b: ST.supply.rIn, n: 2 }, { at: 12 / 320, a: ST.supply.rIn, b: ST.supply.rIn, n: 2 }, { at: 0.08, a: g.a1, b: g.b1, n: g.n1 }, { at: 0.5, a: g.a2, b: g.b2, n: g.n2 }, { at: 0.92, a: g.a3, b: g.b3, n: g.n3 }, { at: 1, a: g.a3, b: g.b3, n: g.n3 }]
+        sections: [{ at: 0, a: ST.supply.rIn, b: ST.supply.rIn, n: 2 }, { at: 12 / 300, a: ST.supply.rIn, b: ST.supply.rIn, n: 2 }, { at: 0.08, a: g.a1, b: g.b1, n: g.n1 }, { at: 0.5, a: g.a2, b: g.b2, n: g.n2 }, { at: 0.92, a: g.a3, b: g.b3, n: g.n3 }, { at: 1, a: g.a3, b: g.b3, n: g.n3 }]
       };
     };
     return { right: side(1), left: side(-1) };
@@ -165,8 +166,8 @@ const head = {
   id: 'head', frame: 'rotating',
   genes: [
     { id: 'rg', lo: 146, hi: 166 }, { id: 'bg', lo: 9, hi: 18 },
-    { id: 'ag0', lo: 6, hi: 22 }, { id: 'ag1', lo: 6, hi: 22 }, { id: 'ag2', lo: 6, hi: 30 },
-    { id: 'a0', lo: 15, hi: 60 }, { id: 'b0', lo: 8, hi: 20 },
+    { id: 'ag0', lo: 6, hi: 30 }, { id: 'ag1', lo: 6, hi: 30 }, { id: 'ag2', lo: 6, hi: 34 },
+    { id: 'a0', lo: 15, hi: 75 }, { id: 'b0', lo: 8, hi: 24 },
     { id: 'ys', lo: 952, hi: 966 }, { id: 'zs', lo: -204, hi: -190 }, { id: 'w', lo: 100, hi: 167 }, { id: 't', lo: 6, hi: 14 },
     { id: 'phc', lo: 40, hi: 320 }, { id: 'd1', lo: -40, hi: 40 }, { id: 'd2', lo: -40, hi: 40 }, { id: 'd4', lo: -40, hi: 40 },
     { id: 'yo', lo: 815, hi: 850 }, { id: 'ac', lo: 30, hi: 45 }, { id: 'bc', lo: 4, hi: 6.5 }, { id: 'nc', lo: 2, hi: 6 }

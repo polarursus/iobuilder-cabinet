@@ -30,19 +30,20 @@ const FLOOR_KID = [[29.7, 78], [79.7, 128], [129.7, 178], [182, 230.3], [232, 28
 const HOUSING_Y = 838.7;
 const FLOOR_Y = 881.7;
 const GASKET = 2;
-// The window block's inlet port (Calc/window-2026-12-11/window_block.py: PORT, the block's
-// bottom face at YC - 110): u +-65, w 175..187; the nozzle's flange (4 mm, two M4 at u +-78)
-// on a 1 mm gasket under it.
-const WINDOW = { port: { u: 65, w0: 175, w1: 187, y: 946.7 }, gasket: 1, flange: { u: 86, w0: 168, w1: 194, r: 200, t: 4, screws: [-78, 78] } };
+// The window block's inlet port (Calc/window-2026-12-14/window_block.py: PORT, the block's
+// bottom face at YC - 110): u +-75, w 175..187 (widened for the 45 m3/h curtain, user
+// 2026-12-14); the nozzle's flange (4 mm, two M4 at u +-88) on a 1 mm gasket under it.
+const WINDOW = { port: { u: 75, w0: 175, w1: 187, y: 946.7 }, gasket: 1, flange: { u: 96, w0: 168, w1: 194, r: 200, t: 4, screws: [-88, 88] } };
 const FLANGE = 3;
 const WALL = 2;
 const R = { in: 133, out: 170 };
 const SCREW = 2.25;
 const kidneyWin = (span, grow, y0, y1) => F.kidney(K.rc, K.w + 2 * grow, span[0] + endOff, span[1] - endOff, y0, y1);
 
-// Manifold: channel air r 135..168, Y 813.7..833.7, phi 123..237; flange 833.7..836.7 with the
-// windows, 2 mm gasket up to the housing; tabs at both ends and a boss at the bridge.
-const MAN = { phi: [121, 239], yBot: 811.7, airBot: 813.7, flangeBot: HOUSING_Y - GASKET - FLANGE, flangeTop: HOUSING_Y - GASKET };
+// Manifold: channel air r 135..168, Y 802..833.7, phi 123..237 (its floor as low as the lining's
+// top at 798.7 lets it, for the 45 m3/h curtain); flange 833.7..836.7 with the windows, 2 mm
+// gasket up to the housing; tabs at both ends and a boss at the bridge.
+const MAN = { phi: [121, 239], yBot: 800, airBot: 802, flangeBot: HOUSING_Y - GASKET - FLANGE, flangeTop: HOUSING_Y - GASKET };
 const MAN_SCREWS = [[152, 116], [152, 244], [166, 180]];
 function manifold() {
   const { phi, yBot, flangeBot, flangeTop } = MAN;
@@ -70,10 +71,10 @@ function manifoldGasket() {
 }
 
 // Gallery: flange 883.7..886.7 with the six windows on the gasket; channel air r 135..168 from
-// the flange up H(phi) (14 at the ends, 24 at the window), phi 24..336; tabs at both ends,
-// bosses at two bridges near the outer wall.
+// the flange up H(phi) (22 at the ends, 32 at the window, for the 45 m3/h curtain), phi 24..336;
+// tabs at both ends, bosses at two bridges near the outer wall.
 const GAL = { phi: [24, 336], flangeBot: FLOOR_Y + GASKET, flangeTop: FLOOR_Y + GASKET + FLANGE };
-const H = (phi) => 14 + 10 * Math.max(0, 1 - Math.abs(phi - 180) / 156);
+const H = (phi) => 22 + 10 * Math.max(0, 1 - Math.abs(phi - 180) / 156);
 // End tabs, then bosses at the head floor's kidney bridges (79, 281; 129 and 231 also clamp the
 // gallery's joints, so the window piece is held at both ends; the bridge at 180 lies under the
 // pane nozzle).
@@ -127,12 +128,12 @@ function headBranches(genes) {
   const g = genes;
   const top = GAL.flangeTop + H(180);
   // The pane nozzle: from the gallery's roof at the window up to the window block's inlet port
-  // (u +-65, w 175..187 in its bottom face at Y 946.7, fittings/../Calc/window-2026-12-11), where
+  // (u +-75, w 175..187 in its bottom face at Y 946.7, Calc/window-2026-12-14), where
   // its flange seals on a 1 mm gasket.
   const nozzle = branch({
     points: [cyl(151.5, 180, top - 6), cyl(151.5, 180, top + 6), [0, WINDOW.port.y - 18, -(WINDOW.port.w0 + WINDOW.port.w1) / 2], [0, WINDOW.port.y - 1 - WINDOW.gasket, -(WINDOW.port.w0 + WINDOW.port.w1) / 2]],
     wall: WALL, across: [1, 0, 0], ends: ['open', 'open'], samples: 16,
-    sections: [{ at: 0, a: 40, b: 13, n: 3 }, { at: 0.3, a: 40, b: 13, n: 3 }, { at: 0.85, a: WINDOW.port.u - 2, b: (WINDOW.port.w1 - WINDOW.port.w0) / 2 - 1, n: 6 }, { at: 1, a: WINDOW.port.u - 2, b: (WINDOW.port.w1 - WINDOW.port.w0) / 2 - 1, n: 6 }]
+    sections: [{ at: 0, a: 48, b: 15, n: 3 }, { at: 0.3, a: 48, b: 15, n: 3 }, { at: 0.85, a: WINDOW.port.u - 2, b: (WINDOW.port.w1 - WINDOW.port.w0) / 2 - 1, n: 6 }, { at: 1, a: WINDOW.port.u - 2, b: (WINDOW.port.w1 - WINDOW.port.w0) / 2 - 1, n: 6 }]
   });
   const pc = g.phc;
   const cameraSpec = ({
@@ -157,7 +158,7 @@ function build(h, genes) {
     parts.push({ id, mesh: m, colour, frame, material, note });
   };
   // Manifold and its gasket (stationary).
-  const gm = gridFor([-176, 176, 806, HOUSING_Y + 3, -176, 176], h);
+  const gm = gridFor([-176, 176, MAN.yBot - 6, HOUSING_Y + 3, -176, 176], h);
   mesh('xfer-manifold', F.sample(manifold(), gm, ring(118, 176)), gm, '#2f6db5', 'stationary', 'pps-supply', 'manifold under the bearing housing');
   mesh('xfer-manifold-gasket', F.sample(manifoldGasket(), gm, ring(118, 176)), gm, '#2c2e31', 'stationary', 'foam-black', 'EPDM gasket 2 mm');
   // Gallery with the nozzle and the top of the camera branch (rotating), cut 2.3 mm over the
@@ -187,7 +188,7 @@ function build(h, genes) {
     return Math.max(R.in + WALL - r, r - (R.out - WALL), MAN.airBot - y, y - MAN.flangeBot, F.arcSigned(p, MAN.phi[0] + 1, MAN.phi[1] - 1, r));
   };
   const airS = F.union(manAir, ...HOUSING_KID.map((s) => kidneyWin(s, 0, MAN.flangeBot - 0.1, FLOOR_Y - 8)));
-  const ga = gridFor([-176, 176, 812, FLOOR_Y - 8, -176, 176], h);
+  const ga = gridFor([-176, 176, MAN.airBot - 2, FLOOR_Y - 8, -176, 176], h);
   mesh('xfer-air-stationary', F.sample(airS, ga, ring(118, 176)), ga, '#7fb8ec', 'stationary', 'air-supply', 'the supply air through the manifold and the housing kidneys');
   const airR = F.union(galleryAir(), ...FLOOR_KID.map((s) => kidneyWin(s, 0, FLOOR_Y - 8, GAL.flangeTop + 0.1)));
   const gr = gridFor([-176, 176, FLOOR_Y - 8, 975, -216, 176], h);
