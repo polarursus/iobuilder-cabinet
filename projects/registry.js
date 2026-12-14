@@ -42,6 +42,7 @@ Wiring.projectRegistry = {
         }
       ],
       "sim": { "config": "tower-sim.js", "dir": "projects/lh-mvp/sim" },
+      "step": { "frame": [0, 0, 1, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 358.9, 0, 1], "note": "tools/design-step.js output frame from the tower chain frame: the Metal Industry SW-MI-00024678 file frame (x = chain z, y = 358.9 - chain y, z = chain x)" },
       "checks": ["schematic"]
     }
   ]

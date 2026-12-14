@@ -98,6 +98,11 @@ if (require.main === module) {
   const r = AS.build(h);
   [AS.headPieces(h), AS.returnPieces(h)].forEach((q) => r.parts.push(...q.parts));
   const pieces = r.parts.filter((p) => p.brep).map(recipe);
+  // The gaskets under the manifold and over the head floor (fittings/transfer.js).
+  const X = require('./transfer.js');
+  [['xfer-manifold-gasket', X.manifoldGasket(), 'stationary'], ['xfer-gallery-gasket', X.galleryGasket(), 'rotating']].forEach(([id, fn, frame]) => {
+    pieces.push({ id, frame, material: 'foam-black', note: 'EPDM gasket 2 mm', add: [fn.csg], sub: [] });
+  });
   const text = JSON.stringify({ frame: 'chain', design: r.design, pieces });
   if (text.includes('"opaque"')) throw new Error('a piece has a part without a construction record');
   const dir = path.join(__dirname, 'out', 'brep');
