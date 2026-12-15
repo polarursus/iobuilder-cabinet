@@ -21,7 +21,7 @@ Wiring.projectParts = {
     KF5: 'asrock-iep-6020e-5g',
     KF2: 'iobuilder-kf2-rev03',
     TF1: 'teltonika-rutc50',
-    QB1: 'schneider-acti9-isw-2p-40a',
+    QB1: 'schneider-vario-vcf0-door',
     FA1: 'schneider-acti9-iprd20-1pn',
     PG1: 'eastron-sdm120-modbus',
     EC1: 'seifert-oc-5708-570801201',

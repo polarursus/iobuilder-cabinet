@@ -45,9 +45,9 @@ Wiring.data = {
       ]
     },
     {
-      id: 'QB1', name: 'Main switch', type: '2-pole load-break switch, lockable in the off position (EN 60204-1 5.3)', group: 'protection',
+      id: 'QB1', name: 'Main switch', type: '3-pole 25 A switch-disconnector through the box door (L and N switched, the third pole free), red / yellow handle, lockable in the off position (EN 60204-1 5.3)', group: 'protection', location: 'door',
       x: 470, y: 80, w: 190, h: 165,
-      part: 'Schneider Acti9 iSW A9S65240 (2P 40 A) with the padlock adaptor A9A26970 (user 2026-11-25)', source: 'supply disconnecting device; handle lockable with a padlock', state: 'planned',
+      part: 'Schneider TeSys Vario VCF0 (user 2026-12-15: a main switch on the electric cabinet, operated and locked from outside)', source: 'supply disconnecting device; handle lockable with 1 to 3 padlocks; 25 A, 20 A enclosed, over the 14.2 A of every load at once', state: 'planned',
       pins: [
         { id: '1', side: 'l', at: 90, label: '1 (L)' },
         { id: '3', side: 'l', at: 115, label: '3 (N)' },
@@ -285,7 +285,7 @@ Wiring.data = {
     {
       id: 'EC1', name: 'Climate unit', type: 'Seifert 570801201 (OC 5708-230V, Compact Outdoor) wall-mounted unit on the side wall facing away from the tower; R513A (GWP 630, 267 g), from stock made in 2026 (to confirm in writing)', group: 'cooling', location: 'wall',
       x: 1580, y: 640, w: 190, h: 190,
-      part: 'Seifert 570801201: OC 5708-230V with the 400 W enclosure heater and the aluminium filter, mild steel powder coated RAL 7035', source: 'datasheet and manual 570801201 V7 (2026-12-10): 750/830 W at L35L35, 650/695 W at L35L50, heater 400 W, 165 m3/h on the box side, 830 x 304 x 270 mm (H x W x D), 30 kg, IP56 / Type 12, 3, 3R, 4, -40 to +55 C, 230 V 50/60 Hz, 2.3 A at L35L35, 5.3 A starting, 3.7 A max, 470 W nominal; RS-485 Modbus RTU (19200 8E1, address 1, table RDTG2001) on -KF2 bus 3 after -PG1; own MCB -FC4 (type D or K); alarm changeover contact to -KF2 DI1; door contact input (bridged); condensate evaporation; cold air to the camera tower through a duct and a hose', state: 'planned',
+      part: 'Seifert 570801201: OC 5708-230V with the 400 W enclosure heater and the aluminium filter, mild steel powder coated RAL 7035', source: 'datasheet and manual 570801201 V7 (2026-12-10): 750/830 W at L35L35, 650/695 W at L35L50, heater 400 W, 165 m3/h on the box side, 830 x 304 x 270 mm (H x W x D), 30 kg, IP56 / Type 12, 3, 3R, 4, -40 to +55 C, 230 V 50/60 Hz, 2.3 A at L35L35, 5.3 A starting, 3.7 A max, 470 W nominal; RS-485 Modbus RTU (19200 8E1, address 1, table RDTG2001) on -KF2 bus 3 after -PG1; own MCB -FC4 (type D or K); alarm changeover contact to -KF2 DI1; door contact input (bridged); condensate drain outlet in its underside (drawing 40950: 52 mm from the side towards the box back, 19 mm from the box wall); cold air to the camera tower through a duct and a hose', state: 'planned',
       note: 'Cut-outs 265 x 180 mm (intake, its two fans) and 265 x 160 mm (cold outlet) from the drawing; it hangs 40 mm below the box bottom on the cradle. The unit blows freely into the box; the booster fan -GQ1 takes the cold air from in front of its outlet (the duct riser, open gap) into the hose to the camera tower, and the air comes back through the cable conduit. It must stand 30 min upright before it is switched on (compressor oil). Its controller sets the cooling, heating and alarm set points (Modbus registers 0 to 3); the outlet temperature is not readable on this controller (-BT7 measures it).',
       pins: [
         { id: 'L', side: 'l', at: 90, label: 'L' },

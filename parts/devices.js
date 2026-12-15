@@ -213,6 +213,11 @@ Wiring.partsLibrary.devices = {
     size: { w: 36, h: 94, d: 75 },
     models: [{ file: 'QB1_A9S65240/MCADFD0000469_3D-simplified.glb' }]
   },
+  // Schneider TeSys Vario VCF0 main switch, 3P 25 A, in a door (mounting plane = the door front,
+  // 60 mm behind it, 35 mm in front): parametric model (tools/param-models.js).
+  'schneider-vario-vcf0-door': {
+    models: [{ file: 'PARAM_vcf0/vcf0.glb', plane: 60 }]
+  },
   // Schneider Acti9 iPRD20 1P+N surge arrester A9L20500: the iPRD 1P+N simplified STEP (document
   // MCADFD0001115, the iPRD 1PN-2P family), 36 x 88.7 x 69.1 mm, same frame.
   'schneider-acti9-iprd20-1pn': {

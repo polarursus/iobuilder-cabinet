@@ -172,14 +172,10 @@ Wiring.bomTower = (function () {
       source: 'estimate', note: ''
     }),
 
-    // Moisture in the tower (user 2026-12-15, humidity-elmeko).
+    // Moisture in the tower (user 2026-12-15, humidity-balance-2).
     item({
       id: 'drain-tower', group: 'seals', description: 'Drain with pressure compensation ELMEKO OUT-FIT OF-M25-W, M25 x 1.5, low in the side of the main tube: lets off water that gathers in the motor space', partNo: 'ELMEKO 74 OF25 W', responsibility: 'bought', supplier: 'ELMEKO',
       unitPriceEur: 68.5, stock: 'about 3-4 working days', leadTime: '3-4 working days', source: 'elmeko.de 2026-12-15: 68.50 EUR net, shipping extra', note: 'not drawn yet: an M25 hole with a flat face in the 10 mm tube wall by Metal Industry; it would sit under the 200 mm flood reserve'
-    }),
-    item({
-      id: 'silica-cartridge', group: 'seals', description: 'Silica gel cartridge 40 g in an aluminium case with an indicator window, regenerated in an oven, 50 x 100 x 12 mm: one in the camera space, one dry to swap', partNo: 'Peli 1500D', qtyPerUnit: 2, responsibility: 'bought', supplier: 'Thomann',
-      unitPriceEur: HUF(NET(9777, 0.27)), stock: 'shipped after 2-5 days (page read 2026-12-15)', leadTime: '2-5 days', source: 'thomannmusic.hu 2026-12-15: 9 777 HUF incl. VAT', note: 'for standstill, storage and transport: it takes about 10 g of water, the running loop brings in 20 to 70 g an hour; ELMEKO sells none; holder not drawn yet'
     }),
 
     // Fasteners: counts of the joints in the structural check (Calc/structure-2026-12-14) and the

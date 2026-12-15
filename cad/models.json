@@ -609,6 +609,22 @@
     10.773502349853516
    ]
   },
+  "PARAM_vcf0/vcf0.glb": {
+   "source": "parametric model from datasheet dimensions (tools/param-models.js), no manufacturer CAD downloaded: vcf0",
+   "hash": "19b52e3e4173af98e24e37da5abd685626dbab18eee7b0747ad320d7a629a857",
+   "bytes": 15904,
+   "triangles": 188,
+   "min": [
+    0,
+    0,
+    0
+   ],
+   "max": [
+    60,
+    74,
+    95
+   ]
+  },
   "PEOPLE_ROCKETBOX/person-man.glb": {
    "source": "Microsoft Rocketbox Construction_Male_07 (MIT), tools/avatar-to-glb.py; cad/PEOPLE_ROCKETBOX/SOURCE.txt",
    "hash": "01a945a395ed3f60aa93cdd4129264d2f3c8dd9ed1e36119e179a910c90ce6f7",

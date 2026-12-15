@@ -266,12 +266,11 @@ Wiring.cabinet = (function () {
         ]
       },
       {
-        id: 'R3', title: 'Incoming supply, main switch, SPD, energy meter, RCCB, MCBs, N distribution, drive contactor, PE and outgoing 230 V terminals, limit switch terminals', x: 45, y: 670, length: 500, zone: [590, 750],
+        id: 'R3', title: 'Incoming supply, SPD, energy meter, RCCB, MCBs, N distribution, drive contactor, PE and outgoing 230 V terminals, limit switch terminals', x: 45, y: 670, length: 500, zone: [590, 750],
         items: [
           { part: 'END-STOP' },
           ...block('XD1', ['TB-2.5', 'TB-2.5-N', 'TB-PE'], 'END-PLATE'),
           { gap: 3 },
-          size('QB1', 'QB1 main switch'),
           size('FA1', 'FA1 SPD'),
           size('PG1', 'PG1 energy meter'),
           size('FB1', 'FB1 RCCB type F'),
@@ -362,6 +361,10 @@ Wiring.cabinet = (function () {
       // 800 mm above the ground (EN ISO 13850: reachable from the standing area in front of the
       // door, which no shield covers); its contact blocks reach 35 mm into the box.
       { ref: 'SF1', x: 470, y: 200, dia: 60, depth: 35, out: 47, note: 'emergency stop on the door, upper right, 800 mm above the ground: Schneider XB5AS8444 head out of the door with the D60 NOT-HALT legend plate ZBY9220 (as the PoC)' },
+      // Main switch through the door beside it (user 2026-12-15: both on the electric cabinet),
+      // operated and locked off from outside, its handle 800 mm above the ground (EN 60204-1
+      // 5.3.4: 0.6 to 1.9 m). Its incoming terminals on the door stay live when it is off.
+      { ref: 'QB1', x: 350, y: 200, w: 60, h: 74, depth: 60, out: 35, note: 'main switch on the door, 800 mm above the ground: Schneider TeSys Vario VCF0, 3-pole 25 A, red / yellow handle, IP65 at the front, 1-3 padlocks at OFF; its terminals behind the door need their covers (incoming side live at OFF); depth and handle reach placeholders' },
       // Markings on the door (CE technical file 11, warnings): ISO 7010 W012 electrical hazard on
       // the box, the rating plate with the CE marking.
       { ref: 'sign-W012', decal: true, face: { kind: 'sign', sign: 'ISO_7010_W012' }, title: 'ISO 7010 W012 electrical hazard', x: 300, y: 95, w: 100, h: 88, fill: '#f2c200', note: 'yellow triangle with the lightning sign, 100 mm side, on the door top centre' },
@@ -490,8 +493,8 @@ Wiring.cabinet = (function () {
     // ISO 7010 signs from vendor/signs: at = the centre of the label's back in the enclosure frame
     // (x from the left, y up from the bottom, z from the back wall), facing the door.
     decals: [
-      { ref: 'label-XD1', title: 'Warning: parts before the main switch stay live (ISO 7010 W012)', at: [150, 205, 78], w: 80, h: 32, where: 'on the cover of duct D6 above -QB1, beside -XD1',
-        face: { kind: 'label', sign: 'ISO_7010_W012', lines: ['Teile vor dem Hauptschalter', 'stehen unter Spannung'] }, note: 'EN 60204-1 5.3.5: the incoming terminals stay live with -QB1 off' },
+      { ref: 'label-XD1', title: 'Warning: parts before the main switch stay live (ISO 7010 W012)', at: [150, 205, 78], w: 80, h: 32, where: 'on the cover of duct D6 above -XD1',
+        face: { kind: 'label', sign: 'ISO_7010_W012', lines: ['Teile vor dem Hauptschalter', 'stehen unter Spannung'] }, note: 'EN 60204-1 5.3.5: the incoming terminals stay live with -QB1 off, and so do the wires to -QB1 on the door' },
       { ref: 'label-TA1', title: 'Warning: drive DC bus discharge time (ISO 7010 W012)', at: [492, 560, 166], w: 34, h: 52, where: 'on the front of -TA1',
         face: { kind: 'label', sign: 'ISO_7010_W012', lines: ['Entladezeit', '10 min'] }, note: 'EN 60204-1 6.2.4; 10 min as in the PoC drive manual (the same A6 family); the MVP drive\'s own figure to confirm' },
       { ref: 'label-EB3', title: 'Warning: hot surface (ISO 7010 W017)', at: [494, 175, 375], w: 50, h: 44, where: 'on the front of the reserve heater -EB3',

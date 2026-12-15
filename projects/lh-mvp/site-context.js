@@ -61,8 +61,14 @@ Wiring.siteParts.context = (function () {
   const armTop = Math.min(B.base, shelf - 8);
   const cradle = [];
   legsX.forEach((x) => cradle.push({ box: [x - 30, x + 30, armTop - 60, armTop, B.z1, acZ1 + 20] }));
-  cradle.push({ box: [-hx, hx, shelf - 8, shelf, B.z1, acZ1 + 10] });
-  add({ id: 'site-ac-cradle', material: 'galvanised', label: 'Cradle for the climate unit, cantilevered from the base frame', colour: '#a9afb4', dims: `two 60 x 60 arms from the far legs, shelf at Y ${shelf}`, prims: cradle });
+  // The shelf is notched under the unit's condensate drain outlet (D20, its drawing 40950: 52 mm
+  // from the side towards the box back, 19 mm from the box wall).
+  const drainX = -hx + A.zEnc + 52;
+  const notch = 20;
+  cradle.push({ box: [-hx, drainX - notch, shelf - 8, shelf, B.z1, acZ1 + 10] });
+  cradle.push({ box: [drainX + notch, hx, shelf - 8, shelf, B.z1, acZ1 + 10] });
+  cradle.push({ box: [drainX - notch, drainX + notch, shelf - 8, shelf, B.z1 + 2 * notch, acZ1 + 10] });
+  add({ id: 'site-ac-cradle', material: 'galvanised', label: 'Cradle for the climate unit, cantilevered from the base frame', colour: '#a9afb4', dims: `two 60 x 60 arms from the far legs, shelf at Y ${shelf}, notched 40 x 40 under the unit's condensate drain`, prims: cradle });
 
   // Sun shield 40 mm off the box: roof (also over the unit), back, tower side with the holes
   // the supply hose and the return run pass through (their outer size and 8 mm round). No shield on the door side: it would cover the door (open item). Every free

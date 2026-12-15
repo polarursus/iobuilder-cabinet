@@ -129,7 +129,7 @@ function writeGlb(mesh, name, file) {
 const C = {
   black: '#1e2124', dark: '#33373c', grey: '#8a9097', light: '#c9cdd2', white: '#eceeea', alu: '#b9bec4',
   steel: '#9aa1a8', ral7035: '#cbd0cc', duct: '#9ea3a8', brass: '#c8a24a', lcd: '#2f4a3a', green: '#3aa655',
-  blue: '#2f6db5', red: '#c0392b', orange: '#e08a2c', filter: '#e9e4d4', copper: '#b87333'
+  blue: '#2f6db5', red: '#c0392b', yellow: '#f2c200', orange: '#e08a2c', filter: '#e9e4d4', copper: '#b87333'
 };
 
 // ---- models ---------------------------------------------------------------------------------
@@ -277,6 +277,19 @@ function duct(m, along, L) {
 }
 const DUCTS = { 'duct-40x60-x550': ['x', 550], 'duct-40x60-x510': ['x', 510], 'duct-40x60-x430': ['x', 430], 'duct-40x60-x350': ['x', 350], 'duct-40x60-y710': ['y', 710], 'duct-40x60-y510': ['y', 510], 'duct-40x60-y160': ['y', 160] };
 Object.entries(DUCTS).forEach(([id, [along, L]]) => { MODELS[id] = (m) => duct(m, along, L); });
+
+// Schneider TeSys Vario VCF0 main switch through a door: 60 x 60 yellow front plate with the red
+// rotary handle (drawn at OFF, with its padlock slot) in front of the door plane z 60, the 60 x 74 mm
+// body behind it. Plate and body outline from distributor data; the handle's 35 mm reach assumed.
+MODELS['vcf0'] = (m) => {
+  const c = 30, v = 37, D = 60;
+  m.box(C.black, 4, 56, 0, 74, 0, D - 12);
+  m.box(C.dark, 0, 60, 7, 67, D - 12, D);
+  m.box(C.yellow, 0, 60, 7, 67, D, D + 4);
+  m.cyl(C.red, 'z', c, v, 22, D + 4, D + 14, 32);
+  m.box(C.red, c - 22, c + 22, v - 6, v + 6, D + 14, D + 35);
+  m.box(C.black, c + 8, c + 16, v - 6.2, v + 6.2, D + 18, D + 28);
+};
 
 // MANN-FILTER CU 1919 cabin filter, 194 x 215 x 30 mm: pleated media (pleats across y, 4.6 mm
 // pitch) between two side strips; x through the filter, y 194, z 215.
