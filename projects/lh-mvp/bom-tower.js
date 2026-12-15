@@ -4,7 +4,8 @@ window.Wiring = window.Wiring || {};
 // tower SW-MI-00024678 of 2026-12-11 with the 120 m3/h loop), per unit; two units are ordered.
 // Responsibilities (user 2026-11-25): the electrical box and the climate unit by us (their items
 // are in the box BOM, not here), the metalwork by Metal Industry as one line of 10000 EUR for the
-// order (provisional, user 2026-12-15), the window frame and the mirror mount 2000 EUR beside it, glass, insulation and 3D printing by us.
+// order (provisional, user 2026-12-15), the window frame and the mirror mount 2500 EUR with their
+// delivery beside it, delivery, accommodation and installation on site 2500 EUR, glass, insulation and 3D printing by us.
 //   responsibility  'us' (made by us: prints), 'metal-industry' (inside the Metal Industry line,
 //                   no own price), 'bought' (bought-in part, priced)
 //   unitPriceEur    net of VAT, converted with RATES; null when no price was found (source says so)
@@ -76,11 +77,11 @@ Wiring.bomTower = (function () {
     // figure for the order.
     item({
       id: 'window-cnc', group: 'metalwork', description: 'Window frame and mirror mount for both units: window block (6082, 220 x 230 x 59 mm, 1.05 kg from 60 mm plate) and clamp frame (6082, 207 x 207 x 12 mm, 0.51 kg), 3-axis CNC; the mirror mount in the line below',
-      unit: 'package', perOrder: true, responsibility: 'bought', supplier: 'quote needed', unitPriceEur: 2000, source: 'user 2026-12-15: 2000 EUR for the window frame and the mirror mount, on top of the Metal Industry line; no quote yet (STEP in CAD/air-fittings-step-2026-12-14)', note: 'BUDGET figure, taken as the sum for both units; ask for the quote after the block\'s rework (its sides open through the convex face, six clamp screws have no material: design-step); maker and surface finish open'
+      unit: 'package', perOrder: true, responsibility: 'bought', supplier: 'quote needed', unitPriceEur: 2500, source: 'user 2026-12-15: 2500 EUR for the window frame and the mirror mount with delivery, on top of the Metal Industry line; no quote yet (STEP in CAD/air-fittings-step-2026-12-14)', note: 'BUDGET figure, one sum for both units; ask for the quote after the block\'s rework (its sides open through the convex face, six clamp screws have no material: design-step); maker and surface finish open'
     }),
     item({
       id: 'mi-mirror-mount', group: 'metalwork', description: 'Mirror mount ST136 mount 3 (user), shortened by 40 mm, aluminium (1.5 kg)', responsibility: 'bought', supplier: 'quote needed', unitPriceEur: 0,
-      source: 'user 2026-12-15', note: 'in the 2000 EUR line of the window frame; after the user\'s file'
+      source: 'user 2026-12-15', note: 'in the 2500 EUR line of the window frame; after the user\'s file'
     }),
     item({
       id: 'window-break', group: 'glass', description: 'Thermal break of the window block: G10 / FR4 sheet 1.5 mm, 220 x 230 mm, and 6 G10 washers', unit: 'set', responsibility: 'bought', unitPriceEur: 10, source: 'estimate, not searched', note: ''
@@ -88,9 +89,9 @@ Wiring.bomTower = (function () {
 
     // Glass and its seat.
     item({
-      id: 'glass-pane', group: 'glass', description: 'Front pane: NiSi 6.6 x 6.6 in Pure Clear cinema filter, 4 mm, uncoated (the PoC pane)', partNo: 'NiSi NIC-66-CLR',
-      responsibility: 'bought', supplier: 'Hot Rod Cameras / Adorama (US)', unitPriceEur: 220, stock: 'not shown (contact the shop)', leadTime: '',
-      source: 'user 2026-12-15: 220 EUR net each; hotrodcameras.com and adorama.com 2026-11-25: 59 USD list, 47.20 USD on sale, without shipping and import duty', note: 'user 2026-11-25: nisi clear; uncoated: about 4 % reflected at each face'
+      id: 'glass-pane', group: 'glass', description: 'Front pane: NiSi Cinema 6.6 x 6.6 in explosion-proof protector filter (167.64 x 167.64 mm, clear glass with a shatter-proof film)', partNo: 'NiSi NIC-66-EXP',
+      responsibility: 'bought', supplier: 'open (AVLGear, Adorama, AbelCine in the US; digitec.ch)', unitPriceEur: 220, stock: 'to confirm', leadTime: '',
+      source: 'user 2026-12-15: 220 EUR net each; avlgear.com 249 USD (search copy 2026-12-15)', note: 'the explosion-proof version (user 2026-12-15), not the plain Pure Clear of the PoC; TO CONFIRM before the window block is made: its thickness with the film (drawn 4 mm) and the film\'s effect on the image at 600 mm'
     }),
     item({
       id: 'glass-gasket', group: 'glass', description: 'EPDM sheet 1 mm for the pane seat gasket and the clamp gasket, and 1.5 mm for the thermal break', qtyPerUnit: 1, unit: 'set',
@@ -275,7 +276,7 @@ Wiring.bomTower = (function () {
       id: 'drive-motor', group: 'poc-parts', description: '-MA1 servo motor 400 W, 60 mm flange, 23 bit absolute encoder, no brake, IP67', partNo: 'Leadshine ELM1H-0400MA60F', responsibility: 'bought', supplier: 'Variometrum (HU)',
       unitPriceEur: HUF(35000), stock: '9 (page read 2026-12-15)', leadTime: '1-5 working days', source: 'user 2026-12-15: 35 000 HUF net each; variometrum.eu 2026-12-15: 38 000 HUF net', note: 'the motor of the Metal Industry file; its drive EL8-EC400F is -TA1 in the box BOM'
     }),
-    item({ id: 'poc-mirror', group: 'poc-parts', description: 'SkyWatcher 136 mm minor-axis Newton secondary mirror, glued on its factory holder, as the PoC (tested by the customer)', partNo: 'st136', responsibility: 'bought', supplier: 'tavcso.hu (Budapesti Tavcso Centrum)', unitPriceEur: HUF(360000), stock: '1 by courier, Budapest shop restocking (page read 2026-12-15); 2 needed', source: 'user 2026-12-15: 360 000 HUF net each; https://tavcso.hu/termek/st136 2026-12-15: 348 700 HUF incl. 27 % VAT (274 567 net)', note: 'the 50 cm Dobson secondary; arrives glued on the factory holder; ask the shop for the second piece' }),
+    item({ id: 'poc-mirror', group: 'poc-parts', description: 'SkyWatcher 136 mm minor-axis Newton secondary mirror, glued on its factory holder, as the PoC (tested by the customer)', partNo: 'st136', responsibility: 'bought', supplier: 'tavcso.hu (Budapesti Tavcso Centrum)', unitPriceEur: HUF(NET(360000, 0.27)), stock: '1 by courier, Budapest shop restocking (page read 2026-12-15); 2 needed', source: 'user 2026-12-15: 360 000 HUF incl. 27 % VAT each (283 465 net); https://tavcso.hu/termek/st136 2026-12-15: 348 700 HUF incl. VAT', note: 'the 50 cm Dobson secondary; arrives glued on the factory holder; ask the shop for the second piece' }),
     item({ id: 'poc-camera', group: 'poc-parts', description: 'Sony a9 III, FE 600 mm F4 GM, 1.4x teleconverter', unit: 'set', responsibility: 'bought', supplier: 'LH (customer supplied)', unitPriceEur: 0, source: 'site-camera-fov', note: 'not in our scope' }),
 
     // Filter of the loop air to the tower: a cylindrical HEPA-type filter in the booster's funnel
@@ -288,6 +289,12 @@ Wiring.bomTower = (function () {
     item({
       id: 'filter-rod', group: 'air-filter', description: 'Filter tie rod: M6 A2 threaded rod 200 mm, wing nut and two washers (funnel spider to end cap); foam ring and silicone gaskets of the booster', unit: 'set',
       qtyPerUnit: 1, responsibility: 'bought', supplier: 'fastener stock', unitPriceEur: 6, source: 'estimate', note: 'length to set on the measured filter'
+    }),
+
+    // Delivery and work on site, one figure for the order.
+    item({
+      id: 'site-install', group: 'site-work', description: 'Delivery to the site, accommodation and installation of both units',
+      unit: 'package', perOrder: true, responsibility: 'bought', supplier: 'IO Builder', unitPriceEur: 2500, source: 'user 2026-12-15: 2500 EUR', note: 'BUDGET figure, one sum for both units'
     })
   ];
 

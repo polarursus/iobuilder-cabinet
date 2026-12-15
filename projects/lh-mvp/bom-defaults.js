@@ -51,12 +51,14 @@ Wiring.bomDefaults = (function () {
   const TOWER_GROUPS = {
     metalwork: 'Tower: metalwork', glass: 'Tower: glass', lining: 'Tower: insulation', prints: 'Tower: 3D prints',
     seals: 'Tower: seals', fasteners: 'Tower: fasteners', bonding: 'Tower: bonding', 'hose-conduit': 'Tower: hose and conduit', 'cable-belt': 'Tower: cable cassette',
-    sensors: 'Tower: sensors and heaters', 'poc-parts': 'Tower: drive chain and optics', 'air-filter': 'Tower: air filter (proposal)'
+    sensors: 'Tower: sensors and heaters', 'poc-parts': 'Tower: drive chain and optics', 'air-filter': 'Tower: air filter (proposal)',
+    'site-work': 'Delivery and installation'
   };
   const OWN_WORK = ['glass', 'lining', 'prints'];
   function towerResponsibility(it) {
     if (it.responsibility === 'metal-industry') return 'metal-industry';
     if (/^LH\b/.test(it.supplier || '')) return 'customer';
+    if (it.group === 'site-work') return 'site-work';
     return OWN_WORK.includes(it.group) ? 'us' : 'bought';
   }
   function towerSpec(it) {
@@ -99,6 +101,7 @@ Wiring.bomDefaults = (function () {
       { id: 'metal-industry', title: 'Metal Industry: metalwork (10000 EUR for both units, provisional)' },
       { id: 'us', title: 'IO Builder: glass, insulation and 3D prints' },
       { id: 'bought', title: 'IO Builder: other tower and site parts' },
+      { id: 'site-work', title: 'IO Builder: delivery, accommodation and installation' },
       { id: 'customer', title: 'LH: supplied by the customer' },
       { id: 'excluded', title: 'Not in this BOM (user 2026-11-25)' }
     ],
@@ -119,7 +122,7 @@ Wiring.bomDefaults = (function () {
       { id: 'box-prints-pcabs', group: 'Enclosure and mechanics', item: 'Box air path prints in PC/ABS FR V0 (black; drawn blue for the supply and red for the return): booster seat with its posts, filter funnel, filter end cap, baffle, return foot, the flat return duct (in pieces) and its head', spec: 'printed in house; about 550 cm3 or 0.65 kg from the drawn parts (2-3 mm walls, the funnel about 130 cm3 with a 45 deg cone that prints without support from its fan plate, the cap a ribbed 3 mm disc), 0.75 kg with 15 %; the flat return duct for 120 m3/h (2026-12-14) adds about 310 cm3 or 0.4 kg (2 mm walls, 46 x 143 mm, 0.4 m): 1.15 kg (estimate, not weighed)', qty: 1, unit: 'set' },
       { id: 'qb1-lock', group: 'Devices', item: 'Padlock adaptor for the -QB1 switch-disconnector, Schneider A9A26970', spec: 'pack of 10: locks -QB1 in the off position (EN 60204-1 5.3)', qty: 1 },
       { id: 'kf2-pcb', group: 'Devices', item: '-KF2 printed circuit board rev 0.4 and its assembly', spec: '270 x 152 mm, 6 layers, assembled at JLCPCB (the parts are in the -KF2 row)', qty: 1 },
-      { id: 'wall-lugs', group: 'Enclosure and mechanics', item: 'Wall fixing lugs Schneider NSYAEFPFSC, set of 4', spec: 'the four rear lugs that carry the sun shield and the antenna arm (cab-outside-context)', qty: 1, unit: 'set' },
+      { id: 'wall-lugs', group: 'Enclosure and mechanics', item: 'Wall fixing lugs Schneider NSYAEFPFSC, set of 4', spec: 'the four rear lugs that carry the sun shield (cab-outside-context)', qty: 1, unit: 'set' },
       { id: 'braid-door', group: 'Enclosure and mechanics', item: 'Earth braid door and gland plate to body, Schneider NSYEB156D6', spec: 'emc-braids', qty: 2 },
       { id: 'braid-plate', group: 'Enclosure and mechanics', item: 'Earth braid mounting plate to body, Schneider NSYEB2025D8', spec: 'emc-braids', qty: 1 },
       { id: 'shield-clamp', group: 'Enclosure and mechanics', item: 'Shield clamp Phoenix SK 35-D for the braided tower bundle', spec: 'on bare metal of the right wall at the conduit (emc-braid)', qty: 1 },
@@ -128,10 +131,9 @@ Wiring.bomDefaults = (function () {
       { id: 'gland-wd1', group: 'Enclosure and mechanics', item: 'Cable gland M20 with lock nut for -WD1', spec: 'polyamide, IP68', qty: 1 },
       { id: 'gland-wg39', group: 'Enclosure and mechanics', item: 'Cable gland M16 x 1.5 with lock nut for the signal lamp cable -WG39', spec: 'polyamide, IP68', qty: 1 },
       { id: 'ant', group: 'Devices', item: 'Outdoor 5G antenna for -TF1, Poynting MIMO-4-4 V2 white', spec: '4x4 MIMO 617-6000 MHz, IP69K, four 2 m leads with SMA plugs (ant-choice)', qty: 1 },
-      { id: 'ant-bulkhead', group: 'Devices', item: 'SMA bulkhead jack to jack, stainless, IP68', spec: 'antenna entry in the gland plate (ant-entry)', qty: 4 },
-      { id: 'ant-lead', group: 'Devices', item: 'SMA plug to SMA plug lead, RG316, 1 m', spec: 'from the bulkheads to the four mobile sockets of -TF1 (ant-leads-inside)', qty: 4 },
-      { id: 'ant-tape', group: 'Enclosure and mechanics', item: 'Self-amalgamating tape, one roll', spec: 'over the mated SMA joints outside', qty: 1, unit: 'roll' },
-      { id: 'ant-plate', group: 'Enclosure and mechanics', item: 'Antenna ground plate 220 x 220 x 3 mm and arm 40 x 4 mm, aluminium', spec: 'on the top left rear lug with the sun shield (ant-place)', qty: 1, unit: 'set' },
+      { id: 'ant-gland', group: 'Enclosure and mechanics', item: 'Cable gland M16 x 1.5 with lock nut for an antenna lead', spec: 'polyamide, IP68, clamping range 4.5-10 mm; one per lead in the gland plate (ant-entry-glands)', qty: 4 },
+      { id: 'ant-lead', group: 'Devices', item: 'SMA plug to SMA jack extension lead, 1 m, 50 ohm, 6 GHz', spec: 'inside the box, from the antenna leads to the four mobile sockets of -TF1 (ant-entry-glands)', qty: 4 },
+      { id: 'ant-plate', group: 'Enclosure and mechanics', item: 'Antenna ground plate 220 x 220 x 3 mm, aluminium', spec: 'bolted through the sun shield roof (ec1-antenna)', qty: 1 },
       { id: 'marker-strip', group: 'Ferrules and markers', item: 'Marker cards for TOPJOB S terminals', spec: 'WMB', qty: 1, unit: 'pack' },
       { id: 'cable-ties', group: 'Ferrules and markers', item: 'Cable ties 200 x 4.8 mm, pack of 100', spec: 'strain relief and the antenna leads', qty: 1, unit: 'pack' },
       { id: 'sign-w012-door', group: 'Safety signs and labels', item: 'Warning sign W012 electricity, 50 x 43 mm, pictogram only', spec: 'door', qty: 1 },
@@ -191,9 +193,8 @@ Wiring.bomDefaults = (function () {
       'extra:gland-wd1': eur(1, { source: 'estimate, not searched', note: 'ESTIMATE; size follows the supply cable' }),
       'extra:gland-wg39': eur(1, { source: 'estimate, not searched', note: 'ESTIMATE' }),
       'extra:ant': eur(round2(214.99 / 1.19), { mfrPart: 'Poynting A-MIMO-0004-V2-04-W (white)', supplier: 'wlan-shop24.de', url: 'https://www.wlan-shop24.de/poynting-mimo-4-19-antenna-5g-4g-antenna-4x4-mimo', stock: 'available (page read 2026-12-15)', leadTime: '1-2 working days in Germany', source: 'wlan-shop24.de 2026-12-15: 214.99 EUR incl. 19 % VAT, white', note: 'the white radome stays cooler in the sun; GNSS variant MIMO-4-14 V2 if LH wants GNSS' }),
-      'extra:ant-bulkhead': eur(26.16, { mfrPart: 'Amphenol RF 132170-12SS', supplier: 'DigiKey', stock: '1153 (2026-11-25)', source: 'digikey.fr 26.16 EUR at 1 (search 2026-12-15)', note: 'IP68, stainless; far cheaper: GCT RFAD-SA3SA2-01-N-A, IP67, 6 GHz, 3.65 EUR at 1 and 3.10 at 10, 3 151 in stock at DigiKey DE (page read 2026-12-15): its thread length against the gland plate to check' }),
-      'extra:ant-lead': eur(20.5, { mfrPart: 'Amphenol RF 135101-01-M1.00', supplier: 'DigiKey', stock: 'not shown', source: 'digikey.fr 20.50 EUR (search 2026-12-15); Farnell BE 20.31 EUR, incoming; Times Microwave 22.38 EUR at RS IE; Molex 0732305316 13.58 EUR, 14 weeks' }),
-      'extra:ant-tape': ftGross(1854, { mfrPart: 'Tracon ONVSZ19 self-amalgamating tape 19 mm x 10 m', supplier: 'Lumenet', url: 'https://lumenet.hu/onvsz19-onvulkanizalo-szalag-10x19-5997374155991', perOrder: true, stock: '10', source: 'Lumenet 1 854 Ft gross (2026-11-25); 3M Scotch 23 at HESTORE 15.82 EUR', note: 'one roll for both units' }),
+      'extra:ant-gland': huf(598.7, { mfrPart: 'Phoenix Contact G-INB M16 x 1.5, 4.5-10 mm, IP68', supplier: 'RS (0517543)', url: 'https://hu.rs-online.com/web/p/tomszelencek/0517543', stock: 'to confirm', source: 'RS HU 5 987 HUF net per 10 (search copy 2026-12-15); RS PRO 5-10 mm 2 855 HUF net per 10', note: 'the SMA plug (8 mm across flats) has to pass the open seal; the lead diameter (RTK-031) is not published: both to check on the antenna' }),
+      'extra:ant-lead': eur(20.5, { mfrPart: 'type open', supplier: 'DigiKey or RS', stock: 'to confirm', source: 'by analogy: the 1 m RG316 SMA plug to plug lead Amphenol RF 135101-01-M1.00, 20.50 EUR at digikey.fr (search 2026-12-15); no price found for 1 m plug to jack', note: 'or that plug to plug lead with an SMA jack to jack adapter' }),
       'extra:ant-plate': eur(0, { supplier: 'Metal Industry', responsibility: 'metal-industry', source: 'not in their quoted scope yet', note: 'to add to the Metal Industry scope (sheet laser, aluminium)' }),
       'extra:marker-strip': huf(1210, { mfrPart: 'WAGO 793-5566 WMB 1-50', supplier: 'Lumenet', url: 'https://lumenet.hu/wago-793-5566-wmb-multi-jelolorendszer-1-50-4044918805841', stock: '8 (2026-10-14)', source: 'lh-poc BOM' }),
       'extra:cable-ties': huf(766, { mfrPart: 'HESTORE CV 200/4,8/B (100.299.89)', supplier: 'HESTORE', url: 'https://www.hestore.hu/prod_10029989.html', source: 'lh-poc BOM, 2026-10-14' }),

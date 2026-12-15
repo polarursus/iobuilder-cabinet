@@ -156,7 +156,8 @@ Wiring.towerParams = (function () {
       cutY0: yc - frameHalf - 4, cutY1: yc + frameHalf + 2, cutHalf: frameHalf + 2, pocketHalf: clearHalf + 12
     };
   }
-  // The PoC's pane (user 2026-11-25): NiSi 6.6 x 6.6 in Pure Clear cinema filter, 4 mm, uncoated.
+  // Front pane: NiSi Cinema 6.6 x 6.6 in explosion-proof protector filter NIC-66-EXP (user
+  // 2026-12-15); 4 mm is the plain filter's thickness, the one with the film is to confirm.
   P.win = winOf(S.lensHeight, 6.6 * 25.4, 4, headTube.rOut);
 
   // Polar point: phi from +Z towards +X, degrees.

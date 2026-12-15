@@ -412,16 +412,16 @@ Wiring.cabinet = (function () {
       // reads (tower-sim.js).
       { ref: 'vent', label: 'breather 1', tag: 'STEGO DA 084', wall: 'bottom', x: 280, z: 240, w: 65.5, h: 65.5, round: true, in: 15, out: 15.5, note: 'STEGO DA 084 (08400.0-02-9002, pack of 2), M40 x 1.5, cut-out 40.5 mm, hood 65.5 mm, IP55 installed vertically, IP54 otherwise: pressure reference of the box (about 40 l/min at 5 Pa needed; free area not published)' },
       { ref: 'vent-2', label: 'breather 2', tag: 'STEGO DA 084', wall: 'bottom', x: 350, z: 240, w: 65.5, h: 65.5, round: true, in: 15, out: 15.5, note: 'second STEGO DA 084 of the pack, beside the first: doubles the free area' },
-      // Antenna entry of -TF1: four IP68 SMA bulkheads (jack to jack, stainless) in the gland
-      // plate, left of -WD1 and in front of -RF1; inside, 1 m RG316 leads run to duct V1 along
-      // the left lining, up V1 and along the top of D6, outside it, to the antenna sockets of
-      // -TF1, away from the motor cable and the drive. The floor lining is cut out round them.
+      // Antenna entry of -TF1 (user 2026-12-15): the antenna's own four leads come in through four
+      // M16 glands in the gland plate, in a row in front of -RF1, and meet 1 m SMA extension
+      // leads inside the box on their way to the antenna sockets of -TF1 (the route up from V1 is
+      // open), away from the motor cable and the drive. The floor lining is cut out round them.
       // The signal lamp cable -WG39 (user 2026-12-11): in one bundle with the antenna leads
-      // outside, through a gland of its own beside the bulkheads.
+      // outside, through a gland of its own beside the antenna glands.
       { ref: 'WG39', label: '-WG39 gland', tag: 'M16', wall: 'bottom', x: 86, z: 245, w: 22, h: 22, round: true, in: 12, out: 20, note: 'signal lamp cable gland, M16 x 1.5 polyamide, IP68, for the 4-core lamp cable (about D6, type open)' },
-      ...[[75, 197], [97, 197], [75, 219], [97, 219]].map(([x, z], i) => ({
-        ref: `ant-${i + 1}`, label: `antenna bulkhead ${i + 1}`, tag: 'SMA IP68', wall: 'bottom', x, z, w: 10, h: 10, round: true, in: 12, out: 12,
-        note: 'Amphenol RF 132170-12SS SMA jack to jack bulkhead, stainless, IP68; outside the antenna lead, inside a 1 m RG316 lead to -TF1 (about 0.7-0.8 m of route); outside joint wrapped in self-amalgamating tape'
+      ...[75, 103, 131, 159].map((x, i) => ({
+        ref: `ant-${i + 1}`, label: `antenna lead gland ${i + 1}`, tag: 'M16', wall: 'bottom', x, z: 200, w: 22, h: 22, round: true, in: 12, out: 20,
+        note: 'M16 x 1.5 polyamide gland, IP68, 4.5-10 mm, for one lead of the outdoor antenna; inside, a 1 m SMA extension lead to -TF1'
       })),
       { ref: 'BL1', tag: 'X32', wall: 'bottom', inside: true, x: 370, z: 330, w: 40, h: 40, in: 15, out: 0, note: 'water leak sensor on the floor, -KF2 X32 (placeholder size)' },
       // Cabinet heater -EB3 (user 2026-11-23): STEGO CR 027 (165 x 128 x 100 mm) on a short TS 35

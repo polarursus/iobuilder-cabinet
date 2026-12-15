@@ -110,7 +110,8 @@ Wiring.siteParts.context = (function () {
   // of the far wall (cabinet.js had it as a plain box). The puck is a lathed low dome. Its four
   // 2 m leads run as one bundle along the roof to its back edge, over it, in under the roof to
   // the far end of the back wall, down in the shaded gap behind the box, under the base frame
-  // beams (their bottom is 60 mm under the box) and up to the SMA bulkheads in the gland plate.
+  // beams (their bottom is 60 mm under the box) and up, each through its own gland in the gland plate
+  // (cabinet.js ant-1 to ant-4).
   const roofTop = B.y1 + so;
   const dome = (cx, y0, cz, profile, n) => {
     const points = [];
@@ -143,12 +144,13 @@ Wiring.siteParts.context = (function () {
   const lead = [
     [ant.x - ant.r, roofTop + 9, ant.z], [-hx - so - over, roofTop + 9, ant.z], [-hx - so - over - 12, roofTop - 4, ant.z],
     [-hx - so - over - 12, B.y1 + 14, ant.z], [-hx - 18, B.y1 + 14, ant.z], [-hx - 18, B.y1 + 14, B.z1 - 75],
-    [-hx - 18, B.base - 70, B.z1 - 75], [8, B.base - 70, B.z1 - 75], [8, B.base - 4, B.z1 - 75]
+    [-hx - 18, B.base - 70, B.z1 - 75], [0, B.base - 70, B.z1 - 75], [0, B.base - 70, B.z1 - 159]
   ];
+  const risers = [75, 103, 131, 159].map((x) => ({ tube: { points: [[0, B.base - 70, B.z1 - x], [0, B.base - 20, B.z1 - x]], r: 2.7 } }));
   add({
     id: 'site-5g-antenna-leads', material: 'fan-black', label: '-TF1 antenna leads, 4 x 2 m RTK-031 with SMA plugs', colour: '#2b2e33',
-    dims: 'over the roof edge, in the shaded gap behind the box and under it to the four SMA bulkheads in the gland plate, a drip loop below them',
-    prims: [{ tube: { points: lead, r: 6 } }]
+    dims: 'over the roof edge, in the shaded gap behind the box and under it to their four M16 glands in the gland plate, a drip loop below them',
+    prims: [{ tube: { points: lead, r: 6 } }, ...risers]
   });
   lamps.forEach(([ref, colour, lens, x]) => add({
     id: `site-lamp-${ref}`, material: 'fan-black', label: `-${ref} signal lamp ${colour} (AUSPICIOUS L22, D22.5 LED, 24 V DC, IP65) in the sun shield roof`, colour: '#2b2e33',
@@ -161,14 +163,14 @@ Wiring.siteParts.context = (function () {
   }));
   // Signal lamp cable -WG39: from the lamps' terminals in the gap along the far wall to the
   // antenna bundle, with it down the back and under the base frame, then to its own gland
-  // beside the antenna bulkheads (cabinet.js).
+  // beside the antenna glands (cabinet.js).
   const lampCable = [
     [-60, B.y1 + 9, lampZ], [-60, B.y1 + 9, lampZ - 17], [-hx - 18, B.y1 + 9, lampZ - 17], [-hx - 18, B.y1 + 24, B.z1 - 64],
     [-hx - 18, B.base - 70, B.z1 - 64], [45, B.base - 70, B.z1 - 64], [45, B.base - 70, B.z1 - 75], [45, B.base - 4, B.z1 - 75]
   ];
   add({
     id: 'site-lamp-cable', material: 'fan-black', label: '-WG39 signal lamp cable, 4 x 0.5 mm2, in the antenna lead bundle', colour: '#2b2e33',
-    dims: 'from the lamps in the gap under the shield roof to the antenna bundle behind the box, with it under the base frame, up into its M16 gland in the gland plate beside the antenna bulkheads',
+    dims: 'from the lamps in the gap under the shield roof to the antenna bundle behind the box, with it under the base frame, up into its M16 gland in the gland plate beside the antenna glands',
     prims: [{ tube: { points: lampCable, r: 3.5 } }]
   });
 
