@@ -3,8 +3,8 @@ window.Wiring = window.Wiring || {};
 // Tower and site items of the Digitize R MVP for the BOM (state of 2026-12-15, the Metal Industry
 // tower SW-MI-00024678 of 2026-12-11 with the 120 m3/h loop), per unit; two units are ordered.
 // Responsibilities (user 2026-11-25): the electrical box and the climate unit by us (their items
-// are in the box BOM, not here), the metalwork by Metal Industry as one line of 8000 EUR for the
-// order, glass, insulation and 3D printing by us.
+// are in the box BOM, not here), the metalwork by Metal Industry as one line of 10000 EUR for the
+// order (provisional, user 2026-12-15), the window frame and the mirror mount 2000 EUR beside it, glass, insulation and 3D printing by us.
 //   responsibility  'us' (made by us: prints), 'metal-industry' (inside the Metal Industry line,
 //                   no own price), 'bought' (bought-in part, priced)
 //   unitPriceEur    net of VAT, converted with RATES; null when no price was found (source says so)
@@ -23,7 +23,6 @@ Wiring.bomTower = (function () {
   const RATES = { eurHuf: 368.13, usdHuf: 342, gbpHuf: 440.8 };
   const round2 = (v) => Math.round(v * 100) / 100;
   const HUF = (v) => round2(v / RATES.eurHuf);
-  const USD = (v) => HUF(v * RATES.usdHuf);
   const GBP = (v) => HUF(v * RATES.gbpHuf);
   const NET = (gross, vat) => round2(gross / (1 + vat));
   const item = (o) => Object.assign({
@@ -56,8 +55,8 @@ Wiring.bomTower = (function () {
     // Metalwork: one line for the order, the parts it covers listed without own prices.
     item({
       id: 'mi-package', group: 'metalwork', description: 'Metalwork package for both units (material, tube laser, sheet laser, lathe, welding, coatings; scope in the lines below)',
-      qtyPerUnit: 1, unit: 'package', perOrder: true, responsibility: 'metal-industry', supplier: 'Metal Industry', unitPriceEur: 8000,
-      source: 'user 2026-11-25, for the earlier tower of 355.6 x 4 and 406.4 x 2 tubes', note: 'TO CONFIRM for the present tower: about 135 kg of steel per unit in the tower alone, and the lines marked ADDED came after the figure; one line for the order of two units: do not multiply by the unit count'
+      qtyPerUnit: 1, unit: 'package', perOrder: true, responsibility: 'metal-industry', supplier: 'Metal Industry', unitPriceEur: 10000,
+      source: 'user 2026-12-15: count with 10000 EUR net, the final price is not known yet (8000 EUR on 2026-11-25, for the earlier tower)', note: 'PROVISIONAL until the Metal Industry quote; the lines marked ADDED are later than their file of 2026-12-11 or than the first figure: check that the quote has them; one line for the order of two units: do not multiply by the unit count'
     }),
     mi('mi-base', 'Base plate 450 x 450 x 15 (23.3 kg) with 4 x D24 anchor holes, and the main tube foot ring D418 x 10 (3.4 kg)', 'sheet laser, tapped holes'),
     mi('mi-main-tube', 'Main tube 368 x 10, 600 mm (50.6 kg): the two square openings of the MI file filled flush, new openings D147 (supply) and D122 (return), white powder coat', 'tube laser; the D122 opening cuts one M5 hole of the tube foot (structure-check-1); ADDED: holes for the prints (5 x D4.5), the stop blocks (4 x M8 clearance) and the cable exit'),
@@ -68,16 +67,20 @@ Wiring.bomTower = (function () {
     mi('mi-bearing-housing', '61840 bearing housing D368 x 34 (12.1 kg) with two kidney openings, and the ring on the inner race D266 x 5 (0.5 kg)', 'lathe; ADDED: 3 x M4 tapped for the manifold'),
     mi('mi-head-floor', 'Head floor D419 x 8 (5.6 kg) with two 3 mm plates under it, and the skirt r 187..197 x 50 (2.4 kg), white powder coat', 'sheet laser, tube; ADDED: 6 x M4 tapped for the gallery'),
     mi('mi-head-tube', 'Top cover tube 419 x 5, cut at 15 deg (12.7 kg) with the window opening 200 x 190 mm and 6 x D5.5, and the 3 mm roof (3.3 kg), white powder coat', 'tube laser, sheet laser, welding; the opening grows if the window block is reworked (design-step); 4 mm roof proposed for a 1 kN lean (structure-check-1)'),
-    mi('mi-mirror-mount', 'Mirror mount ST136 mount 3 (user), shortened by 40 mm, aluminium (1.5 kg)', 'ADDED; after the user\'s file'),
     mi('mi-loop-cassette', 'Cable cassette round the gearbox: stainless hub ring r 61.5..64.5 (rolled) under the base disc, stainless tray on the motor deck (2 mm 1.4301 floor ring r 65.5..138, perforated; wall ring r 135.5..138, rolled, with a cable slot), clamp brackets', 'ADDED; sheet laser, rolling; in place of the MI cable buffer ring and bracket'),
     mi('mi-end-stops', 'End stops: steel stop dog on the rotating tube, two steel stop blocks in the main tube; limit cam ring of 5 mm stainless under the base disc (1.1 kg); two bent sensor brackets', 'ADDED; sheet laser, milled or sawn blocks; in place of the MI sensors, switch and cam plate'),
     mi('mi-baffle', 'Annulus baffle ring r 106..155 x 1.5 stainless on three bent brackets', 'ADDED; sheet laser'),
     mi('mi-site-frame', 'Site base frame of 60 x 60 SHS on four legs with 140 x 140 x 10 foot plates and the climate unit cradle, hot-dip galvanised', 'site context; wall thickness and weld details open'),
     mi('mi-sun-shield', 'Sun shield, 2 mm aluminium, flanged edges, white powder coat, on the four rear lugs of the box', 'site context; its roof needs hold-down spacers or posts against wind uplift (structure-check-1)'),
-    // The window assembly: the only 3-axis CNC parts (user 2026-12-11).
+    // The window assembly (the only 3-axis CNC parts, user 2026-12-11) and the mirror mount: one
+    // figure for the order.
     item({
-      id: 'window-cnc', group: 'metalwork', description: 'Window block (6082, 220 x 230 x 59 mm, 1.05 kg from 60 mm plate) and clamp frame (6082, 207 x 207 x 12 mm, 0.51 kg), 3-axis CNC',
-      unit: 'set', responsibility: 'bought', supplier: 'quote needed', unitPriceEur: null, source: 'no quote yet (STEP in CAD/air-fittings-step-2026-12-14)', note: 'ask for the quote after the block\'s rework (its sides open through the convex face, six clamp screws have no material: design-step); maker and surface finish open'
+      id: 'window-cnc', group: 'metalwork', description: 'Window frame and mirror mount for both units: window block (6082, 220 x 230 x 59 mm, 1.05 kg from 60 mm plate) and clamp frame (6082, 207 x 207 x 12 mm, 0.51 kg), 3-axis CNC; the mirror mount in the line below',
+      unit: 'package', perOrder: true, responsibility: 'bought', supplier: 'quote needed', unitPriceEur: 2000, source: 'user 2026-12-15: 2000 EUR for the window frame and the mirror mount, on top of the Metal Industry line; no quote yet (STEP in CAD/air-fittings-step-2026-12-14)', note: 'BUDGET figure, taken as the sum for both units; ask for the quote after the block\'s rework (its sides open through the convex face, six clamp screws have no material: design-step); maker and surface finish open'
+    }),
+    item({
+      id: 'mi-mirror-mount', group: 'metalwork', description: 'Mirror mount ST136 mount 3 (user), shortened by 40 mm, aluminium (1.5 kg)', responsibility: 'bought', supplier: 'quote needed', unitPriceEur: 0,
+      source: 'user 2026-12-15', note: 'in the 2000 EUR line of the window frame; after the user\'s file'
     }),
     item({
       id: 'window-break', group: 'glass', description: 'Thermal break of the window block: G10 / FR4 sheet 1.5 mm, 220 x 230 mm, and 6 G10 washers', unit: 'set', responsibility: 'bought', unitPriceEur: 10, source: 'estimate, not searched', note: ''
@@ -86,8 +89,8 @@ Wiring.bomTower = (function () {
     // Glass and its seat.
     item({
       id: 'glass-pane', group: 'glass', description: 'Front pane: NiSi 6.6 x 6.6 in Pure Clear cinema filter, 4 mm, uncoated (the PoC pane)', partNo: 'NiSi NIC-66-CLR',
-      responsibility: 'bought', supplier: 'Hot Rod Cameras / Adorama (US)', unitPriceEur: USD(59), stock: 'not shown (contact the shop)', leadTime: '',
-      source: 'hotrodcameras.com and adorama.com 2026-11-25: 59 USD list, 47.20 USD on sale; no EU listing with a price found', note: 'user 2026-11-25: nisi clear; uncoated: about 4 % reflected at each face; shipping and import duty from the US not included'
+      responsibility: 'bought', supplier: 'Hot Rod Cameras / Adorama (US)', unitPriceEur: 220, stock: 'not shown (contact the shop)', leadTime: '',
+      source: 'user 2026-12-15: 220 EUR net each; hotrodcameras.com and adorama.com 2026-11-25: 59 USD list, 47.20 USD on sale, without shipping and import duty', note: 'user 2026-11-25: nisi clear; uncoated: about 4 % reflected at each face'
     }),
     item({
       id: 'glass-gasket', group: 'glass', description: 'EPDM sheet 1 mm for the pane seat gasket and the clamp gasket, and 1.5 mm for the thermal break', qtyPerUnit: 1, unit: 'set',
@@ -261,18 +264,18 @@ Wiring.bomTower = (function () {
     // Drive chain and optics.
     item({
       id: 'drive-bearing', group: 'poc-parts', description: '61840-2RS deep groove ball bearing, sealed both sides, 200 x 250 x 24 (the PoC bearing)', partNo: 'NEU 61840 2RS',
-      responsibility: 'bought', supplier: 'csapagybolt.webshopod.hu or rolling.hu', unitPriceEur: HUF(29630), stock: 'Erd (rolling.hu, search copy)', leadTime: '',
-      source: 'rolling.hu NEU 61840 2RS 29 630 Ft in a search copy of 2026-12-15 (another copy 35 778 Ft; VAT status not shown); 123kugellager.de 140.85 EUR, 1 in stock; 123bearing ZEN 271.66 USD, 10 in stock', note: 'PLACEHOLDER: the price of the PoC purchase or a live quote replaces it (site-bearing-2rs)'
+      responsibility: 'bought', supplier: 'csapagybolt.webshopod.hu or rolling.hu', unitPriceEur: HUF(30000), stock: 'Erd (rolling.hu, search copy)', leadTime: '',
+      source: 'user 2026-12-15: 30 000 HUF each; rolling.hu NEU 61840 2RS 29 630 Ft in a search copy of 2026-12-15 (another copy 35 778 Ft; VAT status not shown); 123kugellager.de 140.85 EUR, 1 in stock; 123bearing ZEN 271.66 USD, 10 in stock', note: 'site-bearing-2rs'
     }),
     item({
-      id: 'drive-gearbox', group: 'poc-parts', description: 'Strain wave gear KOFON KBG-HF-25, size 25 as in the Metal Industry file, ratio 1:100 (structure-check-1)', partNo: 'KOFON KBG-HF-25-100', responsibility: 'bought', supplier: 'Power Belt (HU, KOFON distributor)', unitPriceEur: null,
-      source: 'no public price (2026-12-09 and 2026-12-15): quote needed', note: 'ask with it: the input register (D70 G7) against the motor\'s D50 flange (adapter flange), backlash, the output bearing\'s load, the output screws\' class and torque'
+      id: 'drive-gearbox', group: 'poc-parts', description: 'Strain wave gear KOFON KBG-HF-25, size 25 as in the Metal Industry file, ratio 1:100 (structure-check-1)', partNo: 'KOFON KBG-HF-25-100', responsibility: 'bought', supplier: 'Power Belt (HU, KOFON distributor)', unitPriceEur: HUF(220000),
+      source: 'user 2026-12-15: 220 000 HUF net each', note: 'to clear with the order: the input register (D70 G7) against the motor\'s D50 flange (adapter flange), backlash, the output bearing\'s load, the output screws\' class and torque'
     }),
     item({
       id: 'drive-motor', group: 'poc-parts', description: '-MA1 servo motor 400 W, 60 mm flange, 23 bit absolute encoder, no brake, IP67', partNo: 'Leadshine ELM1H-0400MA60F', responsibility: 'bought', supplier: 'Variometrum (HU)',
-      unitPriceEur: HUF(38000), stock: '9 (page read 2026-12-15)', leadTime: '1-5 working days', source: 'variometrum.eu 2026-12-15: 38 000 HUF net', note: 'the motor of the Metal Industry file; its drive EL8-EC400F is -TA1 in the box BOM'
+      unitPriceEur: HUF(35000), stock: '9 (page read 2026-12-15)', leadTime: '1-5 working days', source: 'user 2026-12-15: 35 000 HUF net each; variometrum.eu 2026-12-15: 38 000 HUF net', note: 'the motor of the Metal Industry file; its drive EL8-EC400F is -TA1 in the box BOM'
     }),
-    item({ id: 'poc-mirror', group: 'poc-parts', description: 'SkyWatcher 136 mm minor-axis Newton secondary mirror, glued on its factory holder, as the PoC (tested by the customer)', partNo: 'st136', responsibility: 'bought', supplier: 'tavcso.hu (Budapesti Tavcso Centrum)', unitPriceEur: HUF(NET(348700, 0.27)), stock: '1 by courier, Budapest shop restocking (page read 2026-12-15); 2 needed', source: 'https://tavcso.hu/termek/st136, 348 700 HUF incl. 27 % VAT (2026-12-15)', note: 'the 50 cm Dobson secondary; arrives glued on the factory holder; ask the shop for the second piece' }),
+    item({ id: 'poc-mirror', group: 'poc-parts', description: 'SkyWatcher 136 mm minor-axis Newton secondary mirror, glued on its factory holder, as the PoC (tested by the customer)', partNo: 'st136', responsibility: 'bought', supplier: 'tavcso.hu (Budapesti Tavcso Centrum)', unitPriceEur: HUF(360000), stock: '1 by courier, Budapest shop restocking (page read 2026-12-15); 2 needed', source: 'user 2026-12-15: 360 000 HUF net each; https://tavcso.hu/termek/st136 2026-12-15: 348 700 HUF incl. 27 % VAT (274 567 net)', note: 'the 50 cm Dobson secondary; arrives glued on the factory holder; ask the shop for the second piece' }),
     item({ id: 'poc-camera', group: 'poc-parts', description: 'Sony a9 III, FE 600 mm F4 GM, 1.4x teleconverter', unit: 'set', responsibility: 'bought', supplier: 'LH (customer supplied)', unitPriceEur: 0, source: 'site-camera-fov', note: 'not in our scope' }),
 
     // Filter of the loop air to the tower: a cylindrical HEPA-type filter in the booster's funnel

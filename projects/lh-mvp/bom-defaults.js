@@ -3,8 +3,8 @@ window.Wiring = window.Wiring || {};
 // Cost and procurement BOM of the Digitize R MVP for two units (state of 2026-12-15). Placement
 // layout: no conductor is routed, so the wire and cable quantities are estimates (engine) and
 // not order quantities. Responsibilities (user 2026-11-25): the electrical box complete and the
-// climate unit by IO Builder; the metalwork by Metal Industry, 8000 EUR for both units together
-// (4000 EUR per unit); glass, insulation and 3D printing by IO Builder. The tower and site items
+// climate unit by IO Builder; the metalwork by Metal Industry, 10000 EUR for both units together
+// (provisional, user 2026-12-15); glass, insulation and 3D printing by IO Builder. The tower and site items
 // come from bom-tower.js (Wiring.bomTower); the router -TF1 and the camera are supplied by LH.
 // Prices are net of VAT: a row keeps the currency of its source (Hungarian shop prices in HUF,
 // gross ones through ftGross), USD and GBP sources convert with the tower BOM's rates (MNB middle
@@ -41,6 +41,7 @@ Wiring.bomDefaults = (function () {
   // A cable row: the estimate per unit with the price of its cable type.
   const cable = (qty, type, o) => Object.assign(est(qty), CABLE[type], o);
   const kit = (note) => ({ price: 0, currency: 'EUR', note });
+  const LEADSHINE_LENGTH = 'length to confirm with the order: about 3 m needed from the box to the motor space (Leadshine sells 1.5 to 15 m)';
 
   // Single-core wire: about 0.7 m per wire plus 20 %, at least 2 m (no routes yet).
   const WIRE = (price, o) => est(o.qty, Object.assign({ price, currency: 'HUF', supplier: 'ZS-VILL', source: 'lh-poc BOM (ZS-VILL, per metre, 2026-10-14)' }, o));
@@ -78,7 +79,7 @@ Wiring.bomDefaults = (function () {
       price: it.unitPriceEur === null && (mi || printed) ? 0 : it.unitPriceEur, currency: 'EUR',
       stock: it.stock || '', leadTime: it.leadTime || '', source: it.source || '',
       note: [mi && it.unitPriceEur === null ? 'in the Metal Industry package line' : '', printed ? 'material in its filament line (PC/ABS FR, FR ASA or PPS-CF); the print time is own work' : '',
-        it.id === 'mi-package' ? '8000 EUR for both units together, 4000 EUR per unit (user 2026-11-25)' : '', it.note]
+        it.note]
         .filter(Boolean).join('; ')
     };
   });
@@ -95,7 +96,7 @@ Wiring.bomDefaults = (function () {
     responsibility: 'box',
     responsibilities: [
       { id: 'box', title: 'IO Builder: electrical box and climate unit' },
-      { id: 'metal-industry', title: 'Metal Industry: metalwork (8000 EUR for both units)' },
+      { id: 'metal-industry', title: 'Metal Industry: metalwork (10000 EUR for both units, provisional)' },
       { id: 'us', title: 'IO Builder: glass, insulation and 3D prints' },
       { id: 'bought', title: 'IO Builder: other tower and site parts' },
       { id: 'customer', title: 'LH: supplied by the customer' },
@@ -155,9 +156,9 @@ Wiring.bomDefaults = (function () {
       'dev:FC6': huf(1583, { mfrPart: 'Schneider Acti9 iC60N A9F04106 (1P C6)', supplier: 'Lumenet', url: 'https://lumenet.hu/schneider-electric-acti-9-ic60n-a9f04106-kismegszakito-1p-c-6a', stock: 'more than 50 (2026-10-13)', source: 'lh-poc BOM, Lumenet 2026-10-13' }),
       'dev:TB1': eur(73.49, { mfrPart: 'Mean Well XDR-480E-24', supplier: 'Elpro (elpro.org)', url: 'https://www.elpro.org/gb/mean-well-xdr-480e-series/251388-xdr-480e-24.html', stock: '741 in the listing, date unknown: to confirm', source: 'search 2026-12-15: elpro.org 73.49 EUR, EVE Electronics 87.42 EUR (743), DigiKey NL 86.52 EUR (17 weeks), RS UK 80.80 GBP; TME 76.01 GBP on 2026-11-25', note: 'user 2026-11-25, in place of the XDR-480-24 (scarce and dear in the EU): same 48 x 125.2 x 125 mm housing, -40 to +70 C (datasheet 2026-04-10)' }),
       'dev:TB2': huf(7480, { mfrPart: 'Mean Well XDR-120E-12', supplier: 'meanwell.hu', url: 'https://meanwell.hu/termekek/mean_well_xdr120e12_tapegyseg_120w12vdc-p4639/', stock: 'not shown', source: 'lh-poc BOM, meanwell.hu 2026-10-13 (9 500 gross)' }),
-      'dev:TA1': huf(123000, { item: '-TA1 Servo drive 400 W, EtherCAT, STO (SIL 3)', spec: 'Leadshine EL8-EC400F (user 2026-12-08, in place of the StepperOnline A6); its motor is in the tower list', mfrPart: 'Leadshine EL8-EC400F, with the 2 m STO cable', supplier: 'Variometrum (HU)', url: 'https://variometrum.eu/en/leadshine-ac-servo-driver-el8-series-400w-ethercat', stock: '8 (page read 2026-12-15)', leadTime: '1-5 working days', source: 'variometrum.eu 2026-12-15: 123 000 HUF net; Soprolec (FR) 365.57 EUR net; Power Belt on quote', note: 'the drawing (data.js, schematic, 3D model) still shows the A6: to change over' }),
+      'dev:TA1': huf(120000, { item: '-TA1 Servo drive 400 W, EtherCAT, STO (SIL 3)', spec: 'Leadshine EL8-EC400F (user 2026-12-08, in place of the StepperOnline A6); its motor is in the tower list', mfrPart: 'Leadshine EL8-EC400F, with the 2 m STO cable', supplier: 'Variometrum (HU)', url: 'https://variometrum.eu/en/leadshine-ac-servo-driver-el8-series-400w-ethercat', stock: '8 (page read 2026-12-15)', leadTime: '1-5 working days', source: 'user 2026-12-15: 120 000 HUF net each; variometrum.eu 2026-12-15: 123 000 HUF net; Soprolec (FR) 365.57 EUR net; Power Belt on quote', note: 'the drawing (data.js, schematic, 3D model) still shows the A6: to change over' }),
       'dev:QA1': eur(42, { mfrPart: 'Finder 22.74.0.024.1717 (3 NO + 1 NC, 32 A, 24 V AC/DC coil)', supplier: 'eibabo (DE)', leadTime: '11-12 days', source: 'eibabo 49.98 EUR incl. VAT (2026-11-25); Buerklin 48.74 EUR net, 1 week; Rapid UK 52.22 GBP net, 56 in stock', note: 'the NC contact is the -QA1 mirror contact (DI4)' }),
-      'dev:EC1': eur(1636, { mfrPart: 'Seifert 570801201 (OC 5708-230V, heater and aluminium filter, mild steel RAL 7035)', supplier: 'OEM Automatic (Budaoers), Seifert distributor', stock: 'in stock at the distributor (user 2026-12-10); 2 pieces to confirm', leadTime: 'from stock, about 2 weeks (quote of 2026-11-22)', source: 'no quote for 570801201 yet; the figure is the OEM Automatic quote of 2026-11-22 for the stainless 57080182 (same unit, SS304 housing): 1636 EUR net, EXW Budaoers; a search copy of gogatec.com lists the 570801201 at 987 EUR net, on request, undated (2026-12-15; the page itself is gone)', note: 'STAND-IN price until the 570801201 quote; freight about 12 000 HUF (GLS) extra; the order has to be invoiced before 2026-12-31: ask for 2 units, invoiced in 2026, with written confirmation that they were placed on the market in 2026 (R513A, F-gas Regulation 2024/573)' }),
+      'dev:EC1': eur(1250, { mfrPart: 'Seifert 570801201 (OC 5708-230V, heater and aluminium filter, mild steel RAL 7035)', supplier: 'OEM Automatic (Budaoers), Seifert distributor', stock: 'in stock at the distributor (user 2026-12-10); 2 pieces to confirm', leadTime: 'from stock, about 2 weeks (quote of 2026-11-22)', source: 'user 2026-12-15: 1250 EUR net each; for comparison the stainless 57080182 was 1636 EUR net, EXW Budaoers (OEM Automatic, 2026-11-22)', note: 'freight about 12 000 HUF (GLS) extra in the quote of 2026-11-22; the order has to be invoiced before 2026-12-31: ask for 2 units, invoiced in 2026, with written confirmation that they were placed on the market in 2026 (R513A, F-gas Regulation 2024/573)' }),
       'dev:PF2': huf(773, { mfrPart: 'AUSPICIOUS L22-24VDC-R (HESTORE 100.469.54)', supplier: 'HESTORE', url: 'https://www.hestore.hu/prod_10046954.html', stock: 'more than 10 in stock (2026-12-11)', source: 'HESTORE 773 HUF net at 1 (5+ 575), 2026-12-11; the PoC lamp', note: '\u00d822.5 mm, IP65, -20..60 C' }),
       'dev:PF3': huf(772, { mfrPart: 'AUSPICIOUS L22-24VDC-Y (HESTORE 100.469.57)', supplier: 'HESTORE', url: 'https://www.hestore.hu/prod_10046957.html', stock: 'more than 5 in stock (2026-12-11)', source: 'HESTORE 772 HUF net at 1 (5+ 574), 2026-12-11; the PoC lamp', note: '\u00d822.5 mm, IP65, -20..60 C' }),
       'dev:PF4': huf(923, { mfrPart: 'AUSPICIOUS L22-24VDC-G (HESTORE 100.469.51)', supplier: 'HESTORE', url: 'https://www.hestore.hu/prod_10046951.html', stock: 'more than 5 in stock (2026-12-11)', source: 'HESTORE 923 HUF net at 1 (5+ 718), 2026-12-11; the PoC lamp', note: '\u00d822.5 mm, IP65, -20..60 C' }),
@@ -165,7 +166,7 @@ Wiring.bomDefaults = (function () {
       'dev:KF2': eur(0, { mfrPart: 'own board rev 0.4: parts (kf2-board.json)', supplier: 'JLCPCB / LCSC', stock: 'rev 0.3 parts in JLC stock at their MOQ (2026-11-23); rev 0.4 adds X21 and F08', source: 'user 2026-11-25: the board is one figure, 2000 EUR for both units', note: 'parts included in the -KF2 PCB row (about 105 USD per board at quantity 1, kf2-r3-parts)' }),
       'dev:SF1': huf(5512, { mfrPart: 'Schneider XB5AS8444 (button only)', supplier: 'Lumenet', url: 'https://lumenet.hu/schneider-electric-harmony-xb5-xb5as8444-komplett-muanyag-40-gombafeju-veszgomb-22-forgatasra-kioldo-2nc', stock: 'not shown', source: 'lh-poc BOM, Lumenet 2026-10-13 (7 000 gross)' }),
       'dev:BG3': huf(1832, { mfrPart: 'Moujen ME-8104 (roller lever, 1 NO + 1 NC, IP65)', supplier: 'HESTORE', url: 'https://www.hestore.hu/prod_10052058.html', stock: 'more than 50 (2026-10-14)', source: 'lh-poc BOM, HESTORE 100.520.58', note: 'type open in data.js; the lh-poc door contact' }),
-      'dev:KF1': eur(usd(828), { mfrPart: 'AAEON UP Squared TWL UPS-TWLN150-A10-0864 (Intel N150, 8 GB LPDDR5, 64 GB eMMC, heatsink)', supplier: 'AAEON (ordered by the user)', stock: 'ordered 2026-12-14', status: 'ordered', source: 'PLACEHOLDER: the AAEON eShop price of the board, 828 USD (search 2026-12-15); the UP Shop sells the boxed Edge version at 639 USD; put the order price in', note: 'final, ordered (user 2026-12-14); rated 0-60 C with 0.5 m/s airflow, -20 to 70 C with the active cooler (WiTAS1, not in the list)' }),
+      'dev:KF1': eur(usd(700), { mfrPart: 'AAEON UP Squared TWL UPS-TWLN150-A10-0864 (Intel N150, 8 GB LPDDR5, 64 GB eMMC, heatsink)', supplier: 'AAEON (ordered by the user)', stock: 'ordered 2026-12-14', status: 'ordered', source: 'user 2026-12-15: 1400 USD for the two', note: 'final, ordered (user 2026-12-14); the 64 GB eMMC is enough, no SSD (user 2026-12-15); rated 0-60 C with 0.5 m/s airflow, -20 to 70 C with the active cooler (WiTAS1, not in the list)' }),
       'dev:KF5': eur(0, { mfrPart: 'ASRock Industrial iEP-6020E-000 (Jetson Orin NX 16 GB)', supplier: 'not in this BOM', responsibility: 'excluded', source: 'user 2026-11-25: the image-processing PC is not written into this BOM', note: 'left out of the totals by the user' }),
       'dev:TF1': eur(0, { mfrPart: 'Teltonika RUTC50', supplier: 'LH (customer supplied)', responsibility: 'customer', source: 'net-rutc50', note: 'supplied by LH; IO Builder mounts and powers it' }),
       'dev:BT6': huf(1851.58, { mfrPart: 'TEWA TT05-10KC8-1S-T105-1500 (10k, B 3435, 1 %, 1.5 m lead)', supplier: 'DigiKey', url: 'https://www.digikey.hu/en/products/detail/tewa-sensors-llc/TT05-10KC8-1S-T105-1500/10264792', stock: '1358', source: 'DigiKey HU 1 851.58 Ft net (2026-11-25)', note: 'user 2026-11-25' }),
@@ -263,8 +264,8 @@ Wiring.bomDefaults = (function () {
       'cable:WD5': cable(1.5, 'h05vvf3g15'),
       'cable:WD6': cable(1.5, 'h05vvf3g15', { note: 'not needed with the 570801201 (heater inside the unit, fed through its own supply): drop or keep, OPEN' }),
       'cable:WD12': cable(1, 'h05vvf2x15'),
-      'cable:WD2': est(3, kit('in the Leadshine cable set of -WG1')),
-      'cable:WG1': huf(5400, { mfrPart: 'Leadshine mounted cables ELM1 (motor and encoder, IP67 connectors)', supplier: 'Variometrum (HU)', url: 'https://variometrum.eu/en/leadshine-elm1-ac-servo-motor-400w', source: 'variometrum.eu 2026-12-15: 5 400 HUF net', note: 'the page does not state the length: about 3 m needed from the box to the motor space, to confirm (Leadshine sells 1.5 to 15 m)' }),
+      'cable:WD2': huf(6000, { mfrPart: 'Leadshine mounted motor cable for the ELM1 (IP67 connector, no brake cores)', supplier: 'Variometrum (HU)', url: 'https://variometrum.eu/en/leadshine-elm1-ac-servo-motor-400w', source: 'user 2026-12-15: 6 000 HUF net each', note: LEADSHINE_LENGTH }),
+      'cable:WG1': huf(15000, { mfrPart: 'Leadshine mounted encoder cable for the ELM1 (IP67 connector)', supplier: 'Variometrum (HU)', url: 'https://variometrum.eu/en/leadshine-elm1-ac-servo-motor-400w', source: 'user 2026-12-15: 15 000 HUF net each', note: LEADSHINE_LENGTH }),
       'cable:WG2': est(1, { mfrPart: 'EL8 CN1 I/O cable, 1 m', supplier: 'Variometrum or Power Belt (quote)', price: 15, currency: 'EUR', source: 'estimate: no price found (2026-12-15)', note: 'type to take from the EL8-EC manual' }),
       'cable:WG7': cable(3, 'liycy4x025', { note: 'an M12 sensor cable instead if the M12 limit switches are chosen' }),
       'cable:WG8': cable(3, 'liycy4x025', { note: 'an M12 sensor cable instead if the M12 limit switches are chosen' }),

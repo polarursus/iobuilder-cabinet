@@ -718,7 +718,7 @@ Wiring.data = {
     },
     {
       id: 'WD2', name: 'Motor power cable', spec: 'shielded servo motor cable without brake cores (type follows the drive; lh-poc used the StepperOnline kit cable AS7-C-PWB075 with brake cores)', mode: 'cores', sheet: '6',
-      sold: 'm', status: 'to verify', state: 'planned', shielded: true,
+      sold: 'factory', status: 'to verify', state: 'planned', shielded: true,
       note: 'Interconnect between the box and the rotary housing through the conduit, outside the braid sleeve of the signal cables; the cable loop in the tower takes the travel; length open. Shield: 360 deg on a Phoenix SKS 8-D clamp on the bare plate under -TA1 and to the drive output PE as the A6 manual shows (3.4.3); at the motor end 360 deg on the bonded tower frame next to the motor connector. Ferrite ring on U, V and W at the drive, 2-4 turns (A6 manual 15.3).',
       cores: [
         { core: 'U', fn: 'motor U', from: 'TA1.U', to: 'MA1.U', mm2: 0.75, color: 'CORE', kind: 'ac', sheet: '6' },
