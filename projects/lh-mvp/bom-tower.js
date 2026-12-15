@@ -6,7 +6,7 @@ window.Wiring = window.Wiring || {};
 // are in the box BOM, not here), the metalwork by Metal Industry as one line of 10000 EUR for the
 // order (provisional, user 2026-12-15), the window frame and the mirror mount 2500 EUR with their
 // delivery beside it, delivery, accommodation and installation on site 2500 EUR, the safety expert
-// Safecon 4000 EUR, glass, insulation and 3D printing by us.
+// Safecon 4000 EUR, Mate Tibai 3000 EUR, glass, insulation and 3D printing by us.
 //   responsibility  'us' (made by us: prints), 'metal-industry' (inside the Metal Industry line,
 //                   no own price), 'bought' (bought-in part, priced)
 //   unitPriceEur    net of VAT, converted with RATES; null when no price was found (source says so)
@@ -58,7 +58,7 @@ Wiring.bomTower = (function () {
     item({
       id: 'mi-package', group: 'metalwork', description: 'Metalwork package for both units (material, tube laser, sheet laser, lathe, welding, coatings; scope in the lines below)',
       qtyPerUnit: 1, unit: 'package', perOrder: true, responsibility: 'metal-industry', supplier: 'Metal Industry', unitPriceEur: 10000,
-      source: 'user 2026-12-15: count with 10000 EUR net, the final price is not known yet (8000 EUR on 2026-11-25, for the earlier tower)', note: 'PROVISIONAL until the Metal Industry quote; the lines marked ADDED are later than their file of 2026-12-11 or than the first figure: check that the quote has them; one line for the order of two units: do not multiply by the unit count'
+      source: 'user 2026-12-15: 8000 EUR is planned (contract draft), but they will ask for more: count with 10000 EUR net for now', note: 'PROVISIONAL until the Metal Industry quote; the lines marked ADDED are later than their file of 2026-12-11 or than the first figure: check that the quote has them; one line for the order of two units: do not multiply by the unit count'
     }),
     mi('mi-base', 'Base plate 450 x 450 x 15 (23.3 kg) with 4 x D24 anchor holes, and the main tube foot ring D418 x 10 (3.4 kg)', 'sheet laser, tapped holes'),
     mi('mi-main-tube', 'Main tube 368 x 10, 600 mm (50.6 kg): the two square openings of the MI file filled flush, new openings D147 (supply) and D122 (return), white powder coat', 'tube laser; the D122 opening cuts one M5 hole of the tube foot (structure-check-1); ADDED: holes for the prints (5 x D4.5), the stop blocks (4 x M8 clearance) and the cable exit'),
@@ -324,6 +324,10 @@ Wiring.bomTower = (function () {
     item({
       id: 'safecon', group: 'site-work', description: 'Safecon: machine safety expert for the CE conformity of the MVP',
       unit: 'package', perOrder: true, responsibility: 'bought', supplier: 'Safecon', unitPriceEur: 4000, source: 'user 2026-12-15: 4000 EUR', note: 'taken as net and as one sum for both units'
+    }),
+    item({
+      id: 'design-mate', group: 'site-work', description: 'Mate Tibai: mechanical design, help with assembly and installation, testing (the MVP part of the contract draft)',
+      unit: 'package', perOrder: true, responsibility: 'bought', supplier: 'Mate Tibai', unitPriceEur: 3000, source: 'user 2026-12-15: 3000 EUR for the MVP; contract draft: 3000 EUR + VAT for the two units beside the PoC part', note: 'one sum for both units'
     })
   ];
 

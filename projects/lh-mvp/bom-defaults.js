@@ -101,7 +101,7 @@ Wiring.bomDefaults = (function () {
       { id: 'metal-industry', title: 'Metal Industry: metalwork (10000 EUR for both units, provisional)' },
       { id: 'us', title: 'IO Builder: glass, insulation and 3D prints' },
       { id: 'bought', title: 'IO Builder: other tower and site parts' },
-      { id: 'site-work', title: 'IO Builder: delivery, installation and the safety expert' },
+      { id: 'site-work', title: 'IO Builder: delivery, installation and outside services' },
       { id: 'customer', title: 'LH: supplied by the customer' }
     ],
 
