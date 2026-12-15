@@ -5,7 +5,8 @@ window.Wiring = window.Wiring || {};
 // Responsibilities (user 2026-11-25): the electrical box and the climate unit by us (their items
 // are in the box BOM, not here), the metalwork by Metal Industry as one line of 10000 EUR for the
 // order (provisional, user 2026-12-15), the window frame and the mirror mount 2500 EUR with their
-// delivery beside it, delivery, accommodation and installation on site 2500 EUR, glass, insulation and 3D printing by us.
+// delivery beside it, delivery, accommodation and installation on site 2500 EUR, the safety expert
+// Safecon 4000 EUR, glass, insulation and 3D printing by us.
 //   responsibility  'us' (made by us: prints), 'metal-industry' (inside the Metal Industry line,
 //                   no own price), 'bought' (bought-in part, priced)
 //   unitPriceEur    net of VAT, converted with RATES; null when no price was found (source says so)
@@ -147,6 +148,10 @@ Wiring.bomTower = (function () {
     }),
     print('print-loop-clips', 'Cable band clips: about 21 per unit, capsule shaped (oval in plan, 5 mm along the band, noses 3 mm past the cables, rounded so neighbouring turns slide past each other), holding the USB, the strip and the trunk stacked, a foot on the floor, opening for a cable change', 21, 57, 'iglidur I150', 'iglidur on the stainless floor: the sliding pair igus designs it for'),
     item({
+      id: 'print-budget', group: 'prints', description: '3D printing, on top of the filament lines: machine time, wear, test pieces and reprints, for both units',
+      unit: 'package', perOrder: true, responsibility: 'us', supplier: 'own print (Bambu H2D)', unitPriceEur: 1200, source: 'user 2026-12-15: 1200 EUR more for printing', note: 'BUDGET figure'
+    }),
+    item({
       id: 'filament-iglidur', group: 'prints', description: 'igus iglidur I150-PF tribo filament 1.75 mm, 750 g: the cable band clips (about 0.15 kg for both units)',
       partNo: 'igus iglidur I150-PF-0175-0750', qtyPerUnit: 1, perOrder: true, unit: 'spool', responsibility: 'bought', supplier: 'RS Components',
       unitPriceEur: 75.13, stock: 'listed', source: 'ie.rs-online.com 2026-12-13: 75.13 EUR per 750 g spool (Belgium 74.57 excl. VAT)', note: 'one spool covers both units'
@@ -169,9 +174,9 @@ Wiring.bomTower = (function () {
 
     // Fasteners: counts of the joints in the structural check (Calc/structure-2026-12-14) and the
     // prints' hole table; spares included.
-    item({ id: 'fx-m4', group: 'fasteners', description: 'M4 A2 screws: gearbox to the motor deck (12), gearbox output (16), head floor to the rotating tube (12), prints (14), pane nozzle (2), window clamp frame (11)', qtyPerUnit: 75, responsibility: 'bought', unitPriceEur: 0.08, source: 'estimate', note: 'the 16 of the gearbox output in the class KOFON states (usually 12.9: structure-check-1)' }),
-    item({ id: 'fx-m5', group: 'fasteners', description: 'M5 A2 screws: main tube foot (12), bearing housing (12), base disc (12), head tube (15), window block (6), cam ring (8)', qtyPerUnit: 72, responsibility: 'bought', unitPriceEur: 0.15, source: 'estimate', note: '' }),
-    item({ id: 'fx-m6-m8', group: 'fasteners', description: 'M8 A2 screws with washers: foot ring (12), posts (8), stop blocks (4); M6 for the stop dog (2) and its dowel pin', qtyPerUnit: 28, responsibility: 'bought', unitPriceEur: 0.3, source: 'estimate', note: 'the post screws with a controlled preload and thread locker (structure-check-1)' }),
+    item({ id: 'fx-m4', group: 'fasteners', description: 'M4 A2 screws: gearbox to the motor deck (12), gearbox output (16), head floor to the rotating tube (12), prints (14), pane nozzle (2), window clamp frame (11)', qtyPerUnit: 75, responsibility: 'bought', unitPriceEur: 0.06, source: 'M4 x 12 A2 10 Ft gross (barkacsshop.hu, search 2026-12-15), with washers', note: 'the 16 of the gearbox output in the class KOFON states (usually 12.9: structure-check-1)' }),
+    item({ id: 'fx-m5', group: 'fasteners', description: 'M5 A2 screws: main tube foot (12), bearing housing (12), base disc (12), head tube (15), window block (6), cam ring (8)', qtyPerUnit: 72, responsibility: 'bought', unitPriceEur: 0.07, source: 'M5 x 16 A2 9 Ft net (RETI, search 2026-12-15), with washers', note: '' }),
+    item({ id: 'fx-m6-m8', group: 'fasteners', description: 'M8 A2 screws with washers: foot ring (12), posts (8), stop blocks (4); M6 for the stop dog (2) and its dowel pin', qtyPerUnit: 28, responsibility: 'bought', unitPriceEur: 0.3, source: 'M8 x 25 A2 69 Ft net (RETI, search 2026-12-15), with washers', note: 'the post screws with a controlled preload and thread locker (structure-check-1)' }),
     item({ id: 'fx-insert-m4', group: 'fasteners', description: 'Heat-set insert M4 for the print joints and the booster seat', qtyPerUnit: 12, responsibility: 'bought', supplier: 'TME (Tappex)', unitPriceEur: 0.25, source: 'estimate after the M5 price', note: '' }),
     item({ id: 'fx-buffers', group: 'fasteners', description: 'Polyurethane buffer D16 x 15 mm, about 90 Shore A, on the end stop blocks', qtyPerUnit: 2, responsibility: 'bought', unitPriceEur: 3, source: 'estimate, not searched', note: '' }),
     item({
@@ -196,14 +201,14 @@ Wiring.bomTower = (function () {
     // each over a spigot at each end; the cables to the tower in their own conduit. The run
     // between the stubs cannot be built as drawn (design-step, finding 1).
     item({
-      id: 'hose', group: 'hose-conduit', description: 'Supply hose DN 125: flexible ventilation ducting ID 125, wire-reinforced, 10 m roll', partNo: 'STERR CFD125 (10 m)',
-      qtyPerUnit: 1, perOrder: true, unit: 'roll', responsibility: 'bought', supplier: 'to choose (EU web shops)', unitPriceEur: 64.7, stock: 'listed in HR', leadTime: '',
-      source: 'desertcart.hr 2026-12-14: 80.87 EUR incl. VAT; climaled.fr KOMB125 10 m 31.20 EUR (its material not checked)', note: 'one roll for both units (about 0.4 m each); its material is given as PVC or as aluminium/polyester, to confirm; the run to redraw first'
+      id: 'hose', group: 'hose-conduit', description: 'Supply hose DN 125: flexible ventilation ducting ID 125, wire-reinforced, 6 m roll', partNo: 'STERR CFD125_6',
+      qtyPerUnit: 1, perOrder: true, unit: 'roll', responsibility: 'bought', supplier: 'sterr.hu', unitPriceEur: HUF(NET(8730, 0.27)), stock: 'to confirm', leadTime: '',
+      source: 'between its neighbours at sterr.hu 2026-12-15 (6 m rolls, gross): CFD080_6 7 681 Ft, CFD150_6 9 313 Ft, both in stock; climaled.fr 10 m insulated 66 EUR', note: 'one roll for both units (about 0.4 m each); its material is given as PVC or as aluminium/polyester, to confirm; the run to redraw first'
     }),
     item({
       id: 'hose-clamps', group: 'hose-conduit', description: 'Hose clamps 110-130 mm, 12 mm band, stainless W4, one at each supply hose end', partNo: 'NORMA TORRO 110-130/12 W4',
-      qtyPerUnit: 2, responsibility: 'bought', supplier: 'Tameson', unitPriceEur: 6, stock: 'to check',
-      source: 'estimate after the 70-90 size (10.50 USD for 2 at tameson.com)', note: 'W4 for the outside'
+      qtyPerUnit: 2, responsibility: 'bought', supplier: 'hcl-clamping.eu', unitPriceEur: 5.64, stock: '100 (search 2026-12-15)',
+      source: 'hcl-clamping.eu 5.64 EUR (search 2026-12-15, VAT status not shown)', note: 'W4 for the outside'
     }),
     item({
       id: 'hose-insulation', group: 'hose-conduit', description: 'Supply hose insulation: Armaflex Ultima tube 13 mm for 133 mm (BL-s1,d0), slit over the hose and taped', partNo: 'Armacell Armaflex Ultima 13 x 133',
@@ -217,7 +222,7 @@ Wiring.bomTower = (function () {
     }),
     item({
       id: 'return-hose-clamps', group: 'hose-conduit', description: 'Hose clamps 90-110 mm, 12 mm band, stainless W4, one at each return hose end', partNo: 'NORMA TORRO 90-110/12 W4',
-      qtyPerUnit: 2, responsibility: 'bought', supplier: 'Tameson', unitPriceEur: 5.5, stock: 'to check', source: 'estimate after the 70-90 size', note: ''
+      qtyPerUnit: 2, responsibility: 'bought', supplier: 'hcl-clamping.eu', unitPriceEur: 4.9, stock: '0 (search 2026-12-15)', source: 'hcl-clamping.eu 4.90 EUR (search 2026-12-15, VAT status not shown); also NORMA shop', note: ''
     }),
     item({
       id: 'return-insulation', group: 'hose-conduit', description: 'Return hose insulation: Armaflex Ultima tube 13 mm for 108 mm (BL-s1,d0), slit over the hose and taped', partNo: 'Armacell Armaflex Ultima 13 x 108',
@@ -226,7 +231,7 @@ Wiring.bomTower = (function () {
     item({
       id: 'cable-conduit', group: 'hose-conduit', description: 'Cable conduit NW 48 for the tower cables (16 cables, about 27 % fill, 33 % with a quarter spare; link-sizing), polyamide corrugated, with two IP68 fittings', partNo: 'HellermannTyton HG-SW54 and its fittings',
       qtyPerUnit: 1, unit: 'set', responsibility: 'bought', supplier: 'Buerklin / HellermannTyton distributor', unitPriceEur: 45, stock: 'to check',
-      source: 'estimate after the NW 56 conduit (30.99 EUR/m incl. VAT at Buerklin) and its fittings; RS IE: the light HG-LW54 284.86 EUR per 25 m', note: 'from the box wall to the tower\'s cable entry at phi 85 (tower-loop.js); its route and the box entry to draw'
+      source: 'estimate: conduit 54 mm PA6 NW 48 31.94 GBP net per 10 m reel (Voltimum, search 2026-12-15), the rest for two fittings per unit, not searched', note: 'from the box wall to the tower\'s cable entry at phi 85 (tower-loop.js); its route and the box entry to draw'
     }),
     item({
       id: 'insulation-uv', group: 'hose-conduit', description: 'UV protection of the outside insulation: Armafinish 99 white, two coats (the maker\'s rule for Armaflex outdoors)', partNo: 'Armacell Armafinish 99 white, 2.5 l',
@@ -235,10 +240,20 @@ Wiring.bomTower = (function () {
     }),
     item({ id: 'braid-sleeve', group: 'hose-conduit', description: 'Tinned copper braid sleeve 25 mm over the tower signal cables in the cable conduit', qtyPerUnit: 0.6, unit: 'm', responsibility: 'bought', unitPriceEur: 5, source: 'emc-braid (DECISIONS): about 5 EUR/m', note: 'bonded at the box wall (SK 35-D, box BOM) and at the tower entry' }),
 
-    // Sensors, heaters and the camera supply in the tower.
+    // Sensors, heaters and the camera supply in the tower. The small sensors sit on own boards on a
+    // CAN bus (user 2026-12-15).
+    item({
+      id: 'sensor-boards', group: 'sensors', description: 'Sensor boards of both units: own small PCBs with their microcontroller and CAN interface, parts and assembly, with the T/RH (SHT45 class) and the differential pressure sensors (SDP810 class)',
+      unit: 'package', perOrder: true, responsibility: 'bought', supplier: 'JLCPCB / LCSC', unitPriceEur: 600, source: 'user 2026-12-15: 600 EUR for the sensor PCBs', note: 'BUDGET figure, taken as one sum for both units with the sensors on them; boards to design (tower-sensing)'
+    }),
+    item({
+      id: 'can-cable', group: 'sensors', description: 'CAN bus cable to the sensor boards: M12 A-coded 5-pole plug to socket, shielded, PUR, 5 m; power and bus in one cable, also the trunk of the cable band', partNo: 'Phoenix Contact SAC-5P-M12MS/5,0-920/M12FS (1507560)', responsibility: 'bought', supplier: 'RS (803-6833)',
+      unitPriceEur: 90.2, stock: 'to confirm', source: 'ie.rs-online.com 90.20 EUR ex VAT; Buerklin 82.76 EUR, VAT status not clear (search 2026-12-15); by the metre igus CFBUS.PUR.022 9.49 GBP on a 100 m reel', note: 'one per unit, cut at the first board; its diameter (6.5 mm drawn) and its bending life in the cassette to confirm'
+    }),
+    item({ id: 'sense-tube', group: 'sensors', description: 'Silicone tube 3 x 5 mm for the pressure sensors, 4 m', unit: 'set', responsibility: 'bought', unitPriceEur: 5, source: 'estimate, not searched', note: '' }),
     item({
       id: 'bt3-trh', group: 'sensors', description: '-BT3 T/RH probe, motor space: SHT45 class with filter membrane, I2C, M12 A-coded 4-pin', responsibility: 'bought', supplier: '',
-      unitPriceEur: 20, source: 'kf2-r2-sensors: about 15-25 EUR per I2C probe; SHT45-AD1F-R2 chip 5.90 USD at DigiKey (about 14 800 in stock)', note: 'type not chosen (kf2-open-probes)'
+      unitPriceEur: 0, source: 'user 2026-12-15 (sensor boards)', note: 'on a sensor board: in the sensor-boards line'
     }),
     item({
       id: 'bt8-ntc-motor', group: 'sensors', description: '-BT8 NTC 10k ring lug M5 on the motor / gearbox', partNo: 'Vishay NTCALUG54A103G351A', responsibility: 'bought', supplier: 'Farnell (3105422)',
@@ -253,7 +268,7 @@ Wiring.bomTower = (function () {
     }),
     item({
       id: 'eb2-ptc', group: 'sensors', description: '-EB2 window heater, self-regulating PTC 24 V 10-20 W on the frame seat (drawn 60 x 12 x 12)', responsibility: 'bought', supplier: '',
-      unitPriceEur: 15, source: 'estimate; the STEGO CSK 060 24 V 20 W (06030.1-00, TME 36.51 EUR net, 4 in stock; RS IE 49.28 EUR, 13 in stock) sized fuse F09 but is 98 x 38 x 75 mm and does not fit the frame seat',
+      unitPriceEur: 15.68, source: 'digikey.fr 2026-12-15 (search): European Thermodynamics HP03-1/04-12/24ET, 24 V 20 W, 62 x 38 x 8.5 mm, 15.68 EUR; DBK FG800002 24 V 15 W, 50 mm, 16.46 EUR at RS IE; the STEGO CSK 060 24 V 20 W (06030.1-00, TME 36.51 EUR net, 4 in stock; RS IE 49.28 EUR, 13 in stock) sized fuse F09 but is 98 x 38 x 75 mm and does not fit the frame seat',
       note: 'type open; its place in the recessed window block to draw'
     }),
     item({ id: 'eb2-thermostat', group: 'sensors', description: '-EB2 bimetal thermostat D14 (snap disc) beside the pane', responsibility: 'bought', unitPriceEur: 3, source: 'estimate', note: 'type and switching point open' }),
@@ -291,10 +306,14 @@ Wiring.bomTower = (function () {
       qtyPerUnit: 1, responsibility: 'bought', supplier: 'fastener stock', unitPriceEur: 6, source: 'estimate', note: 'length to set on the measured filter'
     }),
 
-    // Delivery and work on site, one figure for the order.
+    // Delivery, work on site and the outside safety expert, one figure each for the order.
     item({
       id: 'site-install', group: 'site-work', description: 'Delivery to the site, accommodation and installation of both units',
       unit: 'package', perOrder: true, responsibility: 'bought', supplier: 'IO Builder', unitPriceEur: 2500, source: 'user 2026-12-15: 2500 EUR', note: 'BUDGET figure, one sum for both units'
+    }),
+    item({
+      id: 'safecon', group: 'site-work', description: 'Safecon: machine safety expert for the CE conformity of the MVP',
+      unit: 'package', perOrder: true, responsibility: 'bought', supplier: 'Safecon', unitPriceEur: 4000, source: 'user 2026-12-15: 4000 EUR', note: 'taken as net and as one sum for both units'
     })
   ];
 

@@ -743,7 +743,7 @@ Wiring.data = {
     },
     {
       id: 'WG7', name: 'Limit switch 1 cable', spec: '3-core sensor cable', mode: 'cores', sheet: '6',
-      sold: 'm', status: 'to verify', state: 'planned', shielded: false,
+      sold: 'factory', status: 'to verify', state: 'planned', shielded: false,
       note: 'Interconnect between the box and the rotary housing: the 180 degree pan needs a cable loop, not a slip ring; length open.',
       cores: [
         { core: 'BN', fn: 'L+', from: 'XD5.P1', to: 'BG1.BN', mm2: 0.25, color: 'BN', kind: 'ctl', sheet: '6' },
@@ -753,7 +753,7 @@ Wiring.data = {
     },
     {
       id: 'WG8', name: 'Limit switch 2 cable', spec: '3-core sensor cable', mode: 'cores', sheet: '6',
-      sold: 'm', status: 'to verify', state: 'planned', shielded: false,
+      sold: 'factory', status: 'to verify', state: 'planned', shielded: false,
       note: 'Interconnect between the box and the rotary housing: the 180 degree pan needs a cable loop, not a slip ring; length open.',
       cores: [
         { core: 'BN', fn: 'L+', from: 'XD5.P2', to: 'BG2.BN', mm2: 0.25, color: 'BN', kind: 'ctl', sheet: '6' },
@@ -773,7 +773,7 @@ Wiring.data = {
     },
     {
       id: 'WG9', name: 'Camera image cable', spec: 'camera data cable to the image processing computer (interface and type open)', mode: 'bundle', sheet: '6', from: 'BR1.DATA', to: 'KF5.CAM',
-      sold: 'm', status: 'to verify', state: 'planned', shielded: false,
+      sold: 'factory', status: 'to verify', state: 'planned', shielded: false,
       note: 'Interconnect between the box and the rotary housing: the 180 degree pan needs a cable loop, not a slip ring; length open.'
     },
     {
