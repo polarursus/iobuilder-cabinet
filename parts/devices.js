@@ -102,6 +102,9 @@ Wiring.partsLibrary.devices = {
   'finder-22-74-0-024-1717': {
     size: { w: 35, h: 85, d: 64.4, railAt: 42.5 }
   },
+  'finder-22-32-0-024-4320': {
+    size: { w: 17.5, h: 84, d: 60.8, railAt: 42 }
+  },
   // ASRock Industrial iEP-6020E, 5G SKU: 72 x 170 x 134 mm and 1.7 kg from the ASRock catalogue;
   // which edge stands along the rail and which is the depth is assumed (narrow side along the
   // rail, 170 mm tall), the clip centred. Placeholder until the drawing is read.
@@ -247,6 +250,7 @@ Wiring.partsLibrary.devices = {
   },
   // Overheat thermostat and dehumidifier: parametric models from their data (tools/param-models.js).
   'stego-kto-111': {
+    size: { w: 33, h: 60, d: 41, railAt: 30 },
     models: [{ file: 'PARAM_kto-111/kto-111.glb' }]
   },
   'elmeko-mse-20': {

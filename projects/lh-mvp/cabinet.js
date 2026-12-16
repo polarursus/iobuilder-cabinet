@@ -248,7 +248,7 @@ Wiring.cabinet = (function () {
         ]
       },
       {
-        id: 'R4', title: '5G router and 24 V distribution', x: 100, y: 163, length: 230, zone: [40, 310],
+        id: 'R4', title: '5G router, 24 V distribution, overheat thermostat', x: 100, y: 163, length: 230, zone: [40, 310],
         items: [
           // -TF1 upright (user 2026-11-25: the antennas could not be plugged in when it lay along
           // the rail): the 130.4 mm width along the rail, the 103.4 mm length upright, the
@@ -259,6 +259,11 @@ Wiring.cabinet = (function () {
           { gap: 15 },
           { part: 'END-STOP' },
           ...block('XD3', ['TB-2.5-Q', 'TB-2.5-Q', 'TB-2.5-Q', 'TB-2.5-Q'], 'END-PLATE-Q'),
+          { part: 'END-STOP' },
+          // Overheat thermostat of the climate unit (user 2026-12-16), in the warm air of the top
+          // row that the unit takes in; only 24 V on it, its contactor -QA2 is on R3.
+          { gap: 5 },
+          size('FT2', 'FT2 thermostat 55 C'),
           { part: 'END-STOP' }
         ]
       },
@@ -276,7 +281,7 @@ Wiring.cabinet = (function () {
         ]
       },
       {
-        id: 'R3', title: 'Incoming supply, SPD, energy meter, RCCB, MCBs, N distribution, drive contactor, PE and outgoing 230 V terminals, limit switch terminals', x: 45, y: 670, length: 500, zone: [590, 750],
+        id: 'R3', title: 'Incoming supply, SPD, energy meter, RCCB, MCBs, N distribution, drive and climate unit contactors, PE and outgoing 230 V terminals, limit switch terminals', x: 45, y: 670, length: 500, zone: [590, 750],
         items: [
           { part: 'END-STOP' },
           ...block('XD1', ['TB-2.5', 'TB-2.5-N', 'TB-PE'], 'END-PLATE'),
@@ -294,6 +299,8 @@ Wiring.cabinet = (function () {
           ...block('XD9', ['TB-2.5-Q-N', 'TB-2.5-Q-N'], 'END-PLATE-Q'),
           { gap: 5 },
           size('QA1', 'QA1 drive contactor'),
+          { gap: 5 },
+          size('QA2', 'QA2 climate unit contactor'),
           { gap: 3 },
           ...block('XE1', ['TB-PE-Q', 'TB-PE-Q', 'TB-PE-Q'], 'END-PLATE-Q'),
           ...block('XD2', ['TB-2.5', 'TB-2.5-N', 'TB-PE', 'TB-2.5', 'TB-2.5-N', 'TB-PE'], 'END-PLATE'),
@@ -370,7 +377,7 @@ Wiring.cabinet = (function () {
       }),
       upBox('FT1', 'FT1 overheat thermostat', LIMIT, {
         group: 'protection', where: 'on the rail of the heater bracket, 37 mm beside -EB3',
-        note: 'STEGO KTO 111 (NC, 0 to +60 C, 10 A 250 V AC), 60 x 33 x 41 mm, dial at +30 C: cuts the line to -EB3 when the air beside it gets too warm, apart from the heater\'s own thermostat and cut-out; its dial is reached from the door'
+        note: 'STEGO KTO 111 (NC, 0 to +60 C, 10 A 250 V AC), 60 x 33 x 41 mm, dial at +45 C: cuts the line to -EB3 when the air beside it gets too warm, apart from the heater\'s own thermostat and cut-out; its dial is reached from the door'
       }),
       upBox('FT1-rail', 'FT1 rail', { x: [355, 430], y: [125, 160], z: [267.5, 275] }, {
         fill: '#b9bec4', where: 'the heater bracket rail, 75 mm longer to the left',
