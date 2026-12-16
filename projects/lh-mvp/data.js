@@ -316,6 +316,25 @@ Wiring.data = {
       ]
     },
     {
+      id: 'FT1', name: 'Overheat thermostat, cabinet heater', type: 'mechanical thermostat, NC contact that opens on rising temperature, 0 to +60 C, 7 K (+/-4 K) switching difference, 10 A 250 V AC; dial at +30 C; in the line to the cabinet heater, opens when the heater does not switch off by itself', group: 'protection', location: 'wall',
+      x: 1100, y: 1270, w: 190, h: 140,
+      part: 'STEGO KTO 111, article 11100.0-00 (proposal): TME 16.89 USD net at 1 (search 2026-12-16)', source: 'STEGO KTO 111 data (search copies 2026-12-16): inrush 16 A for 10 s, over the 11 A of -EB3; 60 x 33 x 41 mm, DIN rail clip, push-in terminals, -45 to +80 C', state: 'planned',
+      note: 'User decision of 2026-12-16: an extra overheat protection on the heating. Second, independent layer behind the thermostat and the cut-out inside -EB3; mechanical, so it works without the board and the PC. It closes again by itself at about 23 C (19 C at the worst tolerance), above the 12 C dial of -EB3, so the frost reserve is always there. It is a control thermostat, not a certified safety limiter with manual reset.',
+      pins: [
+        { id: '1', side: 'l', at: 90, label: '1' },
+        { id: '2', side: 'r', at: 90, label: '2' }
+      ]
+    },
+    {
+      id: 'EC2', name: 'Dehumidifier', type: 'Peltier dehumidifier 24 V DC (20-26 V), 30 W, 1.0 A (1.2 A at start), with its own humidity control: on above 55 %, off under 35 % RH; 250 ml a day at 35 C and 85 % RH; -10 to +55 C, IP20; condensate hose to the box drain', group: 'cooling', location: 'wall',
+      x: 2560, y: 900, w: 190, h: 140,
+      part: 'ELMEKO MSE 20, 40 ME2 52L: from 198 EUR net, about 3-4 working days (elmeko.de 2026-12-15)', source: 'ELMEKO MSE 20 manual: fuse 2 A T, which is F11 T2A of -KF2 X16; upright with the hose nipple down, 80 mm free above and in front; plug-in terminal +/- supplied, wrong polarity or AC destroys it', state: 'planned',
+      note: 'User decision of 2026-12-16: the dehumidifier dries the box, not a cooling and reheating cycle of the climate unit with -EB3 (no contactor). The output X16 is off until the firmware switches it on; to do in the firmware: on at start and kept on, also when the PC is silent, so that the unit runs by its own control.',
+      pins: [
+        { id: 'PWR', side: 'l', at: 90, label: '24 V in', kind: 'conn' }
+      ]
+    },
+    {
       id: 'EB2', name: 'Window heater', type: 'self-regulating PTC heater 24 V, 15-20 W, on the window frame in the camera head, bimetal thermostat in the field', group: 'cooling', location: 'outside',
       x: 3120, y: 780, w: 190, h: 140,
       part: 'type open (fuse F09 T4A sized for a STEGO CSK 060 20 W 24 V class PTC, kf2-board.json)', source: '-KF2 X17 (switched, F09 T4A; forced on when the watchdog trips, the bimetal then limits it); in the rotating head', state: 'planned',
@@ -362,7 +381,7 @@ Wiring.data = {
         { id: 'X33', side: 'r', at: 415, label: 'X33 DI4 -QA1 mirror', kind: 'conn' },
         { id: 'X34', side: 'r', at: 440, label: 'X34 DI5 spare', kind: 'conn' },
         { id: 'X36', side: 'r', at: 465, label: 'X36 -KF5 link (opt.)', kind: 'conn' },
-        { id: 'X16', side: 'r', at: 490, label: 'X16 spare 24 V', kind: 'conn' },
+        { id: 'X16', side: 'r', at: 490, label: 'X16 dehumidifier 24 V', kind: 'conn' },
         { id: 'X19', side: 'r', at: 515, label: 'X19 modem alarm -TF1', kind: 'conn' }
       ]
     },
@@ -662,6 +681,7 @@ Wiring.data = {
     { id: '44', sheet: '4', kind: 'ctl', from: 'XD3.P3', to: 'SF1.21', fn: 'STO feed to the emergency stop contact 21', mm2: 0.75, color: 'RD', status: 'to verify' },
     { id: '83', sheet: '4', kind: 'ctl', from: 'SF1.22', to: 'TA1.STO1', fn: 'STO1 from the emergency stop contact 22 (not credited)', mm2: 0.75, color: 'RD', status: 'to verify' },
     { id: '84', sheet: '4', kind: 'ctl', from: 'SF1.22', to: 'TA1.STO2', fn: 'STO2 from the emergency stop contact 22 (not credited)', mm2: 0.75, color: 'RD', status: 'to verify' },
+    { id: '85', sheet: '2', kind: 'ac', from: 'FT1.2', to: 'EB3.L', fn: 'L cabinet heater after the overheat thermostat', mm2: 1.5, color: 'BN', status: 'to verify' },
     { id: '48', sheet: '4', kind: 'ctl', from: 'XD3.M3', to: 'TA1.COM', fn: 'STO COM', mm2: 0.75, color: 'BU', status: 'to verify' },
     { id: '55', sheet: '4', kind: 'ctl', from: 'XD3.P5', to: 'XD5.P1', fn: 'L+ limit switch 1', mm2: 0.75, color: 'RD', status: 'to verify' },
     { id: '56', sheet: '4', kind: 'ctl', from: 'XD5.P1', to: 'XD5.P2', fn: 'L+ bridge to limit switch 2', mm2: 0.75, color: 'RD', status: 'to verify' },
@@ -710,9 +730,9 @@ Wiring.data = {
     {
       id: 'WD12', name: 'Cabinet heater cable', spec: 'H05VV-F 2 x 1.5 mm2 (type open); the heater is protection class II, so no PE core', mode: 'cores', sheet: '2',
       sold: 'm', status: 'to verify', state: 'planned', shielded: false,
-      note: 'Inside the box, from -FC6 and -XD9 through duct D6 down to the heater on its floor bracket; 230 V, so it stays out of the signal ducts. 1.5 mm2 under the 6 A MCB.',
+      note: 'Inside the box, from -FC6 and -XD9 through duct D6 down to the heater bracket on the floor: the line core ends on the overheat thermostat -FT1 beside the heater, wire 85 goes on to the heater, the N core straight to it; 230 V, so it stays out of the signal ducts. 1.5 mm2 under the 6 A MCB.',
       cores: [
-        { core: 'L', fn: 'L cabinet heater', from: 'FC6.2', to: 'EB3.L', mm2: 1.5, color: 'BN', kind: 'ac', sheet: '2' },
+        { core: 'L', fn: 'L cabinet heater, to the overheat thermostat', from: 'FC6.2', to: 'FT1.1', mm2: 1.5, color: 'BN', kind: 'ac', sheet: '2' },
         { core: 'N', fn: 'N cabinet heater', from: 'XD9.N7', to: 'EB3.N', mm2: 1.5, color: 'BU', kind: 'ac', sheet: '2' }
       ]
     },
@@ -785,6 +805,11 @@ Wiring.data = {
       id: 'WG3', name: 'Booster fan cable', spec: 'the four leads of the fan (310 mm, bare ends: supply AWG 20, PWM and tach AWG 22; colours to read on the fan: red +24 V, blue GND, violet PWM, white tach on the S-Force) joined to an extension of about 0.8 m in LiYY 4 x 0.75 mm2 with insulated heat-shrink butt splices (22-16 AWG), staggered, with one sleeve over the four; at the splices a 470 uF 35 V electrolytic (NCC EKY-350ETD471MJ20S, 10 x 20 mm, LCSC C410326) across +24 V and GND, as the fan data sheet asks, in its own heat-shrink; the extension into the Degson 15EDGKM 4-pole plug of the -KF2 X21 header (rev 0.4: 1 GND, 2 +24 V, 3 tach, 4 PWM)', mode: 'bundle', sheet: '7', from: 'KF2.X21', to: 'GQ1.PWR',
       sold: 'factory', status: 'to verify', state: 'planned', shielded: false,
       note: 'Inside the box, from the booster at the hose stub up V3 to -KF2 (X21 on its right edge, rev 0.4): the 310 mm leads do not reach, hence the extension; a cable tie next to the splices takes the strain. Keep the tach lead away from the supply leads. The 0.75 mm2 extension and the AWG 20 leads drop about 0.3 V at the 5 A of full speed; F08 T6.3A on -KF2 protects them.'
+    },
+    {
+      id: 'WD13', name: 'Dehumidifier cable', spec: '2-core 24 V cable 0.75 mm2 with a Degson 2EDGKM-5.08-02P-14-00A(H) plug (LCSC C699500) for -KF2 X16 (1 +24 V, 2 GND) and the plug-in terminal supplied with the MSE 20', mode: 'bundle', sheet: '7', from: 'KF2.X16', to: 'EC2.PWR',
+      sold: 'm', status: 'to verify', state: 'planned', shielded: false,
+      note: 'Inside the box, from the bottom edge of -KF2 through V2 and forward along the left lining to -EC2; switched output, fuse F11 T2A on the board. Check the polarity before the first start: the unit is destroyed by a wrong one.'
     },
     {
       id: 'WG4', name: 'Tower T/RH probe cable', spec: 'LiYCY 4 x 0.25 mm2 shielded, M12 A-coded at the probe, Degson 15EDGKM-3.81-04P-14-1000A(H) plug (LCSC C506997) for -KF2 X46 (1 3V3, 2 GND, 3 SDA, 4 SCL); ferrules on the 0.14-0.34 mm2 cores (the 3.81 mm plug takes 0.5-1.5 mm2 bare)', mode: 'bundle', sheet: '6', from: 'KF2.X46', to: 'BT3.IN',
@@ -925,7 +950,8 @@ Wiring.data = {
     { topic: 'Safety chain', text: 'User 2026-11-23: no safety function beyond what the regulation requires. The tower opens only with tools, after lockout at the main switch -QB1; no door interlock and no service mode with motion while the tower is open. The emergency stop -SF1 (Machinery Regulation Annex III 1.2.4.3) is the only safety device: contact 11-12 in series with the -QA1 coil (-KF2 X18 + to SF1.11, SF1.12 to QA1.A1) is the credited stop function, stop category 0, Category 1, PL c, with -QA1 as the well-tried component (its NC mirror contact on DI4); contact 21-22 opens the STO feed of both STO inputs as an extra measure, not credited, because the drive manual gives its STO no safety rating; STO COM stays. The box door contact -BG3 is a plain intrusion signal on DI2. To be confirmed by the risk assessment of the MVP (unfenced operation).' },
     { topic: 'Power supplies', text: '-TB2 Mean Well XDR-120E-12 (12 V 10 A) feeds -KF2 X02 (user 2026-11-23: 12 V off the board, as in lh-poc); X02 pinout 1 +12 V, 2 GND (kf2-board.json rev 0.3). Confirm the XDR-120E-12 temperature range against the -20 C design target, and that its overload current (constant current 10.5-13 A, 2.1-2.6 x the rating of F13 T5A) opens the board fuses in time. -TB1 is the XDR-480E-24 (user 2026-11-25; same housing as the XDR-480-24, -40 to +70 C); it was sized for the about 255 W peak with the 12 V made on the board, the 24 V peak is now about 180 W at most: whether -TB1 stays in the 480 W class is open. -TB1 and -TB2 stand 5 mm apart; the XDR-480E datasheet recommends 15 mm next to a heat source when loaded permanently at full power.' },
     { topic: 'EMC', text: 'User 2026-11-23: take every EMC measure. Drawn: mains filter -RF1 (16 A) after -QB1/-FA1; shielded motor and encoder cables clamped 360 deg on the bare plate under the drive and at the motor; the tower signal cables (encoder, limit switches, camera supply and data, heater, tower probe, NTC leads) in one tinned copper braid sleeve inside the conduit, bonded 360 deg at the box wall (clamp beside the conduit stub) and at the tower stub; the motor cable runs outside that sleeve; a 6 mm2 bonding conductor (wire 78) from the earth stud -XE2 at the conduit entry to the tower frame -XE3; earth braids door-body, gland plate-body and mounting plate-body; the drive on the bare plate; shielded I2C, NTC and RS-485 cables with the shield at the box end only. The conduit enters at the top right (layout study 2026-12-11): the signal bundle runs along D1, the motor cable down V3 and along D6 to the drive. Open: the booster leads share V3 with the shielded motor cable for about 250 mm; the A6 manual asks 30 cm between the motor cable and signal or encoder cables, which one conduit cannot give (second conduit for the motor cable?); the A6 manual asks a type B RCD of at least 100 mA, -FB1 is 30 mA type F; the 5G antenna cables and bulkheads (antennas not placed) away from the motor cable and the drive; whether the -EC1 Modbus connector is outside the box (then an EMC gland).' },
-    { topic: 'Cabinet heater', text: '-EB3 STEGO CR 027 (475-550 W PTC fan heater with its own thermostat, user 2026-11-23) on -FC6 C6; the box has no spare MCB left. Its thermostat is set to +12 C as a reserve: with the 20 mm box lining the 400 W heater of the climate unit alone holds about 19.6 C (air study). Open: the heater bracket on the box bottom, and the clearances above the outlet from the STEGO instructions. With every load on at once the box draws about 14.2 A at 230 V: the site supply, -WD1 and -QB1 need at least 16 A and -FB1 at least 25 A. No heater alarm goes to the board: the CR 027 has no contact, and the box temperature is measured anyway.' },
+    { topic: 'Cabinet heater', text: '-EB3 STEGO CR 027 (475-550 W PTC fan heater with its own thermostat, user 2026-11-23) on -FC6 C6; the box has no spare MCB left. Its thermostat is set to +12 C as a reserve: with the 20 mm box lining the 400 W heater of the climate unit alone holds about 19.6 C (air study). Open: the heater bracket on the box bottom, and the clearances above the outlet from the STEGO instructions. With every load on at once the box draws about 14.2 A at 230 V: the site supply, -WD1 and -QB1 need at least 16 A and -FB1 at least 25 A. Overheat protection: the cut-out inside the CR 027 (fan failure, resets by itself) and, apart from it, the thermostat -FT1 at +30 C in its line (user 2026-12-16). No heater alarm goes to the board: the CR 027 has no contact, and the box temperature is measured anyway. The 400 W heater inside the climate unit has no separate overheat protection in its manual: to ask Seifert; the board sees its state and the box temperature over Modbus.' },
+    { topic: 'Dehumidifier', text: '-EC2 ELMEKO MSE 20 on -KF2 X16 (F11 T2A), upright on a bracket in the lower front corner on the climate unit side, its hose into the drain OUT-FIT OF-M20-BA in the gland plate (user 2026-12-16). Its sensor sits 114 mm under the cold outlet of the climate unit, where the air is at its dampest, so it may run for long while the unit cools. Open: the hose diameter and the outline of the drain (ELMEKO gives only the thread), the bracket drawing, the place of the silica buffer.' },
     { topic: 'Ratings', text: 'MCB, fuse and conductor ratings are open until the loads are known; -FC6 is C6 for the cabinet heater.' }
   ]
 };

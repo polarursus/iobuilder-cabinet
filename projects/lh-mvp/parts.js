@@ -26,6 +26,8 @@ Wiring.projectParts = {
     PG1: 'eastron-sdm120-modbus',
     EC1: 'seifert-oc-5708-570801201',
     EB3: 'stego-cr-027',
+    FT1: 'stego-kto-111',
+    EC2: 'elmeko-mse-20',
     RF1: 'schaffner-fn2090-16-06',
     WD1: 'gland-m20',
     vent: 'stego-da-084',

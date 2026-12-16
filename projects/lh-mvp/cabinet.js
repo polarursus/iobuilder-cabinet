@@ -140,6 +140,16 @@ Wiring.cabinet = (function () {
     ];
   };
   const FUN_PROFILE = { axis: 'x', c: FUN_C, r: [[FUN_X0, FUN.rCup], [CONE_X0, FUN.rCup], [NECK_X0, FUN.neck], [FUN_X1, FUN.neck]] };
+  // Dehumidifier -EC2 (ELMEKO MSE 20) and its drain, enclosure frame (y up from the box bottom):
+  // upright on a bent bracket along the left lining, low in the front corner under the climate
+  // unit's cold outlet, its outlet towards the box middle; its manual asks for the hose nipple
+  // down and 80 mm free over it (intake) and in front of it (outlet). The condensate falls all
+  // the way to the drain in the gland plate, which stands 14 mm clear of the base frame's beam.
+  const DEHUM = { x: [24, 91], y: [130, 254], z: [290, 354] };
+  const DRAIN = { x: 88, z: 290 };
+  // Overheat thermostat -FT1 of -EB3 on the heater's own rail, 37 mm beside the heater.
+  const LIMIT = { x: [360, 393], y: [112, 172], z: [275, 316] };
+  const upBox = (ref, label, b, extra) => encBox(ref, label, b.x, [B.h - b.y[1], B.h - b.y[0]], b.z, extra);
   const round = (r) => ({ y: [HOSE_Y - r, HOSE_Y + r], z: [HOSE_Z - r, HOSE_Z + r] });
 
   // Terminal blocks of one designation in a row, closed by its end plate.
@@ -344,6 +354,28 @@ Wiring.cabinet = (function () {
       encBox('GQ1-funnel', 'GQ1 filter funnel (PC/ABS FR)', [FUN_X0, FUN_X1], round(FUN.rCup).y, round(FUN.rCup).z, { prims: funnelPrims(), profile: FUN_PROFILE, where: 'on the fan inlet face, the filter in its cup', note: `PC/ABS FR V0 print, ${FUN_X1 - FUN_X0} mm long: ${booster.size} x ${booster.size} x ${FUN.plate} mm plate on the fan face (D${2 * FUN.fanOpen} opening, holes on the fan's ${booster.pitch} mm M4 screws), neck ${FUN_X1 - FUN.plate - NECK_X0} mm from the fan's square to D${2 * FUN.neck} (${FUN.clear} mm clear of the return duct), cone ${NECK_X0 - CONE_X0} mm at 45 deg to D${2 * FUN.rCup}, cup ${FUN.cup} mm deep with a D${2 * (FUN.rCup - FUN.cupWall)} bore over the filter's end, a ${FUN.gasket} mm closed-cell foam ring D${2 * FUN.seal}/D${2 * (FUN.rCup - FUN.cupWall)} on the cup floor, a three-spoke spider with an M6 nut for the filter tie rod` }),
       encBox('GQ1-filter', 'GQ1 booster filter', [CYL_X0, CYL_X1], round(CYL.d / 2).y, round(CYL.d / 2).z, { shape: 'cylinder', axis: 'x', where: 'in the funnel cup, along the box width towards the climate unit', note: `Philips FY0611/30 NanoProtect HEPA filter (Air Purifier 600 Series; user 2026-12-13: cylindrical, so it does not throttle the fan): D${CYL.d} x ${CYL.len} mm (Philips data sheet), bore D${CYL.bore} placeholder (to measure); the loop air to the tower goes in round its mantle; its pressure drop is not published (about 30 Pa at 34 m3/h estimated, so about 105 Pa at the 120 m3/h of the loop sized in 2026-12-14; to measure; at 3.5 times the old flow it loads about 3.5 times faster)` }),
       encBox('GQ1-cap', 'GQ1 filter end cap (PC/ABS FR)', [CAP_X0, CYL_X0], round(CYL.cap / 2).y, round(CYL.cap / 2).z, { shape: 'cylinder', axis: 'x', where: 'on the free end of the filter', note: `PC/ABS FR V0 print: D${CYL.cap} x ${CYL.capT} mm disc with a foam gasket ring, held by the M6 A2 tie rod through the filter bore and a wing nut (tool-free filter change from the door side)` }),
+      upBox('EC2', 'EC2 dehumidifier', DEHUM, {
+        group: 'cooling', where: 'upright on a bent bracket along the left wall lining, four M4 screws',
+        note: 'ELMEKO MSE 20, 24 V DC 30 W, 64 x 124 x 67 mm, 0.32 kg; hose nipple down, 80 mm free above and in front (manual); 114 mm under the cold outlet of the climate unit; the dehumidifier runs by its own humidity control (on at 55 %, off at 35 % RH)'
+      }),
+      upBox('EC2-bracket', 'EC2 bracket', { x: [22, 60], y: [0, 254], z: [290, 354] }, {
+        fill: '#b9bec4', where: 'on the box bottom in front of the gland plate, through the floor lining',
+        prims: [{ box: [22, 24, 0, 130, 312, 354] }, { box: [22, 24, 130, 254, 290, 354] }, { box: [24, 60, 0, 2, 312, 354] }],
+        note: 'bent sheet steel 2 mm, own part, fixed as the heater bracket; no hole in the side wall of the box'
+      }),
+      upBox('EC2-hose', 'EC2 condensate hose', { x: [51, 94], y: [15, 130], z: [284, 328] }, {
+        fill: '#dfe6ea', where: 'from the nipple of -EC2 down to the drain in the gland plate',
+        prims: [{ tube: { points: [[57, 130, 322], [57, 92, 320], [73, 50, 304], [DRAIN.x, 15, DRAIN.z]], r: 5, curve: true } }],
+        note: 'silicone hose supplied with the MSE 20 (1 m, cut to about 0.13 m), falling all the way; diameter assumed'
+      }),
+      upBox('FT1', 'FT1 overheat thermostat', LIMIT, {
+        group: 'protection', where: 'on the rail of the heater bracket, 37 mm beside -EB3',
+        note: 'STEGO KTO 111 (NC, 0 to +60 C, 10 A 250 V AC), 60 x 33 x 41 mm, dial at +30 C: cuts the line to -EB3 when the air beside it gets too warm, apart from the heater\'s own thermostat and cut-out; its dial is reached from the door'
+      }),
+      upBox('FT1-rail', 'FT1 rail', { x: [355, 430], y: [125, 160], z: [267.5, 275] }, {
+        fill: '#b9bec4', where: 'the heater bracket rail, 75 mm longer to the left',
+        note: 'TS 35 x 7.5 rail of the -EB3 bracket, about 210 mm in all'
+      }),
       {
         ref: 'BT6', label: 'BT6 NTC1', group: 'field', x: 325, y: 48, w: 8, h: 8, d: 20, raise: 60,
         where: 'on a holder in the air of the hot zone near -KF5 under D1',
@@ -426,6 +458,9 @@ Wiring.cabinet = (function () {
         ref: `ant-${i + 1}`, label: `antenna lead gland ${i + 1}`, tag: 'M16', wall: 'bottom', x, z: 200, w: 22, h: 22, round: true, in: 12, out: 20,
         note: 'M16 x 1.5 polyamide gland, IP68, 4.5-10 mm, for one lead of the outdoor antenna; inside, a 1 m SMA extension lead to -TF1'
       })),
+      // Drain of the box (user 2026-12-15: pressure compensation that lets water off, with the
+      // dehumidifier draining into it): the floor lining is cut out round it.
+      { ref: 'drain', label: 'box drain', tag: 'OF-M20-BA', wall: 'bottom', x: DRAIN.x, z: DRAIN.z, w: 28, h: 28, round: true, in: 15, out: 20, note: 'ELMEKO OUT-FIT OF-M20-BA, M20 x 1.5, from below, with the hose connection of -EC2; lets off the condensate and the water on the floor; outline assumed (the maker gives only the thread)' },
       { ref: 'BL1', tag: 'X32', wall: 'bottom', inside: true, x: 370, z: 330, w: 40, h: 40, in: 15, out: 0, note: 'water leak sensor on the floor, -KF2 X32 (placeholder size)' },
       // Cabinet heater -EB3 (user 2026-11-23): STEGO CR 027 (165 x 128 x 100 mm) on a short TS 35
       // rail on an angle bracket fixed through the floor lining to the box bottom in front of the
@@ -469,7 +504,8 @@ Wiring.cabinet = (function () {
     // the climate unit's openings are drawn (stepped). Cut-outs, not drawn: the door braid stud
     // (left wall; -BT7 stands in the outlet cut-out); the hose and conduit stubs, the -GQ1 seat,
     // the braid sleeve bond and -XE2 (right wall; the return duct foot covers the stub); -BG3 (top); the glands, the breathers
-    // (open through the lining), -RF1, -BL1, the gland plate braid and the -EB3 bracket
+    // (open through the lining), the drain, -RF1, -BL1, the gland plate braid, the -EB3 and -EC2
+    // brackets
     // (bottom); the backstuds and the plate braid (back); -SF1 (door).
     lining: [
       { ref: 'lining', title: 'box lining 20 mm', fill: LINING_FILL, x: B.w - LINING, y: 0, w: LINING, h: B.h, z: LINING_BACK, d: FLAT - LINING_BACK, note: 'Kaiflex KKplus s1 self-adhesive 19 mm (EN 13501-1 B-s1,d0), right wall' },
@@ -505,7 +541,7 @@ Wiring.cabinet = (function () {
     fuses: [
       { ref: 'KF2-F03', rating: 'T5A', circuit: '-KF5 24 V (X12)' },
       { ref: 'KF2-F09', rating: 'T4A', circuit: 'window heater -EB2 (X17)' },
-      { ref: 'KF2-F11', rating: 'T2A', circuit: 'spare 24 V (X16)' },
+      { ref: 'KF2-F11', rating: 'T2A', circuit: 'dehumidifier -EC2 (X16)' },
       { ref: 'KF2-F13', rating: 'T5A', circuit: 'PC -KF1 12 V (X14)' },
       { ref: 'KF2-F14', rating: 'T3.15A', circuit: 'camera 1 12 V (X10)' },
       { ref: 'KF2-F15', rating: 'T3.15A', circuit: 'camera 2 or spare 12 V (X13)' }

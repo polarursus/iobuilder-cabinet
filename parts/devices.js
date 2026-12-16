@@ -245,6 +245,13 @@ Wiring.partsLibrary.devices = {
   'stego-cr-027': {
     models: [{ file: 'PARAM_cr-027/cr-027.glb', anchor: { x: 64, y: 112.5, z: 55 } }]
   },
+  // Overheat thermostat and dehumidifier: parametric models from their data (tools/param-models.js).
+  'stego-kto-111': {
+    models: [{ file: 'PARAM_kto-111/kto-111.glb' }]
+  },
+  'elmeko-mse-20': {
+    models: [{ file: 'PARAM_mse-20/mse-20.glb' }]
+  },
   'stego-da-084': {
     models: [{ file: 'PARAM_da-084/da-084.glb', anchor: { x: 32.75, y: -0.25, z: 32.75 } }]
   },

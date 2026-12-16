@@ -15,7 +15,7 @@ Wiring.sheets = [
       XD0: [40, 60], XD1: [40, 300], QB1: [40, 540], FA1: [40, 755], PG1: [370, 60], FB1: [370, 325],
       FC1: [370, 540], FC2: [370, 730], FC3: [700, 60], FC4: [700, 250], FC5: [700, 440], FC6: [700, 630],
       XD9: [1030, 60], XE1: [1030, 375], XD2: [1360, 60], TB1: [1360, 375], QA1: [1360, 615], TA1: [1690, 60],
-      EC1: [1690, 400], EB1: [1690, 640], EB3: [1690, 870], TB2: [1360, 900], RF1: [700, 820], XE2: [1030, 790]
+      EC1: [1690, 400], EB1: [1690, 640], EB3: [1690, 870], TB2: [1360, 900], RF1: [700, 820], XE2: [1030, 790], FT1: [1030, 960]
     }
   },
   {
@@ -52,10 +52,10 @@ Wiring.sheets = [
     }
   },
   {
-    id: '7', kind: 'wiring', short: 'Fans & box NTC',
-    title: 'Booster fans, box temperature points', width: 1600, height: 1130,
+    id: '7', kind: 'wiring', short: 'Fan, drying, NTC',
+    title: 'Booster fan, dehumidifier, box temperature points', width: 1600, height: 1130,
     positions: {
-      KF2: [40, 60], GQ1: [520, 600], BT6: [850, 60], BT7: [850, 260]
+      KF2: [40, 60], GQ1: [520, 600], BT6: [850, 60], BT7: [850, 260], EC2: [520, 800]
     }
   }
 ];

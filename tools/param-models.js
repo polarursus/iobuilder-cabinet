@@ -291,6 +291,30 @@ MODELS['vcf0'] = (m) => {
   m.box(C.black, c + 8, c + 16, v - 6.2, v + 6.2, D + 18, D + 28);
 };
 
+// ELMEKO MSE 20 dehumidifier (64 x 124 x 67 mm, W x H x D) standing on a side wall: x out of the
+// mounting face (outlet grille in front, x 67), y up (air intake on top, hose nipple below), z its
+// width. Grilles, terminal and LED places assumed.
+MODELS['mse-20'] = (m) => {
+  const D = 67, H = 124, W = 64;
+  m.box(C.light, 0, D, 8, H - 2, 0, W);
+  m.box(C.dark, 4, D - 4, H - 2, H, 4, W - 4);
+  for (let x = 8; x < D - 8; x += 8) m.box(C.light, x, x + 3, H - 1.8, H - 0.01, 5, W - 5);
+  m.box(C.dark, D - 0.6, D - 0.02, 22, 88, 8, W - 8);
+  for (let y = 26; y < 86; y += 8) m.box(C.light, D - 0.5, D, y, y + 3, 9, W - 9);
+  m.cyl(C.green, 'x', 104, W / 2, 2, D - 0.5, D, 16);
+  m.cyl(C.black, 'y', W / 2, D / 2, 5, 0, 9, 24);
+};
+
+// STEGO KTO 111 thermostat (60 x 33 x 41 mm, H x W x D): light housing, red setting dial in front.
+MODELS['kto-111'] = (m) => {
+  const W = 33, H = 60, D = 41;
+  m.box(C.light, 0, W, 0, H, 0, D - 3);
+  m.cyl(C.red, 'z', W / 2, 34, 12, D - 3.1, D - 0.4, 32);
+  m.box(C.white, W / 2 - 1, W / 2 + 1, 36, 45, D - 0.5, D);
+  m.box(C.dark, 5, 13, 4, 12, D - 3.1, D - 2.6);
+  m.box(C.dark, W - 13, W - 5, 4, 12, D - 3.1, D - 2.6);
+};
+
 // MANN-FILTER CU 1919 cabin filter, 194 x 215 x 30 mm: pleated media (pleats across y, 4.6 mm
 // pitch) between two side strips; x through the filter, y 194, z 215.
 MODELS['cu-1919'] = (m) => {

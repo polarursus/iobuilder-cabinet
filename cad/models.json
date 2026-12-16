@@ -561,6 +561,38 @@
     134.3000030517578
    ]
   },
+  "PARAM_kto-111/kto-111.glb": {
+   "source": "parametric model from datasheet dimensions (tools/param-models.js), no manufacturer CAD downloaded: kto-111",
+   "hash": "50635808c7b946a1a9bf9ddf621f724786a3631263fcf4082fae22aba6166983",
+   "bytes": 15136,
+   "triangles": 176,
+   "min": [
+    0,
+    0,
+    0
+   ],
+   "max": [
+    33,
+    60,
+    41
+   ]
+  },
+  "PARAM_mse-20/mse-20.glb": {
+   "source": "parametric model from datasheet dimensions (tools/param-models.js), no manufacturer CAD downloaded: mse-20",
+   "hash": "1fb8cc882ff333905d4e0c96773430c4db187655abe5bbe7c784e63dca21d07a",
+   "bytes": 29516,
+   "triangles": 376,
+   "min": [
+    0,
+    0,
+    0
+   ],
+   "max": [
+    67,
+    124,
+    64
+   ]
+  },
   "PARAM_oc-8708/oc-8708.glb": {
    "source": "parametric model from datasheet dimensions (tools/param-models.js), no manufacturer CAD downloaded: oc-8708",
    "hash": "2326821fdb74f0eaacb413ed986970ebc9f4805cbbf1c0c36e9d586513e74641",
