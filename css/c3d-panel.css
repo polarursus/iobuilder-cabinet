@@ -209,17 +209,28 @@
   .c3d-ide.c3d-panel .c3d-sec > .sec-head:focus-visible { outline: 2px solid var(--ide-accent); outline-offset: -2px; }
   .c3d-ide.c3d-panel .c3d-sec > .sec-body { position: absolute; top: calc(100% + 4px); left: 0; width: 330px; max-height: min(70vh, 660px); overflow-y: auto; border: 1px solid var(--ide-line); border-radius: 4px; box-shadow: 0 10px 28px rgba(0, 0, 0, .28); z-index: 9; scrollbar-width: thin; }
   .c3d-ide.c3d-panel .c3d-sec.is-right > .sec-body { left: auto; right: 0; }
-  .c3d-ide .c3d-bar-full { width: 30px; height: 30px; margin-left: auto; }
+  .c3d-ide .c3d-bar-end { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+  .c3d-ide .c3d-bar-fly { height: 30px; padding: 0 8px; border-color: transparent; }
+  .c3d-ide .c3d-bar-full { width: 30px; height: 30px; }
   .c3d-ide .c3d-bar-full .mdi { width: 18px; height: 18px; font-size: 18px; }
 }
 
-/* Drawer and fullscreen buttons over the view (narrow screens) */
+/* Drawer, fullscreen and fly buttons over the view (narrow screens) */
 .c3d .c3d-panel-open { position: absolute; top: 8px; left: 8px; z-index: 3; display: none; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; cursor: pointer; background: var(--ide-bg-2); border: 1px solid var(--ide-line); border-radius: 3px; color: var(--ide-fg-dim); }
 .c3d .c3d-panel-open .mdi { width: 18px; height: 18px; font-size: 18px; }
 .c3d .c3d-view-full { left: 44px; }
+.c3d .c3d-view-fly { left: 80px; gap: 5px; width: auto; padding: 0 8px; font: 600 11px/1 'Roboto', sans-serif; }
+.c3d .c3d-view-fly[aria-pressed="true"] { border-color: var(--ide-accent); color: var(--ide-accent); }
+/* Keys of the fly mode, shown for a few seconds when it starts (cabinet3d-fly.js) */
+.c3d .c3d-fly-hint { position: absolute; bottom: 12px; left: 50%; z-index: 3; width: max-content; max-width: calc(100% - 16px); margin: 0; padding: 6px 12px; transform: translateX(-50%); background: var(--ide-bg-2); border: 1px solid var(--ide-line); border-radius: 8px; color: var(--ide-fg-dim); font-size: 12px; line-height: 1.4; pointer-events: none; }
+.c3d .c3d-fly-hint b { color: var(--ide-fg); font-weight: 600; }
+/* Not offered on touch-only devices, which have no keyboard. */
+@media not all and (any-pointer: fine) {
+  .c3d .c3d-workspace [data-fly] { display: none; }
+}
 
 @media (max-width: 1200px) {
-  .c3d-ide .c3d-bar-full { display: none; }
+  .c3d-ide .c3d-bar-end { display: none; }
   .c3d .c3d-panel { position: absolute; top: 0; bottom: 0; left: 0; z-index: 6; width: min(320px, 92vw); transform: translateX(calc(-100% - 12px)); transition: transform .18s ease-out; box-shadow: 0 8px 26px rgba(0, 0, 0, .25); }
   .c3d.c3d-panel-shown .c3d-panel { transform: none; }
   .c3d .c3d-panel [data-panel="close"] { display: inline-flex; }
@@ -239,6 +250,7 @@
   .c3d-ide .btn { height: 34px; padding: 0 12px; }
   .c3d-ide .iconbtn, .c3d .c3d-panel-open { width: 34px; height: 34px; }
   .c3d .c3d-view-full { left: 48px; }
+  .c3d .c3d-view-fly { left: 88px; width: auto; }
   .c3d-ide .field { height: 34px; }
   .c3d-ide .c3d-switch, .c3d-ide [data-site-layers] > button { height: 38px; }
   .c3d .c3d-ide input.c3d-range[type="range"] { height: 34px; }

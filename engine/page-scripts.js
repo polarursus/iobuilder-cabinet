@@ -162,6 +162,7 @@ Wiring.pageScripts = [
   'engine/cabinet3d-env-panel.js',
   'engine/cabinet3d.js',
   'engine/cabinet3d-zoom.js',
+  'engine/cabinet3d-fly.js',
   'engine/cabinet3d-stage.js',
   'engine/cabinet3d-hover.js',
   'engine/cabinet3d-list.js',

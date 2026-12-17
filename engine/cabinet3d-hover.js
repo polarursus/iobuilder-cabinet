@@ -299,7 +299,7 @@ Wiring.cabinet3dHover = (function () {
 
     canvas.addEventListener('pointermove', (e) => {
       if (e.pointerType === 'touch') return;
-      if (e.buttons) { hide(); return; }
+      if (e.buttons || stage.flying) { hide(); return; }
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         const obj = pick(e.clientX, e.clientY);

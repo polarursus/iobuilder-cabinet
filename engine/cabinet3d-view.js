@@ -347,6 +347,7 @@ Wiring.cabinet3dView = (function () {
         }
       }
     }
+    if (Wiring.cabinet3dFly) stage.fly = Wiring.cabinet3dFly.attach(stage, container, { panel: stage.panel, onMove: () => { if (hover) hover.clear(); } });
     const measure = routed && Wiring.cabinet3dMeasure && Wiring.cabinet3dMeter && Wiring.meterPlan
       ? Wiring.cabinet3dMeasure.attach(stage, { root: container, paths, toggles, frame: model.frame, store: ctx && ctx.meter })
       : null;

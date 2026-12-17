@@ -63,7 +63,7 @@ Wiring.cabinet3dFullscreen = (function () {
     });
     window.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape' || !on || native()) return;
-      e.stopPropagation();
+      e.stopImmediatePropagation();
       if (panel && panel.close(true)) return;
       exit();
     }, true);
