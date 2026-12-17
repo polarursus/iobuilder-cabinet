@@ -231,10 +231,43 @@
 .c3d .pl-sub, .c3d .pl-where { font-size: 12.5px; line-height: 1.3; color: var(--ink-2); overflow-wrap: anywhere; }
 .c3d .pl-where { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
 
+/* Up to the drawer breakpoint the component list is a drawer from the right over the view, as
+   the controls are from the left (cabinet3d-panel.js). */
+@media (max-width: 1200px) {
+  /* the closed drawer waits beyond the workspace's right edge: no page scroll for it */
+  .c3d .c3d-workspace { overflow: hidden; overflow: clip; }
+  .c3d .c3d-parts {
+    position: absolute; top: 0; bottom: 0; right: 0; z-index: 6; width: min(340px, 92vw); max-height: none;
+    border-width: 0 0 0 1px; box-shadow: 0 8px 26px rgba(0, 0, 0, .25);
+    transform: translateX(calc(100% + 12px)); visibility: hidden; transition: transform .18s ease-out, visibility 0s linear .18s;
+  }
+  .c3d.c3d-parts-shown .c3d-parts { transform: none; visibility: visible; transition: transform .18s ease-out; }
+}
+/* Narrow screens: the view takes the screen's height under what stands above it in the page
+   (--c3d-above, cabinet3d-fill.js: the view's distance from the top of the page and a gap; the
+   small viewport height, so the browser's address bar coming and going does not resize it), and
+   the list's drawer covers the screen's height over the app's sticky header. While the 3D section
+   shows, the drawing data's summary, file buttons, warnings and drawing number give the view their
+   room: they belong to the lists and the sheets. */
 @media (max-width: 900px) {
   .c3d .c3d-workspace { flex-direction: column; height: auto; }
-  .c3d .c3d-view { flex: none; height: 60vh; min-height: 300px; }
-  .c3d .c3d-parts { flex: none; max-height: 45vh; }
+  .c3d .c3d-view { flex: none; height: calc(100vh - var(--c3d-above, 40vh)); height: calc(100svh - var(--c3d-above, 40svh)); min-height: 240px; }
+  .c3d .c3d-parts { position: fixed; z-index: 50; }
+  :root[data-shown-kind="3d"] .summary-row .summary,
+  :root[data-shown-kind="3d"] .summary-row .file-tools,
+  :root[data-shown-kind="3d"] .summary-bar .warnings,
+  :root[data-shown-kind="3d"] .drawing-meta { display: none; }
+  .c3d.section { padding-top: 8px; }
+  .c3d .block-head { flex-wrap: nowrap; gap: 10px; margin-bottom: 6px; padding-bottom: 4px; }
+  .c3d .block-head h2 { flex: none; font-size: 18px; }
+  .c3d .c3d-enclosure { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
+}
+/* Phones on their side: the section's title gives the view its room as well. */
+@media (max-width: 900px) and (max-height: 500px) {
+  .c3d .block-head { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .c3d .c3d-parts, .c3d.c3d-parts-shown .c3d-parts { transition: none; }
 }
 
 @media print {
@@ -250,7 +283,9 @@
 .c3d .tool-group > button[data-measure][aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
 .c3d .c3d-measure { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; font-size: 14px; }
 .c3d .c3d-measure[hidden] { display: none; }
-.c3d .c3d-notes { margin-top: 10px; font-size: 12px; line-height: 1.45; color: var(--ink-2); }
+/* Below the component list in its aside: at most 45 % of it, scrolling on its own, so the list
+   keeps its room. */
+.c3d .c3d-notes { flex: 0 1 auto; min-height: 0; max-height: 45%; overflow-y: auto; margin-top: 10px; font-size: 12px; line-height: 1.45; color: var(--ink-2); }
 .c3d .c3d-notes h3 { margin: 10px 0 4px; font-size: 12px; color: var(--ink); }
 .c3d .c3d-notes ul, .c3d .c3d-notes ol { margin: 0; padding-left: 18px; }
 .c3d .c3d-notes li { margin: 2px 0; }

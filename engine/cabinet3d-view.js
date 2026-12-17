@@ -298,6 +298,9 @@ Wiring.cabinet3dView = (function () {
     if (Wiring.cabinet3dEnvPanel) stage.envPanel = Wiring.cabinet3dEnvPanel.attach(stage, container, model);
     if (Wiring.cabinet3dWebgpu) stage.webgpu = Wiring.cabinet3dWebgpu.attach(stage, container, model);
     if (Wiring.cabinet3dPanel) stage.panel = Wiring.cabinet3dPanel.attach(container);
+    // on narrow screens the view's height follows what stands above it (before the first frame,
+    // whose fit takes the view's aspect)
+    if (Wiring.cabinet3dFill) stage.fill = Wiring.cabinet3dFill.attach(container);
     if (Wiring.cabinet3dFullscreen) stage.fullscreen = Wiring.cabinet3dFullscreen.attach(container, stage.panel);
     // The first view is framed once the host has a size; the camera aspect enters the fit.
     // stage.initialView: a preset asked for before that (the flow result opens on its plane).
@@ -396,6 +399,7 @@ Wiring.cabinet3dView = (function () {
     return {
       stage,
       show: () => {
+        if (stage.fill) stage.fill.refresh();
         ST().setPaused(stage, false);
         frame();
       },

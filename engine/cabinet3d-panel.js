@@ -7,7 +7,10 @@ window.Wiring = window.Wiring || {};
 // Below the drawer breakpoint the panel is an overlay opened by the tune button over the view and
 // closed by its close button, Escape or a click on the view; it starts closed there whatever was
 // open before, and each section remembers whether it is folded, per browser (storage may be
-// refused: then for this page only).
+// refused: then for this page only). Below the drawer breakpoint the component list beside the
+// view is a drawer from the right as well, opened by its button over the view and closed like
+// the controls, and when a component is chosen in it; one drawer is open at a time, and the list
+// opens by itself when a multimeter check starts in it.
 Wiring.cabinet3dPanel = (function () {
   'use strict';
 
@@ -35,16 +38,51 @@ Wiring.cabinet3dPanel = (function () {
     if (!panel) return null;
     const media = typeof window.matchMedia === 'function' ? window.matchMedia(DRAWER) : null;
     const isDrawer = () => !!media && media.matches;
+    const parts = container.querySelector('.c3d-parts');
+    const setList = (on) => {
+      container.classList.toggle('c3d-parts-shown', on);
+      container.querySelectorAll('[data-parts="open"]').forEach((b) => b.setAttribute('aria-expanded', String(on)));
+    };
     const setShown = (on) => {
       container.classList.toggle('c3d-panel-shown', on);
       const open = container.querySelector('[data-panel="open"]');
       if (open) open.setAttribute('aria-expanded', String(on));
+      if (on) setList(false);
     };
     container.querySelectorAll('[data-panel="open"]').forEach((b) => b.addEventListener('click', () => setShown(true)));
     container.querySelectorAll('[data-panel="close"]').forEach((b) => b.addEventListener('click', () => setShown(false)));
+    container.querySelectorAll('[data-parts="open"]').forEach((b) => b.addEventListener('click', () => {
+      setShown(false);
+      setList(true);
+    }));
+    container.querySelectorAll('[data-parts="close"]').forEach((b) => b.addEventListener('click', () => setList(false)));
     const view = container.querySelector('.c3d-view');
-    if (view) view.addEventListener('pointerdown', () => { if (isDrawer()) setShown(false); });
+    if (view) {
+      view.addEventListener('pointerdown', () => {
+        if (!isDrawer()) return;
+        setShown(false);
+        setList(false);
+      });
+    }
+    if (parts) {
+      // a component chosen in the list is shown in the view: the drawer steps aside
+      parts.addEventListener('click', (e) => {
+        if (isDrawer() && e.target.closest('.pl-item')) setList(false);
+      });
+      if (typeof window.MutationObserver === 'function') {
+        let measuring = parts.classList.contains('is-measuring');
+        new MutationObserver(() => {
+          const on = parts.classList.contains('is-measuring');
+          if (on && !measuring && isDrawer()) {
+            setShown(false);
+            setList(true);
+          }
+          measuring = on;
+        }).observe(parts, { attributes: true, attributeFilter: ['class'] });
+      }
+    }
     setShown(false);
+    setList(false);
 
     const sections = [...panel.querySelectorAll('details[data-sec]')];
     const folded = readFolded();
@@ -83,6 +121,10 @@ Wiring.cabinet3dPanel = (function () {
     // Closes the open drawer or dropdown; true when there was one. refocus: a dropdown's button
     // takes the focus back.
     function close(refocus) {
+      if (isDrawer() && container.classList.contains('c3d-parts-shown')) {
+        setList(false);
+        return true;
+      }
       if (isDrawer() && container.classList.contains('c3d-panel-shown')) {
         setShown(false);
         return true;
@@ -100,12 +142,13 @@ Wiring.cabinet3dPanel = (function () {
     if (media) {
       const onChange = () => {
         setShown(false);
+        setList(false);
         setMode(!isDrawer());
       };
       if (media.addEventListener) media.addEventListener('change', onChange);
       else if (media.addListener) media.addListener(onChange);
     }
-    return { show: () => setShown(true), hide: () => setShown(false), close, toolbar: () => toolbar };
+    return { show: () => setShown(true), hide: () => setShown(false), showList: () => setList(true), close, toolbar: () => toolbar };
   }
 
   return { attach };

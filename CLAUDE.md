@@ -216,7 +216,7 @@ The 3D view's controls are in the IO Builder IDE style (`css/c3d-panel.css`: the
 iobuilder-design skill's tokens, scoped to `.c3d-ide`, following the app's light or dark state;
 Roboto, Roboto Mono and Material Design Icons vendored in `vendor/fonts/` and `vendor/mdi-7.4.47/`
 with their licences): on wide screens a toolbar of dropdowns over the view, below 1200 px a
-drawer (`engine/cabinet3d-panel.js`), with a fullscreen button that leaves only the scene and the
+drawer (`engine/cabinet3d-panel.js`; below 1200 px the component list is a drawer from the right, opened by a button over the view; below 900 px the view takes the screen's height under what stands above it, `engine/cabinet3d-fill.js`, and the drawing data's summary, file buttons, warnings and drawing number hide while the 3D section shows; DECISIONS view-narrow), with a fullscreen button that leaves only the scene and the
 toolbar (`engine/cabinet3d-fullscreen.js`; the browser's fullscreen where it is allowed, else the
 view fills the window or the frame) and a WASD button that flies the camera with the keyboard
 (`engine/cabinet3d-fly.js`: W A S D, Q up, E down, Shift, drag to look; it moves the camera and the

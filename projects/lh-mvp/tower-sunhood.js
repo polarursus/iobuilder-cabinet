@@ -165,7 +165,8 @@ Wiring.towerSunHood = (function () {
       });
       return { mesh: { points: pts, faces: [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]] } };
     };
-    const base = { group: 'head', moves: 'rotating', layer: 'light', edges: false };
+    // overlays reaching 3 m out: the view frames the unit, not them (frame: false)
+    const base = { group: 'head', moves: 'rotating', layer: 'light', edges: false, frame: false };
     return [
       Object.assign({ id: 'light-field', colour: '#3d8bfd', alpha: 0.12, kicker: 'Camera field', label: `The camera's field (${r1(2 * FOV.h)} x ${r1(2 * FOV.v)} deg at 840 mm), from the pane out to 3 m`, dims: 'display only', prims: [frustum(PANE_OUT, PANE_OUT - 3000, [BEAM, BEAM], FOV.h, FOV.v)] }, base),
       Object.assign({ id: 'light-entry', colour: '#f2b705', alpha: 0.14, kicker: 'Sun entry', label: `Directions from which the direct sun still reaches the lens front's glass past the sun hood: within ${r1(d.entry.h)} deg aside and ${r1(d.entry.v)} deg up of the axis (drawn from the mouth out to 1.5 m); only within ${DANGER} deg is it focused`, dims: 'display only', prims: [frustum(d.z1, d.z1 - 1500, d.mouth, d.entry.h, d.entry.v)] }, base),

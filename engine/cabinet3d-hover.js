@@ -227,15 +227,21 @@ Wiring.cabinet3dHover = (function () {
 
     // In a corner of the view, so the card does not cover the model: top right, top left,
     // bottom right, bottom left, the first whose card leaves the point (x, y) uncovered; the top
-    // right one when every corner covers it.
+    // right one when every corner covers it. It keeps below the buttons over the view (narrow
+    // screens) and above what shows at the view's foot (the selected part's bar).
     function place(x, y) {
       const host = stage.host.getBoundingClientRect();
       const w = card.offsetWidth;
       const h = card.offsetHeight;
       const px = x - host.left;
       const py = y - host.top;
+      const shown = (el) => el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden';
+      const below = [...stage.host.querySelectorAll('.c3d-panel-open')].filter(shown)
+        .reduce((m, b) => Math.max(m, b.getBoundingClientRect().bottom - host.top + CARD_INSET), CARD_INSET);
+      const foot = stage.host.querySelector('.c3d-view-foot');
+      const bottom = foot && foot.offsetHeight ? foot.getBoundingClientRect().top - host.top - CARD_INSET : host.height - CARD_INSET;
       const lefts = [Math.max(CARD_INSET, host.width - CARD_INSET - w), CARD_INSET];
-      const tops = [CARD_INSET, Math.max(CARD_INSET, host.height - CARD_INSET - h)];
+      const tops = [below, Math.max(below, bottom - h)];
       const corners = [[lefts[0], tops[0]], [lefts[1], tops[0]], [lefts[0], tops[1]], [lefts[1], tops[1]]];
       const clear = ([cx, cy]) => px < cx - POINTER_GAP || px > cx + w + POINTER_GAP || py < cy - POINTER_GAP || py > cy + h + POINTER_GAP;
       const [left, top] = corners.find(clear) || corners[0];
