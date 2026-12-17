@@ -298,6 +298,7 @@ Wiring.cabinet3dView = (function () {
     if (Wiring.cabinet3dEnvPanel) stage.envPanel = Wiring.cabinet3dEnvPanel.attach(stage, container, model);
     if (Wiring.cabinet3dWebgpu) stage.webgpu = Wiring.cabinet3dWebgpu.attach(stage, container, model);
     if (Wiring.cabinet3dPanel) stage.panel = Wiring.cabinet3dPanel.attach(container);
+    if (Wiring.cabinet3dFullscreen) stage.fullscreen = Wiring.cabinet3dFullscreen.attach(container, stage.panel);
     // The first view is framed once the host has a size; the camera aspect enters the fit.
     // stage.initialView: a preset asked for before that (the flow result opens on its plane).
     let framed = false;
@@ -388,7 +389,10 @@ Wiring.cabinet3dView = (function () {
         ST().setPaused(stage, false);
         frame();
       },
-      hide: () => ST().setPaused(stage, true),
+      hide: () => {
+        if (stage.fullscreen) stage.fullscreen.exit();
+        ST().setPaused(stage, true);
+      },
       findWire: (text) => {
         if (measure) measure.setActive(false);
         if (finder) finder.set(text);

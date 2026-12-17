@@ -209,13 +209,17 @@
   .c3d-ide.c3d-panel .c3d-sec > .sec-head:focus-visible { outline: 2px solid var(--ide-accent); outline-offset: -2px; }
   .c3d-ide.c3d-panel .c3d-sec > .sec-body { position: absolute; top: calc(100% + 4px); left: 0; width: 330px; max-height: min(70vh, 660px); overflow-y: auto; border: 1px solid var(--ide-line); border-radius: 4px; box-shadow: 0 10px 28px rgba(0, 0, 0, .28); z-index: 9; scrollbar-width: thin; }
   .c3d-ide.c3d-panel .c3d-sec.is-right > .sec-body { left: auto; right: 0; }
+  .c3d-ide .c3d-bar-full { width: 30px; height: 30px; margin-left: auto; }
+  .c3d-ide .c3d-bar-full .mdi { width: 18px; height: 18px; font-size: 18px; }
 }
 
-/* Drawer button over the view (narrow screens) */
-.c3d .c3d-panel-open { position: absolute; top: 8px; left: 8px; z-index: 3; display: none; width: 30px; height: 30px; background: var(--ide-bg-2); border: 1px solid var(--ide-line); border-radius: 3px; color: var(--ide-fg-dim); }
+/* Drawer and fullscreen buttons over the view (narrow screens) */
+.c3d .c3d-panel-open { position: absolute; top: 8px; left: 8px; z-index: 3; display: none; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; cursor: pointer; background: var(--ide-bg-2); border: 1px solid var(--ide-line); border-radius: 3px; color: var(--ide-fg-dim); }
 .c3d .c3d-panel-open .mdi { width: 18px; height: 18px; font-size: 18px; }
+.c3d .c3d-view-full { left: 44px; }
 
 @media (max-width: 1200px) {
+  .c3d-ide .c3d-bar-full { display: none; }
   .c3d .c3d-panel { position: absolute; top: 0; bottom: 0; left: 0; z-index: 6; width: min(320px, 92vw); transform: translateX(calc(-100% - 12px)); transition: transform .18s ease-out; box-shadow: 0 8px 26px rgba(0, 0, 0, .25); }
   .c3d.c3d-panel-shown .c3d-panel { transform: none; }
   .c3d .c3d-panel [data-panel="close"] { display: inline-flex; }
@@ -234,6 +238,7 @@
 @media (pointer: coarse) {
   .c3d-ide .btn { height: 34px; padding: 0 12px; }
   .c3d-ide .iconbtn, .c3d .c3d-panel-open { width: 34px; height: 34px; }
+  .c3d .c3d-view-full { left: 48px; }
   .c3d-ide .field { height: 34px; }
   .c3d-ide .c3d-switch, .c3d-ide [data-site-layers] > button { height: 38px; }
   .c3d .c3d-ide input.c3d-range[type="range"] { height: 34px; }
@@ -243,3 +248,26 @@
 .c3d .c3d-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 8px; }
 .c3d .c3d-foot .c3d-cfd-legend { flex: 1 1 420px; }
 .c3d-ide .c3d-light-danger [data-light-note] { color: var(--ide-error); }
+
+/* Fullscreen (cabinet3d-fullscreen.js): the workspace covers the window, the toolbar over the
+   scene; the rest of the page keeps its place but cannot be seen or focused. The list beside the
+   view shows only while a multimeter check runs in it. */
+@media screen {
+  .c3d-fullscreen { overflow: hidden; }
+  .c3d-fullscreen body { visibility: hidden; }
+  .c3d-fullscreen .c3d .c3d-workspace {
+    position: fixed; inset: 0; z-index: 60; visibility: visible;
+    display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto; gap: 0; align-content: stretch;
+    height: auto; min-height: 0; background: var(--scene-bg);
+  }
+  .c3d-fullscreen .c3d .c3d-view { grid-area: 2 / 1; height: auto; min-height: 0; border: 0; }
+  .c3d-fullscreen .c3d .c3d-parts { grid-area: 2 / 2; width: 300px; height: auto; min-height: 0; max-height: none; border-width: 0 0 0 1px; }
+  .c3d-fullscreen .c3d .c3d-parts:not(.is-measuring) { display: none; }
+}
+@media screen and (min-width: 1201px) {
+  .c3d-fullscreen .c3d .c3d-panel { grid-area: 1 / 1 / 2 / -1; border-width: 0 0 1px; border-radius: 0; }
+}
+@media screen and (max-width: 900px) {
+  .c3d-fullscreen .c3d .c3d-workspace { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+  .c3d-fullscreen .c3d .c3d-parts { grid-area: 3 / 1; width: auto; max-height: 45vh; border-width: 1px 0 0; }
+}

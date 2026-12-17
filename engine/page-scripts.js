@@ -158,6 +158,7 @@ Wiring.pageScripts = [
   'engine/cabinet3d-webgpu-render.js',
   'engine/cabinet3d-webgpu.js',
   'engine/cabinet3d-panel.js',
+  'engine/cabinet3d-fullscreen.js',
   'engine/cabinet3d-env-panel.js',
   'engine/cabinet3d.js',
   'engine/cabinet3d-zoom.js',

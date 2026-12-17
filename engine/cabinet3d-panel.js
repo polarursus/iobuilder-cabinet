@@ -80,17 +80,21 @@ Wiring.cabinet3dPanel = (function () {
         place(d);
       });
     });
-    document.addEventListener('keydown', (e) => {
-      if (e.key !== 'Escape' || (panel.closest('[hidden]'))) return;
+    // Closes the open drawer or dropdown; true when there was one. refocus: a dropdown's button
+    // takes the focus back.
+    function close(refocus) {
       if (isDrawer() && container.classList.contains('c3d-panel-shown')) {
         setShown(false);
-        return;
+        return true;
       }
-      if (!toolbar) return;
-      const d = sections.find((o) => o.open);
-      if (!d) return;
+      const d = toolbar ? sections.find((o) => o.open) : null;
+      if (!d) return false;
       d.open = false;
-      d.querySelector('summary').focus();
+      if (refocus) d.querySelector('summary').focus();
+      return true;
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !panel.closest('[hidden]')) close(true);
     });
     setMode(!isDrawer());
     if (media) {
@@ -101,7 +105,7 @@ Wiring.cabinet3dPanel = (function () {
       if (media.addEventListener) media.addEventListener('change', onChange);
       else if (media.addListener) media.addListener(onChange);
     }
-    return { show: () => setShown(true), hide: () => setShown(false), toolbar: () => toolbar };
+    return { show: () => setShown(true), hide: () => setShown(false), close, toolbar: () => toolbar };
   }
 
   return { attach };
