@@ -13,9 +13,9 @@ window.Wiring = window.Wiring || {};
 // of the assembled parts) are hidden while apart. Parts without a rule stay. Each part moves in a holder group of its own, so the Motion sweep (which
 // turns the part inside it), the STEP models (added beside the part) and the section caps
 // (which follow world matrices) stay right. While apart: the bounds of the view grow to hold
-// the lifted parts (section plane, view presets), the view is framed again on release when they
-// leave it, every rule shows its name on a leader label (rule label or the first part's), the
-// assembly's own labels, the air paths and the air result overlay are hidden.
+// the lifted parts (section plane, view presets), every rule shows its name on a leader label
+// (rule label or the first part's), the assembly's own labels, the air paths and the air result
+// overlay are hidden. The slider never moves the camera.
 Wiring.cabinet3dExplode = (function () {
   'use strict';
 
@@ -218,23 +218,7 @@ Wiring.cabinet3dExplode = (function () {
       stage.requestRender();
     }
 
-    // On release: if the lifted parts leave the view, the view eases out to the new bounds.
-    const corner = new THREE.Vector3();
-    function inView() {
-      stage.camera.updateMatrixWorld();
-      for (let i = 0; i < 8; i++) {
-        corner.set(i & 1 ? stage.bounds.max.x : stage.bounds.min.x, i & 2 ? stage.bounds.max.y : stage.bounds.min.y, i & 4 ? stage.bounds.max.z : stage.bounds.min.z).project(stage.camera);
-        if (Math.abs(corner.x) > 1 || Math.abs(corner.y) > 1) return false;
-      }
-      return true;
-    }
-
-    if (range) {
-      range.addEventListener('input', () => set(Number(range.value) / SCALE));
-      range.addEventListener('change', () => {
-        if (apart() && !inView() && Wiring.cabinet3dStage.frameBox) Wiring.cabinet3dStage.frameBox(stage, stage.bounds);
-      });
-    }
+    if (range) range.addEventListener('input', () => set(Number(range.value) / SCALE));
     stage.controls.addEventListener('change', () => { if (apart()) placeLabels(); });
     const simBox = container.querySelector('[data-sim-group]');
     if (simBox) simBox.addEventListener('click', hideAssembled);
