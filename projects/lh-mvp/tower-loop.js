@@ -193,19 +193,23 @@ Wiring.siteParts.loop = (function () {
     // (the camera holder stands over the disc at x +-63, z -38..47) and up through the disc
     const RISE_PHI = 180;
     const rr = D.hubR + 4;
-    const yRun = (top + DISC) / 2;
-    let a0 = ((HUB_PHI % 360) + 360) % 360;
-    let span = RISE_PHI - a0;
-    if (span > 180) span -= 360;
-    if (span < -180) span += 360;
-    const riserPts = [[...P.at(rr, a0)].reduce((q, v, i) => (i ? [q[0], yHigh, v] : [v]), []), [P.at(rr, a0)[0], yRun, P.at(rr, a0)[1]]];
-    for (let k = 1; k <= Math.max(2, Math.ceil(Math.abs(span) / 15)); k++) {
-      const ph = a0 + (span * k) / Math.max(2, Math.ceil(Math.abs(span) / 15));
-      const [x, z] = P.at(rr, ph);
-      riserPts.push([x, yRun, z]);
-    }
-    const [xr, zr] = P.at(rr, RISE_PHI);
-    riserPts.push([xr, DISC + 20, zr]);
+    const riserFrom = (hubPhi, y0, yTopOf) => {
+      const yRun = (yTopOf + DISC) / 2;
+      const a0 = ((hubPhi % 360) + 360) % 360;
+      let span = RISE_PHI - a0;
+      if (span > 180) span -= 360;
+      if (span < -180) span += 360;
+      const pts = [[P.at(rr, a0)[0], y0, P.at(rr, a0)[1]], [P.at(rr, a0)[0], yRun, P.at(rr, a0)[1]]];
+      const steps = Math.max(2, Math.ceil(Math.abs(span) / 15));
+      for (let k = 1; k <= steps; k++) {
+        const [x, z] = P.at(rr, a0 + (span * k) / steps);
+        pts.push([x, yRun, z]);
+      }
+      const [xr, zr] = P.at(rr, RISE_PHI);
+      pts.push([xr, DISC + 20, zr]);
+      return pts;
+    };
+    const riserPts = riserFrom(HUB_PHI, yHigh, top);
     // out through a slot in the wall ring at the band's height (the cam ring turns right over the
     // wall's top, r 120..140), then up beyond the cam ring's reach
     const out1 = P.at(D.wallR + 6, WALL_PHI - 8);
@@ -249,6 +253,54 @@ Wiring.siteParts.loop = (function () {
         prims: [{ tube: { r: trunk.d / 2, curve: true, points: [[inTray[0], yHigh, inTray[1]], [out1[0], yHigh, out1[1]], [over[0], yHigh + 6, over[1]], [over[0], ENTRY_Y - 8, over[1]], [entry[0], ENTRY_Y, entry[1]]] } }]
       }, common)
     );
+    // The cable chain (cable-chain.js, user 2026-12-17) in place of the clipped band: its own
+    // winding and clamp angles from the chain study (cassette-chain.js); the layer Cable chain
+    // hides the band, its hub clamp and its riser (layer cable-band).
+    const KC = Wiring.cableCassetteChain;
+    const CC = Wiring.cableChain;
+    if (KC && CC) {
+      ['loop-band', 'loop-clamp-hub', 'loop-band-riser'].forEach((id) => { parts.find((p) => p.id === id).layer = 'cable-band'; });
+      const DC = KC.design;
+      const rInC = DC.hubR + DC.t / 2;
+      const rOutC = DC.wallR - DC.t / 2;
+      const HUB_PHI_C = WALL_PHI - (DC.L / rOutC + DC.w * (DC.L / rInC - DC.L / rOutC)) / D2R;
+      const map3 = ([ex, ey], yy) => {
+        const [X, Z] = P.at(Math.hypot(ex, ey), Math.atan2(ey, ex) / D2R + HUB_PHI_C);
+        return [X, yy, Z];
+      };
+      const chainPrims = (f) => CC.prims(f.pts, map3, base, K.cables);
+      const homeC = KC.frames.find((f) => f.deg === 0);
+      const strainC = KC.strain.map((s) => `${s.id.split(' (')[0]} ${s.range} %`).join(', ');
+      const L = CC.LINK;
+      const massG = Math.round(CC.volume() * CC.count * 1.3);
+      const chainCommon = { lift: P.dz, layer: 'cable-chain', kicker: 'Cable chain (alternative to the band)' };
+      const yTrunkC = base + CC.ear.z1 + 0.5 + usb.d + 0.5 + trunk.d / 2;
+      parts.push(
+        Object.assign({
+          id: 'loop-chain', moves: 'flexible', colour: '#f2efe6', edges: false,
+          label: `Cable chain in the cassette: ${CC.count} printed links of ${L.pitch} mm on the spring steel strip`,
+          dims: `links ${CC.t} mm across x ${CC.h} mm high, pitch ${L.pitch} mm, ${CC.count} links (${CC.length} mm on the pivot line) and two end pieces, printed in place in one piece on edge as it lies at home (pins vertical, ${L.holeClear} mm round the pins, ${L.gap} mm between the plates; iglidur I150, about ${massG} g a unit); ` +
+            `cavity ${L.cavity} x ${Math.round(CC.clearZ * 10) / 10} mm between the ears: the 90 deg USB-C plug (${CC.PLUG.l} x ${CC.PLUG.w} x ${CC.PLUG.t} mm) passes on edge before the strip and the trunk are threaded; ` +
+            `the cables on the pivot line, the 0.3 x 10 mm 1.4310 strip in a channel in the outer wall (an eye in each link's middle; clamped at the wall end, it slides up to about 11 mm at the hub end); ` +
+            `bend stops ${Math.round(CC.stopDeg * 10) / 10} deg a joint towards the hub (radius ${L.stopR} mm) and ${L.reverseDeg} deg away from it; over +-${KC.motion.check} deg the joints turn ${KC.joints.check.join('..')} deg, so the stops stay free; ` +
+            `spiral r ${rInC}..${rOutC} (centre line ${DC.L} mm), winding ${DC.w}, clamps ${DC.aIn} / ${DC.aOut} deg off the tangent; over +-${KC.motion.travel} deg the smallest bend radius is ${KC.rMin} mm and the strain range ${strainC} (chain study ${KC.run})`,
+          prims: chainPrims(homeC),
+          morph: { degs: KC.frames.map((f) => f.deg), prims: KC.frames.map(chainPrims) }
+        }, chainCommon),
+        Object.assign({
+          id: 'loop-chain-clamp-hub', moves: 'rotating', material: 'stainless-brushed', colour: '#aeb8c2',
+          label: 'Chain end on the hub ring: the end piece screwed to a bracket, the cables in rubber-lined P-clips beside it',
+          dims: `at phi ${Math.round(((HUB_PHI_C % 360) + 360) % 360)} deg (home), ${DC.aIn} deg off the tangent; a third P-clip at the camera holder 50-100 mm from the USB-C socket, with a slack loop to it`,
+          prims: [{ ring: { rIn: D.hubR, rOut: D.hubR + 9, y0: base + 1, y1: base + CC.h + 2, phi: [HUB_PHI_C - 6, 12] } }]
+        }, chainCommon),
+        Object.assign({
+          id: 'loop-chain-riser', moves: 'rotating', colour: '#d0782b', edges: false,
+          label: 'Chain inner end: the cables round the hub ring and up through a slot in the base disc',
+          dims: `from the hub clamp up over the chain and along the hub ring (r ${D.hubR + 4}) to phi ${RISE_PHI}, then up through the slot in the base disc into the camera tube to the camera`,
+          prims: [{ tube: { r: trunk.d / 2, curve: true, points: riserFrom(HUB_PHI_C, yTrunkC, base + CC.h) } }]
+        }, chainCommon)
+      );
+    }
     return parts;
   }
   const riser = [[hubAt[0], yTrunk, hubAt[1]], [hubAt[0], DISC + 14, hubAt[1]]];

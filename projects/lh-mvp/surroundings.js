@@ -50,6 +50,9 @@ Wiring.surroundings = (function () {
       { key: 'light', title: 'Sun and field', on: true, icon: 'mdi-white-balance-sunny' },
       { key: 'air-path', title: 'Air path', on: true, icon: 'mdi-weather-windy' },
       { key: 'cable-loop', title: 'Cable cassette', on: true, icon: 'mdi-cable-data' },
+      // the clipped band shows with the cassette unless the chain is drawn in its place
+      { key: 'cable-band', follows: 'cable-loop', hiddenBy: 'cable-chain' },
+      { key: 'cable-chain', title: 'Cable chain instead of the band', on: false, icon: 'mdi-link-variant' },
       { key: 'end-stops', title: 'End stops and sensors', on: true, icon: 'mdi-car-brake-alert' },
       { key: 'mi-cable', title: 'MI cable buffer and sensors (replaced)', on: false, icon: 'mdi-history' },
       { key: 'mi-placeholder', title: 'New tower camera placeholder', on: false, icon: 'mdi-cube-outline' }

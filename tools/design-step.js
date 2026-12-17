@@ -149,7 +149,15 @@ async function main() {
 
   // Site parts drawn on the default layers (the parts, not the overlays).
   const S = W.surroundings;
-  const layerOn = new Map(S.layers.map((l) => [l.key, l.on]));
+  // a layer that follows another shows with it, one hidden by another hides while that one is on
+  const spec = new Map(S.layers.map((l) => [l.key, l]));
+  const defaultOn = (key) => {
+    const l = spec.get(key);
+    if (!l) return false;
+    const on = l.follows ? defaultOn(l.follows) : !!l.on;
+    return on && !(l.hiddenBy && defaultOn(l.hiddenBy));
+  };
+  const layerOn = new Map(S.layers.map((l) => [l.key, defaultOn(l.key)]));
   const shown = new Set(S.parts.filter((p) => (!p.layer || (layerOn.get(p.layer) && !SKIP_LAYERS.has(p.layer))) && !STICKER.test(p.id)).map((p) => p.id));
   const sitePart = new Map(S.parts.map((p) => [p.id, p]));
 

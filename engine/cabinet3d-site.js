@@ -11,10 +11,19 @@ Wiring.cabinet3dSite = (function () {
 
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+  // A layer with `follows` has no button of its own: it shows while that layer's toggle is on.
+  // A layer with `hiddenBy` hides while that layer's toggle is on (an alternative drawn in its
+  // place).
+  function layerVisible(layers, key, state) {
+    const spec = layers.find((l) => l.key === key);
+    const on = !!state[`layer:${spec && spec.follows ? spec.follows : key}`];
+    return on && !(spec && spec.hiddenBy && state[`layer:${spec.hiddenBy}`]);
+  }
+
   function addLayerButtons(container, layers) {
     const host = container.querySelector('[data-site-layers]');
     if (!host) return;
-    host.insertAdjacentHTML('beforeend', layers.map((l) => `<button type="button" class="c3d-switch" data-toggle="layer:${esc(l.key)}" data-on="${l.on ? 'true' : 'false'}"><i class="mdi ${esc(l.icon || 'mdi-layers-outline')}" aria-hidden="true"></i><span>${esc(l.title)}</span></button>`).join(''));
+    host.insertAdjacentHTML('beforeend', layers.filter((l) => !l.follows).map((l) => `<button type="button" class="c3d-switch" data-toggle="layer:${esc(l.key)}" data-on="${l.on ? 'true' : 'false'}"><i class="mdi ${esc(l.icon || 'mdi-layers-outline')}" aria-hidden="true"></i><span>${esc(l.title)}</span></button>`).join(''));
   }
 
   function fillNotes(container, site) {
@@ -154,7 +163,7 @@ Wiring.cabinet3dSite = (function () {
       const driver = stage.motionDriver && stage.motionDriver.active() ? stage.motionDriver : null;
       sweep(!!state.motion && !driver);
       if (driver) driver.set(!!state.motion);
-      Object.entries(stage.layerGroups || {}).forEach(([key, g]) => { g.visible = !!state[`layer:${key}`]; });
+      Object.entries(stage.layerGroups || {}).forEach(([key, g]) => { g.visible = layerVisible(site.layers || [], key, state); });
     }
 
     return { apply };
