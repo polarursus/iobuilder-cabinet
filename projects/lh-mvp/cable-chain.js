@@ -151,8 +151,10 @@ Wiring.cableChain = (function () {
   const pivotLine = (pts) => offsetIn(pts, centre);
 
   // The pivots along a pivot line, `pitch` apart by chord from its start (the chain's links are
-  // rigid, so each pivot is where a circle of the pitch round the last one meets the line).
-  function pivots(line, n) {
+  // rigid, so each pivot is where a circle of the pitch round the last one meets the line). The
+  // pitch is this link's unless given (another chain, cable-chain-cps.js).
+  function pivots(line, n, pitch) {
+    const P = pitch || LINK.pitch;
     const out = [line[0]];
     let j = 1;
     for (let k = 1; k <= n; k++) {
@@ -160,14 +162,14 @@ Wiring.cableChain = (function () {
       let found = null;
       while (j < line.length) {
         const p = line[j];
-        if (Math.hypot(p[0] - c[0], p[1] - c[1]) >= LINK.pitch) {
+        if (Math.hypot(p[0] - c[0], p[1] - c[1]) >= P) {
           const a = line[j - 1];
           let lo = 0;
           let hi = 1;
           for (let it = 0; it < 40; it++) {
             const m = (lo + hi) / 2;
             const q = [a[0] + (p[0] - a[0]) * m, a[1] + (p[1] - a[1]) * m];
-            if (Math.hypot(q[0] - c[0], q[1] - c[1]) < LINK.pitch) lo = m; else hi = m;
+            if (Math.hypot(q[0] - c[0], q[1] - c[1]) < P) lo = m; else hi = m;
           }
           found = [a[0] + (p[0] - a[0]) * hi, a[1] + (p[1] - a[1]) * hi];
           break;
@@ -178,7 +180,7 @@ Wiring.cableChain = (function () {
         const a = line[line.length - 2];
         const b = line[line.length - 1];
         const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-        found = [c[0] + ((b[0] - a[0]) / l) * LINK.pitch, c[1] + ((b[1] - a[1]) / l) * LINK.pitch];
+        found = [c[0] + ((b[0] - a[0]) / l) * P, c[1] + ((b[1] - a[1]) / l) * P];
       }
       out.push(found);
     }

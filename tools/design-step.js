@@ -155,7 +155,7 @@ async function main() {
     const l = spec.get(key);
     if (!l) return false;
     const on = l.follows ? defaultOn(l.follows) : !!l.on;
-    return on && !(l.hiddenBy && defaultOn(l.hiddenBy));
+    return on && ![].concat(l.hiddenBy || []).some(defaultOn);
   };
   const layerOn = new Map(S.layers.map((l) => [l.key, defaultOn(l.key)]));
   const shown = new Set(S.parts.filter((p) => (!p.layer || (layerOn.get(p.layer) && !SKIP_LAYERS.has(p.layer))) && !STICKER.test(p.id)).map((p) => p.id));

@@ -12,12 +12,13 @@ Wiring.cabinet3dSite = (function () {
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // A layer with `follows` has no button of its own: it shows while that layer's toggle is on.
-  // A layer with `hiddenBy` hides while that layer's toggle is on (an alternative drawn in its
-  // place).
+  // A layer with `hiddenBy` (a key or a list of keys) hides while one of those toggles is on (an
+  // alternative drawn in its place).
   function layerVisible(layers, key, state) {
     const spec = layers.find((l) => l.key === key);
     const on = !!state[`layer:${spec && spec.follows ? spec.follows : key}`];
-    return on && !(spec && spec.hiddenBy && state[`layer:${spec.hiddenBy}`]);
+    const by = spec && spec.hiddenBy ? [].concat(spec.hiddenBy) : [];
+    return on && !by.some((k) => state[`layer:${k}`]);
   }
 
   function addLayerButtons(container, layers) {

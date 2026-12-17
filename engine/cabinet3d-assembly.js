@@ -20,7 +20,7 @@ window.Wiring = window.Wiring || {};
 //             kept side)
 //   layers    [{ key, title, on, icon (MDI class), follows, hiddenBy }]: parts with that layer show
 //             only while its toggle is on; a layer with `follows` (another layer's key) has no
-//             toggle and shows with that one, one with `hiddenBy` hides while that layer is on
+//             toggle and shows with that one, one with `hiddenBy` (a key or a list) hides while one of those is on
 //   motion    { axis: [x, z], sweep: degrees, period: s }: while Motion is on, the 'rotating'
 //             parts turn about the vertical axis through (x, z), across sweep and back
 //   notes     [{ title, kind, items: [text] }] for the notes panel; openItems [{ topic, text }]

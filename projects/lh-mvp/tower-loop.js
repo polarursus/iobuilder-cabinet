@@ -253,54 +253,74 @@ Wiring.siteParts.loop = (function () {
         prims: [{ tube: { r: trunk.d / 2, curve: true, points: [[inTray[0], yHigh, inTray[1]], [out1[0], yHigh, out1[1]], [over[0], yHigh + 6, over[1]], [over[0], ENTRY_Y - 8, over[1]], [entry[0], ENTRY_Y, entry[1]]] } }]
       }, common)
     );
-    // The cable chain (cable-chain.js, user 2026-12-17) in place of the clipped band: its own
-    // winding and clamp angles from the chain study (cassette-chain.js); the layer Cable chain
-    // hides the band, its hub clamp and its riser (layer cable-band).
-    const KC = Wiring.cableCassetteChain;
-    const CC = Wiring.cableChain;
-    if (KC && CC) {
-      ['loop-band', 'loop-clamp-hub', 'loop-band-riser'].forEach((id) => { parts.find((p) => p.id === id).layer = 'cable-band'; });
+    // A cable chain in place of the clipped band (user 2026-12-17), on its own winding and clamp
+    // angles from its chain study: the printed chain (cable-chain.js, cassette-chain.js, layer
+    // Cable chain) and the bought CPS015.15.R38 (cable-chain-cps.js, cassette-chain-cps.js, layer
+    // Cable chain CPS015); either layer hides the band, its hub clamp and its riser (layer
+    // cable-band).
+    const r1 = (v) => Math.round(v * 10) / 10;
+    const addChain = (KC, CC, o) => {
       const DC = KC.design;
       const rInC = DC.hubR + DC.t / 2;
       const rOutC = DC.wallR - DC.t / 2;
-      const HUB_PHI_C = WALL_PHI - (DC.L / rOutC + DC.w * (DC.L / rInC - DC.L / rOutC)) / D2R;
+      const hubPhiC = WALL_PHI - (DC.L / rOutC + DC.w * (DC.L / rInC - DC.L / rOutC)) / D2R;
       const map3 = ([ex, ey], yy) => {
-        const [X, Z] = P.at(Math.hypot(ex, ey), Math.atan2(ey, ex) / D2R + HUB_PHI_C);
+        const [X, Z] = P.at(Math.hypot(ex, ey), Math.atan2(ey, ex) / D2R + hubPhiC);
         return [X, yy, Z];
       };
       const chainPrims = (f) => CC.prims(f.pts, map3, base, K.cables);
-      const homeC = KC.frames.find((f) => f.deg === 0);
       const strainC = KC.strain.map((s) => `${s.id.split(' (')[0]} ${s.range} %`).join(', ');
-      const L = CC.LINK;
-      const massG = Math.round(CC.volume() * CC.count * 1.3);
-      const chainCommon = { lift: P.dz, layer: 'cable-chain', kicker: 'Cable chain (alternative to the band)' };
-      const yTrunkC = base + CC.ear.z1 + 0.5 + usb.d + 0.5 + trunk.d / 2;
+      const common = { lift: P.dz, layer: o.layer, kicker: o.kicker };
       parts.push(
         Object.assign({
-          id: 'loop-chain', moves: 'flexible', colour: '#f2efe6', edges: false,
-          label: `Cable chain in the cassette: ${CC.count} printed links of ${L.pitch} mm on the spring steel strip`,
-          dims: `links ${CC.t} mm across x ${CC.h} mm high, pitch ${L.pitch} mm, ${CC.count} links (${CC.length} mm on the pivot line) and two end pieces, printed in place in one piece on edge as it lies at home (pins vertical, ${L.holeClear} mm round the pins, ${L.gap} mm between the plates; iglidur I150, about ${massG} g a unit); ` +
-            `cavity ${L.cavity} x ${Math.round(CC.clearZ * 10) / 10} mm between the ears: the 90 deg USB-C plug (${CC.PLUG.l} x ${CC.PLUG.w} x ${CC.PLUG.t} mm) passes on edge before the strip and the trunk are threaded; ` +
-            `the cables on the pivot line, the 0.3 x 10 mm 1.4310 strip in a channel in the outer wall (an eye in each link's middle; clamped at the wall end, it slides up to about 11 mm at the hub end); ` +
-            `bend stops ${Math.round(CC.stopDeg * 10) / 10} deg a joint towards the hub (radius ${L.stopR} mm) and ${L.reverseDeg} deg away from it; over +-${KC.motion.check} deg the joints turn ${KC.joints.check.join('..')} deg, so the stops stay free; ` +
+          id: o.id, moves: 'flexible', colour: o.colour, edges: false, label: o.label,
+          dims: `${o.dims}; over +-${KC.motion.check} deg the joints turn ${KC.joints.check.join('..')} deg against the stops ${KC.joints.stop.join('..')}; ` +
             `spiral r ${rInC}..${rOutC} (centre line ${DC.L} mm), winding ${DC.w}, clamps ${DC.aIn} / ${DC.aOut} deg off the tangent; over +-${KC.motion.travel} deg the smallest bend radius is ${KC.rMin} mm and the strain range ${strainC} (chain study ${KC.run})`,
-          prims: chainPrims(homeC),
+          prims: chainPrims(KC.frames.find((f) => f.deg === 0)),
           morph: { degs: KC.frames.map((f) => f.deg), prims: KC.frames.map(chainPrims) }
-        }, chainCommon),
+        }, common),
         Object.assign({
-          id: 'loop-chain-clamp-hub', moves: 'rotating', material: 'stainless-brushed', colour: '#aeb8c2',
+          id: `${o.id}-clamp-hub`, moves: 'rotating', material: 'stainless-brushed', colour: '#aeb8c2',
           label: 'Chain end on the hub ring: the end piece screwed to a bracket, the cables in rubber-lined P-clips beside it',
-          dims: `at phi ${Math.round(((HUB_PHI_C % 360) + 360) % 360)} deg (home), ${DC.aIn} deg off the tangent; a third P-clip at the camera holder 50-100 mm from the USB-C socket, with a slack loop to it`,
-          prims: [{ ring: { rIn: D.hubR, rOut: D.hubR + 9, y0: base + 1, y1: base + CC.h + 2, phi: [HUB_PHI_C - 6, 12] } }]
-        }, chainCommon),
+          dims: `at phi ${Math.round(((hubPhiC % 360) + 360) % 360)} deg (home), ${DC.aIn} deg off the tangent; a third P-clip at the camera holder 50-100 mm from the USB-C socket, with a slack loop to it`,
+          prims: [{ ring: { rIn: D.hubR, rOut: D.hubR + 9, y0: base + 1, y1: base + CC.h + 2, phi: [hubPhiC - 6, 12] } }]
+        }, common),
         Object.assign({
-          id: 'loop-chain-riser', moves: 'rotating', colour: '#d0782b', edges: false,
+          id: `${o.id}-riser`, moves: 'rotating', colour: '#d0782b', edges: false,
           label: 'Chain inner end: the cables round the hub ring and up through a slot in the base disc',
           dims: `from the hub clamp up over the chain and along the hub ring (r ${D.hubR + 4}) to phi ${RISE_PHI}, then up through the slot in the base disc into the camera tube to the camera`,
-          prims: [{ tube: { r: trunk.d / 2, curve: true, points: riserFrom(HUB_PHI_C, yTrunkC, base + CC.h) } }]
-        }, chainCommon)
+          prims: [{ tube: { r: trunk.d / 2, curve: true, points: riserFrom(hubPhiC, base + o.zTrunk, base + CC.h) } }]
+        }, common)
       );
+    };
+    const KC = Wiring.cableCassetteChain;
+    const CC = Wiring.cableChain;
+    if (KC && CC) {
+      const L = CC.LINK;
+      addChain(KC, CC, {
+        id: 'loop-chain', layer: 'cable-chain', kicker: 'Cable chain (alternative to the band)', colour: '#f2efe6',
+        label: `Cable chain in the cassette: ${CC.count} printed links of ${L.pitch} mm on the spring steel strip`,
+        dims: `links ${CC.t} mm across x ${CC.h} mm high, pitch ${L.pitch} mm, ${CC.count} links (${CC.length} mm on the pivot line) and two end pieces, printed in place in one piece on edge (pins vertical, ${L.holeClear} mm round the pins, ${L.gap} mm between the plates; iglidur I150, about ${Math.round(CC.volume() * CC.count * 1.3)} g a unit); ` +
+          `cavity ${L.cavity} x ${r1(CC.clearZ)} mm between the ears: the 90 deg USB-C plug (${CC.PLUG.l} x ${CC.PLUG.w} x ${CC.PLUG.t} mm) passes on edge before the strip and the trunk are threaded; ` +
+          `the cables on the pivot line, the 0.3 x 10 mm 1.4310 strip in a channel in the outer wall (an eye in each link's middle; clamped at the wall end, it slides up to about 11 mm at the hub end); ` +
+          `bend stops ${r1(CC.stopDeg)} deg a joint towards the hub (radius ${L.stopR} mm) and ${L.reverseDeg} deg away from it`,
+        zTrunk: CC.ear.z1 + 0.5 + usb.d + 0.5 + trunk.d / 2
+      });
     }
+    const KP = Wiring.cableCassetteChainCps;
+    const CP = Wiring.cableChainCps;
+    if (KP && CP) {
+      const L = CP.LINK;
+      addChain(KP, CP, {
+        id: 'loop-cps', layer: 'cable-chain-cps', kicker: 'Cable chain CPS015 (alternative to the band)', colour: '#2b2d30',
+        label: `Cable chain ${L.partNo} in the cassette: ${CP.count} links of ${L.pitch} mm on the spring steel strip`,
+        dims: `bought chain, glass fibre reinforced polyamide, outer ${L.width} x ${L.height} mm, inner ${L.innerW} x ${L.innerH} mm, pitch ${L.pitch} mm, ${CP.count} links (${CP.length} mm); laid on its side: ${L.width} mm high, ${L.height} mm across the turn; ` +
+          `open on both sides, so the cables are laid in; it bends towards the hub down to ${L.R} mm (${r1(CP.stopDeg)} deg a joint) and not back past straight; ` +
+          `the 0.3 x 10 mm 1.4310 strip inside along its outer side (clamped at one end), the cables beside it; the side plates and the lids drawn to the outer and inner sizes, not to the maker's shapes`,
+        zTrunk: (CP.h - L.innerW) / 2 + 0.5 + usb.d + 0.5 + trunk.d / 2
+      });
+    }
+    if ((KC && CC) || (KP && CP)) ['loop-band', 'loop-clamp-hub', 'loop-band-riser'].forEach((id) => { parts.find((p) => p.id === id).layer = 'cable-band'; });
     return parts;
   }
   const riser = [[hubAt[0], yTrunk, hubAt[1]], [hubAt[0], DISC + 14, hubAt[1]]];

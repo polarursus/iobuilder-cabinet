@@ -24,7 +24,7 @@ parentPort.on('message', ({ id, design, opts }) => {
     }
     const s = C.sweep(design, opts);
     const travel = s.frames.filter((f) => Math.abs(f.deg) <= opts.travel + 1e-9);
-    const j = design.chain && s.ok ? CHAIN.joints(s.frames) : null;
+    const j = design.chain && s.ok ? CHAIN.joints(s.frames, null, design.chain) : null;
     parentPort.postMessage({
       id,
       r: {
