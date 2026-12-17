@@ -1,16 +1,19 @@
 window.Wiring = window.Wiring || {};
 
 // Hidden parts of the 3D view. A part is an entry of the component list (cabinet3d-list.js: a
-// device with all its boxes and its model, a site part, a duct, a rail): it is hidden by a
-// click on it while Hide on click is on, or by the hide button of its list entry; Isolate on
+// device with all its boxes and its model, a site part, a duct, a rail): it is hidden by the Hide
+// button at the foot of the view while it is selected (a click, a tap or the list), by a click on
+// it while Hide on click is on, or by the hide button of its list entry; Isolate on
 // click (or an entry's isolate button in the hidden list) shows only that part, without the
 // sections it is not in (enclosure, door, wires, linings). Hidden parts are listed beside the view; each comes back
-// with one click, Show all ends hiding and isolating. Kept per project in this browser only
+// with one click, Show all (also at the foot of the view while anything is hidden) ends hiding and
+// isolating. Kept per project in this browser only
 // (localStorage), never in the saved state. Visibility is enforced before every frame, after
 // the layers, the display mode and the exploded view have set theirs, so the section caps and
 // the labels of the exploded view follow it; Render on or off leaves it alone.
-//   attach(stage, container, { list, project }) -> { click(target) -> true when it took the
-//     click, hide(key), show(key), isolate(key), showAll(), refresh() } or null
+//   attach(stage, container, { list, project, release }) -> { click(target) -> true when it took
+//     the click, select(target or null), hide(key), show(key), isolate(key), showAll(), refresh() }
+//     or null; release() ends the selection in the view and the list
 Wiring.cabinet3dHide = (function () {
   'use strict';
 
@@ -44,12 +47,18 @@ Wiring.cabinet3dHide = (function () {
     const count = box ? box.querySelector('[data-hidden-count]') : null;
     const pickBtn = container.querySelector('[data-hide="pick"]');
     const isolatePickBtn = container.querySelector('[data-hide="isolate-pick"]');
+    const bar = container.querySelector('[data-hide-bar]');
+    const barTitle = bar ? bar.querySelector('[data-hide-title]') : null;
+    const barHide = bar ? bar.querySelector('[data-hide="selected"]') : null;
+    const barAll = bar ? bar.querySelector('[data-hide="show-all"]') : null;
+    const barCount = bar ? bar.querySelector('[data-hide-total]') : null;
     let entries = list.entries();
     let byKey = new Map(entries.map((e) => [e.key, e]));
     const saved = read(project);
     const hidden = new Set(saved.hidden.filter((k) => byKey.has(k)));
     let isolate = saved.isolate && byKey.has(saved.isolate) ? saved.isolate : null;
     let mode = null;
+    let selected = null;
     // objects this module turned off, with what they were before
     const was = new Map();
 
@@ -99,6 +108,11 @@ Wiring.cabinet3dHide = (function () {
       write(project, { hidden: [...hidden], isolate });
       if (stage.reapply) stage.reapply();
       if (stage.displayApply) stage.displayApply();
+      // a part that went out of sight is no longer selected
+      if (selected && (hidden.has(selected) || (isolate && isolate !== selected))) {
+        selected = null;
+        if (o.release) o.release();
+      }
       render();
       stage.requestRender();
     }
@@ -130,6 +144,13 @@ Wiring.cabinet3dHide = (function () {
       if (isolatePickBtn) isolatePickBtn.setAttribute('aria-pressed', String(mode === 'isolate'));
     }
 
+    // the part the view keeps highlighted, offered for hiding; anything without a list entry is not
+    function select(target) {
+      const e = target && target.objects && target.objects.length && list.entryOf ? list.entryOf(target.objects[0]) : null;
+      selected = e ? e.key : null;
+      renderBar();
+    }
+
     // a click on a part in the view while a mode is on
     function click(target) {
       if (!mode || !target || !target.objects || !target.objects.length) return false;
@@ -140,7 +161,23 @@ Wiring.cabinet3dHide = (function () {
       return true;
     }
 
+    // The bar at the foot of the view: the selected part with Hide, and Show all.
+    function renderBar() {
+      if (!bar) return;
+      const e = selected ? byKey.get(selected) : null;
+      const n = [...hidden].filter((k) => byKey.has(k)).length;
+      const any = n > 0 || !!isolate;
+      bar.hidden = !e && !any;
+      barTitle.hidden = !e;
+      barTitle.textContent = e ? e.title : '';
+      barTitle.title = e ? e.title : '';
+      barHide.hidden = !e;
+      barAll.hidden = !any;
+      barCount.textContent = n ? ` (${n})` : '';
+    }
+
     function render() {
+      renderBar();
       if (!box) return;
       const keys = [...hidden].filter((k) => byKey.has(k));
       box.hidden = !keys.length && !isolate;
@@ -183,12 +220,14 @@ Wiring.cabinet3dHide = (function () {
       });
     }
     container.addEventListener('click', (ev) => {
-      const b = ev.target.closest('[data-hide-entry], [data-hide="show-all"], [data-hide="pick"], [data-hide="isolate-pick"]');
+      const b = ev.target.closest('[data-hide-entry], [data-hide="selected"], [data-hide="show-all"], [data-hide="pick"], [data-hide="isolate-pick"]');
       if (!b) return;
       if (b.dataset.hideEntry) {
         ev.stopPropagation();
         if (hidden.has(b.dataset.hideEntry)) show(b.dataset.hideEntry);
         else hide(b.dataset.hideEntry);
+      } else if (b.dataset.hide === 'selected') {
+        if (selected) hide(selected);
       } else if (b.dataset.hide === 'show-all') showAll();
       else if (b.dataset.hide === 'pick') setMode('hide');
       else if (b.dataset.hide === 'isolate-pick') setMode('isolate');
@@ -201,7 +240,7 @@ Wiring.cabinet3dHide = (function () {
     if (hidden.size || isolate) stage.requestRender();
 
     return {
-      click, hide, show, isolate: setIsolate, showAll,
+      click, select, hide, show, isolate: setIsolate, showAll,
       // the component list was built again (models loaded): the entries are taken anew
       refresh: () => {
         entries = list.entries();

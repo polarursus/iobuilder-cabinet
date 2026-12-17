@@ -224,8 +224,9 @@ orbit target together through the orbit controls' `update()`): View, Layers (Lay
 enclosure walls and the door solid instead of see-through: `makeShell` in engine/cabinet3d.js
 builds both sets, `shellLook` shows one), Hide, Environment, Air, Section, Explode,
 Arrival, Place and Wiring, with an air status strip above the view that says whether the air
-shown is computed, estimated or from the fast model. Parts can be hidden by a click or from the
-component list and come back from the hidden list beside it (`engine/cabinet3d-hide.js`, kept
+shown is computed, estimated or from the fast model. Parts can be hidden by selecting them
+(Hide at the foot of the view, with Show all beside it while anything is hidden), by a click in
+the Hide modes or from the component list, and come back from the hidden list beside it (`engine/cabinet3d-hide.js`, kept
 per project in localStorage only). View > Renderer offers an experimental WebGPU renderer
 (`engine/cabinet3d-webgpu*.js`, three's WebGPU bundle and node add-ons vendored; full device
 pixel ratio; the presets as TSL node materials with the WebGL patterns, texture sets, shape

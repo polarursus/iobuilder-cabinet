@@ -310,6 +310,7 @@ Wiring.cabinet3dHover = (function () {
     function setPinned(target) {
       pinned = target || null;
       if (options.onPin) options.onPin(pinned);
+      if (options.onSelect) options.onSelect(pinned);
     }
 
     // A click on a wire keeps its whole conductor drawn beside the others kept (onWireClick), a
@@ -336,6 +337,7 @@ Wiring.cabinet3dHover = (function () {
       if (!p.target) show(pinned);
       else if (keepWire(p.target)) show(p.target, p.x, p.y);
       else show(p.target === current ? pinned : p.target, p.x, p.y);
+      if (options.onSelect) options.onSelect(current);
     }
     // A lifted finger also leaves the canvas; a tapped card stays until the next tap.
     canvas.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') hide(); });
@@ -394,6 +396,7 @@ Wiring.cabinet3dHover = (function () {
       pin: (target) => {
         pinned = target || null;
         show(pinned);
+        if (options.onSelect) options.onSelect(pinned);
       },
       clear: () => show(pinned),
       // Redraws the current highlight after boxes and models were swapped.

@@ -240,7 +240,7 @@
 @media print {
   .c3d .c3d-workspace { display: block; height: auto; }
   .c3d .c3d-view { height: auto; border: 0; }
-  .c3d .c3d-view canvas, .c3d .label-layer, .c3d .hover-card, .c3d .c3d-parts { display: none !important; }
+  .c3d .c3d-view canvas, .c3d .label-layer, .c3d .hover-card, .c3d .c3d-view-foot, .c3d .c3d-parts { display: none !important; }
   .c3d .c3d-print-shot { display: block; width: 100%; height: auto; }
 }
 
