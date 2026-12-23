@@ -106,7 +106,7 @@
 		(stroke (width 0.1524) (type solid))
 		(fill (color 0 0 0 0))
 		(uuid "ee6211df-4537-5eff-9cc6-b808a1218fdb")
-		(property "Sheetname" "4 CAN bus to the sensor boards in the tower (X"
+		(property "Sheetname" "4 CAN bus to the sensor boards in the box and "
 			(at 322.58 75.5 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom))
 		)
@@ -133,7 +133,7 @@
 		(stroke (width 0.1524) (type solid))
 		(fill (color 0 0 0 0))
 		(uuid "35fddead-1a6e-57a8-bb93-9d008c7bd73e")
-		(property "Sheetname" "5 12 V switch: camera and spare 12 V"
+		(property "Sheetname" "5 12 V switch: camera with the spare 12 V outp"
 			(at 25.4 111.06 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom))
 		)
@@ -143,7 +143,7 @@
 		)
 		(instances (project "kf2" (path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17" (page "6"))))
 	)
-	(text "U24"
+	(text "U24 Q30"
 		(exclude_from_sim no)
 		(at 27.4 116.26 0)
 		(effects (font (size 1.27 1.27)) (justify left bottom))
@@ -251,7 +251,7 @@
 		)
 		(instances (project "kf2" (path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17" (page "10"))))
 	)
-	(text "X45 U46"
+	(text ""
 		(exclude_from_sim no)
 		(at 27.4 151.82 0)
 		(effects (font (size 1.27 1.27)) (justify left bottom))
@@ -267,22 +267,22 @@
 		(fields_autoplaced yes)
 		(stroke (width 0.1524) (type solid))
 		(fill (color 0 0 0 0))
-		(uuid "2b3f147b-675b-5603-9a9a-ba576f836165")
-		(property "Sheetname" "10 Board T/RH sensor U43 and the spare I2C port"
+		(uuid "31683e08-b857-5b20-b261-21349dc723ce")
+		(property "Sheetname" "10 PC fans X20, X22 (12 V); booster fan X21 (24"
 			(at 124.46 146.62 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom))
 		)
-		(property "Sheetfile" "sensors.kicad_sch"
+		(property "Sheetfile" "fans.kicad_sch"
 			(at 124.46 165.7 0)
 			(effects (font (size 1.27 1.27)) (justify left top))
 		)
 		(instances (project "kf2" (path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17" (page "11"))))
 	)
-	(text "Q25 Q26 X47 U45 U43"
+	(text "Q10 X20 Q11 X22 Q12 X21 U48 U49"
 		(exclude_from_sim no)
 		(at 126.46 151.82 0)
 		(effects (font (size 1.27 1.27)) (justify left bottom))
-		(uuid "8aafd21b-a9ee-5cb4-909b-faada10517c1")
+		(uuid "222edcfd-606b-5f54-bb94-595dba3c8ed1")
 	)
 	(sheet
 		(at 223.52 147.32)
@@ -294,22 +294,22 @@
 		(fields_autoplaced yes)
 		(stroke (width 0.1524) (type solid))
 		(fill (color 0 0 0 0))
-		(uuid "31683e08-b857-5b20-b261-21349dc723ce")
-		(property "Sheetname" "11 Spare 12 V PC fans X20, X22; booster fan X21"
+		(uuid "79b998a0-00bd-5d9f-8e8c-568bb843a638")
+		(property "Sheetname" "11 RS-485 bus 3: energy meter -PG1, climate uni"
 			(at 223.52 146.62 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom))
 		)
-		(property "Sheetfile" "fans.kicad_sch"
+		(property "Sheetfile" "rs485.kicad_sch"
 			(at 223.52 165.7 0)
 			(effects (font (size 1.27 1.27)) (justify left top))
 		)
 		(instances (project "kf2" (path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17" (page "12"))))
 	)
-	(text "Q10 X20 Q11 X22 Q12 X21 U48 U49"
+	(text "SW3 U55 X42"
 		(exclude_from_sim no)
 		(at 225.52 151.82 0)
 		(effects (font (size 1.27 1.27)) (justify left bottom))
-		(uuid "222edcfd-606b-5f54-bb94-595dba3c8ed1")
+		(uuid "7e35a56c-8f9c-582c-b16d-b832110e87e1")
 	)
 	(sheet
 		(at 322.58 147.32)
@@ -321,22 +321,22 @@
 		(fields_autoplaced yes)
 		(stroke (width 0.1524) (type solid))
 		(fill (color 0 0 0 0))
-		(uuid "79b998a0-00bd-5d9f-8e8c-568bb843a638")
-		(property "Sheetname" "12 RS-485 bus 3: energy meter -PG1, climate uni"
+		(uuid "d9b8d558-096c-5446-b998-93bc849ae27e")
+		(property "Sheetname" "12 Digital inputs DI1-DI4 (IEC 61131-2 type 1/3"
 			(at 322.58 146.62 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom))
 		)
-		(property "Sheetfile" "rs485.kicad_sch"
+		(property "Sheetfile" "inputs.kicad_sch"
 			(at 322.58 165.7 0)
 			(effects (font (size 1.27 1.27)) (justify left top))
 		)
 		(instances (project "kf2" (path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17" (page "13"))))
 	)
-	(text "SW3 U55 X42"
+	(text "U50 U51 X30 X31 X32 X33"
 		(exclude_from_sim no)
 		(at 324.58 151.82 0)
 		(effects (font (size 1.27 1.27)) (justify left bottom))
-		(uuid "7e35a56c-8f9c-582c-b16d-b832110e87e1")
+		(uuid "994e5a47-2693-5be8-aba0-bb2a9d593aa4")
 	)
 	(sheet
 		(at 25.4 182.88)
@@ -348,22 +348,22 @@
 		(fields_autoplaced yes)
 		(stroke (width 0.1524) (type solid))
 		(fill (color 0 0 0 0))
-		(uuid "d9b8d558-096c-5446-b998-93bc849ae27e")
-		(property "Sheetname" "13 Digital inputs DI1-DI5 (IEC 61131-2 type 1/3"
+		(uuid "0d28d7e3-edb1-5338-bd61-814e0a0517e8")
+		(property "Sheetname" "13 J4: reset and power button of the UP"
 			(at 25.4 182.18 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom))
 		)
-		(property "Sheetfile" "inputs.kicad_sch"
+		(property "Sheetfile" "up_reset.kicad_sch"
 			(at 25.4 201.26 0)
 			(effects (font (size 1.27 1.27)) (justify left top))
 		)
 		(instances (project "kf2" (path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17" (page "14"))))
 	)
-	(text "U50 U51 U52 X30 X31 X32 X33 X34"
+	(text "J4 Q24 Q28 U54"
 		(exclude_from_sim no)
 		(at 27.4 187.38 0)
 		(effects (font (size 1.27 1.27)) (justify left bottom))
-		(uuid "994e5a47-2693-5be8-aba0-bb2a9d593aa4")
+		(uuid "909521e7-6498-570f-a426-90606f51edb0")
 	)
 	(sheet
 		(at 124.46 182.88)
@@ -375,22 +375,22 @@
 		(fields_autoplaced yes)
 		(stroke (width 0.1524) (type solid))
 		(fill (color 0 0 0 0))
-		(uuid "90f393dd-e6eb-5657-bb89-65a4925f53aa")
-		(property "Sheetname" "14 Cross-link to -KF5 (optional) and J4 to the "
+		(uuid "f94b9157-83a8-521b-bc2a-84de0d9d8c70")
+		(property "Sheetname" "14 Remote restart: relays in the coil circuits "
 			(at 124.46 182.18 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom))
 		)
-		(property "Sheetfile" "crosslink.kicad_sch"
+		(property "Sheetfile" "restart.kicad_sch"
 			(at 124.46 201.26 0)
 			(effects (font (size 1.27 1.27)) (justify left top))
 		)
 		(instances (project "kf2" (path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17" (page "15"))))
 	)
-	(text "X36 U53 JP1 Q15 K2 J4 Q24 Q28 U54 Q16 K1"
+	(text "K1 Q31 K2 Q32 X18"
 		(exclude_from_sim no)
 		(at 126.46 187.38 0)
 		(effects (font (size 1.27 1.27)) (justify left bottom))
-		(uuid "bd8e23d1-0795-572e-ab48-4b6bc88fd74e")
+		(uuid "ebcdd2cb-e7d8-5e30-bd95-0cf00b03bcb4")
 	)
 	(sheet
 		(at 223.52 182.88)
@@ -402,12 +402,12 @@
 		(fields_autoplaced yes)
 		(stroke (width 0.1524) (type solid))
 		(fill (color 0 0 0 0))
-		(uuid "01b1ef39-a75c-50c0-9b68-2c14db94159f")
-		(property "Sheetname" "15 Modem alarm output X19"
+		(uuid "0585f3d4-2987-5f46-9b00-0917e94c7285")
+		(property "Sheetname" "15 Router signals X19: alarm output, restart re"
 			(at 223.52 182.18 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom))
 		)
-		(property "Sheetfile" "modem.kicad_sch"
+		(property "Sheetfile" "router.kicad_sch"
 			(at 223.52 201.26 0)
 			(effects (font (size 1.27 1.27)) (justify left top))
 		)
@@ -417,7 +417,7 @@
 		(exclude_from_sim no)
 		(at 225.52 187.38 0)
 		(effects (font (size 1.27 1.27)) (justify left bottom))
-		(uuid "99d43381-50d0-5ebb-8ed6-97c67bef7a2a")
+		(uuid "a7f65ad7-6c92-51ee-8388-d9b386ae4276")
 	)
 	(sheet
 		(at 322.58 182.88)
@@ -470,13 +470,13 @@
 		(effects (font (size 1.5 1.5)) (justify left bottom))
 		(uuid "af967827-9dbf-502b-98de-d1f6760201eb")
 	)
-	(text "STM32G0B1 board controller (mcu sheet): switches, fans, inputs, sensors, RS-485, CAN; UART link and reset/boot to the UP."
+	(text "STM32G0B1 board controller (mcu sheet): switches, restart relays, fans, inputs, RS-485, CAN; UART link and reset to the UP."
 		(exclude_from_sim no)
 		(at 25.4 43.82 0)
 		(effects (font (size 1.5 1.5)) (justify left bottom))
 		(uuid "d8c95f66-a180-59fe-a3c0-8eefa31b517e")
 	)
-	(text "No safety function on this board. Reset defaults by pull resistors: network and sensor supply ON, fans 100 %."
+	(text "No safety function on this board. Reset defaults by pull resistors: every device on, dehumidifier off, fans 100 %."
 		(exclude_from_sim no)
 		(at 25.4 47.42 0)
 		(effects (font (size 1.5 1.5)) (justify left bottom))
@@ -488,7 +488,7 @@
 		(effects (font (size 1.5 1.5)) (justify left bottom))
 		(uuid "18da23c0-29ba-5430-a64a-f00a791de463")
 	)
-	(text "plated mounting holes. Tower cables (camera X10, sensor boards on CAN X49) plug straight onto the board."
+	(text "plated mounting holes. The camera cable (X10) and the sensor board cable (CAN, X49) plug straight onto the board."
 		(exclude_from_sim no)
 		(at 25.4 54.62 0)
 		(effects (font (size 1.5 1.5)) (justify left bottom))

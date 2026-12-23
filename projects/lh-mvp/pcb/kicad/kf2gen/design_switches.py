@@ -7,7 +7,7 @@ from .design_common import branch, connector, fuse
 SWITCHES = {
     'U20': ('BTT6030-2ERA', '+24V', [('IN_SP24', '+24V_SP_SW'), ('IN_IEP', '+24V_IEP_SW')]),
     'U21': ('BTT6030-2ERA', '+24V', [('IN_SENS', '+24V_SENS_SW'), ('IN_NET', '+24V_NET_SW')]),
-    'U24': ('BTT6030-2ERA', '+12V', [('IN_CAM1', '+12V_CAM1_SW'), ('IN_CAM2', '+12V_CAM2_SW')]),
+    'U24': ('BTT6030-2ERA', '+12V', [('IN_CAM', '+12V_CAM_SW'), ('IN_UP', '+12V_UP_SW')]),
 }
 LCSC = {'BTT6030-2ERA': 'C534865'}
 
@@ -47,18 +47,26 @@ def switches_24(d):
     d.begin_sheet('sw24', '24 V switches: -KF5, dehumidifier, network, sensor supply', notes=SW_NOTES + [
         'Channels against the fuses: U20 ch0 = dehumidifier -EC2 (F11, X16), ch1 = -KF5 (F03); U21 ch0 = sensor supply (F05),',
         'ch1 = network: router -TF1 (X11.1/2) and a spare (X11.3/4) on one output (F04). MCU in reset or dead: the pulls',
-        'set the defaults (network and sensor supply ON, -KF5 and dehumidifier OFF).',
+        'set the defaults (network, sensor supply and -KF5 ON, dehumidifier OFF). Switching a channel off and on again is',
+        'the restart of the device behind it; -KF5 starts by itself when its supply returns (Auto power on switch: Enable).',
     ])
     profet(d, 'U20')
     profet(d, 'U21')
 
 
 def switches_12(d):
-    d.begin_sheet('sw12', '12 V switch: camera and spare 12 V', notes=SW_NOTES + [
-        'U24 on +12V from X02 (-TB2): ch0 = camera (F14, X10), ch1 = spare 12 V, for a second camera (F15, X13).',
-        'Both default OFF.',
+    d.begin_sheet('sw12', '12 V switch: camera with the spare 12 V output, control PC', notes=SW_NOTES + [
+        'U24 on +12V from X02 (-TB2): ch0 = camera (F14, X10) and the spare 12 V output (F15, X13), default ON;',
+        'ch1 = control PC -KF1 (F13, X14), so that a hung PC can be cut from its supply and started again.',
+        'IN_UP is held high by a divider from +12V itself (10k / 4.7k, 3.8 V at 12 V), not by the MCU or 3V3_SYS: the PC',
+        'stays on with the MCU in reset, unprogrammed or dead. Only Q30, driven by the MCU, pulls it low.',
+        'The PC starts by itself when the supply returns: UP jumper JP1 in the AT position.',
     ])
     profet(d, 'U24')
+    d.group('Cut of the control PC supply')
+    d.R('10k', '+12V', 'IN_UP', desc='holds the PC on')
+    d.R('4.7k', 'IN_UP', 'GND')
+    d.NMOS('Q30', 'UP_OFF_DRV', 'IN_UP')
 
 
 # branch -> (fuse ref, input net, output net, TVS)
@@ -71,9 +79,9 @@ OUTPUTS = [
     ('B08', 'F08', '+24V', '+24V_FAN3', 'D17'),
     ('B11', 'F11', '+24V_SP_SW', '+24V_SP', 'D20'),
     ('B12', 'F12', '+24V', '+24V_DI', 'D21'),
-    ('B13', 'F13', '+12V', '+12V_UP', 'D30'),
-    ('B14', 'F14', '+12V_CAM1_SW', '+12V_CAM1', 'D31'),
-    ('B15', 'F15', '+12V_CAM2_SW', '+12V_CAM2', 'D32'),
+    ('B13', 'F13', '+12V_UP_SW', '+12V_UP', 'D30'),
+    ('B14', 'F14', '+12V_CAM_SW', '+12V_CAM', 'D31'),
+    ('B15', 'F15', '+12V_CAM_SW', '+12V_SPARE', 'D32'),
 ]
 
 
@@ -85,9 +93,9 @@ def outputs(d):
         'Schurter 0031.8201 (10 A); no one-shot SMD fuses.',
         'TVS at the connector (SMBJ33CA on 24 V, SMBJ15CA on 12 V), green LED after the fuse (lit = powered).',
         'MCU senses: BR_SENSE_A/B ladders, F13_OK, the switch current senses and the fan tachs (kf2-board.json).',
-        'Fuse only (not switched): fans 1-3, DI supply, UP 12 V. No safety function on this board: the emergency',
-        'stop chain, the drive contactor and the STO lines are fed from -TB1 in the cabinet. Fans 1-2 (spare PC fan headers) and the UP run on +12V; fan 3, the booster on X21,',
-        'on +24V through F08 T8A (up to 6.1 A).',
+        'Fuse only (not switched): fans 1-3 and the DI supply. No safety function on this board: the emergency stop works on',
+        'the STO inputs of the drive, fed from -TB1 in the cabinet. The two PC fan headers run on +12V, the booster (fan 3,',
+        'X21) on +24V through F08 T8A (up to 6.1 A).',
         'Fan, sensor and input connectors that these branches feed are on their own sheets.',
     ])
     for bid, fref, nin, nout, tvs in OUTPUTS:

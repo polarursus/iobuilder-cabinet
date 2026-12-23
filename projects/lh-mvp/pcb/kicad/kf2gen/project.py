@@ -3,34 +3,35 @@
 import json
 import os
 
+from . import board
+
 # name: (track mm, clearance mm, via dia, via drill, nets or patterns, description)
 NETCLASSES = [
     ('PWR_IN', 0.5, 0.2, 1.0, 0.5, ['+24V_IN', '+24V_F', '+24V', 'GND_X01', '+12V_IN', '+12V_F', '+12V', 'GND_X02'],
      'input rails up to 11.8 A (24 V, every load at its maximum) and 10 A (12 V): carried by pours and the L4 split plane; tracks as stubs'),
     ('BR_8A', 2.5, 0.2, 1.0, 0.5, ['+24V_FAN3'],
      'T8A branch (booster, 6.1 A): 2.5 mm = 10 A at 20 C rise on 2 oz outer'),
-    ('BR_5A', 1.5, 0.2, 1.0, 0.5, ['+24V_IEP_SW', '+24V_IEP', '+12V_UP'],
-     'T5A branches: 1.5 mm = 7.5 A at 20 C rise on 2 oz outer'),
-    ('BR_3A', 1.0, 0.2, 1.0, 0.5, ['+12V_CAM1_SW', '+12V_CAM1', '+12V_CAM2_SW', '+12V_CAM2'],
+    ('BR_5A', 1.5, 0.2, 1.0, 0.5, ['+24V_IEP_SW', '+24V_IEP', '+12V_UP_SW', '+12V_UP', '+12V_CAM_SW'],
+     'T5A branches and the common output of the camera and spare 12 V: 1.5 mm = 7.5 A at 20 C rise on 2 oz outer'),
+    ('BR_3A', 1.0, 0.2, 1.0, 0.5, ['+12V_CAM', '+12V_SPARE'],
      'T3.15A branches: 1.0 mm = 4.7 A at 20 C rise on 2 oz outer'),
     ('BR_2A', 0.6, 0.2, 0.8, 0.4, ['+24V_NET_SW', '+24V_NET', '+24V_SP_SW', '+24V_SP'],
      'T2A branches: 0.6 mm = 3 A at 20 C rise on 2 oz outer'),
     ('BR_1A', 0.4, 0.2, 0.6, 0.3, ['+24V_SENS_SW', '+24V_SENS', '+12V_FAN1', '+12V_FAN2'],
      'T1A branches'),
-    ('BR_05A', 0.3, 0.2, 0.6, 0.3, ['+24V_DI'],
-     'T0.5A branches'),
-    ('SUPPLY', 0.4, 0.2, 0.6, 0.3, ['VLOG_IN', 'VLOG', '5V_SYS', '3V3_SYS', '3V3_UP', '3V3_PRB', 'U3_SW', 'GND'],
+    ('BR_05A', 0.3, 0.2, 0.6, 0.3, ['+24V_DI', 'K?_COM', 'K?_NC', 'K?_COIL', 'ROUTER_REQ'],
+     'T0.5A branches, relay contacts and coils, 24 V signals'),
+    ('SUPPLY', 0.4, 0.2, 0.6, 0.3, ['VLOG_IN', 'VLOG', '5V_SYS', '3V3_SYS', '3V3_UP', 'U3_SW', 'GND'],
      'logic supplies and ground stubs'),
-    ('FIELD', 0.25, 0.2, 0.6, 0.3, ['DI?', 'DI?_S', 'DI?_I', 'KF5_RSTREQ_IN', 'KF5_RSTREQ_FGND', 'RSTREQ_S',
-                                    'RSTREQ_I', 'KF5_PB_A', 'KF5_PB_B'],
-     'field side of the isolated inputs and the photoMOS contacts: 2 mm to logic (custom rule)'),
+    ('FIELD', 0.25, 0.2, 0.6, 0.3, ['DI?', 'DI?_S', 'DI?_I'],
+     'field side of the isolated inputs: 2 mm to logic (custom rule)'),
 ]
 
 # 3.3 V logic signals (for the 0.5 mm PELV rule and the 2 mm barrier rule)
 LOGIC_PATTERNS = ['I2C_*', 'IN_*', 'DEN', 'DSEL?', 'U2?_IN?', 'U2?_DEN', 'U2?_DSEL*', 'IS_U2?*', 'DI?_L',
                   'FAN?_PWM_L', 'FAN?_PWM_N', 'FAN?_TACH_L', 'FAN_ALERT_N', 'U40_*', 'U30_*', 'U31_P*', 'REV?',
-                  'KF5_RSTREQ_L', 'KF5_PB_DRV', 'K?_LED_?', 'BOARD_INT_N', 'EXP_*', 'RUN_LED*', 'HEARTBEAT', 'HB_IN',
-                  'WD_*', 'MAINT', 'CNT_HOLD', 'U6?_*', 'RST_*', 'MUX_*', 'PRB?_S??_M', 'PRB_EN_N', 'SHT_*',
+                  '*_OFF_DRV', 'BOARD_INT_N', 'EXP_*', 'RUN_LED*', 'HEARTBEAT', 'HB_IN',
+                  'WD_*', 'MAINT', 'CNT_HOLD', 'U6?_*', 'RST_*', 'MUX_*', 'I2C?_*', 'SHT_*',
                   'RS485_3_TXD', 'RS485_3_RXD', 'RS485_3_DE', 'CAN_TXD', 'CAN_RXD', 'OSC_*', 'NTC?_ADC', 'U4?_DECAP', 'U42_A*', 'U5_READY', 'UP_*',
                   'BR_SENSE_?', 'F13_OK', 'V24_SENSE', 'V12_SENSE', 'V12A_SENSE', 'LED*_A',
                   'LED21_K', 'LED23_K', 'U3_FB', 'U3_PGOOD', 'MCU_*', 'SWDIO', 'SWCLK_RECOVERY', 'FAN?_PWM_G', 'FAN?_PWM_GG',
@@ -40,7 +41,7 @@ LOGIC_PATTERNS = ['I2C_*', 'IN_*', 'DEN', 'DSEL?', 'U2?_IN?', 'U2?_DEN', 'U2?_DS
 STD_SYMBOL_LIBS = ['power', 'Device', 'Connector', 'Connector_Generic', 'Diode', 'Transistor_FET', 'Power_Management',
                    'Regulator_Switching', 'Regulator_Linear', 'Driver_Motor', 'Analog_ADC', 'Sensor_Humidity',
                    'Isolator', 'Interface_UART', 'Interface_CAN_LIN',  'Switch', 'Jumper', 'Mechanical', '74xGxx', 'Interface_Expansion',
-                   'Power_Protection', 'Filter', 'MCU_ST_STM32G0']
+                   'Power_Protection', 'Filter', 'Relay', 'MCU_ST_STM32G0']
 
 
 def write_lib_tables(out_dir):
@@ -65,14 +66,15 @@ def _netclass(name, track, clr, via_d, via_drill, desc, prio):
     }
 
 
-def write_project(out_dir, name='kf2', sheets=()):
+def write_project(out_dir, sheets=(), netclasses=NETCLASSES, logic=LOGIC_PATTERNS):
+    name = board.NAME
     classes = [_netclass('Default', 0.2, 0.2, 0.6, 0.3, '', 2147483647)]
     patterns = []
-    for i, (cname, track, clr, vd, vdr, nets, desc) in enumerate(NETCLASSES):
+    for i, (cname, track, clr, vd, vdr, nets, desc) in enumerate(netclasses):
         classes.append(_netclass(cname, track, clr, vd, vdr, desc, i))
         patterns += [{'netclass': cname, 'pattern': n} for n in nets]
-    classes.append(_netclass('LOGIC', 0.2, 0.2, 0.6, 0.3, '', len(NETCLASSES)))
-    patterns += [{'netclass': 'LOGIC', 'pattern': n} for n in LOGIC_PATTERNS]
+    classes.append(_netclass('LOGIC', 0.2, 0.2, 0.6, 0.3, '', len(netclasses)))
+    patterns += [{'netclass': 'LOGIC', 'pattern': n} for n in logic]
     pro = {
         'board': {
             'design_settings': {
@@ -120,15 +122,12 @@ DRU = """(version 1)
 (rule "Isolated inputs: field side to logic side"
   (constraint clearance (min 2.0mm))
   (condition "A.NetClass == 'FIELD' && B.NetClass == 'LOGIC'"))
-(rule "PhotoMOS K1 contacts to everything else"
-  (constraint clearance (min 2.0mm))
-  (condition "(A.NetName == 'KF5_PB_A' || A.NetName == 'KF5_PB_B') && A.NetName != B.NetName && !(A.memberOfFootprint('K1') && B.memberOfFootprint('K1')) && !(A.memberOfFootprint('X36') && B.memberOfFootprint('X36'))"))
 (rule "CHASSIS (mounting holes, shields, Y capacitors) to everything else"
   (constraint clearance (min 1.0mm))
   (condition "A.NetName == 'CHASSIS_H*' && A.NetName != B.NetName"))
 """
 
 
-def write_rules(out_dir, name='kf2'):
-    with open(os.path.join(out_dir, name + '.kicad_dru'), 'w') as f:
-        f.write(DRU)
+def write_rules(out_dir, rules=DRU):
+    with open(os.path.join(out_dir, board.NAME + '.kicad_dru'), 'w') as f:
+        f.write(rules)

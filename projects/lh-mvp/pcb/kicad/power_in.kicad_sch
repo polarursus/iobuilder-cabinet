@@ -1055,13 +1055,13 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Datasheet" "" (at 33.02 55.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "MPN" "2EDGRM-5.08-04P-14-100A(H)"
+		(property "MPN" "KF2EDGRM-5.08-4P" (at 33.02 55.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Manufacturer" "Cixi Kefa"
 			(at 33.02 55.88 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Manufacturer" "Degson" (at 33.02 55.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "LCSC" "C699485" (at 33.02 55.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "Order" "jlc C699485" (at 33.02 55.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "LCSC" "C441290" (at 33.02 55.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Order" "lcsc C441290" (at 33.02 55.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Assembly" "JLC THT or hand"
 			(at 33.02 55.88 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
@@ -2453,13 +2453,13 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Datasheet" "" (at 139.7 132.08 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "MPN" "2EDGRM-5.08-02P-14-100A(H)"
+		(property "MPN" "KF2EDGRM-5.08-2P" (at 139.7 132.08 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Manufacturer" "Cixi Kefa"
 			(at 139.7 132.08 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Manufacturer" "Degson" (at 139.7 132.08 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "LCSC" "C699484" (at 139.7 132.08 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "Order" "jlc C699484" (at 139.7 132.08 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "LCSC" "C441288" (at 139.7 132.08 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Order" "lcsc C441288" (at 139.7 132.08 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Assembly" "JLC THT or hand"
 			(at 139.7 132.08 0)
 			(effects (font (size 1.27 1.27)) (hide yes))

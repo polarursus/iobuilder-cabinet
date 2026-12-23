@@ -1,10 +1,10 @@
-"""Writes the derived sections of kf2-board.json (nets, circuit_blocks) from the design, so the spec
-lists what the schematic really contains."""
+"""Writes the derived sections of a board spec (nets, circuit_blocks, the references and quantities of the parts
+list) from the design, so the spec lists what the schematic really contains."""
 
 import fnmatch
 import json
 
-from .model import SPEC_PATH
+from . import board
 from .project import LOGIC_PATTERNS, NETCLASSES
 
 BLOCK_PREFIXES = ('U', 'Q', 'K', 'L', 'D', 'F', 'SW', 'JP', 'NT')
@@ -14,13 +14,14 @@ RAILS = {
     '+24V_IN': '24 V from -TB1 at X01, before the common mode choke L4',
     '+24V': '24 V after Q1: L4 plane; feeds the 24 V switches, fuse-only branches and the logic supply',
     '+12V_IN': '12 V from -TB2 at X02, before the common mode choke L5',
-    '+12V': '12 V after Q2: L4 plane region; UP (F13), camera and spare 12 V (U24), spare fans (F06-F07)',
+    '+12V': '12 V after Q2: L4 plane region; control PC, camera and spare 12 V (U24), PC fans (F06-F07)',
     'VLOG': 'logic supply input after D3 and F17',
     '5V_SYS': 'LM5163 output: LDO U4, CAN transceiver U56, RS-485 bias, fan ESD clamp rail',
-    '3V3_SYS': 'XC6206 output: MCU, isolator logic side, sensors, pull-ups',
+    '3V3_SYS': 'XC6206 output: MCU, isolator logic side, pull-ups',
     '3V3_UP': '3.3 V from the UP (CN8 pins 1, 17): only the UP-alive sense',
-    '3V3_PRB': '3.3 V of the spare I2C port X47, switched with the sensor supply (Q26)',
-    'VREF_2V5': 'MCU VREFBUF 2.5 V: ADC reference and NTC divider supply',
+    'VREF_2V5': 'MCU VREFBUF 2.5 V: ADC reference',
+    'IN_UP': 'input of the control PC switch (U24 ch1): held high from +12V, pulled low by Q30 to cut the PC',
+    'RST_REQ_L': 'restart request of the router (X19.2), low while its output is on',
     'HEARTBEAT': 'GPIO15 OS heartbeat from the UP (CN8 pin 37) to the MCU',
 }
 
@@ -41,7 +42,47 @@ def _prefix(ref):
     return ref[:i]
 
 
-def sync(design, path=SPEC_PATH):
+def _refs(refs):
+    return ','.join(sorted(refs, key=lambda r: (_prefix(r), int(r[len(_prefix(r)):] or 0))))
+
+
+def sync_parts(design, rows):
+    """The parts list with the references and quantities of the design. A row keeps its price and stock; a row
+    whose part left the design goes, a part without a row gets one without a price. Loose parts stay."""
+    groups = {}
+    for p in design.parts:
+        if p.assembly != 'none':
+            groups.setdefault(p.lcsc or p.mpn or p.value, []).append(p)
+    fuse_of = lambda p: p.mpn.split('fuse ')[-1] if 'fuse ' in p.mpn else ''      # noqa: E731
+    out, seen = [], set()
+    for row in rows:
+        if row['refs'].startswith('loose'):
+            out.append(row)
+            continue
+        key = row.get('lcsc') or row.get('mpn') or row.get('value')
+        parts = [p for p in groups.get(key, []) if fuse_of(p) == (row['mpn'].split('fuse ')[-1] if 'fuse ' in row['mpn'] else '')
+                 and p.ref not in seen]
+        if not parts:
+            continue
+        seen.update(p.ref for p in parts)
+        out.append(dict(row, refs=_refs(p.ref for p in parts), qty_per_board=len(parts)))
+    for key, parts in groups.items():
+        left = [p for p in parts if p.ref not in seen]
+        if left:
+            p = left[0]
+            out.append({'refs': _refs(q.ref for q in left), 'qty_per_board': len(left), 'mpn': p.mpn or p.value,
+                        'value': p.value, 'footprint': p.footprint.split(':')[-1], 'lcsc': p.lcsc})
+    return out
+
+
+def parts_cost(rows):
+    """Sum of the priced rows and the references without a price."""
+    total = sum(r['qty_per_board'] * r['unit_price_usd_qty1'] for r in rows if r.get('unit_price_usd_qty1'))
+    return round(total, 2), [r['refs'] for r in rows if not r.get('unit_price_usd_qty1')]
+
+
+def sync(design, rails=RAILS, sections=None):
+    path = board.SPEC
     spec = json.load(open(path, encoding='utf-8'))
     caption = {ref: cap for sh in design.sheets for cap, refs in sh.groups for ref in refs}
     sheet_title = {s.key: s.title for s in design.sheets}
@@ -52,8 +93,8 @@ def sync(design, path=SPEC_PATH):
         entry = {'net': net, 'class': net_class(net), 'pins': len(nodes),
                  'sheets': [sheet_title[s] for s in sheets],
                  'connects': conn if len(conn) <= 12 else conn[:12] + ['... %d more' % (len(conn) - 12)]}
-        if net in RAILS:
-            entry['description'] = RAILS[net]
+        if net in rails:
+            entry['description'] = rails[net]
         elif net.startswith('CHASSIS_H'):
             entry['description'] = ('plated mounting hole %s on the mounting plate (CHASSIS, one net per hole: the plate '
                                     'joins them); RF bond to GND by 4.7 nF 1 kV' % net[8:])
@@ -69,14 +110,19 @@ def sync(design, path=SPEC_PATH):
                                                                        key=lambda kv: (len(kv[0]), kv[0])) if v]})
     spec['nets'] = nets
     spec['circuit_blocks'] = blocks
-    spec['mcu'] = _mcu_map(design)
-    spec['header_40pin'] = _cn8_map(spec.get('header_40pin', {}))
-    for key in ('i2c_bus', 'expanders', 'adc', 'watchdog'):
-        spec.pop(key, None)
+    spec['parts'] = sync_parts(design, spec.get('parts', []))
+    cost, unpriced = parts_cost(spec['parts'])
+    spec['cost_summary'] = dict(spec.get('cost_summary', {}), board_parts_usd_qty1=cost, parts_without_price=unpriced)
+    (sections or kf2_sections)(design, spec)
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(spec, f, indent=1, ensure_ascii=True)
         f.write('\n')
     print('spec: %d nets, %d circuit blocks written to %s' % (len(nets), len(blocks), path))
+
+
+def kf2_sections(design, spec):
+    spec['mcu'] = _mcu_map(design)
+    spec['header_40pin'] = _cn8_map(spec.get('header_40pin', {}))
 
 
 def _mcu_map(design):
@@ -112,7 +158,7 @@ def _mcu_map(design):
                 'swd': 'J5 drives SWCLK through the 10k and the 1k to the UP; a debugger overrides the UP line; '
                        'SWD clocking reads as a toggling level, never a 50 ms steady high'},
             'reset': 'PF2-NRST: 100 nF to M; the UP pulses it through 100 nF + Q27 (CN8 pin 31), never holds it',
-            'adc_reference': 'VREFBUF 2.5 V on VREF+ (1 uF + 100 nF); NTC dividers fed from it',
+            'adc_reference': 'VREFBUF 2.5 V on VREF+ (1 uF + 100 nF)',
             'pins': rows}
 
 

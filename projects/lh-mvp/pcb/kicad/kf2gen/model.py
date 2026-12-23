@@ -1,10 +1,8 @@
 """Design model: parts with pin-to-net maps, grouped by schematic sheet."""
 
 import json
-import os
 
-HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SPEC_PATH = os.path.normpath(os.path.join(HERE, '..', 'kf2-board.json'))
+from . import board
 
 # Passive catalogue: (kind, value, size) -> (LCSC, MPN). Numbers marked 'seen' were checked on the
 # LCSC/JLC listing on 2026-11-23; the others are JLC basic parts to confirm in the BOM upload.
@@ -107,7 +105,7 @@ class Sheet:
 
 class Design:
     def __init__(self):
-        self.spec = json.load(open(SPEC_PATH, encoding='utf-8'))
+        self.spec = json.load(open(board.SPEC, encoding='utf-8'))
         self.parts = []
         self.by_ref = {}
         self.sheets = []

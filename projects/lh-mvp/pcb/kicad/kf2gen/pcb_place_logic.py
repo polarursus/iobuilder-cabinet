@@ -54,9 +54,9 @@ def far_pulls(P):
     escapes. Placed after everything else."""
     import math
     x0, y0 = MCU_XY
-    nets = ['IN_CAM1', 'IN_CAM2', 'IN_IEP', 'IN_SP24', 'IN_NET', 'IN_SENS', 'DEN', 'DSEL0',
-            'FAN1_PWM_G', 'FAN2_PWM_G', 'FAN3_PWM_G', 'KF5_PB_DRV', 'UP_RESET_DRV', 'UP_PWRBTN_DRV', 'MODEM_OK_DRV',
-            'MAINT']
+    nets = ['IN_CAM', 'IN_IEP', 'IN_SP24', 'IN_NET', 'IN_SENS', 'DEN', 'DSEL0', 'FAN1_PWM_G', 'FAN2_PWM_G',
+            'FAN3_PWM_G', 'UP_OFF_DRV', 'DRIVE_OFF_DRV', 'CLIMATE_OFF_DRV', 'UP_RESET_DRV', 'UP_PWRBTN_DRV',
+            'MODEM_OK_DRV', 'MAINT']
     for net in nets:
         ref = _pull(P, net)
         ends = []

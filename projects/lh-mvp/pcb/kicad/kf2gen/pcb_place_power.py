@@ -53,6 +53,11 @@ def switches(P):
     profet_down(P, 'U20', 92.5, 46.0)
     profet_down(P, 'U21', 138.5, 46.0)
     profet_right(P, 'U24', 222.0, 67.0)
+    # the divider that holds the control PC on and the transistor that cuts it, left of the U24 resistors
+    f = P.find
+    P.near(f('R', '+12V', 'IN_UP'), 206.0, 62.6, 0, radius=4)
+    P.near(f('R', 'IN_UP', 'GND'), 206.0, 60.8, 0, radius=4)
+    P.near('Q30', 202.0, 62.0, 0, radius=4)
 
 
 def logic_supply(P):

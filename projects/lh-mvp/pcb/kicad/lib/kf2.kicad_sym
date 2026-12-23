@@ -668,60 +668,6 @@
 			)
 		)
 	)
-	(symbol "AQY212GS"
-		(pin_names (offset 1.016))
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(property "Reference" "K" (at -5.08 6.35 0) (effects (font (size 1.27 1.27)) (justify left)))
-		(property "Value" "AQY212GS" (at 5.08 6.35 0) (effects (font (size 1.27 1.27)) (justify right)))
-		(property "Footprint" "kf2:Panasonic_SOP-4_GS"
-			(at 0 -10.08 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Datasheet" "https://industrial.panasonic.com/"
-			(at 0 -12.58 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Description" "Panasonic PhotoMOS AQY212GS, 60 V 1 A, SOP4 (GS). Pinout 1 LED+, 2 LED-, 3/4 output."
-			(at 0 -15.08 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(symbol "AQY212GS_0_1"
-			(rectangle
-				(start -5.08 5.08)
-				(end 5.08 -5.08)
-				(stroke (width 0.254) (type default))
-				(fill (type background))
-			)
-		)
-		(symbol "AQY212GS_1_1"
-			(pin passive line
-				(at -7.62 2.54 0)
-				(length 2.54)
-				(name "LED+" (effects (font (size 1.27 1.27))))
-				(number "1" (effects (font (size 1.27 1.27))))
-			)
-			(pin passive line
-				(at -7.62 -2.54 0)
-				(length 2.54)
-				(name "LED-" (effects (font (size 1.27 1.27))))
-				(number "2" (effects (font (size 1.27 1.27))))
-			)
-			(pin passive line
-				(at 7.62 2.54 180)
-				(length 2.54)
-				(name "OUT" (effects (font (size 1.27 1.27))))
-				(number "4" (effects (font (size 1.27 1.27))))
-			)
-			(pin passive line
-				(at 7.62 -2.54 180)
-				(length 2.54)
-				(name "OUT" (effects (font (size 1.27 1.27))))
-				(number "3" (effects (font (size 1.27 1.27))))
-			)
-		)
-	)
 	(symbol "NTMFS016N06CT1G"
 		(pin_names (hide yes))
 		(exclude_from_sim no)
@@ -1331,39 +1277,6 @@
 				(length 2.54)
 				(hide yes)
 				(name "VLOG" (effects (font (size 1.27 1.27))))
-				(number "1" (effects (font (size 1.27 1.27))))
-			)
-		)
-	)
-	(symbol "3V3_PRB"
-		(power)
-		(pin_numbers (hide yes))
-		(pin_names (offset 0) (hide yes))
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(property "Reference" "#PWR" (at 0 -6.35 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "Value" "3V3_PRB" (at 0 3.556 0) (effects (font (size 1.27 1.27))))
-		(property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "Description" "Power symbol of net 3V3_PRB"
-			(at 0 0 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(symbol "3V3_PRB_0_1"
-			(polyline
-				(pts (xy -0.762 1.27) (xy 0 2.54) (xy 0.762 1.27))
-				(stroke (width 0) (type default))
-				(fill (type none))
-			)
-			(polyline (pts (xy 0 0) (xy 0 2.54)) (stroke (width 0) (type default)) (fill (type none)))
-		)
-		(symbol "3V3_PRB_1_1"
-			(pin power_in line
-				(length 0)
-				(length 2.54)
-				(hide yes)
-				(name "3V3_PRB" (effects (font (size 1.27 1.27))))
 				(number "1" (effects (font (size 1.27 1.27))))
 			)
 		)

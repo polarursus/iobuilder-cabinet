@@ -85,7 +85,7 @@ class Obstacles:
 def stitching(board, pitch=10.0, keepouts=()):
     from . import gridroute
     obs = Obstacles(board)
-    r = gridroute.Router(board)        # exact keep-out, hole and class clearance checks (photoMOS 2 mm)
+    r = gridroute.Router(board)        # exact keep-out, hole and class clearance checks (field side 2 mm)
     have = [from_k(t.GetPosition()) for t in board.GetTracks()
             if t.GetClass() == 'PCB_VIA' and t.GetNetname() == 'GND']
     gnd = board.FindNet('GND')

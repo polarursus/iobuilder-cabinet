@@ -6,9 +6,6 @@
 (rule "Isolated inputs: field side to logic side"
   (constraint clearance (min 2.0mm))
   (condition "A.NetClass == 'FIELD' && B.NetClass == 'LOGIC'"))
-(rule "PhotoMOS K1 contacts to everything else"
-  (constraint clearance (min 2.0mm))
-  (condition "(A.NetName == 'KF5_PB_A' || A.NetName == 'KF5_PB_B') && A.NetName != B.NetName && !(A.memberOfFootprint('K1') && B.memberOfFootprint('K1')) && !(A.memberOfFootprint('X36') && B.memberOfFootprint('X36'))"))
 (rule "CHASSIS (mounting holes, shields, Y capacitors) to everything else"
   (constraint clearance (min 1.0mm))
   (condition "A.NetName == 'CHASSIS_H*' && A.NetName != B.NetName"))

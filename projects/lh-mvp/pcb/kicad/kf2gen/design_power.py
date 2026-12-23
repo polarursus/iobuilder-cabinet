@@ -63,18 +63,20 @@ def power_inputs(d):
     d.flag('GND')
 
 
-def logic_supply(d):
+def logic_supply(d, fused=True):
     d.begin_sheet('logic_supply', 'Logic supply 5 V and 3.3 V', notes=[
-        'Series Schottky from +24V (hold-up of the VLOG capacitors on supply dips), resettable PTC 1812L050/30,',
+        'Series Schottky from +24V (hold-up of the VLOG capacitors on supply dips)%s,' % (
+            ', resettable PTC 1812L050/30' if fused else ''),
         'LM5163 buck (100 V, 0.5 A; pin-compatible with the LM5164 of rev 0.2, which JLC no longer stocks) to',
         '5 V (about 417 kHz, R_ON 30k), XC6206 LDO to 3.3 V for the MCU and the logic. Nothing back-feeds the UP.',
         'EN/UVLO 100k/20k: on above about 9 V. Output 1.2 V x (1 + 33k/10k) = 5.16 V.',
         'Ripple injection (type 3): 100k + 3.3 nF (C_A) across L1, 1 nF to FB.',
     ])
-    d.group('Series diode and fuse')
-    d.add(Part('D3', 'Diode:SS210', 'SS210', 'Diode_SMD:D_SMA', {'A': '+24V', 'K': 'VLOG_IN'}, d.sheet.key,
+    d.group('Series diode and fuse' if fused else 'Series diode')
+    d.add(Part('D3', 'Diode:SS210', 'SS210', 'Diode_SMD:D_SMA', {'A': '+24V', 'K': 'VLOG_IN' if fused else 'VLOG'}, d.sheet.key,
                lcsc='C14996', mpn='SS210', mfr='MDD'))
-    fuse(d, 'F17', 'PTC 0.5A', 'VLOG_IN', 'VLOG')
+    if fused:
+        fuse(d, 'F17', 'PTC 0.5A', 'VLOG_IN', 'VLOG')
     d.flag('VLOG')
     d.group('Buck 5 V')
     d.C('1uF', 'VLOG', 'GND', size='1206')

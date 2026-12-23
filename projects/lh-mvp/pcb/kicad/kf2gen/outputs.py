@@ -73,29 +73,24 @@ def jlc(design, here, out):
     board = pcbnew.LoadBoard(pcb)
     fps = {fp.GetReference(): fp for fp in board.GetFootprints()}
     smt = [p for p in design.parts if p.assembly == 'smt']
-    for variant, keep in (('', lambda p: True), ('-without-crosslink', lambda p: not p.fit)):
-        groups = {}
-        for p in smt:
-            if not keep(p):
-                continue
-            fp = p.footprint.split(':')[1]
-            mpn = p.mpn if p.mpn and '(' not in p.mpn else ''
-            key = ('%s %s' % (p.value, mpn) if mpn and mpn != p.value else p.value, fp, p.lcsc)
-            groups.setdefault(key, []).append(p.ref)
-        with open(os.path.join(jdir, 'kf2-bom-jlc%s.csv' % variant), 'w', newline='') as f:
-            w = csv.writer(f)
-            w.writerow(['Comment', 'Designator', 'Footprint', 'LCSC'])
-            for (comment, fp, lcsc), refs in sorted(groups.items(), key=lambda kv: kv[1][0]):
-                w.writerow([comment, ','.join(sorted(refs, key=_refkey)), fp, lcsc])
-        with open(os.path.join(jdir, 'kf2-cpl-jlc%s.csv' % variant), 'w', newline='') as f:
-            w = csv.writer(f)
-            w.writerow(['Designator', 'Mid X', 'Mid Y', 'Layer', 'Rotation'])
-            for p in sorted(smt, key=lambda p: _refkey(p.ref)):
-                if not keep(p):
-                    continue
-                fp = fps[p.ref]
-                x, y = from_k(fp.GetPosition())
-                w.writerow([p.ref, '%.3fmm' % x, '%.3fmm' % y, 'Top', '%.1f' % (fp.GetOrientationDegrees() % 360)])
+    groups = {}
+    for p in smt:
+        fp = p.footprint.split(':')[1]
+        mpn = p.mpn if p.mpn and '(' not in p.mpn else ''
+        key = ('%s %s' % (p.value, mpn) if mpn and mpn != p.value else p.value, fp, p.lcsc)
+        groups.setdefault(key, []).append(p.ref)
+    with open(os.path.join(jdir, 'kf2-bom-jlc.csv'), 'w', newline='') as f:
+        w = csv.writer(f)
+        w.writerow(['Comment', 'Designator', 'Footprint', 'LCSC'])
+        for (comment, fp, lcsc), refs in sorted(groups.items(), key=lambda kv: kv[1][0]):
+            w.writerow([comment, ','.join(sorted(refs, key=_refkey)), fp, lcsc])
+    with open(os.path.join(jdir, 'kf2-cpl-jlc.csv'), 'w', newline='') as f:
+        w = csv.writer(f)
+        w.writerow(['Designator', 'Mid X', 'Mid Y', 'Layer', 'Rotation'])
+        for p in sorted(smt, key=lambda p: _refkey(p.ref)):
+            fp = fps[p.ref]
+            x, y = from_k(fp.GetPosition())
+            w.writerow([p.ref, '%.3fmm' % x, '%.3fmm' % y, 'Top', '%.1f' % (fp.GetOrientationDegrees() % 360)])
     with open(os.path.join(out, 'kf2-bom-full.csv'), 'w', newline='') as f:
         w = csv.writer(f)
         w.writerow(['Designator', 'Qty', 'Value', 'Footprint', 'Manufacturer', 'MPN', 'LCSC', 'Order', 'Assembly', 'Fit',

@@ -8,7 +8,7 @@
  "state": "DRAFT: nothing chosen or ordered",
  "units": "mm, A, V, W, EUR (net)",
  "frame": "top view of the board; origin at the bottom-left corner of the outline, x right, y up, z up from the board top; the board position in the electrical box is not set (enclosure not sized)",
- "scope": "PELV 24 V and 12 V distribution and control only. No 230 V and no PE on the board. No safety function: the emergency stop chain, the drive contactor -QA1 and the STO lines of the drive are wired outside the board and fed from -TB1 over fuse terminals in the cabinet. The board only reads the state of -QA1 for the display.",
+ "scope": "PELV 24 V and 12 V distribution and control only. No 230 V and no PE on the board. No safety function: the emergency stop works on the STO inputs of the drive, wired outside the board and fed from -TB1 over fuse terminals in the cabinet. The board can restart every device of the cabinet by taking its supply away.",
  "sources": [
   {
    "id": "up-manual",
@@ -117,9 +117,9 @@
   "finish": "ENIG (flat pads for QFN/TSDSO; HASL acceptable)",
   "mask": "green",
   "silk": "white, ids of every connector pin 1, fuse ratings next to each holder",
-  "clearances": "PELV only: 0.5 mm between 24 V / 12 V nets and 3.3 V logic; 2.0 mm across the ISO121x barrier (field side to logic side) and around the photoMOS contacts",
+  "clearances": "PELV only: 0.5 mm between 24 V / 12 V nets and 3.3 V logic; 2.0 mm across the ISO121x barrier (field side to logic side)",
   "assembly": "JLC standard SMT both sides avoided: all SMT on top; THT (headers, fuse holders, J1) hand-soldered or JLC THT where the exact part is in their library",
-  "environment": "parts -40..+85 C or wider; conformal coating after test, keep U43, the connectors, fuses, switches, J1 and test points out",
+  "environment": "parts -40..+85 C or wider; conformal coating after test, keep the relays, the connectors, fuses, switches, J1 and test points out",
   "jlc_6_layer": "JLC 6-layer 1.6 mm: outer 1 or 2 oz, inner 0.5 oz by default with 1 oz / 2 oz options; order outer 2 oz, inner 1 oz (impedance not controlled)",
   "via_in_pad": "No part asks for filled vias in its pad (the TPS54560 bucks of rev 0.2 are gone); to check again on the routed board."
  },
@@ -352,7 +352,7 @@
     "rule": "M.2 retention post of the UP (8.45 mm): no parts"
    }
   ],
-  "conformal_coating": "acrylic or polyurethane (IPC-CC-830), both sides; keep-outs: every connector header and its mating area, fuse holders and fuses, DIP switches SW1-SW3, SHT40 U43 (or mask its opening), J1, test points, mounting holes and UP standoff pads",
+  "conformal_coating": "acrylic or polyurethane (IPC-CC-830), both sides; keep-outs: every connector header and its mating area, fuse holders and fuses, DIP switches SW3 and SW4, relays K1 and K2, J1, test points, mounting holes and UP standoff pads",
   "standoff_note": "20 mm: the UP RJ45 (27.8 mm above the UP PCB) ends 15.2 mm below the -KF2 bottom at the 11 mm board gap; 4.8 mm stay to the plate"
  },
  "stack": {
@@ -612,46 +612,48 @@
    "poles": 4,
    "pitch_mm": 5.08,
    "header": {
-    "mfr": "Degson",
-    "mpn": "2EDGRM-5.08-04P-14-100A(H)",
-    "lcsc": "C699485",
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGRM-5.08-4P",
+    "lcsc": "C441290",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
     "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
-      "source": "jlc",
-      "order_no": "C699485",
+      "source": "lcsc",
+      "order_no": "C441290",
       "jlc_class": "expand",
-      "stock": 525,
-      "moq": 1,
-      "unit_price_usd": 0.4844,
-      "unit_price_usd_qty10": 0.3813,
-      "checked": "2026-11-23"
+      "stock": 740,
+      "moq": 5,
+      "unit_price_usd": 0.249,
+      "price_basis": "estimate from the price per pole of the size seen",
+      "checked": "2026-12-23"
      }
     ],
-    "replaces": "Phoenix MSTB 2,5/ 4-GF-5,08 + MSTB 2,5/ 4-STF-5,08 (rev 0.3 cost review 2026-11-23)"
+    "second_source": "Degson 2EDGRM-5.08-04P-14-100A(H) (LCSC C699485)"
    },
    "mating_plug": {
-    "mfr": "Degson",
-    "mpn": "2EDGKM-5.08-04P-14-00A(H)",
-    "lcsc": "C581336",
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGKM-5.08-4P",
+    "lcsc": "C441140",
+    "jlc_class": "expand",
     "kind": "pluggable screw terminal, screw flange (locks to the header)",
-    "wire": "28-12 AWG, up to 2.5 mm2; stranded cores with ferrules; M2.5 clamp screw 0.4 N m, strip 7-8 mm",
+    "wire": "24-12 AWG, up to 2.5 mm2; ferrules on stranded cores",
     "offers": [
      {
       "source": "lcsc",
-      "order_no": "C581336",
+      "order_no": "C441140",
       "jlc_class": "expand",
-      "stock": 167,
-      "moq": 1,
-      "unit_price_usd": 0.9,
-      "unit_price_usd_qty10": 0.7249,
-      "checked": "2026-11-23"
+      "stock": null,
+      "moq": 5,
+      "unit_price_usd": 0.6378,
+      "price_basis": "estimate from the price per pole of the size seen",
+      "checked": "2026-12-23"
      }
-    ]
+    ],
+    "second_source": "Degson 2EDGKM-5.08-04P-14-00A(H) (LCSC C581336)"
    },
-   "rating": "cULus 15 A / 300 V, IEC 20 A / 320 V (III/2), VDE, CE; -40..+105 C (Degson drawing 2EDGRM / 2EDGKM)",
+   "rating": "15 A / 300 V (LCSC data); -40..+105 C; IEC rating and approvals to read from the maker's drawing",
    "position": {
     "face_centre_xy": [
      27.215,
@@ -722,7 +724,7 @@
   },
   {
    "id": "X14",
-   "function": "12 V to -KF1 UP Squared TWL (always on, fuse only)",
+   "function": "12 V to -KF1 UP Squared TWL (switched for a restart, held on without the controller)",
    "short_label": "UP 12V",
    "silk_label": "PC 12V",
    "group": "power",
@@ -731,46 +733,48 @@
    "poles": 2,
    "pitch_mm": 5.08,
    "header": {
-    "mfr": "Degson",
-    "mpn": "2EDGRM-5.08-02P-14-100A(H)",
-    "lcsc": "C699484",
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGRM-5.08-2P",
+    "lcsc": "C441288",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
     "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
-      "source": "jlc",
-      "order_no": "C699484",
+      "source": "lcsc",
+      "order_no": "C441288",
       "jlc_class": "expand",
-      "stock": 977,
-      "moq": 1,
-      "unit_price_usd": 0.2689,
-      "unit_price_usd_qty10": 0.2689,
-      "checked": "2026-11-23"
+      "stock": null,
+      "moq": 5,
+      "unit_price_usd": 0.1245,
+      "price_basis": "search snapshot 2026-12-23",
+      "checked": "2026-12-23"
      }
     ],
-    "replaces": "Phoenix MSTB 2,5/ 2-GF-5,08 + MSTB 2,5/ 2-STF-5,08 (rev 0.3 cost review 2026-11-23)"
+    "second_source": "Degson 2EDGRM-5.08-02P-14-100A(H) (LCSC C699484)"
    },
    "mating_plug": {
-    "mfr": "Degson",
-    "mpn": "2EDGKM-5.08-02P-14-00A(H)",
-    "lcsc": "C699500",
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGKM-5.08-2P",
+    "lcsc": "C441138",
+    "jlc_class": "expand",
     "kind": "pluggable screw terminal, screw flange (locks to the header)",
-    "wire": "28-12 AWG, up to 2.5 mm2; stranded cores with ferrules; M2.5 clamp screw 0.4 N m, strip 7-8 mm",
+    "wire": "24-12 AWG, up to 2.5 mm2; ferrules on stranded cores",
     "offers": [
      {
       "source": "lcsc",
-      "order_no": "C699500",
+      "order_no": "C441138",
       "jlc_class": "expand",
-      "stock": 324,
-      "moq": 1,
-      "unit_price_usd": 0.4811,
-      "unit_price_usd_qty10": 0.3813,
-      "checked": "2026-11-23"
+      "stock": 2794,
+      "moq": 5,
+      "unit_price_usd": 0.3189,
+      "price_basis": "search snapshot 2026-12-23",
+      "checked": "2026-12-23"
      }
-    ]
+    ],
+    "second_source": "Degson 2EDGKM-5.08-02P-14-00A(H) (LCSC C699500)"
    },
-   "rating": "cULus 15 A / 300 V, IEC 20 A / 320 V (III/2), VDE, CE; -40..+105 C (Degson drawing 2EDGRM / 2EDGKM)",
+   "rating": "15 A / 300 V (LCSC data); -40..+105 C; IEC rating and approvals to read from the maker's drawing",
    "position": {
     "face_centre_xy": [
      0.0,
@@ -804,7 +808,7 @@
      "net": "+12V_UP",
      "kind": "power",
      "max_current_a": 5.0,
-     "note": "F13 T5A; lead to CN20 DC jack 5.5/2.5 lock type",
+     "note": "U24 ch1, F13 T5A; lead to CN20 DC jack 5.5/2.5 lock type",
      "signal": "+12 V"
     },
     {
@@ -831,46 +835,48 @@
    "poles": 2,
    "pitch_mm": 3.81,
    "header": {
-    "mfr": "Degson",
-    "mpn": "15EDGRM-3.81-02P-14-00A(H)",
-    "lcsc": "C507015",
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGRM-3.81-2P",
+    "lcsc": "C441268",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
     "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
-      "source": "jlc",
-      "order_no": "C507015",
+      "source": "lcsc",
+      "order_no": "C441268",
       "jlc_class": "expand",
-      "stock": 229,
-      "moq": 1,
-      "unit_price_usd": 0.2625,
-      "unit_price_usd_qty10": 0.2625,
-      "checked": "2026-11-23"
+      "stock": 1194,
+      "moq": 5,
+      "unit_price_usd": 0.1033,
+      "price_basis": "estimate from the price per pole of the size seen",
+      "checked": "2026-12-23"
      }
     ],
-    "replaces": "Phoenix MC 1,5/ 2-GF-3,81 + MC 1,5/ 2-STF-3,81 (rev 0.3 cost review 2026-11-23)"
+    "second_source": "Degson 15EDGRM-3.81-02P-14-00A(H) (LCSC C507015)"
    },
    "mating_plug": {
-    "mfr": "Degson",
-    "mpn": "15EDGKM-3.81-02P-14-00A(H)",
-    "lcsc": "C528716",
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGKM-3.81-2P",
+    "lcsc": "C441118",
+    "jlc_class": "expand",
     "kind": "pluggable screw terminal, screw flange (locks to the header)",
-    "wire": "28-16 AWG, 0.5-1.5 mm2 (IEC; thin cores 0.14-0.34 mm2 with ferrules), M2 clamp screw 0.2 N m, strip 6-7 mm",
+    "wire": "up to 1.5 mm2; thin cores 0.14-0.34 mm2 with ferrules",
     "offers": [
      {
       "source": "lcsc",
-      "order_no": "C528716",
+      "order_no": "C441118",
       "jlc_class": "expand",
-      "stock": 774,
-      "moq": 1,
-      "unit_price_usd": 0.5384,
-      "unit_price_usd_qty10": 0.4189,
-      "checked": "2026-11-23"
+      "stock": null,
+      "moq": 5,
+      "unit_price_usd": 0.2358,
+      "price_basis": "estimate from the price per pole of the size seen",
+      "checked": "2026-12-23"
      }
-    ]
+    ],
+    "second_source": "Degson 15EDGKM-3.81-02P-14-00A(H) (LCSC C528716)"
    },
-   "rating": "cULus 8 A / 300 V, IEC 7 A / 250 V (II/2), VDE, CE; -40..+105 C (Degson drawing 15EDGRM / 15EDGKM)",
+   "rating": "8 A / 300 V (LCSC data); -40..+105 C; IEC rating and approvals to read from the maker's drawing",
    "position": {
     "face_centre_xy": [
      270.0,
@@ -901,7 +907,7 @@
    "pins": [
     {
      "pin": 1,
-     "net": "+12V_CAM1",
+     "net": "+12V_CAM",
      "kind": "power",
      "max_current_a": 3.15,
      "note": "U24 ch0, F14 T3.15A",
@@ -922,7 +928,7 @@
   },
   {
    "id": "X13",
-   "function": "spare 12 V output, switched and fused like the camera output, for a second camera or another tower load",
+   "function": "spare 12 V output with a fuse of its own, on the switch channel of the camera; for a second camera",
    "short_label": "SPARE 12V",
    "silk_label": "SPARE 12V",
    "group": "power",
@@ -931,46 +937,48 @@
    "poles": 2,
    "pitch_mm": 3.81,
    "header": {
-    "mfr": "Degson",
-    "mpn": "15EDGRM-3.81-02P-14-00A(H)",
-    "lcsc": "C507015",
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGRM-3.81-2P",
+    "lcsc": "C441268",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
     "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
-      "source": "jlc",
-      "order_no": "C507015",
+      "source": "lcsc",
+      "order_no": "C441268",
       "jlc_class": "expand",
-      "stock": 229,
-      "moq": 1,
-      "unit_price_usd": 0.2625,
-      "unit_price_usd_qty10": 0.2625,
-      "checked": "2026-11-23"
+      "stock": 1194,
+      "moq": 5,
+      "unit_price_usd": 0.1033,
+      "price_basis": "estimate from the price per pole of the size seen",
+      "checked": "2026-12-23"
      }
     ],
-    "replaces": "Phoenix MC 1,5/ 2-GF-3,81 + MC 1,5/ 2-STF-3,81 (rev 0.3 cost review 2026-11-23)"
+    "second_source": "Degson 15EDGRM-3.81-02P-14-00A(H) (LCSC C507015)"
    },
    "mating_plug": {
-    "mfr": "Degson",
-    "mpn": "15EDGKM-3.81-02P-14-00A(H)",
-    "lcsc": "C528716",
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGKM-3.81-2P",
+    "lcsc": "C441118",
+    "jlc_class": "expand",
     "kind": "pluggable screw terminal, screw flange (locks to the header)",
-    "wire": "28-16 AWG, 0.5-1.5 mm2 (IEC; thin cores 0.14-0.34 mm2 with ferrules), M2 clamp screw 0.2 N m, strip 6-7 mm",
+    "wire": "up to 1.5 mm2; thin cores 0.14-0.34 mm2 with ferrules",
     "offers": [
      {
       "source": "lcsc",
-      "order_no": "C528716",
+      "order_no": "C441118",
       "jlc_class": "expand",
-      "stock": 774,
-      "moq": 1,
-      "unit_price_usd": 0.5384,
-      "unit_price_usd_qty10": 0.4189,
-      "checked": "2026-11-23"
+      "stock": null,
+      "moq": 5,
+      "unit_price_usd": 0.2358,
+      "price_basis": "estimate from the price per pole of the size seen",
+      "checked": "2026-12-23"
      }
-    ]
+    ],
+    "second_source": "Degson 15EDGKM-3.81-02P-14-00A(H) (LCSC C528716)"
    },
-   "rating": "cULus 8 A / 300 V, IEC 7 A / 250 V (II/2), VDE, CE; -40..+105 C (Degson drawing 15EDGRM / 15EDGKM)",
+   "rating": "8 A / 300 V (LCSC data); -40..+105 C; IEC rating and approvals to read from the maker's drawing",
    "position": {
     "face_centre_xy": [
      270.0,
@@ -999,10 +1007,10 @@
    "pins": [
     {
      "pin": 1,
-     "net": "+12V_CAM2",
+     "net": "+12V_SPARE",
      "kind": "power",
      "max_current_a": 3.15,
-     "note": "U24 ch1, F15 T3.15A",
+     "note": "U24 ch0 (with the camera), F15 T3.15A",
      "signal": "+12 V"
     },
     {
@@ -1016,7 +1024,7 @@
    ],
    "page_group": "12 V outputs",
    "status": "spare",
-   "use": "Free 12 V output (enough for a second camera)"
+   "use": "Free 12 V output (enough for a second camera), switched together with the camera"
   },
   {
    "id": "X12",
@@ -1029,46 +1037,48 @@
    "poles": 2,
    "pitch_mm": 5.08,
    "header": {
-    "mfr": "Degson",
-    "mpn": "2EDGRM-5.08-02P-14-100A(H)",
-    "lcsc": "C699484",
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGRM-5.08-2P",
+    "lcsc": "C441288",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
     "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
-      "source": "jlc",
-      "order_no": "C699484",
+      "source": "lcsc",
+      "order_no": "C441288",
       "jlc_class": "expand",
-      "stock": 977,
-      "moq": 1,
-      "unit_price_usd": 0.2689,
-      "unit_price_usd_qty10": 0.2689,
-      "checked": "2026-11-23"
+      "stock": null,
+      "moq": 5,
+      "unit_price_usd": 0.1245,
+      "price_basis": "search snapshot 2026-12-23",
+      "checked": "2026-12-23"
      }
     ],
-    "replaces": "Phoenix MSTB 2,5/ 2-GF-5,08 + MSTB 2,5/ 2-STF-5,08 (rev 0.3 cost review 2026-11-23)"
+    "second_source": "Degson 2EDGRM-5.08-02P-14-100A(H) (LCSC C699484)"
    },
    "mating_plug": {
-    "mfr": "Degson",
-    "mpn": "2EDGKM-5.08-02P-14-00A(H)",
-    "lcsc": "C699500",
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGKM-5.08-2P",
+    "lcsc": "C441138",
+    "jlc_class": "expand",
     "kind": "pluggable screw terminal, screw flange (locks to the header)",
-    "wire": "28-12 AWG, up to 2.5 mm2; stranded cores with ferrules; M2.5 clamp screw 0.4 N m, strip 7-8 mm",
+    "wire": "24-12 AWG, up to 2.5 mm2; ferrules on stranded cores",
     "offers": [
      {
       "source": "lcsc",
-      "order_no": "C699500",
+      "order_no": "C441138",
       "jlc_class": "expand",
-      "stock": 324,
-      "moq": 1,
-      "unit_price_usd": 0.4811,
-      "unit_price_usd_qty10": 0.3813,
-      "checked": "2026-11-23"
+      "stock": 2794,
+      "moq": 5,
+      "unit_price_usd": 0.3189,
+      "price_basis": "search snapshot 2026-12-23",
+      "checked": "2026-12-23"
      }
-    ]
+    ],
+    "second_source": "Degson 2EDGKM-5.08-02P-14-00A(H) (LCSC C699500)"
    },
-   "rating": "cULus 15 A / 300 V, IEC 20 A / 320 V (III/2), VDE, CE; -40..+105 C (Degson drawing 2EDGRM / 2EDGKM)",
+   "rating": "15 A / 300 V (LCSC data); -40..+105 C; IEC rating and approvals to read from the maker's drawing",
    "position": {
     "face_centre_xy": [
      86.135,
@@ -1129,46 +1139,48 @@
    "poles": 4,
    "pitch_mm": 5.08,
    "header": {
-    "mfr": "Degson",
-    "mpn": "2EDGRM-5.08-04P-14-100A(H)",
-    "lcsc": "C699485",
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGRM-5.08-4P",
+    "lcsc": "C441290",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
     "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
-      "source": "jlc",
-      "order_no": "C699485",
+      "source": "lcsc",
+      "order_no": "C441290",
       "jlc_class": "expand",
-      "stock": 525,
-      "moq": 1,
-      "unit_price_usd": 0.4844,
-      "unit_price_usd_qty10": 0.3813,
-      "checked": "2026-11-23"
+      "stock": 740,
+      "moq": 5,
+      "unit_price_usd": 0.249,
+      "price_basis": "estimate from the price per pole of the size seen",
+      "checked": "2026-12-23"
      }
     ],
-    "replaces": "Phoenix MSTB 2,5/ 4-GF-5,08 + MSTB 2,5/ 4-STF-5,08 (rev 0.3 cost review 2026-11-23)"
+    "second_source": "Degson 2EDGRM-5.08-04P-14-100A(H) (LCSC C699485)"
    },
    "mating_plug": {
-    "mfr": "Degson",
-    "mpn": "2EDGKM-5.08-04P-14-00A(H)",
-    "lcsc": "C581336",
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGKM-5.08-4P",
+    "lcsc": "C441140",
+    "jlc_class": "expand",
     "kind": "pluggable screw terminal, screw flange (locks to the header)",
-    "wire": "28-12 AWG, up to 2.5 mm2; stranded cores with ferrules; M2.5 clamp screw 0.4 N m, strip 7-8 mm",
+    "wire": "24-12 AWG, up to 2.5 mm2; ferrules on stranded cores",
     "offers": [
      {
       "source": "lcsc",
-      "order_no": "C581336",
+      "order_no": "C441140",
       "jlc_class": "expand",
-      "stock": 167,
-      "moq": 1,
-      "unit_price_usd": 0.9,
-      "unit_price_usd_qty10": 0.7249,
-      "checked": "2026-11-23"
+      "stock": null,
+      "moq": 5,
+      "unit_price_usd": 0.6378,
+      "price_basis": "estimate from the price per pole of the size seen",
+      "checked": "2026-12-23"
      }
-    ]
+    ],
+    "second_source": "Degson 2EDGKM-5.08-04P-14-00A(H) (LCSC C581336)"
    },
-   "rating": "cULus 15 A / 300 V, IEC 20 A / 320 V (III/2), VDE, CE; -40..+105 C (Degson drawing 2EDGRM / 2EDGKM)",
+   "rating": "15 A / 300 V (LCSC data); -40..+105 C; IEC rating and approvals to read from the maker's drawing",
    "position": {
     "face_centre_xy": [
      134.815,
@@ -1248,46 +1260,48 @@
    "poles": 2,
    "pitch_mm": 5.08,
    "header": {
-    "mfr": "Degson",
-    "mpn": "2EDGRM-5.08-02P-14-100A(H)",
-    "lcsc": "C699484",
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGRM-5.08-2P",
+    "lcsc": "C441288",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
     "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
-      "source": "jlc",
-      "order_no": "C699484",
+      "source": "lcsc",
+      "order_no": "C441288",
       "jlc_class": "expand",
-      "stock": 977,
-      "moq": 1,
-      "unit_price_usd": 0.2689,
-      "unit_price_usd_qty10": 0.2689,
-      "checked": "2026-11-23"
+      "stock": null,
+      "moq": 5,
+      "unit_price_usd": 0.1245,
+      "price_basis": "search snapshot 2026-12-23",
+      "checked": "2026-12-23"
      }
     ],
-    "replaces": "Phoenix MSTB 2,5/ 2-GF-5,08 + MSTB 2,5/ 2-STF-5,08 (rev 0.3 cost review 2026-11-23)"
+    "second_source": "Degson 2EDGRM-5.08-02P-14-100A(H) (LCSC C699484)"
    },
    "mating_plug": {
-    "mfr": "Degson",
-    "mpn": "2EDGKM-5.08-02P-14-00A(H)",
-    "lcsc": "C699500",
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGKM-5.08-2P",
+    "lcsc": "C441138",
+    "jlc_class": "expand",
     "kind": "pluggable screw terminal, screw flange (locks to the header)",
-    "wire": "28-12 AWG, up to 2.5 mm2; stranded cores with ferrules; M2.5 clamp screw 0.4 N m, strip 7-8 mm",
+    "wire": "24-12 AWG, up to 2.5 mm2; ferrules on stranded cores",
     "offers": [
      {
       "source": "lcsc",
-      "order_no": "C699500",
+      "order_no": "C441138",
       "jlc_class": "expand",
-      "stock": 324,
-      "moq": 1,
-      "unit_price_usd": 0.4811,
-      "unit_price_usd_qty10": 0.3813,
-      "checked": "2026-11-23"
+      "stock": 2794,
+      "moq": 5,
+      "unit_price_usd": 0.3189,
+      "price_basis": "search snapshot 2026-12-23",
+      "checked": "2026-12-23"
      }
-    ]
+    ],
+    "second_source": "Degson 2EDGKM-5.08-02P-14-00A(H) (LCSC C699500)"
    },
-   "rating": "cULus 15 A / 300 V, IEC 20 A / 320 V (III/2), VDE, CE; -40..+105 C (Degson drawing 2EDGRM / 2EDGKM)",
+   "rating": "15 A / 300 V (LCSC data); -40..+105 C; IEC rating and approvals to read from the maker's drawing",
    "position": {
     "face_centre_xy": [
      107.935,
@@ -1346,46 +1360,48 @@
    "poles": 3,
    "pitch_mm": 3.81,
    "header": {
-    "mfr": "Degson",
-    "mpn": "15EDGRM-3.81-03P-14-00A(H)",
-    "lcsc": "C507016",
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGRM-3.81-3P",
+    "lcsc": "C441269",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
     "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
-      "source": "jlc",
-      "order_no": "C507016",
+      "source": "lcsc",
+      "order_no": "C441269",
       "jlc_class": "expand",
-      "stock": 834,
-      "moq": 1,
-      "unit_price_usd": 0.3687,
-      "unit_price_usd_qty10": 0.3687,
-      "checked": "2026-11-23"
+      "stock": 1408,
+      "moq": 5,
+      "unit_price_usd": 0.155,
+      "price_basis": "estimate from the price per pole of the size seen",
+      "checked": "2026-12-23"
      }
     ],
-    "replaces": "Phoenix MC 1,5/ 3-GF-3,81 + MC 1,5/ 3-STF-3,81 (rev 0.3 cost review 2026-11-23)"
+    "second_source": "Degson 15EDGRM-3.81-03P-14-00A(H) (LCSC C507016)"
    },
    "mating_plug": {
-    "mfr": "Degson",
-    "mpn": "15EDGKM-3.81-03P-14-1000A(H)",
-    "lcsc": "C506996",
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGKM-3.81-3P",
+    "lcsc": "C441119",
+    "jlc_class": "expand",
     "kind": "pluggable screw terminal, screw flange (locks to the header)",
-    "wire": "28-16 AWG, 0.5-1.5 mm2 (IEC; thin cores 0.14-0.34 mm2 with ferrules), M2 clamp screw 0.2 N m, strip 6-7 mm",
+    "wire": "up to 1.5 mm2; thin cores 0.14-0.34 mm2 with ferrules",
     "offers": [
      {
       "source": "lcsc",
-      "order_no": "C506996",
+      "order_no": "C441119",
       "jlc_class": "expand",
-      "stock": 2133,
-      "moq": 1,
-      "unit_price_usd": 0.6971,
-      "unit_price_usd_qty10": 0.5613,
-      "checked": "2026-11-23"
+      "stock": 867,
+      "moq": 5,
+      "unit_price_usd": 0.3537,
+      "price_basis": "estimate from the price per pole of the size seen",
+      "checked": "2026-12-23"
      }
-    ]
+    ],
+    "second_source": "Degson 15EDGKM-3.81-03P-14-1000A(H) (LCSC C506996)"
    },
-   "rating": "cULus 8 A / 300 V, IEC 7 A / 250 V (II/2), VDE, CE; -40..+105 C (Degson drawing 15EDGRM / 15EDGKM)",
+   "rating": "8 A / 300 V (LCSC data); -40..+105 C; IEC rating and approvals to read from the maker's drawing",
    "position": {
     "face_centre_xy": [
      127.41,
@@ -1454,46 +1470,48 @@
    "poles": 3,
    "pitch_mm": 3.81,
    "header": {
-    "mfr": "Degson",
-    "mpn": "15EDGRM-3.81-03P-14-00A(H)",
-    "lcsc": "C507016",
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGRM-3.81-3P",
+    "lcsc": "C441269",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
     "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
-      "source": "jlc",
-      "order_no": "C507016",
+      "source": "lcsc",
+      "order_no": "C441269",
       "jlc_class": "expand",
-      "stock": 834,
-      "moq": 1,
-      "unit_price_usd": 0.3687,
-      "unit_price_usd_qty10": 0.3687,
-      "checked": "2026-11-23"
+      "stock": 1408,
+      "moq": 5,
+      "unit_price_usd": 0.155,
+      "price_basis": "estimate from the price per pole of the size seen",
+      "checked": "2026-12-23"
      }
     ],
-    "replaces": "Phoenix MC 1,5/ 3-GF-3,81 + MC 1,5/ 3-STF-3,81 (rev 0.3 cost review 2026-11-23)"
+    "second_source": "Degson 15EDGRM-3.81-03P-14-00A(H) (LCSC C507016)"
    },
    "mating_plug": {
-    "mfr": "Degson",
-    "mpn": "15EDGKM-3.81-03P-14-1000A(H)",
-    "lcsc": "C506996",
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGKM-3.81-3P",
+    "lcsc": "C441119",
+    "jlc_class": "expand",
     "kind": "pluggable screw terminal, screw flange (locks to the header)",
-    "wire": "28-16 AWG, 0.5-1.5 mm2 (IEC; thin cores 0.14-0.34 mm2 with ferrules), M2 clamp screw 0.2 N m, strip 6-7 mm",
+    "wire": "up to 1.5 mm2; thin cores 0.14-0.34 mm2 with ferrules",
     "offers": [
      {
       "source": "lcsc",
-      "order_no": "C506996",
+      "order_no": "C441119",
       "jlc_class": "expand",
-      "stock": 2133,
-      "moq": 1,
-      "unit_price_usd": 0.6971,
-      "unit_price_usd_qty10": 0.5613,
-      "checked": "2026-11-23"
+      "stock": 867,
+      "moq": 5,
+      "unit_price_usd": 0.3537,
+      "price_basis": "estimate from the price per pole of the size seen",
+      "checked": "2026-12-23"
      }
-    ]
+    ],
+    "second_source": "Degson 15EDGKM-3.81-03P-14-1000A(H) (LCSC C506996)"
    },
-   "rating": "cULus 8 A / 300 V, IEC 7 A / 250 V (II/2), VDE, CE; -40..+105 C (Degson drawing 15EDGRM / 15EDGKM)",
+   "rating": "8 A / 300 V (LCSC data); -40..+105 C; IEC rating and approvals to read from the maker's drawing",
    "position": {
     "face_centre_xy": [
      150.71,
@@ -1562,46 +1580,48 @@
    "poles": 3,
    "pitch_mm": 3.81,
    "header": {
-    "mfr": "Degson",
-    "mpn": "15EDGRM-3.81-03P-14-00A(H)",
-    "lcsc": "C507016",
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGRM-3.81-3P",
+    "lcsc": "C441269",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
     "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
-      "source": "jlc",
-      "order_no": "C507016",
+      "source": "lcsc",
+      "order_no": "C441269",
       "jlc_class": "expand",
-      "stock": 834,
-      "moq": 1,
-      "unit_price_usd": 0.3687,
-      "unit_price_usd_qty10": 0.3687,
-      "checked": "2026-11-23"
+      "stock": 1408,
+      "moq": 5,
+      "unit_price_usd": 0.155,
+      "price_basis": "estimate from the price per pole of the size seen",
+      "checked": "2026-12-23"
      }
     ],
-    "replaces": "Phoenix MC 1,5/ 3-GF-3,81 + MC 1,5/ 3-STF-3,81 (rev 0.3 cost review 2026-11-23)"
+    "second_source": "Degson 15EDGRM-3.81-03P-14-00A(H) (LCSC C507016)"
    },
    "mating_plug": {
-    "mfr": "Degson",
-    "mpn": "15EDGKM-3.81-03P-14-1000A(H)",
-    "lcsc": "C506996",
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGKM-3.81-3P",
+    "lcsc": "C441119",
+    "jlc_class": "expand",
     "kind": "pluggable screw terminal, screw flange (locks to the header)",
-    "wire": "28-16 AWG, 0.5-1.5 mm2 (IEC; thin cores 0.14-0.34 mm2 with ferrules), M2 clamp screw 0.2 N m, strip 6-7 mm",
+    "wire": "up to 1.5 mm2; thin cores 0.14-0.34 mm2 with ferrules",
     "offers": [
      {
       "source": "lcsc",
-      "order_no": "C506996",
+      "order_no": "C441119",
       "jlc_class": "expand",
-      "stock": 2133,
-      "moq": 1,
-      "unit_price_usd": 0.6971,
-      "unit_price_usd_qty10": 0.5613,
-      "checked": "2026-11-23"
+      "stock": 867,
+      "moq": 5,
+      "unit_price_usd": 0.3537,
+      "price_basis": "estimate from the price per pole of the size seen",
+      "checked": "2026-12-23"
      }
-    ]
+    ],
+    "second_source": "Degson 15EDGKM-3.81-03P-14-1000A(H) (LCSC C506996)"
    },
-   "rating": "cULus 8 A / 300 V, IEC 7 A / 250 V (II/2), VDE, CE; -40..+105 C (Degson drawing 15EDGRM / 15EDGKM)",
+   "rating": "8 A / 300 V (LCSC data); -40..+105 C; IEC rating and approvals to read from the maker's drawing",
    "position": {
     "face_centre_xy": [
      174.01,
@@ -1661,55 +1681,57 @@
   },
   {
    "id": "X33",
-   "function": "DI4: -QA1 NC mirror contact (closed = contactor released); shown only, no safety function",
-   "short_label": "DI4 QA1",
-   "silk_label": "DI4 QA1 FB",
+   "function": "DI4: spare input",
+   "short_label": "DI4 SPARE",
+   "silk_label": "DI4 SPARE",
    "group": "signal",
    "edge": "top",
    "family": "TB381-GF",
    "poles": 3,
    "pitch_mm": 3.81,
    "header": {
-    "mfr": "Degson",
-    "mpn": "15EDGRM-3.81-03P-14-00A(H)",
-    "lcsc": "C507016",
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGRM-3.81-3P",
+    "lcsc": "C441269",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
     "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
-      "source": "jlc",
-      "order_no": "C507016",
+      "source": "lcsc",
+      "order_no": "C441269",
       "jlc_class": "expand",
-      "stock": 834,
-      "moq": 1,
-      "unit_price_usd": 0.3687,
-      "unit_price_usd_qty10": 0.3687,
-      "checked": "2026-11-23"
+      "stock": 1408,
+      "moq": 5,
+      "unit_price_usd": 0.155,
+      "price_basis": "estimate from the price per pole of the size seen",
+      "checked": "2026-12-23"
      }
     ],
-    "replaces": "Phoenix MC 1,5/ 3-GF-3,81 + MC 1,5/ 3-STF-3,81 (rev 0.3 cost review 2026-11-23)"
+    "second_source": "Degson 15EDGRM-3.81-03P-14-00A(H) (LCSC C507016)"
    },
    "mating_plug": {
-    "mfr": "Degson",
-    "mpn": "15EDGKM-3.81-03P-14-1000A(H)",
-    "lcsc": "C506996",
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGKM-3.81-3P",
+    "lcsc": "C441119",
+    "jlc_class": "expand",
     "kind": "pluggable screw terminal, screw flange (locks to the header)",
-    "wire": "28-16 AWG, 0.5-1.5 mm2 (IEC; thin cores 0.14-0.34 mm2 with ferrules), M2 clamp screw 0.2 N m, strip 6-7 mm",
+    "wire": "up to 1.5 mm2; thin cores 0.14-0.34 mm2 with ferrules",
     "offers": [
      {
       "source": "lcsc",
-      "order_no": "C506996",
+      "order_no": "C441119",
       "jlc_class": "expand",
-      "stock": 2133,
-      "moq": 1,
-      "unit_price_usd": 0.6971,
-      "unit_price_usd_qty10": 0.5613,
-      "checked": "2026-11-23"
+      "stock": 867,
+      "moq": 5,
+      "unit_price_usd": 0.3537,
+      "price_basis": "estimate from the price per pole of the size seen",
+      "checked": "2026-12-23"
      }
-    ]
+    ],
+    "second_source": "Degson 15EDGKM-3.81-03P-14-1000A(H) (LCSC C506996)"
    },
-   "rating": "cULus 8 A / 300 V, IEC 7 A / 250 V (II/2), VDE, CE; -40..+105 C (Degson drawing 15EDGRM / 15EDGKM)",
+   "rating": "8 A / 300 V (LCSC data); -40..+105 C; IEC rating and approvals to read from the maker's drawing",
    "position": {
     "face_centre_xy": [
      197.31,
@@ -1762,175 +1784,71 @@
     }
    ],
    "page_group": "Digital inputs",
-   "status": "used",
-   "use": "DI4, state of the drive contactor -QA1 for the display: closed = released"
-  },
-  {
-   "id": "X34",
-   "function": "DI5: spare input",
-   "short_label": "DI5",
-   "silk_label": "DI5 SPARE",
-   "group": "signal",
-   "edge": "top",
-   "family": "TB381-GF",
-   "poles": 3,
-   "pitch_mm": 3.81,
-   "header": {
-    "mfr": "Degson",
-    "mpn": "15EDGRM-3.81-03P-14-00A(H)",
-    "lcsc": "C507016",
-    "assembly": "tht_jlc",
-    "jlc_class": "expand",
-    "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
-    "offers": [
-     {
-      "source": "jlc",
-      "order_no": "C507016",
-      "jlc_class": "expand",
-      "stock": 834,
-      "moq": 1,
-      "unit_price_usd": 0.3687,
-      "unit_price_usd_qty10": 0.3687,
-      "checked": "2026-11-23"
-     }
-    ],
-    "replaces": "Phoenix MC 1,5/ 3-GF-3,81 + MC 1,5/ 3-STF-3,81 (rev 0.3 cost review 2026-11-23)"
-   },
-   "mating_plug": {
-    "mfr": "Degson",
-    "mpn": "15EDGKM-3.81-03P-14-1000A(H)",
-    "lcsc": "C506996",
-    "kind": "pluggable screw terminal, screw flange (locks to the header)",
-    "wire": "28-16 AWG, 0.5-1.5 mm2 (IEC; thin cores 0.14-0.34 mm2 with ferrules), M2 clamp screw 0.2 N m, strip 6-7 mm",
-    "offers": [
-     {
-      "source": "lcsc",
-      "order_no": "C506996",
-      "jlc_class": "expand",
-      "stock": 2133,
-      "moq": 1,
-      "unit_price_usd": 0.6971,
-      "unit_price_usd_qty10": 0.5613,
-      "checked": "2026-11-23"
-     }
-    ]
-   },
-   "rating": "cULus 8 A / 300 V, IEC 7 A / 250 V (II/2), VDE, CE; -40..+105 C (Degson drawing 15EDGRM / 15EDGKM)",
-   "position": {
-    "face_centre_xy": [
-     220.61,
-     152.0
-    ],
-    "body": {
-     "x": 209.7,
-     "y": 142.8,
-     "w": 21.82,
-     "h": 9.2
-    }
-   },
-   "orientation": {
-    "facing": "top",
-    "rotation_deg": 180,
-    "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
-   },
-   "height_mm": {
-    "header_above_board": 7.24,
-    "header_depth": 9.2,
-    "plug_depth": 15.6,
-    "note": "Degson drawings"
-   },
-   "branch": "B12",
-   "datajs_pins": [],
-   "pins": [
-    {
-     "pin": 1,
-     "net": "+24V_DI",
-     "kind": "power",
-     "max_current_a": 0.5,
-     "note": "",
-     "signal": "+24 V"
-    },
-    {
-     "pin": 2,
-     "net": "DI5",
-     "kind": "signal",
-     "max_current_a": 0.005,
-     "note": "ISO1211 U52",
-     "signal": "DI5"
-    },
-    {
-     "pin": 3,
-     "net": "GND",
-     "kind": "power",
-     "max_current_a": 0.5,
-     "note": "",
-     "signal": "GND"
-    }
-   ],
-   "page_group": "Digital inputs",
    "status": "spare",
-   "use": "DI5, free input"
+   "use": "Free 24 V input"
   },
   {
-   "id": "X36",
-   "function": "Cross-link to -KF5 DB15 DPR: UP reset request in, KF5 power button out (optional)",
-   "short_label": "KF5 LINK",
-   "silk_label": "KF5 LINK",
+   "id": "X18",
+   "function": "restart relays: the NC contacts of K1 and K2 in the 24 V coil circuits of the contactors -QA1 (drive) and -QA2 (climate unit); relay off or board dead = contactor in",
+   "short_label": "RESTART",
+   "silk_label": "RESTART -QA1 -QA2",
    "group": "signal",
    "edge": "bottom",
    "family": "TB381-GF",
-   "poles": 5,
+   "poles": 4,
    "pitch_mm": 3.81,
    "header": {
-    "mfr": "Degson",
-    "mpn": "15EDGRM-3.81-05P-14-00A(H)",
-    "lcsc": "C507018",
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGRM-3.81-4P",
+    "lcsc": "C441270",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
     "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
-      "source": "jlc",
-      "order_no": "C507018",
+      "source": "lcsc",
+      "order_no": "C441270",
       "jlc_class": "expand",
-      "stock": 132,
-      "moq": 1,
-      "unit_price_usd": 0.4795,
-      "unit_price_usd_qty10": 0.3731,
-      "checked": "2026-11-23"
+      "stock": 427,
+      "moq": 5,
+      "unit_price_usd": 0.2066,
+      "price_basis": "search snapshot 2026-12-23",
+      "checked": "2026-12-23"
      }
     ],
-    "replaces": "Phoenix MC 1,5/ 5-GF-3,81 + MC 1,5/ 5-STF-3,81 (rev 0.3 cost review 2026-11-23)"
+    "second_source": "Degson 15EDGRM-3.81-04P-14-00A(H) (LCSC C507017)"
    },
    "mating_plug": {
-    "mfr": "Degson",
-    "mpn": "15EDGKM-3.81-05P-14-1000A(H)",
-    "lcsc": "C506998",
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGKM-3.81-4P",
+    "lcsc": "C441120",
+    "jlc_class": "expand",
     "kind": "pluggable screw terminal, screw flange (locks to the header)",
-    "wire": "28-16 AWG, 0.5-1.5 mm2 (IEC; thin cores 0.14-0.34 mm2 with ferrules), M2 clamp screw 0.2 N m, strip 6-7 mm",
+    "wire": "up to 1.5 mm2; thin cores 0.14-0.34 mm2 with ferrules",
     "offers": [
      {
       "source": "lcsc",
-      "order_no": "C506998",
+      "order_no": "C441120",
       "jlc_class": "expand",
-      "stock": 411,
-      "moq": 1,
-      "unit_price_usd": 1.0047,
-      "unit_price_usd_qty10": 0.8018,
-      "checked": "2026-11-23"
+      "stock": 490,
+      "moq": 5,
+      "unit_price_usd": 0.4716,
+      "price_basis": "search snapshot 2026-12-23",
+      "checked": "2026-12-23"
      }
-    ]
+    ],
+    "second_source": "Degson 15EDGKM-3.81-04P-14-1000A(H) (LCSC C506997)"
    },
-   "rating": "cULus 8 A / 300 V, IEC 7 A / 250 V (II/2), VDE, CE; -40..+105 C (Degson drawing 15EDGRM / 15EDGKM)",
+   "rating": "8 A / 300 V (LCSC data); -40..+105 C; IEC rating and approvals to read from the maker's drawing",
    "position": {
     "face_centre_xy": [
-     188.22,
+     186.315,
      0.0
     ],
     "body": {
      "x": 173.5,
      "y": 0.0,
-     "w": 29.44,
+     "w": 25.63,
      "h": 9.2
     }
    },
@@ -1945,59 +1863,53 @@
     "plug_depth": 15.6,
     "note": "Degson drawings"
    },
-   "branch": "B12",
-   "datajs_pins": [],
+   "branch": null,
+   "datajs_pins": [
+    "X18"
+   ],
    "pins": [
     {
      "pin": 1,
-     "net": "+24V_DI",
-     "kind": "power",
-     "max_current_a": 0.5,
-     "note": "for a sinking or dry-contact DO of -KF5",
-     "signal": "+24 V"
+     "net": "K1_COM",
+     "kind": "signal",
+     "max_current_a": 0.1,
+     "note": "24 V coil feed from -XD3 S1",
+     "signal": "Drive, common"
     },
     {
      "pin": 2,
-     "net": "KF5_RSTREQ_IN",
+     "net": "K1_NC",
      "kind": "signal",
-     "max_current_a": 0.005,
-     "note": "ISO1211 U53 IN; drives photoMOS K2 across UP CN17 RESET",
-     "signal": "Reset request"
+     "max_current_a": 0.1,
+     "note": "to -QA1 A1",
+     "signal": "Drive, NC contact"
     },
     {
      "pin": 3,
-     "net": "KF5_RSTREQ_FGND",
+     "net": "K2_COM",
      "kind": "signal",
-     "max_current_a": 0.005,
-     "note": "ISO1211 U53 field ground; solder jumper JP1 to M closed by default",
-     "signal": "Request return"
+     "max_current_a": 0.1,
+     "note": "24 V coil feed from the thermostat -FT2",
+     "signal": "Climate unit, common"
     },
     {
      "pin": 4,
-     "net": "KF5_PB_A",
+     "net": "K2_NC",
      "kind": "signal",
      "max_current_a": 0.1,
-     "note": "photoMOS K1 contact, potential-free, 60 V",
-     "signal": "Power button"
-    },
-    {
-     "pin": 5,
-     "net": "KF5_PB_B",
-     "kind": "signal",
-     "max_current_a": 0.1,
-     "note": "to -KF5 remote power button pins",
-     "signal": "Power button"
+     "note": "to -QA2 A1",
+     "signal": "Climate unit, NC contact"
     }
    ],
-   "page_group": "Computers and signals",
-   "status": "optional",
-   "use": "Link to -KF5: it can ask for a reset of the control PC, the board can press its power button"
+   "page_group": "Remote restart",
+   "status": "used",
+   "use": "Takes the supply off the drive or the climate unit for a restart: a relay contact in series with the coil of -QA1 and of -QA2"
   },
   {
    "id": "X20",
-   "function": "spare fan header 1: 12 V 4-wire PC fan (Intel 4-wire: 25 kHz open-drain PWM, tach); the box has no circulation fans (layout study 2026-12-11)",
-   "short_label": "FAN1 SPARE",
-   "silk_label": "FAN1 SPARE",
+   "function": "PC fan 1: 12 V 4-wire PC fan (Intel 4-wire: 25 kHz open-drain PWM, tach); the box has no circulation fans in the layout study of 2026-12-11",
+   "short_label": "PC FAN 1",
+   "silk_label": "PC FAN 1",
    "group": "signal",
    "edge": "inner",
    "family": "FAN4",
@@ -2084,13 +1996,13 @@
    ],
    "page_group": "12 V outputs",
    "status": "spare",
-   "use": "Spare PC fan 1: supply, speed control (PWM) and speed feedback (tach)"
+   "use": "Place for a PC fan: supply, speed control (PWM) and speed feedback (tach)"
   },
   {
    "id": "X22",
-   "function": "spare fan header 2: 12 V 4-wire PC fan (Intel 4-wire: 25 kHz open-drain PWM, tach); the box has no circulation fans (layout study 2026-12-11)",
-   "short_label": "FAN2 SPARE",
-   "silk_label": "FAN2 SPARE",
+   "function": "PC fan 2: 12 V 4-wire PC fan (Intel 4-wire: 25 kHz open-drain PWM, tach); the box has no circulation fans in the layout study of 2026-12-11",
+   "short_label": "PC FAN 2",
+   "silk_label": "PC FAN 2",
    "group": "signal",
    "edge": "inner",
    "family": "FAN4",
@@ -2175,7 +2087,7 @@
    ],
    "page_group": "12 V outputs",
    "status": "spare",
-   "use": "Spare PC fan 2: supply, speed control (PWM) and speed feedback (tach)"
+   "use": "Place for a PC fan: supply, speed control (PWM) and speed feedback (tach)"
   },
   {
    "id": "X21",
@@ -2188,46 +2100,48 @@
    "poles": 4,
    "pitch_mm": 3.81,
    "header": {
-    "mfr": "Degson",
-    "mpn": "15EDGRM-3.81-04P-14-00A(H)",
-    "lcsc": "C507017",
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGRM-3.81-4P",
+    "lcsc": "C441270",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
     "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
-      "source": "jlc",
-      "order_no": "C507017",
+      "source": "lcsc",
+      "order_no": "C441270",
       "jlc_class": "expand",
-      "stock": 1968,
-      "moq": 1,
-      "unit_price_usd": 0.4304,
-      "unit_price_usd_qty10": 0.3388,
-      "checked": "2026-11-23"
+      "stock": 427,
+      "moq": 5,
+      "unit_price_usd": 0.2066,
+      "price_basis": "search snapshot 2026-12-23",
+      "checked": "2026-12-23"
      }
     ],
-    "replaces": "Phoenix MC 1,5/ 4-GF-3,81 + MC 1,5/ 4-STF-3,81 (rev 0.3 cost review 2026-11-23)"
+    "second_source": "Degson 15EDGRM-3.81-04P-14-00A(H) (LCSC C507017)"
    },
    "mating_plug": {
-    "mfr": "Degson",
-    "mpn": "15EDGKM-3.81-04P-14-1000A(H)",
-    "lcsc": "C506997",
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGKM-3.81-4P",
+    "lcsc": "C441120",
+    "jlc_class": "expand",
     "kind": "pluggable screw terminal, screw flange (locks to the header)",
-    "wire": "28-16 AWG, 0.5-1.5 mm2 (IEC; thin cores 0.14-0.34 mm2 with ferrules), M2 clamp screw 0.2 N m, strip 6-7 mm",
+    "wire": "up to 1.5 mm2; thin cores 0.14-0.34 mm2 with ferrules",
     "offers": [
      {
       "source": "lcsc",
-      "order_no": "C506997",
+      "order_no": "C441120",
       "jlc_class": "expand",
-      "stock": 877,
-      "moq": 1,
-      "unit_price_usd": 0.8706,
-      "unit_price_usd_qty10": 0.702,
-      "checked": "2026-11-23"
+      "stock": 490,
+      "moq": 5,
+      "unit_price_usd": 0.4716,
+      "price_basis": "search snapshot 2026-12-23",
+      "checked": "2026-12-23"
      }
-    ]
+    ],
+    "second_source": "Degson 15EDGKM-3.81-04P-14-1000A(H) (LCSC C506997)"
    },
-   "rating": "cULus 8 A / 300 V, IEC 7 A / 250 V (II/2), VDE, CE; -40..+105 C (Degson drawing 15EDGRM / 15EDGKM); the booster draws up to 6.1 A on pins 1 and 2",
+   "rating": "8 A / 300 V (LCSC data); -40..+105 C; IEC rating and approvals to read from the maker's drawing",
    "position": {
     "face_centre_xy": [
      270,
@@ -2304,46 +2218,48 @@
    "poles": 5,
    "pitch_mm": 3.81,
    "header": {
-    "mfr": "Degson",
-    "mpn": "15EDGRM-3.81-05P-14-00A(H)",
-    "lcsc": "C507018",
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGRM-3.81-5P",
+    "lcsc": "C441271",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
     "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
-      "source": "jlc",
-      "order_no": "C507018",
+      "source": "lcsc",
+      "order_no": "C441271",
       "jlc_class": "expand",
-      "stock": 132,
-      "moq": 1,
-      "unit_price_usd": 0.4795,
-      "unit_price_usd_qty10": 0.3731,
-      "checked": "2026-11-23"
+      "stock": 122,
+      "moq": 5,
+      "unit_price_usd": 0.2582,
+      "price_basis": "estimate from the price per pole of the size seen",
+      "checked": "2026-12-23"
      }
     ],
-    "replaces": "Phoenix MC 1,5/ 5-GF-3,81 + MC 1,5/ 5-STF-3,81 (rev 0.3 cost review 2026-11-23)"
+    "second_source": "Degson 15EDGRM-3.81-05P-14-00A(H) (LCSC C507018)"
    },
    "mating_plug": {
-    "mfr": "Degson",
-    "mpn": "15EDGKM-3.81-05P-14-1000A(H)",
-    "lcsc": "C506998",
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGKM-3.81-5P",
+    "lcsc": "C441121",
+    "jlc_class": "expand",
     "kind": "pluggable screw terminal, screw flange (locks to the header)",
-    "wire": "28-16 AWG, 0.5-1.5 mm2 (IEC; thin cores 0.14-0.34 mm2 with ferrules), M2 clamp screw 0.2 N m, strip 6-7 mm",
+    "wire": "up to 1.5 mm2; thin cores 0.14-0.34 mm2 with ferrules",
     "offers": [
      {
       "source": "lcsc",
-      "order_no": "C506998",
+      "order_no": "C441121",
       "jlc_class": "expand",
-      "stock": 411,
-      "moq": 1,
-      "unit_price_usd": 1.0047,
-      "unit_price_usd_qty10": 0.8018,
-      "checked": "2026-11-23"
+      "stock": 80,
+      "moq": 5,
+      "unit_price_usd": 0.5895,
+      "price_basis": "estimate from the price per pole of the size seen",
+      "checked": "2026-12-23"
      }
-    ]
+    ],
+    "second_source": "Degson 15EDGKM-3.81-05P-14-1000A(H) (LCSC C506998)"
    },
-   "rating": "cULus 8 A / 300 V, IEC 7 A / 250 V (II/2), VDE, CE; -40..+105 C (Degson drawing 15EDGRM / 15EDGKM)",
+   "rating": "8 A / 300 V (LCSC data); -40..+105 C; IEC rating and approvals to read from the maker's drawing",
    "position": {
     "face_centre_xy": [
      100.32,
@@ -2419,55 +2335,57 @@
   },
   {
    "id": "X49",
-   "function": "CAN bus to the sensor boards in the tower with their 24 V supply (board at one end, terminated here)",
-   "short_label": "CAN TWR",
-   "silk_label": "CAN TOWER",
+   "function": "CAN bus and 24 V to the sensor boards -KF8 (box), -KF6 (tower body) and -KF7 (head)",
+   "short_label": "CAN SENS",
+   "silk_label": "CAN SENSORS",
    "group": "signal",
    "edge": "right",
    "family": "TB381-GF",
    "poles": 5,
    "pitch_mm": 3.81,
    "header": {
-    "mfr": "Degson",
-    "mpn": "15EDGRM-3.81-05P-14-00A(H)",
-    "lcsc": "C507018",
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGRM-3.81-5P",
+    "lcsc": "C441271",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
     "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
-      "source": "jlc",
-      "order_no": "C507018",
+      "source": "lcsc",
+      "order_no": "C441271",
       "jlc_class": "expand",
-      "stock": 132,
-      "moq": 1,
-      "unit_price_usd": 0.4795,
-      "unit_price_usd_qty10": 0.3731,
-      "checked": "2026-11-23"
+      "stock": 122,
+      "moq": 5,
+      "unit_price_usd": 0.2582,
+      "price_basis": "estimate from the price per pole of the size seen",
+      "checked": "2026-12-23"
      }
     ],
-    "replaces": "Phoenix MC 1,5/ 5-GF-3,81 + MC 1,5/ 5-STF-3,81 (rev 0.3 cost review 2026-11-23)"
+    "second_source": "Degson 15EDGRM-3.81-05P-14-00A(H) (LCSC C507018)"
    },
    "mating_plug": {
-    "mfr": "Degson",
-    "mpn": "15EDGKM-3.81-05P-14-1000A(H)",
-    "lcsc": "C506998",
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGKM-3.81-5P",
+    "lcsc": "C441121",
+    "jlc_class": "expand",
     "kind": "pluggable screw terminal, screw flange (locks to the header)",
-    "wire": "28-16 AWG, 0.5-1.5 mm2 (IEC; thin cores 0.14-0.34 mm2 with ferrules), M2 clamp screw 0.2 N m, strip 6-7 mm",
+    "wire": "up to 1.5 mm2; thin cores 0.14-0.34 mm2 with ferrules",
     "offers": [
      {
       "source": "lcsc",
-      "order_no": "C506998",
+      "order_no": "C441121",
       "jlc_class": "expand",
-      "stock": 411,
-      "moq": 1,
-      "unit_price_usd": 1.0047,
-      "unit_price_usd_qty10": 0.8018,
-      "checked": "2026-11-23"
+      "stock": 80,
+      "moq": 5,
+      "unit_price_usd": 0.5895,
+      "price_basis": "estimate from the price per pole of the size seen",
+      "checked": "2026-12-23"
      }
-    ]
+    ],
+    "second_source": "Degson 15EDGKM-3.81-05P-14-1000A(H) (LCSC C506998)"
    },
-   "rating": "cULus 8 A / 300 V, IEC 7 A / 250 V (II/2), VDE, CE; -40..+105 C (Degson drawing 15EDGRM / 15EDGKM)",
+   "rating": "8 A / 300 V (LCSC data); -40..+105 C; IEC rating and approvals to read from the maker's drawing",
    "position": {
     "face_centre_xy": [
      270.0,
@@ -2539,239 +2457,7 @@
    ],
    "page_group": "Sensors and buses",
    "status": "used",
-   "use": "CAN bus and 24 V supply to the sensor boards in the tower (temperature, humidity)"
-  },
-  {
-   "id": "X47",
-   "function": "spare I2C port on a bus of its own, 3.3 V switched with the sensor supply",
-   "short_label": "I2C SPARE",
-   "silk_label": "I2C SPARE",
-   "group": "signal",
-   "edge": "top",
-   "family": "TB381-GF",
-   "poles": 4,
-   "pitch_mm": 3.81,
-   "header": {
-    "mfr": "Degson",
-    "mpn": "15EDGRM-3.81-04P-14-00A(H)",
-    "lcsc": "C507017",
-    "assembly": "tht_jlc",
-    "jlc_class": "expand",
-    "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
-    "offers": [
-     {
-      "source": "jlc",
-      "order_no": "C507017",
-      "jlc_class": "expand",
-      "stock": 1968,
-      "moq": 1,
-      "unit_price_usd": 0.4304,
-      "unit_price_usd_qty10": 0.3388,
-      "checked": "2026-11-23"
-     }
-    ],
-    "replaces": "Phoenix MC 1,5/ 4-GF-3,81 + MC 1,5/ 4-STF-3,81 (rev 0.3 cost review 2026-11-23)"
-   },
-   "mating_plug": {
-    "mfr": "Degson",
-    "mpn": "15EDGKM-3.81-04P-14-1000A(H)",
-    "lcsc": "C506997",
-    "kind": "pluggable screw terminal, screw flange (locks to the header)",
-    "wire": "28-16 AWG, 0.5-1.5 mm2 (IEC; thin cores 0.14-0.34 mm2 with ferrules), M2 clamp screw 0.2 N m, strip 6-7 mm",
-    "offers": [
-     {
-      "source": "lcsc",
-      "order_no": "C506997",
-      "jlc_class": "expand",
-      "stock": 877,
-      "moq": 1,
-      "unit_price_usd": 0.8706,
-      "unit_price_usd_qty10": 0.702,
-      "checked": "2026-11-23"
-     }
-    ]
-   },
-   "rating": "cULus 8 A / 300 V, IEC 7 A / 250 V (II/2), VDE, CE; -40..+105 C (Degson drawing 15EDGRM / 15EDGKM)",
-   "position": {
-    "face_centre_xy": [
-     245.815,
-     152.0
-    ],
-    "body": {
-     "x": 233.0,
-     "y": 142.8,
-     "w": 25.63,
-     "h": 9.2
-    }
-   },
-   "orientation": {
-    "facing": "top",
-    "rotation_deg": 180,
-    "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
-   },
-   "height_mm": {
-    "header_above_board": 7.24,
-    "header_depth": 9.2,
-    "plug_depth": 15.6,
-    "note": "Degson drawings"
-   },
-   "branch": null,
-   "datajs_pins": [
-    "X47"
-   ],
-   "pins": [
-    {
-     "pin": 1,
-     "net": "3V3_PRB",
-     "kind": "power",
-     "max_current_a": 0.05,
-     "note": "switched with the sensor supply",
-     "signal": "+3.3 V"
-    },
-    {
-     "pin": 2,
-     "net": "GND",
-     "kind": "power",
-     "max_current_a": 0.05,
-     "note": "",
-     "signal": "GND"
-    },
-    {
-     "pin": 3,
-     "net": "PRB2_SDA",
-     "kind": "signal",
-     "max_current_a": 0.01,
-     "note": "",
-     "signal": "SDA"
-    },
-    {
-     "pin": 4,
-     "net": "PRB2_SCL",
-     "kind": "signal",
-     "max_current_a": 0.01,
-     "note": "",
-     "signal": "SCL"
-    }
-   ],
-   "page_group": "Sensors and buses",
-   "status": "spare",
-   "use": "Free I2C port, 3.3 V"
-  },
-  {
-   "id": "X45",
-   "function": "NTC 10k, box: NTC1 hot zone near -KF5/-KF1, NTC2 climate unit cold outlet",
-   "short_label": "NTC BOX",
-   "silk_label": "NTC BOX",
-   "group": "signal",
-   "edge": "top",
-   "family": "TB381-GF",
-   "poles": 4,
-   "pitch_mm": 3.81,
-   "header": {
-    "mfr": "Degson",
-    "mpn": "15EDGRM-3.81-04P-14-00A(H)",
-    "lcsc": "C507017",
-    "assembly": "tht_jlc",
-    "jlc_class": "expand",
-    "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
-    "offers": [
-     {
-      "source": "jlc",
-      "order_no": "C507017",
-      "jlc_class": "expand",
-      "stock": 1968,
-      "moq": 1,
-      "unit_price_usd": 0.4304,
-      "unit_price_usd_qty10": 0.3388,
-      "checked": "2026-11-23"
-     }
-    ],
-    "replaces": "Phoenix MC 1,5/ 4-GF-3,81 + MC 1,5/ 4-STF-3,81 (rev 0.3 cost review 2026-11-23)"
-   },
-   "mating_plug": {
-    "mfr": "Degson",
-    "mpn": "15EDGKM-3.81-04P-14-1000A(H)",
-    "lcsc": "C506997",
-    "kind": "pluggable screw terminal, screw flange (locks to the header)",
-    "wire": "28-16 AWG, 0.5-1.5 mm2 (IEC; thin cores 0.14-0.34 mm2 with ferrules), M2 clamp screw 0.2 N m, strip 6-7 mm",
-    "offers": [
-     {
-      "source": "lcsc",
-      "order_no": "C506997",
-      "jlc_class": "expand",
-      "stock": 877,
-      "moq": 1,
-      "unit_price_usd": 0.8706,
-      "unit_price_usd_qty10": 0.702,
-      "checked": "2026-11-23"
-     }
-    ]
-   },
-   "rating": "cULus 8 A / 300 V, IEC 7 A / 250 V (II/2), VDE, CE; -40..+105 C (Degson drawing 15EDGRM / 15EDGKM)",
-   "position": {
-    "face_centre_xy": [
-     71.315,
-     152.0
-    ],
-    "body": {
-     "x": 58.5,
-     "y": 142.8,
-     "w": 25.63,
-     "h": 9.2
-    }
-   },
-   "orientation": {
-    "facing": "top",
-    "rotation_deg": 180,
-    "note": "rotation about +z, 0 = mating face toward -y (bottom edge)"
-   },
-   "height_mm": {
-    "header_above_board": 7.24,
-    "header_depth": 9.2,
-    "plug_depth": 15.6,
-    "note": "Degson drawings"
-   },
-   "branch": null,
-   "datajs_pins": [
-    "X45"
-   ],
-   "pins": [
-    {
-     "pin": 1,
-     "net": "NTC1",
-     "kind": "signal",
-     "max_current_a": 0.001,
-     "note": "",
-     "signal": "NTC1"
-    },
-    {
-     "pin": 2,
-     "net": "GND",
-     "kind": "signal",
-     "max_current_a": 0.001,
-     "note": "",
-     "signal": "GND"
-    },
-    {
-     "pin": 3,
-     "net": "NTC2",
-     "kind": "signal",
-     "max_current_a": 0.001,
-     "note": "",
-     "signal": "NTC2"
-    },
-    {
-     "pin": 4,
-     "net": "GND",
-     "kind": "signal",
-     "max_current_a": 0.001,
-     "note": "",
-     "signal": "GND"
-    }
-   ],
-   "page_group": "Sensors and buses",
-   "status": "used",
-   "use": "NTC temperature sensors in the box: hot zone (NTC1), climate unit cold outlet (NTC2)"
+   "use": "Sensor boards in the box, the tower body and the head: CAN bus and 24 V in one cable"
   },
   {
    "id": "J4",
@@ -2926,46 +2612,48 @@
    "poles": 2,
    "pitch_mm": 5.08,
    "header": {
-    "mfr": "Degson",
-    "mpn": "2EDGRM-5.08-02P-14-100A(H)",
-    "lcsc": "C699484",
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGRM-5.08-2P",
+    "lcsc": "C441288",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
     "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
-      "source": "jlc",
-      "order_no": "C699484",
+      "source": "lcsc",
+      "order_no": "C441288",
       "jlc_class": "expand",
-      "stock": 977,
-      "moq": 1,
-      "unit_price_usd": 0.2689,
-      "unit_price_usd_qty10": 0.2689,
-      "checked": "2026-11-23"
+      "stock": null,
+      "moq": 5,
+      "unit_price_usd": 0.1245,
+      "price_basis": "search snapshot 2026-12-23",
+      "checked": "2026-12-23"
      }
     ],
-    "replaces": "Phoenix MSTB 2,5/ 2-GF-5,08 + MSTB 2,5/ 2-STF-5,08 (rev 0.3 cost review 2026-11-23)"
+    "second_source": "Degson 2EDGRM-5.08-02P-14-100A(H) (LCSC C699484)"
    },
    "mating_plug": {
-    "mfr": "Degson",
-    "mpn": "2EDGKM-5.08-02P-14-00A(H)",
-    "lcsc": "C699500",
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGKM-5.08-2P",
+    "lcsc": "C441138",
+    "jlc_class": "expand",
     "kind": "pluggable screw terminal, screw flange (locks to the header)",
-    "wire": "28-12 AWG, up to 2.5 mm2; stranded cores with ferrules; M2.5 clamp screw 0.4 N m, strip 7-8 mm",
+    "wire": "24-12 AWG, up to 2.5 mm2; ferrules on stranded cores",
     "offers": [
      {
       "source": "lcsc",
-      "order_no": "C699500",
+      "order_no": "C441138",
       "jlc_class": "expand",
-      "stock": 324,
-      "moq": 1,
-      "unit_price_usd": 0.4811,
-      "unit_price_usd_qty10": 0.3813,
-      "checked": "2026-11-23"
+      "stock": 2794,
+      "moq": 5,
+      "unit_price_usd": 0.3189,
+      "price_basis": "search snapshot 2026-12-23",
+      "checked": "2026-12-23"
      }
-    ]
+    ],
+    "second_source": "Degson 2EDGKM-5.08-02P-14-00A(H) (LCSC C699500)"
    },
-   "rating": "cULus 15 A / 300 V, IEC 20 A / 320 V (III/2), VDE, CE; -40..+105 C (Degson drawing 2EDGRM / 2EDGKM)",
+   "rating": "15 A / 300 V (LCSC data); -40..+105 C; IEC rating and approvals to read from the maker's drawing",
    "position": {
     "face_centre_xy": [
      234.135,
@@ -3018,55 +2706,57 @@
   },
   {
    "id": "X19",
-   "function": "5G modem alarm: open-drain output with a 10k pull-up to the router supply +24V_NET (F04) into the -TF1 digital input (closed = OK, about 0 V; open = alarm or board dead, pulled high)",
-   "short_label": "MODEM ALM",
-   "silk_label": "MODEM ALM -TF1",
+   "function": "router -TF1: alarm to its digital input (open drain with a 10k pull-up to +24V_NET: closed = OK, open = alarm or board dead) and restart request from its open-collector output",
+   "short_label": "ROUTER IO",
+   "silk_label": "ROUTER IO -TF1",
    "group": "signal",
    "edge": "bottom",
    "family": "TB381-GF",
    "poles": 2,
    "pitch_mm": 3.81,
    "header": {
-    "mfr": "Degson",
-    "mpn": "15EDGRM-3.81-02P-14-00A(H)",
-    "lcsc": "C507015",
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGRM-3.81-2P",
+    "lcsc": "C441268",
     "assembly": "tht_jlc",
     "jlc_class": "expand",
     "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
     "offers": [
      {
-      "source": "jlc",
-      "order_no": "C507015",
+      "source": "lcsc",
+      "order_no": "C441268",
       "jlc_class": "expand",
-      "stock": 229,
-      "moq": 1,
-      "unit_price_usd": 0.2625,
-      "unit_price_usd_qty10": 0.2625,
-      "checked": "2026-11-23"
+      "stock": 1194,
+      "moq": 5,
+      "unit_price_usd": 0.1033,
+      "price_basis": "estimate from the price per pole of the size seen",
+      "checked": "2026-12-23"
      }
     ],
-    "replaces": "Phoenix MC 1,5/ 2-GF-3,81 + MC 1,5/ 2-STF-3,81 (rev 0.3 cost review 2026-11-23)"
+    "second_source": "Degson 15EDGRM-3.81-02P-14-00A(H) (LCSC C507015)"
    },
    "mating_plug": {
-    "mfr": "Degson",
-    "mpn": "15EDGKM-3.81-02P-14-00A(H)",
-    "lcsc": "C528716",
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGKM-3.81-2P",
+    "lcsc": "C441118",
+    "jlc_class": "expand",
     "kind": "pluggable screw terminal, screw flange (locks to the header)",
-    "wire": "28-16 AWG, 0.5-1.5 mm2 (IEC; thin cores 0.14-0.34 mm2 with ferrules), M2 clamp screw 0.2 N m, strip 6-7 mm",
+    "wire": "up to 1.5 mm2; thin cores 0.14-0.34 mm2 with ferrules",
     "offers": [
      {
       "source": "lcsc",
-      "order_no": "C528716",
+      "order_no": "C441118",
       "jlc_class": "expand",
-      "stock": 774,
-      "moq": 1,
-      "unit_price_usd": 0.5384,
-      "unit_price_usd_qty10": 0.4189,
-      "checked": "2026-11-23"
+      "stock": null,
+      "moq": 5,
+      "unit_price_usd": 0.2358,
+      "price_basis": "estimate from the price per pole of the size seen",
+      "checked": "2026-12-23"
      }
-    ]
+    ],
+    "second_source": "Degson 15EDGKM-3.81-02P-14-00A(H) (LCSC C528716)"
    },
-   "rating": "cULus 8 A / 300 V, IEC 7 A / 250 V (II/2), VDE, CE; -40..+105 C (Degson drawing 15EDGRM / 15EDGKM)",
+   "rating": "8 A / 300 V (LCSC data); -40..+105 C; IEC rating and approvals to read from the maker's drawing",
    "position": {
     "face_centre_xy": [
      213.505,
@@ -3105,16 +2795,16 @@
     },
     {
      "pin": 2,
-     "net": "GND",
+     "net": "ROUTER_REQ",
      "kind": "signal",
-     "max_current_a": 0.1,
-     "note": "not wired for the RUTC50: its DI references the supply ground of -WD9 at the router socket, so -WG36 needs one core (X19.1 to the router DI)",
-     "signal": "GND"
+     "max_current_a": 0.005,
+     "note": "pulled to M by the RUTC50 output (socket pin 4, open collector 30 V 0.3 A); 47k to 3V3, 4.7k, clamp, SMBJ33CA",
+     "signal": "Restart request"
     }
    ],
    "page_group": "Computers and signals",
    "status": "used",
-   "use": "Alarm output to the digital input of the router -TF1: open = alarm, or the board is dead"
+   "use": "Alarm to the router (open = alarm, or the board is dead) and a restart request from it: works while the control PC hangs"
   }
  ],
  "nets": [
@@ -3123,10 +2813,10 @@
    "class": "PWR_IN",
    "pins": 12,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC2, branch senses",
+    "Analog inputs: rails, PROFET current sense, branch senses",
     "Branch fuses, status LEDs and power outputs",
     "Power inputs 24 V (X01) and 12 V (X02)",
-    "12 V switch: camera and spare 12 V"
+    "12 V switch: camera with the spare 12 V output, control PC"
    ],
    "connects": [
     "U2.4",
@@ -3137,15 +2827,15 @@
     "TP2.1",
     "U24.15",
     "C501.1",
+    "R508.1",
     "F06.1",
     "F07.1",
-    "F13.1",
     "R903.1"
    ],
-   "description": "12 V after Q2: L4 plane region; UP (F13), camera and spare 12 V (U24), spare fans (F06-F07)"
+   "description": "12 V after Q2: L4 plane region; control PC, camera and spare 12 V (U24), PC fans (F06-F07)"
   },
   {
-   "net": "+12V_CAM1",
+   "net": "+12V_CAM",
    "class": "BR_3A",
    "pins": 4,
    "sheets": [
@@ -3159,48 +2849,19 @@
    ]
   },
   {
-   "net": "+12V_CAM1_SW",
-   "class": "BR_3A",
-   "pins": 5,
+   "net": "+12V_CAM_SW",
+   "class": "BR_5A",
+   "pins": 6,
    "sheets": [
     "Branch fuses, status LEDs and power outputs",
-    "12 V switch: camera and spare 12 V"
+    "12 V switch: camera with the spare 12 V output, control PC"
    ],
    "connects": [
     "U24.12",
     "U24.13",
     "U24.14",
     "C503.1",
-    "F14.1"
-   ]
-  },
-  {
-   "net": "+12V_CAM2",
-   "class": "BR_3A",
-   "pins": 4,
-   "sheets": [
-    "Branch fuses, status LEDs and power outputs"
-   ],
-   "connects": [
-    "F15.2",
-    "D32.1",
-    "R611.1",
-    "X13.1"
-   ]
-  },
-  {
-   "net": "+12V_CAM2_SW",
-   "class": "BR_3A",
-   "pins": 5,
-   "sheets": [
-    "Branch fuses, status LEDs and power outputs",
-    "12 V switch: camera and spare 12 V"
-   ],
-   "connects": [
-    "U24.8",
-    "U24.9",
-    "U24.10",
-    "C504.1",
+    "F14.1",
     "F15.1"
    ]
   },
@@ -3228,7 +2889,7 @@
    "class": "BR_1A",
    "pins": 4,
    "sheets": [
-    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
+    "PC fans X20, X22 (12 V); booster fan X21 (24 V)",
     "Branch fuses, status LEDs and power outputs"
    ],
    "connects": [
@@ -3243,7 +2904,7 @@
    "class": "BR_1A",
    "pins": 4,
    "sheets": [
-    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
+    "PC fans X20, X22 (12 V); booster fan X21 (24 V)",
     "Branch fuses, status LEDs and power outputs"
    ],
    "connects": [
@@ -3268,11 +2929,25 @@
    "description": "12 V from -TB2 at X02, before the common mode choke L5"
   },
   {
+   "net": "+12V_SPARE",
+   "class": "BR_3A",
+   "pins": 4,
+   "sheets": [
+    "Branch fuses, status LEDs and power outputs"
+   ],
+   "connects": [
+    "F15.2",
+    "D32.1",
+    "R611.1",
+    "X13.1"
+   ]
+  },
+  {
    "net": "+12V_UP",
    "class": "BR_5A",
    "pins": 5,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC2, branch senses",
+    "Analog inputs: rails, PROFET current sense, branch senses",
     "Branch fuses, status LEDs and power outputs"
    ],
    "connects": [
@@ -3284,11 +2959,27 @@
    ]
   },
   {
+   "net": "+12V_UP_SW",
+   "class": "BR_5A",
+   "pins": 5,
+   "sheets": [
+    "Branch fuses, status LEDs and power outputs",
+    "12 V switch: camera with the spare 12 V output, control PC"
+   ],
+   "connects": [
+    "U24.8",
+    "U24.9",
+    "U24.10",
+    "C504.1",
+    "F13.1"
+   ]
+  },
+  {
    "net": "+24V",
    "class": "PWR_IN",
    "pins": 14,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC2, branch senses",
+    "Analog inputs: rails, PROFET current sense, branch senses",
     "Logic supply 5 V and 3.3 V",
     "Branch fuses, status LEDs and power outputs",
     "Power inputs 24 V (X01) and 12 V (X02)",
@@ -3314,12 +3005,12 @@
   {
    "net": "+24V_DI",
    "class": "BR_05A",
-   "pins": 10,
+   "pins": 14,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC2, branch senses",
-    "Cross-link to -KF5 (optional) and J4 to the UP reset header",
-    "Digital inputs DI1-DI5 (IEC 61131-2 type 1/3)",
-    "Branch fuses, status LEDs and power outputs"
+    "Analog inputs: rails, PROFET current sense, branch senses",
+    "Digital inputs DI1-DI4 (IEC 61131-2 type 1/3)",
+    "Branch fuses, status LEDs and power outputs",
+    "Remote restart: relays in the coil circuits of the drive and climate unit contactors (X18)"
    ],
    "connects": [
     "F12.2",
@@ -3330,8 +3021,11 @@
     "X31.1",
     "X32.1",
     "X33.1",
-    "X34.1",
-    "X36.1"
+    "K1.2",
+    "D64.1",
+    "R1401.1",
+    "K2.2",
+    "... 2 more"
    ]
   },
   {
@@ -3358,7 +3052,7 @@
    "class": "BR_8A",
    "pins": 4,
    "sheets": [
-    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
+    "PC fans X20, X22 (12 V); booster fan X21 (24 V)",
     "Branch fuses, status LEDs and power outputs"
    ],
    "connects": [
@@ -3418,9 +3112,9 @@
    "class": "BR_2A",
    "pins": 7,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC2, branch senses",
-    "Modem alarm output X19",
-    "Branch fuses, status LEDs and power outputs"
+    "Analog inputs: rails, PROFET current sense, branch senses",
+    "Branch fuses, status LEDs and power outputs",
+    "Router signals X19: alarm output, restart request input"
    ],
    "connects": [
     "F04.2",
@@ -3453,8 +3147,8 @@
    "class": "BR_1A",
    "pins": 6,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC2, branch senses",
-    "CAN bus to the sensor boards in the tower (X49)",
+    "Analog inputs: rails, PROFET current sense, branch senses",
+    "CAN bus to the sensor boards in the box and the tower (X49)",
     "Branch fuses, status LEDs and power outputs",
     "RS-485 bus 3: energy meter -PG1, climate unit -EC1"
    ],
@@ -3488,7 +3182,7 @@
    "class": "BR_2A",
    "pins": 5,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC2, branch senses",
+    "Analog inputs: rails, PROFET current sense, branch senses",
     "Branch fuses, status LEDs and power outputs"
    ],
    "connects": [
@@ -3516,39 +3210,20 @@
    ]
   },
   {
-   "net": "3V3_PRB",
-   "class": "SUPPLY",
-   "pins": 8,
-   "sheets": [
-    "Board T/RH sensor U43 and the spare I2C port X47"
-   ],
-   "connects": [
-    "Q26.3",
-    "C1001.1",
-    "C1002.1",
-    "TP31.1",
-    "R1002.2",
-    "R1004.2",
-    "X47.1",
-    "U45.5"
-   ],
-   "description": "3.3 V of the spare I2C port X47, switched with the sensor supply (Q26)"
-  },
-  {
    "net": "3V3_SYS",
    "class": "SUPPLY",
-   "pins": 54,
+   "pins": 41,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC2, branch senses",
-    "CAN bus to the sensor boards in the tower (X49)",
-    "Cross-link to -KF5 (optional) and J4 to the UP reset header",
-    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
-    "Digital inputs DI1-DI5 (IEC 61131-2 type 1/3)",
+    "Analog inputs: rails, PROFET current sense, branch senses",
+    "CAN bus to the sensor boards in the box and the tower (X49)",
+    "PC fans X20, X22 (12 V); booster fan X21 (24 V)",
+    "Digital inputs DI1-DI4 (IEC 61131-2 type 1/3)",
     "Logic supply 5 V and 3.3 V",
     "Board controller STM32G0B1RET6",
+    "Router signals X19: alarm output, restart request input",
     "RS-485 bus 3: energy meter -PG1, climate unit -EC1",
-    "Board T/RH sensor U43 and the spare I2C port X47",
-    "Link to -KF1 UP Squared TWL: J1 socket on CN8, UART, reset and recovery requests"
+    "Link to -KF1 UP Squared TWL: J1 socket on CN8, UART, reset and recovery requests",
+    "J4: reset and power button of the UP"
    ],
    "connects": [
     "U4.2",
@@ -3563,9 +3238,9 @@
     "C702.1",
     "C703.1",
     "J5.1",
-    "... 42 more"
+    "... 29 more"
    ],
-   "description": "XC6206 output: MCU, isolator logic side, sensors, pull-ups"
+   "description": "XC6206 output: MCU, isolator logic side, pull-ups"
   },
   {
    "net": "3V3_UP",
@@ -3588,8 +3263,8 @@
    "class": "SUPPLY",
    "pins": 18,
    "sheets": [
-    "CAN bus to the sensor boards in the tower (X49)",
-    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
+    "CAN bus to the sensor boards in the box and the tower (X49)",
+    "PC fans X20, X22 (12 V); booster fan X21 (24 V)",
     "Logic supply 5 V and 3.3 V",
     "RS-485 bus 3: energy meter -PG1, climate unit -EC1"
    ],
@@ -3619,7 +3294,7 @@
    ],
    "connects": [
     "SW3.6",
-    "R1205.1"
+    "R1105.1"
    ]
   },
   {
@@ -3631,7 +3306,7 @@
    ],
    "connects": [
     "SW3.7",
-    "R1204.1"
+    "R1104.1"
    ]
   },
   {
@@ -3639,7 +3314,7 @@
    "class": "LOGIC",
    "pins": 5,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC2, branch senses",
+    "Analog inputs: rails, PROFET current sense, branch senses",
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
@@ -3655,7 +3330,7 @@
    "class": "LOGIC",
    "pins": 5,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC2, branch senses",
+    "Analog inputs: rails, PROFET current sense, branch senses",
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
@@ -3671,7 +3346,7 @@
    "class": "Default",
    "pins": 5,
    "sheets": [
-    "CAN bus to the sensor boards in the tower (X49)"
+    "CAN bus to the sensor boards in the box and the tower (X49)"
    ],
    "connects": [
     "L6.4",
@@ -3686,7 +3361,7 @@
    "class": "Default",
    "pins": 2,
    "sheets": [
-    "CAN bus to the sensor boards in the tower (X49)"
+    "CAN bus to the sensor boards in the box and the tower (X49)"
    ],
    "connects": [
     "U56.7",
@@ -3698,7 +3373,7 @@
    "class": "Default",
    "pins": 5,
    "sheets": [
-    "CAN bus to the sensor boards in the tower (X49)"
+    "CAN bus to the sensor boards in the box and the tower (X49)"
    ],
    "connects": [
     "L6.3",
@@ -3713,7 +3388,7 @@
    "class": "Default",
    "pins": 2,
    "sheets": [
-    "CAN bus to the sensor boards in the tower (X49)"
+    "CAN bus to the sensor boards in the box and the tower (X49)"
    ],
    "connects": [
     "U56.6",
@@ -3725,7 +3400,7 @@
    "class": "LOGIC",
    "pins": 2,
    "sheets": [
-    "CAN bus to the sensor boards in the tower (X49)",
+    "CAN bus to the sensor boards in the box and the tower (X49)",
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
@@ -3738,7 +3413,7 @@
    "class": "Default",
    "pins": 5,
    "sheets": [
-    "CAN bus to the sensor boards in the tower (X49)"
+    "CAN bus to the sensor boards in the box and the tower (X49)"
    ],
    "connects": [
     "R401.2",
@@ -3753,7 +3428,7 @@
    "class": "LOGIC",
    "pins": 2,
    "sheets": [
-    "CAN bus to the sensor boards in the tower (X49)",
+    "CAN bus to the sensor boards in the box and the tower (X49)",
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
@@ -3792,7 +3467,7 @@
    "class": "Default",
    "pins": 4,
    "sheets": [
-    "CAN bus to the sensor boards in the tower (X49)",
+    "CAN bus to the sensor boards in the box and the tower (X49)",
     "Mechanical: mounting holes to CHASSIS, UP standoffs, fiducials"
    ],
    "connects": [
@@ -3825,8 +3500,8 @@
     "RS-485 bus 3: energy meter -PG1, climate unit -EC1"
    ],
    "connects": [
-    "C1201.1",
-    "R1206.1",
+    "C1101.1",
+    "R1106.1",
     "X42.5",
     "H5.1",
     "C1605.1"
@@ -3892,12 +3567,26 @@
    "description": "plated mounting hole H9 on the mounting plate (CHASSIS, one net per hole: the plate joins them); RF bond to GND by 4.7 nF 1 kV"
   },
   {
+   "net": "CLIMATE_OFF_DRV",
+   "class": "LOGIC",
+   "pins": 3,
+   "sheets": [
+    "Board controller STM32G0B1RET6",
+    "Remote restart: relays in the coil circuits of the drive and climate unit contactors (X18)"
+   ],
+   "connects": [
+    "U10.56",
+    "R716.1",
+    "Q32.1"
+   ]
+  },
+  {
    "net": "DEN",
    "class": "LOGIC",
    "pins": 5,
    "sheets": [
     "Board controller STM32G0B1RET6",
-    "12 V switch: camera and spare 12 V",
+    "12 V switch: camera with the spare 12 V output, control PC",
     "24 V switches: -KF5, dehumidifier, network, sensor supply"
    ],
    "connects": [
@@ -3905,7 +3594,7 @@
     "R311.1",
     "R504.1",
     "U10.2",
-    "R710.1"
+    "R709.1"
    ]
   },
   {
@@ -3913,11 +3602,11 @@
    "class": "FIELD",
    "pins": 3,
    "sheets": [
-    "Digital inputs DI1-DI5 (IEC 61131-2 type 1/3)"
+    "Digital inputs DI1-DI4 (IEC 61131-2 type 1/3)"
    ],
    "connects": [
     "D23.1",
-    "R1301.1",
+    "R1201.1",
     "X30.2"
    ]
   },
@@ -3926,11 +3615,11 @@
    "class": "FIELD",
    "pins": 2,
    "sheets": [
-    "Digital inputs DI1-DI5 (IEC 61131-2 type 1/3)"
+    "Digital inputs DI1-DI4 (IEC 61131-2 type 1/3)"
    ],
    "connects": [
     "U50.15",
-    "R1302.2"
+    "R1202.2"
    ]
   },
   {
@@ -3938,7 +3627,7 @@
    "class": "LOGIC",
    "pins": 2,
    "sheets": [
-    "Digital inputs DI1-DI5 (IEC 61131-2 type 1/3)",
+    "Digital inputs DI1-DI4 (IEC 61131-2 type 1/3)",
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
@@ -3951,12 +3640,12 @@
    "class": "FIELD",
    "pins": 3,
    "sheets": [
-    "Digital inputs DI1-DI5 (IEC 61131-2 type 1/3)"
+    "Digital inputs DI1-DI4 (IEC 61131-2 type 1/3)"
    ],
    "connects": [
     "U50.16",
-    "R1301.2",
-    "R1302.1"
+    "R1201.2",
+    "R1202.1"
    ]
   },
   {
@@ -3964,11 +3653,11 @@
    "class": "FIELD",
    "pins": 3,
    "sheets": [
-    "Digital inputs DI1-DI5 (IEC 61131-2 type 1/3)"
+    "Digital inputs DI1-DI4 (IEC 61131-2 type 1/3)"
    ],
    "connects": [
     "D24.1",
-    "R1303.1",
+    "R1203.1",
     "X31.2"
    ]
   },
@@ -3977,11 +3666,11 @@
    "class": "FIELD",
    "pins": 2,
    "sheets": [
-    "Digital inputs DI1-DI5 (IEC 61131-2 type 1/3)"
+    "Digital inputs DI1-DI4 (IEC 61131-2 type 1/3)"
    ],
    "connects": [
     "U50.10",
-    "R1304.2"
+    "R1204.2"
    ]
   },
   {
@@ -3989,7 +3678,7 @@
    "class": "LOGIC",
    "pins": 2,
    "sheets": [
-    "Digital inputs DI1-DI5 (IEC 61131-2 type 1/3)",
+    "Digital inputs DI1-DI4 (IEC 61131-2 type 1/3)",
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
@@ -4002,12 +3691,12 @@
    "class": "FIELD",
    "pins": 3,
    "sheets": [
-    "Digital inputs DI1-DI5 (IEC 61131-2 type 1/3)"
+    "Digital inputs DI1-DI4 (IEC 61131-2 type 1/3)"
    ],
    "connects": [
     "U50.11",
-    "R1303.2",
-    "R1304.1"
+    "R1203.2",
+    "R1204.1"
    ]
   },
   {
@@ -4015,11 +3704,11 @@
    "class": "FIELD",
    "pins": 3,
    "sheets": [
-    "Digital inputs DI1-DI5 (IEC 61131-2 type 1/3)"
+    "Digital inputs DI1-DI4 (IEC 61131-2 type 1/3)"
    ],
    "connects": [
     "D25.1",
-    "R1305.1",
+    "R1205.1",
     "X32.2"
    ]
   },
@@ -4028,11 +3717,11 @@
    "class": "FIELD",
    "pins": 2,
    "sheets": [
-    "Digital inputs DI1-DI5 (IEC 61131-2 type 1/3)"
+    "Digital inputs DI1-DI4 (IEC 61131-2 type 1/3)"
    ],
    "connects": [
     "U51.15",
-    "R1306.2"
+    "R1206.2"
    ]
   },
   {
@@ -4040,7 +3729,7 @@
    "class": "LOGIC",
    "pins": 2,
    "sheets": [
-    "Digital inputs DI1-DI5 (IEC 61131-2 type 1/3)",
+    "Digital inputs DI1-DI4 (IEC 61131-2 type 1/3)",
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
@@ -4053,12 +3742,12 @@
    "class": "FIELD",
    "pins": 3,
    "sheets": [
-    "Digital inputs DI1-DI5 (IEC 61131-2 type 1/3)"
+    "Digital inputs DI1-DI4 (IEC 61131-2 type 1/3)"
    ],
    "connects": [
     "U51.16",
-    "R1305.2",
-    "R1306.1"
+    "R1205.2",
+    "R1206.1"
    ]
   },
   {
@@ -4066,11 +3755,11 @@
    "class": "FIELD",
    "pins": 3,
    "sheets": [
-    "Digital inputs DI1-DI5 (IEC 61131-2 type 1/3)"
+    "Digital inputs DI1-DI4 (IEC 61131-2 type 1/3)"
    ],
    "connects": [
     "D26.1",
-    "R1307.1",
+    "R1207.1",
     "X33.2"
    ]
   },
@@ -4079,11 +3768,11 @@
    "class": "FIELD",
    "pins": 2,
    "sheets": [
-    "Digital inputs DI1-DI5 (IEC 61131-2 type 1/3)"
+    "Digital inputs DI1-DI4 (IEC 61131-2 type 1/3)"
    ],
    "connects": [
     "U51.10",
-    "R1308.2"
+    "R1208.2"
    ]
   },
   {
@@ -4091,7 +3780,7 @@
    "class": "LOGIC",
    "pins": 2,
    "sheets": [
-    "Digital inputs DI1-DI5 (IEC 61131-2 type 1/3)",
+    "Digital inputs DI1-DI4 (IEC 61131-2 type 1/3)",
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
@@ -4104,63 +3793,26 @@
    "class": "FIELD",
    "pins": 3,
    "sheets": [
-    "Digital inputs DI1-DI5 (IEC 61131-2 type 1/3)"
+    "Digital inputs DI1-DI4 (IEC 61131-2 type 1/3)"
    ],
    "connects": [
     "U51.11",
-    "R1307.2",
-    "R1308.1"
+    "R1207.2",
+    "R1208.1"
    ]
   },
   {
-   "net": "DI5",
-   "class": "FIELD",
-   "pins": 3,
-   "sheets": [
-    "Digital inputs DI1-DI5 (IEC 61131-2 type 1/3)"
-   ],
-   "connects": [
-    "D27.1",
-    "R1309.1",
-    "X34.2"
-   ]
-  },
-  {
-   "net": "DI5_I",
-   "class": "FIELD",
-   "pins": 2,
-   "sheets": [
-    "Digital inputs DI1-DI5 (IEC 61131-2 type 1/3)"
-   ],
-   "connects": [
-    "U52.7",
-    "R1310.2"
-   ]
-  },
-  {
-   "net": "DI5_L",
+   "net": "DRIVE_OFF_DRV",
    "class": "LOGIC",
-   "pins": 2,
-   "sheets": [
-    "Digital inputs DI1-DI5 (IEC 61131-2 type 1/3)",
-    "Board controller STM32G0B1RET6"
-   ],
-   "connects": [
-    "U10.56",
-    "U52.3"
-   ]
-  },
-  {
-   "net": "DI5_S",
-   "class": "FIELD",
    "pins": 3,
    "sheets": [
-    "Digital inputs DI1-DI5 (IEC 61131-2 type 1/3)"
+    "Board controller STM32G0B1RET6",
+    "Remote restart: relays in the coil circuits of the drive and climate unit contactors (X18)"
    ],
    "connects": [
-    "U52.8",
-    "R1309.2",
-    "R1310.1"
+    "U10.53",
+    "R715.1",
+    "Q31.1"
    ]
   },
   {
@@ -4169,7 +3821,7 @@
    "pins": 5,
    "sheets": [
     "Board controller STM32G0B1RET6",
-    "12 V switch: camera and spare 12 V",
+    "12 V switch: camera with the spare 12 V output, control PC",
     "24 V switches: -KF5, dehumidifier, network, sensor supply"
    ],
    "connects": [
@@ -4177,7 +3829,7 @@
     "R312.1",
     "R505.1",
     "U10.14",
-    "R711.1"
+    "R710.1"
    ]
   },
   {
@@ -4185,7 +3837,7 @@
    "class": "LOGIC",
    "pins": 3,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC2, branch senses",
+    "Analog inputs: rails, PROFET current sense, branch senses",
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
@@ -4199,11 +3851,11 @@
    "class": "Default",
    "pins": 4,
    "sheets": [
-    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)"
+    "PC fans X20, X22 (12 V); booster fan X21 (24 V)"
    ],
    "connects": [
-    "R1102.2",
-    "R1103.1",
+    "R1002.2",
+    "R1003.1",
     "X20.4",
     "U48.3"
    ]
@@ -4213,11 +3865,11 @@
    "class": "Default",
    "pins": 2,
    "sheets": [
-    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)"
+    "PC fans X20, X22 (12 V); booster fan X21 (24 V)"
    ],
    "connects": [
     "Q10.3",
-    "R1102.1"
+    "R1002.1"
    ]
   },
   {
@@ -4225,13 +3877,13 @@
    "class": "LOGIC",
    "pins": 3,
    "sheets": [
-    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
+    "PC fans X20, X22 (12 V); booster fan X21 (24 V)",
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
     "U10.38",
-    "R712.1",
-    "R1101.1"
+    "R711.1",
+    "R1001.1"
    ]
   },
   {
@@ -4239,10 +3891,10 @@
    "class": "LOGIC",
    "pins": 2,
    "sheets": [
-    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)"
+    "PC fans X20, X22 (12 V); booster fan X21 (24 V)"
    ],
    "connects": [
-    "R1101.2",
+    "R1001.2",
     "Q10.1"
    ]
   },
@@ -4251,10 +3903,10 @@
    "class": "Default",
    "pins": 3,
    "sheets": [
-    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)"
+    "PC fans X20, X22 (12 V); booster fan X21 (24 V)"
    ],
    "connects": [
-    "R1104.1",
+    "R1004.1",
     "X20.3",
     "U48.1"
    ]
@@ -4264,13 +3916,13 @@
    "class": "LOGIC",
    "pins": 4,
    "sheets": [
-    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
+    "PC fans X20, X22 (12 V); booster fan X21 (24 V)",
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
     "U10.36",
-    "R1104.2",
-    "R1105.1",
+    "R1004.2",
+    "R1005.1",
     "D50.3"
    ]
   },
@@ -4279,11 +3931,11 @@
    "class": "Default",
    "pins": 4,
    "sheets": [
-    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)"
+    "PC fans X20, X22 (12 V); booster fan X21 (24 V)"
    ],
    "connects": [
-    "R1107.2",
-    "R1108.1",
+    "R1007.2",
+    "R1008.1",
     "X22.4",
     "U48.6"
    ]
@@ -4293,11 +3945,11 @@
    "class": "Default",
    "pins": 2,
    "sheets": [
-    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)"
+    "PC fans X20, X22 (12 V); booster fan X21 (24 V)"
    ],
    "connects": [
     "Q11.3",
-    "R1107.1"
+    "R1007.1"
    ]
   },
   {
@@ -4305,13 +3957,13 @@
    "class": "LOGIC",
    "pins": 3,
    "sheets": [
-    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
+    "PC fans X20, X22 (12 V); booster fan X21 (24 V)",
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
     "U10.39",
-    "R713.1",
-    "R1106.1"
+    "R712.1",
+    "R1006.1"
    ]
   },
   {
@@ -4319,10 +3971,10 @@
    "class": "LOGIC",
    "pins": 2,
    "sheets": [
-    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)"
+    "PC fans X20, X22 (12 V); booster fan X21 (24 V)"
    ],
    "connects": [
-    "R1106.2",
+    "R1006.2",
     "Q11.1"
    ]
   },
@@ -4331,10 +3983,10 @@
    "class": "Default",
    "pins": 3,
    "sheets": [
-    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)"
+    "PC fans X20, X22 (12 V); booster fan X21 (24 V)"
    ],
    "connects": [
-    "R1109.1",
+    "R1009.1",
     "X22.3",
     "U48.4"
    ]
@@ -4344,13 +3996,13 @@
    "class": "LOGIC",
    "pins": 4,
    "sheets": [
-    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
+    "PC fans X20, X22 (12 V); booster fan X21 (24 V)",
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
     "U10.49",
-    "R1109.2",
-    "R1110.1",
+    "R1009.2",
+    "R1010.1",
     "D51.3"
    ]
   },
@@ -4359,10 +4011,10 @@
    "class": "Default",
    "pins": 3,
    "sheets": [
-    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)"
+    "PC fans X20, X22 (12 V); booster fan X21 (24 V)"
    ],
    "connects": [
-    "R1112.2",
+    "R1012.2",
     "X21.4",
     "U49.3"
    ]
@@ -4372,11 +4024,11 @@
    "class": "Default",
    "pins": 2,
    "sheets": [
-    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)"
+    "PC fans X20, X22 (12 V); booster fan X21 (24 V)"
    ],
    "connects": [
     "Q12.3",
-    "R1112.1"
+    "R1012.1"
    ]
   },
   {
@@ -4384,13 +4036,13 @@
    "class": "LOGIC",
    "pins": 3,
    "sheets": [
-    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
+    "PC fans X20, X22 (12 V); booster fan X21 (24 V)",
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
     "U10.48",
-    "R714.1",
-    "R1111.1"
+    "R713.1",
+    "R1011.1"
    ]
   },
   {
@@ -4398,10 +4050,10 @@
    "class": "LOGIC",
    "pins": 2,
    "sheets": [
-    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)"
+    "PC fans X20, X22 (12 V); booster fan X21 (24 V)"
    ],
    "connects": [
-    "R1111.2",
+    "R1011.2",
     "Q12.1"
    ]
   },
@@ -4410,10 +4062,10 @@
    "class": "Default",
    "pins": 3,
    "sheets": [
-    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)"
+    "PC fans X20, X22 (12 V); booster fan X21 (24 V)"
    ],
    "connects": [
-    "R1113.1",
+    "R1013.1",
     "X21.3",
     "U49.1"
    ]
@@ -4423,37 +4075,37 @@
    "class": "LOGIC",
    "pins": 4,
    "sheets": [
-    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
+    "PC fans X20, X22 (12 V); booster fan X21 (24 V)",
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
     "U10.64",
-    "R1113.2",
-    "R1114.1",
+    "R1013.2",
+    "R1014.1",
     "D52.3"
    ]
   },
   {
    "net": "GND",
    "class": "SUPPLY",
-   "pins": 225,
+   "pins": 204,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC2, branch senses",
-    "CAN bus to the sensor boards in the tower (X49)",
-    "Cross-link to -KF5 (optional) and J4 to the UP reset header",
-    "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
-    "Digital inputs DI1-DI5 (IEC 61131-2 type 1/3)",
+    "Analog inputs: rails, PROFET current sense, branch senses",
+    "CAN bus to the sensor boards in the box and the tower (X49)",
+    "PC fans X20, X22 (12 V); booster fan X21 (24 V)",
+    "Digital inputs DI1-DI4 (IEC 61131-2 type 1/3)",
     "Logic supply 5 V and 3.3 V",
     "Board controller STM32G0B1RET6",
     "Mechanical: mounting holes to CHASSIS, UP standoffs, fiducials",
-    "Modem alarm output X19",
     "Branch fuses, status LEDs and power outputs",
     "Power inputs 24 V (X01) and 12 V (X02)",
+    "Remote restart: relays in the coil circuits of the drive and climate unit contactors (X18)",
+    "Router signals X19: alarm output, restart request input",
     "RS-485 bus 3: energy meter -PG1, climate unit -EC1",
-    "Board T/RH sensor U43 and the spare I2C port X47",
-    "12 V switch: camera and spare 12 V",
+    "12 V switch: camera with the spare 12 V output, control PC",
     "24 V switches: -KF5, dehumidifier, network, sensor supply",
-    "Link to -KF1 UP Squared TWL: J1 socket on CN8, UART, reset and recovery requests"
+    "Link to -KF1 UP Squared TWL: J1 socket on CN8, UART, reset and recovery requests",
+    "J4: reset and power button of the UP"
    ],
    "connects": [
     "L4.3",
@@ -4468,7 +4120,7 @@
     "U2.2",
     "C5.2",
     "C106.2",
-    "... 213 more"
+    "... 192 more"
    ],
    "description": "single PELV 0 V (= M in data.js) of 24 V, 12 V and logic; earthed once off the board at -XD3"
   },
@@ -4528,31 +4180,17 @@
    ]
   },
   {
-   "net": "IN_CAM1",
+   "net": "IN_CAM",
    "class": "LOGIC",
    "pins": 3,
    "sheets": [
     "Board controller STM32G0B1RET6",
-    "12 V switch: camera and spare 12 V"
+    "12 V switch: camera with the spare 12 V output, control PC"
    ],
    "connects": [
     "R502.1",
     "U10.35",
-    "R708.1"
-   ]
-  },
-  {
-   "net": "IN_CAM2",
-   "class": "LOGIC",
-   "pins": 3,
-   "sheets": [
-    "Board controller STM32G0B1RET6",
-    "12 V switch: camera and spare 12 V"
-   ],
-   "connects": [
-    "R503.1",
-    "U10.13",
-    "R709.1"
+    "R707.1"
    ]
   },
   {
@@ -4586,17 +4224,15 @@
   {
    "net": "IN_SENS",
    "class": "LOGIC",
-   "pins": 4,
+   "pins": 3,
    "sheets": [
     "Board controller STM32G0B1RET6",
-    "Board T/RH sensor U43 and the spare I2C port X47",
     "24 V switches: -KF5, dehumidifier, network, sensor supply"
    ],
    "connects": [
     "R309.1",
     "U10.4",
-    "R705.1",
-    "Q25.1"
+    "R705.1"
    ]
   },
   {
@@ -4610,8 +4246,23 @@
    "connects": [
     "R302.1",
     "U10.42",
-    "R707.1"
+    "R708.1"
    ]
+  },
+  {
+   "net": "IN_UP",
+   "class": "LOGIC",
+   "pins": 4,
+   "sheets": [
+    "12 V switch: camera with the spare 12 V output, control PC"
+   ],
+   "connects": [
+    "R503.1",
+    "R508.2",
+    "R509.1",
+    "Q30.3"
+   ],
+   "description": "input of the control PC switch (U24 ch1): held high from +12V, pulled low by Q30 to cut the PC"
   },
   {
    "net": "IS_U20",
@@ -4631,7 +4282,7 @@
    "class": "LOGIC",
    "pins": 4,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC2, branch senses",
+    "Analog inputs: rails, PROFET current sense, branch senses",
     "Board controller STM32G0B1RET6",
     "24 V switches: -KF5, dehumidifier, network, sensor supply"
    ],
@@ -4660,7 +4311,7 @@
    "class": "LOGIC",
    "pins": 4,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC2, branch senses",
+    "Analog inputs: rails, PROFET current sense, branch senses",
     "Board controller STM32G0B1RET6",
     "24 V switches: -KF5, dehumidifier, network, sensor supply"
    ],
@@ -4676,7 +4327,7 @@
    "class": "LOGIC",
    "pins": 3,
    "sheets": [
-    "12 V switch: camera and spare 12 V"
+    "12 V switch: camera with the spare 12 V output, control PC"
    ],
    "connects": [
     "U24.4",
@@ -4689,9 +4340,9 @@
    "class": "LOGIC",
    "pins": 4,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC2, branch senses",
+    "Analog inputs: rails, PROFET current sense, branch senses",
     "Board controller STM32G0B1RET6",
-    "12 V switch: camera and spare 12 V"
+    "12 V switch: camera with the spare 12 V output, control PC"
    ],
    "connects": [
     "R507.2",
@@ -4701,131 +4352,83 @@
    ]
   },
   {
-   "net": "K1_LED_A",
-   "class": "LOGIC",
-   "pins": 2,
-   "sheets": [
-    "Cross-link to -KF5 (optional) and J4 to the UP reset header"
-   ],
-   "connects": [
-    "R1405.2",
-    "K1.1"
-   ]
-  },
-  {
-   "net": "K1_LED_K",
-   "class": "LOGIC",
-   "pins": 2,
-   "sheets": [
-    "Cross-link to -KF5 (optional) and J4 to the UP reset header"
-   ],
-   "connects": [
-    "Q16.3",
-    "K1.2"
-   ]
-  },
-  {
-   "net": "K2_LED_A",
-   "class": "LOGIC",
-   "pins": 2,
-   "sheets": [
-    "Cross-link to -KF5 (optional) and J4 to the UP reset header"
-   ],
-   "connects": [
-    "R1404.2",
-    "K2.1"
-   ]
-  },
-  {
-   "net": "K2_LED_K",
-   "class": "LOGIC",
-   "pins": 2,
-   "sheets": [
-    "Cross-link to -KF5 (optional) and J4 to the UP reset header"
-   ],
-   "connects": [
-    "Q15.3",
-    "K2.2"
-   ]
-  },
-  {
-   "net": "KF5_PB_A",
-   "class": "FIELD",
-   "pins": 2,
-   "sheets": [
-    "Cross-link to -KF5 (optional) and J4 to the UP reset header"
-   ],
-   "connects": [
-    "X36.4",
-    "K1.4"
-   ]
-  },
-  {
-   "net": "KF5_PB_B",
-   "class": "FIELD",
-   "pins": 2,
-   "sheets": [
-    "Cross-link to -KF5 (optional) and J4 to the UP reset header"
-   ],
-   "connects": [
-    "X36.5",
-    "K1.3"
-   ]
-  },
-  {
-   "net": "KF5_PB_DRV",
-   "class": "LOGIC",
-   "pins": 3,
-   "sheets": [
-    "Cross-link to -KF5 (optional) and J4 to the UP reset header",
-    "Board controller STM32G0B1RET6"
-   ],
-   "connects": [
-    "U10.53",
-    "R715.1",
-    "Q16.1"
-   ]
-  },
-  {
-   "net": "KF5_RSTREQ_FGND",
-   "class": "FIELD",
+   "net": "K1_COIL",
+   "class": "BR_05A",
    "pins": 4,
    "sheets": [
-    "Cross-link to -KF5 (optional) and J4 to the UP reset header"
+    "Remote restart: relays in the coil circuits of the drive and climate unit contactors (X18)"
    ],
    "connects": [
-    "X36.3",
-    "D28.2",
-    "U53.6",
-    "JP1.1"
+    "K1.5",
+    "Q31.3",
+    "D64.2",
+    "LED24.1"
    ]
   },
   {
-   "net": "KF5_RSTREQ_IN",
-   "class": "FIELD",
+   "net": "K1_COM",
+   "class": "BR_05A",
    "pins": 3,
    "sheets": [
-    "Cross-link to -KF5 (optional) and J4 to the UP reset header"
+    "Remote restart: relays in the coil circuits of the drive and climate unit contactors (X18)"
    ],
    "connects": [
-    "X36.2",
-    "D28.1",
-    "R1401.1"
+    "K1.1",
+    "D66.1",
+    "X18.1"
    ]
   },
   {
-   "net": "KF5_RSTREQ_L",
-   "class": "LOGIC",
-   "pins": 4,
+   "net": "K1_NC",
+   "class": "BR_05A",
+   "pins": 3,
    "sheets": [
-    "Cross-link to -KF5 (optional) and J4 to the UP reset header",
-    "Board controller STM32G0B1RET6"
+    "Remote restart: relays in the coil circuits of the drive and climate unit contactors (X18)"
    ],
    "connects": [
-    "U10.60",
-    "U53.3",
-    "R1403.1",
-    "Q15.1"
+    "K1.4",
+    "D66.2",
+    "X18.2"
+   ]
+  },
+  {
+   "net": "K2_COIL",
+   "class": "BR_05A",
+   "pins": 4,
+   "sheets": [
+    "Remote restart: relays in the coil circuits of the drive and climate unit contactors (X18)"
+   ],
+   "connects": [
+    "K2.5",
+    "Q32.3",
+    "D65.2",
+    "LED25.1"
+   ]
+  },
+  {
+   "net": "K2_COM",
+   "class": "BR_05A",
+   "pins": 3,
+   "sheets": [
+    "Remote restart: relays in the coil circuits of the drive and climate unit contactors (X18)"
+   ],
+   "connects": [
+    "K2.1",
+    "D67.1",
+    "X18.3"
+   ]
+  },
+  {
+   "net": "K2_NC",
+   "class": "BR_05A",
+   "pins": 3,
+   "sheets": [
+    "Remote restart: relays in the coil circuits of the drive and climate unit contactors (X18)"
+   ],
+   "connects": [
+    "K2.4",
+    "D67.2",
+    "X18.4"
    ]
   },
   {
@@ -4944,7 +4547,7 @@
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
-    "R720.2",
+    "R721.2",
     "LED21.2"
    ]
   },
@@ -4968,7 +4571,7 @@
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
-    "R721.2",
+    "R722.2",
     "LED23.2"
    ]
   },
@@ -4982,6 +4585,30 @@
    "connects": [
     "U10.44",
     "LED23.1"
+   ]
+  },
+  {
+   "net": "LED24_A",
+   "class": "LOGIC",
+   "pins": 2,
+   "sheets": [
+    "Remote restart: relays in the coil circuits of the drive and climate unit contactors (X18)"
+   ],
+   "connects": [
+    "R1401.2",
+    "LED24.2"
+   ]
+  },
+  {
+   "net": "LED25_A",
+   "class": "LOGIC",
+   "pins": 2,
+   "sheets": [
+    "Remote restart: relays in the coil circuits of the drive and climate unit contactors (X18)"
+   ],
+   "connects": [
+    "R1402.2",
+    "LED25.2"
    ]
   },
   {
@@ -5065,7 +4692,7 @@
    ],
    "connects": [
     "U10.59",
-    "R719.1",
+    "R720.1",
     "SW4.4"
    ]
   },
@@ -5157,7 +4784,7 @@
    "class": "Default",
    "pins": 4,
    "sheets": [
-    "Modem alarm output X19"
+    "Router signals X19: alarm output, restart request input"
    ],
    "connects": [
     "R1502.2",
@@ -5172,11 +4799,11 @@
    "pins": 3,
    "sheets": [
     "Board controller STM32G0B1RET6",
-    "Modem alarm output X19"
+    "Router signals X19: alarm output, restart request input"
    ],
    "connects": [
     "U10.61",
-    "R718.1",
+    "R719.1",
     "R1501.1"
    ]
   },
@@ -5185,69 +4812,11 @@
    "class": "LOGIC",
    "pins": 2,
    "sheets": [
-    "Modem alarm output X19"
+    "Router signals X19: alarm output, restart request input"
    ],
    "connects": [
     "R1501.2",
     "Q29.1"
-   ]
-  },
-  {
-   "net": "NTC1",
-   "class": "LOGIC",
-   "pins": 4,
-   "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC2, branch senses"
-   ],
-   "connects": [
-    "R913.2",
-    "R914.1",
-    "X45.1",
-    "U46.1"
-   ]
-  },
-  {
-   "net": "NTC1_ADC",
-   "class": "LOGIC",
-   "pins": 4,
-   "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC2, branch senses",
-    "Board controller STM32G0B1RET6"
-   ],
-   "connects": [
-    "U10.17",
-    "R914.2",
-    "C905.1",
-    "D53.3"
-   ]
-  },
-  {
-   "net": "NTC2",
-   "class": "LOGIC",
-   "pins": 4,
-   "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC2, branch senses"
-   ],
-   "connects": [
-    "R915.2",
-    "R916.1",
-    "X45.3",
-    "U46.3"
-   ]
-  },
-  {
-   "net": "NTC2_ADC",
-   "class": "LOGIC",
-   "pins": 4,
-   "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC2, branch senses",
-    "Board controller STM32G0B1RET6"
-   ],
-   "connects": [
-    "U10.18",
-    "R916.2",
-    "C906.1",
-    "D54.3"
    ]
   },
   {
@@ -5277,70 +4846,16 @@
    ]
   },
   {
-   "net": "PRB2_SCL",
-   "class": "Default",
+   "net": "ROUTER_REQ",
+   "class": "BR_05A",
    "pins": 3,
    "sheets": [
-    "Board T/RH sensor U43 and the spare I2C port X47"
+    "Router signals X19: alarm output, restart request input"
    ],
    "connects": [
-    "R1005.2",
-    "X47.4",
-    "U45.3"
-   ]
-  },
-  {
-   "net": "PRB2_SCL_M",
-   "class": "LOGIC",
-   "pins": 3,
-   "sheets": [
-    "Board controller STM32G0B1RET6",
-    "Board T/RH sensor U43 and the spare I2C port X47"
-   ],
-   "connects": [
-    "U10.57",
-    "R1004.1",
-    "R1005.1"
-   ]
-  },
-  {
-   "net": "PRB2_SDA",
-   "class": "Default",
-   "pins": 3,
-   "sheets": [
-    "Board T/RH sensor U43 and the spare I2C port X47"
-   ],
-   "connects": [
-    "R1003.2",
-    "X47.3",
-    "U45.1"
-   ]
-  },
-  {
-   "net": "PRB2_SDA_M",
-   "class": "LOGIC",
-   "pins": 3,
-   "sheets": [
-    "Board controller STM32G0B1RET6",
-    "Board T/RH sensor U43 and the spare I2C port X47"
-   ],
-   "connects": [
-    "U10.58",
-    "R1002.1",
-    "R1003.1"
-   ]
-  },
-  {
-   "net": "PRB_EN_N",
-   "class": "LOGIC",
-   "pins": 3,
-   "sheets": [
-    "Board T/RH sensor U43 and the spare I2C port X47"
-   ],
-   "connects": [
-    "Q25.3",
-    "Q26.1",
-    "R1001.2"
+    "D28.1",
+    "R1503.1",
+    "X19.2"
    ]
   },
   {
@@ -5351,7 +4866,7 @@
     "RS-485 bus 3: energy meter -PG1, climate unit -EC1"
    ],
    "connects": [
-    "R1201.2",
+    "R1101.2",
     "SW3.1",
     "SW3.3",
     "X42.3",
@@ -5366,7 +4881,7 @@
     "RS-485 bus 3: energy meter -PG1, climate unit -EC1"
    ],
    "connects": [
-    "R1201.1",
+    "R1101.1",
     "U55.7"
    ]
   },
@@ -5378,9 +4893,9 @@
     "RS-485 bus 3: energy meter -PG1, climate unit -EC1"
    ],
    "connects": [
-    "R1202.2",
+    "R1102.2",
     "SW3.2",
-    "R1203.2",
+    "R1103.2",
     "X42.4",
     "D40.2"
    ]
@@ -5393,7 +4908,7 @@
     "RS-485 bus 3: energy meter -PG1, climate unit -EC1"
    ],
    "connects": [
-    "R1202.1",
+    "R1102.1",
     "U55.6"
    ]
   },
@@ -5422,7 +4937,7 @@
    "connects": [
     "U10.41",
     "U55.1",
-    "R1207.1"
+    "R1107.1"
    ]
   },
   {
@@ -5439,57 +4954,21 @@
    ]
   },
   {
-   "net": "RSTREQ_I",
-   "class": "FIELD",
-   "pins": 2,
-   "sheets": [
-    "Cross-link to -KF5 (optional) and J4 to the UP reset header"
-   ],
-   "connects": [
-    "R1402.2",
-    "U53.7"
-   ]
-  },
-  {
-   "net": "RSTREQ_S",
-   "class": "FIELD",
-   "pins": 3,
-   "sheets": [
-    "Cross-link to -KF5 (optional) and J4 to the UP reset header"
-   ],
-   "connects": [
-    "R1401.2",
-    "R1402.1",
-    "U53.8"
-   ]
-  },
-  {
-   "net": "SHT_SCL",
+   "net": "RST_REQ_L",
    "class": "LOGIC",
-   "pins": 3,
+   "pins": 5,
    "sheets": [
     "Board controller STM32G0B1RET6",
-    "Board T/RH sensor U43 and the spare I2C port X47"
+    "Router signals X19: alarm output, restart request input"
    ],
    "connects": [
-    "U10.62",
-    "U43.2",
-    "R1007.1"
-   ]
-  },
-  {
-   "net": "SHT_SDA",
-   "class": "LOGIC",
-   "pins": 3,
-   "sheets": [
-    "Board controller STM32G0B1RET6",
-    "Board T/RH sensor U43 and the spare I2C port X47"
+    "U10.60",
+    "R1503.2",
+    "R1504.1",
+    "C1501.1",
+    "D53.3"
    ],
-   "connects": [
-    "U10.63",
-    "U43.1",
-    "R1006.1"
-   ]
+   "description": "restart request of the router (X19.2), low while its output is on"
   },
   {
    "net": "SWCLK_RECOVERY",
@@ -5526,7 +5005,7 @@
    ],
    "connects": [
     "SW3.8",
-    "R1203.1"
+    "R1103.1"
    ]
   },
   {
@@ -5678,7 +5157,7 @@
    "class": "LOGIC",
    "pins": 2,
    "sheets": [
-    "12 V switch: camera and spare 12 V"
+    "12 V switch: camera with the spare 12 V output, control PC"
    ],
    "connects": [
     "U24.3",
@@ -5690,7 +5169,7 @@
    "class": "LOGIC",
    "pins": 2,
    "sheets": [
-    "12 V switch: camera and spare 12 V"
+    "12 V switch: camera with the spare 12 V output, control PC"
    ],
    "connects": [
     "U24.5",
@@ -5702,7 +5181,7 @@
    "class": "Default",
    "pins": 2,
    "sheets": [
-    "12 V switch: camera and spare 12 V"
+    "12 V switch: camera with the spare 12 V output, control PC"
    ],
    "connects": [
     "U24.1",
@@ -5714,7 +5193,7 @@
    "class": "LOGIC",
    "pins": 2,
    "sheets": [
-    "12 V switch: camera and spare 12 V"
+    "12 V switch: camera with the spare 12 V output, control PC"
    ],
    "connects": [
     "U24.2",
@@ -5726,7 +5205,7 @@
    "class": "LOGIC",
    "pins": 2,
    "sheets": [
-    "12 V switch: camera and spare 12 V"
+    "12 V switch: camera with the spare 12 V output, control PC"
    ],
    "connects": [
     "U24.6",
@@ -5863,11 +5342,25 @@
    ]
   },
   {
+   "net": "UP_OFF_DRV",
+   "class": "LOGIC",
+   "pins": 3,
+   "sheets": [
+    "Board controller STM32G0B1RET6",
+    "12 V switch: camera with the spare 12 V output, control PC"
+   ],
+   "connects": [
+    "Q30.1",
+    "U10.13",
+    "R714.1"
+   ]
+  },
+  {
    "net": "UP_PWRBTN",
    "class": "LOGIC",
    "pins": 4,
    "sheets": [
-    "Cross-link to -KF5 (optional) and J4 to the UP reset header"
+    "J4: reset and power button of the UP"
    ],
    "connects": [
     "J4.3",
@@ -5881,24 +5374,23 @@
    "class": "LOGIC",
    "pins": 3,
    "sheets": [
-    "Cross-link to -KF5 (optional) and J4 to the UP reset header",
-    "Board controller STM32G0B1RET6"
+    "Board controller STM32G0B1RET6",
+    "J4: reset and power button of the UP"
    ],
    "connects": [
     "U10.1",
-    "R717.1",
+    "R718.1",
     "Q28.1"
    ]
   },
   {
    "net": "UP_RESET",
    "class": "LOGIC",
-   "pins": 4,
+   "pins": 3,
    "sheets": [
-    "Cross-link to -KF5 (optional) and J4 to the UP reset header"
+    "J4: reset and power button of the UP"
    ],
    "connects": [
-    "K2.4",
     "J4.1",
     "Q24.3",
     "U54.1"
@@ -5909,12 +5401,12 @@
    "class": "LOGIC",
    "pins": 3,
    "sheets": [
-    "Cross-link to -KF5 (optional) and J4 to the UP reset header",
-    "Board controller STM32G0B1RET6"
+    "Board controller STM32G0B1RET6",
+    "J4: reset and power button of the UP"
    ],
    "connects": [
     "U10.5",
-    "R716.1",
+    "R717.1",
     "Q24.1"
    ]
   },
@@ -5949,7 +5441,7 @@
    "class": "LOGIC",
    "pins": 4,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC2, branch senses",
+    "Analog inputs: rails, PROFET current sense, branch senses",
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
@@ -5964,7 +5456,7 @@
    "class": "LOGIC",
    "pins": 4,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC2, branch senses",
+    "Analog inputs: rails, PROFET current sense, branch senses",
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
@@ -6007,19 +5499,16 @@
   {
    "net": "VREF_2V5",
    "class": "LOGIC",
-   "pins": 5,
+   "pins": 3,
    "sheets": [
-    "Analog inputs: rails, PROFET current sense, NTC1-NTC2, branch senses",
     "Board controller STM32G0B1RET6"
    ],
    "connects": [
     "U10.7",
     "C704.1",
-    "C705.1",
-    "R913.1",
-    "R915.1"
+    "C705.1"
    ],
-   "description": "MCU VREFBUF 2.5 V: ADC reference and NTC divider supply"
+   "description": "MCU VREFBUF 2.5 V: ADC reference"
   }
  ],
  "circuit_blocks": [
@@ -6505,7 +5994,7 @@
    "mpn": "TJA1051T/3/1J",
    "lcsc": "C38695",
    "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
-   "sheet": "CAN bus to the sensor boards in the tower (X49)",
+   "sheet": "CAN bus to the sensor boards in the box and the tower (X49)",
    "function": "Transceiver",
    "fit": "standard",
    "pins": [
@@ -6548,7 +6037,7 @@
    "mpn": "ACT45B-510-2P-TL003",
    "lcsc": "C76584",
    "footprint": "kf2:L_CommonModeChoke_TDK_ACT45B",
-   "sheet": "CAN bus to the sensor boards in the tower (X49)",
+   "sheet": "CAN bus to the sensor boards in the box and the tower (X49)",
    "function": "common mode choke 51 uH, 200 mA, 50 V",
    "fit": "standard",
    "pins": [
@@ -6575,7 +6064,7 @@
    "mpn": "NUP2105LT1G",
    "lcsc": "C2976509",
    "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "sheet": "CAN bus to the sensor boards in the tower (X49)",
+   "sheet": "CAN bus to the sensor boards in the box and the tower (X49)",
    "function": "Connector and TVS",
    "fit": "standard",
    "pins": [
@@ -6598,7 +6087,7 @@
    "mpn": "BTT6030-2ERA",
    "lcsc": "C534865",
    "footprint": "Package_SO:Infineon_PG-TSDSO-14-22",
-   "sheet": "12 V switch: camera and spare 12 V",
+   "sheet": "12 V switch: camera with the spare 12 V output, control PC",
    "function": "U24 BTT6030-2ERA",
    "fit": "standard",
    "pins": [
@@ -6628,31 +6117,54 @@
     },
     {
      "pin": "8",
-     "net": "+12V_CAM2_SW"
+     "net": "+12V_UP_SW"
     },
     {
      "pin": "9",
-     "net": "+12V_CAM2_SW"
+     "net": "+12V_UP_SW"
     },
     {
      "pin": "10",
-     "net": "+12V_CAM2_SW"
+     "net": "+12V_UP_SW"
     },
     {
      "pin": "12",
-     "net": "+12V_CAM1_SW"
+     "net": "+12V_CAM_SW"
     },
     {
      "pin": "13",
-     "net": "+12V_CAM1_SW"
+     "net": "+12V_CAM_SW"
     },
     {
      "pin": "14",
-     "net": "+12V_CAM1_SW"
+     "net": "+12V_CAM_SW"
     },
     {
      "pin": "15",
      "net": "+12V"
+    }
+   ]
+  },
+  {
+   "ref": "Q30",
+   "mpn": "2N7002",
+   "lcsc": "C8545",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "sheet": "12 V switch: camera with the spare 12 V output, control PC",
+   "function": "Cut of the control PC supply",
+   "fit": "standard",
+   "pins": [
+    {
+     "pin": "1",
+     "net": "UP_OFF_DRV"
+    },
+    {
+     "pin": "2",
+     "net": "GND"
+    },
+    {
+     "pin": "3",
+     "net": "IN_UP"
     }
    ]
   },
@@ -6928,7 +6440,7 @@
    "lcsc": "C151168",
    "footprint": "Fuse:Fuse_1812_4532Metric",
    "sheet": "Branch fuses, status LEDs and power outputs",
-   "function": "B12 F12 PTC 0.5A to X30-X34, X36",
+   "function": "B12 F12 PTC 0.5A to X30-X33",
    "fit": "standard",
    "pins": [
     {
@@ -6947,7 +6459,7 @@
    "lcsc": "C83325",
    "footprint": "Diode_SMD:D_SMB",
    "sheet": "Branch fuses, status LEDs and power outputs",
-   "function": "B12 F12 PTC 0.5A to X30-X34, X36",
+   "function": "B12 F12 PTC 0.5A to X30-X33",
    "fit": "standard",
    "pins": [
     {
@@ -6971,7 +6483,7 @@
    "pins": [
     {
      "pin": "1",
-     "net": "+12V"
+     "net": "+12V_UP_SW"
     },
     {
      "pin": "2",
@@ -7009,11 +6521,11 @@
    "pins": [
     {
      "pin": "1",
-     "net": "+12V_CAM1_SW"
+     "net": "+12V_CAM_SW"
     },
     {
      "pin": "2",
-     "net": "+12V_CAM1"
+     "net": "+12V_CAM"
     }
    ]
   },
@@ -7028,7 +6540,7 @@
    "pins": [
     {
      "pin": "1",
-     "net": "+12V_CAM1"
+     "net": "+12V_CAM"
     },
     {
      "pin": "2",
@@ -7047,11 +6559,11 @@
    "pins": [
     {
      "pin": "1",
-     "net": "+12V_CAM2_SW"
+     "net": "+12V_CAM_SW"
     },
     {
      "pin": "2",
-     "net": "+12V_CAM2"
+     "net": "+12V_SPARE"
     }
    ]
   },
@@ -7066,7 +6578,7 @@
    "pins": [
     {
      "pin": "1",
-     "net": "+12V_CAM2"
+     "net": "+12V_SPARE"
     },
     {
      "pin": "2",
@@ -7133,7 +6645,7 @@
     },
     {
      "pin": "13",
-     "net": "IN_CAM2"
+     "net": "UP_OFF_DRV"
     },
     {
      "pin": "14",
@@ -7146,14 +6658,6 @@
     {
      "pin": "16",
      "net": "HEARTBEAT_M"
-    },
-    {
-     "pin": "17",
-     "net": "NTC1_ADC"
-    },
-    {
-     "pin": "18",
-     "net": "NTC2_ADC"
     },
     {
      "pin": "19",
@@ -7201,7 +6705,7 @@
     },
     {
      "pin": "35",
-     "net": "IN_CAM1"
+     "net": "IN_CAM"
     },
     {
      "pin": "36",
@@ -7273,7 +6777,7 @@
     },
     {
      "pin": "53",
-     "net": "KF5_PB_DRV"
+     "net": "DRIVE_OFF_DRV"
     },
     {
      "pin": "54",
@@ -7285,15 +6789,7 @@
     },
     {
      "pin": "56",
-     "net": "DI5_L"
-    },
-    {
-     "pin": "57",
-     "net": "PRB2_SCL_M"
-    },
-    {
-     "pin": "58",
-     "net": "PRB2_SDA_M"
+     "net": "CLIMATE_OFF_DRV"
     },
     {
      "pin": "59",
@@ -7301,19 +6797,11 @@
     },
     {
      "pin": "60",
-     "net": "KF5_RSTREQ_L"
+     "net": "RST_REQ_L"
     },
     {
      "pin": "61",
      "net": "MODEM_OK_DRV"
-    },
-    {
-     "pin": "62",
-     "net": "SHT_SCL"
-    },
-    {
-     "pin": "63",
-     "net": "SHT_SDA"
     },
     {
      "pin": "64",
@@ -7368,7 +6856,7 @@
    "mpn": "BAT54S,215",
    "lcsc": "C47546",
    "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "sheet": "Analog inputs: rails, PROFET current sense, NTC1-NTC2, branch senses",
+   "sheet": "Analog inputs: rails, PROFET current sense, branch senses",
    "function": "Current sense clamps",
    "fit": "standard",
    "pins": [
@@ -7391,7 +6879,7 @@
    "mpn": "BAT54S,215",
    "lcsc": "C47546",
    "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "sheet": "Analog inputs: rails, PROFET current sense, NTC1-NTC2, branch senses",
+   "sheet": "Analog inputs: rails, PROFET current sense, branch senses",
    "function": "Current sense clamps",
    "fit": "standard",
    "pins": [
@@ -7414,7 +6902,7 @@
    "mpn": "BAT54S,215",
    "lcsc": "C47546",
    "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "sheet": "Analog inputs: rails, PROFET current sense, NTC1-NTC2, branch senses",
+   "sheet": "Analog inputs: rails, PROFET current sense, branch senses",
    "function": "Current sense clamps",
    "fit": "standard",
    "pins": [
@@ -7433,184 +6921,11 @@
    ]
   },
   {
-   "ref": "D53",
-   "mpn": "BAT54S,215",
-   "lcsc": "C47546",
-   "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "sheet": "Analog inputs: rails, PROFET current sense, NTC1-NTC2, branch senses",
-   "function": "NTC1",
-   "fit": "standard",
-   "pins": [
-    {
-     "pin": "1",
-     "net": "GND"
-    },
-    {
-     "pin": "2",
-     "net": "3V3_SYS"
-    },
-    {
-     "pin": "3",
-     "net": "NTC1_ADC"
-    }
-   ]
-  },
-  {
-   "ref": "D54",
-   "mpn": "BAT54S,215",
-   "lcsc": "C47546",
-   "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "sheet": "Analog inputs: rails, PROFET current sense, NTC1-NTC2, branch senses",
-   "function": "NTC2",
-   "fit": "standard",
-   "pins": [
-    {
-     "pin": "1",
-     "net": "GND"
-    },
-    {
-     "pin": "2",
-     "net": "3V3_SYS"
-    },
-    {
-     "pin": "3",
-     "net": "NTC2_ADC"
-    }
-   ]
-  },
-  {
-   "ref": "U46",
-   "mpn": "SRV05-4",
-   "lcsc": "C85364",
-   "footprint": "Package_TO_SOT_SMD:SOT-23-6",
-   "sheet": "Analog inputs: rails, PROFET current sense, NTC1-NTC2, branch senses",
-   "function": "NTC connector and ESD",
-   "fit": "standard",
-   "pins": [
-    {
-     "pin": "1",
-     "net": "NTC1"
-    },
-    {
-     "pin": "2",
-     "net": "GND"
-    },
-    {
-     "pin": "3",
-     "net": "NTC2"
-    },
-    {
-     "pin": "5",
-     "net": "3V3_SYS"
-    }
-   ]
-  },
-  {
-   "ref": "Q25",
-   "mpn": "2N7002",
-   "lcsc": "C8545",
-   "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "sheet": "Board T/RH sensor U43 and the spare I2C port X47",
-   "function": "Probe supply 3V3_PRB",
-   "fit": "standard",
-   "pins": [
-    {
-     "pin": "1",
-     "net": "IN_SENS"
-    },
-    {
-     "pin": "2",
-     "net": "GND"
-    },
-    {
-     "pin": "3",
-     "net": "PRB_EN_N"
-    }
-   ]
-  },
-  {
-   "ref": "Q26",
-   "mpn": "AO3401A",
-   "lcsc": "C15127",
-   "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "sheet": "Board T/RH sensor U43 and the spare I2C port X47",
-   "function": "Probe supply 3V3_PRB",
-   "fit": "standard",
-   "pins": [
-    {
-     "pin": "1",
-     "net": "PRB_EN_N"
-    },
-    {
-     "pin": "2",
-     "net": "3V3_SYS"
-    },
-    {
-     "pin": "3",
-     "net": "3V3_PRB"
-    }
-   ]
-  },
-  {
-   "ref": "U45",
-   "mpn": "SRV05-4",
-   "lcsc": "C85364",
-   "footprint": "Package_TO_SOT_SMD:SOT-23-6",
-   "sheet": "Board T/RH sensor U43 and the spare I2C port X47",
-   "function": "Spare I2C port X47",
-   "fit": "standard",
-   "pins": [
-    {
-     "pin": "1",
-     "net": "PRB2_SDA"
-    },
-    {
-     "pin": "2",
-     "net": "GND"
-    },
-    {
-     "pin": "3",
-     "net": "PRB2_SCL"
-    },
-    {
-     "pin": "5",
-     "net": "3V3_PRB"
-    }
-   ]
-  },
-  {
-   "ref": "U43",
-   "mpn": "SHT40-AD1F-R2",
-   "lcsc": "C7461846",
-   "footprint": "Sensor_Humidity:Sensirion_DFN-4_1.5x1.5mm_P0.8mm_SHT4x_NoCentralPad",
-   "sheet": "Board T/RH sensor U43 and the spare I2C port X47",
-   "function": "U43 board T/RH",
-   "fit": "standard",
-   "pins": [
-    {
-     "pin": "1",
-     "net": "SHT_SDA"
-    },
-    {
-     "pin": "2",
-     "net": "SHT_SCL"
-    },
-    {
-     "pin": "3",
-     "net": "3V3_SYS"
-    },
-    {
-     "pin": "4",
-     "net": "GND"
-    }
-   ]
-  },
-  {
    "ref": "Q10",
    "mpn": "2N7002",
    "lcsc": "C8545",
    "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "sheet": "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
+   "sheet": "PC fans X20, X22 (12 V); booster fan X21 (24 V)",
    "function": "Fan 1",
    "fit": "standard",
    "pins": [
@@ -7633,7 +6948,7 @@
    "mpn": "BAT54S,215",
    "lcsc": "C47546",
    "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "sheet": "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
+   "sheet": "PC fans X20, X22 (12 V); booster fan X21 (24 V)",
    "function": "Fan 1",
    "fit": "standard",
    "pins": [
@@ -7656,7 +6971,7 @@
    "mpn": "2N7002",
    "lcsc": "C8545",
    "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "sheet": "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
+   "sheet": "PC fans X20, X22 (12 V); booster fan X21 (24 V)",
    "function": "Fan 2",
    "fit": "standard",
    "pins": [
@@ -7679,7 +6994,7 @@
    "mpn": "BAT54S,215",
    "lcsc": "C47546",
    "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "sheet": "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
+   "sheet": "PC fans X20, X22 (12 V); booster fan X21 (24 V)",
    "function": "Fan 2",
    "fit": "standard",
    "pins": [
@@ -7702,7 +7017,7 @@
    "mpn": "2N7002",
    "lcsc": "C8545",
    "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "sheet": "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
+   "sheet": "PC fans X20, X22 (12 V); booster fan X21 (24 V)",
    "function": "Fan 3",
    "fit": "standard",
    "pins": [
@@ -7725,7 +7040,7 @@
    "mpn": "BAT54S,215",
    "lcsc": "C47546",
    "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "sheet": "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
+   "sheet": "PC fans X20, X22 (12 V); booster fan X21 (24 V)",
    "function": "Fan 3",
    "fit": "standard",
    "pins": [
@@ -7748,7 +7063,7 @@
    "mpn": "SRV05-4",
    "lcsc": "C85364",
    "footprint": "Package_TO_SOT_SMD:SOT-23-6",
-   "sheet": "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
+   "sheet": "PC fans X20, X22 (12 V); booster fan X21 (24 V)",
    "function": "Fan ESD",
    "fit": "standard",
    "pins": [
@@ -7783,7 +7098,7 @@
    "mpn": "SRV05-4",
    "lcsc": "C85364",
    "footprint": "Package_TO_SOT_SMD:SOT-23-6",
-   "sheet": "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
+   "sheet": "PC fans X20, X22 (12 V); booster fan X21 (24 V)",
    "function": "Fan ESD",
    "fit": "standard",
    "pins": [
@@ -7911,7 +7226,7 @@
    "mpn": "ISO1212DBQR",
    "lcsc": "C2859667",
    "footprint": "Package_SO:SSOP-16_3.9x4.9mm_P0.635mm",
-   "sheet": "Digital inputs DI1-DI5 (IEC 61131-2 type 1/3)",
+   "sheet": "Digital inputs DI1-DI4 (IEC 61131-2 type 1/3)",
    "function": "U50 DI1 DI2",
    "fit": "standard",
    "pins": [
@@ -7970,7 +7285,7 @@
    "mpn": "SMBJ33CA",
    "lcsc": "C83325",
    "footprint": "Diode_SMD:D_SMB",
-   "sheet": "Digital inputs DI1-DI5 (IEC 61131-2 type 1/3)",
+   "sheet": "Digital inputs DI1-DI4 (IEC 61131-2 type 1/3)",
    "function": "U50 DI1 DI2",
    "fit": "standard",
    "pins": [
@@ -7989,7 +7304,7 @@
    "mpn": "SMBJ33CA",
    "lcsc": "C83325",
    "footprint": "Diode_SMD:D_SMB",
-   "sheet": "Digital inputs DI1-DI5 (IEC 61131-2 type 1/3)",
+   "sheet": "Digital inputs DI1-DI4 (IEC 61131-2 type 1/3)",
    "function": "U50 DI1 DI2",
    "fit": "standard",
    "pins": [
@@ -8008,7 +7323,7 @@
    "mpn": "ISO1212DBQR",
    "lcsc": "C2859667",
    "footprint": "Package_SO:SSOP-16_3.9x4.9mm_P0.635mm",
-   "sheet": "Digital inputs DI1-DI5 (IEC 61131-2 type 1/3)",
+   "sheet": "Digital inputs DI1-DI4 (IEC 61131-2 type 1/3)",
    "function": "U51 DI3 DI4",
    "fit": "standard",
    "pins": [
@@ -8067,7 +7382,7 @@
    "mpn": "SMBJ33CA",
    "lcsc": "C83325",
    "footprint": "Diode_SMD:D_SMB",
-   "sheet": "Digital inputs DI1-DI5 (IEC 61131-2 type 1/3)",
+   "sheet": "Digital inputs DI1-DI4 (IEC 61131-2 type 1/3)",
    "function": "U51 DI3 DI4",
    "fit": "standard",
    "pins": [
@@ -8086,7 +7401,7 @@
    "mpn": "SMBJ33CA",
    "lcsc": "C83325",
    "footprint": "Diode_SMD:D_SMB",
-   "sheet": "Digital inputs DI1-DI5 (IEC 61131-2 type 1/3)",
+   "sheet": "Digital inputs DI1-DI4 (IEC 61131-2 type 1/3)",
    "function": "U51 DI3 DI4",
    "fit": "standard",
    "pins": [
@@ -8101,197 +7416,12 @@
    ]
   },
   {
-   "ref": "U52",
-   "mpn": "ISO1211DR",
-   "lcsc": "C2674102",
-   "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
-   "sheet": "Digital inputs DI1-DI5 (IEC 61131-2 type 1/3)",
-   "function": "U52 DI5",
-   "fit": "standard",
-   "pins": [
-    {
-     "pin": "1",
-     "net": "3V3_SYS"
-    },
-    {
-     "pin": "2",
-     "net": "3V3_SYS"
-    },
-    {
-     "pin": "3",
-     "net": "DI5_L"
-    },
-    {
-     "pin": "4",
-     "net": "GND"
-    },
-    {
-     "pin": "6",
-     "net": "GND"
-    },
-    {
-     "pin": "7",
-     "net": "DI5_I"
-    },
-    {
-     "pin": "8",
-     "net": "DI5_S"
-    }
-   ]
-  },
-  {
-   "ref": "D27",
-   "mpn": "SMBJ33CA",
-   "lcsc": "C83325",
-   "footprint": "Diode_SMD:D_SMB",
-   "sheet": "Digital inputs DI1-DI5 (IEC 61131-2 type 1/3)",
-   "function": "U52 DI5",
-   "fit": "standard",
-   "pins": [
-    {
-     "pin": "1",
-     "net": "DI5"
-    },
-    {
-     "pin": "2",
-     "net": "GND"
-    }
-   ]
-  },
-  {
-   "ref": "D28",
-   "mpn": "SMBJ33CA",
-   "lcsc": "C83325",
-   "footprint": "Diode_SMD:D_SMB",
-   "sheet": "Cross-link to -KF5 (optional) and J4 to the UP reset header",
-   "function": "-KF5 reset request",
-   "fit": "optional (-KF5 cross-link)",
-   "pins": [
-    {
-     "pin": "1",
-     "net": "KF5_RSTREQ_IN"
-    },
-    {
-     "pin": "2",
-     "net": "KF5_RSTREQ_FGND"
-    }
-   ]
-  },
-  {
-   "ref": "U53",
-   "mpn": "ISO1211DR",
-   "lcsc": "C2674102",
-   "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
-   "sheet": "Cross-link to -KF5 (optional) and J4 to the UP reset header",
-   "function": "-KF5 reset request",
-   "fit": "optional (-KF5 cross-link)",
-   "pins": [
-    {
-     "pin": "1",
-     "net": "3V3_SYS"
-    },
-    {
-     "pin": "2",
-     "net": "3V3_SYS"
-    },
-    {
-     "pin": "3",
-     "net": "KF5_RSTREQ_L"
-    },
-    {
-     "pin": "4",
-     "net": "GND"
-    },
-    {
-     "pin": "6",
-     "net": "KF5_RSTREQ_FGND"
-    },
-    {
-     "pin": "7",
-     "net": "RSTREQ_I"
-    },
-    {
-     "pin": "8",
-     "net": "RSTREQ_S"
-    }
-   ]
-  },
-  {
-   "ref": "JP1",
-   "mpn": "closed",
-   "lcsc": "",
-   "footprint": "Jumper:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm",
-   "sheet": "Cross-link to -KF5 (optional) and J4 to the UP reset header",
-   "function": "-KF5 reset request",
-   "fit": "standard",
-   "pins": [
-    {
-     "pin": "1",
-     "net": "KF5_RSTREQ_FGND"
-    },
-    {
-     "pin": "2",
-     "net": "GND"
-    }
-   ]
-  },
-  {
-   "ref": "Q15",
-   "mpn": "2N7002",
-   "lcsc": "C8545",
-   "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "sheet": "Cross-link to -KF5 (optional) and J4 to the UP reset header",
-   "function": "-KF5 reset request",
-   "fit": "optional (-KF5 cross-link)",
-   "pins": [
-    {
-     "pin": "1",
-     "net": "KF5_RSTREQ_L"
-    },
-    {
-     "pin": "2",
-     "net": "GND"
-    },
-    {
-     "pin": "3",
-     "net": "K2_LED_K"
-    }
-   ]
-  },
-  {
-   "ref": "K2",
-   "mpn": "AQY212GS",
-   "lcsc": "C719745",
-   "footprint": "kf2:Panasonic_SOP-4_GS",
-   "sheet": "Cross-link to -KF5 (optional) and J4 to the UP reset header",
-   "function": "-KF5 reset request",
-   "fit": "optional (-KF5 cross-link)",
-   "pins": [
-    {
-     "pin": "1",
-     "net": "K2_LED_A"
-    },
-    {
-     "pin": "2",
-     "net": "K2_LED_K"
-    },
-    {
-     "pin": "3",
-     "net": "GND"
-    },
-    {
-     "pin": "4",
-     "net": "UP_RESET"
-    }
-   ]
-  },
-  {
    "ref": "Q24",
    "mpn": "2N7002",
    "lcsc": "C8545",
    "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "sheet": "Cross-link to -KF5 (optional) and J4 to the UP reset header",
-   "function": "-KF5 reset request",
+   "sheet": "J4: reset and power button of the UP",
+   "function": "J4 to UP CN17",
    "fit": "standard",
    "pins": [
     {
@@ -8313,8 +7443,8 @@
    "mpn": "2N7002",
    "lcsc": "C8545",
    "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "sheet": "Cross-link to -KF5 (optional) and J4 to the UP reset header",
-   "function": "-KF5 reset request",
+   "sheet": "J4: reset and power button of the UP",
+   "function": "J4 to UP CN17",
    "fit": "standard",
    "pins": [
     {
@@ -8336,8 +7466,8 @@
    "mpn": "SRV05-4",
    "lcsc": "C85364",
    "footprint": "Package_TO_SOT_SMD:SOT-23-6",
-   "sheet": "Cross-link to -KF5 (optional) and J4 to the UP reset header",
-   "function": "-KF5 reset request",
+   "sheet": "J4: reset and power button of the UP",
+   "function": "J4 to UP CN17",
    "fit": "standard",
    "pins": [
     {
@@ -8359,17 +7489,44 @@
    ]
   },
   {
-   "ref": "Q16",
-   "mpn": "2N7002",
-   "lcsc": "C8545",
-   "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "sheet": "Cross-link to -KF5 (optional) and J4 to the UP reset header",
-   "function": "-KF5 power button",
-   "fit": "optional (-KF5 cross-link)",
+   "ref": "K1",
+   "mpn": "SRD-24VDC-SL-C",
+   "lcsc": "C15840",
+   "footprint": "Relay_THT:Relay_SPDT_SANYOU_SRD_Series_Form_C",
+   "sheet": "Remote restart: relays in the coil circuits of the drive and climate unit contactors (X18)",
+   "function": "opens the coil circuit of the drive contactor -QA1",
+   "fit": "standard",
    "pins": [
     {
      "pin": "1",
-     "net": "KF5_PB_DRV"
+     "net": "K1_COM"
+    },
+    {
+     "pin": "2",
+     "net": "+24V_DI"
+    },
+    {
+     "pin": "4",
+     "net": "K1_NC"
+    },
+    {
+     "pin": "5",
+     "net": "K1_COIL"
+    }
+   ]
+  },
+  {
+   "ref": "Q31",
+   "mpn": "2N7002",
+   "lcsc": "C8545",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "sheet": "Remote restart: relays in the coil circuits of the drive and climate unit contactors (X18)",
+   "function": "K1: drive contactor -QA1",
+   "fit": "standard",
+   "pins": [
+    {
+     "pin": "1",
+     "net": "DRIVE_OFF_DRV"
     },
     {
      "pin": "2",
@@ -8377,34 +7534,133 @@
     },
     {
      "pin": "3",
-     "net": "K1_LED_K"
+     "net": "K1_COIL"
     }
    ]
   },
   {
-   "ref": "K1",
-   "mpn": "AQY212GS",
-   "lcsc": "C719745",
-   "footprint": "kf2:Panasonic_SOP-4_GS",
-   "sheet": "Cross-link to -KF5 (optional) and J4 to the UP reset header",
-   "function": "-KF5 power button",
-   "fit": "optional (-KF5 cross-link)",
+   "ref": "D64",
+   "mpn": "1N4148W",
+   "lcsc": "C81598",
+   "footprint": "Diode_SMD:D_SOD-123",
+   "sheet": "Remote restart: relays in the coil circuits of the drive and climate unit contactors (X18)",
+   "function": "free-wheel diode",
+   "fit": "standard",
    "pins": [
     {
      "pin": "1",
-     "net": "K1_LED_A"
+     "net": "+24V_DI"
     },
     {
      "pin": "2",
-     "net": "K1_LED_K"
+     "net": "K1_COIL"
+    }
+   ]
+  },
+  {
+   "ref": "D66",
+   "mpn": "SMBJ33CA",
+   "lcsc": "C83325",
+   "footprint": "Diode_SMD:D_SMB",
+   "sheet": "Remote restart: relays in the coil circuits of the drive and climate unit contactors (X18)",
+   "function": "K1: drive contactor -QA1",
+   "fit": "standard",
+   "pins": [
+    {
+     "pin": "1",
+     "net": "K1_COM"
     },
     {
-     "pin": "3",
-     "net": "KF5_PB_B"
+     "pin": "2",
+     "net": "K1_NC"
+    }
+   ]
+  },
+  {
+   "ref": "K2",
+   "mpn": "SRD-24VDC-SL-C",
+   "lcsc": "C15840",
+   "footprint": "Relay_THT:Relay_SPDT_SANYOU_SRD_Series_Form_C",
+   "sheet": "Remote restart: relays in the coil circuits of the drive and climate unit contactors (X18)",
+   "function": "opens the coil circuit of the climate unit contactor -QA2",
+   "fit": "standard",
+   "pins": [
+    {
+     "pin": "1",
+     "net": "K2_COM"
+    },
+    {
+     "pin": "2",
+     "net": "+24V_DI"
     },
     {
      "pin": "4",
-     "net": "KF5_PB_A"
+     "net": "K2_NC"
+    },
+    {
+     "pin": "5",
+     "net": "K2_COIL"
+    }
+   ]
+  },
+  {
+   "ref": "Q32",
+   "mpn": "2N7002",
+   "lcsc": "C8545",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "sheet": "Remote restart: relays in the coil circuits of the drive and climate unit contactors (X18)",
+   "function": "K2: climate unit contactor -QA2",
+   "fit": "standard",
+   "pins": [
+    {
+     "pin": "1",
+     "net": "CLIMATE_OFF_DRV"
+    },
+    {
+     "pin": "2",
+     "net": "GND"
+    },
+    {
+     "pin": "3",
+     "net": "K2_COIL"
+    }
+   ]
+  },
+  {
+   "ref": "D65",
+   "mpn": "1N4148W",
+   "lcsc": "C81598",
+   "footprint": "Diode_SMD:D_SOD-123",
+   "sheet": "Remote restart: relays in the coil circuits of the drive and climate unit contactors (X18)",
+   "function": "free-wheel diode",
+   "fit": "standard",
+   "pins": [
+    {
+     "pin": "1",
+     "net": "+24V_DI"
+    },
+    {
+     "pin": "2",
+     "net": "K2_COIL"
+    }
+   ]
+  },
+  {
+   "ref": "D67",
+   "mpn": "SMBJ33CA",
+   "lcsc": "C83325",
+   "footprint": "Diode_SMD:D_SMB",
+   "sheet": "Remote restart: relays in the coil circuits of the drive and climate unit contactors (X18)",
+   "function": "K2: climate unit contactor -QA2",
+   "fit": "standard",
+   "pins": [
+    {
+     "pin": "1",
+     "net": "K2_COM"
+    },
+    {
+     "pin": "2",
+     "net": "K2_NC"
     }
    ]
   },
@@ -8413,8 +7669,8 @@
    "mpn": "2N7002",
    "lcsc": "C8545",
    "footprint": "Package_TO_SOT_SMD:SOT-23",
-   "sheet": "Modem alarm output X19",
-   "function": "Modem alarm",
+   "sheet": "Router signals X19: alarm output, restart request input",
+   "function": "Alarm output",
    "fit": "standard",
    "pins": [
     {
@@ -8436,8 +7692,8 @@
    "mpn": "SMBJ33CA",
    "lcsc": "C83325",
    "footprint": "Diode_SMD:D_SMB",
-   "sheet": "Modem alarm output X19",
-   "function": "Modem alarm",
+   "sheet": "Router signals X19: alarm output, restart request input",
+   "function": "Alarm output",
    "fit": "standard",
    "pins": [
     {
@@ -8447,6 +7703,48 @@
     {
      "pin": "2",
      "net": "GND"
+    }
+   ]
+  },
+  {
+   "ref": "D28",
+   "mpn": "SMBJ33CA",
+   "lcsc": "C83325",
+   "footprint": "Diode_SMD:D_SMB",
+   "sheet": "Router signals X19: alarm output, restart request input",
+   "function": "Restart request input",
+   "fit": "standard",
+   "pins": [
+    {
+     "pin": "1",
+     "net": "ROUTER_REQ"
+    },
+    {
+     "pin": "2",
+     "net": "GND"
+    }
+   ]
+  },
+  {
+   "ref": "D53",
+   "mpn": "BAT54S,215",
+   "lcsc": "C47546",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "sheet": "Router signals X19: alarm output, restart request input",
+   "function": "Restart request input",
+   "fit": "standard",
+   "pins": [
+    {
+     "pin": "1",
+     "net": "GND"
+    },
+    {
+     "pin": "2",
+     "net": "3V3_SYS"
+    },
+    {
+     "pin": "3",
+     "net": "RST_REQ_L"
     }
    ]
   }
@@ -8742,8 +8040,8 @@
   {
    "id": "B03",
    "rail": "24V",
-   "kind": "switched_default_off",
-   "default_at_board_reset": "off",
+   "kind": "switched_default_on",
+   "default_at_board_reset": "on",
    "connector": "X12",
    "load": "-KF5 ASRock iEP-6020E (12-36 V input)",
    "fuse": {
@@ -8851,7 +8149,7 @@
    "kind": "switched_default_on",
    "default_at_board_reset": "on",
    "connector": "X49.1, X42.1",
-   "load": "sensor supply: the sensor boards in the tower (X49), reserve on bus 3 (X42); the 3.3 V of X47 is switched with it",
+   "load": "sensor supply: the three sensor boards (X49), reserve on bus 3 (X42)",
    "fuse": {
     "ref": "F05",
     "rating": "PTC 0.5A",
@@ -8898,7 +8196,7 @@
     "max": 5
    },
    "est_current_max_a": 0.21,
-   "basis": "two sensor boards, about 0.5 W each (ESTIMATE, not designed yet)",
+   "basis": "three sensor boards at about 0.5 W each, 1.5 W at most with their pressure sensors (ESTIMATE from the parts)",
    "status_led": "green LED after the fuse or PTC: lit = branch powered",
    "sense": "BR_SENSE_A ladder, 100k (PC4 ADC), U21 ch0 current sense and the LED"
   },
@@ -9109,8 +8407,8 @@
    "rail": "24V",
    "kind": "fuse_only",
    "default_at_board_reset": "on",
-   "connector": "X30-X34, X36",
-   "load": "24 V for the field inputs: door contacts, leak sensor, climate alarm contact, -QA1 mirror contact",
+   "connector": "X30-X33",
+   "load": "24 V for the field inputs (climate alarm contact, box door contact, leak sensor, spare) and the coils of the relays K1 and K2 (15 mA each)",
    "fuse": {
     "ref": "F12",
     "rating": "PTC 0.5A",
@@ -9139,8 +8437,8 @@
     "hold_a_23c": 0.5,
     "trip_a_23c": 1.0,
     "hold_a_45c": 0.42,
-    "load_at_45c_pct": 14,
-    "drop_v_at_max": 0.06,
+    "load_at_45c_pct": 21,
+    "drop_v_at_max": 0.09,
     "tripped_residual_v_max": 1.9,
     "datasheet": "Littelfuse 1812L series: 1812L050/30 Ihold 0.50 A / Itrip 1.00 A at 20 C, 30 V, 100 A, R1max 1.0 ohm; derating 0.44 A at 40 C, 0.40 A at 50 C; UL E183209, TUV R50119118",
     "reason": "field input wiring (door contacts, leak sensor); recovers by itself",
@@ -9150,20 +8448,20 @@
    "conductor": "0.75 mm2",
    "est_power_w": {
     "typ": 0.5,
-    "max": 1.5
+    "max": 2.2
    },
-   "est_current_max_a": 0.06,
-   "basis": "ISO121x inputs about 2.2-2.5 mA each, leak sensor about 0.5 W (open)",
+   "est_current_max_a": 0.09,
+   "basis": "ISO121x inputs about 2.2-2.5 mA each, leak sensor about 0.5 W (open), relay coils 2 x 0.36 W",
    "status_led": "green LED after the fuse or PTC: lit = branch powered",
    "sense": "BR_SENSE_A ladder, 220k (PC4 ADC) and the LED"
   },
   {
    "id": "B13",
    "rail": "12V",
-   "kind": "fuse_only",
+   "kind": "switched_default_on",
    "default_at_board_reset": "on",
    "connector": "X14",
-   "load": "-KF1 UP Squared TWL (12 V DC-in CN20), from X02 (-TB2)",
+   "load": "-KF1 UP Squared TWL (12 V DC-in CN20), from X02 (-TB2); held on by a divider from +12V, cut only by Q30 for a restart",
    "fuse": {
     "ref": "F13",
     "rating": "T5A",
@@ -9191,7 +8489,11 @@
     "kind": "glass",
     "reason": "glass kept: 3.1 A to the UP; a PTC holding that at 45 C (about 4 A at 23 C) drops about 0.2 V and more as it warms, on a 12 V input without a stated tolerance; the T5A drops about 0.04 V"
    },
-   "switch": null,
+   "switch": {
+    "ic": "U24",
+    "mpn": "BTT6030-2ERA",
+    "channel": 1
+   },
    "conductor": "1.5 mm2",
    "est_power_w": {
     "typ": 15,
@@ -9200,13 +8502,13 @@
    "est_current_max_a": 3.08,
    "basis": "UP manual: 15-37 W typical; AAEON PSU accessory 12 V 6 A",
    "status_led": "green LED after the fuse or PTC: lit = branch powered",
-   "sense": "F13_OK (PA15) and the LED"
+   "sense": "F13_OK (PA15), U24 ch1 current sense and the LED"
   },
   {
    "id": "B14",
    "rail": "12V",
-   "kind": "switched_default_off",
-   "default_at_board_reset": "off",
+   "kind": "switched_default_on",
+   "default_at_board_reset": "on",
    "connector": "X10",
    "load": "camera in the tower: 12 V to its dummy battery -TB3 (K&F Concept KF28.0151), cable straight to the board",
    "fuse": {
@@ -9249,15 +8551,15 @@
    "est_current_max_a": 1.25,
    "basis": "ESTIMATE: Sony camera supplied by LH, dummy battery fed at 12 V",
    "status_led": "green LED after the fuse or PTC: lit = branch powered",
-   "sense": "U24 ch0 current sense and the LED"
+   "sense": "U24 ch0 current sense (with B15) and the LED"
   },
   {
    "id": "B15",
    "rail": "12V",
-   "kind": "switched_default_off",
-   "default_at_board_reset": "off",
+   "kind": "switched_default_on",
+   "default_at_board_reset": "on",
    "connector": "X13",
-   "load": "spare 12 V output, for a second camera or another load",
+   "load": "spare 12 V output on the switch channel of the camera, for a second camera",
    "fuse": {
     "ref": "F15",
     "rating": "T3.15A",
@@ -9288,7 +8590,7 @@
    "switch": {
     "ic": "U24",
     "mpn": "BTT6030-2ERA",
-    "channel": 1
+    "channel": 0
    },
    "conductor": "0.75 mm2",
    "est_power_w": {
@@ -9298,7 +8600,7 @@
    "est_current_max_a": 1.25,
    "basis": "reserve",
    "status_led": "green LED after the fuse or PTC: lit = branch powered",
-   "sense": "U24 ch1 current sense and the LED"
+   "sense": "U24 ch0 current sense (with B14) and the LED"
   }
  ],
  "switch_ics": [
@@ -9325,8 +8627,8 @@
    "mpn": "BTT6030-2ERA",
    "rail": "12V (X02, -TB2)",
    "channels": [
-    "ch0 B14 camera",
-    "ch1 B15 spare 12 V"
+    "ch0 B14 camera and B15 spare 12 V",
+    "ch1 B13 control PC"
    ]
   }
  ],
@@ -9353,28 +8655,12 @@
  "wall_feedthroughs": [],
  "sensors": [
   {
-   "id": "C4",
-   "location": "electrical box, on the board (U43) in the top right corner on a slotted tongue",
-   "measures": "T, RH (dew point)",
-   "part": "SHT40-AD1F-R2",
-   "interface": "I2C1 (PB8/PB9), address 0x44",
-   "connector": "on board"
-  },
-  {
-   "id": "NTC1",
-   "location": "box top hot zone near -KF5 / -KF1",
-   "measures": "T",
-   "part": "NTC 10k B3435 probe",
-   "interface": "MCU ADC1_IN0 (PA0)",
-   "connector": "X45.1/2"
-  },
-  {
-   "id": "NTC2",
-   "location": "climate unit cold outlet",
-   "measures": "T",
-   "part": "NTC 10k probe",
-   "interface": "MCU ADC1_IN1 (PA1)",
-   "connector": "X45.3/4"
+   "id": "SENSOR-BOARDS",
+   "location": "box (-KF8), tower body (-KF6), head (-KF7)",
+   "measures": "T, RH, up to three NTC temperatures and a pressure sensor port each",
+   "part": "sensor board SB1 (pcb/sensor/sb1-board.json), three of the same",
+   "interface": "CAN (FDCAN2, PB12/PB13)",
+   "connector": "X49"
   },
   {
    "id": "EC1",
@@ -9383,24 +8669,9 @@
    "part": "Seifert 570801201 (OC 5708-230V)",
    "interface": "Modbus RTU bus 3",
    "connector": "X42"
-  },
-  {
-   "id": "TOWER",
-   "location": "tower: motor space and head",
-   "measures": "T, RH and NTC temperatures (motor, camera, pane)",
-   "part": "sensor boards, not designed yet",
-   "interface": "CAN (FDCAN2, PB12/PB13)",
-   "connector": "X49"
   }
  ],
- "sensor_parts": [
-  {
-   "item": "NTC 10k probes for the box (NTC1 hot zone, NTC2 climate unit outlet)",
-   "qty_per_unit": 2,
-   "status": "not chosen",
-   "unit_price_eur": "2-6 each (estimate)"
-  }
- ],
+ "sensor_parts": [],
  "m12_bus_accessories": [],
  "protection": [
   {
@@ -9417,11 +8688,11 @@
   },
   {
    "where": "each 12 V outgoing branch",
-   "parts": "as 24 V with SMBJ15CA: PTC 1812L050/30 on the fans, glass 5x20 on the UP (B13), the camera (B14) and the spare 12 V output (B15)"
+   "parts": "as 24 V with SMBJ15CA: PTC 1812L050/30 on the fans, glass 5x20 on the control PC (B13), the camera (B14) and the spare 12 V output (B15)"
   },
   {
-   "where": "DI inputs X30-X34, X36",
-   "parts": "SMBJ33CA per input, ISO1212/ISO1211 current limit (2.2-2.5 mA), isolation barrier"
+   "where": "DI inputs X30-X33",
+   "parts": "SMBJ33CA per input, ISO1212 current limit (2.2-2.5 mA), isolation barrier"
   },
   {
    "where": "RS-485 X42",
@@ -9432,16 +8703,16 @@
    "parts": "U56 TJA1051T/3 (CANH and CANL +-58 V DC, so a short to the 24 V core does no harm), NUP2105L TVS, ACT45B common mode choke, split termination, shield to the mounting plate at H3 and to M through 4.7 nF 1 kV"
   },
   {
-   "where": "I2C port X47",
-   "parts": "SRV05-4 on SDA/SCL and 3V3_PRB, 33 ohm series, pull-ups to the switched 3V3_PRB (no back-feeding of an unpowered sensor)"
+   "where": "restart relays X18",
+   "parts": "potential-free NC contacts, SMBJ33CA across each; coils from +24V_DI (F12) with a 1N4148W free-wheel diode"
+  },
+  {
+   "where": "router signals X19",
+   "parts": "SMBJ33CA on both lines; restart request 4.7k in series, 47k pull-up, 100 nF, BAT54S clamp"
   },
   {
    "where": "fan PWM / tach",
    "parts": "PWM: 2N7002 open drain (60 V), 10k in the gate against fast edges, 47 ohm in the line; tach: 1k series, 10k pull-up, BAT54S; SRV05-4 at the headers"
-  },
-  {
-   "where": "NTC X45",
-   "parts": "10k 0.1 % reference to VREF_2V5, 1k series, BAT54S clamp, 100 nF, SRV05-4 at the connector"
   },
   {
    "where": "logic supply",
@@ -9457,7 +8728,7 @@
     "w": 90.0,
     "h": 85.6
    },
-   "what": "under the upside-down -KF1 UP: flat parts only (NTC conditioning, UP link resistors, reset drivers, test points); I/O notch and M.2 window cut out"
+   "what": "under the upside-down -KF1 UP: flat parts only (UP link resistors, reset drivers, test points); I/O notch and M.2 window cut out"
   },
   {
    "ref": "X01 D1 L4 C101 C3 C4 Q1 U1 C1 C103",
@@ -9517,7 +8788,7 @@
     "w": 27.7,
     "h": 10.1
    },
-   "what": "PC 12 V fuse; +12V_UP runs to X14 on the left edge"
+   "what": "PC 12 V fuse behind U24 ch1; +12V_UP runs to X14 on the left edge"
   },
   {
    "ref": "U3 L1 U4 D3 F17",
@@ -9570,34 +8841,14 @@
    "what": "RS-485 bus 3 behind X42 and its sensor supply fuse"
   },
   {
-   "ref": "U50 U51 U52 F12",
+   "ref": "U50 U51 F12",
    "rect": {
     "x": 136.2,
     "y": 81.5,
     "w": 83.2,
     "h": 45.9
    },
-   "what": "isolated inputs behind X30-X34 and the DI supply fuse"
-  },
-  {
-   "ref": "U46 D53 D54",
-   "rect": {
-    "x": 67.0,
-    "y": 111.4,
-    "w": 10.2,
-    "h": 28.8
-   },
-   "what": "NTC inputs under the UP, right of the M.2 window"
-  },
-  {
-   "ref": "Q25 Q26 U45 U43",
-   "rect": {
-    "x": 234.0,
-    "y": 116.5,
-    "w": 19.7,
-    "h": 18.0
-   },
-   "what": "supply and protection of the spare I2C port X47, SHT40 on its slotted island"
+   "what": "isolated inputs behind X30-X33 and the DI supply fuse"
   },
   {
    "ref": "U56 L6 D41",
@@ -9610,27 +8861,7 @@
    "what": "CAN transceiver, choke, termination and TVS behind X49"
   },
   {
-   "ref": "U53 K1 D28",
-   "rect": {
-    "x": 182.1,
-    "y": 15.1,
-    "w": 17.2,
-    "h": 17.6
-   },
-   "what": "-KF5 cross-link behind X36"
-  },
-  {
-   "ref": "Q29 D29",
-   "rect": {
-    "x": 209.6,
-    "y": 15.1,
-    "w": 7.6,
-    "h": 9.0
-   },
-   "what": "modem alarm behind X19"
-  },
-  {
-   "ref": "J4 U54 Q24 Q28 K2",
+   "ref": "J4 U54 Q24 Q28",
    "rect": {
     "x": 11.0,
     "y": 94.5,
@@ -9638,6 +8869,36 @@
     "h": 54.9
    },
    "what": "UP reset and power button: J4 at UP CN17, drivers under the UP"
+  },
+  {
+   "ref": "K1 K2 Q31 Q32 D66 D67",
+   "rect": {
+    "x": 168.0,
+    "y": 11.0,
+    "w": 37.0,
+    "h": 33.0
+   },
+   "what": "restart relays behind X18: contacts toward the header, coil drivers above"
+  },
+  {
+   "ref": "Q29 D29 D28 D53",
+   "rect": {
+    "x": 205.0,
+    "y": 11.0,
+    "w": 17.0,
+    "h": 16.0
+   },
+   "what": "router signals behind X19: alarm output, restart request input"
+  },
+  {
+   "ref": "Q30",
+   "rect": {
+    "x": 198.0,
+    "y": 59.0,
+    "w": 11.0,
+    "h": 6.0
+   },
+   "what": "cut of the control PC: divider that holds U24 ch1 on and the transistor that pulls it low"
   }
  ],
  "fuse_holders_placed": [
@@ -9736,7 +8997,7 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "C3,C4,C6,C7,C404,C405,C1201,C1601,C1602,C1603,C1604,C1605,C1606,C1607,C1608,C1609",
+   "refs": "C3,C4,C6,C7,C404,C405,C1101,C1601,C1602,C1603,C1604,C1605,C1606,C1607,C1608,C1609",
    "qty_per_board": 16,
    "mpn": "CC1206KKX7RCBB472",
    "value": "4.7nF 1kV",
@@ -9749,8 +9010,8 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "C101,C104,C201,C202,C209,C210,C704,C1001",
-   "qty_per_board": 8,
+   "refs": "C101,C104,C201,C202,C209,C210,C704",
+   "qty_per_board": 7,
    "mpn": "CL31B105KBHNNNE",
    "value": "1uF 50V",
    "footprint": "C_1206_3216Metric",
@@ -9762,8 +9023,8 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "C102,C105,C203,C301,C305,C401,C403,C501,C702,C703,C705,C706,C707,C801,C901,C902,C905,C906,C1002,C1003,C1202,C1301,C1302,C1303,C1401",
-   "qty_per_board": 25,
+   "refs": "C102,C105,C203,C301,C305,C401,C403,C501,C702,C703,C705,C706,C707,C801,C901,C902,C1102,C1201,C1202,C1501",
+   "qty_per_board": 20,
    "mpn": "CC0603KRX7R9BB104",
    "value": "100nF 50V",
    "footprint": "C_0603_1608Metric",
@@ -9892,8 +9153,8 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "D12,D13,D14,D17,D20,D21,D23,D24,D25,D26,D27,D28,D29",
-   "qty_per_board": 13,
+   "refs": "D12,D13,D14,D17,D20,D21,D23,D24,D25,D26,D28,D29,D66,D67",
+   "qty_per_board": 14,
    "mpn": "SMBJ33CA",
    "value": "SMBJ33CA",
    "footprint": "D_SMB",
@@ -9931,8 +9192,8 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "D50,D51,D52,D53,D54,D60,D61,D63",
-   "qty_per_board": 8,
+   "refs": "D50,D51,D52,D53,D60,D61,D63",
+   "qty_per_board": 7,
    "mpn": "BAT54S,215",
    "value": "BAT54S",
    "footprint": "SOT-23",
@@ -10061,19 +9322,6 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "K1,K2",
-   "qty_per_board": 2,
-   "mpn": "AQY212GS",
-   "value": "AQY212GS",
-   "footprint": "Panasonic_SOP-4_GS",
-   "lcsc": "C719745",
-   "jlc_class": "extended",
-   "jlc_stock": 1909,
-   "moq": 1,
-   "unit_price_usd_qty1": 1.3402,
-   "checked": "2026-11-23"
-  },
-  {
    "refs": "L1",
    "qty_per_board": 1,
    "mpn": "FNR5040S470MT",
@@ -10100,8 +9348,8 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "LED3,LED4,LED5,LED6,LED7,LED8,LED11,LED12,LED13,LED14,LED15,LED17,LED18,LED19,LED20,LED21,LED23",
-   "qty_per_board": 17,
+   "refs": "LED3,LED4,LED5,LED6,LED7,LED8,LED11,LED12,LED13,LED14,LED15,LED17,LED18,LED19,LED20,LED21,LED23,LED24,LED25",
+   "qty_per_board": 19,
    "mpn": "KT-0603G",
    "value": "green",
    "footprint": "LED_0603_1608Metric",
@@ -10126,7 +9374,7 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "Q10,Q11,Q12,Q15,Q16,Q24,Q25,Q27,Q28,Q29",
+   "refs": "Q10,Q11,Q12,Q24,Q27,Q28,Q29,Q30,Q31,Q32",
    "qty_per_board": 10,
    "mpn": "2N7002",
    "value": "2N7002",
@@ -10139,21 +9387,8 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "Q26",
-   "qty_per_board": 1,
-   "mpn": "AO3401A",
-   "value": "AO3401A",
-   "footprint": "SOT-23",
-   "lcsc": "C15127",
-   "jlc_class": "basic",
-   "jlc_stock": 1147315,
-   "moq": 1,
-   "unit_price_usd_qty1": 0.082,
-   "checked": "2026-11-23"
-  },
-  {
-   "refs": "R101,R205,R207,R302,R303,R304,R305,R309,R310,R311,R312,R502,R503,R504,R505,R601,R602,R603,R606,R607,R608,R703,R704,R705,R706,R707,R708,R709,R710,R711,R719,R806,R902,R904,R912,R1001,R1006,R1007,R1101,R1105,R1106,R1110,R1111,R1114,R1207",
-   "qty_per_board": 45,
+   "refs": "R101,R205,R207,R302,R303,R304,R305,R309,R310,R311,R312,R502,R503,R504,R505,R508,R601,R602,R603,R606,R607,R608,R703,R704,R705,R706,R707,R708,R709,R710,R720,R806,R902,R904,R912,R1001,R1005,R1006,R1010,R1011,R1014,R1107",
+   "qty_per_board": 42,
    "mpn": "0603WAF1002T5E",
    "value": "10k",
    "footprint": "R_0603_1608Metric",
@@ -10165,8 +9400,8 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "R102,R307,R314,R507,R604,R605,R609,R610,R611,R907,R910,R1103,R1108",
-   "qty_per_board": 13,
+   "refs": "R102,R307,R314,R507,R509,R604,R605,R609,R610,R611,R907,R910,R1003,R1008,R1503",
+   "qty_per_board": 15,
    "mpn": "0603WAF4701T5E",
    "value": "4.7k",
    "footprint": "R_0603_1608Metric",
@@ -10178,8 +9413,8 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "R201,R206,R701,R712,R713,R714,R715,R716,R717,R718,R802,R805,R807,R808,R809,R901,R905,R908,R1403",
-   "qty_per_board": 19,
+   "refs": "R201,R206,R701,R711,R712,R713,R714,R715,R716,R717,R718,R719,R802,R805,R807,R808,R809,R901,R905,R908",
+   "qty_per_board": 20,
    "mpn": "0603WAF1003T5E",
    "value": "100k",
    "footprint": "R_0603_1608Metric",
@@ -10230,8 +9465,8 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "R208,R702,R801,R803,R804,R914,R916,R1104,R1109,R1113",
-   "qty_per_board": 10,
+   "refs": "R208,R702,R801,R803,R804,R1004,R1009,R1013",
+   "qty_per_board": 8,
    "mpn": "0603WAF1001T5E",
    "value": "1k",
    "footprint": "R_0603_1608Metric",
@@ -10243,8 +9478,8 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "R209,R720,R721,R1404,R1405",
-   "qty_per_board": 5,
+   "refs": "R209,R721,R722",
+   "qty_per_board": 3,
    "mpn": "0603WAF3300T5E",
    "value": "330",
    "footprint": "R_0603_1608Metric",
@@ -10256,7 +9491,7 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "R301,R308,R501,R1102,R1107,R1112",
+   "refs": "R301,R308,R501,R1002,R1007,R1012",
    "qty_per_board": 6,
    "mpn": "0603WAF470JT5E",
    "value": "47",
@@ -10282,8 +9517,8 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "R903",
-   "qty_per_board": 1,
+   "refs": "R903,R1504",
+   "qty_per_board": 2,
    "mpn": "0603WAF4702T5E",
    "value": "47k",
    "footprint": "R_0603_1608Metric",
@@ -10308,45 +9543,6 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "R913,R915",
-   "qty_per_board": 2,
-   "mpn": "RT0603BRD0710KL",
-   "value": "10k 0.1%",
-   "footprint": "R_0603_1608Metric",
-   "lcsc": "C95204",
-   "jlc_class": "extended",
-   "jlc_stock": 1969488,
-   "moq": 1,
-   "unit_price_usd_qty1": 0.0246,
-   "checked": "2026-11-23"
-  },
-  {
-   "refs": "R1002,R1004",
-   "qty_per_board": 2,
-   "mpn": "0603WAF2201T5E",
-   "value": "2.2k",
-   "footprint": "R_0603_1608Metric",
-   "lcsc": "C4190",
-   "jlc_class": "basic",
-   "jlc_stock": 4048138,
-   "moq": 1,
-   "unit_price_usd_qty1": 0.0018,
-   "checked": "2026-11-23"
-  },
-  {
-   "refs": "R1003,R1005",
-   "qty_per_board": 2,
-   "mpn": "0603WAF330JT5E",
-   "value": "33",
-   "footprint": "R_0603_1608Metric",
-   "lcsc": "C23140",
-   "jlc_class": "basic",
-   "jlc_stock": 3586898,
-   "moq": 1,
-   "unit_price_usd_qty1": 0.002,
-   "checked": "2026-11-23"
-  },
-  {
    "refs": "R1501",
    "qty_per_board": 1,
    "mpn": "0603WAF1000T5E",
@@ -10360,7 +9556,7 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "R1201,R1202",
+   "refs": "R1101,R1102",
    "qty_per_board": 2,
    "mpn": "1206W4F100JT5E",
    "value": "10",
@@ -10373,7 +9569,7 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "R401,R402,R403,R404,R1203",
+   "refs": "R401,R402,R403,R404,R1103",
    "qty_per_board": 5,
    "mpn": "1206W4F1200T5E",
    "value": "120",
@@ -10386,8 +9582,8 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "R1204,R1205,R1302,R1304,R1306,R1308,R1310,R1402",
-   "qty_per_board": 8,
+   "refs": "R1104,R1105,R1202,R1204,R1206,R1208",
+   "qty_per_board": 6,
    "mpn": "0603WAF5600T5E",
    "value": "560",
    "footprint": "R_0603_1608Metric",
@@ -10399,7 +9595,7 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "R1206",
+   "refs": "R1106",
    "qty_per_board": 1,
    "mpn": "1206W4F1004T5E",
    "value": "1M",
@@ -10412,8 +9608,8 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "R1301,R1303,R1305,R1307,R1309,R1401",
-   "qty_per_board": 6,
+   "refs": "R1201,R1203,R1205,R1207",
+   "qty_per_board": 4,
    "mpn": "1206W4F1001T5E",
    "value": "1k",
    "footprint": "R_1206_3216Metric",
@@ -10425,8 +9621,8 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "R1502",
-   "qty_per_board": 1,
+   "refs": "R1401,R1402,R1502",
+   "qty_per_board": 3,
    "mpn": "1206W4F1002T5E",
    "value": "10k",
    "footprint": "R_1206_3216Metric",
@@ -10529,21 +9725,8 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "U43",
-   "qty_per_board": 1,
-   "mpn": "SHT40-AD1F-R2",
-   "value": "SHT40-AD1F-R2",
-   "footprint": "Sensirion_DFN-4_1.5x1.5mm_P0.8mm_SHT4x_NoCentralPad",
-   "lcsc": "C7461846",
-   "jlc_class": "extended",
-   "jlc_stock": 2131,
-   "moq": 4,
-   "unit_price_usd_qty1": 2.4316,
-   "checked": "2026-11-23"
-  },
-  {
-   "refs": "U45,U46,U48,U49,U54",
-   "qty_per_board": 5,
+   "refs": "U48,U49,U54",
+   "qty_per_board": 3,
    "mpn": "SRV05-4",
    "value": "SRV05-4",
    "footprint": "SOT-23-6",
@@ -10568,19 +9751,6 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "U52,U53",
-   "qty_per_board": 2,
-   "mpn": "ISO1211DR",
-   "value": "ISO1211DR",
-   "footprint": "SOIC-8_3.9x4.9mm_P1.27mm",
-   "lcsc": "C2674102",
-   "jlc_class": "extended",
-   "jlc_stock": 1398,
-   "moq": 1,
-   "unit_price_usd_qty1": 1.5693,
-   "checked": "2026-11-23"
-  },
-  {
    "refs": "U55",
    "qty_per_board": 1,
    "mpn": "THVD1450DR",
@@ -10594,125 +9764,8 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "X01",
-   "qty_per_board": 1,
-   "mpn": "2EDGRM-5.08-04P-14-100A(H)",
-   "value": "X01 24V IN",
-   "footprint": "Degson_2EDGRM-5.08_1x04_P5.08mm_Horizontal",
-   "lcsc": "C699485",
-   "jlc_class": "extended",
-   "jlc_stock": 525,
-   "moq": 1,
-   "unit_price_usd_qty1": 0.4844,
-   "checked": "2026-11-23"
-  },
-  {
-   "refs": "X02",
-   "qty_per_board": 1,
-   "mpn": "2EDGRM-5.08-02P-14-100A(H)",
-   "value": "X02 12V IN",
-   "footprint": "Degson_2EDGRM-5.08_1x02_P5.08mm_Horizontal",
-   "lcsc": "C699484",
-   "jlc_class": "extended",
-   "jlc_stock": 977,
-   "moq": 1,
-   "unit_price_usd_qty1": 0.2689,
-   "checked": "2026-11-23"
-  },
-  {
-   "refs": "X10",
-   "qty_per_board": 1,
-   "mpn": "15EDGRM-3.81-02P-14-00A(H)",
-   "value": "X10 CAM1 12V",
-   "footprint": "Degson_15EDGRM-3.81_1x02_P3.81mm_Horizontal",
-   "lcsc": "C507015",
-   "jlc_class": "extended",
-   "jlc_stock": 229,
-   "moq": 1,
-   "unit_price_usd_qty1": 0.2625,
-   "checked": "2026-11-23"
-  },
-  {
-   "refs": "X11",
-   "qty_per_board": 1,
-   "mpn": "2EDGRM-5.08-04P-14-100A(H)",
-   "value": "X11 ROUTER",
-   "footprint": "Degson_2EDGRM-5.08_1x04_P5.08mm_Horizontal",
-   "lcsc": "C699485",
-   "jlc_class": "extended",
-   "jlc_stock": 525,
-   "moq": 1,
-   "unit_price_usd_qty1": 0.4844,
-   "checked": "2026-11-23"
-  },
-  {
-   "refs": "X12",
-   "qty_per_board": 1,
-   "mpn": "2EDGRM-5.08-02P-14-100A(H)",
-   "value": "X12 iEP 24V",
-   "footprint": "Degson_2EDGRM-5.08_1x02_P5.08mm_Horizontal",
-   "lcsc": "C699484",
-   "jlc_class": "extended",
-   "jlc_stock": 977,
-   "moq": 1,
-   "unit_price_usd_qty1": 0.2689,
-   "checked": "2026-11-23"
-  },
-  {
-   "refs": "X13",
-   "qty_per_board": 1,
-   "mpn": "15EDGRM-3.81-02P-14-00A(H)",
-   "value": "X13 CAM2 12V",
-   "footprint": "Degson_15EDGRM-3.81_1x02_P3.81mm_Horizontal",
-   "lcsc": "C507015",
-   "jlc_class": "extended",
-   "jlc_stock": 229,
-   "moq": 1,
-   "unit_price_usd_qty1": 0.2625,
-   "checked": "2026-11-23"
-  },
-  {
-   "refs": "X14",
-   "qty_per_board": 1,
-   "mpn": "2EDGRM-5.08-02P-14-100A(H)",
-   "value": "X14 UP 12V",
-   "footprint": "Degson_2EDGRM-5.08_1x02_P5.08mm_Horizontal",
-   "lcsc": "C699484",
-   "jlc_class": "extended",
-   "jlc_stock": 977,
-   "moq": 1,
-   "unit_price_usd_qty1": 0.2689,
-   "checked": "2026-11-23"
-  },
-  {
-   "refs": "X16",
-   "qty_per_board": 1,
-   "mpn": "2EDGRM-5.08-02P-14-100A(H)",
-   "value": "X16 DEHUM 24V",
-   "footprint": "Degson_2EDGRM-5.08_1x02_P5.08mm_Horizontal",
-   "lcsc": "C699484",
-   "jlc_class": "extended",
-   "jlc_stock": 977,
-   "moq": 1,
-   "unit_price_usd_qty1": 0.2689,
-   "checked": "2026-11-23"
-  },
-  {
-   "refs": "X19",
-   "qty_per_board": 1,
-   "mpn": "15EDGRM-3.81-02P-14-00A(H)",
-   "value": "X19 MODEM ALM",
-   "footprint": "Degson_15EDGRM-3.81_1x02_P3.81mm_Horizontal",
-   "lcsc": "C507015",
-   "jlc_class": "extended",
-   "jlc_stock": 229,
-   "moq": 1,
-   "unit_price_usd_qty1": 0.2625,
-   "checked": "2026-11-23"
-  },
-  {
-   "refs": "X20",
-   "qty_per_board": 1,
+   "refs": "X20,X22",
+   "qty_per_board": 2,
    "mpn": "47053-1000",
    "value": "X20 FAN1 SPARE",
    "footprint": "Molex_KK-254_AE-6410-04A_1x04_P2.54mm_Vertical",
@@ -10721,149 +9774,6 @@
    "jlc_stock": 2846,
    "moq": 1,
    "unit_price_usd_qty1": 0.1793,
-   "checked": "2026-11-23"
-  },
-  {
-   "refs": "X22",
-   "qty_per_board": 1,
-   "mpn": "47053-1000",
-   "value": "X22 FAN2 SPARE",
-   "footprint": "Molex_KK-254_AE-6410-04A_1x04_P2.54mm_Vertical",
-   "lcsc": "C240840",
-   "jlc_class": "extended",
-   "jlc_stock": 2846,
-   "moq": 1,
-   "unit_price_usd_qty1": 0.1793,
-   "checked": "2026-11-23"
-  },
-  {
-   "refs": "X30",
-   "qty_per_board": 1,
-   "mpn": "15EDGRM-3.81-03P-14-00A(H)",
-   "value": "X30 DI1 ALM",
-   "footprint": "Degson_15EDGRM-3.81_1x03_P3.81mm_Horizontal",
-   "lcsc": "C507016",
-   "jlc_class": "extended",
-   "jlc_stock": 834,
-   "moq": 1,
-   "unit_price_usd_qty1": 0.3687,
-   "checked": "2026-11-23"
-  },
-  {
-   "refs": "X31",
-   "qty_per_board": 1,
-   "mpn": "15EDGRM-3.81-03P-14-00A(H)",
-   "value": "X31 DI2 DOOR",
-   "footprint": "Degson_15EDGRM-3.81_1x03_P3.81mm_Horizontal",
-   "lcsc": "C507016",
-   "jlc_class": "extended",
-   "jlc_stock": 834,
-   "moq": 1,
-   "unit_price_usd_qty1": 0.3687,
-   "checked": "2026-11-23"
-  },
-  {
-   "refs": "X32",
-   "qty_per_board": 1,
-   "mpn": "15EDGRM-3.81-03P-14-00A(H)",
-   "value": "X32 DI3 LEAK",
-   "footprint": "Degson_15EDGRM-3.81_1x03_P3.81mm_Horizontal",
-   "lcsc": "C507016",
-   "jlc_class": "extended",
-   "jlc_stock": 834,
-   "moq": 1,
-   "unit_price_usd_qty1": 0.3687,
-   "checked": "2026-11-23"
-  },
-  {
-   "refs": "X33",
-   "qty_per_board": 1,
-   "mpn": "15EDGRM-3.81-03P-14-00A(H)",
-   "value": "X33 DI4 QA1",
-   "footprint": "Degson_15EDGRM-3.81_1x03_P3.81mm_Horizontal",
-   "lcsc": "C507016",
-   "jlc_class": "extended",
-   "jlc_stock": 834,
-   "moq": 1,
-   "unit_price_usd_qty1": 0.3687,
-   "checked": "2026-11-23"
-  },
-  {
-   "refs": "X34",
-   "qty_per_board": 1,
-   "mpn": "15EDGRM-3.81-03P-14-00A(H)",
-   "value": "X34 DI5",
-   "footprint": "Degson_15EDGRM-3.81_1x03_P3.81mm_Horizontal",
-   "lcsc": "C507016",
-   "jlc_class": "extended",
-   "jlc_stock": 834,
-   "moq": 1,
-   "unit_price_usd_qty1": 0.3687,
-   "checked": "2026-11-23"
-  },
-  {
-   "refs": "X36",
-   "qty_per_board": 1,
-   "mpn": "15EDGRM-3.81-05P-14-00A(H)",
-   "value": "X36 KF5 LINK",
-   "footprint": "Degson_15EDGRM-3.81_1x05_P3.81mm_Horizontal",
-   "lcsc": "C507018",
-   "jlc_class": "extended",
-   "jlc_stock": 132,
-   "moq": 1,
-   "unit_price_usd_qty1": 0.4795,
-   "checked": "2026-11-23"
-  },
-  {
-   "refs": "X42",
-   "qty_per_board": 1,
-   "mpn": "15EDGRM-3.81-05P-14-00A(H)",
-   "value": "X42 BUS3 PG1/EC1",
-   "footprint": "Degson_15EDGRM-3.81_1x05_P3.81mm_Horizontal",
-   "lcsc": "C507018",
-   "jlc_class": "extended",
-   "jlc_stock": 132,
-   "moq": 1,
-   "unit_price_usd_qty1": 0.4795,
-   "checked": "2026-11-23"
-  },
-  {
-   "refs": "X49",
-   "qty_per_board": 1,
-   "mpn": "15EDGRM-3.81-05P-14-00A(H)",
-   "value": "X42 BUS3 PG1/EC1",
-   "footprint": "Degson_15EDGRM-3.81_1x05_P3.81mm_Horizontal",
-   "lcsc": "C507018",
-   "jlc_class": "extended",
-   "jlc_stock": 132,
-   "moq": 1,
-   "unit_price_usd_qty1": 0.4795,
-   "checked": "2026-11-23"
-  },
-  {
-   "refs": "X45",
-   "qty_per_board": 1,
-   "mpn": "15EDGRM-3.81-04P-14-00A(H)",
-   "value": "X45 NTC BOX",
-   "footprint": "Degson_15EDGRM-3.81_1x04_P3.81mm_Horizontal",
-   "lcsc": "C507017",
-   "jlc_class": "extended",
-   "jlc_stock": 1968,
-   "moq": 1,
-   "unit_price_usd_qty1": 0.4304,
-   "checked": "2026-11-23"
-  },
-  {
-   "refs": "X47",
-   "qty_per_board": 1,
-   "mpn": "15EDGRM-3.81-04P-14-00A(H)",
-   "value": "X47 I2C SPARE",
-   "footprint": "Degson_15EDGRM-3.81_1x04_P3.81mm_Horizontal",
-   "lcsc": "C507017",
-   "jlc_class": "extended",
-   "jlc_stock": 1968,
-   "moq": 1,
-   "unit_price_usd_qty1": 0.4304,
    "checked": "2026-11-23"
   },
   {
@@ -10932,19 +9842,6 @@
    "checked": "2026-12-23 (search snapshot)"
   },
   {
-   "refs": "X21",
-   "qty_per_board": 1,
-   "mpn": "15EDGRM-3.81-04P-14-00A(H)",
-   "value": "X21 BOOST FAN",
-   "footprint": "Degson_15EDGRM-3.81_1x04_P3.81mm_Horizontal",
-   "lcsc": "C507017",
-   "jlc_class": "extended",
-   "jlc_stock": 1968,
-   "moq": 1,
-   "unit_price_usd_qty1": 0.4304,
-   "checked": "2026-11-23"
-  },
-  {
    "refs": "U56",
    "qty_per_board": 1,
    "mpn": "TJA1051T/3/1J",
@@ -11008,13 +9905,118 @@
    "jlc_stock": 39400,
    "moq": 1,
    "unit_price_usd_qty1": 0.0059
+  },
+  {
+   "refs": "X01,X11",
+   "qty_per_board": 2,
+   "mpn": "KF2EDGRM-5.08-4P",
+   "value": "header 4 poles, 5.08 mm",
+   "footprint": "Degson_2EDGRM-5.08_1x04_P5.08mm_Horizontal",
+   "lcsc": "C441290",
+   "jlc_class": "extended",
+   "jlc_stock": 740,
+   "moq": 5,
+   "unit_price_usd_qty1": 0.249,
+   "price_basis": "estimate from the price per pole of the size seen",
+   "checked": "2026-12-23"
+  },
+  {
+   "refs": "X02,X12,X14,X16",
+   "qty_per_board": 4,
+   "mpn": "KF2EDGRM-5.08-2P",
+   "value": "header 2 poles, 5.08 mm",
+   "footprint": "Degson_2EDGRM-5.08_1x02_P5.08mm_Horizontal",
+   "lcsc": "C441288",
+   "jlc_class": "extended",
+   "jlc_stock": null,
+   "moq": 5,
+   "unit_price_usd_qty1": 0.1245,
+   "price_basis": "search snapshot 2026-12-23",
+   "checked": "2026-12-23"
+  },
+  {
+   "refs": "X42,X49",
+   "qty_per_board": 2,
+   "mpn": "KF2EDGRM-3.81-5P",
+   "value": "header 5 poles, 3.81 mm",
+   "footprint": "Degson_15EDGRM-3.81_1x05_P3.81mm_Horizontal",
+   "lcsc": "C441271",
+   "jlc_class": "extended",
+   "jlc_stock": 122,
+   "moq": 5,
+   "unit_price_usd_qty1": 0.2582,
+   "price_basis": "estimate from the price per pole of the size seen",
+   "checked": "2026-12-23"
+  },
+  {
+   "refs": "X10,X13,X19",
+   "qty_per_board": 3,
+   "mpn": "KF2EDGRM-3.81-2P",
+   "value": "header 2 poles, 3.81 mm",
+   "footprint": "Degson_15EDGRM-3.81_1x02_P3.81mm_Horizontal",
+   "lcsc": "C441268",
+   "jlc_class": "extended",
+   "jlc_stock": 1194,
+   "moq": 5,
+   "unit_price_usd_qty1": 0.1033,
+   "price_basis": "estimate from the price per pole of the size seen",
+   "checked": "2026-12-23"
+  },
+  {
+   "refs": "X18,X21",
+   "qty_per_board": 2,
+   "mpn": "KF2EDGRM-3.81-4P",
+   "value": "header 4 poles, 3.81 mm",
+   "footprint": "Degson_15EDGRM-3.81_1x04_P3.81mm_Horizontal",
+   "lcsc": "C441270",
+   "jlc_class": "extended",
+   "jlc_stock": 427,
+   "moq": 5,
+   "unit_price_usd_qty1": 0.2066,
+   "price_basis": "search snapshot 2026-12-23",
+   "checked": "2026-12-23"
+  },
+  {
+   "refs": "X30,X31,X32,X33",
+   "qty_per_board": 4,
+   "mpn": "KF2EDGRM-3.81-3P",
+   "value": "header 3 poles, 3.81 mm",
+   "footprint": "Degson_15EDGRM-3.81_1x03_P3.81mm_Horizontal",
+   "lcsc": "C441269",
+   "jlc_class": "extended",
+   "jlc_stock": 1408,
+   "moq": 5,
+   "unit_price_usd_qty1": 0.155,
+   "price_basis": "estimate from the price per pole of the size seen",
+   "checked": "2026-12-23"
+  },
+  {
+   "refs": "K1,K2",
+   "qty_per_board": 2,
+   "mpn": "SRD-24VDC-SL-C",
+   "value": "SRD-24VDC-SL-C",
+   "footprint": "Relay_SPDT_SANYOU_SRD_Series_Form_C",
+   "lcsc": "C15840",
+   "jlc_stock": 11610,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.33,
+   "price_basis": "search snapshot",
+   "checked": "2026-12-23"
+  },
+  {
+   "refs": "D64,D65",
+   "qty_per_board": 2,
+   "mpn": "1N4148W",
+   "value": "1N4148W",
+   "footprint": "D_SOD-123",
+   "lcsc": "C81598"
   }
  ],
  "power_budget": {
   "24V_direct_loads": {
-   "typ_w": 56.5,
-   "max_w": 269,
-   "items": "iEP 30/65, network 11/20, sensor boards 1/5, booster 14/147.5, dehumidifier 0/30, DI 0.5/1.5"
+   "typ_w": 57,
+   "max_w": 270,
+   "items": "iEP 30/65, network 11/20, sensor boards 1.5/5, booster 14/147.5, dehumidifier 0/30, DI and relays 0.5/2.2"
   },
   "board_logic_w": {
    "typ": 2.5,
@@ -11026,28 +10028,32 @@
    "note": "fuses, PROFETs, LM74700 MOSFETs, chokes"
   },
   "24V_input_total": {
-   "typ_w": 62,
-   "max_w_all_at_max": 281,
+   "typ_w": 62.5,
+   "max_w_all_at_max": 282,
    "max_a": 11.8,
    "realistic_peak_w": "about 172 with the booster at its design 72 % (dehumidifier and iEP peak together); 274 with it at full speed",
    "note": "without the UP and the camera: they are on the 12 V input X02 since rev 0.3 (the 366 W given until 2026-12-23 still counted them on 24 V)"
   },
-  "supply_recommendation": "-TB1 Mean Well XDR-480E-24 (480 W, 20 A) covers the 281 W of every board load at its maximum and the emergency stop circuits it feeds beside the board. No board input fuse: the supply is current limited and the cabinet sizes the X01 wiring for its maximum current.",
+  "supply_recommendation": "-TB1 Mean Well XDR-480E-24 (480 W, 20 A) covers the 282 W of every board load at its maximum and the STO and contactor coil circuits it feeds beside the board. No board input fuse: the supply is current limited and the cabinet sizes the X01 wiring for its maximum current.",
   "flags": [
    "-KF5 iEP-6020E draw is an ESTIMATE (ASRock does not state it)",
    "camera and sensor boards are ESTIMATES until chosen"
   ],
   "12V_supply": {
    "source": "-TB2 Mean Well XDR-120E-12 (10 A) on X02",
-   "loads": "UP 15/37 W (F13), camera and spare 12 V output, up to 15 W each (F14/F15), two spare PC fans 2 x about 3.5 W (F06/F07)",
+   "loads": "UP 15/37 W (U24 ch1, F13), camera and spare 12 V output, up to 15 W each (U24 ch0, F14/F15), two PC fans 2 x about 3.5 W when fitted (F06/F07)",
    "max_w": 74,
    "max_a": 6.2
   }
  },
  "cost_summary": {
-  "board_parts_usd_qty1": 70.04,
-  "basis": "JLC unit price at quantity 1 per part (F08 and its fuse, U56, L6, Y1 and the 10 pF capacitors from search snapshots of 2026-12-23; D41 without a price), without PCB, assembly and setup fees",
-  "date": "2026-12-23"
+  "board_parts_usd_qty1": 57.35,
+  "basis": "JLC unit price at quantity 1 per part (F08 and its fuse, U56, L6, Y1, the 10 pF capacitors, the relays and the pluggable headers from search snapshots of 2026-12-23), without the parts listed as unpriced, the mating plugs, PCB, assembly and setup fees",
+  "date": "2026-12-23",
+  "parts_without_price": [
+   "D41",
+   "D64,D65"
+  ]
  },
  "datajs_mapping": {
   "note": "The pin ids of -KF2 in data.js are the connector ids, except those listed here (checked 2026-12-23: every connector has its pin, J5 SWD is on the bench only)",
@@ -11071,17 +10077,20 @@
   "Boot-time state of UP GPIO11 (CN8 29, MCU_RECOVERY_REQ): if the UP holds it high while the MCU resets, MCUboot waits its 10 s recovery window before booting.",
   "Branch ladders BR_SENSE_A/B: levels assume 1 % resistors and a firmware read ratiometric to V24_SENSE; confirm the thresholds on the first board.",
   "Prices and stock of U56, L6, D41, Y1 and the 10 pF capacitors come from search snapshots of 2026-12-23; the snapshots differ from each other, so check them at the order.",
-  "D41 is a second-source NUP2105LT1G (DOWO at JLC); the ratings used are those of the onsemi data sheet."
+  "D41 is a second-source NUP2105LT1G (DOWO at JLC); the ratings used are those of the onsemi data sheet.",
+  "Kefa KF2EDGRM / KF2EDGKM: the drawing of the flanged parts was not read. Pad position, drill, body and flange against the footprints kf2:Degson_* and the approvals are to be checked before routing; prices and stock are search snapshots, minimum order 5.",
+  "Relays K1 and K2 (Songle SRD-24VDC-SL-C, C15840): footprint and pinout of the Sanyou SRD series in KiCad; compare with the Songle drawing before the order. Price and stock from search snapshots.",
+  "1N4148W (C81598) and the BTT6030-2ERA at 12 V with 3.1 A for the control PC: drop about 0.1-0.16 V, to be compared with the input tolerance of the UP (not stated; -TB2 can be trimmed up).",
+  "State of the RUTC50 output (socket pin 4) while the router boots is not stated in its manual: the firmware acts on a pulse only.",
+  "UP Squared TWL JP1: the manual contradicts itself on the default; it must stand in the AT position so that the PC starts when its supply returns."
  ],
  "open_questions": [
-  "Sensor boards in the tower (motor space and head): not designed yet. They set the final CAN bit rate and the load on X49 (0.5 A at most, shared with X42).",
-  "Emergency stop chain without the board: today the emergency stop drops -QA1 and the two STO channels. The STO of the EL8 drive is certified (SIL 3, PL e), so -QA1 and its feedback on X33 could go: to decide with Safecon.",
-  "X13 (12 V), X20 and X22 (PC fans) and X34 (input) have no load: keep them as spares or take them off.",
-  "Differential pressure sensors for the filter and the supply duct (Sensirion SDP8xx, I2C, 3.3 V): the spare port X47 can take both on one cable, an SDP810-125Pa (address 0x25, filter) and an SDP811-500Pa (0x26, supply duct), without a change of the board.",
-  "X21 carries up to 6.1 A on a 3.81 mm header (7 A IEC, 8 A cULus) behind a T8A fuse: a 5.08 mm header (20 A IEC) would leave more room.",
+  "X13 (12 V) and X33 (input) have no load: free places.",
+  "X21 carries up to 6.1 A on a 3.81 mm header (8 A) behind a T8A fuse: a 5.08 mm header (15 A) would leave more room.",
   "F08 holder Schurter 0031.8201: its clear cover (OGN series) is to be chosen; the fuse block of the other fuses keeps its 648 cover.",
   "Booster extension -WG3: 1.0 mm2 in place of 0.75 mm2 behind the T8A fuse.",
-  "ebm-papst: the data sheet of the 4114 N/2H8PU itself and its EMC data."
+  "ebm-papst: the data sheet of the 4114 N/2H8PU itself and its EMC data.",
+  "A failed power supply -TB1 or -TB2, a tripped breaker or a dead router cannot be cured from afar."
  ],
  "revision_notes": [
   "6 layers: L1 signals, L2 GND, L3 signals, L4 power split (+24V / +12V / 3V3_SYS), L5 GND, L6 signals.",
@@ -11098,13 +10107,11 @@
   "Rev 0.4 (2026-12-14, draft, not routed): X21 booster -GQ1 on 24 V for the ebm-papst 4114 N/2H8PU (up to 120 W, 5 A; user 2026-12-14): branch B08 from +24V through F08 T6.3A (5 x 20 time-lag in a 646 holder, was PTC 1.85A from +12V), X21 a Degson 15EDGRM 4-pole pluggable header on the right edge under X10 (was a Molex KK fan header inside the board), no board pull-up on its PWM line (the fan pulls up inside), the 470 uF capacitor at the fan; fan 1 and 2 (X20, X22) stay spare 12 V PC fan headers.",
   "Rev 0.4 corrections (user 2026-12-23, from the fan's data sheet; draft, not routed): gate series of the three fan PWM stages 100 ohm -> 10k; booster PWM 2 kHz on TIM3_CH3 (was 25 kHz), the spare PC fans X20 and X22 on TIM2_CH3/CH4 at 25 kHz on the same pins; booster tach 3 pulses per revolution (was 2); F08 T6.3A -> T8A. The Littelfuse 646 block with its cover carries 5 A, so F08 moves to a Schurter 0031.8201 holder (10 A) at the same place, and +24V_FAN3 gets its own net class (2.5 mm track).",
   "Audit 2026-12-23: texts brought up to date with the drawing (X16 feeds the dehumidifier -EC2, X20, X22 and X47 are spare, sensors on the MCU, 24 V budget without the 12 V loads); silk of X16, X20, X22 and X47 to match. No change of the circuit.",
-  "Rev 0.4 (user 2026-12-23; draft, not routed): no safety function on the board and nothing without a load. Out: the S1/S2 feed to -XD3 (X03, F01, F02), the -QA1 coil output (X18, F10), the window heater (X17, F09), their switch U22, the I2C probe X46 and the tower NTC inputs X48. In: CAN bus X49 to the tower sensor boards (U56, L6, D41, split termination, Y1 crystal). X47 moves to the place of X46; UP_RESET_DRV and UP_PWRBTN_DRV move to PC15 and PC11, V12_SENSE to PB2; the branch ladders carry two branches each."
+  "Rev 0.4 (user 2026-12-23; draft, not routed): no safety function on the board and nothing without a load. Out: the S1/S2 feed to -XD3 (X03, F01, F02), the -QA1 coil output (X18, F10), the window heater (X17, F09), their switch U22, the I2C probe X46 and the tower NTC inputs X48. In: CAN bus X49 to the tower sensor boards (U56, L6, D41, split termination, Y1 crystal). X47 moves to the place of X46; UP_RESET_DRV and UP_PWRBTN_DRV move to PC15 and PC11, V12_SENSE to PB2; the branch ladders carry two branches each.",
+  "Rev 0.4 (user 2026-12-23; draft, not routed): remote restart of every device. In: relays K1 and K2 with X18 in the coil circuits of -QA1 and -QA2; the control PC on the switch U24 ch1, held on from +12V and cut by Q30; the restart request of the router on X19.2; -KF5 and the camera default ON, so that a reset of the controller restarts nothing. The spare 12 V output X13 moves to the camera channel. Out: the -KF5 link X36 with its photoMOS relays (the supply cut does its job), the -QA1 state input, DI5 with X34, and every sensor (U43, X45, X47), which moves to the three sensor boards on CAN. X20 and X22 are places for PC fans. Connectors from Cixi Kefa in place of Degson."
  ],
  "sensor_cost_estimate_eur_per_unit": {
-  "ntc_2x": "4-12",
-  "board_side (SHT40, ESD, passives)": "about 4",
-  "total": "about 8-16, without the sensor boards of the tower",
-  "status": "estimates, no supplier chosen"
+  "note": "no sensor on this board: see pcb/sensor/sb1-board.json"
  },
  "wall_feedthroughs_note": "No M12 wall sockets: the tower cables (camera X10, sensor boards X49) run straight to the board plugs. The booster fan (X21) sits in the box at the hose stub.",
  "mcu": {
@@ -11121,7 +10128,7 @@
    "swd": "J5 drives SWCLK through the 10k and the 1k to the UP; a debugger overrides the UP line; SWD clocking reads as a toggling level, never a 50 ms steady high"
   },
   "reset": "PF2-NRST: 100 nF to M; the UP pulses it through 100 nF + Q27 (CN8 pin 31), never holds it",
-  "adc_reference": "VREFBUF 2.5 V on VREF+ (1 uF + 100 nF); NTC dividers fed from it",
+  "adc_reference": "VREFBUF 2.5 V on VREF+ (1 uF + 100 nF)",
   "pins": [
    {
     "pin": 1,
@@ -11182,7 +10189,7 @@
    {
     "pin": 13,
     "port": "PC0",
-    "net": "IN_CAM2",
+    "net": "UP_OFF_DRV",
     "function": "GPIO out",
     "reset_default": "pull-down: OFF / low while the MCU is in reset"
    },
@@ -11205,20 +10212,6 @@
     "port": "PC3",
     "net": "HEARTBEAT_M",
     "function": "GPIO in (EXTI)",
-    "reset_default": ""
-   },
-   {
-    "pin": 17,
-    "port": "PA0",
-    "net": "NTC1_ADC",
-    "function": "ADC1_IN0",
-    "reset_default": ""
-   },
-   {
-    "pin": 18,
-    "port": "PA1",
-    "net": "NTC2_ADC",
-    "function": "ADC1_IN1",
     "reset_default": ""
    },
    {
@@ -11301,9 +10294,9 @@
    {
     "pin": 35,
     "port": "PB15",
-    "net": "IN_CAM1",
+    "net": "IN_CAM",
     "function": "GPIO out",
-    "reset_default": "pull-down: OFF / low while the MCU is in reset"
+    "reset_default": "pull-up 10k: ON / high while the MCU is in reset"
    },
    {
     "pin": 36,
@@ -11317,20 +10310,20 @@
     "port": "PA9",
     "net": "IN_IEP",
     "function": "GPIO out",
-    "reset_default": "pull-down: OFF / low while the MCU is in reset"
+    "reset_default": "pull-up 10k: ON / high while the MCU is in reset"
    },
    {
     "pin": 38,
     "port": "PC6",
     "net": "FAN1_PWM_G",
-    "function": "TIM2_CH3 PWM 25 kHz (spare fan X20)",
+    "function": "TIM2_CH3 PWM 25 kHz (PC fan X20)",
     "reset_default": "pull-down: OFF / low while the MCU is in reset"
    },
    {
     "pin": 39,
     "port": "PC7",
     "net": "FAN2_PWM_G",
-    "function": "TIM2_CH4 PWM 25 kHz (spare fan X22)",
+    "function": "TIM2_CH4 PWM 25 kHz (PC fan X22)",
     "reset_default": "pull-down: OFF / low while the MCU is in reset"
    },
    {
@@ -11427,7 +10420,7 @@
    {
     "pin": 53,
     "port": "PD3",
-    "net": "KF5_PB_DRV",
+    "net": "DRIVE_OFF_DRV",
     "function": "GPIO out",
     "reset_default": "pull-down: OFF / low while the MCU is in reset"
    },
@@ -11448,23 +10441,9 @@
    {
     "pin": 56,
     "port": "PD6",
-    "net": "DI5_L",
-    "function": "GPIO in",
-    "reset_default": ""
-   },
-   {
-    "pin": 57,
-    "port": "PB3",
-    "net": "PRB2_SCL_M",
-    "function": "I2C3_SCL",
-    "reset_default": ""
-   },
-   {
-    "pin": 58,
-    "port": "PB4",
-    "net": "PRB2_SDA_M",
-    "function": "I2C3_SDA",
-    "reset_default": ""
+    "net": "CLIMATE_OFF_DRV",
+    "function": "GPIO out",
+    "reset_default": "pull-down: OFF / low while the MCU is in reset"
    },
    {
     "pin": 59,
@@ -11476,8 +10455,8 @@
    {
     "pin": 60,
     "port": "PB6",
-    "net": "KF5_RSTREQ_L",
-    "function": "GPIO in (EXTI)",
+    "net": "RST_REQ_L",
+    "function": "GPIO in (EXTI, pulse from the router)",
     "reset_default": ""
    },
    {
@@ -11486,20 +10465,6 @@
     "net": "MODEM_OK_DRV",
     "function": "GPIO out",
     "reset_default": "pull-down: OFF / low while the MCU is in reset"
-   },
-   {
-    "pin": 62,
-    "port": "PB8",
-    "net": "SHT_SCL",
-    "function": "I2C1_SCL",
-    "reset_default": ""
-   },
-   {
-    "pin": 63,
-    "port": "PB9",
-    "net": "SHT_SDA",
-    "function": "I2C1_SDA",
-    "reset_default": ""
    },
    {
     "pin": 64,
@@ -11512,21 +10477,13 @@
  },
  "parts_rule": "Every part in JLC stock in at least its MOQ (basic or extended), LCSC as fallback; checked against the JLC parts API on 2026-11-23. Loose fuses and covers ship from LCSC with the order.",
  "connector_cost_review": {
-  "date": "2026-11-23",
-  "change": "all 23 pluggable headers and their plugs from Phoenix MSTB 2,5 / MC 1,5 to Degson 2EDGRM/2EDGKM (5.08) and 15EDGRM/15EDGKM (3.81): same pitch, same pad positions and body length, screw flange on header and plug, header and plug of one maker, cULus/VDE rated; footprints kf2:Degson_* (the Phoenix pads with the Degson drill 1.7 / 1.4 mm)",
+  "date": "2026-12-23",
+  "change": "pluggable headers and plugs from Degson to the flanged family of Cixi Kefa (KF2EDGRM header, KF2EDGKM plug, 5.08 and 3.81 mm; user 2026-12-23: no Phoenix Contact needed, an LCSC equivalent is fine); same pitch and pole counts, Degson stays as the second source. History: Phoenix MSTB / MC (rev 0.3), Degson from 2026-11-23",
   "pairs_usd_per_board": {
-   "before_qty1": 73.61,
-   "after_qty1": 24.98,
-   "before_qty10": 61.84,
-   "after_qty10": 20.79
+   "degson": 18.01,
+   "cixi_kefa": 9.65
   },
-  "board_headers_usd_per_board": {
-   "before_qty1": 27.03,
-   "after_qty1": 8.43,
-   "before_qty10": 22.6,
-   "after_qty10": 7.53
-  },
-  "basis": "JLC/LCSC unit prices at quantity 1 and 10, checked 2026-11-23; plugs from LCSC"
+  "basis": "search snapshots of 2026-12-23 for the 2-pole 5.08 mm and the 4-pole 3.81 mm size, the other pole counts scaled by the poles; Degson prices of 2026-11-23"
  },
  "ptcs_placed": [
   {
@@ -11674,7 +10631,7 @@
   },
   {
    "title": "Switched outputs",
-   "text": "Six outputs on three smart switches with short-circuit protection and current measurement: router, -KF5, dehumidifier, sensor supply, camera and a spare 12 V output.",
+   "text": "Six switch channels with short-circuit protection and current measurement: router, -KF5, dehumidifier, sensor boards, control PC, and the camera together with the spare 12 V output.",
    "refs": [
     "U20",
     "U21",
@@ -11688,7 +10645,7 @@
   },
   {
    "title": "Fan control",
-   "text": "Speed control and speed feedback for three fans. With no signal from the board a fan runs at full speed.",
+   "text": "Speed control and speed feedback for the booster and two PC fans. With no signal from the board a fan runs at full speed.",
    "refs": [
     "X20",
     "X21",
@@ -11697,12 +10654,10 @@
   },
   {
    "title": "Isolated inputs",
-   "text": "Five 24 V inputs and the reset request of -KF5, isolated from the logic. They only report states: no safety function depends on them.",
+   "text": "Four 24 V inputs, isolated from the logic: climate unit alarm, box door, water leak, one free. They only report states.",
    "refs": [
     "U50",
-    "U51",
-    "U52",
-    "U53"
+    "U51"
    ]
   },
   {
@@ -11715,20 +10670,11 @@
   },
   {
    "title": "CAN",
-   "text": "One CAN bus with 24 V in the same cable to the sensor boards in the tower. Terminated on the board; a short between a bus wire and the 24 V does not harm it.",
+   "text": "One CAN bus with 24 V in the same cable to the three sensor boards: box, tower body, head. Terminated on the board; a short between a bus wire and the 24 V does not harm it.",
    "refs": [
     "U56",
     "X49",
     "L6"
-   ]
-  },
-  {
-   "title": "Temperature and humidity",
-   "text": "A sensor on the board for the air of the box, two NTC inputs for the box and a spare I2C port. The sensors of the tower come over CAN.",
-   "refs": [
-    "U43",
-    "X45",
-    "X47"
    ]
   },
   {
@@ -11743,8 +10689,20 @@
    ]
   },
   {
+   "title": "Remote restart",
+   "text": "The board can take the supply off every device and give it back. The control PC asks for it; when the PC itself hangs, the board notices the missing heartbeat, and the router can ask for it with its output (text message or web page of the router).",
+   "refs": [
+    "K1",
+    "K2",
+    "U20",
+    "U21",
+    "U24",
+    "Q30"
+   ]
+  },
+  {
    "title": "State without firmware",
-   "text": "Resistors set every output while the controller is in reset or dead: router and sensor supply on, booster fan at full speed; camera, spare 12 V, -KF5 and dehumidifier off.",
+   "text": "Resistors set every output while the controller is in reset or dead: router, sensor boards, -KF5, camera, control PC, drive and climate unit on, booster fan at full speed, dehumidifier off. A reset or an update of the controller restarts nothing.",
    "refs": []
   }
  ],
@@ -11752,6 +10710,7 @@
   "Power in",
   "24 V outputs",
   "12 V outputs",
+  "Remote restart",
   "Digital inputs",
   "Sensors and buses",
   "Computers and signals"
@@ -11760,16 +10719,95 @@
   "port": "MCU FDCAN2 (PB12 RX, PB13 TX) + TJA1051T/3 U56 on the board",
   "connector": "X49",
   "devices": [
-   "sensor board in the motor space of the tower",
-   "sensor board in the head of the tower"
+   "-KF8 sensor board in the box",
+   "-KF6 sensor board in the tower body",
+   "-KF7 sensor board in the tower head"
   ],
-  "status": "the sensor boards are not designed yet",
+  "status": "sensor board SB1 designed 2026-12-23 (placed, not routed)",
   "bitrate": "125 or 250 kbit/s, classic CAN",
-  "topology": "linear; board at one end, the last sensor board at the other",
+  "topology": "linear: -KF2 X49 -> -KF8 -> -KF6 -> -KF7; every board has a CAN in and a CAN out connector",
   "board_termination": "fixed split termination, 2 x 60 ohm with 4.7 nF",
-  "far_end_termination": "on the last sensor board",
+  "far_end_termination": "DIP switch on -KF7",
   "supply": "B05 F05 PTC 0.5A sensor supply +24V_SENS in the same cable (switched, default on)",
-  "cable": "M12 A-coded 5-pole shielded PUR; shield to the plated hole H3 on the board",
+  "cable": "LAPP UNITRONIC BUS DN THIN FD P (2170345): shielded, data pair AWG 24, supply pair AWG 22, PUR, for drag chains, 6.9 mm; straight into the board plugs; shield to the plated hole H3 on the board",
   "clock": "Y1 16 MHz crystal; the internal HSI16 (+-1 %) is too close to the CAN bit timing tolerance"
- }
+ },
+ "board_tables": [
+  {
+   "title": "Restarting each device from afar",
+   "columns": [
+    "Device",
+    "First step",
+    "When that does not help",
+    "Off for at least",
+    "Who can start it"
+   ],
+   "rows": [
+    [
+     "Control PC -KF1",
+     "reset, then power button (J4)",
+     "12 V off and on (U24, X14); needs its AT jumper",
+     "10 s",
+     "the board by itself when the heartbeat stops; the router output"
+    ],
+    [
+     "Image computer -KF5",
+     "restart over the network",
+     "24 V off and on (U20, X12); needs its Auto power on switch on Enable",
+     "10 s",
+     "control PC; the board after a long request of the router"
+    ],
+    [
+     "Drive -TA1",
+     "fault reset over EtherCAT",
+     "both 230 V supplies off and on: relay K1 opens the coil of -QA1",
+     "60 s",
+     "control PC; the board after a long request of the router"
+    ],
+    [
+     "Climate unit -EC1",
+     "settings over Modbus",
+     "230 V off and on: relay K2 opens the coil of -QA2",
+     "5 min (compressor)",
+     "control PC"
+    ],
+    [
+     "Router -TF1",
+     "its own restart (web page, text message)",
+     "24 V off and on (U21, X11)",
+     "10 s",
+     "control PC; the board by itself when the PC reports no network"
+    ],
+    [
+     "Sensor boards",
+     "restart over CAN",
+     "24 V off and on (U21, X49)",
+     "2 s",
+     "control PC; the board by itself when a board goes silent"
+    ],
+    [
+     "Camera",
+     "over USB",
+     "12 V off and on (U24, X10)",
+     "5 s",
+     "control PC"
+    ],
+    [
+     "Dehumidifier -EC2",
+     "",
+     "24 V off and on (U20, X16)",
+     "5 s",
+     "control PC"
+    ],
+    [
+     "This board -KF2",
+     "its own watchdog",
+     "reset pulse from the control PC (J1 pin 31)",
+     "",
+     "itself; control PC"
+    ]
+   ],
+   "note": "The times are proposals for the firmware. The emergency stop does not depend on any of this: it works on the STO inputs of the drive."
+  }
+ ]
 }

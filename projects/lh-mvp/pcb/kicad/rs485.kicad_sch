@@ -902,17 +902,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "38639b60-dc0b-54dd-8c8a-5cf0cc6a826b")
-		(property "Reference" "#PWR0273"
+		(uuid "dae4d4c6-44e3-533c-883e-afca38f30b41")
+		(property "Reference" "#PWR0244"
 			(at 93.98 60.96 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "3V3_SYS" (at 93.98 57.15 0) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "96754866-c72f-5ee2-9b60-36054f63c701"))
+		(pin "1" (uuid "d5876bae-74df-559a-b047-83185ff06c8d"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/79b998a0-00bd-5d9f-8e8c-568bb843a638"
-					(reference "#PWR0273")
+					(reference "#PWR0244")
 					(unit 1)
 				)
 			)
@@ -931,17 +931,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "988f476b-f27e-537d-8af2-a463d9caebe4")
-		(property "Reference" "#PWR0274"
+		(uuid "9392ac6e-c4f5-5a03-bba5-2660e28b4aeb")
+		(property "Reference" "#PWR0245"
 			(at 93.98 96.52 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 93.98 100.33 0) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "ee7ef29c-e63e-5ac7-8145-fb9322d1728b"))
+		(pin "1" (uuid "91f6d807-c21a-590d-a22d-847f8fcc9cf8"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/79b998a0-00bd-5d9f-8e8c-568bb843a638"
-					(reference "#PWR0274")
+					(reference "#PWR0245")
 					(unit 1)
 				)
 			)
@@ -1062,8 +1062,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "2624631e-f3f3-5a16-b09c-a493e83b08ee")
-		(property "Reference" "R1201" (at 147.32 55.72 90) (effects (font (size 1.27 1.27))))
+		(uuid "4c9d75ad-3358-55e6-9089-3815067e19fc")
+		(property "Reference" "R1101" (at 147.32 55.72 90) (effects (font (size 1.27 1.27))))
 		(property "Value" "10" (at 147.32 61.12 90) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
 			(at 147.32 58.42 0)
@@ -1073,12 +1073,12 @@
 		(property "MPN" "1206W4F100JT5E" (at 147.32 58.42 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "LCSC" "C17903" (at 147.32 58.42 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Assembly" "JLC SMT" (at 147.32 58.42 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(pin "1" (uuid "edca2e72-ab42-5fe7-8b9c-32cc270aad4d"))
-		(pin "2" (uuid "d1f2745a-744a-5049-93ae-cf3f62feb55f"))
+		(pin "1" (uuid "f29293fd-a43b-5187-97e0-8ac7aefe61ab"))
+		(pin "2" (uuid "4fd39f13-5ecc-55ef-bfa7-c354e35f3dce"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/79b998a0-00bd-5d9f-8e8c-568bb843a638"
-					(reference "R1201")
+					(reference "R1101")
 					(unit 1)
 				)
 			)
@@ -1124,8 +1124,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "a3798b76-b508-54ed-9200-7b01fa4a3e89")
-		(property "Reference" "R1202" (at 147.32 63.34 90) (effects (font (size 1.27 1.27))))
+		(uuid "9bfa800e-2f33-582a-832b-4c34730edb08")
+		(property "Reference" "R1102" (at 147.32 63.34 90) (effects (font (size 1.27 1.27))))
 		(property "Value" "10" (at 147.32 68.74 90) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
 			(at 147.32 66.04 0)
@@ -1135,12 +1135,12 @@
 		(property "MPN" "1206W4F100JT5E" (at 147.32 66.04 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "LCSC" "C17903" (at 147.32 66.04 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Assembly" "JLC SMT" (at 147.32 66.04 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(pin "1" (uuid "e9aa03d9-b524-5ff6-aeba-f4ee551382d1"))
-		(pin "2" (uuid "0507487a-869c-5ae0-9d58-5b373234105f"))
+		(pin "1" (uuid "bdeb13d0-7fa9-5897-a0db-e431f83dbdd3"))
+		(pin "2" (uuid "f550899d-2cc3-5a74-90c4-268b9e2b4cac"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/79b998a0-00bd-5d9f-8e8c-568bb843a638"
-					(reference "R1202")
+					(reference "R1102")
 					(unit 1)
 				)
 			)
@@ -1186,8 +1186,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "490a6940-c670-56c5-aad0-a82ca4387f71")
-		(property "Reference" "R1203" (at 142.24 70.96 90) (effects (font (size 1.27 1.27))))
+		(uuid "156f787d-b61b-5a7c-959e-eb2cd7812c8d")
+		(property "Reference" "R1103" (at 142.24 70.96 90) (effects (font (size 1.27 1.27))))
 		(property "Value" "120" (at 142.24 76.36 90) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
 			(at 142.24 73.66 0)
@@ -1197,12 +1197,12 @@
 		(property "MPN" "1206W4F1200T5E" (at 142.24 73.66 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "LCSC" "C17909" (at 142.24 73.66 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Assembly" "JLC SMT" (at 142.24 73.66 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(pin "1" (uuid "671a1483-3b22-55d2-91ca-33dfa024bf62"))
-		(pin "2" (uuid "293ae0e5-a703-57d1-9a40-03730ddcffcd"))
+		(pin "1" (uuid "9d0cd523-09af-5ee0-bdf7-a09983dd695c"))
+		(pin "2" (uuid "9bbcb9a0-1a30-526e-a29e-7d337259ebd6"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/79b998a0-00bd-5d9f-8e8c-568bb843a638"
-					(reference "R1203")
+					(reference "R1103")
 					(unit 1)
 				)
 			)
@@ -1237,17 +1237,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "c2bcee67-f6c1-51cb-97b6-14d1fa5454e9")
-		(property "Reference" "#PWR0275"
+		(uuid "dae2fb7a-2cee-5ff5-a4c2-fea5595bd21b")
+		(property "Reference" "#PWR0246"
 			(at 151.13 81.28 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "5V_SYS" (at 157.5685 81.28 270) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "eb7348e2-a69d-5cc2-954f-4e81b4ab428c"))
+		(pin "1" (uuid "30f388e7-16eb-552e-b883-fe23817f777d"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/79b998a0-00bd-5d9f-8e8c-568bb843a638"
-					(reference "#PWR0275")
+					(reference "#PWR0246")
 					(unit 1)
 				)
 			)
@@ -1261,8 +1261,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "fa9b9205-018a-561b-b46c-43aa28bdd1c5")
-		(property "Reference" "R1204" (at 144.78 78.58 90) (effects (font (size 1.27 1.27))))
+		(uuid "c9adfae6-f945-54e0-bfa3-5bd1a17f902a")
+		(property "Reference" "R1104" (at 144.78 78.58 90) (effects (font (size 1.27 1.27))))
 		(property "Value" "560" (at 144.78 83.98 90) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 144.78 81.28 0)
@@ -1272,12 +1272,12 @@
 		(property "MPN" "0603WAF5600T5E" (at 144.78 81.28 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "LCSC" "C23204" (at 144.78 81.28 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Assembly" "JLC SMT" (at 144.78 81.28 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(pin "1" (uuid "59c9b851-8875-5299-a77e-15fadb87c07a"))
-		(pin "2" (uuid "6a8a21f5-14c2-5b85-845e-ffe4495e67bf"))
+		(pin "1" (uuid "ac1672af-1670-54ac-b819-2625caeabe8b"))
+		(pin "2" (uuid "db77174f-300f-59ce-9404-84153e9d79a3"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/79b998a0-00bd-5d9f-8e8c-568bb843a638"
-					(reference "R1204")
+					(reference "R1104")
 					(unit 1)
 				)
 			)
@@ -1312,17 +1312,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "37c1aa5b-4359-5a2f-bd0f-7ecd5dced074")
-		(property "Reference" "#PWR0276"
+		(uuid "aed71eae-e2b2-5da2-94de-425efb0d5ce2")
+		(property "Reference" "#PWR0247"
 			(at 151.13 88.9 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 155.7492 88.9 90) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "1a4a5728-1e44-5d9d-8ca7-e96291659e09"))
+		(pin "1" (uuid "28834423-c0ad-5fa4-aac7-7f920a81b3b5"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/79b998a0-00bd-5d9f-8e8c-568bb843a638"
-					(reference "#PWR0276")
+					(reference "#PWR0247")
 					(unit 1)
 				)
 			)
@@ -1336,8 +1336,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "a35eff71-b94b-53b4-99f2-30aa676074a3")
-		(property "Reference" "R1205" (at 144.78 86.2 90) (effects (font (size 1.27 1.27))))
+		(uuid "eca46ec7-5d2c-5405-9c4c-4b5282d0c328")
+		(property "Reference" "R1105" (at 144.78 86.2 90) (effects (font (size 1.27 1.27))))
 		(property "Value" "560" (at 144.78 91.6 90) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 144.78 88.9 0)
@@ -1347,12 +1347,12 @@
 		(property "MPN" "0603WAF5600T5E" (at 144.78 88.9 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "LCSC" "C23204" (at 144.78 88.9 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Assembly" "JLC SMT" (at 144.78 88.9 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(pin "1" (uuid "2ccc8c94-feb9-5ed1-94cb-42986cb980bf"))
-		(pin "2" (uuid "75ef5084-8e0b-5989-a3c9-655910767bee"))
+		(pin "1" (uuid "32e61f76-3444-5abc-8917-171afc4eda68"))
+		(pin "2" (uuid "f81720b9-2ec6-5b4f-9bae-c39143fa9c6a"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/79b998a0-00bd-5d9f-8e8c-568bb843a638"
-					(reference "R1205")
+					(reference "R1105")
 					(unit 1)
 				)
 			)
@@ -1387,17 +1387,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "8556f220-f698-5eaf-a1c2-da3d04cc7316")
-		(property "Reference" "#PWR0277"
+		(uuid "0ce81d76-dbfe-52f6-bca7-ac0850a4dbcb")
+		(property "Reference" "#PWR0248"
 			(at 153.67 99.06 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 158.2892 99.06 90) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "380dfd78-cd62-54d6-90ca-d895fdc8bbfe"))
+		(pin "1" (uuid "6b099191-f78b-5cee-92d0-4e786261944c"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/79b998a0-00bd-5d9f-8e8c-568bb843a638"
-					(reference "#PWR0277")
+					(reference "#PWR0248")
 					(unit 1)
 				)
 			)
@@ -1411,8 +1411,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "6d809336-9ccf-5290-adfa-f1a184f4f510")
-		(property "Reference" "C1201" (at 147.32 95.628 90) (effects (font (size 1.27 1.27))))
+		(uuid "54f2d43b-cdf9-5356-9318-03271c4fab7f")
+		(property "Reference" "C1101" (at 147.32 95.628 90) (effects (font (size 1.27 1.27))))
 		(property "Value" "4.7nF 1kV" (at 147.32 102.492 90) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
 			(at 147.32 99.06 0)
@@ -1425,12 +1425,12 @@
 		)
 		(property "LCSC" "C107198" (at 147.32 99.06 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Assembly" "JLC SMT" (at 147.32 99.06 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(pin "1" (uuid "3fe9aa98-4ae3-55f0-bd61-554a7ae52a07"))
-		(pin "2" (uuid "c17dc262-678e-5a52-9679-99a6904c25b4"))
+		(pin "1" (uuid "7a208167-ca0a-5b84-a4c0-4dcef46c6190"))
+		(pin "2" (uuid "7156dbcc-fa6c-56b3-818e-89e0ba0a57d2"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/79b998a0-00bd-5d9f-8e8c-568bb843a638"
-					(reference "C1201")
+					(reference "C1101")
 					(unit 1)
 				)
 			)
@@ -1465,17 +1465,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "25083e5f-ccde-51e5-9cdc-25617b269586")
-		(property "Reference" "#PWR0278"
+		(uuid "308642b4-5cea-56a3-86f3-cfb5dfd4b72b")
+		(property "Reference" "#PWR0249"
 			(at 153.67 106.68 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 158.2892 106.68 90) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "bf914ab5-a74d-57a9-940b-9f97de849763"))
+		(pin "1" (uuid "319c7550-ac36-569d-892c-77b53d8c19a7"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/79b998a0-00bd-5d9f-8e8c-568bb843a638"
-					(reference "#PWR0278")
+					(reference "#PWR0249")
 					(unit 1)
 				)
 			)
@@ -1489,8 +1489,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "bbce1842-8103-562e-aeaa-a3adcc42d88f")
-		(property "Reference" "R1206" (at 147.32 103.98 90) (effects (font (size 1.27 1.27))))
+		(uuid "5953df07-3d4e-58a1-b771-bad176c5d53a")
+		(property "Reference" "R1106" (at 147.32 103.98 90) (effects (font (size 1.27 1.27))))
 		(property "Value" "1M" (at 147.32 109.38 90) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
 			(at 147.32 106.68 0)
@@ -1500,12 +1500,12 @@
 		(property "MPN" "1206W4F1004T5E" (at 147.32 106.68 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "LCSC" "C17927" (at 147.32 106.68 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Assembly" "JLC SMT" (at 147.32 106.68 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(pin "1" (uuid "a45d024a-7695-5263-89d6-a31dc4fe846d"))
-		(pin "2" (uuid "eb2f695c-0347-597a-a17c-c9cbb4f74ee7"))
+		(pin "1" (uuid "40c93ea5-d40e-5871-bde7-bede842ca3ce"))
+		(pin "2" (uuid "b20ce163-6e02-5799-a373-9301752c0af4"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/79b998a0-00bd-5d9f-8e8c-568bb843a638"
-					(reference "R1206")
+					(reference "R1106")
 					(unit 1)
 				)
 			)
@@ -1524,17 +1524,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "133331fd-98ef-580e-8ff4-4c1fd136f6a4")
-		(property "Reference" "#PWR0279"
+		(uuid "2df26443-4478-591c-b513-37227985ef5a")
+		(property "Reference" "#PWR0250"
 			(at 181.61 60.96 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "3V3_SYS" (at 174.6318 60.96 90) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "19f65585-9eac-5475-aa6c-4c87481c5b6a"))
+		(pin "1" (uuid "f32dff78-c836-5bb8-ba72-1a1e71f49707"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/79b998a0-00bd-5d9f-8e8c-568bb843a638"
-					(reference "#PWR0279")
+					(reference "#PWR0250")
 					(unit 1)
 				)
 			)
@@ -1553,17 +1553,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "fd9d1f49-ab00-5b60-977f-6a1efee6075c")
-		(property "Reference" "#PWR0280"
+		(uuid "57bbf11b-9343-5c04-bb18-96fa86bf5f5b")
+		(property "Reference" "#PWR0251"
 			(at 194.31 60.96 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 198.9292 60.96 90) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "7d6c7dd3-66d7-50fa-8173-d4f1b4bf6abf"))
+		(pin "1" (uuid "154d64d3-a942-52b7-9c1d-93361f8cd45e"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/79b998a0-00bd-5d9f-8e8c-568bb843a638"
-					(reference "#PWR0280")
+					(reference "#PWR0251")
 					(unit 1)
 				)
 			)
@@ -1577,8 +1577,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "3acc3cb4-7b9c-584d-b360-225ebca357bb")
-		(property "Reference" "C1202" (at 187.96 57.528 90) (effects (font (size 1.27 1.27))))
+		(uuid "bd23478c-5ef5-5a5c-803c-e173ad263b50")
+		(property "Reference" "C1102" (at 187.96 57.528 90) (effects (font (size 1.27 1.27))))
 		(property "Value" "100nF 50V" (at 187.96 64.392 90) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 187.96 60.96 0)
@@ -1591,12 +1591,12 @@
 		)
 		(property "LCSC" "C14663" (at 187.96 60.96 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Assembly" "JLC SMT" (at 187.96 60.96 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(pin "1" (uuid "efffd0a6-0b78-5d58-b9ad-85401706c7db"))
-		(pin "2" (uuid "f09af39a-572c-5088-a6ac-f88afc673cce"))
+		(pin "1" (uuid "1fd10258-8d6e-5fae-bf6c-57f83e3526e2"))
+		(pin "2" (uuid "35f7e1c9-dc31-5e9f-8df8-2fea1e5065bd"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/79b998a0-00bd-5d9f-8e8c-568bb843a638"
-					(reference "C1202")
+					(reference "C1102")
 					(unit 1)
 				)
 			)
@@ -1631,17 +1631,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "dfa233d4-c49d-524e-9f85-c971038a45cd")
-		(property "Reference" "#PWR0281"
+		(uuid "e3c06e4d-53b7-5b72-8007-bacf1e911596")
+		(property "Reference" "#PWR0252"
 			(at 199.39 68.58 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "3V3_SYS" (at 206.3682 68.58 270) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "ecea3b13-139a-5734-af04-c4a2dd064a04"))
+		(pin "1" (uuid "e19aac9f-1e84-55f8-bc2d-b5d1eac6e88f"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/79b998a0-00bd-5d9f-8e8c-568bb843a638"
-					(reference "#PWR0281")
+					(reference "#PWR0252")
 					(unit 1)
 				)
 			)
@@ -1655,8 +1655,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "41bbf02c-cbbe-5020-808d-1ebde9facaa8")
-		(property "Reference" "R1207" (at 193.04 65.88 90) (effects (font (size 1.27 1.27))))
+		(uuid "4bd20188-c701-5f23-a5f7-13dad88763b8")
+		(property "Reference" "R1107" (at 193.04 65.88 90) (effects (font (size 1.27 1.27))))
 		(property "Value" "10k" (at 193.04 71.28 90) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 193.04 68.58 0)
@@ -1666,12 +1666,12 @@
 		(property "MPN" "0603WAF1002T5E" (at 193.04 68.58 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "LCSC" "C25804" (at 193.04 68.58 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Assembly" "JLC SMT" (at 193.04 68.58 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(pin "1" (uuid "bd2e524b-8941-5d21-9552-e4b31b87d9e6"))
-		(pin "2" (uuid "1308100e-bbe3-5833-8da7-2abf4aaa095f"))
+		(pin "1" (uuid "8ab8e650-f075-5d66-a664-817c762595cd"))
+		(pin "2" (uuid "070a1524-0727-5600-8e25-88fef5f7cb2e"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/79b998a0-00bd-5d9f-8e8c-568bb843a638"
-					(reference "R1207")
+					(reference "R1107")
 					(unit 1)
 				)
 			)
@@ -1712,17 +1712,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "06b602f0-fc5b-5e44-a24b-0a0dedfc0052")
-		(property "Reference" "#PWR0282"
+		(uuid "5c9218af-668f-5f97-8ef6-aad6a82a856a")
+		(property "Reference" "#PWR0253"
 			(at 238.76 60.96 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 234.1407 60.96 270) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "19381d1b-46a8-54f2-bc84-dfc6d8ce4f08"))
+		(pin "1" (uuid "b475e88e-312a-5ec8-ba05-566f7bf3733a"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/79b998a0-00bd-5d9f-8e8c-568bb843a638"
-					(reference "#PWR0282")
+					(reference "#PWR0253")
 					(unit 1)
 				)
 			)
@@ -1798,13 +1798,13 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Datasheet" "" (at 246.38 63.5 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "MPN" "15EDGRM-3.81-05P-14-00A(H)"
+		(property "MPN" "KF2EDGRM-3.81-5P" (at 246.38 63.5 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Manufacturer" "Cixi Kefa"
 			(at 246.38 63.5 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Manufacturer" "Degson" (at 246.38 63.5 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "LCSC" "C507018" (at 246.38 63.5 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "Order" "jlc C507018" (at 246.38 63.5 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "LCSC" "C441271" (at 246.38 63.5 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Order" "lcsc C441271" (at 246.38 63.5 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Assembly" "JLC THT or hand"
 			(at 246.38 63.5 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
@@ -1856,17 +1856,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "5f5659b6-785c-5e5d-bd88-4154ebbeb841")
-		(property "Reference" "#PWR0283"
+		(uuid "16f7dbf6-e10e-530b-a6bb-aa1c0c6b568d")
+		(property "Reference" "#PWR0254"
 			(at 289.56 64.77 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 289.56 68.58 0) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "15784527-8bb6-5cf0-b6e5-4293f6371395"))
+		(pin "1" (uuid "683acee6-5bf3-5c4d-a829-2d629623eefe"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/79b998a0-00bd-5d9f-8e8c-568bb843a638"
-					(reference "#PWR0283")
+					(reference "#PWR0254")
 					(unit 1)
 				)
 			)

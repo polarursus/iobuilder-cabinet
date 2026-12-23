@@ -514,23 +514,23 @@
       },
       {
         "netclass": "BR_5A",
+        "pattern": "+12V_UP_SW"
+      },
+      {
+        "netclass": "BR_5A",
         "pattern": "+12V_UP"
       },
       {
-        "netclass": "BR_3A",
-        "pattern": "+12V_CAM1_SW"
+        "netclass": "BR_5A",
+        "pattern": "+12V_CAM_SW"
       },
       {
         "netclass": "BR_3A",
-        "pattern": "+12V_CAM1"
+        "pattern": "+12V_CAM"
       },
       {
         "netclass": "BR_3A",
-        "pattern": "+12V_CAM2_SW"
-      },
-      {
-        "netclass": "BR_3A",
-        "pattern": "+12V_CAM2"
+        "pattern": "+12V_SPARE"
       },
       {
         "netclass": "BR_2A",
@@ -569,6 +569,22 @@
         "pattern": "+24V_DI"
       },
       {
+        "netclass": "BR_05A",
+        "pattern": "K?_COM"
+      },
+      {
+        "netclass": "BR_05A",
+        "pattern": "K?_NC"
+      },
+      {
+        "netclass": "BR_05A",
+        "pattern": "K?_COIL"
+      },
+      {
+        "netclass": "BR_05A",
+        "pattern": "ROUTER_REQ"
+      },
+      {
         "netclass": "SUPPLY",
         "pattern": "VLOG_IN"
       },
@@ -590,10 +606,6 @@
       },
       {
         "netclass": "SUPPLY",
-        "pattern": "3V3_PRB"
-      },
-      {
-        "netclass": "SUPPLY",
         "pattern": "U3_SW"
       },
       {
@@ -611,30 +623,6 @@
       {
         "netclass": "FIELD",
         "pattern": "DI?_I"
-      },
-      {
-        "netclass": "FIELD",
-        "pattern": "KF5_RSTREQ_IN"
-      },
-      {
-        "netclass": "FIELD",
-        "pattern": "KF5_RSTREQ_FGND"
-      },
-      {
-        "netclass": "FIELD",
-        "pattern": "RSTREQ_S"
-      },
-      {
-        "netclass": "FIELD",
-        "pattern": "RSTREQ_I"
-      },
-      {
-        "netclass": "FIELD",
-        "pattern": "KF5_PB_A"
-      },
-      {
-        "netclass": "FIELD",
-        "pattern": "KF5_PB_B"
       },
       {
         "netclass": "LOGIC",
@@ -706,15 +694,7 @@
       },
       {
         "netclass": "LOGIC",
-        "pattern": "KF5_RSTREQ_L"
-      },
-      {
-        "netclass": "LOGIC",
-        "pattern": "KF5_PB_DRV"
-      },
-      {
-        "netclass": "LOGIC",
-        "pattern": "K?_LED_?"
+        "pattern": "*_OFF_DRV"
       },
       {
         "netclass": "LOGIC",
@@ -762,11 +742,7 @@
       },
       {
         "netclass": "LOGIC",
-        "pattern": "PRB?_S??_M"
-      },
-      {
-        "netclass": "LOGIC",
-        "pattern": "PRB_EN_N"
+        "pattern": "I2C?_*"
       },
       {
         "netclass": "LOGIC",
@@ -943,11 +919,11 @@
     ],
     [
       "ee6211df-4537-5eff-9cc6-b808a1218fdb",
-      "CAN bus to the sensor boards in the tower (X49)"
+      "CAN bus to the sensor boards in the box and the tower (X49)"
     ],
     [
       "35fddead-1a6e-57a8-bb93-9d008c7bd73e",
-      "12 V switch: camera and spare 12 V"
+      "12 V switch: camera with the spare 12 V output, control PC"
     ],
     [
       "d26fa432-f3c9-5255-ab23-b77c4ae855da",
@@ -963,15 +939,11 @@
     ],
     [
       "be7116a6-c5db-5f24-af76-db00852eb6af",
-      "Analog inputs: rails, PROFET current sense, NTC1-NTC2, branch senses"
-    ],
-    [
-      "2b3f147b-675b-5603-9a9a-ba576f836165",
-      "Board T/RH sensor U43 and the spare I2C port X47"
+      "Analog inputs: rails, PROFET current sense, branch senses"
     ],
     [
       "31683e08-b857-5b20-b261-21349dc723ce",
-      "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)"
+      "PC fans X20, X22 (12 V); booster fan X21 (24 V)"
     ],
     [
       "79b998a0-00bd-5d9f-8e8c-568bb843a638",
@@ -979,15 +951,19 @@
     ],
     [
       "d9b8d558-096c-5446-b998-93bc849ae27e",
-      "Digital inputs DI1-DI5 (IEC 61131-2 type 1/3)"
+      "Digital inputs DI1-DI4 (IEC 61131-2 type 1/3)"
     ],
     [
-      "90f393dd-e6eb-5657-bb89-65a4925f53aa",
-      "Cross-link to -KF5 (optional) and J4 to the UP reset header"
+      "0d28d7e3-edb1-5338-bd61-814e0a0517e8",
+      "J4: reset and power button of the UP"
     ],
     [
-      "01b1ef39-a75c-50c0-9b68-2c14db94159f",
-      "Modem alarm output X19"
+      "f94b9157-83a8-521b-bc2a-84de0d9d8c70",
+      "Remote restart: relays in the coil circuits of the drive and climate unit contactors (X18)"
+    ],
+    [
+      "0585f3d4-2987-5f46-9b00-0917e94c7285",
+      "Router signals X19: alarm output, restart request input"
     ],
     [
       "9efed89b-112b-5d21-b370-f7d1b60de57e",

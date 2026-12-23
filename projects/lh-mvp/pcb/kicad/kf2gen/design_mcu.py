@@ -6,46 +6,46 @@ from .design_common import connector
 MCU_REF = 'U10'
 # pin -> net; the full map with functions and defaults goes to kf2-board.json "mcu" (spec_sync)
 MCU_PINS = {
-    'PA0': 'NTC1_ADC', 'PA1': 'NTC2_ADC', 'PA2': 'MCU_UART_TX', 'PA3': 'MCU_UART_RX', 'PA4': None,
+    'PA0': None, 'PA1': None, 'PA2': 'MCU_UART_TX', 'PA3': 'MCU_UART_RX', 'PA4': None,
     'PA5': None, 'PA6': None, 'PA7': None, 'PA8': 'FAN1_TACH_L', 'PA9/UCPD1_DBCC1': 'IN_IEP',
     'PA10/UCPD1_DBCC2': 'IN_SP24', 'PA9/PA11': 'LED21_K', 'PA10/PA12': 'LED23_K', 'PA13': 'SWDIO',
     'PA14': 'SWCLK_RECOVERY', 'PA15': 'F13_OK',
-    'PB0': 'IS_U20_ADC', 'PB1': 'IS_U21_ADC', 'PB2': 'V12_SENSE', 'PB3': 'PRB2_SCL_M', 'PB4': 'PRB2_SDA_M',
-    'PB5': 'MAINT', 'PB6': 'KF5_RSTREQ_L', 'PB7': 'MODEM_OK_DRV', 'PB8': 'SHT_SCL', 'PB9': 'SHT_SDA',
+    'PB0': 'IS_U20_ADC', 'PB1': 'IS_U21_ADC', 'PB2': 'V12_SENSE', 'PB3': None, 'PB4': None,
+    'PB5': 'MAINT', 'PB6': 'RST_REQ_L', 'PB7': 'MODEM_OK_DRV', 'PB8': None, 'PB9': None,
     'PB10': 'IS_U24_ADC', 'PB11': 'V24_SENSE', 'PB12': 'CAN_RXD', 'PB13': 'CAN_TXD', 'PB14': None,
-    'PB15': 'IN_CAM1',
-    'PC0': 'IN_CAM2', 'PC1': 'DSEL0', 'PC2': 'UP_3V3_SENSE', 'PC3': 'HEARTBEAT_M', 'PC4': 'BR_SENSE_A',
+    'PB15': 'IN_CAM',
+    'PC0': 'UP_OFF_DRV', 'PC1': 'DSEL0', 'PC2': 'UP_3V3_SENSE', 'PC3': 'HEARTBEAT_M', 'PC4': 'BR_SENSE_A',
     'PC5': 'BR_SENSE_B', 'PC6': 'FAN1_PWM_G', 'PC7': 'FAN2_PWM_G', 'PC8': 'FAN3_PWM_G', 'PC9': 'FAN2_TACH_L',
     'PC10': 'FAN3_TACH_L', 'PC11': 'UP_PWRBTN_DRV', 'PC12': 'DEN', 'PC13': 'IN_NET', 'PC14': 'IN_SENS',
     'PC15': 'UP_RESET_DRV', 'PF0': 'OSC_IN', 'PF1': 'OSC_OUT', 'PF2': 'MCU_NRST',
-    'PD0': 'DI1_L', 'PD1': 'DI2_L', 'PD2': 'RS485_3_DE', 'PD3': 'KF5_PB_DRV', 'PD4': 'DI3_L',
-    'PD5': 'DI4_L', 'PD6': 'DI5_L', 'PD8': 'RS485_3_TXD', 'PD9': 'RS485_3_RXD',
+    'PD0': 'DI1_L', 'PD1': 'DI2_L', 'PD2': 'RS485_3_DE', 'PD3': 'DRIVE_OFF_DRV', 'PD4': 'DI3_L',
+    'PD5': 'DI4_L', 'PD6': 'CLIMATE_OFF_DRV', 'PD8': 'RS485_3_TXD', 'PD9': 'RS485_3_RXD',
     'VBAT': '3V3_SYS', 'VREF+': 'VREF_2V5', 'VDD': '3V3_SYS', 'VSS': 'GND',
 }
 # peripheral of each used pin, for the firmware pin map in the spec; the pins sit on the package side
-# that faces their far end (left: the PROFET inputs and the UP lines, top: the inputs and the probes)
+# that faces their far end (left: the PROFET inputs and the UP lines, top: the inputs)
 MCU_AF = {
-    'PA0': 'ADC1_IN0', 'PA1': 'ADC1_IN1', 'PA2': 'USART2_TX (bootloader)', 'PA3': 'USART2_RX (bootloader)',
+    'PA2': 'USART2_TX (bootloader)', 'PA3': 'USART2_RX (bootloader)',
     'PA8': 'TIM1_CH1 input capture',
     'PA9/UCPD1_DBCC1': 'GPIO out', 'PA10/UCPD1_DBCC2': 'GPIO out', 'PA9/PA11': 'GPIO out (LED sink)',
     'PA10/PA12': 'GPIO out (LED sink)', 'PA13': 'SWDIO', 'PA14': 'SWCLK / recovery request in', 'PA15': 'GPIO in',
-    'PB0': 'ADC1_IN8', 'PB1': 'ADC1_IN9', 'PB2': 'ADC1_IN10', 'PB3': 'I2C3_SCL', 'PB4': 'I2C3_SDA', 'PB5': 'GPIO in (maintenance switch)',
-    'PB6': 'GPIO in (EXTI)', 'PB7': 'GPIO out', 'PB8': 'I2C1_SCL', 'PB9': 'I2C1_SDA', 'PB10': 'ADC1_IN11',
+    'PB0': 'ADC1_IN8', 'PB1': 'ADC1_IN9', 'PB2': 'ADC1_IN10', 'PB5': 'GPIO in (maintenance switch)',
+    'PB6': 'GPIO in (EXTI, pulse from the router)', 'PB7': 'GPIO out', 'PB10': 'ADC1_IN11',
     'PB11': 'ADC1_IN15', 'PB12': 'FDCAN2_RX', 'PB13': 'FDCAN2_TX', 'PB15': 'GPIO out',
     'PC0': 'GPIO out', 'PC1': 'GPIO out', 'PC2': 'GPIO in (UP alive)', 'PC3': 'GPIO in (EXTI)', 'PC4': 'ADC1_IN17 (branch ladder A)',
-    'PC5': 'ADC1_IN18 (branch ladder B)', 'PC6': 'TIM2_CH3 PWM 25 kHz (spare fan X20)', 'PC7': 'TIM2_CH4 PWM 25 kHz (spare fan X22)',
+    'PC5': 'ADC1_IN18 (branch ladder B)', 'PC6': 'TIM2_CH3 PWM 25 kHz (PC fan X20)', 'PC7': 'TIM2_CH4 PWM 25 kHz (PC fan X22)',
     'PC8': 'TIM3_CH3 PWM 2 kHz (booster X21)',
     'PC9': 'TIM1_CH2 input capture', 'PC10': 'TIM1_CH3 input capture', 'PC11': 'GPIO out', 'PC12': 'GPIO out',
     'PC13': 'GPIO out (low drive, input of U21 only)', 'PC14': 'GPIO out (low drive, input of U21 only)',
     'PC15': 'GPIO out (low drive, gate of Q24 only)', 'PF0': 'HSE_IN 16 MHz', 'PF1': 'HSE_OUT 16 MHz', 'PF2': 'NRST',
     'PD0': 'GPIO in', 'PD1': 'GPIO in', 'PD2': 'USART3_DE', 'PD3': 'GPIO out', 'PD4': 'GPIO in', 'PD5': 'GPIO in',
-    'PD6': 'GPIO in', 'PD8': 'USART3_TX', 'PD9': 'USART3_RX',
+    'PD6': 'GPIO out', 'PD8': 'USART3_TX', 'PD9': 'USART3_RX',
 }
 
 # reset defaults of the MCU outputs: the pins are inputs while the MCU is in reset, unprogrammed or dead
-PULL_UP = ('IN_NET', 'IN_SENS')
-PULL_DOWN = ('IN_IEP', 'IN_SP24', 'IN_CAM1', 'IN_CAM2', 'DEN', 'DSEL0', 'FAN1_PWM_G', 'FAN2_PWM_G',
-             'FAN3_PWM_G', 'KF5_PB_DRV', 'UP_RESET_DRV', 'UP_PWRBTN_DRV', 'MODEM_OK_DRV', 'MAINT')
+PULL_UP = ('IN_NET', 'IN_SENS', 'IN_IEP', 'IN_CAM')
+PULL_DOWN = ('IN_SP24', 'DEN', 'DSEL0', 'FAN1_PWM_G', 'FAN2_PWM_G', 'FAN3_PWM_G', 'UP_OFF_DRV', 'DRIVE_OFF_DRV',
+             'CLIMATE_OFF_DRV', 'UP_RESET_DRV', 'UP_PWRBTN_DRV', 'MODEM_OK_DRV', 'MAINT')
 
 # branch voltage ladders: ADC node -> branch outputs on 100k and 220k
 BRANCH_LADDERS = {'BR_SENSE_A': ('+24V_SENS', '+24V_DI'),
@@ -73,9 +73,10 @@ def mcu(d):
         'a blank part still boots the ROM loader (empty check) for the first programming. CN8 29 is the recovery',
         'request: through 1k to PA14 (SWCLK), 10k down = normal boot; MCUboot reads PA14 at reset. SWD stays usable.',
         'NRST (PF2-NRST): only a pulse from the UP through 100 nF into Q27, so a stuck UP GPIO cannot hold the',
-        'MCU in reset. VREFBUF 2.5 V on VREF+ feeds the NTC dividers (ratiometric) and is the ADC reference.',
-        'Reset defaults by pull resistors: network and sensor supply ON, camera, spare 12 V, -KF5 and dehumidifier OFF,',
-        'fans 100 % (PWM released), modem alarm open (= alarm). The PC (UP) is never switched.',
+        'MCU in reset. VREFBUF 2.5 V on VREF+ is the ADC reference.',
+        'Reset defaults by pull resistors: network, sensor supply, -KF5 and camera ON, dehumidifier OFF, control PC, drive',
+        'and climate unit ON (their cut needs a high level), fans 100 % (PWM released), modem alarm open (= alarm).',
+        'A reset or an update of the MCU therefore restarts nothing. Its own watchdog (IWDG) restarts the MCU.',
         'Y1 16 MHz on PF0/PF1 clocks the CAN bit timing: HSI16 (+-1 %) is too close to the CAN tolerance.',
     ])
     d.group('MCU')
@@ -153,11 +154,10 @@ def up_link(d):
 
 
 def analog(d):
-    d.begin_sheet('analog', 'Analog inputs: rails, PROFET current sense, NTC1-NTC2, branch senses', notes=[
+    d.begin_sheet('analog', 'Analog inputs: rails, PROFET current sense, branch senses', notes=[
         'ADC reference VREFBUF 2.5 V. Rails: +24V 100k/10k (full scale 27.5 V), +12V 47k/10k (14.3 V).',
         'PROFET IS: 1.2k R_IS, 4.7k + 10 nF on the switch sheets, BAT54S clamp at the MCU pin.',
-        'NTC 10k (B3435) from VREF_2V5 through 10k 0.1 %: ratiometric. 1k + 100 nF + BAT54S per input, SRV05-4 at the',
-        'connector. NTC1 box hot zone, NTC2 climate unit outlet (X45). The tower sensors sit on the CAN boards (X49).',
+        'Every temperature and humidity sensor sits on the sensor boards on CAN (X49), none on this board.',
         'Branch ladders (ADC, read ratiometric to V24_SENSE): A = B05 100k, B12 220k; B = B11 100k, B04 220k;',
         '4.7k + 10 nF to M. Both on: 1.54 V at 24 V, 100k alone 1.06 V, 220k alone 0.48 V.',
         'A tripped PTC leaves at most about 2 V on its branch: under a fifth of a step. F13_OK stays digital.',
@@ -180,14 +180,3 @@ def analog(d):
         d.C('10nF', node, 'GND')
     d.R('33k', '+12V_UP', 'F13_OK', desc='F13 sense')
     d.R('10k', 'F13_OK', 'GND')
-    for k in (1, 2):
-        d.group('NTC%d' % k)
-        d.R('10k 0.1%', 'VREF_2V5', 'NTC%d' % k, desc='NTC reference')
-        d.R('1k', 'NTC%d' % k, 'NTC%d_ADC' % k)
-        d.C('100nF', 'NTC%d_ADC' % k, 'GND')
-        d.add(Part('D%d' % (52 + k), 'Diode:BAT54S', 'BAT54S', 'Package_TO_SOT_SMD:SOT-23',
-                   {'A': 'GND', 'K': '3V3_SYS', 'COM': 'NTC%d_ADC' % k}, d.sheet.key, lcsc='C47546',
-                   mpn='BAT54S,215', mfr='Nexperia'))
-    d.group('NTC connector and ESD')
-    connector(d, 'X45')
-    d.ESD4('U46', ['NTC1', 'NTC2'], '3V3_SYS')

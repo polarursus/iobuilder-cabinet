@@ -1,9 +1,10 @@
-"""Builds kf2.kicad_pcb: outline, stack-up, footprints with nets, planes and keep-outs."""
+"""Builds the board file: outline, stack-up, footprints with nets, planes and keep-outs."""
 
 import os
 
 import pcbnew
 
+from . import board as project_board
 from . import geom, schematic, silk
 from .geom import to_k
 from .pcb_place import place
@@ -12,11 +13,6 @@ MM = pcbnew.FromMM
 EXCLUDE = pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES
 
 from .planes import ISLAND_3V3, ISLAND_3V3_B, PLANE_12V, PLANE_24V  # noqa: E402
-from .pcb_place_sense import SHT40_XY  # noqa: E402
-# milled 1.0 mm slots around U43: left, top (toward the board edge) and right; the tongue opens downward
-_SX, _SY = SHT40_XY
-SLOT_SHT40 = [((_SX - 4.4, _SY - 3.7), (_SX - 4.4, _SY + 3.6)), ((_SX - 3.3, _SY + 4.7), (_SX + 3.3, _SY + 4.7)),
-              ((_SX + 4.4, _SY + 3.6), (_SX + 4.4, _SY - 3.7))]
 
 
 STACKUP = """		(stackup
@@ -43,14 +39,15 @@ STACKUP = """		(stackup
 """
 
 
-def write_stackup(path):
-    """Six layers, outer 2 oz, inner 1 oz, 1.6 mm (not reachable through the Python API)."""
+def write_stackup(path, stackup=STACKUP):
+    """The layer stack (not reachable through the Python API); the default is the six layers of -KF2, outer 2 oz,
+    inner 1 oz, 1.6 mm."""
     text = open(path, encoding='utf-8').read()
     if '(stackup' in text:
         return
     i = text.index('(setup')
     j = text.index('\n', i) + 1
-    text = text[:j] + STACKUP + text[j:]
+    text = text[:j] + stackup + text[j:]
     with open(path, 'w', encoding='utf-8') as f:
         f.write(text)
 
@@ -76,13 +73,12 @@ def _outline(board):
     for cut in geom.CUTOUTS:
         for item in geom.filleted(cut, geom.vertex_radii(cut, outer=False)):
             _edge(board, item[0], *item[1:])
-    # milled slots around the SHT40 (C4) on three sides, 1.0 mm wide
-    for a, b in SLOT_SHT40:
-        _slot(board, a, b, 1.0)
+    for a, b, width in geom.SLOTS:
+        _slot(board, a, b, width)
 
 
 def _slot(board, a, b, width):
-    """A milled slot as a closed stadium outline on Edge.Cuts."""
+    """A milled slot from a to b (centre line of the bit) as a closed stadium outline on Edge.Cuts."""
     import math
     (x1, y1), (x2, y2) = a, b
     dx, dy = x2 - x1, y2 - y1
@@ -231,7 +227,8 @@ def sync_meta(board, design, here):
     """Footprint library ids and the 'unconnected-(...)' nets KiCad gives unconnected pins."""
     import tempfile
     from .checks import schematic_netlist
-    sch = schematic_netlist(os.path.join(here, 'kf2.kicad_sch'), os.path.join(tempfile.mkdtemp(), 'kf2.net'))
+    sch = schematic_netlist(os.path.join(here, project_board.NAME + '.kicad_sch'),
+                            os.path.join(tempfile.mkdtemp(), 'board.net'))
     parts = {p.ref: p for p in design.parts}
     nets = {}
     for fp in board.GetFootprints():
@@ -252,13 +249,12 @@ def sync_meta(board, design, here):
                 pad.SetNet(ni)
 
 
-def build(design, out_dir):
-    path = os.path.join(out_dir, 'kf2.kicad_pcb')
+def populate(design, P, path, copper_layers):
+    """A new board at path with the outline, the nets and every footprint of the placement P: (board, nets)."""
     if os.path.exists(path):
         os.remove(path)
-    P = place(design)
     board = pcbnew.NewBoard(path)
-    board.SetCopperLayerCount(6)
+    board.SetCopperLayerCount(copper_layers)
     ds = board.GetDesignSettings()
     ds.SetBoardThickness(MM(1.6))
     ds.SetAuxOrigin(to_k(0, 0))
@@ -307,7 +303,29 @@ def build(design, out_dir):
             if net:
                 pad.SetNet(nets[net])
         board.Add(fp)
+    return board, nets
 
+
+def edge_keepouts(board):
+    """No copper in the notches, cut-outs and slots beyond the edge clearance (the router reads these)."""
+    for k, (x0, y0, x1, y1) in enumerate(NO_COPPER):
+        keepout_rect(board, x0, y0, x1, y1, 'keepout outline %d' % (k + 1))
+    for (x0, y0), (x1, y1), width in geom.SLOTS:
+        g = width / 2 + 0.6
+        keepout_rect(board, min(x0, x1) - g, min(y0, y1) - g, max(x0, x1) + g, max(y0, y1) + g, 'keepout slot')
+
+
+def save(board, design, path, out_dir, stackup=STACKUP):
+    sync_meta(board, design, out_dir)
+    board.Save(path)
+    write_stackup(path, stackup)
+    print('pcb: %d footprints, %d nets saved to %s' % (len(design.parts), len(design.nets()), path))
+
+
+def build(design, out_dir):
+    path = os.path.join(out_dir, project_board.NAME + '.kicad_pcb')
+    P = place(design)
+    board, nets = populate(design, P, path, 6)
     # planes: L2 and L5 GND, L4 power split (+24V, the +12V band, two 3V3_SYS islands)
     zone(board, nets['GND'], pcbnew.In1_Cu, rect(*BOARD_W), priority=0, name='GND plane L2')
     zone(board, nets['GND'], pcbnew.In4_Cu, rect(*BOARD_W), priority=0, name='GND plane L5')
@@ -315,14 +333,7 @@ def build(design, out_dir):
     zone(board, nets['+12V'], pcbnew.In3_Cu, PLANE_12V, priority=1, clearance=0.5, name='+12V band')
     zone(board, nets['3V3_SYS'], pcbnew.In3_Cu, rect(*ISLAND_3V3), priority=2, clearance=0.5, name='3V3_SYS MCU')
     zone(board, nets['3V3_SYS'], pcbnew.In3_Cu, rect(*ISLAND_3V3_B), priority=2, clearance=0.5, name='3V3_SYS inputs')
-    # no copper in the I/O notch and the M.2 window beyond the edge clearance (the router reads these)
-    for k, (x0, y0, x1, y1) in enumerate(NO_COPPER):
-        keepout_rect(board, x0, y0, x1, y1, 'keepout outline %d' % (k + 1))
-    for (x0, y0), (x1, y1) in SLOT_SHT40:
-        keepout_rect(board, min(x0, x1) - 1.1, min(y0, y1) - 1.1, max(x0, x1) + 1.1, max(y0, y1) + 1.1, 'keepout SHT40 slot')
+    edge_keepouts(board)
     silk.add(board, design, P)
-    sync_meta(board, design, out_dir)
-    board.Save(path)
-    write_stackup(path)
-    print('pcb: %d footprints, %d nets saved to %s' % (len(design.parts), len(nets), path))
+    save(board, design, path, out_dir)
     return P

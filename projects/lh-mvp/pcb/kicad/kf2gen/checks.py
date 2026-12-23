@@ -6,6 +6,7 @@ import tempfile
 
 import pcbnew
 
+from . import board
 from .sexpr import parse, find, find_all
 
 
@@ -31,9 +32,8 @@ def schematic_netlist(sch_path, out_path):
 
 
 def pcb_pads(pcb_path):
-    board = pcbnew.LoadBoard(pcb_path)
     conn = {}
-    for fp in board.GetFootprints():
+    for fp in pcbnew.LoadBoard(pcb_path).GetFootprints():
         ref = fp.GetReference()
         for pad in fp.Pads():
             num = pad.GetNumber()
@@ -66,10 +66,10 @@ def compare(sch, pcb):
 
 
 def run(design, here, report_dir=None):
-    report_dir = report_dir or tempfile.mkdtemp(prefix='kf2-checks-')
-    sch = os.path.join(here, 'kf2.kicad_sch')
-    pcb = os.path.join(here, 'kf2.kicad_pcb')
-    net_path = os.path.join(report_dir, 'kf2.net')
+    report_dir = report_dir or tempfile.mkdtemp(prefix=board.NAME + '-checks-')
+    sch = os.path.join(here, board.NAME + '.kicad_sch')
+    pcb = os.path.join(here, board.NAME + '.kicad_pcb')
+    net_path = os.path.join(report_dir, board.NAME + '.net')
     diffs = compare(schematic_netlist(sch, net_path), pcb_pads(pcb))
     print('netlist check: %d schematic pins, %d differences' % (len(schematic_netlist(sch, net_path)), len(diffs)))
     for d in diffs[:40]:

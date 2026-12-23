@@ -4,7 +4,7 @@ Connectors, fuse holders, holes and the UP standoffs sit where kf2-board.json pu
 upside-down UP only flat SMD parts may go (placer.HEIGHT against the spec's under-UP limits), and
 nothing that must be seen or reached with the UP fitted. The blocks are placed by pcb_place_power
 (input filters, switches, logic supply), pcb_place_logic (MCU, UP link, analog, fans) and
-pcb_place_sense (bus 3, NTC, probes, board T/RH, inputs, cross-link, modem alarm).
+pcb_place_sense (bus 3, CAN, inputs, restart relays, router signals, UP reset).
 """
 
 from .geom import pad_at
@@ -107,13 +107,11 @@ def place(d):
     logic.analog(P)
     logic.fans(P)
     sense.rs485(P)
-    sense.ntc(P)
-    sense.sht40(P)
-    sense.probes(P)
     sense.can(P)
     sense.inputs(P)
-    sense.crosslink(P)
-    sense.modem(P)
+    sense.up_reset(P)
+    sense.relays(P)
+    sense.router(P)
     logic.far_pulls(P)
     leftovers = P.unplaced()
     if leftovers:

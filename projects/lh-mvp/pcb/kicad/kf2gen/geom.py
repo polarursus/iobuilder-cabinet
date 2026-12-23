@@ -10,24 +10,26 @@ import os
 
 import pcbnew
 
+from . import board as project_board
+
 OX, OY = 20.0, 20.0          # KiCad position of the spec origin's x and of the board top edge
 STD_FP = '/usr/share/kicad/footprints'
-HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LOCAL_FP = {'kf2': os.path.join(HERE, 'lib', 'kf2.pretty')}
+LOCAL_FP = {'kf2': os.path.join(project_board.HERE, 'lib', 'kf2.pretty')}
 
 
 def _outline():
     import json
-    spec = json.load(open(os.path.join(HERE, '..', 'kf2-board.json'), encoding='utf-8'))
+    spec = json.load(open(project_board.SPEC, encoding='utf-8'))
     o = spec['board']['outline']
     w, h = float(o['w']), float(o['h'])
     pts = [tuple(p) for p in o.get('points') or [(0, 0), (w, 0), (w, h), (0, h)]]
     cuts = [[tuple(p) for p in c['points']] for c in o.get('cutouts', [])]
-    return w, h, pts, cuts, float(o.get('corner_radius', 3.0)), float(o.get('inner_radius', 1.0))
+    slots = [(tuple(s['from']), tuple(s['to']), float(s['width'])) for s in o.get('slots', [])]
+    return w, h, pts, cuts, slots, float(o.get('corner_radius', 3.0)), float(o.get('inner_radius', 1.0))
 
 
-# board size (bounding box), the rectilinear outline (counter-clockwise, spec frame) and the cut-outs
-W, H, OUTLINE, CUTOUTS, CORNER_R, INNER_R = _outline()
+# board size (bounding box), the rectilinear outline (counter-clockwise, spec frame), the cut-outs and the milled slots
+W, H, OUTLINE, CUTOUTS, SLOTS, CORNER_R, INNER_R = _outline()
 
 
 def _edges(poly):

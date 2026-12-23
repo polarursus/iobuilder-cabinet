@@ -178,16 +178,7 @@ def lvc1g74():
         datasheet='https://www.ti.com/lit/ds/symlink/sn74lvc1g74.pdf')
 
 
-def aqy212gs():
-    return box_symbol(
-        'AQY212GS', 'K', 'kf2:Panasonic_SOP-4_GS',
-        'Panasonic PhotoMOS AQY212GS, 60 V 1 A, SOP4 (GS). Pinout 1 LED+, 2 LED-, 3/4 output.',
-        left=[(1, 'LED+', PIN_PAS), None, (2, 'LED-', PIN_PAS)],
-        right=[(4, 'OUT', PIN_PAS), None, (3, 'OUT', PIN_PAS)], width=10.16,
-        datasheet='https://industrial.panasonic.com/')
-
-
-POWER_NETS = ['3V3_SYS', '5V_SYS', '3V3_UP', 'VLOG', '3V3_PRB']
+POWER_NETS = ['3V3_SYS', '5V_SYS', '3V3_UP', 'VLOG']
 GROUND_NETS = ['AGND']
 
 
@@ -199,7 +190,7 @@ STD_COPIES = ('Transistor_FET:NTMFS016N06CT1G', 'Sensor_Humidity:SHT4x', 'Interf
 def build_library(path):
     from .schematic import ascii_text
     from .symlib import flat_symbol
-    syms = [profet_dual('BTT6030-2ERA'), tca6416a(), tca4307(), tla2528(), lvc1g123(), lvc1g74(), aqy212gs()]
+    syms = [profet_dual('BTT6030-2ERA'), tca6416a(), tca4307(), tla2528(), lvc1g123(), lvc1g74()]
     syms += [flat_symbol(lib_id) for lib_id in STD_COPIES]
     syms += [power_symbol(n) for n in POWER_NETS]
     syms += [power_symbol(n, ground=True) for n in GROUND_NETS]

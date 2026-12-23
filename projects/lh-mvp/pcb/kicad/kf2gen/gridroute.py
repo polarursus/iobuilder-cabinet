@@ -4,7 +4,7 @@ change costs VIA_COST, so a net stays on L1 unless a long run or a crossing pays
 
 It works in KiCad millimetres (y down). Obstacles are inflated per net-class pair: 0.2 mm
 default clearance, 0.5 mm between 24/12 V power copper and 3.3 V logic (PELV rule), 2 mm between
-field-side input nets and logic, 2 mm around the photoMOS contacts and 1 mm around CHASSIS copper.
+field-side input nets and logic and 1 mm around CHASSIS copper.
 """
 
 import heapq
@@ -24,7 +24,6 @@ NL = len(LAYERS)
 POWER = ('PWR_IN', 'BR_8A', 'BR_5A', 'BR_3A', 'BR_2A', 'BR_1A', 'BR_05A')
 WIDE_CLASSES = POWER + ('SUPPLY',)
 PLANE_NETS = {'GND': pcbnew.In1_Cu, '+24V': pcbnew.In3_Cu, '+12V': pcbnew.In3_Cu, '3V3_SYS': pcbnew.In3_Cu}
-PHOTOMOS = ('KF5_PB_A', 'KF5_PB_B')
 CHASSIS = 'CHASSIS_H'       # one net per plated mounting hole
 TRACK_W = 0.25
 MARGIN = 0.1           # grid discretisation and diagonal steps
@@ -78,7 +77,7 @@ class Router:
         self.items = []
         self.version = 0
         self.own = {L: array('i', [0]) * (NX * NY) for L in LAYERS}
-        self.halo = {k: {L: bytearray(NX * NY) for L in LAYERS} for k in ('pwr', 'logic', 'field', 'logic2', 'pmos', 'chas')}
+        self.halo = {k: {L: bytearray(NX * NY) for L in LAYERS} for k in ('pwr', 'logic', 'field', 'logic2', 'chas')}
         self.block = {L: bytearray(NX * NY) for L in LAYERS}
         self.hard = {L: bytearray(NX * NY) for L in LAYERS}
         self.holes = bytearray(NX * NY)
@@ -281,8 +280,6 @@ class Router:
             n = 0.5
         if (cls == 'LOGIC' and o.cls == 'FIELD') or (cls == 'FIELD' and o.cls == 'LOGIC'):
             n = 2.0
-        if net != o.net and (net in PHOTOMOS or o.net in PHOTOMOS):
-            n = 2.0
         if net != o.net and (net.startswith(CHASSIS) or o.net.startswith(CHASSIS)):
             n = max(n, 1.0)
         return n
@@ -371,8 +368,6 @@ class Router:
             halos += [('logic', 0.5 + 0.2 + MARGIN), ('logic2', 2.0 + 0.15 + MARGIN)]
         if it.cls == 'FIELD':
             halos.append(('field', 2.0 + TRACK_W / 2 + MARGIN))
-        if it.net in PHOTOMOS:
-            halos.append(('pmos', 2.0 + TRACK_W / 2 + MARGIN))
         if it.net.startswith(CHASSIS):
             halos.append(('chas', 1.0 + TRACK_W / 2 + MARGIN))
         for name, infl in halos:
@@ -390,7 +385,7 @@ class Router:
                         m[k] = 0
             for name, infl in halos:
                 keys = {'pwr': ('LOGIC',), 'field': ('LOGIC',), 'logic': ('POWER',), 'logic2': ('FIELD',),
-                        'pmos': tuple(self.base), 'chas': tuple(self.base)}.get(name, ())
+                        'chas': tuple(self.base)}.get(name, ())
                 for L in it.layers:
                     li = LAYERS.index(L)
                     for k in self._cells(it, infl):
@@ -452,8 +447,6 @@ class Router:
             return False
         if cls == 'FIELD' and self.halo['logic2'][L][k]:
             return False
-        if net not in PHOTOMOS and self.halo['pmos'][L][k]:
-            return False
         if not net.startswith(CHASSIS) and self.halo['chas'][L][k]:
             return False
         return True
@@ -497,7 +490,7 @@ class Router:
         return 'LOGIC' if cls == 'LOGIC' else 'POWER' if cls in POWER else 'FIELD' if cls == 'FIELD' else 'OTHER'
 
     def _bad_halos(self, cls, net, L):
-        bad = [self.halo['pmos'][L]] if net not in PHOTOMOS else []
+        bad = []
         if not net.startswith(CHASSIS):
             bad.append(self.halo['chas'][L])
         if cls == 'LOGIC':
@@ -521,8 +514,6 @@ class Router:
 
     def _free_map(self, nid, cls, net):
         """Per-layer bytearray: 1 where the net may run."""
-        if net in PHOTOMOS:
-            return self._free_map_slow(nid, cls, net)
         base = self.base[self._key_of(cls)]
         out = [bytearray(m) for m in base]
         infl = CLR + TRACK_W / 2 + MARGIN
@@ -543,33 +534,6 @@ class Router:
             for k in self._cells(it, CORE):
                 if own[k] in (0, nid) and not blk[k] and not any(h[k] for h in bad):
                     m[k] = 1
-        return out
-
-    def _free_map_slow(self, nid, cls, net):
-        out = []
-        for L in LAYERS:
-            own, blk = self.own[L], self.block[L]
-            m = bytearray(NX * NY)
-            for k in range(NX * NY):
-                if not blk[k] and own[k] in (0, nid):
-                    m[k] = 1
-            for hm in self._bad_halos(cls, net, L):
-                for k in range(NX * NY):
-                    if hm[k]:
-                        m[k] = 0
-            if net in PHOTOMOS:
-                # the photoMOS contacts keep 2 mm from every other net, the other contact included
-                mine = self.by_net.get(net, [])
-                x0 = min(it.bbox()[0] for it in mine) - 15.0
-                y0 = min(it.bbox()[1] for it in mine) - 15.0
-                x1 = max(it.bbox()[2] for it in mine) + 15.0
-                y1 = max(it.bbox()[3] for it in mine) + 15.0
-                infl = 2.0 + TRACK_W / 2 + MARGIN
-                for it in self._near(x0, y0, x1, y1):
-                    if it.net != net and L in it.layers:
-                        for k in self._cells(it, infl):
-                            m[k] = 0
-            out.append(m)
         return out
 
     def route(self, net, src, dst, max_nodes=3000000, window=None, soft=False, via_goal=False, width=TRACK_W):
