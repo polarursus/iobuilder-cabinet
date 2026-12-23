@@ -246,19 +246,19 @@ Wiring.bomTower = (function () {
     }),
     item({ id: 'braid-sleeve', group: 'hose-conduit', description: 'Tinned copper braid sleeve 25 mm over the tower signal cables in the cable conduit', qtyPerUnit: 0.6, unit: 'm', responsibility: 'bought', unitPriceEur: 5, source: 'emc-braid (DECISIONS): about 5 EUR/m', note: 'bonded at the box wall (SK 35-D, box BOM) and at the tower entry' }),
 
-    // Sensors, heaters and the camera supply in the tower. The small sensors sit on own boards on a
+    // Sensors and the camera supply in the tower. The small sensors sit on own boards on a
     // CAN bus (user 2026-12-15).
     item({
-      id: 'sensor-boards', group: 'sensors', description: 'Sensor boards of both units: own small PCBs with their microcontroller and CAN interface, parts and assembly, with the T/RH (SHT45 class) and the differential pressure sensors (SDP810 class)',
+      id: 'sensor-boards', group: 'sensors', description: '-KF6, -KF7 sensor boards of both units: own small PCBs with their microcontroller and CAN interface, parts and assembly, with the T/RH (SHT45 class) and the differential pressure sensors (SDP810 class)',
       unit: 'package', perOrder: true, responsibility: 'bought', supplier: 'JLCPCB / LCSC', unitPriceEur: 600, source: 'user 2026-12-15: 600 EUR for the sensor PCBs', note: 'BUDGET figure, taken as one sum for both units with the sensors on them; boards to design (tower-sensing)'
     }),
     item({
-      id: 'can-cable', group: 'sensors', description: 'CAN bus cable to the sensor boards: M12 A-coded 5-pole plug to socket, shielded, PUR, 5 m; power and bus in one cable, also the trunk of the cable band', partNo: 'Phoenix Contact SAC-5P-M12MS/5,0-920/M12FS (1507560)', responsibility: 'bought', supplier: 'RS (803-6833)',
+      id: 'can-cable', group: 'sensors', description: '-WG40, -WG41 CAN bus cable to the sensor boards -KF6 and -KF7: M12 A-coded 5-pole plug to socket, shielded, PUR, 5 m; power and bus in one cable, also the trunk of the cable band', partNo: 'Phoenix Contact SAC-5P-M12MS/5,0-920/M12FS (1507560)', responsibility: 'bought', supplier: 'RS (803-6833)',
       unitPriceEur: 90.2, stock: 'to confirm', source: 'ie.rs-online.com 90.20 EUR ex VAT; Buerklin 82.76 EUR, VAT status not clear (search 2026-12-15); by the metre igus CFBUS.PUR.022 9.49 GBP on a 100 m reel', note: 'one per unit, cut at the first board; its diameter (6.5 mm drawn) and its bending life in the cassette to confirm'
     }),
     item({ id: 'sense-tube', group: 'sensors', description: 'Silicone tube 3 x 5 mm for the pressure sensors, 4 m', unit: 'set', responsibility: 'bought', unitPriceEur: 5, source: 'estimate, not searched', note: '' }),
     item({
-      id: 'bt3-trh', group: 'sensors', description: '-BT3 T/RH probe, motor space: SHT45 class with filter membrane, I2C, M12 A-coded 4-pin', responsibility: 'bought', supplier: '',
+      id: 'bt3-trh', group: 'sensors', description: 'T/RH sensors of the motor space and the head (SHT45 class with filter membrane)', responsibility: 'bought', supplier: '',
       unitPriceEur: 0, source: 'user 2026-12-15 (sensor boards)', note: 'on a sensor board: in the sensor-boards line'
     }),
     item({
@@ -272,12 +272,6 @@ Wiring.bomTower = (function () {
       id: 'bg1-bg2', group: 'sensors', description: '-BG1 / -BG2 inductive limit switches M12, PNP NC, 10-30 V DC', partNo: 'Omron E2E-X8MB212-M1 (PNP NC, M12 connector)', qtyPerUnit: 2,
       responsibility: 'bought', supplier: 'DigiKey', unitPriceEur: 63.87, stock: '1 + 95 factory', source: 'digikey.at: 63.87 EUR at 1; Leuze IS 212MM/4NC-4E0-S12 72.42 USD', note: 'cheaper: Omron E2B-M12KS04-M1-B2, 29.73 USD at DigiKey NL, 411 at Newark (2026-12-15), but its 4 mm range leaves little over the 2 mm gap on the stainless cam ring'
     }),
-    item({
-      id: 'eb2-ptc', group: 'sensors', description: '-EB2 window heater, self-regulating PTC 24 V 10-20 W on the frame seat (drawn 60 x 12 x 12)', responsibility: 'bought', supplier: '',
-      unitPriceEur: 15.68, source: 'digikey.fr 2026-12-15 (search): European Thermodynamics HP03-1/04-12/24ET, 24 V 20 W, 62 x 38 x 8.5 mm, 15.68 EUR; DBK FG800002 24 V 15 W, 50 mm, 16.46 EUR at RS IE; the STEGO CSK 060 24 V 20 W (06030.1-00, TME 36.51 EUR net, 4 in stock; RS IE 49.28 EUR, 13 in stock) sized fuse F09 but is 98 x 38 x 75 mm and does not fit the frame seat',
-      note: 'type open; its place in the recessed window block to draw'
-    }),
-    item({ id: 'eb2-thermostat', group: 'sensors', description: '-EB2 bimetal thermostat D14 (snap disc) beside the pane', responsibility: 'bought', unitPriceEur: 3, source: 'estimate', note: 'type and switching point open' }),
     item({
       id: 'tb3', group: 'sensors', description: '-TB3 camera supply as in the PoC: D-Tap to NP-FZ100 dummy battery with its built-in converter, fed 12 V from -KF2 X10 (camera-usb)', partNo: 'K&F Concept KF28.0151', responsibility: 'bought', supplier: 'syntex.tv (CZ/HU)',
       unitPriceEur: 27.27, stock: 'Prague more than 5, Budapest 1 (2026-12-15)', leadTime: 'days', source: 'syntex.tv 2026-12-15: 33 EUR incl. VAT, 27.27 EUR net', note: 'the D-Tap end replaced by the -WD3 cable'

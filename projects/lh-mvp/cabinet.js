@@ -215,7 +215,7 @@ Wiring.cabinet = (function () {
     stockLengths: { rail: 2000, duct: 2000 },
 
     parts: Wiring.parts.catalogue([
-      'TB-2.5', 'TB-2.5-N', 'TB-PE', 'TB-2.5-Q', 'TB-2.5-Q-N', 'TB-PE-Q', 'TB-DIODE-V3',
+      'TB-2.5', 'TB-2.5-N', 'TB-PE', 'TB-2.5-Q', 'TB-2.5-Q-N', 'TB-PE-Q', 'TB-DIODE-V3', 'TB-FUSE-WSI',
       'END-PLATE', 'END-PLATE-Q', 'END-PLATE-V3', 'END-STOP', 'STANDOFF'
     ]),
 
@@ -256,8 +256,12 @@ Wiring.cabinet = (function () {
           // carry no sockets. In the top row with the drive and -KF5 (user 2026-12-12: the board
           // and the industrial PC in the middle row).
           placeholder('TF1', 'TF1 5G router', 130.4, 103.4, 42.6, 51.7, 'Teltonika RUTC50 (130.4 x 42.6 x 103.4 mm, W x H x D, Teltonika wiki) on its DIN rail kit, bottom face to the rail, upright: Ethernet and power front up, antenna sockets down; the kit and its position on the bottom are assumed (centred), the kit depth is not published'),
-          { gap: 15 },
+          { gap: 5 },
           { part: 'END-STOP' },
+          // Fuse terminals FC7 and FC8 of the emergency stop chain and the limit switches, fed
+          // straight from -TB1 (user 2026-12-23: no safety function on the control board).
+          { ref: 'XD3', part: 'TB-FUSE-WSI', term: 'FC7 (L+ in)', clamps: ['IN7', 'FC7'] },
+          { ref: 'XD3', part: 'TB-FUSE-WSI', term: 'FC8', clamps: ['IN8', 'FC8'] },
           ...block('XD3', ['TB-2.5-Q', 'TB-2.5-Q', 'TB-2.5-Q', 'TB-2.5-Q'], 'END-PLATE-Q'),
           { part: 'END-STOP' },
           // Overheat thermostat of the climate unit (user 2026-12-16), in the warm air of the top
@@ -326,12 +330,12 @@ Wiring.cabinet = (function () {
     // its body box from its lowest part over -KF2 (CN8, 23.8 mm) to the heatsink top (52.4 mm),
     // and its I/O band through the notch from 4.8 mm (15.2 mm below the -KF2 bottom) to the
     // component side, from the DC jack face (6.9 mm left of the -KF2 edge) to the RJ45 backs
-    // (board x 28.5). Drive clearances as in the A6 manual 2.2.
+    // (board x 28.5). Drive clearances of the drawn A6 (its manual 2.2).
     free: [
       {
         ref: 'KF2', label: 'KF2 control board', x: 138, y: 388, w: 270, h: 152, d: 13.3, raise: 20,
         where: 'on 9 x M4 x 20 mm standoffs on the mounting plate (each an RF bond to the plate)',
-        note: 'rev 0.3: every standoff is a plated hole of its own (CHASSIS_Hn) on bare plate metal, with a 4.7 nF 1 kV capacitor to M beside it; H5 also takes the bus 3 shield (X42.5). Phoenix SKS 8-D shield clamps on the bare plate beside the board near X46 (top right, -WG4) and X48 (top left, tower NTC leads -WG30 to -WG33); their shields are earthed at this end only (placement proposal)',
+        note: 'rev 0.4: every standoff is a plated hole of its own (CHASSIS_Hn) on bare plate metal, with a 4.7 nF 1 kV capacitor to M beside it; H5 also takes the bus 3 shield (X42.5). Phoenix SKS 8-D shield clamps on the bare plate beside the board near X49 (right edge, CAN cable -WG40); its shield is earthed at this end only (placement proposal)',
         standoffs: { d: 8.1, at: [[5.5, 146.5], [264.5, 146.5], [264.5, 5.5], [5.5, 5.5], [96, 34], [162, 90], [8.5, 126.5], [79, 104], [217, 119]] }
       },
       {
@@ -539,19 +543,21 @@ Wiring.cabinet = (function () {
       { ref: 'label-XD1', title: 'Warning: parts before the main switch stay live (ISO 7010 W012)', at: [150, 205, 78], w: 80, h: 32, where: 'on the cover of duct D6 above -XD1',
         face: { kind: 'label', sign: 'ISO_7010_W012', lines: ['Teile vor dem Hauptschalter', 'stehen unter Spannung'] }, note: 'EN 60204-1 5.3.5: the incoming terminals stay live with -QB1 off, and so do the wires to -QB1 on the door' },
       { ref: 'label-TA1', title: 'Warning: drive DC bus discharge time (ISO 7010 W012)', at: [492, 560, 166], w: 34, h: 52, where: 'on the front of -TA1',
-        face: { kind: 'label', sign: 'ISO_7010_W012', lines: ['Entladezeit', '10 min'] }, note: 'EN 60204-1 6.2.4; 10 min as in the PoC drive manual (the same A6 family); the MVP drive\'s own figure to confirm' },
+        face: { kind: 'label', sign: 'ISO_7010_W012', lines: ['Entladezeit', '10 min'] }, note: 'EN 60204-1 6.2.4; 10 min as in the PoC drive manual (A6); the EL8 figure to confirm' },
       { ref: 'label-EB3', title: 'Warning: hot surface (ISO 7010 W017)', at: [494, 175, 375], w: 50, h: 44, where: 'on the front of the reserve heater -EB3',
         face: { kind: 'sign', sign: 'ISO_7010_W017' } }
     ],
-    // 5 x 20 mm glass fuses of -KF2 (Littelfuse 218 time-lag in 646 holders); the other branches
-    // have resettable PTCs. The engine adds one spare per rating to the material list.
+    // 5 x 20 mm glass fuses: FC7 and FC8 in the fuse terminals of -XD3, the rest on -KF2
+    // (Littelfuse 218 time-lag in holders); the other -KF2 branches have resettable PTCs. The engine adds one spare per rating to the material list.
     fuses: [
+      { ref: 'FC7', rating: 'T1A', circuit: 'emergency stop contacts, STO, coils of -QA1 and -QA2 (-XD3 S1)' },
+      { ref: 'FC8', rating: 'T0.5A', circuit: 'limit switches -BG1, -BG2 (-XD3 S2)' },
       { ref: 'KF2-F03', rating: 'T5A', circuit: '-KF5 24 V (X12)' },
-      { ref: 'KF2-F09', rating: 'T4A', circuit: 'window heater -EB2 (X17)' },
+      { ref: 'KF2-F08', rating: 'T8A', circuit: 'booster fan -GQ1 24 V (X21)' },
       { ref: 'KF2-F11', rating: 'T2A', circuit: 'dehumidifier -EC2 (X16)' },
       { ref: 'KF2-F13', rating: 'T5A', circuit: 'PC -KF1 12 V (X14)' },
-      { ref: 'KF2-F14', rating: 'T3.15A', circuit: 'camera 1 12 V (X10)' },
-      { ref: 'KF2-F15', rating: 'T3.15A', circuit: 'camera 2 or spare 12 V (X13)' }
+      { ref: 'KF2-F14', rating: 'T3.15A', circuit: 'camera supply 12 V (X10)' },
+      { ref: 'KF2-F15', rating: 'T3.15A', circuit: 'spare 12 V (X13)' }
     ],
     supplies: [],
     losses: [],

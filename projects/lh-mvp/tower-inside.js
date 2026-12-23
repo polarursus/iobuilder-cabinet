@@ -126,10 +126,10 @@ Wiring.siteParts.inside = (function () {
   const by = P.deck.bottomY;
   add({ id: 'tower-tb3', label: 'Camera supply TB3, 12 V converter', colour: '#5f7364', dims: 'DIN module about 52 x 90 x 55 on a rail bracket of aluminium angle under the bottom deck', prims: [{ box: [-26, 26, by - 100, by - 10, 88, 140], rotY: 180 }, { box: [-30, 30, by - 60, by - 25, 140, 146], rotY: 180 }] });
 
-  // Tower T/RH probe -BT3 in the motor space air (one RH point per unit: box and motor space,
+  // T/RH sensor of the board -KF6 in the motor space air (one RH point per unit: box and motor space,
   // user 2026-11-22); the loop air is the same at the pane, whose NTC gives the glass side.
   const [px, pz] = P.at(140, -110);
-  add({ id: 'tower-trh-motor', label: 'BT3 T/RH probe, motor space air', colour: '#ff9b1f', dims: `D12 x 40 probe at Y ${Math.round(P.deck.bottomY - 60)}, -KF2 X46`, prims: [{ cyl: { r: 6, a: [px, P.deck.bottomY - 80, pz], b: [px, P.deck.bottomY - 40, pz] } }] });
+  add({ id: 'tower-trh-motor', label: 'T/RH sensor of the motor space air (sensor board KF6)', colour: '#ff9b1f', dims: `D12 x 40 probe at Y ${Math.round(P.deck.bottomY - 60)}`, prims: [{ cyl: { r: 6, a: [px, P.deck.bottomY - 80, pz], b: [px, P.deck.bottomY - 40, pz] } }] });
   add({ id: 'tower-ntc-motor', label: 'NTC on motor / gearbox', colour: '#ff9b1f', dims: 'D6 bead', prims: [{ cyl: { r: 4, a: [46, 336 + dz, 0], b: [56, 336 + dz, 0] } }] });
   add({ id: 'tower-ntc-camera', label: 'NTC on the camera body', colour: '#ff9b1f', moves: 'rotating', dims: 'D6 bead', prims: [{ cyl: { r: 4, a: [56, 575 + dz, 10], b: [64, 575 + dz, 10] } }] });
 

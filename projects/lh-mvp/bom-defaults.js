@@ -106,7 +106,7 @@ Wiring.bomDefaults = (function () {
     ],
 
     // Box devices bought as one item each (terminal-type devices are counted as parts). Not
-    // here: the tower devices (-BG1, -BG2, -BT3, -BT8 to -BT11, -EB2, -TB3, in
+    // here: the tower devices (-BG1, -BG2, -BT8 to -BT11, the sensor boards -KF6 and -KF7, -TB3, in
     // bom-tower.js), -MA1 (the motor, drive-motor in bom-tower.js), the camera -BR1 (LH), the site supply -XD0, the
     // heater -EB1 (inside the climate unit 570801201), the earth point -XE3 (tower bond point).
     devices: ['QB1', 'FA1', 'RF1', 'PG1', 'FB1', 'FC1', 'FC2', 'FC3', 'FC4', 'FC5', 'FC6', 'TB1', 'TB2', 'TA1', 'QA1', 'QA2', 'EC1', 'EC2', 'EB3', 'FT1', 'FT2',
@@ -183,7 +183,7 @@ Wiring.bomDefaults = (function () {
       'dev:FT1': eur(usd(16.89), { mfrPart: 'STEGO KTO 111, 11100.0-00 (NC, 0 to +60 C)', supplier: 'TME', stock: 'to confirm', source: 'TME 16.89 USD net at 1 (search 2026-12-16); TLA UK 13.37 GBP net, 66 in stock', note: 'overheat protection of the cabinet heater, dial at +45 C (user 2026-12-16); the older KTO 011 is being discontinued' }),
       'dev:FT2': eur(usd(16.89), { mfrPart: 'STEGO KTO 111, 11100.0-00 (NC, 0 to +60 C)', supplier: 'TME', stock: 'to confirm', source: 'as -FT1', note: 'overheat protection of the climate unit, dial at +55 C (user 2026-12-16)' }),
       'dev:EC2': eur(198, { mfrPart: 'ELMEKO MSE 20, 40 ME2 52L (24 V DC), with 1 m of condensate hose', supplier: 'ELMEKO', url: 'https://www.elmeko.de/en/products/schaltschrank-klimatisierung/entfeuchten/entfeuchtungsgerat-mse-20/', stock: 'about 3-4 working days', leadTime: '3-4 working days', source: 'elmeko.de 2026-12-15: from 198 EUR net, shipping extra; data from its manual', note: 'user 2026-12-16: the dehumidifier dries the box; the bigger MSE 40: 550 ml a day, 64 W, from 415 EUR' }),
-      'dev:KF2': eur(0, { mfrPart: 'own board rev 0.4: parts (kf2-board.json)', supplier: 'JLCPCB / LCSC', stock: 'rev 0.3 parts in JLC stock at their MOQ (2026-11-23); rev 0.4 adds X21 and F08', source: 'user 2026-11-25: the board is one figure, 2000 EUR for both units', note: 'parts included in the -KF2 PCB row (about 105 USD per board at quantity 1, kf2-r3-parts)' }),
+      'dev:KF2': eur(0, { mfrPart: 'own board rev 0.4: parts (kf2-board.json)', supplier: 'JLCPCB / LCSC', stock: 'rev 0.3 parts in JLC stock at their MOQ (2026-11-23); rev 0.4 adds X21, F08 and the CAN parts', source: 'user 2026-11-25: the board is one figure, 2000 EUR for both units', note: 'parts included in the -KF2 PCB row (about 70 USD of parts per board at quantity 1 without the plugs, kf2-board.json cost_summary)' }),
       'dev:SF1': ftGross(5711, { mfrPart: 'Schneider Harmony XB5AS8444 (D40, turn to release, 2 NC)', supplier: 'Lumenet', url: 'https://lumenet.hu/schneider-electric-harmony-xb5-xb5as8444-komplett-muanyag-40-gombafeju-veszgomb-22-forgatasra-kioldo-2nc', stock: 'more than 50 (page read 2026-12-15)', source: 'Lumenet 5 711 Ft gross (2026-12-15)', note: 'weatherproof at the front (Harmony XB5, IP66 class), through the door of the electric cabinet (user 2026-12-15); its legend plate in its own row' }),
       'dev:BG3': huf(1832, { mfrPart: 'Moujen ME-8104 (roller lever, 1 NO + 1 NC, IP65)', supplier: 'HESTORE', url: 'https://www.hestore.hu/prod_10052058.html', stock: 'more than 50 (2026-10-14)', source: 'lh-poc BOM, HESTORE 100.520.58', note: 'type open in data.js; the lh-poc door contact' }),
       'dev:KF1': eur(usd(700), { mfrPart: 'AAEON UP Squared TWL UPS-TWLN150-A10-0864 (Intel N150, 8 GB LPDDR5, 64 GB eMMC, heatsink)', supplier: 'AAEON (ordered by the user)', stock: 'ordered 2026-12-14', status: 'ordered', source: 'user 2026-12-15: 1400 USD for the two', note: 'final, ordered (user 2026-12-14); the 64 GB eMMC is enough, no SSD (user 2026-12-15); rated 0-60 C with 0.5 m/s airflow, -20 to 70 C with the active cooler (WiTAS1, not in the list)' }),
@@ -243,6 +243,7 @@ Wiring.bomDefaults = (function () {
       'part:TB-PE': eur(2.11, { mfrPart: 'WAGO 2002-1207 (green-yellow, 2 conductors)', supplier: 'Buerklin', source: 'buerklin.com about 2.51 EUR incl. VAT (search copy, 2026-11-25); DigiKey 6.31 EUR at 1' }),
       'part:TB-2.5-Q': huf(328, { mfrPart: 'WAGO 2002-1401', supplier: 'Lumenet', url: 'https://lumenet.hu/wago-2002-1401-4-vezetos-atmeno-sorkapocs-szurke-25mm2-4017332999281', stock: 'in stock (2026-10-14)', source: 'lh-poc BOM' }),
       'part:TB-2.5-Q-N': huf(310, { mfrPart: 'WAGO 2002-1404', supplier: 'Lumenet', url: 'https://lumenet.hu/wago-2002-1404-4-vezetos-atmeno-sorkapocs-kek-25mm2-4017332999304', stock: 'more than 100 (2026-10-14)', source: 'lh-poc BOM' }),
+      'part:TB-FUSE-WSI': huf(1202, { mfrPart: 'Weidm\u00fcller WSI 4 1886580000', supplier: 'Lumenet', url: 'https://lumenet.hu/biztositos-sorkapocs-63a-4mm2-wsi-4-1886580000-weidmuller-4032248492060', stock: 'more than 50 (lh-poc BOM); RS HU 9 in stock at 1 363 Ft net (search 2026-12-23)', source: 'lh-poc BOM', note: 'no end plate needed' }),
       'part:TB-PE-Q': huf(881, { mfrPart: 'WAGO 2002-1407', supplier: 'Lumenet', url: 'https://lumenet.hu/wago-2002-1407-topjob-s-025-25-mm2-z-s-4-vezetekes-foldelokapocs-4017332999311', stock: 'in stock (2026-10-14)', source: 'lh-poc BOM' }),
       'part:TB-DIODE-V3': huf(1457, { mfrPart: 'Legrand Viking 3 037154 (1N4007)', supplier: 'Lumenet', url: 'https://lumenet.hu/legrand-viking3-fazis-2-5mm2-diodas-sorkapocs-szurke-1-emeletes-csavarral-leg037154', stock: '8 (2026-10-14)', source: 'lh-poc BOM' }),
       'part:END-PLATE-V3': huf(157, { mfrPart: 'Legrand Viking 3 037555', supplier: 'Lumenet', url: 'https://lumenet.hu/legrand-viking3-szigetelo-vegzaro-szak-eseten-6-mm-hez-funkcios-eseten-5-mm-hez-leg037555', stock: '5 (2026-10-14)', source: 'lh-poc BOM' }),
@@ -252,10 +253,12 @@ Wiring.bomDefaults = (function () {
       'rail:ts35': ftGross(2110, { mfrPart: 'Schneider NSYSDR200BD, TS35 x 7.5 perforated, 2 m', supplier: 'Lumenet', url: 'https://lumenet.hu/schneider-electric-linergy-tr-terminals-blocks-nsysdr200bd-din-sin-7-5x35-2m-perf', stock: 'more than 10', source: 'Lumenet 2 110 Ft gross (2026-11-25)' }),
       'duct:40 x 60': ftGross(8540, { mfrPart: 'Legrand Transcab 636107, 40 x 60 slotted PVC, grey', supplier: 'Lumenet', url: 'https://lumenet.hu/legrand-transcab-40x60-perforalt-muanyag-vezetekcsatorna-636107-3245066361079', stock: 'more than 20 m', source: 'Lumenet 4 270 Ft gross per m (2026-11-25), so 8 540 Ft gross per 2 m piece', note: 'that the cover is included is not confirmed' }),
 
-      // Fuses of -KF2 (5 x 20 mm), one spare per rating.
+      // Fuses of -XD3 and -KF2 (5 x 20 mm), one spare per rating.
+      'fuse:T1A': huf(57, { mfrPart: '5 x 20 mm glass, T1A', supplier: 'Lumenet', url: 'https://lumenet.hu/uvegbiztositek-5x20-t-1-0-a-2220047101005', stock: 'more than 100', source: 'lh-poc BOM' }),
+      'fuse:T0.5A': huf(61, { mfrPart: '5 x 20 mm glass, T500mA', supplier: 'Lumenet', url: 'https://lumenet.hu/uvegbiztositek-5x20-t-500ma-2220182201004', stock: 'in stock', source: 'lh-poc BOM' }),
+      'fuse:T8A': eur(0.13, { mfrPart: 'Littelfuse 0218008.MXP (5 x 20 mm glass, T8A)', supplier: 'JLCPCB / LCSC (C142703)', source: 'kf2-board.json parts: 0.14 USD' }),
       'fuse:T2A': huf(58, { mfrPart: '5 x 20 mm glass, T2A', supplier: 'Lumenet', url: 'https://lumenet.hu/uvegbiztositek-5x20-t-2-0a-2220047400504', source: 'lh-poc BOM' }),
       'fuse:T3.15A': huf(57, { mfrPart: '5 x 20 mm glass, T3.15A', supplier: 'Lumenet', url: 'https://lumenet.hu/uvegbiztositek-5x20-t-3-15a-2220047701007', stock: 'more than 50 (2026-10-14)', source: 'lh-poc BOM' }),
-      'fuse:T4A': huf(56, { mfrPart: '5 x 20 mm glass, T4A', supplier: 'Lumenet', url: 'https://lumenet.hu/uvegbiztositek-5x20-t-4-0a-2220047801004', stock: 'more than 50 (2026-10-13)', source: 'lh-poc BOM' }),
       'fuse:T5A': huf(57, { mfrPart: '5 x 20 mm glass, T5A', supplier: 'Lumenet', source: 'price taken as the T3.15A and T4A of the same series (lh-poc BOM)', note: 'price by analogy, check the page' }),
 
       // Ferrules, lugs and markers (lh-poc parts).
@@ -307,15 +310,15 @@ Wiring.bomDefaults = (function () {
       'cable:WD3': cable(3, 'ysly2x075'),
       'cable:WD4': kit('lead of the camera supply -TB3 (tower BOM)'),
       'cable:WG9': eur(57.66, { qty: 2, mfrPart: 'Tether Tools TetherPro CUC15RT-BLK (USB-C to USB-C, USB 3.2 Gen 1 5 Gbit/s, 4.6 m, right-angle C at the camera)', supplier: 'teamworkphoto.com', stock: 'in stock, call to confirm (search 2026-12-15)', source: 'teamworkphoto.com: 69.19 EUR incl. VAT, 57.66 EUR excl. VAT; aio.lv 48.75 EUR excl. VAT (price valid to 2026-07-10)', note: 'one piece from -KF5 to the camera, no couplers (the maker rates the 4.6 m for 5 Gbit/s); in the cassette round the gearbox it bends through about a 2-2.5 % strain range, which it is not rated for, so it is changed every six months (user 2026-12-13: 3 years first, the change in maintenance): 2 per unit = fitted plus the spare for the first change, 5 changes per unit in 3 years; P-clip clamps at both band ends and at the camera; the Orin watches the USB link (errors, resets, fall-back to USB 2) to call the change early; needs a USB-C host port on -KF5 (else the TetherPro USB-A to USB-C cable)' }),
-      'cable:WD11': cable(3, 'ysly2x075'),
       'cable:WG3': kit('the leads of the booster fan; the AWG 22 extension from the wire stock'),
       'cable:WG25': kit('the lead of the fan'),
       'cable:WG26': kit('the lead of the fan'),
-      'cable:WG4': cable(3, 'liycy4x025'),
-      'cable:WG30': cable(3, 'liycy2x025'),
-      'cable:WG31': cable(3, 'liycy2x025'),
-      'cable:WG32': cable(3, 'liycy2x025'),
-      'cable:WG33': cable(3, 'liycy2x025', { note: 'optional sensor' }),
+      'cable:WG40': kit('the CAN bus cable of the tower BOM (can-cable), with a plug of the -KF2 parts'),
+      'cable:WG41': kit('the rest of the CAN bus cable (tower BOM)'),
+      'cable:WG30': cable(0.5, 'liycy2x025'),
+      'cable:WG31': cable(0.5, 'liycy2x025'),
+      'cable:WG32': cable(0.5, 'liycy2x025'),
+      'cable:WG33': cable(0.5, 'liycy2x025', { note: 'optional sensor' }),
       'cable:WG28': cable(1, 'liycy2x025'),
       'cable:WG29': cable(1, 'liycy2x025'),
       'cable:WG35': cable(1.5, 'busld'),

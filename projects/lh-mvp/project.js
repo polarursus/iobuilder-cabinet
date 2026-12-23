@@ -112,7 +112,7 @@ Wiring.project = {
           { id: ['mi-rot-tube', 'mi-tube-disc'], step: 10.6, label: 'Rotating tube' },
           { id: 'fit-lining-tube', step: 6.4, label: 'Main tube lining' },
           { id: ['mi-main-tube', 'mi-base-plate', 'mi-base-ring', 'mi-post', 'mi-motor-deck', 'mi-motor', 'mi-gearbox', 'mi-limit-sensors', 'fit-supply-seal', 'fit-return-seal', 'fit-return-stub'], step: 0, label: 'Main tube on the base with the drive (stays)' },
-          { id: ['head-tube', 'head-lid', 'head-lining', 'head-skirt-ring', 'head-screws', 'head-bond-braids', 'head-ptc-heater', 'head-ntc-glass'], prefix: 'head-window-', step: 16.8, label: 'Top cover with the lid, lining, skirt ring and window' },
+          { id: ['head-tube', 'head-lid', 'head-lining', 'head-skirt-ring', 'head-screws', 'head-bond-braids', 'head-ntc-glass'], prefix: 'head-window-', step: 16.8, label: 'Top cover with the lid, lining, skirt ring and window' },
           { id: ['assy4-mirror-line'], step: 14, label: 'Mirror line (blue ASA)' },
           { id: ['head-floor', 'head-rim'], step: 13.2, label: 'Head floor ring and aluminium rim' },
           { prefix: 'poc-mirror', id: ['assy4-mirror-mount'], step: 12.6, label: 'Mirror and mount' },
@@ -132,11 +132,11 @@ Wiring.project = {
 
   // Wire ids of earlier versions of this draft, never given again (old saved states may still
   // name them).
-  retiredWireIds: [24, 25, 26, 35, 36, 40, 41, 42, 43, 45, 46, 47, 59, 60, 61],
+  retiredWireIds: [24, 25, 26, 35, 36, 40, 41, 42, 43, 45, 46, 47, 59, 60, 61, 71],
   // Cable and device ids of earlier versions of this draft, never given again (old saved states
   // may still name them).
-  retiredCableIds: ['WD10', 'WG5', 'WG10', 'WG11', 'WG12', 'WG17', 'WG18', 'WG19', 'WG23', 'WG37'],
-  retiredDeviceIds: ['BG4', 'BT1', 'BT2', 'BT4', 'KF4', 'XD6', 'PF1'],
+  retiredCableIds: ['WD10', 'WG5', 'WG10', 'WG11', 'WG12', 'WG17', 'WG18', 'WG19', 'WG23', 'WG37', 'WD11', 'WG4'],
+  retiredDeviceIds: ['BG4', 'BT1', 'BT2', 'BT4', 'KF4', 'XD6', 'PF1', 'EB2', 'BT3'],
 
   // Dimensioning sheet: title of the plate-height stack.
   dimensioning: { heightTitle: 'Plate height, rail column of R3' },

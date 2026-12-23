@@ -7,7 +7,7 @@ Wiring.siteParts = Wiring.siteParts || {};
 // up to the window, the top holder and the mirror mount (assembly 4) stand on the platform. Kept
 // from the earlier head: the window recessed in an aluminium pocket of the tube (one 6.6 in NiSi
 // pane, insulated sleeve), the lining wherever no duct lies against the wall (10 mm under the
-// roof, where the mirror's back edge stands 11 mm under it), the PTC heater, the window sensors
+// roof, where the mirror's back edge stands 11 mm under it), the window sensors
 // and the bonding braids. The floor ring and the rim that carry the cover are placeholders:
 // assembly 4 draws no carrier.
 Wiring.siteParts.head = (function () {
@@ -115,9 +115,7 @@ Wiring.siteParts.head = (function () {
     prims: [lid(yc + ph), lid(yc - ph - sheet), side(ph), side(-ph - sheet)]
   });
 
-  // PTC heater on the inner face of the frame seat beside the pane edge (in a notch of the
-  // sleeve), outside the beam; the pane NTC in a corner of the pane, outside the beam too.
-  add({ id: 'head-ptc-heater', label: 'PTC heater 24 V 10-20 W + bimetal thermostat', colour: '#a8432a', dims: '60 x 12 x 12 element on the frame seat beside the pane edge, D14 thermostat', prims: [{ box: [W.paneHalf - 2, W.paneHalf + 10, yc - 55, yc + 5, W.frameZ1, W.frameZ1 + 12] }, { cyl: { r: 7, a: [W.paneHalf + 4, yc + 22, W.frameZ1], b: [W.paneHalf + 4, yc + 22, W.frameZ1 + 10] } }] });
+  // The pane NTC in a corner of the pane, outside the beam.
   const nc = W.paneHalf - 8;
   add({ id: 'head-ntc-glass', label: 'NTC bonded to the inner pane, outside the field of view', colour: '#ff9b1f', dims: 'D6 bead in a corner of the pane', prims: [{ cyl: { r: 3.5, a: [nc, yc + nc, W.paneZ + W.paneT], b: [nc, yc + nc, W.paneZ + W.paneT + 3] } }] });
   // Bonding braids across the head's screwed joint (cover to the floor rim), from the rim top to
