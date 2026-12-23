@@ -9,11 +9,14 @@ FP_SOCKET40 = 'Connector_PinSocket_2.54mm:PinSocket_2x20_P2.54mm_Vertical'
 FP_FAN4 = 'Connector_Molex:Molex_KK-254_AE-6410-04A_1x04_P2.54mm_Vertical'
 FP_XH = 'Connector_JST:JST_XH_B%dB-XH-A_1x%02d_P2.50mm_Vertical'
 FP_FUSE = 'kf2:Fuseholder_Cylinder-5x20mm_Littelfuse_646_Horizontal'
+FP_FUSE_10A = 'Fuse:Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_Open'
 
-# Littelfuse 218 time-lag glass fuses (LCSC), in a Littelfuse 646 block with the 648 clear cover
+# Littelfuse 218 time-lag glass fuses (LCSC), in a Littelfuse 646 block with the 648 clear cover. The block
+# carries 5 A / 1 W with that cover (6.3 A / 2.5 W without, at 23 C): ratings above T5A take the 10 A holder.
 FUSE_ORDER = {'T0.5A': ('0218.500MXP', 'C142727'), 'T1A': ('0218001.MXP', 'C142743'), 'T2A': ('0218002.MXP', 'C142702'),
               'T3.15A': ('02183.15MXP', 'C142708'), 'T4A': ('0218004.MXP', 'C142750'), 'T5A': ('0218005.MXP', 'C142728'),
-              'T6.3A': ('021806.3MXP', 'C142706')}
+              'T8A': ('0218008.MXP', 'C142703')}
+HOLDER_10A = ('T8A',)
 # resettable polymer PTCs: rating -> (mpn, lcsc, maker, footprint)
 PTC = {'PTC 0.5A': ('1812L050/30PR', 'C151168', 'Littelfuse', 'Fuse:Fuse_1812_4532Metric'),
        'PTC 1.5A': ('MF-SM150/33-2', 'C720640', 'Bourns', 'Fuse:Fuse_Bourns_MF-SM_9.5x6.71mm'),
@@ -67,6 +70,10 @@ def fuse(d, ref, rating, n_in, n_out):
         return d.add(Part(ref, 'Device:Polyfuse', rating, fp, {'1': n_in, '2': n_out}, d.sheet.key,
                           lcsc=lcsc, mpn=mpn, mfr=mfr))
     fmpn, fcode = FUSE_ORDER[rating]
+    if rating in HOLDER_10A:
+        return d.add(Part(ref, 'Device:Fuse', rating, FP_FUSE_10A, {'1': n_in, '2': n_out}, d.sheet.key,
+                          mpn='0031.8201; fuse %s %s' % (fmpn, rating), mfr='Schurter', assembly='hand',
+                          order='Schurter 0031.8201 (OGN, 10 A) from a distributor + LCSC %s fuse (loose)' % fcode))
     mpn = '64600001003 + cover 64800001009; fuse %s %s' % (fmpn, rating)
     return d.add(Part(ref, 'Device:Fuse', rating, FP_FUSE, {'1': n_in, '2': n_out}, d.sheet.key,
                       lcsc='C206887', mpn=mpn, mfr='Littelfuse', assembly='tht',

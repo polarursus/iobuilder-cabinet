@@ -121,7 +121,7 @@
         "tuning_profile": ""
       },
       {
-        "name": "BR_5A",
+        "name": "BR_8A",
         "bus_width": 12,
         "clearance": 0.2,
         "diff_pair_gap": 0.25,
@@ -132,6 +132,25 @@
         "microvia_drill": 0.1,
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 2.5,
+        "via_diameter": 1.0,
+        "via_drill": 0.5,
+        "wire_width": 6,
+        "tuning_profile": ""
+      },
+      {
+        "name": "BR_5A",
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 2,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 1.5,
         "via_diameter": 1.0,
@@ -150,7 +169,7 @@
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
         "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 2,
+        "priority": 3,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 1.0,
         "via_diameter": 1.0,
@@ -169,7 +188,7 @@
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
         "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 3,
+        "priority": 4,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 0.6,
         "via_diameter": 0.8,
@@ -188,7 +207,7 @@
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
         "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 4,
+        "priority": 5,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 0.4,
         "via_diameter": 0.6,
@@ -207,7 +226,7 @@
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
         "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 5,
+        "priority": 6,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 0.3,
         "via_diameter": 0.6,
@@ -226,7 +245,7 @@
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
         "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 6,
+        "priority": 7,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 0.4,
         "via_diameter": 0.6,
@@ -245,7 +264,7 @@
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
         "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 7,
+        "priority": 8,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 0.25,
         "via_diameter": 0.6,
@@ -264,7 +283,7 @@
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
         "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 8,
+        "priority": 9,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 0.2,
         "via_diameter": 0.6,
@@ -312,6 +331,10 @@
         "pattern": "GND_X02"
       },
       {
+        "netclass": "BR_8A",
+        "pattern": "+24V_FAN3"
+      },
+      {
         "netclass": "BR_5A",
         "pattern": "+24V_IEP_SW"
       },
@@ -330,10 +353,6 @@
       {
         "netclass": "BR_5A",
         "pattern": "+24V_HEAT"
-      },
-      {
-        "netclass": "BR_5A",
-        "pattern": "+24V_FAN3"
       },
       {
         "netclass": "BR_3A",

@@ -6,9 +6,11 @@ import os
 # name: (track mm, clearance mm, via dia, via drill, nets or patterns, description)
 NETCLASSES = [
     ('PWR_IN', 0.5, 0.2, 1.0, 0.5, ['+24V_IN', '+24V_F', '+24V', 'GND_X01', '+12V_IN', '+12V_F', '+12V', 'GND_X02'],
-     'input rails up to 15.2 A (24 V, with the booster at full speed) and 10 A (12 V): carried by pours and the L4 split plane; tracks as stubs'),
-    ('BR_5A', 1.5, 0.2, 1.0, 0.5, ['+24V_IEP_SW', '+24V_IEP', '+12V_UP', '+24V_HEAT_SW', '+24V_HEAT', '+24V_FAN3'],
-     'T6.3A / T5A / T4A branches: 1.5 mm = 7.5 A at 20 C rise on 2 oz outer'),
+     'input rails up to 13.3 A (24 V, every load at its maximum) and 10 A (12 V): carried by pours and the L4 split plane; tracks as stubs'),
+    ('BR_8A', 2.5, 0.2, 1.0, 0.5, ['+24V_FAN3'],
+     'T8A branch (booster, 6.1 A): 2.5 mm = 10 A at 20 C rise on 2 oz outer'),
+    ('BR_5A', 1.5, 0.2, 1.0, 0.5, ['+24V_IEP_SW', '+24V_IEP', '+12V_UP', '+24V_HEAT_SW', '+24V_HEAT'],
+     'T5A / T4A branches: 1.5 mm = 7.5 A at 20 C rise on 2 oz outer'),
     ('BR_3A', 1.0, 0.2, 1.0, 0.5, ['+12V_CAM1_SW', '+12V_CAM1', '+12V_CAM2_SW', '+12V_CAM2'],
      'T3.15A branches: 1.0 mm = 4.7 A at 20 C rise on 2 oz outer'),
     ('BR_2A', 0.6, 0.2, 0.8, 0.4, ['+24V_S1', '+24V_NET_SW', '+24V_NET', '+24V_SP_SW', '+24V_SP'],
@@ -114,7 +116,7 @@ DRU = """(version 1)
 # PELV board, spec kf2-board.json fabrication.clearances
 (rule "PELV: 24 V / 12 V power copper to 3.3 V logic"
   (constraint clearance (min 0.5mm))
-  (condition "A.NetClass == 'LOGIC' && (B.NetClass == 'PWR_IN' || B.NetClass == 'BR_5A' || B.NetClass == 'BR_3A' || B.NetClass == 'BR_2A' || B.NetClass == 'BR_1A' || B.NetClass == 'BR_05A')"))
+  (condition "A.NetClass == 'LOGIC' && (B.NetClass == 'PWR_IN' || B.NetClass == 'BR_8A' || B.NetClass == 'BR_5A' || B.NetClass == 'BR_3A' || B.NetClass == 'BR_2A' || B.NetClass == 'BR_1A' || B.NetClass == 'BR_05A')"))
 (rule "Isolated inputs: field side to logic side"
   (constraint clearance (min 2.0mm))
   (condition "A.NetClass == 'FIELD' && B.NetClass == 'LOGIC'"))

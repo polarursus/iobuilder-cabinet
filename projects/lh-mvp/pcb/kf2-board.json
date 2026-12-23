@@ -4,7 +4,7 @@
  "title": "IO Builder Digitize R MVP control board (carrier of -KF1 UP Squared TWL)",
  "project": "lh-mvp",
  "revision": "0.4 (draft)",
- "date": "2026-12-14",
+ "date": "2026-12-23",
  "state": "DRAFT: nothing chosen or ordered",
  "units": "mm, A, V, W, EUR (net)",
  "frame": "top view of the board; origin at the bottom-left corner of the outline, x right, y up, z up from the board top; the board position in the electrical box is not set (enclosure not sized)",
@@ -2293,7 +2293,7 @@
   },
   {
    "id": "X21",
-   "function": "booster fan -GQ1: ebm-papst 4114 N/2H8PU (user 2026-12-14; IP54 variant of 4114 N/2H8P): 24 V (16-30 V), 119 x 119 x 38 mm, 120 W / 5.0 A at full speed (11 000 1/min), about 45 W / 1.9 A at the 72 % of the design flow and about 14 W at the usual 50 %; PWM input (open collector, pulled up inside the fan; stops at 0 %, full speed when the PWM lead breaks), tach open collector; a 470 uF capacitor across its supply leads at the fan (data sheet); start current not published",
+   "function": "booster fan -GQ1: ebm-papst 4114 N/2H8PU (user 2026-12-14; IP54 variant of 4114 N/2H8P): 24 V (16-30 V), 119 x 119 x 38 mm, up to 6.1 A (147.5 W) at full speed (11 000 1/min), about 1.9 A at the 72 % of the design flow; speed by PWM at 2 kHz, tach with 3 pulses per revolution; full speed when the MCU is dead or the PWM lead breaks",
    "short_label": "BOOST FAN",
    "silk_label": "BOOST -GQ1",
    "group": "power",
@@ -2341,7 +2341,7 @@
      }
     ]
    },
-   "rating": "cULus 8 A / 300 V, IEC 7 A / 250 V (II/2), VDE, CE; -40..+105 C (Degson drawing 15EDGRM / 15EDGKM); the booster draws up to 5.0 A on pins 1 and 2",
+   "rating": "cULus 8 A / 300 V, IEC 7 A / 250 V (II/2), VDE, CE; -40..+105 C (Degson drawing 15EDGRM / 15EDGKM); the booster draws up to 6.1 A on pins 1 and 2",
    "position": {
     "face_centre_xy": [
      270,
@@ -2374,29 +2374,29 @@
      "pin": 1,
      "net": "GND",
      "kind": "power",
-     "max_current_a": 5,
+     "max_current_a": 6.1,
      "note": "fan blue (GND)"
     },
     {
      "pin": 2,
      "net": "+24V_FAN3",
      "kind": "power",
-     "max_current_a": 5,
-     "note": "fan red (+24 V); fuse F08 T6.3A"
+     "max_current_a": 6.1,
+     "note": "fan red (+24 V); fuse F08 T8A"
     },
     {
      "pin": 3,
      "net": "FAN3_TACH",
      "kind": "signal",
      "max_current_a": 0.01,
-     "note": "fan white, tach open collector: 10k to 3V3_SYS on the board"
+     "note": "fan white, tach open collector, 3 pulses per revolution: 10k to 3V3_SYS on the board"
     },
     {
      "pin": 4,
      "net": "FAN3_PWM",
      "kind": "signal",
      "max_current_a": 0.01,
-     "note": "fan violet, PWM: open drain from the board, pulled up inside the fan"
+     "note": "fan violet, PWM 2 kHz: open drain from the board, pulled up to 5 V inside the fan"
     }
    ]
   },
@@ -3625,7 +3625,7 @@
   },
   {
    "net": "+24V_FAN3",
-   "class": "BR_5A",
+   "class": "BR_8A",
    "pins": 4,
    "sheets": [
     "Spare 12 V PC fans X20, X22; booster fan X21 (24 V)",
@@ -7476,11 +7476,11 @@
   },
   {
    "ref": "F08",
-   "mpn": "64600001003 + cover 64800001009; fuse 021806.3MXP T6.3A",
-   "lcsc": "C206887",
-   "footprint": "kf2:Fuseholder_Cylinder-5x20mm_Littelfuse_646_Horizontal",
+   "mpn": "0031.8201; fuse 0218008.MXP T8A",
+   "lcsc": "",
+   "footprint": "Fuse:Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_Open",
    "sheet": "Branch fuses, status LEDs and power outputs",
-   "function": "B08 F08 T6.3A to X21",
+   "function": "B08 F08 T8A to X21",
    "fit": "standard",
    "pins": [
     {
@@ -7499,7 +7499,7 @@
    "lcsc": "C83325",
    "footprint": "Diode_SMD:D_SMB",
    "sheet": "Branch fuses, status LEDs and power outputs",
-   "function": "B08 F08 T6.3A to X21",
+   "function": "B08 F08 T8A to X21",
    "fit": "standard",
    "pins": [
     {
@@ -10002,38 +10002,44 @@
    "kind": "fuse_only",
    "default_at_board_reset": "on, full speed (PWM released)",
    "connector": "X21",
-   "load": "booster fan -GQ1 at the hose stub in the box: ebm-papst 4114 N/2H8PU (user 2026-12-14; IP54 variant of 4114 N/2H8P): 24 V (16-30 V), 119 x 119 x 38 mm, 120 W / 5.0 A at full speed (11 000 1/min), about 45 W / 1.9 A at the 72 % of the design flow and about 14 W at the usual 50 %; PWM input (open collector, pulled up inside the fan; stops at 0 %, full speed when the PWM lead breaks), tach open collector; a 470 uF capacitor across its supply leads at the fan (data sheet); start current not published",
+   "load": "booster fan -GQ1 at the hose stub in the box: ebm-papst 4114 N/2H8PU (user 2026-12-14; IP54 variant of 4114 N/2H8P): 24 V (16-30 V), 119 x 119 x 38 mm, 130 W / 5.5 A +-10 % at full speed in free air (11 000 1/min), 147.5 W / 6.1 A at its best efficiency point, about 45 W / 1.9 A at the 72 % of the design flow and about 14 W at the usual 50 %; soft start without a current peak, locked rotor about 2 A in pulses; PWM input (open collector, 1-20 kHz, 10k to 5 V inside the fan; full speed when the PWM lead breaks), tach open collector, 3 pulses per revolution; a 470 uF capacitor across its supply leads at the fan (the data sheet asks for 220-1000 uF)",
    "fuse": {
     "ref": "F08",
-    "rating": "T6.3A",
+    "rating": "T8A",
     "kind": "glass",
-    "type": "5 x 20 mm time-lag glass fuse (IEC 60127-2/3) in a Littelfuse 646 block with the 648 cover",
+    "type": "5 x 20 mm time-lag glass fuse, 250 V, Littelfuse 218 series, in a Schurter 0031.8201 holder",
     "part": {
      "mfr": "Littelfuse",
      "series": "218",
-     "mpn": "021806.3MXP",
-     "lcsc": "C142706",
+     "mpn": "0218008.MXP",
+     "lcsc": "C142703",
      "offers": [
       {
        "source": "lcsc",
-       "order_no": "C142706",
-       "note": "6.3 A 250 V time-lag; stock and price load live on the page (not read 2026-12-14)",
-       "checked": "2026-12-14"
+       "order_no": "C142703",
+       "jlc_class": "expand",
+       "stock": 1755,
+       "moq": 5,
+       "unit_price_usd": 0.1412,
+       "note": "stock and price from a search snapshot, not the live page",
+       "checked": "2026-12-23"
       }
      ]
     },
-    "reason": "the booster draws up to 5.0 A at full speed (the watchdog and a broken PWM lead both run it at full speed), so the branch carries 5 A for good; T6.3A leaves 1.26 x and rides the start current; one-shot fuse: a stuck fan or a cable fault opens it and the tach and LED show it",
-    "replaces": "PTC 1.85A MF-SM185/33 (rev 0.3, 12 V Delta AFC0912D)"
+    "holder": "Schurter 0031.8201 (OGN, open PCB holder, 10 A, 250 V, pins 22.5 mm apart); not in the JLC parts, fitted by hand",
+    "holder_source": "DigiKey about 1.38 USD, about 107 000 in stock; Future Electronics about 0.91 USD (search snapshots 2026-12-23)",
+    "reason": "the booster draws up to 6.1 A for good (a dead MCU and a broken PWM lead both run it at full speed), so T6.3A had no margin at 45-50 C box air; T8A leaves 1.3 x. The Littelfuse 646 block of the other fuses carries only 5 A with its cover (6.3 A without), so F08 has a 10 A holder. One-shot fuse: a cable fault opens it and the tach and LED show it; a locked rotor is limited by the fan itself",
+    "replaces": "T6.3A in a 646 holder (2026-12-14), PTC 1.85A MF-SM185/33 (rev 0.3, 12 V Delta AFC0912D)"
    },
    "switch": null,
-   "conductor": "1.0 mm2 to the fan (0.75 mm2 at least); the fan leads are AWG 20 for the supply, AWG 22 for PWM and tach",
+   "conductor": "1.0 mm2 to the fan (T8A; 0.75 mm2 is at its limit at 45 C); the fan leads are AWG 20 for the supply, AWG 22 for PWM and tach",
    "est_power_w": {
     "typ": 14,
     "design": 45,
-    "max": 120
+    "max": 147.5
    },
-   "est_current_max_a": 5.0,
-   "basis": "ebm-papst web data sheet 4114 N/2H8P; loop study 2026-12-14 (Calc/airflow-2026-12-14): 72 % speed for 120 m3/h at the hottest and coldest cases, about 50 % in mild weather (the +50 Pa tower overpressure as the floor)",
+   "est_current_max_a": 6.1,
+   "basis": "ebm-papst data sheet 4114 N/2H8P of 2014-08-13 (Datasheets/ebm-papst/4114N2H8P_conrad_560133.pdf; the sheet of the 2H8PU is still to be asked for); loop study 2026-12-14 (Calc/airflow-2026-12-14): 72 % speed for 120 m3/h at the hottest and coldest cases, about 50 % in mild weather (the +50 Pa tower overpressure as the floor)",
    "status_led": "green LED after the fuse or PTC: lit = branch powered",
    "sense": "fan 3 tach and the LED"
   },
@@ -10595,7 +10601,7 @@
   },
   {
    "where": "each 24 V outgoing branch",
-   "parts": "smart switch channel where switched, then a resettable PTC (Littelfuse 1812L050/30 or Bourns MF-SM150/33) or a 5x20 glass fuse in its 646 holder (B03, B09, B11), then SMBJ33CA at the connector"
+   "parts": "smart switch channel where switched, then a resettable PTC (Littelfuse 1812L050/30 or Bourns MF-SM150/33) or a 5x20 glass fuse in its holder (B03, B09, B11 in a Littelfuse 646 with cover, 5 A at most; B08 T8A in a Schurter 0031.8201, 10 A), then SMBJ33CA at the connector"
   },
   {
    "where": "each 12 V outgoing branch",
@@ -10615,7 +10621,7 @@
   },
   {
    "where": "fan PWM / tach",
-   "parts": "PWM: 2N7002 open drain (60 V) with 100 ohm series; tach: 1k series, 10k pull-up, BAT54S"
+   "parts": "PWM: 2N7002 open drain (60 V), 10k in the gate against fast edges, 47 ohm in the line; tach: 1k series, 10k pull-up, BAT54S; SRV05-4 at the headers"
   },
   {
    "where": "NTC X45, X48",
@@ -10891,7 +10897,8 @@
    },
    "out": "up",
    "side": -8.0,
-   "height_mm": 14.5
+   "height_mm": 14.5,
+   "part": "Schurter 0031.8201: pins 22.5 mm apart, 10.1 mm wide; the others are Littelfuse 646"
   }
  ],
  "fuse_holder_body": {
@@ -11164,15 +11171,15 @@
   {
    "refs": "F08",
    "qty_per_board": 1,
-   "mpn": "MF-SM185/33-2",
-   "value": "PTC 1.85A",
-   "footprint": "Fuse_Bourns_MF-SM_9.5x6.71mm",
-   "lcsc": "C210847",
-   "jlc_class": "extended",
-   "jlc_stock": 5673,
+   "mpn": "0031.8201; fuse 0218008.MXP T8A",
+   "value": "T8A",
+   "footprint": "Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_Open",
+   "lcsc": "",
+   "jlc_class": "none",
+   "jlc_stock": null,
    "moq": 1,
-   "unit_price_usd_qty1": 0.2085,
-   "checked": "2026-11-23"
+   "unit_price_usd_qty1": 1.38,
+   "checked": "2026-12-23 (search snapshot)"
   },
   {
    "refs": "F09",
@@ -11344,8 +11351,8 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "R101,R205,R207,R302,R303,R304,R305,R309,R310,R311,R312,R402,R403,R404,R405,R502,R503,R504,R505,R601,R602,R603,R604,R605,R609,R610,R611,R612,R703,R704,R705,R706,R707,R708,R709,R710,R711,R712,R713,R721,R806,R902,R904,R914,R1001,R1010,R1011,R1105,R1110,R1115,R1207",
-   "qty_per_board": 51,
+   "refs": "R101,R205,R207,R302,R303,R304,R305,R309,R310,R311,R312,R402,R403,R404,R405,R502,R503,R504,R505,R601,R602,R603,R604,R605,R609,R610,R611,R612,R703,R704,R705,R706,R707,R708,R709,R710,R711,R712,R713,R721,R806,R902,R904,R914,R1001,R1010,R1011,R1101,R1105,R1106,R1110,R1111,R1115,R1207",
+   "qty_per_board": 54,
    "mpn": "0603WAF1002T5E",
    "value": "10k",
    "footprint": "R_0603_1608Metric",
@@ -11552,8 +11559,8 @@
    "checked": "2026-11-23"
   },
   {
-   "refs": "R1101,R1106,R1111,R1501",
-   "qty_per_board": 4,
+   "refs": "R1501",
+   "qty_per_board": 1,
    "mpn": "0603WAF1000T5E",
    "value": "100",
    "footprint": "R_0603_1608Metric",
@@ -12200,6 +12207,19 @@
    "moq": 1,
    "unit_price_usd_qty1": 0.3214,
    "checked": "2026-11-23"
+  },
+  {
+   "refs": "loose (in the fuse blocks)",
+   "qty_per_board": 1,
+   "mpn": "0218008.MXP",
+   "value": "fuse T8A",
+   "footprint": "",
+   "lcsc": "C142703",
+   "jlc_class": "extended",
+   "jlc_stock": 1755,
+   "moq": 5,
+   "unit_price_usd_qty1": 0.1412,
+   "checked": "2026-12-23 (search snapshot)"
   }
  ],
  "power_budget": {
@@ -12333,7 +12353,8 @@
   "Fail-safe inputs: DI1 climate alarm (closed = normal), DI2 door NC, DI3 leak NC, DI4 -QA1 NC mirror contact.",
   "Datasheet checks: TLA2528 pinout fixed (rev 0.1 placeholder was wrong), EMC2305 straps fixed, LM5164 C_A 3.3 nF, PROFET values to the datasheet BOM, AQY212GS footprint to the Panasonic pad, TSDSO-24 parts dropped.",
   "Phase 2: board 240 x 152 mm, low-profile logic under the UP, X11 merged, X18 added, tower lines on MC headers without wall sockets, watchdog arming latch and SW4, F09 T4A.",
-  "Rev 0.4 (2026-12-14, draft, not routed): X21 booster -GQ1 on 24 V for the ebm-papst 4114 N/2H8PU (up to 120 W, 5 A; user 2026-12-14): branch B08 from +24V through F08 T6.3A (5 x 20 time-lag in a 646 holder, was PTC 1.85A from +12V), X21 a Degson 15EDGRM 4-pole pluggable header on the right edge under X10 (was a Molex KK fan header inside the board), no board pull-up on its PWM line (the fan pulls up inside), the 470 uF capacitor at the fan; fan 1 and 2 (X20, X22) stay spare 12 V PC fan headers."
+  "Rev 0.4 (2026-12-14, draft, not routed): X21 booster -GQ1 on 24 V for the ebm-papst 4114 N/2H8PU (up to 120 W, 5 A; user 2026-12-14): branch B08 from +24V through F08 T6.3A (5 x 20 time-lag in a 646 holder, was PTC 1.85A from +12V), X21 a Degson 15EDGRM 4-pole pluggable header on the right edge under X10 (was a Molex KK fan header inside the board), no board pull-up on its PWM line (the fan pulls up inside), the 470 uF capacitor at the fan; fan 1 and 2 (X20, X22) stay spare 12 V PC fan headers.",
+  "Rev 0.4 corrections (user 2026-12-23, from the fan's data sheet; draft, not routed): gate series of the three fan PWM stages 100 ohm -> 10k; booster PWM 2 kHz on TIM3_CH3 (was 25 kHz), the spare PC fans X20 and X22 on TIM2_CH3/CH4 at 25 kHz on the same pins; booster tach 3 pulses per revolution (was 2); F08 T6.3A -> T8A. The Littelfuse 646 block with its cover carries 5 A, so F08 moves to a Schurter 0031.8201 holder (10 A) at the same place, and +24V_FAN3 gets its own net class (2.5 mm track)."
  ],
  "sensor_cost_estimate_eur_per_unit": {
   "probes_2x": "30-50",
@@ -12596,14 +12617,14 @@
     "pin": 38,
     "port": "PC6",
     "net": "FAN1_PWM_G",
-    "function": "TIM3_CH1 PWM 25 kHz",
+    "function": "TIM2_CH3 PWM 25 kHz (spare fan X20)",
     "reset_default": "pull-down: OFF / low while the MCU is in reset"
    },
    {
     "pin": 39,
     "port": "PC7",
     "net": "FAN2_PWM_G",
-    "function": "TIM3_CH2 PWM 25 kHz",
+    "function": "TIM2_CH4 PWM 25 kHz (spare fan X22)",
     "reset_default": "pull-down: OFF / low while the MCU is in reset"
    },
    {
@@ -12666,7 +12687,7 @@
     "pin": 48,
     "port": "PC8",
     "net": "FAN3_PWM_G",
-    "function": "TIM3_CH3 PWM 25 kHz",
+    "function": "TIM3_CH3 PWM 2 kHz (booster X21)",
     "reset_default": "pull-down: OFF / low while the MCU is in reset"
    },
    {

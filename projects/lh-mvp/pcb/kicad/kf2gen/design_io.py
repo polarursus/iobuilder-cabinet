@@ -10,18 +10,19 @@ def fans(d):
     d.begin_sheet('fans', 'Spare 12 V PC fans X20, X22; booster fan X21 (24 V)', notes=[
         'X20/X22: spare 12 V PWM PC fan headers (Molex 47053: 1 GND, 2 +12 V, 3 tach, 4 PWM; PTC F06/F07); Intel 4-wire',
         'PWM: open drain with 4.7k to 5V_SYS on the fan side.',
-        'X21: the booster -GQ1, ebm-papst 4114 N/2H8PU on +24V (up to 120 W, 5 A) through F08 T6.3A, a Degson',
-        '15EDGRM 4-pole header (1 GND, 2 +24 V, 3 tach, 4 PWM). Its PWM input is open collector, pulled up inside the',
-        'fan: no board pull-up; the fan stops at 0 % and runs at full speed when the line breaks. Its 470 uF goes',
-        'across its leads at the fan. Its PWM frequency range to confirm in the full data sheet (1-5 kHz on the',
-        'S-Force 3214 J sheet): TIM3 runs CH1-3 at one frequency, set for the booster.',
-        'MCU TIM3 CH1-3 -> 100 ohm -> 2N7002 -> 47 ohm -> fan PWM; gate 100k to M, so a dead or reset MCU releases',
-        'the line and every fan runs at 100 %. MCU high = PWM low: the firmware inverts the duty.',
-        'Tach: 1k series, 10k pull-up to 3V3_SYS, BAT54S clamp, MCU TIM1 CH1-3 input capture. SRV05-4 at the headers.',
+        'X21: the booster -GQ1, ebm-papst 4114 N/2H8PU on +24V (up to 147.5 W, 6.1 A) through F08 T8A, a Degson',
+        '15EDGRM 4-pole header (1 GND, 2 +24 V, 3 tach, 4 PWM). Its PWM input is open collector, 1-20 kHz, pulled up',
+        'to 5 V by 10k inside the fan: no board pull-up; full speed when the line breaks. Its 470 uF goes across its',
+        'leads at the fan. Booster PWM: PC8 TIM3_CH3 at 2 kHz (the frequency of the maker\'s curves); the spare PC',
+        'fans: PC6/PC7 TIM2_CH3/CH4 at 25 kHz, a timer of their own.',
+        'MCU -> 10k -> 2N7002 -> 47 ohm -> fan PWM: the 10k slows the edges to about 0.1 us (EMC). 100k to M on the',
+        'MCU side, so a dead or reset MCU releases the line and every fan runs at 100 %. MCU high = PWM low: the',
+        'firmware inverts the duty. Tach: 1k series, 10k pull-up to 3V3_SYS, BAT54S clamp, TIM1 CH1-3 input capture;',
+        'the booster gives 3 pulses per revolution, PC fans 2. SRV05-4 at the headers.',
     ])
     for k, (x, q, dc) in enumerate((('X20', 'Q10', 'D50'), ('X22', 'Q11', 'D51'), ('X21', 'Q12', 'D52')), start=1):
         d.group('Fan %d' % k)
-        d.R('100', 'FAN%d_PWM_G' % k, 'FAN%d_PWM_GG' % k, desc='gate series')
+        d.R('10k', 'FAN%d_PWM_G' % k, 'FAN%d_PWM_GG' % k, desc='gate series, slows the edges')
         d.NMOS(q, 'FAN%d_PWM_GG' % k, 'FAN%d_PWM_D' % k)
         d.R('47', 'FAN%d_PWM_D' % k, 'FAN%d_PWM' % k, desc='edge damping')
         if x != 'X21':

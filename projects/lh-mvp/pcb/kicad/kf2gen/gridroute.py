@@ -21,7 +21,7 @@ from .geom import OX as X0, OY as Y0, W as WB, H as HB  # noqa: E402
 NX, NY = int(WB / G) + 1, int(HB / G) + 1
 LAYERS = (pcbnew.F_Cu, pcbnew.In2_Cu, pcbnew.B_Cu)
 NL = len(LAYERS)
-POWER = ('PWR_IN', 'BR_5A', 'BR_3A', 'BR_2A', 'BR_1A', 'BR_05A')
+POWER = ('PWR_IN', 'BR_8A', 'BR_5A', 'BR_3A', 'BR_2A', 'BR_1A', 'BR_05A')
 WIDE_CLASSES = POWER + ('SUPPLY',)
 PLANE_NETS = {'GND': pcbnew.In1_Cu, '+24V': pcbnew.In3_Cu, '+12V': pcbnew.In3_Cu, '3V3_SYS': pcbnew.In3_Cu}
 PHOTOMOS = ('KF5_PB_A', 'KF5_PB_B')
