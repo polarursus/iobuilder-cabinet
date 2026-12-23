@@ -132,7 +132,7 @@ Wiring.project = {
 
   // Wire ids of earlier versions of this draft, never given again (old saved states may still
   // name them).
-  retiredWireIds: [24, 25, 26, 35, 36, 40, 41, 42, 43, 45, 46, 47, 59, 60, 61, 71],
+  retiredWireIds: [24, 25, 26, 35, 36, 40, 41, 42, 43, 45, 46, 47, 59, 60, 61, 66, 67, 71, 83],
   // Cable and device ids of earlier versions of this draft, never given again (old saved states
   // may still name them).
   retiredCableIds: ['WD10', 'WG5', 'WG10', 'WG11', 'WG12', 'WG17', 'WG18', 'WG19', 'WG23', 'WG37', 'WD11', 'WG4'],

@@ -249,16 +249,16 @@ Wiring.bomTower = (function () {
     // Sensors and the camera supply in the tower. The small sensors sit on own boards on a
     // CAN bus (user 2026-12-15).
     item({
-      id: 'sensor-boards', group: 'sensors', description: '-KF6, -KF7 sensor boards of both units: own small PCBs with their microcontroller and CAN interface, parts and assembly, with the T/RH (SHT45 class) and the differential pressure sensors (SDP810 class)',
-      unit: 'package', perOrder: true, responsibility: 'bought', supplier: 'JLCPCB / LCSC', unitPriceEur: 600, source: 'user 2026-12-15: 600 EUR for the sensor PCBs', note: 'BUDGET figure, taken as one sum for both units with the sensors on them; boards to design (tower-sensing)'
+      id: 'sensor-boards', group: 'sensors', description: '-KF8, -KF6, -KF7 sensor boards SB1 of both units, six in all: own small PCB with its microcontroller, CAN interface and T/RH sensor (SHT40), parts and assembly, with the differential pressure sensors (SDP810 class)',
+      unit: 'package', perOrder: true, responsibility: 'bought', supplier: 'JLCPCB / LCSC', unitPriceEur: 600, source: 'user 2026-12-15: 600 EUR for the sensor PCBs', note: 'BUDGET figure, one sum for both units with the sensors on them; three boards per unit since 2026-12-23. The parts of one board with its plugs cost about 14 USD (sb1-board.json, five cheap parts without a price); PCB and assembly not quoted; placed, not routed'
     }),
     item({
-      id: 'can-cable', group: 'sensors', description: '-WG40, -WG41 CAN bus cable to the sensor boards -KF6 and -KF7: M12 A-coded 5-pole plug to socket, shielded, PUR, 5 m; power and bus in one cable, also the trunk of the cable band', partNo: 'Phoenix Contact SAC-5P-M12MS/5,0-920/M12FS (1507560)', responsibility: 'bought', supplier: 'RS (803-6833)',
-      unitPriceEur: 90.2, stock: 'to confirm', source: 'ie.rs-online.com 90.20 EUR ex VAT; Buerklin 82.76 EUR, VAT status not clear (search 2026-12-15); by the metre igus CFBUS.PUR.022 9.49 GBP on a 100 m reel', note: 'one per unit, cut at the first board; its diameter (6.5 mm drawn) and its bending life in the cassette to confirm'
+      id: 'can-cable', group: 'sensors', description: '-WG42, -WG40, -WG41 CAN bus cable to the three sensor boards: one pair AWG 24 for CAN, one pair AWG 22 for the 24 V, shielded, PUR, for drag chains, 6.9 mm; also the trunk of the cable band', partNo: 'LAPP UNITRONIC BUS DN THIN FD P (2170345)', qtyPerUnit: 5, unit: 'm', responsibility: 'bought', supplier: 'LAPP or a distributor',
+      unitPriceEur: 4.38, stock: 'to confirm', source: 'search 2026-12-23: 4.38 EUR per m; in place of the Phoenix M12 cordset 1507560 at 90.20 EUR (user 2026-12-23: no Phoenix Contact)', note: 'the 5 m are an estimate, the length is open; minimum order length and its bending life in the loop to confirm (the loop was studied with 6.5 mm)'
     }),
     item({ id: 'sense-tube', group: 'sensors', description: 'Silicone tube 3 x 5 mm for the pressure sensors, 4 m', unit: 'set', responsibility: 'bought', unitPriceEur: 5, source: 'estimate, not searched', note: '' }),
     item({
-      id: 'bt3-trh', group: 'sensors', description: 'T/RH sensors of the motor space and the head (SHT45 class with filter membrane)', responsibility: 'bought', supplier: '',
+      id: 'bt3-trh', group: 'sensors', description: 'T/RH sensors of the box, the motor space and the head (SHT40 on each sensor board, without a filter membrane)', responsibility: 'bought', supplier: '',
       unitPriceEur: 0, source: 'user 2026-12-15 (sensor boards)', note: 'on a sensor board: in the sensor-boards line'
     }),
     item({

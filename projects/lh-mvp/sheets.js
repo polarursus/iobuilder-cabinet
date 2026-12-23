@@ -21,15 +21,15 @@ Wiring.sheets = [
   },
   {
     id: '3', kind: 'wiring', short: '24 V & PCs',
-    title: '24 V and 12 V supplies, control board, computers, the drive contactor and its emergency stop, the overheat contactor of the climate unit', width: 1600, height: 1130,
+    title: '24 V and 12 V supplies, control board, computers, the contactors of the drive and the climate unit with their restart relays on -KF2', width: 1600, height: 1130,
     positions: {
       XE1: [40, 60], TB1: [40, 475], QA1: [40, 715], KF2: [370, 60], XD3: [370, 625], KF1: [700, 60],
-      KF5: [700, 325], TB2: [700, 540], SF1: [700, 780], FT2: [1030, 60], QA2: [1030, 240]
+      KF5: [700, 325], TB2: [700, 540], FT2: [1030, 60], QA2: [1030, 240]
     }
   },
   {
     id: '4', kind: 'wiring', short: 'E-stop & limits',
-    title: 'Emergency stop to the STO and the limit switch terminals', width: 1600, height: 1130,
+    title: 'Emergency stop to the two STO channels of the drive, and the limit switch terminals', width: 1600, height: 1130,
     positions: {
       TA1: [40, 60], XD3: [40, 400], SF1: [40, 815], XD5: [370, 60]
     }
@@ -46,7 +46,7 @@ Wiring.sheets = [
     id: '6', kind: 'wiring', short: 'Rotary housing',
     title: 'Interconnect to the rotary housing: drive, camera and the tower sensor boards on CAN (cable loop, no slip ring)', width: 1600, height: 1130,
     positions: {
-      TA1: [40, 60], KF2: [40, 400], XD5: [370, 490], KF5: [370, 730],
+      TA1: [40, 60], KF2: [40, 400], XD5: [370, 490], KF5: [370, 730], KF8: [370, 60],
       MA1: [700, 60], BG1: [700, 375], BG2: [700, 615], TB3: [1030, 325], BR1: [1030, 515],
       KF6: [1030, 60], KF7: [1030, 705], BT8: [1360, 60], BT9: [1360, 440], BT10: [1360, 630], BT11: [1360, 820],
       XE2: [700, 860], XE3: [1030, 920]
@@ -54,9 +54,9 @@ Wiring.sheets = [
   },
   {
     id: '7', kind: 'wiring', short: 'Fan, drying, NTC',
-    title: 'Booster fan, dehumidifier, box temperature points', width: 1600, height: 1130,
+    title: 'Booster fan, dehumidifier, sensor board of the box with its temperature points', width: 1600, height: 1130,
     positions: {
-      KF2: [40, 60], GQ1: [520, 600], BT6: [850, 60], BT7: [850, 260], EC2: [520, 800]
+      KF2: [40, 60], GQ1: [520, 600], KF8: [520, 60], BT6: [850, 60], BT7: [850, 260], EC2: [520, 800]
     }
   }
 ];

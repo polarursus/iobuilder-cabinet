@@ -159,7 +159,6 @@ Wiring.cabinet = (function () {
   const placeholder = (ref, label, w, h, d, railAt, what) => ({ ref, label, w, h, d, railAt, note: `placeholder, ${w} x ${h} x ${d} mm assumed: ${what}` });
   // NSYAEFPFSC wall lug (74 x 42 mm, 12 mm off the wall) on a corner of the back.
   const lug = (ref, x, y, label) => ({ ref, context: true, title: 'NSYAEFPFSC rear lug', x, y, w: 42, h: 74, z: -12, d: 12, label, note: 'factory rear lug of the S3D; the sun shield is fixed to the four lugs, no new holes in the box' });
-  // Front-mount M12 socket of a -KF2 field cable (Phoenix SACC-E-M12FS, M16 thread, 0.5 m leads).
   // Round stub of a site.js port in the tower-facing wall (right wall), its axis on the box mid
   // depth: z = edge from the back wall, y = top edge in the drawing.
   const stub = (ref, port, label, tag, inside) => ({
@@ -302,8 +301,9 @@ Wiring.cabinet = (function () {
           { gap: 3 },
           ...block('XD9', ['TB-2.5-Q-N', 'TB-2.5-Q-N'], 'END-PLATE-Q'),
           { gap: 5 },
+          // 17.5 mm free beside -QA1: the terminals to its right keep their places.
           size('QA1', 'QA1 drive contactor'),
-          { gap: 5 },
+          { gap: 22.5 },
           size('QA2', 'QA2 climate unit contactor'),
           { gap: 3 },
           ...block('XE1', ['TB-PE-Q', 'TB-PE-Q', 'TB-PE-Q'], 'END-PLATE-Q'),
@@ -335,7 +335,7 @@ Wiring.cabinet = (function () {
       {
         ref: 'KF2', label: 'KF2 control board', x: 138, y: 388, w: 270, h: 152, d: 13.3, raise: 20,
         where: 'on 9 x M4 x 20 mm standoffs on the mounting plate (each an RF bond to the plate)',
-        note: 'rev 0.4: every standoff is a plated hole of its own (CHASSIS_Hn) on bare plate metal, with a 4.7 nF 1 kV capacitor to M beside it; H5 also takes the bus 3 shield (X42.5). Phoenix SKS 8-D shield clamps on the bare plate beside the board near X49 (right edge, CAN cable -WG40); its shield is earthed at this end only (placement proposal)',
+        note: 'rev 0.4: every standoff is a plated hole of its own (CHASSIS_Hn) on bare plate metal, with a 4.7 nF 1 kV capacitor to M beside it; H5 also takes the bus 3 shield (X42.5). Phoenix SKS 8-D shield clamps on the bare plate beside the board near X49 (CAN cable -WG42); its shield is earthed at this end only (placement proposal)',
         standoffs: { d: 8.1, at: [[5.5, 146.5], [264.5, 146.5], [264.5, 5.5], [5.5, 5.5], [96, 34], [162, 90], [8.5, 126.5], [79, 104], [217, 119]] }
       },
       {
@@ -390,7 +390,7 @@ Wiring.cabinet = (function () {
       {
         ref: 'BT6', label: 'BT6 NTC1', group: 'field', x: 325, y: 48, w: 8, h: 8, d: 20, raise: 60,
         where: 'on a holder in the air of the hot zone near -KF5 under D1',
-        note: 'NTC1, 10k temperature point on -KF2 X45.1/2; position to tune'
+        note: 'NTC1, 10k temperature point on the sensor board -KF8; position to tune'
       }
     ],
 
@@ -446,7 +446,7 @@ Wiring.cabinet = (function () {
       // 6 mm2 bonding conductor to the tower frame.
       { ref: 'braid-bond', label: 'braid sleeve bond', tag: 'SK 35-D', wall: 'right', inside: true, z: 95, y: COND_Y - 15, w: 35, h: 30, in: 20, out: 0, fill: '#c9a227', note: 'Phoenix SK 35-D shield clamp on bare metal of the right wall (paint removed), behind the return duct foot: 360 deg contact of the braid sleeve over the tower signal bundle where it leaves the foot (placement proposal)' },
       { ref: 'XE2', tag: 'M6, tower bond', wall: 'right', inside: true, round: true, z: 102.5, y: COND_Y + 30, w: 20, h: 20, in: 25, out: 0, note: 'M6 earth stud on bare metal under the braid clamp, behind and below the return duct foot: PE from -XE1 (wire 77) and the 6 mm2 bonding conductor to the tower frame (wire 78) (placement proposal)' },
-      { ref: 'BT7', group: 'field', label: 'BT7 NTC2', tag: 'NTC2, cold outlet', wall: 'left', inside: true, z: S.encZ(70), y: UNIT_COLD.y + UNIT_COLD.h / 2 - 5, w: 10, h: 10, in: 25, out: 0, note: 'NTC2, 10k temperature point in the climate unit cold outlet, at its mid height (-KF2 X45.3/4)' },
+      { ref: 'BT7', group: 'field', label: 'BT7 NTC2', tag: 'NTC2, cold outlet', wall: 'left', inside: true, z: S.encZ(70), y: UNIT_COLD.y + UNIT_COLD.h / 2 - 5, w: 10, h: 10, in: 25, out: 0, note: 'NTC2, 10k temperature point in the climate unit cold outlet, at its mid height (on the sensor board -KF8)' },
       { ref: 'BG3', tag: 'X31', wall: 'top', inside: true, x: 545, z: 355, w: 30, h: 40, in: 60, out: 0, note: 'door contact at the top of the frame, lock side: intrusion signal only, NC to -KF2 DI2 (placement proposal; size from the former safety switch)' },
       { ref: 'glands', label: 'cable gland plate', tag: 'S3D standard, size assumed', wall: 'bottom', x: 300, z: 200, w: 495, h: 220, in: 2, out: 2, note: 'factory gland plate in the bottom; 495 x 220 mm assumed; the box bottom is the top of the flood gap' },
       { ref: 'WD1', label: '-WD1 gland', tag: 'M20', wall: 'bottom', x: 120, z: 270, w: 28, h: 28, round: true, in: 15, out: 25, note: 'supply cable gland, M20 placeholder (cable size open)' },
@@ -550,7 +550,7 @@ Wiring.cabinet = (function () {
     // 5 x 20 mm glass fuses: FC7 and FC8 in the fuse terminals of -XD3, the rest on -KF2
     // (Littelfuse 218 time-lag in holders); the other -KF2 branches have resettable PTCs. The engine adds one spare per rating to the material list.
     fuses: [
-      { ref: 'FC7', rating: 'T1A', circuit: 'emergency stop contacts, STO, coils of -QA1 and -QA2 (-XD3 S1)' },
+      { ref: 'FC7', rating: 'T1A', circuit: 'STO through the emergency stop, coils of -QA1 and -QA2 (-XD3 S1)' },
       { ref: 'FC8', rating: 'T0.5A', circuit: 'limit switches -BG1, -BG2 (-XD3 S2)' },
       { ref: 'KF2-F03', rating: 'T5A', circuit: '-KF5 24 V (X12)' },
       { ref: 'KF2-F08', rating: 'T8A', circuit: 'booster fan -GQ1 24 V (X21)' },

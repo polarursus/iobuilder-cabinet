@@ -14,7 +14,7 @@ Wiring.projectParts = {
     FC5: 'schneider-acti9-ic60n-1p',
     FC6: 'schneider-acti9-ic60n-1p',
     FB1: 'siemens-5sv3314-3',
-    QA1: 'finder-22-74-0-024-1717',
+    QA1: 'finder-22-32-0-024-4320',
     QA2: 'finder-22-32-0-024-4320',
     TB1: 'meanwell-xdr-480e',
     TB2: 'meanwell-xdr-120e',

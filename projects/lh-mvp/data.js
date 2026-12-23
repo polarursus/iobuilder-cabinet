@@ -225,7 +225,7 @@ Wiring.data = {
     {
       id: 'TB1', name: 'Power supply 24 V DC', type: '24 V DIN-rail supply, 480 W / 20 A, working -40 to +70 C (full load from -30 C to +50 C)', group: 'supply',
       x: 1330, y: 60, w: 190, h: 190,
-      part: 'Mean Well XDR-480E-24 (user 2026-11-25, in place of the XDR-480-24): 48 x 125.2 x 125 mm, DC output 4-pole on the top, AC input L N FG at the bottom, DC OK relay contact', source: 'feeds the 24 V side of the control board -KF2 (X01) and, over the fuse terminals FC7 and FC8 of -XD3, the emergency stop chain, the contactor coils, the STO and the limit switches, which do not pass the board; board input about 62 W typical, 281 W with every load at its maximum (kf2-board.json power_budget), the -XD3 circuits about 6 W; XDR-480E datasheet (2026-04-10): 48 x 125.2 x 125 mm, -40 to +70 C, 100 % load from -30 to +50 C, 15 mm side clearance next to a heat source', state: 'planned',
+      part: 'Mean Well XDR-480E-24 (user 2026-11-25, in place of the XDR-480-24): 48 x 125.2 x 125 mm, DC output 4-pole on the top, AC input L N FG at the bottom, DC OK relay contact', source: 'feeds the 24 V side of the control board -KF2 (X01) and, over the fuse terminals FC7 and FC8 of -XD3, the emergency stop with the STO, the contactor coils and the limit switches; board input about 63 W typical, 282 W with every load at its maximum (kf2-board.json power_budget), the -XD3 circuits about 6 W; XDR-480E datasheet (2026-04-10): 48 x 125.2 x 125 mm, -40 to +70 C, 100 % load from -30 to +50 C, 15 mm side clearance next to a heat source', state: 'planned',
       pins: [
         { id: 'L', side: 'l', at: 90, label: 'L' },
         { id: 'N', side: 'l', at: 115, label: 'N' },
@@ -249,14 +249,16 @@ Wiring.data = {
     {
       id: 'TA1', name: 'Servo drive', type: 'Leadshine EL8-EC400F, 400 W, EtherCAT, with certified STO', group: 'drive',
       x: 1580, y: 60, w: 190, h: 290,
-      part: 'Leadshine EL8-EC400F (user 2026-12-08, in place of the StepperOnline A6 of lh-poc)', source: 'EL8-EC manual V2.0.1: 150 x 150 x 43 mm, STO on CN6, motor encoder on CN2, I/O on CN1. STO certified by TUEV SUED (Z10 077217 0034: SIL 3, EN ISO 13849-1 Cat. 3, PL e, valid to 2029-04-16); STO1 and STO2 fed through the emergency stop -SF1 21-22. Mounted on the bare galvanised mounting plate; motor and encoder cable shields clamped on the plate under it. The 3D view still shows the A6 of lh-poc in its place', state: 'planned',
+      part: 'Leadshine EL8-EC400F (user 2026-12-08, in place of the StepperOnline A6 of lh-poc)', source: 'EL8-EC manual V2.0.1: 150 x 150 x 43 mm, STO on CN6, motor encoder on CN2, I/O on CN1. STO certified by TUEV SUED (Z10 077217 0034: SIL 3, EN ISO 13849-1 Cat. 3, PL e, valid to 2029-04-16); the emergency stop rests on it alone (user 2026-12-23): -SF1 11-12 feeds STO1, 21-22 feeds STO2. Main supply L1/L2 and control supply L1C/L2C (200-240 V AC, 1 A) both behind -QA1: opening it restarts the drive completely. Mounted on the bare galvanised mounting plate; motor and encoder cable shields clamped on the plate under it. The 3D view still shows the A6 of lh-poc in its place', state: 'planned',
       pins: [
         { id: 'L1', side: 'l', at: 90, label: 'L1' },
         { id: 'L2', side: 'l', at: 115, label: 'L2' },
-        { id: 'PE', side: 'l', at: 140, label: 'PE' },
-        { id: 'STO1', side: 'l', at: 165, label: 'STO1 (CN6 SF1+)' },
-        { id: 'STO2', side: 'l', at: 190, label: 'STO2 (CN6 SF2+)' },
-        { id: 'COM', side: 'l', at: 215, label: 'STO 0 V (SF1-, SF2-)' },
+        { id: 'L1C', side: 'l', at: 140, label: 'L1C control supply' },
+        { id: 'L2C', side: 'l', at: 165, label: 'L2C control supply' },
+        { id: 'PE', side: 'l', at: 190, label: 'PE' },
+        { id: 'STO1', side: 'l', at: 215, label: 'STO1 (CN6 SF1+)' },
+        { id: 'STO2', side: 'l', at: 240, label: 'STO2 (CN6 SF2+)' },
+        { id: 'COM', side: 'l', at: 265, label: 'STO 0 V (SF1-, SF2-)' },
         { id: 'U', side: 'r', at: 90, label: 'U' },
         { id: 'V', side: 'r', at: 115, label: 'V' },
         { id: 'W', side: 'r', at: 140, label: 'W' },
@@ -267,26 +269,24 @@ Wiring.data = {
       ]
     },
     {
-      id: 'QA1', name: 'Drive contactor', type: 'modular contactor between -FC1 and -TA1: 230 V AC main contacts (L and N), 24 V DC coil, NC mirror contact (EN 60947-4-1 Annex F) to a -KF2 input', group: 'protection',
-      x: 1330, y: 290, w: 190, h: 265,
-      part: 'Finder 22.74.0.024.1717 (proposal)', source: '4-pole 32 A AC-1, 3 NO + 1 NC mirror contact, 24 V AC/DC coil, 35 x 85 x 64.4 mm (Finder 22 series datasheet); coil from -XD3 S1 (fuse FC7) through the emergency stop -SF1 11-12, no part of the control board in the circuit (user 2026-12-23); mirror contact on -KF2 X33 (DI4) for the display only', state: 'planned',
-      note: 'De-energizes the servo drive -TA1. Third NO contact spare. Coil about 2.6 W (distributor data of 22.74.0.024.1710).',
+      id: 'QA1', name: 'Drive contactor', type: 'modular contactor between -FC1 and -TA1 for the remote restart of the drive: 2 NO main contacts (L and N), 24 V DC coil over a relay contact of -KF2; no safety function', group: 'protection',
+      x: 1330, y: 290, w: 190, h: 215,
+      part: 'Finder 22.32.0.024.4320 (proposal), as -QA2: 25 A AC-7a, 24 V AC/DC coil 2.2 W, 17.5 x 84 x 60.8 mm', source: 'user 2026-12-23: the drive can be taken off its supply for a restart from afar; the emergency stop rests on the STO of the drive, so the NC mirror contact and the 4-pole size are no longer needed. Coil from -XD3 S1 through the NC contact of relay K1 on -KF2 (X18.1/2): closed while the board is off, in reset or without firmware', state: 'planned',
+      note: 'Closed in normal operation. The board opens it for at least 60 s (proposal) on a command of the control PC or after a long request of the router: L1/L2 and L1C/L2C go off together, else the drive keeps its fault. The drive leaving and coming back on EtherCAT is the feedback. Its inrush rating for the drive is to read in the Finder data sheet.',
       pins: [
         { id: '1', side: 'l', at: 90, label: '1 (L in)' },
         { id: '3', side: 'l', at: 115, label: '3 (N in)' },
         { id: 'A1', side: 'l', at: 140, label: 'A1 coil +' },
         { id: 'A2', side: 'l', at: 165, label: 'A2 coil' },
         { id: '2', side: 'r', at: 90, label: '2 (L out)' },
-        { id: '4', side: 'r', at: 115, label: '4 (N out)' },
-        { id: '21', side: 'r', at: 140, label: '21 NC mirror' },
-        { id: '22', side: 'r', at: 165, label: '22 NC mirror' }
+        { id: '4', side: 'r', at: 115, label: '4 (N out)' }
       ]
     },
     {
-      id: 'QA2', name: 'Climate unit contactor', type: 'modular contactor between -FC4 and the climate unit: 2 NO main contacts (L and N), 24 V DC coil held by the overheat thermostat -FT2', group: 'protection',
+      id: 'QA2', name: 'Climate unit contactor', type: 'modular contactor between -FC4 and the climate unit: 2 NO main contacts (L and N), 24 V DC coil held by the overheat thermostat -FT2 and, for a remote restart, a relay contact of -KF2', group: 'protection',
       x: 1580, y: 380, w: 190, h: 215,
       part: 'Finder 22.32.0.024.4320 (proposal): 25 A AC-7a, 24 V AC/DC coil, no manual selector, 17.5 x 84 x 60.8 mm', source: 'the unit draws 3.7 A at most and 5.3 A at start with a compressor motor, over the 2 A inductive rating of the thermostat, so the thermostat switches the coil only; its motor rating (AC-7b) to read in the Finder data sheet', state: 'planned',
-      note: 'Closed in normal operation; opens when -FT2 reaches +55 C. The version with the On-Auto-Off selector (4340) is not used: ON would bypass the protection.',
+      note: 'Closed in normal operation; opens when -FT2 reaches +55 C, or when relay K2 of -KF2 (X18.3/4, NC contact in series) opens for a remote restart of the climate unit, at least 5 min off for the compressor (proposal). The relay can only take the unit off, never bridge the thermostat. The version with the On-Auto-Off selector (4340) is not used: ON would bypass the protection.',
       pins: [
         { id: '1', side: 'l', at: 90, label: '1 (L in)' },
         { id: '3', side: 'l', at: 115, label: '3 (N in)' },
@@ -359,10 +359,10 @@ Wiring.data = {
       ]
     },
     {
-      id: 'KF2', name: 'Industrial control board', type: 'PCB rev 0.4 (placed, not routed), 270 x 152 mm, 24 V and 12 V PELV only: 24 V in X01, 12 V in X02 from -TB2, STM32 MCU on the PC serial line with watchdog, per-branch fuses, 6 switched outputs, 24 V booster fan and two spare 12 V PC fan headers with PWM and tach, isolated status inputs, modem alarm output, RS-485 bus 3, CAN bus to the tower, NTC inputs; no safety function', group: 'controller',
+      id: 'KF2', name: 'Industrial control board', type: 'PCB rev 0.4 (placed, not routed), 270 x 152 mm, 24 V and 12 V PELV only: 24 V in X01, 12 V in X02 from -TB2, STM32 MCU on the PC serial line with watchdog, per-branch fuses, 6 switched outputs, two relays that take the drive and the climate unit off their supply for a remote restart, 24 V booster fan and two 12 V PC fan headers with PWM and tach, isolated status inputs, router alarm output and restart request input, RS-485 bus 3, CAN bus to the sensor boards; no safety function', group: 'controller',
       x: 1790, y: 1155, w: 300, h: 490,
-      part: 'own design (PCB), projects/lh-mvp/pcb/kf2-board.json rev 0.4', source: 'carrier and companion board of the motion and cabinet control PC -KF1 (upside down on 4 x M2.5 x 11 mm standoffs, CN8 straight into the J1 socket, its I/O through the notch in the left edge): drives the switched outputs and reads the inputs through isolation and protection on the board; the emergency stop chain does not pass the board (user 2026-12-23); glass fuses only in F03, F08, F11, F13, F14 and F15; pluggable headers and plugs from Degson, 2EDGRM / 2EDGKM 5.08 mm for power (28-12 AWG, up to 2.5 mm2) and 15EDGRM / 15EDGKM 3.81 mm for signals (0.5-1.5 mm2, 0.14-0.34 mm2 with ferrules), KK 254 headers for the fans; tower cables plug straight onto the headers; on 9 x M4 x 20 mm standoffs, each an RF bond to the mounting plate', state: 'planned',
-      note: 'No 230 V, no PE and no safety function on the board. The box T/RH sensor is the SHT40 on the board (U43); the tower sensors sit on the CAN boards -KF6 and -KF7 (X49). Switched outputs allow a remote restart of the camera supply, the router and the image processing computer; the fans are always powered, speed and stop by PWM. 3 s after the server heartbeat stops the MCU runs the climate control on its own and opens the modem alarm (X19); while the MCU is in reset the fans run at 100 % and the network and sensor supplies stay on; the MCU resets the PC through J4 when the PC heartbeat stops. The drive stops by its own EtherCAT watchdog.',
+      part: 'own design (PCB), projects/lh-mvp/pcb/kf2-board.json rev 0.4', source: 'carrier and companion board of the motion and cabinet control PC -KF1 (upside down on 4 x M2.5 x 11 mm standoffs, CN8 straight into the J1 socket, its I/O through the notch in the left edge): drives the switched outputs and reads the inputs through isolation and protection on the board; the emergency stop chain does not pass the board (user 2026-12-23); glass fuses only in F03, F08, F11, F13, F14 and F15; pluggable flanged headers and plugs from Cixi Kefa at LCSC (user 2026-12-23: no Phoenix, the LCSC equivalents), KF2EDGRM / KF2EDGKM 5.08 mm for power (24-12 AWG, up to 2.5 mm2) and 3.81 mm for signals (up to 1.5 mm2, 0.14-0.34 mm2 with ferrules), Degson as the second source, KK 254 headers for the fans; field cables plug straight onto the headers; on 9 x M4 x 20 mm standoffs, each an RF bond to the mounting plate', state: 'planned',
+      note: 'No 230 V, no PE and no safety function on the board. No sensor on the board: temperature, humidity and NTC points sit on the three sensor boards -KF8, -KF6 and -KF7 (X49). Remote restart (user 2026-12-23), every load by its supply: control PC X14, -KF5 X12, router X11, sensor boards X49, camera X10, dehumidifier X16, drive through K1 and -QA1, climate unit through K2 and -QA2 (X18); after a reset of the board every one of them is on, except the dehumidifier. When the PC heartbeat stops, the MCU first pulses its reset (J4), then takes its 12 V off. The router can ask for a restart on X19.2 (short pulse: the PC; long: everything in turn), so a text message or its web page works also when the PC is dead. 3 s after the server heartbeat stops the MCU runs the climate control on its own and opens the router alarm (X19.1); while the MCU is in reset the fans run at 100 %. The drive stops by its own EtherCAT watchdog.',
       pins: [
         { id: 'VP24', side: 'l', at: 90, label: 'X01.1 24 V in +' },
         { id: 'VP24B', side: 'l', at: 115, label: 'X01.2 24 V in +' },
@@ -378,26 +378,23 @@ Wiring.data = {
         { id: 'X42', side: 'l', at: 365, label: 'X42 RS-485 bus 3', kind: 'conn' },
         { id: 'X10', side: 'r', at: 90, label: 'X10 camera 12 V', kind: 'conn' },
         { id: 'X13', side: 'r', at: 115, label: 'X13 spare 12 V', kind: 'conn' },
-        { id: 'X49', side: 'r', at: 140, label: 'X49 CAN tower', kind: 'conn' },
-        { id: 'X47', side: 'r', at: 165, label: 'X47 spare (I2C)', kind: 'conn' },
-        { id: 'X45', side: 'r', at: 190, label: 'X45 NTC1-2 box', kind: 'conn' },
-        { id: 'X20', side: 'r', at: 215, label: 'X20 spare PC fan 1', kind: 'conn' },
-        { id: 'X22', side: 'r', at: 240, label: 'X22 spare PC fan 2', kind: 'conn' },
-        { id: 'X21', side: 'r', at: 265, label: 'X21 booster fan', kind: 'conn' },
-        { id: 'X30', side: 'r', at: 290, label: 'X30 DI1 climate alarm', kind: 'conn' },
-        { id: 'X31', side: 'r', at: 315, label: 'X31 DI2 door', kind: 'conn' },
-        { id: 'X32', side: 'r', at: 340, label: 'X32 DI3 water leak', kind: 'conn' },
-        { id: 'X33', side: 'r', at: 365, label: 'X33 DI4 -QA1 state', kind: 'conn' },
-        { id: 'X34', side: 'r', at: 390, label: 'X34 DI5 spare', kind: 'conn' },
-        { id: 'X36', side: 'r', at: 415, label: 'X36 -KF5 link (opt.)', kind: 'conn' },
-        { id: 'X16', side: 'r', at: 440, label: 'X16 dehumidifier 24 V', kind: 'conn' },
-        { id: 'X19', side: 'r', at: 465, label: 'X19 modem alarm -TF1', kind: 'conn' }
+        { id: 'X49', side: 'r', at: 140, label: 'X49 CAN sensor boards', kind: 'conn' },
+        { id: 'X18', side: 'r', at: 165, label: 'X18 restart -QA1 -QA2', kind: 'conn' },
+        { id: 'X20', side: 'r', at: 190, label: 'X20 PC fan 1 (place)', kind: 'conn' },
+        { id: 'X22', side: 'r', at: 215, label: 'X22 PC fan 2 (place)', kind: 'conn' },
+        { id: 'X21', side: 'r', at: 240, label: 'X21 booster fan', kind: 'conn' },
+        { id: 'X30', side: 'r', at: 265, label: 'X30 DI1 climate alarm', kind: 'conn' },
+        { id: 'X31', side: 'r', at: 290, label: 'X31 DI2 door', kind: 'conn' },
+        { id: 'X32', side: 'r', at: 315, label: 'X32 DI3 water leak', kind: 'conn' },
+        { id: 'X33', side: 'r', at: 340, label: 'X33 DI4 spare', kind: 'conn' },
+        { id: 'X16', side: 'r', at: 365, label: 'X16 dehumidifier 24 V', kind: 'conn' },
+        { id: 'X19', side: 'r', at: 390, label: 'X19 router alarm, request', kind: 'conn' }
       ]
     },
     {
-      id: 'XD3', name: '24 V distribution terminals', type: 'two fuse terminals from -TB1 and two L+ groups: S1 (FC7 T1A) for the emergency stop contacts, the STO feed and the contactor coils, S2 (FC8 T0.5A) for the limit switches; one M group', group: 'terminal',
+      id: 'XD3', name: '24 V distribution terminals', type: 'two fuse terminals from -TB1 and two L+ groups: S1 (FC7 T1A) for the STO feed through the emergency stop and the contactor coils, S2 (FC8 T0.5A) for the limit switches; one M group', group: 'terminal',
       x: 2100, y: 60, w: 190, h: 315,
-      part: 'Weidm\u00fcller WSI 4 fuse terminals 5 x 20 mm (2), WAGO 2002-1401 4-conductor (4)', source: 'fed straight from -TB1, not through the control board (user 2026-12-23: no safety function on -KF2); S1 carries about 0.25 A (coils of -QA1 2.6 W and -QA2 2.2 W, two STO inputs), S2 about 0.03 A and its fuse protects the 0.14-0.25 mm2 cores; M bonded to PE once (PELV), for both supplies', state: 'planned',
+      part: 'Weidm\u00fcller WSI 4 fuse terminals 5 x 20 mm (2), WAGO 2002-1401 4-conductor (4)', source: 'fed straight from -TB1, not through the control board (user 2026-12-23: no safety function on -KF2); S1 carries about 0.25 A (coils of -QA1 and -QA2 2.2 W each, two STO inputs), S2 about 0.03 A and its fuse protects the 0.14-0.25 mm2 cores; M bonded to PE once (PELV), for both supplies', state: 'planned',
       pins: [
         { id: 'IN7', side: 'l', at: 90, label: 'FC7 in, L+ from -TB1' },
         { id: 'FC7', side: 'l', at: 115, label: 'FC7 out (S1)' },
@@ -408,7 +405,7 @@ Wiring.data = {
         { id: 'M1', side: 'l', at: 240, label: 'M from -TB1' },
         { id: 'P2', side: 'r', at: 90, label: 'L+ overheat thermostat (S1)' },
         { id: 'P3', side: 'r', at: 115, label: 'L+ STO feed (S1)' },
-        { id: 'P4', side: 'r', at: 140, label: 'L+ -QA1 coil (S1)' },
+        { id: 'P4', side: 'r', at: 140, label: 'L+ -QA1 coil, over -KF2 X18 (S1)' },
         { id: 'P5', side: 'r', at: 165, label: 'L+ limit switches (S2)' },
         { id: 'M2', side: 'r', at: 190, label: 'M to PE (PELV bond)' },
         { id: 'M3', side: 'r', at: 215, label: 'M STO 0 V' },
@@ -418,9 +415,9 @@ Wiring.data = {
       ]
     },
     {
-      id: 'SF1', name: 'Emergency stop', type: 'mushroom head, twist release, 2 NC: 11-12 in series with the -QA1 coil (stop category 0, Category 1, PL c, -QA1 the well-tried component), 21-22 opens the feed of both STO inputs of the drive', group: 'operator', location: 'wall',
+      id: 'SF1', name: 'Emergency stop', type: 'mushroom head, twist release, 2 NC, one per STO channel of the drive: 11-12 feeds STO1, 21-22 feeds STO2 (stop category 0)', group: 'operator', location: 'wall',
       x: 2100, y: 545, w: 190, h: 165,
-      part: 'type open', source: 'on the box door; required by the Machinery Regulation Annex III 1.2.4.3; fed from -XD3 S1, independent of the control board and of any firmware; the STO of the EL8 drive is certified, so the stop could rest on it alone (open item Safety chain)', state: 'planned',
+      part: 'type open', source: 'on the box door; required by the Machinery Regulation Annex III 1.2.4.3; fed from -XD3 S1, independent of the control board and of any firmware; the stop rests on the certified STO of the EL8 drive alone (user 2026-12-23)', state: 'planned',
       pins: [
         { id: '11', side: 'l', at: 90, label: '11' },
         { id: '21', side: 'l', at: 115, label: '21' },
@@ -504,12 +501,13 @@ Wiring.data = {
     {
       id: 'TF1', name: '5G router', type: 'Teltonika RUTC50 5G router: 5 x Gigabit RJ45 (the WAN is the 5G link; port roles set in the router configuration), 2 x SIM, 9-50 V DC on a 4-pin power socket (1 power, 2 ground, 3 digital input, 4 digital output); passive PoE input on LAN1 only, not used', group: 'controller',
       x: 2330, y: 1180, w: 190, h: 215,
-      part: 'Teltonika RUTC50, supplied by the customer (LH); IO Builder mounts and powers it', source: 'Teltonika wiki (RUTC50 Interfaces, Powering Options, Power Consumption, Spatial Measurements & Weight, CE/RED): housing 130.4 x 42.6 x 103.4 mm (W x H x D), 452 g; draw at 24 V 4.61 W idle (no SIM) to 15.68 W max (5G at full speed, every port and Wi-Fi busy); RED with EN 18031-1/-2, EU type examination NB2906.2024.000530; DIN rail mounting shown on the wiki (kit to confirm); IP rating and operating temperature not stated; fed at 24 V from -KF2 X11.1/2 (switched network output); digital input (socket pin 3, non-isolated, low 0-6 V, high 8 V to the supply voltage, Teltonika wiki RUTC50 Input/Output) from the -KF2 modem alarm X19', state: 'planned',
+      part: 'Teltonika RUTC50, supplied by the customer (LH); IO Builder mounts and powers it', source: 'Teltonika wiki (RUTC50 Interfaces, Powering Options, Power Consumption, Spatial Measurements & Weight, CE/RED): housing 130.4 x 42.6 x 103.4 mm (W x H x D), 452 g; draw at 24 V 4.61 W idle (no SIM) to 15.68 W max (5G at full speed, every port and Wi-Fi busy); RED with EN 18031-1/-2, EU type examination NB2906.2024.000530; DIN rail mounting shown on the wiki (kit to confirm); IP rating and operating temperature not stated; fed at 24 V from -KF2 X11.1/2 (switched network output); digital input (socket pin 3, non-isolated, low 0-6 V, high 8 V to the supply voltage, Teltonika wiki RUTC50 Input/Output) from the -KF2 alarm X19.1; digital output (socket pin 4, open collector, 30 V 300 mA) to the restart request input X19.2', state: 'planned',
       note: 'Upright on R2 (Ethernet and power front up, antenna sockets down). Outdoor 4x4 MIMO antenna Poynting MIMO-4-4 V2 above the climate unit (user 2026-11-25); its four leads enter through four M16 glands in the gland plate (user 2026-12-15) and reach the four mobile SMA sockets on 1 m SMA extension leads inside the box, away from the motor cable and the drive. The three Wi-Fi sockets (RP-SMA) and the GNSS socket stay free: Wi-Fi off in the router configuration. Port 1 (LAN1, PoE input) unused; ports 4 and 5 free, one for service.',
       pins: [
         { id: 'PWR', side: 'l', at: 90, label: 'power socket (1 +, 2 -)', kind: 'conn' },
         { id: 'ANT', side: 'l', at: 115, label: '4 x SMA mobile to the outdoor antenna', kind: 'conn' },
         { id: 'DI', side: 'l', at: 140, label: 'power socket 3 DI', kind: 'conn' },
+        { id: 'DO', side: 'l', at: 165, label: 'power socket 4 DO', kind: 'conn' },
         { id: 'P1', side: 'r', at: 90, label: 'port 1 (PoE in, unused)', kind: 'conn' },
         { id: 'P2', side: 'r', at: 115, label: 'port 2', kind: 'conn' },
         { id: 'P3', side: 'r', at: 140, label: 'port 3', kind: 'conn' },
@@ -518,28 +516,38 @@ Wiring.data = {
       ]
     },
     {
-      id: 'KF6', name: 'Sensor board, motor space', type: 'own small PCB with an MCU on the CAN bus: air temperature and humidity of the motor space (T1), input for the motor NTC', group: 'field', location: 'outside',
-      x: 2900, y: 640, w: 190, h: 165,
-      part: 'own design, not designed yet', source: 'user 2026-12-15: the tower sensors sit on own small boards on a CAN bus; 24 V and CAN from -KF2 X49, the bus goes on to -KF7', state: 'planned',
+      id: 'KF8', name: 'Sensor board, box', type: 'own small PCB with an MCU on the CAN bus, address 1: air temperature and humidity of the box, three NTC inputs, I2C port for a pressure sensor', group: 'field',
+      x: 2560, y: 723, w: 190, h: 165,
+      part: 'own design, sensor board SB1 rev 0.1 (placed, not routed), 90 x 56 mm, projects/lh-mvp/pcb/sensor/sb1-board.json', source: 'user 2026-12-23: three sensor boards, one in the box, one in the tower body, one in the head; the same board in all three places, a DIP switch sets the address; 24 V and CAN from -KF2 X49 on X1, on to -KF6 from X2; its place in the box is not drawn yet', state: 'planned',
       pins: [
-        { id: 'CAN', side: 'l', at: 90, label: 'CAN and 24 V in', kind: 'conn' },
-        { id: 'NTC', side: 'r', at: 90, label: 'NTC motor', kind: 'conn' },
-        { id: 'CANo', side: 'r', at: 115, label: 'CAN and 24 V on', kind: 'conn' }
+        { id: 'CAN', side: 'l', at: 90, label: 'X1 CAN and 24 V in', kind: 'conn' },
+        { id: 'NTC', side: 'r', at: 90, label: 'X3 NTC inputs', kind: 'conn' },
+        { id: 'CANo', side: 'r', at: 115, label: 'X2 CAN and 24 V on', kind: 'conn' }
       ]
     },
     {
-      id: 'KF7', name: 'Sensor board, tower head', type: 'own small PCB with an MCU on the CAN bus, end of the bus with its 120 ohm termination: air temperature and humidity of the head, inputs for the NTCs of the camera and the pane', group: 'field', location: 'outside',
-      x: 3120, y: 780, w: 190, h: 165,
-      part: 'own design, not designed yet', source: 'user 2026-12-15, as -KF6; in the rotating head, its cable in the cable loop', state: 'planned',
+      id: 'KF6', name: 'Sensor board, tower body', type: 'own small PCB with an MCU on the CAN bus, address 2: air temperature and humidity of the motor space, three NTC inputs (motor), I2C port for a pressure sensor', group: 'field', location: 'outside',
+      x: 2900, y: 640, w: 190, h: 165,
+      part: 'own design, sensor board SB1 rev 0.1 (placed, not routed), 90 x 56 mm, projects/lh-mvp/pcb/sensor/sb1-board.json', source: 'user 2026-12-15 and 2026-12-23; the same board as -KF8; 24 V and CAN from -KF8, the bus goes on to -KF7; its place in the tower is not drawn yet', state: 'planned',
       pins: [
-        { id: 'CAN', side: 'l', at: 90, label: 'CAN and 24 V in', kind: 'conn' },
-        { id: 'NTC', side: 'l', at: 115, label: 'NTC inputs', kind: 'conn' }
+        { id: 'CAN', side: 'l', at: 90, label: 'X1 CAN and 24 V in', kind: 'conn' },
+        { id: 'NTC', side: 'r', at: 90, label: 'X3 NTC inputs', kind: 'conn' },
+        { id: 'CANo', side: 'r', at: 115, label: 'X2 CAN and 24 V on', kind: 'conn' }
+      ]
+    },
+    {
+      id: 'KF7', name: 'Sensor board, tower head', type: 'own small PCB with an MCU on the CAN bus, address 3, end of the bus with its termination switched on: air temperature and humidity of the head, three NTC inputs (camera, pane, sun-exposed surface), I2C port for a pressure sensor', group: 'field', location: 'outside',
+      x: 3120, y: 780, w: 190, h: 165,
+      part: 'own design, sensor board SB1 rev 0.1 (placed, not routed), 90 x 56 mm, projects/lh-mvp/pcb/sensor/sb1-board.json', source: 'user 2026-12-15 and 2026-12-23; the same board as -KF8; in the rotating head, its cable in the cable loop; its place is not drawn yet', state: 'planned',
+      pins: [
+        { id: 'CAN', side: 'l', at: 90, label: 'X1 CAN and 24 V in', kind: 'conn' },
+        { id: 'NTC', side: 'l', at: 115, label: 'X3 NTC inputs', kind: 'conn' }
       ]
     },
     {
       id: 'BT6', name: 'NTC1, box hot zone', type: 'NTC 10k (B3435) temperature probe on a holder in the air at the top near -KF5 and -KF1', group: 'field',
       x: 2560, y: 60, w: 190, h: 140,
-      part: 'TEWA TT05-10KC8-1S-T105-1500: NTC 10k, B 3435, 1 %, 1.5 m lead (user 2026-11-25)', source: 'measuring point: box hot zone; -KF2 X45.1/2', state: 'planned',
+      part: 'TEWA TT05-10KC8-1S-T105-1500: NTC 10k, B 3435, 1 %, 1.5 m lead (user 2026-11-25)', source: 'measuring point: box hot zone; on the sensor board -KF8 (X3.1/2)', state: 'planned',
       pins: [
         { id: 'T', side: 'l', at: 90, label: 'NTC leads', kind: 'conn' }
       ]
@@ -547,7 +555,7 @@ Wiring.data = {
     {
       id: 'BT7', name: 'NTC2, climate unit cold outlet', type: 'NTC 10k temperature probe in the cold air at the climate unit outlet', group: 'field', location: 'wall',
       x: 2560, y: 240, w: 190, h: 140,
-      part: 'TEWA TT05-10KC8-1S-T105-1500: NTC 10k, B 3435, 1 %, 1.5 m lead (user 2026-11-25)', source: 'measuring point: climate unit cold outlet (hose take-off); -KF2 X45.3/4', state: 'planned',
+      part: 'TEWA TT05-10KC8-1S-T105-1500: NTC 10k, B 3435, 1 %, 1.5 m lead (user 2026-11-25)', source: 'measuring point: climate unit cold outlet (hose take-off); on the sensor board -KF8 (X3.3/4)', state: 'planned',
       pins: [
         { id: 'T', side: 'l', at: 90, label: 'NTC leads', kind: 'conn' }
       ]
@@ -555,7 +563,7 @@ Wiring.data = {
     {
       id: 'BT8', name: 'NTC3, motor / gearbox', type: 'NTC 10k ring-lug probe on the motor / gearbox housing in the tower', group: 'field', location: 'outside',
       x: 3120, y: 60, w: 190, h: 140,
-      part: 'not chosen', source: 'measuring point: motor / gearbox housing; on the sensor board -KF6', state: 'planned',
+      part: 'not chosen', source: 'measuring point: motor / gearbox housing; on the sensor board -KF6 (X3.1/2)', state: 'planned',
       pins: [
         { id: 'T', side: 'l', at: 90, label: 'NTC leads', kind: 'conn' }
       ]
@@ -563,7 +571,7 @@ Wiring.data = {
     {
       id: 'BT9', name: 'NTC4, camera body', type: 'NTC 10k ring-lug or adhesive probe on the camera body (rotating part)', group: 'field', location: 'outside',
       x: 3120, y: 240, w: 190, h: 140,
-      part: 'not chosen', source: 'measuring point: camera body; on the sensor board -KF7', state: 'planned',
+      part: 'not chosen', source: 'measuring point: camera body; on the sensor board -KF7 (X3.1/2)', state: 'planned',
       pins: [
         { id: 'T', side: 'l', at: 90, label: 'NTC leads', kind: 'conn' }
       ]
@@ -571,7 +579,7 @@ Wiring.data = {
     {
       id: 'BT10', name: 'NTC5, inner window pane', type: 'NTC 10k thin-film / foil sensor bonded to the inner pane outside the field of view (rotating head); with the humidity of the head (-KF7) it gives the condensation margin on the pane', group: 'field', location: 'outside',
       x: 3120, y: 420, w: 190, h: 140,
-      part: 'not chosen', source: 'measuring point: inner window pane; on the sensor board -KF7', state: 'planned',
+      part: 'not chosen', source: 'measuring point: inner window pane; on the sensor board -KF7 (X3.3/4)', state: 'planned',
       pins: [
         { id: 'T', side: 'l', at: 90, label: 'NTC leads', kind: 'conn' }
       ]
@@ -579,7 +587,7 @@ Wiring.data = {
     {
       id: 'BT11', name: 'NTC6, sun-exposed surface (optional)', type: 'NTC 10k adhesive probe on a sun-exposed surface (optional; whether it is fitted is open)', group: 'field', location: 'outside',
       x: 3120, y: 600, w: 190, h: 140,
-      part: 'not chosen', source: 'measuring point: sun-exposed surface; on the sensor board -KF7', state: 'planned',
+      part: 'not chosen', source: 'measuring point: sun-exposed surface; on the sensor board -KF7 (X3.5/6)', state: 'planned',
       pins: [
         { id: 'T', side: 'l', at: 90, label: 'NTC leads', kind: 'conn' }
       ]
@@ -677,7 +685,9 @@ Wiring.data = {
     { id: '18', sheet: '2', kind: 'ac', from: 'FC1.2', to: 'QA1.1', fn: 'L servo drive to the contactor', mm2: 1.5, color: 'BN', status: 'to verify' },
     { id: '19', sheet: '2', kind: 'ac', from: 'XD9.N2', to: 'QA1.3', fn: 'N servo drive to the contactor', mm2: 1.5, color: 'BU', status: 'to verify' },
     { id: '62', sheet: '2', kind: 'ac', from: 'QA1.2', to: 'TA1.L1', fn: 'L servo drive after the contactor', mm2: 1.5, color: 'BN', status: 'to verify' },
+    { id: '96', sheet: '2', kind: 'ac', from: 'QA1.2', to: 'TA1.L1C', fn: 'L control supply of the drive, off together with L1', mm2: 1.5, color: 'BN', status: 'to verify' },
     { id: '63', sheet: '2', kind: 'ac', from: 'QA1.4', to: 'TA1.L2', fn: 'N servo drive after the contactor', mm2: 1.5, color: 'BU', status: 'to verify' },
+    { id: '97', sheet: '2', kind: 'ac', from: 'QA1.4', to: 'TA1.L2C', fn: 'N control supply of the drive, off together with L2', mm2: 1.5, color: 'BU', status: 'to verify' },
     { id: '20', sheet: '2', kind: 'pe', from: 'XE1.p3', to: 'TA1.PE', fn: 'PE servo drive', mm2: 2.5, color: 'GNYE', status: 'to verify' },
     { id: '21', sheet: '2', kind: 'ac', from: 'FC2.2', to: 'TB1.L', fn: 'L 24 V supply', mm2: 1.5, color: 'BN', status: 'to verify' },
     { id: '22', sheet: '2', kind: 'ac', from: 'XD9.N3', to: 'TB1.N', fn: 'N 24 V supply', mm2: 1.5, color: 'BU', status: 'to verify' },
@@ -699,31 +709,31 @@ Wiring.data = {
     { id: '76', sheet: '3', kind: 'dc', from: 'TB2.VM', to: 'KF2.VM12', fn: 'M 12 V to the control board X02.2, joined with the 24 V M on the board', mm2: 1.5, color: 'BU', status: 'to verify' },
     { id: '77', sheet: '2', kind: 'pe', from: 'XE1.p9', to: 'XE2.stud', fn: 'PE bar to the earth stud at the conduit entry', mm2: 2.5, color: 'GNYE', status: 'to verify' },
     { id: '78', sheet: '6', kind: 'pe', from: 'XE2.stud', to: 'XE3.stud', fn: 'Equipotential bonding of the box body and the tower frame (H07V-K 6 mm2)', mm2: 6, color: 'GNYE', status: 'to verify', note: 'Runs in the conduit beside the braid sleeve of the tower cables; length open.' },
-    { id: '37', sheet: '3', kind: 'dc', from: 'TB1.VP', to: 'XD3.IN7', fn: 'L+ 24 V to the fuse terminal FC7 (T1A: emergency stop, STO, contactor coils)', mm2: 1.5, color: 'RD', status: 'to verify' },
+    { id: '37', sheet: '3', kind: 'dc', from: 'TB1.VP', to: 'XD3.IN7', fn: 'L+ 24 V to the fuse terminal FC7 (T1A: STO through the emergency stop, contactor coils)', mm2: 1.5, color: 'RD', status: 'to verify' },
     { id: '91', sheet: '3', kind: 'dc', from: 'XD3.IN7', to: 'XD3.IN8', fn: 'L+ bridge to the fuse terminal FC8 (T0.5A: limit switches)', mm2: 1.5, color: 'RD', status: 'to verify' },
     { id: '92', sheet: '3', kind: 'dc', from: 'XD3.FC7', to: 'XD3.P1', fn: 'L+ S1 after FC7', mm2: 0.75, color: 'RD', status: 'to verify' },
     { id: '38', sheet: '3', kind: 'dc', from: 'TB1.VM', to: 'XD3.M1', fn: 'M 24 V to the M terminals', mm2: 1.5, color: 'BU', status: 'to verify' },
     { id: '70', sheet: '3', kind: 'dc', from: 'XD3.FC8', to: 'XD3.P7', fn: 'L+ S2 after FC8', mm2: 0.75, color: 'RD', status: 'to verify' },
     { id: '39', sheet: '3', kind: 'pe', from: 'XD3.M2', to: 'XE1.p8', fn: 'M of both supplies (joined on -KF2) earthed at one point (PELV)', mm2: 1.5, color: 'GNYE', status: 'to verify' },
-    { id: '44', sheet: '4', kind: 'ctl', from: 'XD3.P3', to: 'SF1.21', fn: 'STO feed to the emergency stop contact 21', mm2: 0.75, color: 'RD', status: 'to verify' },
-    { id: '83', sheet: '4', kind: 'ctl', from: 'SF1.22', to: 'TA1.STO1', fn: 'STO1 from the emergency stop contact 22', mm2: 0.75, color: 'RD', status: 'to verify' },
-    { id: '84', sheet: '4', kind: 'ctl', from: 'SF1.22', to: 'TA1.STO2', fn: 'STO2 from the emergency stop contact 22', mm2: 0.75, color: 'RD', status: 'to verify' },
+    { id: '44', sheet: '4', kind: 'ctl', from: 'XD3.P3', to: 'SF1.21', fn: 'L+ S1 to the emergency stop contact 21', mm2: 0.75, color: 'RD', status: 'to verify' },
+    { id: '84', sheet: '4', kind: 'ctl', from: 'SF1.22', to: 'TA1.STO2', fn: 'STO2 (SF2+) from the emergency stop contact 22', mm2: 0.75, color: 'RD', status: 'to verify' },
     { id: '85', sheet: '2', kind: 'ac', from: 'FT1.2', to: 'EB3.L', fn: 'L cabinet heater after the overheat thermostat', mm2: 1.5, color: 'BN', status: 'to verify' },
     { id: '86', sheet: '2', kind: 'ac', from: 'QA2.2', to: 'XD2.L1', fn: 'L climate unit after the contactor', mm2: 1.5, color: 'BN', status: 'to verify' },
     { id: '87', sheet: '2', kind: 'ac', from: 'QA2.4', to: 'XD2.N1', fn: 'N climate unit after the contactor', mm2: 1.5, color: 'BU', status: 'to verify' },
     { id: '88', sheet: '3', kind: 'ctl', from: 'XD3.P2', to: 'FT2.1', fn: 'L+ S1 to the overheat thermostat of the climate unit', mm2: 0.75, color: 'RD', status: 'to verify' },
-    { id: '89', sheet: '3', kind: 'ctl', from: 'FT2.2', to: 'QA2.A1', fn: 'climate unit contactor coil + from the overheat thermostat', mm2: 0.75, color: 'RD', status: 'to verify' },
+    { id: '89', sheet: '3', kind: 'ctl', from: 'FT2.2', to: 'KF2.X18', fn: 'climate unit contactor coil + from the overheat thermostat to X18.3 (relay K2)', mm2: 0.75, color: 'RD', status: 'to verify' },
+    { id: '95', sheet: '3', kind: 'ctl', from: 'KF2.X18', to: 'QA2.A1', fn: 'climate unit contactor coil + from X18.4 (NC contact of relay K2)', mm2: 0.75, color: 'RD', status: 'to verify' },
     { id: '90', sheet: '3', kind: 'ctl', from: 'QA2.A2', to: 'XD3.M4', fn: 'climate unit contactor coil M', mm2: 0.75, color: 'BU', status: 'to verify' },
     { id: '48', sheet: '4', kind: 'ctl', from: 'XD3.M3', to: 'TA1.COM', fn: 'STO 0 V', mm2: 0.75, color: 'BU', status: 'to verify' },
     { id: '55', sheet: '4', kind: 'ctl', from: 'XD3.P5', to: 'XD5.P1', fn: 'L+ limit switch 1', mm2: 0.75, color: 'RD', status: 'to verify' },
     { id: '56', sheet: '4', kind: 'ctl', from: 'XD5.P1', to: 'XD5.P2', fn: 'L+ bridge to limit switch 2', mm2: 0.75, color: 'RD', status: 'to verify' },
     { id: '57', sheet: '4', kind: 'ctl', from: 'XD3.M6', to: 'XD5.M1', fn: 'M limit switch 1', mm2: 0.75, color: 'BU', status: 'to verify' },
     { id: '58', sheet: '4', kind: 'ctl', from: 'XD5.M1', to: 'XD5.M2', fn: 'M bridge to limit switch 2', mm2: 0.75, color: 'BU', status: 'to verify' },
-    { id: '64', sheet: '3', kind: 'ctl', from: 'XD3.P4', to: 'SF1.11', fn: 'contactor coil + from S1 to the emergency stop contact 11', mm2: 0.75, color: 'RD', status: 'to verify' },
-    { id: '82', sheet: '3', kind: 'ctl', from: 'SF1.12', to: 'QA1.A1', fn: 'contactor coil + from the emergency stop contact 12', mm2: 0.75, color: 'RD', status: 'to verify' },
-    { id: '65', sheet: '3', kind: 'ctl', from: 'QA1.A2', to: 'XD3.M8', fn: 'contactor coil M', mm2: 0.75, color: 'BU', status: 'to verify' },
-    { id: '66', sheet: '3', kind: 'ctl', from: 'KF2.X33', to: 'QA1.21', fn: '24 V from X33.1 to the contactor NC mirror contact', mm2: 0.5, color: 'RD', status: 'to verify' },
-    { id: '67', sheet: '3', kind: 'ctl', from: 'QA1.22', to: 'KF2.X33', fn: 'contactor NC mirror contact back to X33.2, DI4 (closed = contactor released, display only)', mm2: 0.5, color: 'WH', status: 'to verify' }
+    { id: '64', sheet: '4', kind: 'ctl', from: 'SF1.21', to: 'SF1.11', fn: 'L+ S1 bridge to the emergency stop contact 11', mm2: 0.75, color: 'RD', status: 'to verify' },
+    { id: '82', sheet: '4', kind: 'ctl', from: 'SF1.12', to: 'TA1.STO1', fn: 'STO1 (SF1+) from the emergency stop contact 12', mm2: 0.75, color: 'RD', status: 'to verify' },
+    { id: '93', sheet: '3', kind: 'ctl', from: 'XD3.P4', to: 'KF2.X18', fn: 'drive contactor coil + from S1 to X18.1 (relay K1)', mm2: 0.75, color: 'RD', status: 'to verify' },
+    { id: '94', sheet: '3', kind: 'ctl', from: 'KF2.X18', to: 'QA1.A1', fn: 'drive contactor coil + from X18.2 (NC contact of relay K1)', mm2: 0.75, color: 'RD', status: 'to verify' },
+    { id: '65', sheet: '3', kind: 'ctl', from: 'QA1.A2', to: 'XD3.M8', fn: 'drive contactor coil M', mm2: 0.75, color: 'BU', status: 'to verify' }
   ],
 
   // Cables; the ones between the box and the rotary housing run in a cable loop for the 180
@@ -814,7 +824,7 @@ Wiring.data = {
       ]
     },
     {
-      id: 'WD3', name: 'Camera supply cable', spec: '2-core 12 V cable with a Degson 15EDGKM-3.81-02P-14-00A(H) plug (LCSC C528716) for -KF2 X10 (1 +12 V, 2 GND); 0.75 mm2 (kf2-board.json B14)', mode: 'bundle', sheet: '6', from: 'KF2.X10', to: 'TB3.IN',
+      id: 'WD3', name: 'Camera supply cable', spec: '2-core 12 V cable with a Kefa KF2EDGKM-3.81-2P plug (LCSC C441118) for -KF2 X10 (1 +12 V, 2 GND); 0.75 mm2 (kf2-board.json B14)', mode: 'bundle', sheet: '6', from: 'KF2.X10', to: 'TB3.IN',
       sold: 'm', status: 'to verify', state: 'planned', shielded: false,
       note: 'Through the conduit to the rotary housing, plugged straight onto the -KF2 header (no M12 socket at the box wall, user 2026-11-23); switched output, fuse F14 T3.15A on the board; the cable loop in the tower takes the travel; length open.'
     },
@@ -829,57 +839,62 @@ Wiring.data = {
       note: 'Interconnect between the box and the rotary housing: the 180 degree pan needs a cable loop, not a slip ring; length open.'
     },
     {
-      id: 'WG3', name: 'Booster fan cable', spec: 'the four leads of the fan (310 mm, bare ends: supply AWG 20, PWM and tach AWG 22; colours to read on the fan: red +24 V, blue GND, violet PWM, white tach on the S-Force) joined to an extension of about 0.8 m in LiYY 4 x 0.75 mm2 with insulated heat-shrink butt splices (22-16 AWG), staggered, with one sleeve over the four; at the splices a 470 uF 35 V electrolytic (NCC EKY-350ETD471MJ20S, 10 x 20 mm, LCSC C410326) across +24 V and GND, as the fan data sheet asks, in its own heat-shrink; the extension into the Degson 15EDGKM 4-pole plug of the -KF2 X21 header (rev 0.4: 1 GND, 2 +24 V, 3 tach, 4 PWM)', mode: 'bundle', sheet: '7', from: 'KF2.X21', to: 'GQ1.PWR',
+      id: 'WG3', name: 'Booster fan cable', spec: 'the four leads of the fan (310 mm, bare ends: supply AWG 20, PWM and tach AWG 22; colours to read on the fan: red +24 V, blue GND, violet PWM, white tach on the S-Force) joined to an extension of about 0.8 m in LiYY 4 x 0.75 mm2 with insulated heat-shrink butt splices (22-16 AWG), staggered, with one sleeve over the four; at the splices a 470 uF 35 V electrolytic (NCC EKY-350ETD471MJ20S, 10 x 20 mm, LCSC C410326) across +24 V and GND, as the fan data sheet asks, in its own heat-shrink; the extension into the Kefa KF2EDGKM-3.81-4P plug (LCSC C441120) of the -KF2 X21 header (rev 0.4: 1 GND, 2 +24 V, 3 tach, 4 PWM)', mode: 'bundle', sheet: '7', from: 'KF2.X21', to: 'GQ1.PWR',
       sold: 'factory', status: 'to verify', state: 'planned', shielded: false,
       note: 'Inside the box, from the booster at the hose stub up V3 to -KF2 (X21 on its right edge, rev 0.4): the 310 mm leads do not reach, hence the extension; a cable tie next to the splices takes the strain. Keep the tach lead away from the supply leads. The 0.75 mm2 extension and the AWG 20 leads drop about 0.35 V at the 6.1 A of full speed. F08 on -KF2 is T8A since 2026-12-23: 1.0 mm2 is proposed for the extension (open).'
     },
     {
-      id: 'WD13', name: 'Dehumidifier cable', spec: '2-core 24 V cable 0.75 mm2 with a Degson 2EDGKM-5.08-02P-14-00A(H) plug (LCSC C699500) for -KF2 X16 (1 +24 V, 2 GND) and the plug-in terminal supplied with the MSE 20', mode: 'bundle', sheet: '7', from: 'KF2.X16', to: 'EC2.PWR',
+      id: 'WD13', name: 'Dehumidifier cable', spec: '2-core 24 V cable 0.75 mm2 with a Kefa KF2EDGKM-5.08-2P plug (LCSC C441138) for -KF2 X16 (1 +24 V, 2 GND) and the plug-in terminal supplied with the MSE 20', mode: 'bundle', sheet: '7', from: 'KF2.X16', to: 'EC2.PWR',
       sold: 'm', status: 'to verify', state: 'planned', shielded: false,
       note: 'Inside the box, from the bottom edge of -KF2 through V2 and forward along the left lining to -EC2; switched output, fuse F11 T2A on the board. Check the polarity before the first start: the unit is destroyed by a wrong one.'
     },
     {
-      id: 'WG40', name: 'CAN cable to the tower', spec: 'M12 A-coded 5-pole shielded PUR bus cable (Phoenix SAC-5P-M12MS/5,0-920/M12FS, 1507560) cut at the board end, with a Degson 15EDGKM-3.81-05P-14-1000A(H) plug (LCSC C506998) for -KF2 X49 (1 +24 V, 2 GND, 3 CAN_L, 4 CAN_H, 5 shield); ferrules on the 0.25-0.34 mm2 cores; M12 pins as CiA 303-1 (1 shield, 2 +24 V, 3 GND, 4 CAN_H, 5 CAN_L)', mode: 'bundle', sheet: '6', from: 'KF2.X49', to: 'KF6.CAN',
+      id: 'WG42', name: 'CAN cable, box', spec: 'LAPP UNITRONIC BUS DN THIN FD P (2170345), a piece of the -WG40 cable, with a Kefa KF2EDGKM-3.81-5P plug (LCSC C441121) at each end: 1 +24 V, 2 GND, 3 CAN_L, 4 CAN_H, 5 shield', mode: 'bundle', sheet: '7', from: 'KF2.X49', to: 'KF8.CAN',
       sold: 'm', status: 'to verify', state: 'planned', shielded: true,
-      note: 'Through the conduit inside the braid sleeve to the motor space of the tower, plugged straight onto the -KF2 header. Shield on X49.5, bonded to the mounting plate at the standoff H3. PTC F05 0.5 A on the board; the board can switch the 24 V off and on to restart a sensor board. Length open.'
+      note: 'Inside the box. PTC F05 0.5 A on -KF2 for the three sensor boards; the board can switch the 24 V off and on to restart them. Shield on X49.5, bonded to the mounting plate at the standoff H3. Length open: the place of -KF8 is not drawn.'
     },
     {
-      id: 'WG41', name: 'CAN cable to the tower head', spec: 'the rest of the -WG40 cable, M12 at the head', mode: 'bundle', sheet: '6', from: 'KF6.CANo', to: 'KF7.CAN',
+      id: 'WG40', name: 'CAN cable to the tower', spec: 'LAPP UNITRONIC BUS DN THIN FD P (2170345): one pair AWG 24 for CAN, one pair AWG 22 for the 24 V, shielded, PUR, for drag chains, 6.9 mm; straight onto the boards with a Kefa KF2EDGKM-3.81-5P plug (LCSC C441121) at each end (1 +24 V, 2 GND, 3 CAN_L, 4 CAN_H, 5 shield), ferrules on the cores; no M12 connectors', mode: 'bundle', sheet: '6', from: 'KF8.CANo', to: 'KF6.CAN',
       sold: 'm', status: 'to verify', state: 'planned', shielded: true,
-      note: 'Through the cable loop to the rotating head, the end of the bus. Its bending life in the loop is to confirm (DECISIONS tower-can-bus).'
+      note: 'From -KF8 through the conduit inside the braid sleeve to the tower body. The shield is joined through on the boards. Length open.'
     },
     {
-      id: 'WG30', name: 'NTC3 lead, motor / gearbox', spec: '2-core NTC lead of the sensor to -KF6 beside the motor (connector open)', mode: 'bundle', sheet: '6', from: 'KF6.NTC', to: 'BT8.T',
+      id: 'WG41', name: 'CAN cable to the tower head', spec: 'the same cable as -WG40, with a Kefa KF2EDGKM-3.81-5P plug (LCSC C441121) at each end', mode: 'bundle', sheet: '6', from: 'KF6.CANo', to: 'KF7.CAN',
+      sold: 'm', status: 'to verify', state: 'planned', shielded: true,
+      note: 'Through the cable loop to the rotating head, the end of the bus. Its bending life at the radius of the loop is to confirm (DECISIONS tower-can-bus).'
+    },
+    {
+      id: 'WG30', name: 'NTC3 lead, motor / gearbox', spec: '2-core NTC lead of the sensor to -KF6 X3.1/2, Kefa KF2EDGKM-3.81-6P plug (LCSC C441122); ferrules', mode: 'bundle', sheet: '6', from: 'KF6.NTC', to: 'BT8.T',
       sold: 'm', status: 'to verify', state: 'planned', shielded: false,
       note: 'Short lead inside the tower.'
     },
     {
-      id: 'WG31', name: 'NTC4 lead, camera body', spec: '2-core NTC lead of the sensor to -KF7 in the head (connector open)', mode: 'bundle', sheet: '6', from: 'KF7.NTC', to: 'BT9.T',
+      id: 'WG31', name: 'NTC4 lead, camera body', spec: '2-core NTC lead of the sensor to -KF7 X3.1/2, Kefa KF2EDGKM-3.81-6P plug (LCSC C441122) shared by the three; ferrules', mode: 'bundle', sheet: '6', from: 'KF7.NTC', to: 'BT9.T',
       sold: 'm', status: 'to verify', state: 'planned', shielded: false,
       note: 'Short lead inside the tower, on the rotating part.'
     },
     {
-      id: 'WG32', name: 'NTC5 lead, inner window pane', spec: '2-core NTC lead of the sensor to -KF7 in the head (connector open)', mode: 'bundle', sheet: '6', from: 'KF7.NTC', to: 'BT10.T',
+      id: 'WG32', name: 'NTC5 lead, inner window pane', spec: '2-core NTC lead of the sensor to -KF7 X3.3/4, Kefa KF2EDGKM-3.81-6P plug (LCSC C441122) shared by the three; ferrules', mode: 'bundle', sheet: '6', from: 'KF7.NTC', to: 'BT10.T',
       sold: 'm', status: 'to verify', state: 'planned', shielded: false,
       note: 'Short lead inside the tower, on the rotating part.'
     },
     {
-      id: 'WG33', name: 'NTC6 lead, sun-exposed surface (optional)', spec: '2-core NTC lead of the sensor to -KF7 in the head (connector open)', mode: 'bundle', sheet: '6', from: 'KF7.NTC', to: 'BT11.T',
+      id: 'WG33', name: 'NTC6 lead, sun-exposed surface (optional)', spec: '2-core NTC lead of the sensor to -KF7 X3.5/6, Kefa KF2EDGKM-3.81-6P plug (LCSC C441122) shared by the three; ferrules', mode: 'bundle', sheet: '6', from: 'KF7.NTC', to: 'BT11.T',
       sold: 'm', status: 'to verify', state: 'planned', shielded: false,
       note: 'Only if NTC6 is fitted (open). Short lead inside the tower, on the rotating part.'
     },
     {
-      id: 'WG28', name: 'NTC1 lead, box hot zone', spec: '2-core NTC lead to -KF2 X45.1/2, Degson 15EDGKM-3.81-04P-14-1000A(H) plug (LCSC C506997) shared with NTC2; core size open (NTC leads are mostly 0.14-0.25 mm2: ferrules)', mode: 'bundle', sheet: '7', from: 'KF2.X45', to: 'BT6.T',
+      id: 'WG28', name: 'NTC1 lead, box hot zone', spec: '2-core NTC lead to -KF8 X3.1/2, Kefa KF2EDGKM-3.81-6P plug (LCSC C441122) shared with NTC2; core size open (NTC leads are mostly 0.14-0.25 mm2: ferrules)', mode: 'bundle', sheet: '7', from: 'KF8.NTC', to: 'BT6.T',
       sold: 'm', status: 'to verify', state: 'planned', shielded: false,
       note: 'Inside the box.'
     },
     {
-      id: 'WG29', name: 'NTC2 lead, climate unit cold outlet', spec: '2-core NTC lead to -KF2 X45.3/4, Degson 15EDGKM-3.81-04P-14-1000A(H) plug (LCSC C506997) shared with NTC1; core size open (NTC leads are mostly 0.14-0.25 mm2: ferrules)', mode: 'bundle', sheet: '7', from: 'KF2.X45', to: 'BT7.T',
+      id: 'WG29', name: 'NTC2 lead, climate unit cold outlet', spec: '2-core NTC lead to -KF8 X3.3/4, Kefa KF2EDGKM-3.81-6P plug (LCSC C441122) shared with NTC1; core size open (NTC leads are mostly 0.14-0.25 mm2: ferrules)', mode: 'bundle', sheet: '7', from: 'KF8.NTC', to: 'BT7.T',
       sold: 'm', status: 'to verify', state: 'planned', shielded: false,
       note: 'Inside the box, to the cold air at the climate unit outlet.'
     },
     {
-      id: 'WG35', name: 'Energy meter Modbus cable', spec: 'Lapp UNITRONIC BUS LD 2 x 2 x 0.22 mm2, shielded twisted pairs: pair 1 A/B, pair 2 common and a spare; Degson 15EDGKM-3.81-05P-14-1000A(H) plug (LCSC C506998) for -KF2 X42; ferrules on the 0.22 mm2 cores and on the shield pigtail', mode: 'cores', sheet: '5',
+      id: 'WG35', name: 'Energy meter Modbus cable', spec: 'Lapp UNITRONIC BUS LD 2 x 2 x 0.22 mm2, shielded twisted pairs: pair 1 A/B, pair 2 common and a spare; Kefa KF2EDGKM-3.81-5P plug (LCSC C441121) for -KF2 X42; ferrules on the 0.22 mm2 cores and on the shield pigtail', mode: 'cores', sheet: '5',
       sold: 'm', status: 'to verify', state: 'planned', shielded: true,
       note: 'Inside the box from -KF2 X42 to -PG1, in the signal ducts. Shield on X42.5 only: on the board X42.5 is bonded to the mounting plate through the H5 standoff and to M through 4.7 nF 1 kV parallel to 1M; at -PG1 it is joined to the shield of -WG34 and insulated, not earthed. X42.1 (+24 V sensor supply) stays unused.',
       cores: [
@@ -899,44 +914,48 @@ Wiring.data = {
       ]
     },
     {
-      id: 'WG14', name: 'Climate alarm cable', spec: '2-core signal cable with a Degson 15EDGKM-3.81-03P-14-1000A(H) plug (LCSC C506996) for -KF2 X30 (1 +24 V DI supply, 2 DI1); 0.5 mm2 proposed (size open)', mode: 'bundle', sheet: '5', from: 'EC1.ALM', to: 'KF2.X30',
+      id: 'WG14', name: 'Climate alarm cable', spec: '2-core signal cable with a Kefa KF2EDGKM-3.81-3P plug (LCSC C441119) for -KF2 X30 (1 +24 V DI supply, 2 DI1); 0.5 mm2 proposed (size open)', mode: 'bundle', sheet: '5', from: 'EC1.ALM', to: 'KF2.X30',
       sold: 'm', status: 'to verify', state: 'planned', shielded: false,
       note: 'DI1 expects the contact closed in normal operation (wire break = alarm): the unit signal connector P2 (common) and P3, closed with no alarm and while the unit is off, open on an alarm (30 V DC 2 A); P2 and P3 stay shorted for the first 5 s after power-up.'
     },
     {
-      id: 'WG15', name: 'Box door signal cable', spec: '2-core signal cable with a Degson 15EDGKM-3.81-03P-14-1000A(H) plug (LCSC C506996) for -KF2 X31 (1 +24 V DI supply, 2 DI2); 0.5 mm2 proposed (size open)', mode: 'bundle', sheet: '5', from: 'BG3.SIG', to: 'KF2.X31',
+      id: 'WG15', name: 'Box door signal cable', spec: '2-core signal cable with a Kefa KF2EDGKM-3.81-3P plug (LCSC C441119) for -KF2 X31 (1 +24 V DI supply, 2 DI2); 0.5 mm2 proposed (size open)', mode: 'bundle', sheet: '5', from: 'BG3.SIG', to: 'KF2.X31',
       sold: 'm', status: 'to verify', state: 'planned', shielded: false,
       note: 'NC contact of the door switch: closed = door closed.'
     },
     {
-      id: 'WG16', name: 'Water leak sensor cable', spec: '3-core cable with a Degson 15EDGKM-3.81-03P-14-1000A(H) plug (LCSC C506996) for -KF2 X32 (1 +24 V sensor supply, 2 DI3, 3 M); 0.5 mm2 proposed (size open)', mode: 'bundle', sheet: '5', from: 'BL1.SIG', to: 'KF2.X32',
+      id: 'WG16', name: 'Water leak sensor cable', spec: '3-core cable with a Kefa KF2EDGKM-3.81-3P plug (LCSC C441119) for -KF2 X32 (1 +24 V sensor supply, 2 DI3, 3 M); 0.5 mm2 proposed (size open)', mode: 'bundle', sheet: '5', from: 'BL1.SIG', to: 'KF2.X32',
       sold: 'm', status: 'to verify', state: 'planned', shielded: false,
       note: 'NC output: closed = dry.'
     },
     {
       id: 'WG27', name: 'PC reset cable', spec: '3-core harness, about 60 mm: JST XHP-3 at -KF2 J4, 6-pin CATCH 1204-700-06SMR mate at the PC CN17 front panel header (J4.1 reset to CN17.2, J4.2 GND to CN17.1, J4.3 power button to CN17.4, reserved)', mode: 'bundle', sheet: '3', from: 'KF2.J4', to: 'KF1.RST',
       sold: 'm', status: 'to verify', state: 'planned', shielded: false,
-      note: 'Inside the box, from J4 at the top left of -KF2 to CN17 of the upside-down PC. The MCU pulses the reset (photoMOS K2 to GND) when the PC heartbeat stops; the CN17 plug type is open.'
+      note: 'Inside the box, from J4 at the top left of -KF2 to CN17 of the upside-down PC. The MCU pulses the reset (transistor Q24 to GND) when the PC heartbeat stops; when that does not help it takes the 12 V of the PC off and on (X14). The CN17 plug type is open.'
     },
     {
-      id: 'WD7', name: 'PC supply cable', spec: '12 V DC lead, about 150 mm: Degson 2EDGKM-5.08-02P-14-00A(H) plug (LCSC C699500) at -KF2 X14, angled 5.5/2.5 mm locking DC plug at the PC CN20; 0.75 mm2 (kf2-board.json B13 and stack)', mode: 'bundle', sheet: '3', from: 'KF2.X14', to: 'KF1.PWR',
+      id: 'WD7', name: 'PC supply cable', spec: '12 V DC lead, about 150 mm: Kefa KF2EDGKM-5.08-2P plug (LCSC C441138) at -KF2 X14, angled 5.5/2.5 mm locking DC plug at the PC CN20; 0.75 mm2 (kf2-board.json B13 and stack)', mode: 'bundle', sheet: '3', from: 'KF2.X14', to: 'KF1.PWR',
       sold: 'm', status: 'to verify', state: 'planned', shielded: false,
-      note: 'Always on, fuse F13 T5A on the board. Out of the -KF2 left edge (X14, below the notch) and up into the notch to the DC jack.'
+      note: 'Switched output (U24), on after a reset of the board, fuse F13 T5A: the board can take the PC off its supply when a reset does not help. The PC starts when the power comes back only with its power jumper (JP1) in the AT position, to check on the PC: its manual contradicts itself on the default. Out of the -KF2 left edge (X14, below the notch) and up into the notch to the DC jack.'
     },
     {
-      id: 'WD8', name: 'Image processing supply cable', spec: '24 V DC lead, Degson 2EDGKM-5.08-02P-14-00A(H) plug (LCSC C699500) at -KF2 X12 to the Phoenix connector of -KF5; 1.5 mm2 (kf2-board.json B03)', mode: 'bundle', sheet: '3', from: 'KF2.X12', to: 'KF5.PWR',
+      id: 'WD8', name: 'Image processing supply cable', spec: '24 V DC lead, Kefa KF2EDGKM-5.08-2P plug (LCSC C441138) at -KF2 X12 to the Phoenix connector of -KF5; 1.5 mm2 (kf2-board.json B03)', mode: 'bundle', sheet: '3', from: 'KF2.X12', to: 'KF5.PWR',
       sold: 'm', status: 'to verify', state: 'planned', shielded: false,
-      note: 'Switched output, fuse F03 T5A on the board.'
+      note: 'Switched output, on after a reset of the board, fuse F03 T5A. For a restart by its supply the Auto power on switch of -KF5 has to be on Enable.'
     },
     {
-      id: 'WD9', name: 'Router supply cable', spec: '2-core 24 V DC lead, 0.75 mm2 proposed, from -KF2 X11.1/2 (Degson 2EDGKM-5.08-04P-14-00A(H) plug (LCSC C581336)) to pins 1 (power) and 2 (ground) of the RUTC50 4-pin power socket', mode: 'bundle', sheet: '5', from: 'KF2.X11', to: 'TF1.PWR',
+      id: 'WD9', name: 'Router supply cable', spec: '2-core 24 V DC lead, 0.75 mm2 proposed, from -KF2 X11.1/2 (Kefa KF2EDGKM-5.08-4P plug (LCSC C441140)) to pins 1 (power) and 2 (ground) of the RUTC50 4-pin power socket', mode: 'bundle', sheet: '5', from: 'KF2.X11', to: 'TF1.PWR',
       sold: 'm', status: 'to verify', state: 'planned', shielded: false,
-      note: 'Network output, switched, PTC F04 1.5 A on the board; X11.3/4 is a spare 24 V output on the same switch and fuse (silk ROUTER -TF1 / SPARE). Router socket pin 3 (digital input) takes the modem alarm from -KF2 X19 (-WG36); pin 4 (digital output) stays unused.'
+      note: 'Network output, switched, PTC F04 1.5 A on the board; X11.3/4 is a spare 24 V output on the same switch and fuse (silk ROUTER -TF1 / SPARE). Router socket pins 3 (digital input) and 4 (digital output) go to -KF2 X19 (-WG36).'
     },
     {
-      id: 'WG36', name: 'Modem alarm cable', spec: 'single core 0.5 mm2 (H05V-K, type open) from -KF2 X19.1 (MODEM_ALM; Degson 15EDGKM-3.81-02P-14-00A(H) plug (LCSC C528716), X19.2 left free) to pin 3 (digital input) of the RUTC50 4-pin power plug', mode: 'bundle', sheet: '5', from: 'KF2.X19', to: 'TF1.DI',
+      id: 'WG36', name: 'Router signal cable', spec: '2 x 0.5 mm2 (H05V-K, type open) from -KF2 X19 (Kefa KF2EDGKM-3.81-2P plug (LCSC C441118)) to pins 3 and 4 of the RUTC50 4-pin power plug', mode: 'cores', sheet: '5',
       sold: 'm', status: 'to verify', state: 'planned', shielded: false,
-      note: 'Inside the box. X19.1 is an open drain to M with a 10k pull-up (R1502) to +24V_NET, the router supply, on the board: closed = OK (low), open = alarm (high) while the board MCU is in reset or dead. The router reads it against its ground on pin 2, which only the -WD9 ground core feeds.'
+      note: 'Inside the box. X19.1 is an open drain to M with a 10k pull-up to +24V_NET, the router supply, on the board: closed = OK (low), open = alarm (high) while the board MCU is in reset or dead. X19.2 is pulled to M by the open collector output of the router: a short pulse restarts the PC, a long one everything in turn (firmware); the output is switched from the web page of the router, by a text message or by a call. A level that stays does nothing, because the state of the output while the router starts is not stated. Both work against the router ground on pin 2, which only the -WD9 ground core feeds.',
+      cores: [
+        { core: '1', fn: 'alarm of the board to the router (X19.1)', from: 'KF2.X19', to: 'TF1.DI', mm2: 0.5, color: 'CORE', kind: 'ctl', sheet: '5' },
+        { core: '2', fn: 'restart request of the router (X19.2)', from: 'TF1.DO', to: 'KF2.X19', mm2: 0.5, color: 'CORE', kind: 'ctl', sheet: '5' }
+      ]
     },
     {
       id: 'WG39', name: 'Signal lamp cable', spec: '4-core control cable 0.5 mm2, UV resistant (type open) from the drive I/O plug CN1 (DO1+..DO3+, the DO- to 0 V) to the signal lamps -PF2, -PF3, -PF4', mode: 'cores', sheet: '5',
@@ -970,20 +989,21 @@ Wiring.data = {
     { topic: 'Airflow for the image processing computer', text: 'The iEP-6020E (Orin NX) is rated -25 to 50 C only with 0.5-0.8 m/s airflow: the box circulation must blow across it.' },
     { topic: 'Motion and cabinet control PC', text: 'UP Squared TWL (N150, ordered 2026-12-14): the GbE controllers are 2x Realtek RTL8111H (datasheet block diagram, not the manual); OPEN whether they suit the IO Builder EtherCAT master. GPIO logic level not stated, 3.3 V assumed until confirmed. Rated 0 to 60 C with 0.5 m/s airflow (-20 to 70 C with the active cooler): OPEN the airflow at its heatsink and a cold start below 0 C.' },
     { topic: 'Image processing computer', text: 'ASRock Industrial iEP-6020E: supplied by LH (user 2026-12-15), IO Builder mounts and powers it; power draw not stated. Its 5G SKU is no longer needed: the router -TF1 carries the 5G link.' },
-    { topic: '5G router', text: 'Teltonika RUTC50 (-TF1), supplied by LH, mounted and powered by IO Builder; the separate Ethernet switch is gone (user 2026-11-23). -KF2 X11.1/2 feeds it at 24 V (4.61-15.68 W). Drawn upright at the left end of R2 under -KF1 (the antenna sockets down, Ethernet and power up, user 2026-11-25; layout study 2026-12-11), its outdoor antenna Poynting MIMO-4-4 V2 on the sun shield roof, its four leads through four M16 glands in the gland plate. Open: the DIN rail kit and where it sits on the router bottom (centred assumed; Teltonika PR5MEC00 or the compact PR5MEC11 list the RUTC50); whether LH wants GNSS (then the MIMO-4-14 V2 and a fifth gland); IP rating and operating temperature, which the Teltonika wiki does not state, against the box interior. The router digital input (socket pin 3) takes the -KF2 modem alarm X19.1 on the single core -WG36: it reads a voltage (low 0-6 V, high from 8 V), and the 10k pull-up to +24V_NET on the board (R1502) makes the open (alarm) state read high; pin 2 takes only the -WD9 ground.' },
+    { topic: '5G router', text: 'Teltonika RUTC50 (-TF1), supplied by LH, mounted and powered by IO Builder; the separate Ethernet switch is gone (user 2026-11-23). -KF2 X11.1/2 feeds it at 24 V (4.61-15.68 W). Drawn upright at the left end of R2 under -KF1 (the antenna sockets down, Ethernet and power up, user 2026-11-25; layout study 2026-12-11), its outdoor antenna Poynting MIMO-4-4 V2 on the sun shield roof, its four leads through four M16 glands in the gland plate. Open: the DIN rail kit and where it sits on the router bottom (centred assumed; Teltonika PR5MEC00 or the compact PR5MEC11 list the RUTC50); whether LH wants GNSS (then the MIMO-4-14 V2 and a fifth gland); IP rating and operating temperature, which the Teltonika wiki does not state, against the box interior. The router digital input (socket pin 3) takes the -KF2 alarm X19.1, its digital output (pin 4) the restart request X19.2, on the two cores of -WG36. The input: reads a voltage (low 0-6 V, high from 8 V), and the 10k pull-up to +24V_NET on the board makes the open (alarm) state read high; pin 2 takes only the -WD9 ground. Remote restart by text message, call or web page needs the rules set in the router; its own data link has no spare beside it.' },
     { topic: 'Camera', text: 'Sony a9 III, supplied by LH; one per unit drawn, the count to confirm. Supply: the dummy battery -TB3 (K&F Concept KF28.0151) from -KF2 X10, 12 V; images over USB 5 Gbit/s to -KF5 (-WG9). -KF2 X13 is a free 12 V output, enough for a second camera.' },
-    { topic: 'Servo drive', text: 'Leadshine EL8-EC400F with the motor ELM1H-0400MA60F, no brake (user 2026-12-08, 2026-12-15). Open: the 3D view and the plate still carry the A6 of lh-poc (the EL8 is 150 x 150 x 43 mm); the EL8 has a separate control supply L1C/L2C, not drawn: fed ahead of -QA1 the drive keeps its EtherCAT link and its fault memory after an emergency stop; the 24 V of the drive outputs DO1 to DO3 for the signal lamps -PF2 to -PF4 is not drawn; the manual recommends an isolated supply for the STO inputs.' },
-    { topic: 'Drive contactor', text: '-QA1 (Finder 22.74.0.024.1717 proposed) takes the mains off the drive when the emergency stop is pressed; its coil is fed from -XD3 S1 through -SF1 11-12, its NC mirror contact goes to -KF2 X33 (DI4) for the display only. The PC cannot switch it: the drive is stopped and restarted over EtherCAT, and it stops by its own EtherCAT watchdog. Confirm the order code with the NC mirror contact and the coil power (2.6 W taken from the 22.74.0.024.1710 distributor data).' },
-    { topic: 'Control board -KF2', text: 'Wired to rev 0.4 of kf2-board.json (270 x 152 mm on 9 x M4 x 20 mm standoffs, the PC upside down on it). No safety function on it and no output without a load except the marked spares (user 2026-12-23): the emergency stop chain, the contactor coils, the STO and the limit switches are fed from -TB1 over -XD3. Open: X01 takes two wires per pole (33 and 68, 34 and 69, 1.5 mm2 drawn); their size against the XDR-480 limit current with no board fuse is open; -TB1 has two terminals per pole, so wires 37 and 38 to -XD3 share one with 68 and 69 (twin ferrule). J4 to the PC CN17: plug type and reset input level not stated by the UP manual. Plugs: Degson 2EDGKM 5.08 mm (28-12 AWG, up to 2.5 mm2) and 15EDGKM 3.81 mm (0.5-1.5 mm2; 0.14-0.34 mm2 with ferrules), header and plug from Degson. The thin cores need ferrules (-WG40 0.25-0.34 mm2, -WG35 0.22 mm2 and its shield pigtail, the NTC leads -WG28 and -WG29); sizes still open: -WG14 to -WG16, -WG28, -WG29 (0.5 mm2 proposed for the DI cables), -WD9 (0.75 mm2 proposed). Glass fuses in F03 T5A, F08 T8A, F11 T2A, F13 T5A, F14 and F15 T3.15A; the other branches have resettable PTCs. Not wired: X11.3/4 spare switched 24 V, X13 spare 12 V, X20 and X22 spare PC fans, X34 spare DI5, X47 spare I2C, X19.2, X36 -KF5 cross-link (optional; the -KF5 DPR DO and power button types are not stated).' },
-    { topic: 'Tower sensor boards', text: 'Two own small boards on the CAN bus of -KF2 X49 (user 2026-12-15, CAN confirmed 2026-12-23): -KF6 in the motor space (air temperature and humidity, the motor NTC -BT8), -KF7 in the rotating head (air temperature and humidity, the camera NTC -BT9, the pane NTC -BT10; -BT11 optional) with the 120 ohm termination. Not designed yet. Open: whether both boards are needed; the bending life of the CAN cable in the cable loop; the plug at the head floor.' },
-    { topic: 'NTC points', text: 'NTC 10k: -BT6 (NTC1 box hot zone) and -BT7 (NTC2 cold outlet) on -KF2 X45; the tower NTCs -BT8 to -BT11 on the sensor boards -KF6 and -KF7. Sensors of the tower not chosen; is -BT11 fitted?' },
-    { topic: 'Fans', text: '-GQ1 booster (X21): one ebm-papst 4114 N/2H8PU 24 V fan (IP54) (user 2026-12-14: a bigger fan for the loop sized for 120 m3/h; before it one 3214 J/2H4P), speed by PWM at 2 kHz (1-20 kHz allowed), about 72 % speed (about 45 W, 1.9 A) for the 120 m3/h of the study and headroom to about 1340 Pa at full speed (up to 147.5 W, 6.1 A). -KF2 rev 0.4 (placed, not routed): X21 on the right edge (Degson 15EDGRM 4-pole, 8 A), B08 from +24V through F08 T8A in a Schurter 0031.8201 holder (6.1 A continuous; soft start without a current peak), no board pull-up on the PWM line (the fan pulls up inside), tach with 10k to 3V3_SYS, 3 pulses per revolution; the 24 V supply (480 W) covers the 281 W of every board load at its maximum. Speed by the firmware: the largest of the +50 Pa tower overpressure, the camera, tower and pane-dew needs; about 50 % in mild weather. No box fans: the layout study of 2026-12-11 (tools/boxgen, DECISIONS box-layout-study) gave a more even and cooler box without them, so -GQ2 and -GQ3 are gone and -KF2 X20 and X22 stay spare. Rated -20 to +75 C. Live stock and price to confirm before ordering.' },
+    { topic: 'Servo drive', text: 'Leadshine EL8-EC400F with the motor ELM1H-0400MA60F, no brake (user 2026-12-08, 2026-12-15). Open: the 3D view and the plate still carry the A6 of lh-poc (the EL8 is 150 x 150 x 43 mm); the control supply L1C/L2C is on -QA1 with L1/L2 (2026-12-23), so a restart by the supply clears the drive completely, and an emergency stop leaves its EtherCAT link alive; the 24 V of the drive outputs DO1 to DO3 for the signal lamps -PF2 to -PF4 is not drawn; the manual recommends an isolated supply for the STO inputs.' },
+    { topic: 'Drive contactor', text: '-QA1 (Finder 22.32.0.024.4320, as -QA2) takes L1/L2 and L1C/L2C off the drive for a restart from afar (user 2026-12-23), no safety function: coil from -XD3 S1 through relay K1 of -KF2 (X18.1/2, NC). Open: the inrush of the drive against the contactor rating; the off time (60 s proposed, the EL8 manual names the discharge time to read); two wires on the outgoing terminals of -QA1 (62 with 96, 63 with 97). The box layout still draws -QA1 35 mm wide (the 4-pole size of before); the narrower part leaves 17.5 mm free on R3.' },
+    { topic: 'Remote restart', text: 'Each device can be restarted from afar in two steps, first by command, then by its supply (table on the Boards page, kf2-board.json board_tables). -KF2 does it on a command of the control PC, by itself for the PC and the router when they go silent, and on a request of the router (X19.2). What no remote step cures: a dead 24 V supply -TB1, a tripped breaker or RCCB, the router itself broken, no mobile network. To set on the devices: the power jumper JP1 of the PC on AT, the Auto power on switch of -KF5 on Enable, the output rules of the router. Firmware to write: pulses only, minimum off times, a limit on tries so that a faulty device does not restart for ever.' },
+    { topic: 'Control board -KF2', text: 'Wired to rev 0.4 of kf2-board.json (270 x 152 mm on 9 x M4 x 20 mm standoffs, the PC upside down on it). No safety function on it and no output without a load except the marked spares (user 2026-12-23): the emergency stop with the STO, the contactor coils and the limit switches are fed from -TB1 over -XD3; the relays K1 and K2 only interrupt the coils of -QA1 and -QA2 for a restart. Open: X01 takes two wires per pole (33 and 68, 34 and 69, 1.5 mm2 drawn); their size against the XDR-480 limit current with no board fuse is open; -TB1 has two terminals per pole, so wires 37 and 38 to -XD3 share one with 68 and 69 (twin ferrule). J4 to the PC CN17: plug type and reset input level not stated by the UP manual. Plugs and headers: Cixi Kefa KF2EDGKM / KF2EDGRM 5.08 mm (up to 2.5 mm2) and 3.81 mm (up to 1.5 mm2; 0.14-0.34 mm2 with ferrules); their pads and approvals are to check before the routing. The thin cores need ferrules (-WG42 AWG 24 and 22, -WG35 0.22 mm2 and its shield pigtail); sizes still open: -WG14 to -WG16 (0.5 mm2 proposed), -WD9 (0.75 mm2 proposed). Glass fuses in F03 T5A, F08 T8A, F11 T2A, F13 T5A, F14 and F15 T3.15A; the other branches have resettable PTCs. Not wired: X11.3/4 spare switched 24 V, X13 spare 12 V, X20 and X22 places for two PC fans with speed control and tach, X33 spare DI4.' },
+    { topic: 'Tower sensor boards', text: 'Three of the same own board SB1 (90 x 56 mm, placed, not routed) on the CAN bus of -KF2 X49 (user 2026-12-23): -KF8 in the box (T/RH, -BT6, -BT7), -KF6 in the tower body (T/RH, the motor NTC -BT8), -KF7 in the rotating head (T/RH, -BT9, -BT10, optional -BT11), the end of the bus. Open: the places of the three boards (not drawn), a cover against dust and condensation that lets the air to the sensor; the bending life of the cable in the loop; which pressure sensors are fitted and on which board; the firmware.' },
+    { topic: 'NTC points', text: 'NTC 10k: -BT6 (NTC1 box hot zone) and -BT7 (NTC2 cold outlet) on the sensor board -KF8; the tower NTCs -BT8 to -BT11 on -KF6 and -KF7. Sensors of the tower not chosen; is -BT11 fitted?' },
+    { topic: 'Fans', text: '-GQ1 booster (X21): one ebm-papst 4114 N/2H8PU 24 V fan (IP54) (user 2026-12-14: a bigger fan for the loop sized for 120 m3/h; before it one 3214 J/2H4P), speed by PWM at 2 kHz (1-20 kHz allowed), about 72 % speed (about 45 W, 1.9 A) for the 120 m3/h of the study and headroom to about 1340 Pa at full speed (up to 147.5 W, 6.1 A). -KF2 rev 0.4 (placed, not routed): X21 on the right edge (Kefa KF2EDGRM-3.81-4P), B08 from +24V through F08 T8A in a Schurter 0031.8201 holder (6.1 A continuous; soft start without a current peak), no board pull-up on the PWM line (the fan pulls up inside), tach with 10k to 3V3_SYS, 3 pulses per revolution; the 24 V supply (480 W) covers the 282 W of every board load at its maximum. Speed by the firmware: the largest of the +50 Pa tower overpressure, the camera, tower and pane-dew needs; about 50 % in mild weather. No box fans: the layout study of 2026-12-11 (tools/boxgen, DECISIONS box-layout-study) gave a more even and cooler box without them, so -GQ2 and -GQ3 are gone; -KF2 keeps the places X20 and X22 for two 12 V PC fans with speed control and tach (user 2026-12-23). Rated -20 to +75 C. Live stock and price to confirm before ordering.' },
     { topic: 'Climate unit bus and alarm', text: '-EC1 is the far end of RS-485 bus 3 after -PG1 (cable -WG34): its Modbus terminal, address, baud rate, parity and termination are open; the bus 3 shield ends on X42 pin 5, which the board bonds to the mounting plate through the H5 standoff and to M through 4.7 nF 1 kV parallel to 1M. DI1 (X30) expects the -EC1 alarm contact closed in normal operation: confirm the contact and whether it is still wanted. The -BG3 signal contact must be NC for DI2 (closed = door closed).' },
-    { topic: 'Safety chain', text: 'User 2026-11-23: no safety function beyond what the regulation requires; user 2026-12-23: none on the control board -KF2, which cannot be certified. The tower opens only with tools, after lockout at the main switch -QB1; no door interlock and no service mode with motion while the tower is open. The emergency stop -SF1 (Machinery Regulation Annex III 1.2.4.3) is the only safety device, fed from -TB1 over the fuse FC7 of -XD3, with no electronics or firmware in its circuit: contact 11-12 in series with the -QA1 coil (stop category 0, Category 1, PL c, -QA1 the well-tried component), contact 21-22 opens the feed of both STO inputs of the drive. The box door contact -BG3 is a plain intrusion signal on DI2. OPEN, to decide with Safecon: the STO of the EL8-EC400F is certified (TUEV SUED Z10 077217 0034: SIL 3, Cat. 3, PL e), so the stop could rest on it alone, one contact of -SF1 per STO input, and -QA1 with its wires and X33 could go. To be confirmed by the risk assessment of the MVP (unfenced operation).' },
-    { topic: 'Power supplies', text: '-TB2 Mean Well XDR-120E-12 (12 V 10 A) feeds -KF2 X02 (user 2026-11-23: 12 V off the board, as in lh-poc); X02 pinout 1 +12 V, 2 GND (kf2-board.json rev 0.3). Confirm the XDR-120E-12 temperature range against the -20 C design target, and that its overload current (constant current 10.5-13 A, 2.1-2.6 x the rating of F13 T5A) opens the board fuses in time. -TB1 is the XDR-480E-24 (user 2026-11-25; same housing as the XDR-480-24, -40 to +70 C); it was sized for the about 255 W peak with the 12 V made on the board, the board now needs about 172 W at the booster\'s design speed and 281 W with every load at its maximum, the emergency stop chain about 6 W beside it: whether -TB1 stays in the 480 W class is open. -TB1 and -TB2 stand 5 mm apart; the XDR-480E datasheet recommends 15 mm next to a heat source when loaded permanently at full power.' },
+    { topic: 'Safety chain', text: 'User 2026-11-23: no safety function beyond what the regulation requires; user 2026-12-23: none on the control board -KF2, which cannot be certified. The tower opens only with tools, after lockout at the main switch -QB1; no door interlock and no service mode with motion while the tower is open. The emergency stop -SF1 (Machinery Regulation Annex III 1.2.4.3) is the only safety device, fed from -TB1 over the fuse FC7 of -XD3, with no electronics or firmware of ours in its circuit: contact 11-12 opens STO1, contact 21-22 opens STO2 of the drive (stop category 0). DECIDED (user 2026-12-23): the STO of the EL8-EC400F is enough (TUEV SUED Z10 077217 0034: SIL 3, EN ISO 13849-1 Cat. 3, PL e); -QA1 is no longer part of the stop. The STO takes the torque away, not the voltage: work on the drive or the motor needs the main switch -QB1. The motor has no brake: after a stop the head coasts and can be turned by hand. The box door contact -BG3 is a plain intrusion signal on DI2. The level of the whole stop function also depends on the button and its wiring. To be confirmed by the risk assessment of the MVP (unfenced operation).' },
+    { topic: 'Power supplies', text: '-TB2 Mean Well XDR-120E-12 (12 V 10 A) feeds -KF2 X02 (user 2026-11-23: 12 V off the board, as in lh-poc); X02 pinout 1 +12 V, 2 GND (kf2-board.json rev 0.3). Confirm the XDR-120E-12 temperature range against the -20 C design target, and that its overload current (constant current 10.5-13 A, 2.1-2.6 x the rating of F13 T5A) opens the board fuses in time. -TB1 is the XDR-480E-24 (user 2026-11-25; same housing as the XDR-480-24, -40 to +70 C); it was sized for the about 255 W peak with the 12 V made on the board, the board now needs about 172 W at the booster\'s design speed and 282 W with every load at its maximum, the -XD3 circuits about 6 W beside it: whether -TB1 stays in the 480 W class is open. -TB1 and -TB2 stand 5 mm apart; the XDR-480E datasheet recommends 15 mm next to a heat source when loaded permanently at full power.' },
     { topic: 'EMC', text: 'User 2026-11-23: take every EMC measure. Drawn: mains filter -RF1 (16 A) after -QB1/-FA1; shielded motor and encoder cables clamped 360 deg on the bare plate under the drive and at the motor; the tower signal cables (encoder, limit switches, camera supply and data, CAN) in one tinned copper braid sleeve inside the conduit, bonded 360 deg at the box wall (clamp beside the conduit stub) and at the tower stub; the motor cable runs outside that sleeve; a 6 mm2 bonding conductor (wire 78) from the earth stud -XE2 at the conduit entry to the tower frame -XE3; earth braids door-body, gland plate-body and mounting plate-body; the drive on the bare plate; shielded CAN and RS-485 cables with the shield at the box end only. The conduit enters at the top right (layout study 2026-12-11): the signal bundle runs along D1, the motor cable down V3 and along D6 to the drive. Open: the booster leads share V3 with the shielded motor cable for about 250 mm; the EL8 manual asks 30 cm between the motor cable and signal or encoder cables, which one conduit cannot give (second conduit for the motor cable?); the EL8 manual names no RCD type (the A6 manual asked type B), -FB1 is 30 mA type F; the 5G antenna cables and bulkheads (antennas not placed) away from the motor cable and the drive; whether the -EC1 Modbus connector is outside the box (then an EMC gland).' },
     { topic: 'Cabinet heater', text: '-EB3 STEGO CR 027 (475-550 W PTC fan heater with its own thermostat, user 2026-11-23) on -FC6 C6; the box has no spare MCB left. Its thermostat is set to +12 C as a reserve: with the 20 mm box lining the 400 W heater of the climate unit alone holds about 19.6 C (air study). Open: the heater bracket on the box bottom, and the clearances above the outlet from the STEGO instructions. With every load on at once the box draws about 14.2 A at 230 V: the site supply, -WD1 and -QB1 need at least 16 A and -FB1 at least 25 A. Overheat protection: the cut-out inside the CR 027 (fan failure, resets by itself) and, apart from it, the thermostat -FT1 at +45 C in its line (user 2026-12-16). No heater alarm goes to the board: the CR 027 has no contact, and the box temperature is measured anyway. The 400 W heater inside the climate unit has no separate overheat protection in its manual (to ask Seifert), so -FT2 at +55 C with the contactor -QA2 takes the whole unit off its supply (topic Climate unit overheat).' },
-    { topic: 'Climate unit overheat', text: '-FT2 (NC, +55 C, closes again at about 48 C, 44 to 52 C with its tolerance) drops the contactor -QA2, which takes L and N off the whole unit: its heater has no feed of its own, so the cooling stops with it (user 2026-12-16). When the cooling itself fails on a hot day the box can also reach 55 C: with the electronics running and full sun it stands about 16 K over the outside air (rough balance of site-climate.js), so over 32 C outside it would stay above 48 C and the unit would not come back by itself. To do in the firmware: at 50 C box air an alarm and the loads off (-KF5, the drive disabled over EtherCAT, booster down); the box then stands about 8 K over the outside air and the unit comes back up to about 40 C outside. Also to do: at 40 C box air while the unit reports heating, its heater set point down over Modbus and an alarm. A trip shows as silence of -EC1 on Modbus. At 55 C the box is over the 50 C rating of -KF5.' },
+    { topic: 'Climate unit overheat', text: '-FT2 (NC, +55 C, closes again at about 48 C, 44 to 52 C with its tolerance) drops the contactor -QA2, which takes L and N off the whole unit (relay K2 of -KF2 sits in the same coil circuit in series and can only open it, for a remote restart): its heater has no feed of its own, so the cooling stops with it (user 2026-12-16). When the cooling itself fails on a hot day the box can also reach 55 C: with the electronics running and full sun it stands about 16 K over the outside air (rough balance of site-climate.js), so over 32 C outside it would stay above 48 C and the unit would not come back by itself. To do in the firmware: at 50 C box air an alarm and the loads off (-KF5, the drive disabled over EtherCAT, booster down); the box then stands about 8 K over the outside air and the unit comes back up to about 40 C outside. Also to do: at 40 C box air while the unit reports heating, its heater set point down over Modbus and an alarm. A trip shows as silence of -EC1 on Modbus. At 55 C the box is over the 50 C rating of -KF5.' },
     { topic: 'Dehumidifier', text: '-EC2 ELMEKO MSE 20 on -KF2 X16 (F11 T2A), upright on a bracket in the lower front corner on the climate unit side, its hose into the drain OUT-FIT OF-M20-BA in the gland plate (user 2026-12-16). Its sensor sits 114 mm under the cold outlet of the climate unit, where the air is at its dampest, so it may run for long while the unit cools. Open: the hose diameter and the outline of the drain (ELMEKO gives only the thread), the bracket drawing, the place of the silica buffer.' },
     { topic: 'Ratings', text: 'MCB, fuse and conductor ratings are open until the loads are known; -FC6 is C6 for the cabinet heater.' }
   ]

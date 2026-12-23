@@ -8,7 +8,7 @@ pages:
    7  devices   Device list (2/4)
    8  devices   Device list (3/4)
    9  devices   Device list (4/4)
-coverage (placed / in data.js): wires 0/70, cable cores 0/33, bundle cables 0/25
+coverage (placed / in data.js): wires 0/72, cable cores 0/35, bundle cables 0/25
 unplaced conductor ends: 
     1 (wire) XD1.Lo -> QB1.1: not placed XD1.Lo, QB1.1
     2 (wire) XD1.No -> QB1.3: not placed XD1.No, QB1.3
@@ -33,7 +33,9 @@ unplaced conductor ends:
     18 (wire) FC1.2 -> QA1.1: not placed FC1.2, QA1.1
     19 (wire) XD9.N2 -> QA1.3: not placed XD9.N2, QA1.3
     62 (wire) QA1.2 -> TA1.L1: not placed QA1.2, TA1.L1
+    96 (wire) QA1.2 -> TA1.L1C: not placed QA1.2, TA1.L1C
     63 (wire) QA1.4 -> TA1.L2: not placed QA1.4, TA1.L2
+    97 (wire) QA1.4 -> TA1.L2C: not placed QA1.4, TA1.L2C
     20 (wire) XE1.p3 -> TA1.PE: not placed XE1.p3, TA1.PE
     21 (wire) FC2.2 -> TB1.L: not placed FC2.2, TB1.L
     22 (wire) XD9.N3 -> TB1.N: not placed XD9.N3, TB1.N
@@ -62,24 +64,24 @@ unplaced conductor ends:
     70 (wire) XD3.FC8 -> XD3.P7: not placed XD3.FC8, XD3.P7
     39 (wire) XD3.M2 -> XE1.p8: not placed XD3.M2, XE1.p8
     44 (wire) XD3.P3 -> SF1.21: not placed XD3.P3, SF1.21
-    83 (wire) SF1.22 -> TA1.STO1: not placed SF1.22, TA1.STO1
     84 (wire) SF1.22 -> TA1.STO2: not placed SF1.22, TA1.STO2
     85 (wire) FT1.2 -> EB3.L: not placed FT1.2, EB3.L
     86 (wire) QA2.2 -> XD2.L1: not placed QA2.2, XD2.L1
     87 (wire) QA2.4 -> XD2.N1: not placed QA2.4, XD2.N1
     88 (wire) XD3.P2 -> FT2.1: not placed XD3.P2, FT2.1
-    89 (wire) FT2.2 -> QA2.A1: not placed FT2.2, QA2.A1
+    89 (wire) FT2.2 -> KF2.X18: not placed FT2.2, KF2.X18
+    95 (wire) KF2.X18 -> QA2.A1: not placed KF2.X18, QA2.A1
     90 (wire) QA2.A2 -> XD3.M4: not placed QA2.A2, XD3.M4
     48 (wire) XD3.M3 -> TA1.COM: not placed XD3.M3, TA1.COM
     55 (wire) XD3.P5 -> XD5.P1: not placed XD3.P5, XD5.P1
     56 (wire) XD5.P1 -> XD5.P2: not placed XD5.P1, XD5.P2
     57 (wire) XD3.M6 -> XD5.M1: not placed XD3.M6, XD5.M1
     58 (wire) XD5.M1 -> XD5.M2: not placed XD5.M1, XD5.M2
-    64 (wire) XD3.P4 -> SF1.11: not placed XD3.P4, SF1.11
-    82 (wire) SF1.12 -> QA1.A1: not placed SF1.12, QA1.A1
+    64 (wire) SF1.21 -> SF1.11: not placed SF1.21, SF1.11
+    82 (wire) SF1.12 -> TA1.STO1: not placed SF1.12, TA1.STO1
+    93 (wire) XD3.P4 -> KF2.X18: not placed XD3.P4, KF2.X18
+    94 (wire) KF2.X18 -> QA1.A1: not placed KF2.X18, QA1.A1
     65 (wire) QA1.A2 -> XD3.M8: not placed QA1.A2, XD3.M8
-    66 (wire) KF2.X33 -> QA1.21: not placed KF2.X33, QA1.21
-    67 (wire) QA1.22 -> KF2.X33: not placed QA1.22, KF2.X33
     WD1/L (core) XD0.L -> XD1.L: not placed XD0.L, XD1.L
     WD1/N (core) XD0.N -> XD1.N: not placed XD0.N, XD1.N
     WD1/PE (core) XD0.PE -> XD1.PE: not placed XD0.PE, XD1.PE
@@ -109,14 +111,15 @@ unplaced conductor ends:
     WG9 (bundle) BR1.DATA -> KF5.CAM: not placed BR1.DATA, KF5.CAM
     WG3 (bundle) KF2.X21 -> GQ1.PWR: not placed KF2.X21, GQ1.PWR
     WD13 (bundle) KF2.X16 -> EC2.PWR: not placed KF2.X16, EC2.PWR
-    WG40 (bundle) KF2.X49 -> KF6.CAN: not placed KF2.X49, KF6.CAN
+    WG42 (bundle) KF2.X49 -> KF8.CAN: not placed KF2.X49, KF8.CAN
+    WG40 (bundle) KF8.CANo -> KF6.CAN: not placed KF8.CANo, KF6.CAN
     WG41 (bundle) KF6.CANo -> KF7.CAN: not placed KF6.CANo, KF7.CAN
     WG30 (bundle) KF6.NTC -> BT8.T: not placed KF6.NTC, BT8.T
     WG31 (bundle) KF7.NTC -> BT9.T: not placed KF7.NTC, BT9.T
     WG32 (bundle) KF7.NTC -> BT10.T: not placed KF7.NTC, BT10.T
     WG33 (bundle) KF7.NTC -> BT11.T: not placed KF7.NTC, BT11.T
-    WG28 (bundle) KF2.X45 -> BT6.T: not placed KF2.X45, BT6.T
-    WG29 (bundle) KF2.X45 -> BT7.T: not placed KF2.X45, BT7.T
+    WG28 (bundle) KF8.NTC -> BT6.T: not placed KF8.NTC, BT6.T
+    WG29 (bundle) KF8.NTC -> BT7.T: not placed KF8.NTC, BT7.T
     WG35/A (core) KF2.X42 -> PG1.A: not placed KF2.X42, PG1.A
     WG35/B (core) KF2.X42 -> PG1.B: not placed KF2.X42, PG1.B
     WG35/GND (core) KF2.X42 -> PG1.GND: not placed KF2.X42, PG1.GND
@@ -130,7 +133,8 @@ unplaced conductor ends:
     WD7 (bundle) KF2.X14 -> KF1.PWR: not placed KF2.X14, KF1.PWR
     WD8 (bundle) KF2.X12 -> KF5.PWR: not placed KF2.X12, KF5.PWR
     WD9 (bundle) KF2.X11 -> TF1.PWR: not placed KF2.X11, TF1.PWR
-    WG36 (bundle) KF2.X19 -> TF1.DI: not placed KF2.X19, TF1.DI
+    WG36/1 (core) KF2.X19 -> TF1.DI: not placed KF2.X19, TF1.DI
+    WG36/2 (core) TF1.DO -> KF2.X19: not placed TF1.DO, KF2.X19
     WG39/1 (core) TA1.CN1 -> PF2.IN: not placed TA1.CN1, PF2.IN
     WG39/2 (core) TA1.CN1 -> PF3.IN: not placed TA1.CN1, PF3.IN
     WG39/3 (core) TA1.CN1 -> PF4.IN: not placed TA1.CN1, PF4.IN
@@ -138,7 +142,7 @@ unplaced conductor ends:
     WG20 (bundle) KF1.LAN1 -> TA1.CN3: not placed KF1.LAN1, TA1.CN3
     WG21 (bundle) KF1.LAN2 -> TF1.P2: not placed KF1.LAN2, TF1.P2
     WG22 (bundle) KF5.LAN1 -> TF1.P3: not placed KF5.LAN1, TF1.P3
-devices with conductors but no symbol: -XD0, -XD1, -QB1, -FA1, -RF1, -PG1, -FB1, -FC1, -FC2, -FC3, -FC4, -FC5, -FC6, -XD9, -XE1, -XE2, -XE3, -XD2, -TB1, -TB2, -TA1, -QA1, -QA2, -EC1, -EB1, -EB3, -FT1, -FT2, -EC2, -KF2, -XD3, -SF1, -BG3, -PF2, -PF3, -PF4, -XD5, -KF1, -KF5, -TF1, -KF6, -KF7, -BT6, -BT7, -BT8, -BT9, -BT10, -BT11, -BL1, -MA1, -BG1, -BG2, -TB3, -BR1, -GQ1
+devices with conductors but no symbol: -XD0, -XD1, -QB1, -FA1, -RF1, -PG1, -FB1, -FC1, -FC2, -FC3, -FC4, -FC5, -FC6, -XD9, -XE1, -XE2, -XE3, -XD2, -TB1, -TB2, -TA1, -QA1, -QA2, -EC1, -EB1, -EB3, -FT1, -FT2, -EC2, -KF2, -XD3, -SF1, -BG3, -PF2, -PF3, -PF4, -XD5, -KF1, -KF5, -TF1, -KF8, -KF6, -KF7, -BT6, -BT7, -BT8, -BT9, -BT10, -BT11, -BL1, -MA1, -BG1, -BG2, -TB3, -BR1, -GQ1
 errors: none
 warnings: none
 geometry: no overlaps
