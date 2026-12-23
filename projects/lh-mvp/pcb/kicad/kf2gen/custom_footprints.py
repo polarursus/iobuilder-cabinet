@@ -78,6 +78,24 @@ def acm12v():
     return name, items
 
 
+def act45b():
+    """TDK ACT45B common mode choke for CAN, 4.5 x 3.2 x 2.8 mm (EIA 1812), layout recommendation of the TDK
+    datasheet (April 2025): pad columns 3.2 mm apart inside and 5.9 mm outside, rows 1.6 mm inside and 3.4 mm
+    outside, so pads 1.35 x 0.9 mm. Pins 1 and 2 on the left, 4 and 3 on the right; windings 1-4 and 2-3."""
+    name = 'L_CommonModeChoke_TDK_ACT45B'
+    items = _head(name, 'TDK ACT45B common mode choke 4.5x3.2 mm, land pattern per the TDK datasheet',
+                  'TDK ACT45B common mode choke CAN', 3.0, 'smd')
+    bx, by = 2.25, 1.6
+    items.append(_rect(-bx, -by, bx, by, 'F.Fab', 0.1))
+    items += [_line(-1.4, -by - 0.1, 1.4, -by - 0.1, 'F.SilkS', 0.12), _line(-1.4, by + 0.1, 1.4, by + 0.1, 'F.SilkS', 0.12),
+              _line(-3.2, -1.7, -3.2, -0.8, 'F.SilkS', 0.12)]
+    items.append(_rect(-3.2, -2.05, 3.2, 2.05, 'F.CrtYd', 0.05))
+    for num, x, y in (('1', -2.275, -1.25), ('2', -2.275, 1.25), ('3', 2.275, 1.25), ('4', 2.275, -1.25)):
+        items.append(['pad', Q(num), 'smd', 'roundrect', ['at', x, y], ['size', 1.35, 0.9],
+                      ['layers', Q('F.Cu'), Q('F.Mask'), Q('F.Paste')], ['roundrect_rratio', 0.2]])
+    return name, items
+
+
 def fuse_646():
     """Littelfuse 646 fuse block for 5x20 mm fuses (64600001003), recommended hole pattern of the
     datasheet: two 1.5 mm holes 22.6 mm apart; body 26.6 x 9 mm, 14.5 mm high; the optional 3 mm
@@ -143,7 +161,7 @@ def _degson(pitch, n):
 
 def build_library(pretty_dir):
     os.makedirs(pretty_dir, exist_ok=True)
-    for fn in (sop4_gs, acm12v, fuse_646):
+    for fn in (sop4_gs, acm12v, act45b, fuse_646):
         name, tree = fn()
         with open(os.path.join(pretty_dir, name + '.kicad_mod'), 'w', encoding='utf-8') as f:
             f.write(dump(tree) + '\n')

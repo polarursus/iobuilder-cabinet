@@ -110,6 +110,7 @@ def place(d):
     sense.ntc(P)
     sense.sht40(P)
     sense.probes(P)
+    sense.can(P)
     sense.inputs(P)
     sense.crosslink(P)
     sense.modem(P)

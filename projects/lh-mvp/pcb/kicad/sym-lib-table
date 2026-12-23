@@ -15,6 +15,7 @@
 	(lib (name "Sensor_Humidity")(type "KiCad")(uri "${KICAD9_SYMBOL_DIR}/Sensor_Humidity.kicad_sym")(options "")(descr ""))
 	(lib (name "Isolator")(type "KiCad")(uri "${KICAD9_SYMBOL_DIR}/Isolator.kicad_sym")(options "")(descr ""))
 	(lib (name "Interface_UART")(type "KiCad")(uri "${KICAD9_SYMBOL_DIR}/Interface_UART.kicad_sym")(options "")(descr ""))
+	(lib (name "Interface_CAN_LIN")(type "KiCad")(uri "${KICAD9_SYMBOL_DIR}/Interface_CAN_LIN.kicad_sym")(options "")(descr ""))
 	(lib (name "Switch")(type "KiCad")(uri "${KICAD9_SYMBOL_DIR}/Switch.kicad_sym")(options "")(descr ""))
 	(lib (name "Jumper")(type "KiCad")(uri "${KICAD9_SYMBOL_DIR}/Jumper.kicad_sym")(options "")(descr ""))
 	(lib (name "Mechanical")(type "KiCad")(uri "${KICAD9_SYMBOL_DIR}/Mechanical.kicad_sym")(options "")(descr ""))

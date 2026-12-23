@@ -200,7 +200,7 @@ def chassis_bonds(c, log=print):
 
 def exposed_pads(c):
     """Via grids under the exposed pads: PROFET tabs to their supply plane, controller pads to GND."""
-    for ref, num in (('U20', '15'), ('U21', '15'), ('U22', '15'), ('U24', '15'), ('U3', '9')):
+    for ref, num in (('U20', '15'), ('U21', '15'), ('U24', '15'), ('U3', '9')):
         p = c.pad_obj(ref, num)
         net = p.GetNetname()
         x0, y0, x1, y1 = _pad_box(c, ref, num, grow=0.0)
@@ -265,7 +265,7 @@ def _bar(c, ref, pins, width=0.4):
 
 
 def profet_bars(c):
-    for ic in ('U20', 'U21', 'U22', 'U24'):
+    for ic in ('U20', 'U21', 'U24'):
         for pins in ((8, 9, 10), (12, 13, 14)):
             _bar(c, ic, pins)
 
@@ -278,7 +278,7 @@ def pre_route(board):
     chassis_bonds(c)
     profet_bars(c)
     from .profet_fans import logic_fan
-    for ic in ('U20', 'U21', 'U22', 'U24'):
+    for ic in ('U20', 'U21', 'U24'):
         logic_fan(c, ic)
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     fanned = plane_fanout(board)

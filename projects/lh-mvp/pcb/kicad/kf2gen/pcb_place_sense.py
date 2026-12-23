@@ -1,5 +1,5 @@
-"""Placement of the field interfaces: RS-485 bus 3 behind X42, the NTC inputs under the UP behind
-X48/X45, the T/RH probes and the board SHT40 in the top-right corner, the digital inputs behind the
+"""Placement of the field interfaces: RS-485 bus 3 behind X42, the CAN bus behind X49 on the right edge, the
+NTC inputs under the UP behind X45, the spare I2C port and the board SHT40 in the top-right corner, the digital inputs behind the
 top headers, the -KF5 cross-link behind X36, the modem alarm behind X19, the UP reset drivers at J4
 and the RF bond capacitor at every mounting hole. Spec frame (origin bottom-left, y up, mm)."""
 
@@ -31,9 +31,9 @@ def rs485(P):
 
 
 def ntc(P):
-    """NTC3-6 (X48) in the strip left of the M.2 window, NTC1-2 (X45) right of it, under the UP."""
+    """NTC1-2 (X45) right of the M.2 window, under the UP."""
     f = P.find
-    for cid, ic, x0, dx in (('X48', 'U47', 30.0, 3.6), ('X45', 'U46', 70.5, 3.6)):
+    for cid, ic, x0, dx in (('X45', 'U46', 70.5, 3.6),):
         c = P.d.by_ref[cid]
         nets = sorted(n for n in c.resolved.values() if n and n.startswith('NTC'))
         px = [pin_xy(P, cid, num)[0] for num, n in c.resolved.items() if n in nets]
@@ -55,13 +55,31 @@ def probes(P):
     P.near(f('C', '3V3_PRB', 'GND'), 246.6, 126.0, 90, radius=3)
     P.near('TP31', 243.0, 121.0, radius=3)
     for sig, num in (('SDA', 3), ('SCL', 4)):
-        px, py = pin_xy(P, 'X46', num)
-        P.near(f('R', 'PRB1_%s_M' % sig, 'PRB1_%s' % sig), px, py - 8.0, 90, radius=3)
-        P.near(f('R', 'PRB1_%s_M' % sig, '3V3_PRB'), px, py - 11.6, 90, radius=3)
         px, py = pin_xy(P, 'X47', num)
-        P.near(f('R', 'PRB2_%s_M' % sig, 'PRB2_%s' % sig), px - 8.0, py, 0, radius=3)
-        P.near(f('R', 'PRB2_%s_M' % sig, '3V3_PRB'), px - 11.6, py, 0, radius=3)
-    P.near('U45', 250.0, 120.0, 0, radius=4)
+        P.near(f('R', 'PRB2_%s_M' % sig, 'PRB2_%s' % sig), px, py - 8.0, 90, radius=3)
+        P.near(f('R', 'PRB2_%s_M' % sig, '3V3_PRB'), px, py - 11.6, 90, radius=3)
+    P.near('U45', 236.0, 133.0, 0, radius=5)
+
+
+def can(P):
+    """From the connector inwards: TVS at the pins, split termination, choke, transceiver; the shield
+    capacitor at X49 pin 5."""
+    f = P.find
+    xl, yl = pin_xy(P, 'X49', 3)                   # CAN_L
+    _, yh = pin_xy(P, 'X49', 4)                    # CAN_H
+    ym = (yl + yh) / 2
+    P.near('D41', xl - 5.4, ym, 180, radius=2)
+    P.near('L6', xl - 11.4, ym, 0, radius=2)
+    P.near('U56', xl - 19.8, ym, 0, radius=2)
+    for k in range(2):
+        P.near(f('R', 'CAN_H', 'CAN_SPLIT'), xl - 8.6 - 2.6 * k, ym + 5.0, 270, radius=3)
+        P.near(f('R', 'CAN_L', 'CAN_SPLIT'), xl - 8.6 - 2.6 * k, ym - 5.0, 90, radius=3)
+    P.near(f('C', 'CAN_SPLIT', 'GND', sheet='can'), xl - 13.8, ym - 5.0, 90, radius=4)
+    P.near(f('C', '5V_SYS', 'GND', sheet='can'), xl - 25.4, ym - 0.7, 90, radius=3)
+    P.near(f('C', '5V_SYS', 'GND', sheet='can'), xl - 27.4, ym - 0.7, 90, radius=3)
+    P.near(f('C', '3V3_SYS', 'GND', sheet='can'), xl - 16.8, ym - 4.6, 90, radius=3)
+    xs, ys = pin_xy(P, 'X49', 5)
+    P.near(f('C', 'CHASSIS_H3', 'GND', sheet='can'), xs - 4.2, ys + 0.2, 270, radius=2)
 
 
 def sht40(P):

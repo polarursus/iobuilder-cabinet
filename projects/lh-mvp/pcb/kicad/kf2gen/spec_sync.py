@@ -14,12 +14,12 @@ RAILS = {
     '+24V_IN': '24 V from -TB1 at X01, before the common mode choke L4',
     '+24V': '24 V after Q1: L4 plane; feeds the 24 V switches, fuse-only branches and the logic supply',
     '+12V_IN': '12 V from -TB2 at X02, before the common mode choke L5',
-    '+12V': '12 V after Q2: L4 plane region; UP (F13), cameras (U24), spare fans (F06-F07)',
+    '+12V': '12 V after Q2: L4 plane region; UP (F13), camera and spare 12 V (U24), spare fans (F06-F07)',
     'VLOG': 'logic supply input after D3 and F17',
-    '5V_SYS': 'LM5163 output: LDO U4, RS-485 bias, fan ESD clamp rail',
+    '5V_SYS': 'LM5163 output: LDO U4, CAN transceiver U56, RS-485 bias, fan ESD clamp rail',
     '3V3_SYS': 'XC6206 output: MCU, isolator logic side, sensors, pull-ups',
     '3V3_UP': '3.3 V from the UP (CN8 pins 1, 17): only the UP-alive sense',
-    '3V3_PRB': 'probe supply, switched with the sensor supply (Q26)',
+    '3V3_PRB': '3.3 V of the spare I2C port X47, switched with the sensor supply (Q26)',
     'VREF_2V5': 'MCU VREFBUF 2.5 V: ADC reference and NTC divider supply',
     'HEARTBEAT': 'GPIO15 OS heartbeat from the UP (CN8 pin 37) to the MCU',
 }
@@ -92,7 +92,7 @@ def _mcu_map(design):
         port = {'PA9/UCPD1_DBCC1': 'PA9', 'PA10/UCPD1_DBCC2': 'PA10', 'PA9/PA11': 'PA11', 'PA10/PA12': 'PA12'}.get(name, name)
         rows.append({'pin': int(num), 'port': port, 'net': net, 'function': MCU_AF[name], 'reset_default': default})
     return {'part': 'STM32G0B1RET6 (LQFP-64, LCSC C2829307)', 'ref': MCU_REF,
-            'clock': 'HSI16 (no crystal); USART2 115200 8N1 for the bootloader recovery, firmware free',
+            'clock': 'Y1 16 MHz crystal (HSE) for the CAN bit timing, HSI16 for the bootloader; USART2 115200 8N1 for the bootloader recovery, firmware free',
             'bootloader': {
                 'decision': 'user 2026-11-23: our own bootloader on the MCU (MCUboot)',
                 'flash': 'MCUboot in the first pages, write-protected by WRP1A; two image slots (A/B) with '

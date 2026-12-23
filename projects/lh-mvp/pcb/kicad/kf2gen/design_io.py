@@ -45,7 +45,8 @@ def rs485(d):
         'U55 THVD1450 uses TI names (A non-inverting), so U55 A goes to bus B (D1+) and U55 B to bus A (D0-).',
         'DIP SW3: 1 = 120 ohm termination, 2 = bias up, 3 = bias down, 4 unused. Default 1110.',
         'Shield X42.5 to the plated hole H5 (CHASSIS), 4.7 nF 1 kV || 1M from it to M. SM712 at X42, 10 ohm 1206 in A and B.',
-        'X42 pin 1 carries the switched sensor supply +24V_SENS (PTC F05; -PG1 and -EC1 are mains powered).',
+        'X42 pin 1 carries the switched sensor supply +24V_SENS (PTC F05, shared with the CAN connector X49);',
+        '-PG1 and -EC1 are mains powered and leave it open.',
     ])
     k = 3
     d.group('Bus 3')
@@ -83,10 +84,10 @@ def inputs(d):
         'TI ISO1212/ISO1211: field input -> R_THR 1k -> SENSE, R_SENSE 560 ohm SENSE -> IN (current limit',
         'about 2.3 mA). Field ground FGND = M. Keep 2 mm between field-side and logic-side copper.',
         'SUB pins are left open. X30-X34 pin 1 carries +24V_DI (F12, fuse only) for the contacts.',
-        'Fail-safe wiring, closed = normal: DI1 climate unit alarm contact (closed in normal operation),',
+        'Status inputs, no safety function depends on them. Closed = normal: DI1 climate unit alarm contact (closed in normal operation),',
         'DI2 door contact(s) NC in series, DI3 water leak NC (dry = closed), DI4 -QA1 NC mirror contact',
-        '(closed = contactor released), DI5 spare. A broken wire or a blown F12 reads as the alarm state;',
-        'BR_SENSE_B (+24V_DI on ladder weight 1) tells the two apart. The isolator outputs go straight to MCU inputs.',
+        '(closed = contactor released; shown on the PC only), DI5 spare. A broken wire or a blown F12 reads as the',
+        'alarm state; BR_SENSE_A (+24V_DI on the 220k) tells the two apart. The isolator outputs go straight to MCU inputs.',
     ])
     d.group('U50 DI1 DI2')
     d.add(Part('U50', 'Isolator:ISO1212', 'ISO1212DBQR', 'Package_SO:SSOP-16_3.9x4.9mm_P0.635mm',

@@ -14,7 +14,7 @@ HEIGHT = (('Resistor_SMD:', 0.7), ('Capacitor_SMD:C_0603', 0.9), ('Capacitor_SMD
           ('Diode_SMD:D_SMB', 2.45), ('Diode_SMD:D_SMC', 2.65), ('Diode_SMD:D_SOD-123', 1.35),
           ('kf2:Panasonic_SOP-4', 2.1), ('kf2:Infineon', 1.2), ('Fuse:Fuse_1206', 0.9), ('Fuse:Fuse_1812', 1.6), ('Fuse:Fuse_Bourns_MF-SM', 3.0), ('TestPoint:', 0.1),
           ('Jumper:', 0.1), ('Sensor_Humidity:', 0.8), ('Fiducial:', 0.0), ('MountingHole:', 0.0),
-          ('Inductor_SMD:', 4.0), ('kf2:L_CommonModeChoke', 7.0), ('Button_Switch_SMD:', 4.5))
+          ('Inductor_SMD:', 4.0), ('kf2:L_CommonModeChoke_TDK_ACT45B', 3.0), ('kf2:L_CommonModeChoke', 7.0), ('Crystal:', 0.9), ('Button_Switch_SMD:', 4.5))
 VISIBLE = ('LED', 'SW', 'J', 'X', 'F')      # seen or reached with the UP fitted (F17 excepted)
 
 

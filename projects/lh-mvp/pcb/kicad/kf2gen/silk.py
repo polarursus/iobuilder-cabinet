@@ -16,10 +16,10 @@ PIN_SIZE = 1.2              # pin texts; silk_tidy falls back to 1.0 where 1.2 d
 ART = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'art')
 
 # pin functions on the silk; other nets print their own name
-PIN_FUNC = {'+24V_IN': '+24V', 'GND': '0V', '+12V_UP': '+12V', '+24V_S1': 'S1+', '+24V_S2': 'S2+',
+PIN_FUNC = {'+24V_IN': '+24V', 'GND': '0V', '+12V_UP': '+12V',
             '+24V_IEP': '+24V', '+24V_SP': '+24V', '+24V_NET': '+24V', '+24V_SENS': '+24V', '+12V_CAM1': '+12V',
             '+12V_CAM2': '+12V', '+24V_DI': '+24V', '+24V_FAN1': '+24V', '+24V_FAN2': '+24V', '+24V_FAN3': '+24V',
-            '+24V_HEAT': '+24V', '+24V_QA1': '+24V', '3V3_PRB': '3V3', 'PRB1_SDA': 'SDA', 'PRB1_SCL': 'SCL',
+            '3V3_PRB': '3V3', 'CAN_H': 'CANH', 'CAN_L': 'CANL', 'CHASSIS_H3': 'SHLD',
             'PRB2_SDA': 'SDA', 'PRB2_SCL': 'SCL', 'FAN1_TACH': 'TACH', 'FAN2_TACH': 'TACH', 'FAN3_TACH': 'TACH',
             'FAN1_PWM': 'PWM', 'FAN2_PWM': 'PWM', 'FAN3_PWM': 'PWM', 'RS485_3_A': 'A', 'RS485_3_B': 'B',
             'SHLD_3': 'SHLD', 'KF5_RSTREQ_IN': 'RQ+', 'KF5_RSTREQ_FGND': 'RQ-', 'KF5_PB_A': 'PB1', 'KF5_PB_B': 'PB2',
@@ -34,9 +34,9 @@ ROLES = {}                  # text uuid -> (role, data) for silk_tidy: 'edge', '
 def _role(t, role, **data):
     ROLES[t.m_Uuid.AsString()] = (role, data)
 
-LED_LABEL = {'LED1': 'S1', 'LED2': 'S2', 'LED3': 'KF5', 'LED4': 'NET', 'LED5': 'SENS', 'LED6': 'FAN1',
-             'LED7': 'FAN2', 'LED8': 'BOOST', 'LED9': 'HEAT', 'LED10': 'QA1', 'LED11': 'SP24', 'LED12': 'DI',
-             'LED13': 'UP', 'LED14': 'CAM1', 'LED15': 'CAM2', 'LED17': '24V', 'LED18': '12V', 'LED19': '5V',
+LED_LABEL = {'LED3': 'KF5', 'LED4': 'NET', 'LED5': 'SENS', 'LED6': 'FAN1',
+             'LED7': 'FAN2', 'LED8': 'BOOST', 'LED11': 'DEHUM', 'LED12': 'DI',
+             'LED13': 'UP', 'LED14': 'CAM', 'LED15': 'SP12', 'LED17': '24V', 'LED18': '12V', 'LED19': '5V',
              'LED20': '3V3', 'LED21': 'RUN', 'LED23': 'ALARM'}
 
 
@@ -238,7 +238,8 @@ def branding(board):
 def logo(board):
     branding(board)
     # bottom: designation only, in the free field right of J1
-    text(board, 'IOB-DR-MVP-KF2  rev 0.3  IO Builder', 160.0, 112.0, 1.5, layer=pcbnew.B_SilkS)
+    from .schematic import DOC, REV
+    text(board, '%s  rev %s  IO Builder' % (DOC, REV.split()[0]), 160.0, 112.0, 1.5, layer=pcbnew.B_SilkS)
 
 
 FAB_NOTES = [

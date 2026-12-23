@@ -28,6 +28,10 @@ def mcu(P):
     P.fix('C706', x - 14.4, y - 1.9, 0)
     P.near('C701', x - 17.8, y + 0.0, 90, radius=2)
     P.near('C704', x - 17.8, y + 4.0, 90, radius=2)
+    # crystal at pins 10 and 11, a load capacitor at each of its ends
+    P.near('Y1', x - 9.6, y - 2.6, 90, radius=2)
+    P.near('C708', x - 9.6, y - 5.6, 180, radius=2)
+    P.near('C709', x - 9.6, y + 0.4, 0, radius=2)
     P.near('Q27', x - 13.4, y - 7.0, 0, radius=3)
     P.near('C707', x - 13.4, y - 10.4, 0, radius=3)
     P.near(f('R', 'MCU_RST_G', 'GND'), x - 16.6, y - 9.0, 90, radius=3)
@@ -50,7 +54,7 @@ def far_pulls(P):
     escapes. Placed after everything else."""
     import math
     x0, y0 = MCU_XY
-    nets = ['IN_CAM1', 'IN_CAM2', 'IN_IEP', 'IN_SP24', 'IN_NET', 'IN_SENS', 'IN_HEAT', 'IN_QA1', 'DEN', 'DSEL0',
+    nets = ['IN_CAM1', 'IN_CAM2', 'IN_IEP', 'IN_SP24', 'IN_NET', 'IN_SENS', 'DEN', 'DSEL0',
             'FAN1_PWM_G', 'FAN2_PWM_G', 'FAN3_PWM_G', 'KF5_PB_DRV', 'UP_RESET_DRV', 'UP_PWRBTN_DRV', 'MODEM_OK_DRV',
             'MAINT']
     for net in nets:
@@ -106,8 +110,9 @@ def analog(P):
     f = P.find
     x, y = MCU_XY
     # IS clamps under the ADC side (pins 27-30), rail dividers right of them (pins 31-32)
-    for k, ic in enumerate(('U20', 'U21', 'U22', 'U24')):
-        P.near('D%d' % (60 + k), x - 4.0 + k * 4.3, y - 13.0, 0, radius=4)
+    from .design_mcu import IS_CLAMPS
+    for k, ref in enumerate(IS_CLAMPS.values()):
+        P.near(ref, x - 4.0 + k * 4.3, y - 13.0, 0, radius=4)
     # each rail divider on its own plane: +24V beside the MCU, +12V at the edge of the +12V band
     for (top, mid), (xx, yy) in zip((('+24V', 'V24_SENSE'), ('+12V', 'V12_SENSE')),
                                     ((x + 13.0, y - 9.8), (178.0, 56.0))):

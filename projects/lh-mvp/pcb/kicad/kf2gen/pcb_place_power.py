@@ -52,7 +52,6 @@ def switches(P):
     from .pcb_place import profet_down, profet_right
     profet_down(P, 'U20', 92.5, 46.0)
     profet_down(P, 'U21', 138.5, 46.0)
-    profet_down(P, 'U22', 167.0, 46.0)
     profet_right(P, 'U24', 222.0, 67.0)
 
 

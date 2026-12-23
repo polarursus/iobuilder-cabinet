@@ -517,14 +517,6 @@
         "pattern": "+12V_UP"
       },
       {
-        "netclass": "BR_5A",
-        "pattern": "+24V_HEAT_SW"
-      },
-      {
-        "netclass": "BR_5A",
-        "pattern": "+24V_HEAT"
-      },
-      {
         "netclass": "BR_3A",
         "pattern": "+12V_CAM1_SW"
       },
@@ -539,10 +531,6 @@
       {
         "netclass": "BR_3A",
         "pattern": "+12V_CAM2"
-      },
-      {
-        "netclass": "BR_2A",
-        "pattern": "+24V_S1"
       },
       {
         "netclass": "BR_2A",
@@ -575,18 +563,6 @@
       {
         "netclass": "BR_1A",
         "pattern": "+12V_FAN2"
-      },
-      {
-        "netclass": "BR_1A",
-        "pattern": "+24V_QA1_SW"
-      },
-      {
-        "netclass": "BR_1A",
-        "pattern": "+24V_QA1"
-      },
-      {
-        "netclass": "BR_05A",
-        "pattern": "+24V_S2"
       },
       {
         "netclass": "BR_05A",
@@ -778,14 +754,6 @@
       },
       {
         "netclass": "LOGIC",
-        "pattern": "QA1_CMD"
-      },
-      {
-        "netclass": "LOGIC",
-        "pattern": "HEAT_CMD"
-      },
-      {
-        "netclass": "LOGIC",
         "pattern": "RST_*"
       },
       {
@@ -815,6 +783,18 @@
       {
         "netclass": "LOGIC",
         "pattern": "RS485_3_DE"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "CAN_TXD"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "CAN_RXD"
+      },
+      {
+        "netclass": "LOGIC",
+        "pattern": "OSC_*"
       },
       {
         "netclass": "LOGIC",
@@ -855,10 +835,6 @@
       {
         "netclass": "LOGIC",
         "pattern": "V12A_SENSE"
-      },
-      {
-        "netclass": "LOGIC",
-        "pattern": "S1_SENSE"
       },
       {
         "netclass": "LOGIC",
@@ -966,12 +942,12 @@
       "24 V switches: -KF5, dehumidifier, network, sensor supply"
     ],
     [
-      "9baf6a4c-0384-5e74-a18e-08dae26757db",
-      "24 V switches with fail-safe defaults: window heater, servo contactor -QA1"
+      "ee6211df-4537-5eff-9cc6-b808a1218fdb",
+      "CAN bus to the sensor boards in the tower (X49)"
     ],
     [
       "35fddead-1a6e-57a8-bb93-9d008c7bd73e",
-      "12 V switch: cameras"
+      "12 V switch: camera and spare 12 V"
     ],
     [
       "d26fa432-f3c9-5255-ab23-b77c4ae855da",
@@ -987,11 +963,11 @@
     ],
     [
       "be7116a6-c5db-5f24-af76-db00852eb6af",
-      "Analog inputs: rails, PROFET current sense, NTC1-NTC6, branch senses"
+      "Analog inputs: rails, PROFET current sense, NTC1-NTC2, branch senses"
     ],
     [
       "2b3f147b-675b-5603-9a9a-ba576f836165",
-      "T/RH sensors: probes X46/X47 and the board SHT40 U43, each on its own MCU I2C"
+      "Board T/RH sensor U43 and the spare I2C port X47"
     ],
     [
       "31683e08-b857-5b20-b261-21349dc723ce",

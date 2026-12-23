@@ -6,8 +6,8 @@
 	(paper "A3")
 	(title_block
 		(title "IO Builder Digitize R MVP control board -KF2")
-		(date "2026-11-23")
-		(rev "0.3 draft")
+		(date "2026-12-23")
+		(rev "0.4 draft")
 		(company "IO Builder")
 		(comment 1 "IOB-DR-MVP-KF2 - Modem alarm output X19")
 		(comment 2 "")
@@ -367,17 +367,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "ab3038cd-7e23-55ad-8100-eee69fb2824a")
-		(property "Reference" "#PWR0360"
+		(uuid "b293da6e-c0f3-5dee-8a7a-28e6d22ef078")
+		(property "Reference" "#PWR0331"
 			(at 40.64 78.74 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 40.64 82.55 0) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "61b41104-b3cc-58f0-a6de-3f47dd0d2b7c"))
+		(pin "1" (uuid "a099189d-da26-5c2b-b6ec-65be7fa73808"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/01b1ef39-a75c-50c0-9b68-2c14db94159f"
-					(reference "#PWR0360")
+					(reference "#PWR0331")
 					(unit 1)
 				)
 			)
@@ -575,17 +575,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "a20d6192-2964-551c-bd4b-f7d42f8bfd4d")
-		(property "Reference" "#PWR0361"
+		(uuid "2aa4432d-6479-58e2-af1b-002debd91afe")
+		(property "Reference" "#PWR0332"
 			(at 72.39 68.58 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 77.0092 68.58 90) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "6869d3b8-5422-5461-b781-3525805d505d"))
+		(pin "1" (uuid "600c5602-0a33-53f1-a292-434903d67dc0"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/01b1ef39-a75c-50c0-9b68-2c14db94159f"
-					(reference "#PWR0361")
+					(reference "#PWR0332")
 					(unit 1)
 				)
 			)
@@ -654,17 +654,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "59cfb8db-5cdc-5cee-9e50-ac9640176275")
-		(property "Reference" "#PWR0362"
+		(uuid "510732fe-0e6f-502a-99c0-cf6817d8dc77")
+		(property "Reference" "#PWR0333"
 			(at 55.88 83.82 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 55.88 87.63 0) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "1cd6a757-c99f-511e-b906-4ff20a92cbe2"))
+		(pin "1" (uuid "8724eb34-a933-5572-b882-cfbc240e405e"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/01b1ef39-a75c-50c0-9b68-2c14db94159f"
-					(reference "#PWR0362")
+					(reference "#PWR0333")
 					(unit 1)
 				)
 			)

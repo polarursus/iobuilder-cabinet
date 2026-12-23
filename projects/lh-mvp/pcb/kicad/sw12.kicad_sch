@@ -6,10 +6,10 @@
 	(paper "A3")
 	(title_block
 		(title "IO Builder Digitize R MVP control board -KF2")
-		(date "2026-11-23")
-		(rev "0.3 draft")
+		(date "2026-12-23")
+		(rev "0.4 draft")
 		(company "IO Builder")
-		(comment 1 "IOB-DR-MVP-KF2 - 12 V switch: cameras")
+		(comment 1 "IOB-DR-MVP-KF2 - 12 V switch: camera and spare 12 V")
 		(comment 2 "")
 		(comment 3 "DRAFT for review: not released for production")
 	)
@@ -316,11 +316,11 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "12 V switch: cameras"
+	(text "12 V switch: camera and spare 12 V"
 		(exclude_from_sim no)
 		(at 15.24 20.32 0)
 		(effects (font (size 2.5 2.5) (bold yes)) (justify left bottom))
-		(uuid "21347f7a-f51a-5047-a258-b3133d8ca4e5")
+		(uuid "1ed1eac6-a9c9-50eb-9580-60119533c175")
 	)
 	(text "Infineon PROFET+ 24V BTT6030-2ERA (pinout checked against the datasheet, PG-TSDSO-14, tab = VS)."
 		(exclude_from_sim no)
@@ -346,11 +346,11 @@
 		(effects (font (size 1.27 1.27)) (justify left bottom))
 		(uuid "e74d061f-cce5-5d43-8318-151db2ae2ee6")
 	)
-	(text "U24 on +12V from X02 (-TB2): ch0 = camera 1 (F14, X10), ch1 = camera 2 / spare 12 V (F15, X13)."
+	(text "U24 on +12V from X02 (-TB2): ch0 = camera (F14, X10), ch1 = spare 12 V, for a second camera (F15, X13)."
 		(exclude_from_sim no)
 		(at 15.24 38.2 0)
 		(effects (font (size 1.27 1.27)) (justify left bottom))
-		(uuid "4fc9930e-2993-5bbc-b5ca-683d5cbace00")
+		(uuid "3eb96faf-045c-58c2-a41e-da0ec51425f6")
 	)
 	(text "Both default OFF."
 		(exclude_from_sim no)
@@ -547,17 +547,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "02799524-b04d-5187-8e59-eee149813be3")
-		(property "Reference" "#PWR0095"
+		(uuid "2369d8f8-6350-509c-8f0b-f50c7138c6a9")
+		(property "Reference" "#PWR0101"
 			(at 40.64 58.42 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "+12V" (at 40.64 54.61 0) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "37c1d160-5ef5-5a8a-8823-6f773df7726a"))
+		(pin "1" (uuid "0c5cdade-251c-5025-af8f-606ab7b00e56"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/35fddead-1a6e-57a8-bb93-9d008c7bd73e"
-					(reference "#PWR0095")
+					(reference "#PWR0101")
 					(unit 1)
 				)
 			)
@@ -642,17 +642,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "8ce897de-754f-5290-81ec-4f1e53fc5335")
-		(property "Reference" "#PWR0096"
+		(uuid "f84be16d-40b1-53dc-8bbe-66242e5196ed")
+		(property "Reference" "#PWR0102"
 			(at 82.55 55.88 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "+12V" (at 77.191 55.88 90) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "da488372-0b09-5a32-b6e8-9ed141b71fc2"))
+		(pin "1" (uuid "83a2578e-9946-5809-81ba-7ab9b07d740a"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/35fddead-1a6e-57a8-bb93-9d008c7bd73e"
-					(reference "#PWR0096")
+					(reference "#PWR0102")
 					(unit 1)
 				)
 			)
@@ -671,17 +671,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "f6090a2f-ff07-56fb-8be1-5a307dc3a3fc")
-		(property "Reference" "#PWR0097"
+		(uuid "c3c5dc95-ea2f-5c88-9396-503ea71808bc")
+		(property "Reference" "#PWR0103"
 			(at 95.25 55.88 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 99.8692 55.88 90) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "51afe923-d85d-5f0a-9737-6a1edfcdfacc"))
+		(pin "1" (uuid "3064d193-f7c6-5045-ad24-13d97a555d37"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/35fddead-1a6e-57a8-bb93-9d008c7bd73e"
-					(reference "#PWR0097")
+					(reference "#PWR0103")
 					(unit 1)
 				)
 			)
@@ -747,17 +747,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "0652eccc-1f0e-537e-a584-4ff55746a9ab")
-		(property "Reference" "#PWR0098"
+		(uuid "b702c453-85cf-5c75-a1f8-1d8fbd9507c4")
+		(property "Reference" "#PWR0104"
 			(at 97.79 66.04 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 102.4093 66.04 90) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "590312d8-49bb-53f6-bbbf-9d928a94f57f"))
+		(pin "1" (uuid "18b96040-a867-5978-8065-8f33c24a4e0a"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/35fddead-1a6e-57a8-bb93-9d008c7bd73e"
-					(reference "#PWR0098")
+					(reference "#PWR0104")
 					(unit 1)
 				)
 			)
@@ -1075,17 +1075,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "0336aa01-3046-52d6-a13a-b3519b399536")
-		(property "Reference" "#PWR0099"
+		(uuid "686c2c95-2927-5446-86a1-3000ae2104da")
+		(property "Reference" "#PWR0105"
 			(at 97.79 104.14 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 102.4093 104.14 90) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "44dd2cbc-0848-567a-9f6b-45f55f3a4a63"))
+		(pin "1" (uuid "86a87770-cefe-51fc-ba6f-0e43e9dcd81e"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/35fddead-1a6e-57a8-bb93-9d008c7bd73e"
-					(reference "#PWR0099")
+					(reference "#PWR0105")
 					(unit 1)
 				)
 			)
@@ -1214,17 +1214,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "5eb2d4bc-9991-544d-a5a3-829e28f967fd")
-		(property "Reference" "#PWR0100"
+		(uuid "5debdb77-5537-531f-876b-b062a326e7fc")
+		(property "Reference" "#PWR0106"
 			(at 140.97 63.5 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 145.5892 63.5 90) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "ce42e6b9-eecd-59db-a89c-db315859d007"))
+		(pin "1" (uuid "9eeba8ed-5e05-59c9-86b2-6445d9e700ab"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/35fddead-1a6e-57a8-bb93-9d008c7bd73e"
-					(reference "#PWR0100")
+					(reference "#PWR0106")
 					(unit 1)
 				)
 			)
@@ -1293,17 +1293,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "2369d8f8-6350-509c-8f0b-f50c7138c6a9")
-		(property "Reference" "#PWR0101"
+		(uuid "0763eb24-01a4-592b-9cfd-10408c803640")
+		(property "Reference" "#PWR0107"
 			(at 143.51 73.66 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 148.1292 73.66 90) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "0c5cdade-251c-5025-af8f-606ab7b00e56"))
+		(pin "1" (uuid "033a6607-8f1d-5210-82a4-de534d5597b0"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/35fddead-1a6e-57a8-bb93-9d008c7bd73e"
-					(reference "#PWR0101")
+					(reference "#PWR0107")
 					(unit 1)
 				)
 			)
@@ -1372,17 +1372,17 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "f84be16d-40b1-53dc-8bbe-66242e5196ed")
-		(property "Reference" "#PWR0102"
+		(uuid "7baa4d07-f1e3-5c4e-beca-1f2c8c7567d6")
+		(property "Reference" "#PWR0108"
 			(at 143.51 83.82 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
 		(property "Value" "GND" (at 148.1292 83.82 90) (effects (font (size 1.27 1.27))))
-		(pin "1" (uuid "83a2578e-9946-5809-81ba-7ab9b07d740a"))
+		(pin "1" (uuid "558f9b82-42bd-50cf-8f7b-abf233f28777"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/35fddead-1a6e-57a8-bb93-9d008c7bd73e"
-					(reference "#PWR0102")
+					(reference "#PWR0108")
 					(unit 1)
 				)
 			)
@@ -1442,8 +1442,8 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "b7929de5-be97-5b55-a46f-0ade3f80c611")
-		(property "Reference" "#FLG015"
+		(uuid "ddbaffcf-c8cd-563c-8978-2f2c3bc7e7e8")
+		(property "Reference" "#FLG014"
 			(at 22.86 122 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom) (hide yes))
 		)
@@ -1451,11 +1451,11 @@
 			(at 22.86 121.5 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom))
 		)
-		(pin "1" (uuid "a33b1ea6-ddde-5d02-b2f9-7913875b58ef"))
+		(pin "1" (uuid "6669fceb-7863-564f-8976-8ddde1a7a37c"))
 		(instances
 			(project "kf2"
 				(path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17/35fddead-1a6e-57a8-bb93-9d008c7bd73e"
-					(reference "#FLG015")
+					(reference "#FLG014")
 					(unit 1)
 				)
 			)

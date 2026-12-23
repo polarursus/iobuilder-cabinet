@@ -6,8 +6,8 @@
 	(paper "A3")
 	(title_block
 		(title "IO Builder Digitize R MVP control board -KF2")
-		(date "2026-11-23")
-		(rev "0.3 draft")
+		(date "2026-12-23")
+		(rev "0.4 draft")
 		(company "IO Builder")
 		(comment 1 "IOB-DR-MVP-KF2 - overview")
 		(comment 2 "")
@@ -105,22 +105,22 @@
 		(fields_autoplaced yes)
 		(stroke (width 0.1524) (type solid))
 		(fill (color 0 0 0 0))
-		(uuid "9baf6a4c-0384-5e74-a18e-08dae26757db")
-		(property "Sheetname" "4 24 V switches with fail-safe defaults: windo"
+		(uuid "ee6211df-4537-5eff-9cc6-b808a1218fdb")
+		(property "Sheetname" "4 CAN bus to the sensor boards in the tower (X"
 			(at 322.58 75.5 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom))
 		)
-		(property "Sheetfile" "sw24safe.kicad_sch"
+		(property "Sheetfile" "can.kicad_sch"
 			(at 322.58 94.58 0)
 			(effects (font (size 1.27 1.27)) (justify left top))
 		)
 		(instances (project "kf2" (path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17" (page "5"))))
 	)
-	(text "U22"
+	(text "U56 X49"
 		(exclude_from_sim no)
 		(at 324.58 80.7 0)
 		(effects (font (size 1.27 1.27)) (justify left bottom))
-		(uuid "97d08ea6-0faa-5b4b-9a3a-2cbe3f5c51a6")
+		(uuid "f015c99b-0138-5e26-ae28-f63c2f07b368")
 	)
 	(sheet
 		(at 25.4 111.76)
@@ -133,7 +133,7 @@
 		(stroke (width 0.1524) (type solid))
 		(fill (color 0 0 0 0))
 		(uuid "35fddead-1a6e-57a8-bb93-9d008c7bd73e")
-		(property "Sheetname" "5 12 V switch: cameras"
+		(property "Sheetname" "5 12 V switch: camera and spare 12 V"
 			(at 25.4 111.06 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom))
 		)
@@ -170,7 +170,7 @@
 		)
 		(instances (project "kf2" (path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17" (page "7"))))
 	)
-	(text "X03 X10 X11 X12 X13 X14 X16 X17 X18"
+	(text "X10 X11 X12 X13 X14 X16"
 		(exclude_from_sim no)
 		(at 126.46 116.26 0)
 		(effects (font (size 1.27 1.27)) (justify left bottom))
@@ -251,7 +251,7 @@
 		)
 		(instances (project "kf2" (path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17" (page "10"))))
 	)
-	(text "X45 X48 U46 U47"
+	(text "X45 U46"
 		(exclude_from_sim no)
 		(at 27.4 151.82 0)
 		(effects (font (size 1.27 1.27)) (justify left bottom))
@@ -268,7 +268,7 @@
 		(stroke (width 0.1524) (type solid))
 		(fill (color 0 0 0 0))
 		(uuid "2b3f147b-675b-5603-9a9a-ba576f836165")
-		(property "Sheetname" "10 T/RH sensors: probes X46/X47 and the board S"
+		(property "Sheetname" "10 Board T/RH sensor U43 and the spare I2C port"
 			(at 124.46 146.62 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom))
 		)
@@ -278,7 +278,7 @@
 		)
 		(instances (project "kf2" (path "/e5ca7d51-e312-5437-87d1-e5bcc0ce8d17" (page "11"))))
 	)
-	(text "Q25 Q26 X46 X47 U45 U43"
+	(text "Q25 Q26 X47 U45 U43"
 		(exclude_from_sim no)
 		(at 126.46 151.82 0)
 		(effects (font (size 1.27 1.27)) (justify left bottom))
@@ -452,7 +452,7 @@
 		(effects (font (size 3 3) (bold yes)) (justify left bottom))
 		(uuid "795c8b29-f491-53ec-9beb-c978e104ce2d")
 	)
-	(text "Board 240 x 152 x 1.6 mm, 6 layers (L1 signals, L2 GND, L3 signals, L4 +24V/+12V/3V3 split, L5 GND, L6 signals),"
+	(text "Board 270 x 152 x 1.6 mm, 6 layers (L1 signals, L2 GND, L3 signals, L4 +24V/+12V/3V3 split, L5 GND, L6 signals),"
 		(exclude_from_sim no)
 		(at 25.4 33.02 0)
 		(effects (font (size 1.5 1.5)) (justify left bottom))
@@ -470,13 +470,13 @@
 		(effects (font (size 1.5 1.5)) (justify left bottom))
 		(uuid "af967827-9dbf-502b-98de-d1f6760201eb")
 	)
-	(text "STM32G0B1 board controller (mcu sheet): switches, fans, inputs, sensors, RS-485; UART link and reset/boot to the UP."
+	(text "STM32G0B1 board controller (mcu sheet): switches, fans, inputs, sensors, RS-485, CAN; UART link and reset/boot to the UP."
 		(exclude_from_sim no)
 		(at 25.4 43.82 0)
 		(effects (font (size 1.5 1.5)) (justify left bottom))
 		(uuid "d8c95f66-a180-59fe-a3c0-8eefa31b517e")
 	)
-	(text "Reset defaults by pull resistors: -QA1 OFF, heater ON, network and sensor supply ON, fans 100 %, modem alarm open."
+	(text "No safety function on this board. Reset defaults by pull resistors: network and sensor supply ON, fans 100 %."
 		(exclude_from_sim no)
 		(at 25.4 47.42 0)
 		(effects (font (size 1.5 1.5)) (justify left bottom))
@@ -488,7 +488,7 @@
 		(effects (font (size 1.5 1.5)) (justify left bottom))
 		(uuid "18da23c0-29ba-5430-a64a-f00a791de463")
 	)
-	(text "plated mounting holes. Tower cables plug straight onto the board; only the outside probe has an M12 wall socket."
+	(text "plated mounting holes. Tower cables (camera X10, sensor boards on CAN X49) plug straight onto the board."
 		(exclude_from_sim no)
 		(at 25.4 54.62 0)
 		(effects (font (size 1.5 1.5)) (justify left bottom))

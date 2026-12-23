@@ -1,20 +1,17 @@
-"""Sheet: T/RH sensors, each on its own MCU I2C: the tower SHT45 probe, a spare port and the board SHT40."""
+"""Sheet: T/RH of the box and the spare I2C port, each on its own MCU I2C."""
 
 from .model import Part
 from .design_common import connector
 
-PROBES = [('X46', 1, 'SD0', 'SC0', 'tower / motor space, air behind the window'),
-          ('X47', 2, 'SD1', 'SC1', 'spare')]
-
 
 def sensors(d):
-    d.begin_sheet('sensors', 'T/RH sensors: probes X46/X47 and the board SHT40 U43, each on its own MCU I2C', notes=[
-        'All three sensors are SHT4x at 0x44, so each has its own MCU I2C: I2C1 (PB8/PB9) board U43,',
-        'I2C2 (PB13/PB14) probe 1 X46 (tower), I2C3 (PB3/PB4) port 2 X47 (spare; no outside probe).',
-        'Probes: SHT45-AD1F (filter membrane) at 1-4 m. Probe channel: 2.2k pull-ups to 3V3_PRB, 33 ohm series,',
-        'SRV05-4 ESD at the connectors; run the bus at 50-100 kHz (rise time about 0.4 us at 4 m).',
-        '3V3_PRB is switched with the sensor supply (IN_SENS, Q25/Q26): the MCU can power-cycle a hung probe.',
-        'U43 SHT40-AD1F at the bottom edge on a slotted tongue (milled on three sides), away from the hot zone.',
+    d.begin_sheet('sensors', 'Board T/RH sensor U43 and the spare I2C port X47', notes=[
+        'I2C1 (PB8/PB9): U43 SHT40-AD1F (0x44) in the top right corner on a slotted tongue (milled on three sides),',
+        'away from the hot zone. I2C3 (PB3/PB4): X47, spare, up to about 4 m of cable.',
+        'X47: 2.2k pull-ups to 3V3_PRB, 33 ohm series, SRV05-4 ESD at the connector; run the bus at 50-100 kHz',
+        '(rise time about 0.4 us at 4 m).',
+        '3V3_PRB is switched with the sensor supply (IN_SENS, Q25/Q26): the MCU can power-cycle a hung sensor.',
+        'The sensors of the tower sit on the CAN boards (sheet CAN, X49).',
     ])
     d.group('Probe supply 3V3_PRB')
     d.NMOS('Q25', 'IN_SENS', 'PRB_EN_N')
@@ -26,17 +23,13 @@ def sensors(d):
     d.C('100nF', '3V3_PRB', 'GND')
     d.flag('3V3_PRB')
     d.TP('TP31', '3V3_PRB')
-    for cid, k, sd, sc, where in PROBES:
-        d.group('Probe %d (%s)' % (k, where))
-        for sig in ('SDA', 'SCL'):
-            m = 'PRB%d_%s_M' % (k, sig)
-            d.R('2.2k', m, '3V3_PRB')
-            d.R('33', m, 'PRB%d_%s' % (k, sig))
-        connector(d, cid)
-    d.group('Probe ESD')
-    d.add(Part('U45', 'Power_Protection:SRV05-4', 'SRV05-4', 'Package_TO_SOT_SMD:SOT-23-6',
-               {'IO1': 'PRB1_SDA', 'IO2': 'PRB1_SCL', 'IO3': 'PRB2_SDA', 'IO4': 'PRB2_SCL', 'VP': '3V3_PRB',
-                'VN': 'GND'}, d.sheet.key, lcsc='C85364', mpn='SRV05-4'))
+    d.group('Spare I2C port X47')
+    for sig in ('SDA', 'SCL'):
+        m = 'PRB2_%s_M' % sig
+        d.R('2.2k', m, '3V3_PRB')
+        d.R('33', m, 'PRB2_%s' % sig)
+    connector(d, 'X47')
+    d.ESD4('U45', ['PRB2_SDA', 'PRB2_SCL'], '3V3_PRB')
     d.group('U43 board T/RH')
     d.add(Part('U43', 'kf2:SHT4x', 'SHT40-AD1F-R2',
                'Sensor_Humidity:Sensirion_DFN-4_1.5x1.5mm_P0.8mm_SHT4x_NoCentralPad',
