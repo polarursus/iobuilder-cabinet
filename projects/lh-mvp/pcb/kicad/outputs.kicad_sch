@@ -5821,7 +5821,7 @@
 		(dnp no)
 		(uuid "7a067e07-2eea-5fa8-be5f-9bdcf5e75ceb")
 		(property "Reference" "X16" (at 449.58 121.76 90) (effects (font (size 1.27 1.27))))
-		(property "Value" "X16 SPARE 24V" (at 449.58 130.94 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "X16 DEHUM 24V" (at 449.58 130.94 90) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "kf2:Degson_2EDGRM-5.08_1x02_P5.08mm_Horizontal"
 			(at 449.58 124.46 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
@@ -5838,7 +5838,7 @@
 			(at 449.58 124.46 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Description" "24 V spare output (switched)"
+		(property "Description" "24 V to the dehumidifier -EC2 (ELMEKO MSE 20, 30 W; user 2026-12-16), switched"
 			(at 449.58 124.46 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)

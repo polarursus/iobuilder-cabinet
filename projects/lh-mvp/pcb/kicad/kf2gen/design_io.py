@@ -119,7 +119,7 @@ def crosslink(d):
     d.begin_sheet('crosslink', 'Cross-link to -KF5 (optional) and J4 to the UP reset header', notes=[
         'J4 (always fitted) goes to UP CN17: the MCU pulls UP_RESET (Q24) and UP_PWRBTN (Q28) low; K2 optionally.',
         'X36: a -KF5 DO (sinking or dry contact, fed from +24V_DI) asks for a UP reset: U53 -> Q15 -> PhotoMOS K2',
-        'shorts UP CN17 RESET to M (J4); the MCU (PC12) logs the request.',
+        'shorts UP CN17 RESET to M (J4); the MCU (PB6) logs the request.',
         'UP -> -KF5: MCU PD3 -> Q16 -> PhotoMOS K1, a potential-free 60 V contact across the -KF5 remote power',
         'button (X36.4/X36.5). JP1 (closed) ties the U53 field ground to M; open it for a floating -KF5 output.',
         'Keep 2 mm around the K1 contacts and across the U53 barrier. All parts here are DNP-optional in the BOM.',

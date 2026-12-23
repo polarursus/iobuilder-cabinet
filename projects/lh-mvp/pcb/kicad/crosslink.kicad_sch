@@ -1003,11 +1003,11 @@
 		(effects (font (size 1.27 1.27)) (justify left bottom))
 		(uuid "24fba552-d9fe-57fe-84f5-6f0d9b04ec01")
 	)
-	(text "shorts UP CN17 RESET to M (J4); the MCU (PC12) logs the request."
+	(text "shorts UP CN17 RESET to M (J4); the MCU (PB6) logs the request."
 		(exclude_from_sim no)
 		(at 15.24 31.8 0)
 		(effects (font (size 1.27 1.27)) (justify left bottom))
-		(uuid "68a40052-285e-5543-a9e3-2dcc5cfc141c")
+		(uuid "68e17038-ef5c-5be6-9ce9-9725ed9181ec")
 	)
 	(text "UP -> -KF5: MCU PD3 -> Q16 -> PhotoMOS K1, a potential-free 60 V contact across the -KF5 remote power"
 		(exclude_from_sim no)

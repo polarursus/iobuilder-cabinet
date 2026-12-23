@@ -9,7 +9,7 @@
 		(date "2026-11-23")
 		(rev "0.3 draft")
 		(company "IO Builder")
-		(comment 1 "IOB-DR-MVP-KF2 - 24 V switches: -KF5, spare, network, sensor supply")
+		(comment 1 "IOB-DR-MVP-KF2 - 24 V switches: -KF5, dehumidifier, network, sensor supply")
 		(comment 2 "")
 		(comment 3 "DRAFT for review: not released for production")
 	)
@@ -316,11 +316,11 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "24 V switches: -KF5, spare, network, sensor supply"
+	(text "24 V switches: -KF5, dehumidifier, network, sensor supply"
 		(exclude_from_sim no)
 		(at 15.24 20.32 0)
 		(effects (font (size 2.5 2.5) (bold yes)) (justify left bottom))
-		(uuid "4d3707c0-2fc5-5c62-96e2-0a13fb158421")
+		(uuid "b8743ab1-aee0-5ddc-8b87-d663c559e553")
 	)
 	(text "Infineon PROFET+ 24V BTT6030-2ERA (pinout checked against the datasheet, PG-TSDSO-14, tab = VS)."
 		(exclude_from_sim no)
@@ -346,11 +346,11 @@
 		(effects (font (size 1.27 1.27)) (justify left bottom))
 		(uuid "c31582a5-0e7c-5b9d-b1d3-668330fd594a")
 	)
-	(text "Channels against the fuses: U20 ch0 = spare 24 V (F11), ch1 = -KF5 (F03); U21 ch0 = sensor supply (F05),"
+	(text "Channels against the fuses: U20 ch0 = dehumidifier -EC2 (F11, X16), ch1 = -KF5 (F03); U21 ch0 = sensor supply (F05),"
 		(exclude_from_sim no)
 		(at 15.24 38.2 0)
 		(effects (font (size 1.27 1.27)) (justify left bottom))
-		(uuid "2bd3fc85-999c-5083-83bd-22cc63178c68")
+		(uuid "894b5006-1ca2-5399-9399-f625329a349f")
 	)
 	(text "ch1 = network: router -TF1 (X11.1/2) and a spare (X11.3/4) on one output (F04). MCU in reset or dead: the pulls"
 		(exclude_from_sim no)
@@ -358,11 +358,11 @@
 		(effects (font (size 1.27 1.27)) (justify left bottom))
 		(uuid "69b1f8ad-2e9e-5b2e-841e-392a10a97fa2")
 	)
-	(text "set the defaults (network and sensor supply ON, -KF5 and spare OFF)."
+	(text "set the defaults (network and sensor supply ON, -KF5 and dehumidifier OFF)."
 		(exclude_from_sim no)
 		(at 15.24 44.6 0)
 		(effects (font (size 1.27 1.27)) (justify left bottom))
-		(uuid "fa85fa32-f179-545e-a533-40677f6b1fa4")
+		(uuid "9f760f20-d5c9-55f1-b994-bbb363b36248")
 	)
 	(wire
 		(pts (xy 30.48 68.58) (xy 27.94 68.58))

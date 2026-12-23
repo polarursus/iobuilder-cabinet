@@ -1615,11 +1615,11 @@
 		(effects (font (size 1.27 1.27)) (justify left bottom))
 		(uuid "9e3f7065-27ac-5a8d-a967-31b63dd2ecb3")
 	)
-	(text "spare OFF, fans 100 % (PWM released), modem alarm open (= alarm). The PC (UP) is never switched."
+	(text "dehumidifier OFF, fans 100 % (PWM released), modem alarm open (= alarm). The PC (UP) is never switched."
 		(exclude_from_sim no)
 		(at 15.24 54.2 0)
 		(effects (font (size 1.27 1.27)) (justify left bottom))
-		(uuid "3f8bd483-a03b-5403-84b9-4e0c75a28635")
+		(uuid "bf5be39f-cba6-52f1-be8c-c9d1e634d31a")
 	)
 	(wire
 		(pts (xy 35.56 81.28) (xy 33.02 81.28))

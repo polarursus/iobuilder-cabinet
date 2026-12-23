@@ -1,16 +1,16 @@
-"""Sheet: T/RH sensors, each on its own MCU I2C: two external SHT45 probes and the board SHT40."""
+"""Sheet: T/RH sensors, each on its own MCU I2C: the tower SHT45 probe, a spare port and the board SHT40."""
 
 from .model import Part
 from .design_common import connector
 
 PROBES = [('X46', 1, 'SD0', 'SC0', 'tower / motor space, air behind the window'),
-          ('X47', 2, 'SD1', 'SC1', 'outside ambient, in a radiation shield')]
+          ('X47', 2, 'SD1', 'SC1', 'spare')]
 
 
 def sensors(d):
     d.begin_sheet('sensors', 'T/RH sensors: probes X46/X47 and the board SHT40 U43, each on its own MCU I2C', notes=[
         'All three sensors are SHT4x at 0x44, so each has its own MCU I2C: I2C1 (PB8/PB9) board U43,',
-        'I2C2 (PB13/PB14) probe 1 X46 (tower), I2C3 (PC0/PC1) probe 2 X47 (outside).',
+        'I2C2 (PB13/PB14) probe 1 X46 (tower), I2C3 (PB3/PB4) port 2 X47 (spare; no outside probe).',
         'Probes: SHT45-AD1F (filter membrane) at 1-4 m. Probe channel: 2.2k pull-ups to 3V3_PRB, 33 ohm series,',
         'SRV05-4 ESD at the connectors; run the bus at 50-100 kHz (rise time about 0.4 us at 4 m).',
         '3V3_PRB is switched with the sensor supply (IN_SENS, Q25/Q26): the MCU can power-cycle a hung probe.',

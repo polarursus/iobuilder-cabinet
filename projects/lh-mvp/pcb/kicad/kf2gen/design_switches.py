@@ -45,10 +45,10 @@ SW_NOTES = [
 
 
 def switches_24(d):
-    d.begin_sheet('sw24', '24 V switches: -KF5, spare, network, sensor supply', notes=SW_NOTES + [
-        'Channels against the fuses: U20 ch0 = spare 24 V (F11), ch1 = -KF5 (F03); U21 ch0 = sensor supply (F05),',
+    d.begin_sheet('sw24', '24 V switches: -KF5, dehumidifier, network, sensor supply', notes=SW_NOTES + [
+        'Channels against the fuses: U20 ch0 = dehumidifier -EC2 (F11, X16), ch1 = -KF5 (F03); U21 ch0 = sensor supply (F05),',
         'ch1 = network: router -TF1 (X11.1/2) and a spare (X11.3/4) on one output (F04). MCU in reset or dead: the pulls',
-        'set the defaults (network and sensor supply ON, -KF5 and spare OFF).',
+        'set the defaults (network and sensor supply ON, -KF5 and dehumidifier OFF).',
     ])
     profet(d, 'U20')
     profet(d, 'U21')

@@ -73,7 +73,7 @@ def mcu(d):
         'NRST (PF2-NRST): only a pulse from the UP through 100 nF into Q27, so a stuck UP GPIO cannot hold the',
         'MCU in reset. VREFBUF 2.5 V on VREF+ feeds the NTC dividers (ratiometric) and is the ADC reference.',
         'Reset defaults by pull resistors: -QA1 OFF, heater ON, network and sensor supply ON, cameras, -KF5 and',
-        'spare OFF, fans 100 % (PWM released), modem alarm open (= alarm). The PC (UP) is never switched.',
+        'dehumidifier OFF, fans 100 % (PWM released), modem alarm open (= alarm). The PC (UP) is never switched.',
     ])
     d.group('MCU')
     pins = dict(MCU_PINS)

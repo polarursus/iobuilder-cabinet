@@ -79,7 +79,7 @@
 		(stroke (width 0.1524) (type solid))
 		(fill (color 0 0 0 0))
 		(uuid "f14d474e-53ac-5d28-aa72-d890000dfbf3")
-		(property "Sheetname" "3 24 V switches: -KF5, spare, network, sensor "
+		(property "Sheetname" "3 24 V switches: -KF5, dehumidifier, network, "
 			(at 223.52 75.5 0)
 			(effects (font (size 1.27 1.27)) (justify left bottom))
 		)
