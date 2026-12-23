@@ -4189,7 +4189,7 @@
    ],
    "connects": [
     "R502.1",
-    "U10.35",
+    "U10.62",
     "R707.1"
    ]
   },
@@ -6704,10 +6704,6 @@
      "net": "CAN_TXD"
     },
     {
-     "pin": "35",
-     "net": "IN_CAM"
-    },
-    {
      "pin": "36",
      "net": "FAN1_TACH_L"
     },
@@ -6802,6 +6798,10 @@
     {
      "pin": "61",
      "net": "MODEM_OK_DRV"
+    },
+    {
+     "pin": "62",
+     "net": "IN_CAM"
     },
     {
      "pin": "64",
@@ -10292,13 +10292,6 @@
     "reset_default": ""
    },
    {
-    "pin": 35,
-    "port": "PB15",
-    "net": "IN_CAM",
-    "function": "GPIO out",
-    "reset_default": "pull-up 10k: ON / high while the MCU is in reset"
-   },
-   {
     "pin": 36,
     "port": "PA8",
     "net": "FAN1_TACH_L",
@@ -10465,6 +10458,13 @@
     "net": "MODEM_OK_DRV",
     "function": "GPIO out",
     "reset_default": "pull-down: OFF / low while the MCU is in reset"
+   },
+   {
+    "pin": 62,
+    "port": "PB8",
+    "net": "IN_CAM",
+    "function": "GPIO out",
+    "reset_default": "pull-up 10k: ON / high while the MCU is in reset"
    },
    {
     "pin": 64,

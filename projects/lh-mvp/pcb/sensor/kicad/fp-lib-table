@@ -1,0 +1,4 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "kf2")(type "KiCad")(uri "${KIPRJMOD}/lib/kf2.pretty")(options "")(descr "IO Builder -KF2 project footprints"))
+)

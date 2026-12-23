@@ -1,6 +1,7 @@
 """Connectors and functions of the board view: what each connector is for, its pins, fuse, load and
 state without firmware, the functions on the board and the open points, from a board spec (JSON with
-"connectors", "service_connectors", "page_groups", "branches", "board_functions", "open_questions")."""
+"connectors", "service_connectors", "page_groups", "branches", "board_functions", "board_tables",
+"open_questions"). A board table has a title, columns, rows of cells and an optional note."""
 
 import re
 from collections import Counter
@@ -68,5 +69,8 @@ def document(doc):
         'connectors': rows,
         'functions': [{'title': f.get('title') or '', 'text': f.get('text') or '', 'refs': f.get('refs') or []}
                       for f in doc.get('board_functions') or []],
+        'tables': [{'title': t.get('title') or '', 'columns': [str(c) for c in t.get('columns') or []],
+                    'rows': [[str(v) for v in row] for row in t.get('rows') or []], 'note': t.get('note') or ''}
+                   for t in doc.get('board_tables') or []],
         'open': [str(q) for q in doc.get('open_questions') or []],
     }

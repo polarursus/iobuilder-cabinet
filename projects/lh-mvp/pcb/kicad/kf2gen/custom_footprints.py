@@ -128,14 +128,19 @@ def _degson(pitch, n):
     return name, text
 
 
-def build_library(pretty_dir):
+def build_library(pretty_dir, only=None):
+    """Writes the project footprints; only = the names a board uses (default all)."""
     os.makedirs(pretty_dir, exist_ok=True)
     for fn in (acm12v, act45b, fuse_646):
         name, tree = fn()
+        if only is not None and name not in only:
+            continue
         with open(os.path.join(pretty_dir, name + '.kicad_mod'), 'w', encoding='utf-8') as f:
             f.write(dump(tree) + '\n')
     for pitch, spec in DEGSON.items():
         for n in spec[6]:
             name, text = _degson(pitch, n)
+            if only is not None and name not in only:
+                continue
             with open(os.path.join(pretty_dir, name + '.kicad_mod'), 'w', encoding='utf-8') as f:
                 f.write(text)

@@ -1,0 +1,8 @@
+(version 1)
+# PELV board
+(rule "24 V to 3.3 V logic"
+  (constraint clearance (min 0.5mm))
+  (condition "A.NetClass == 'LOGIC' && B.NetClass == 'PWR_IN'"))
+(rule "CHASSIS (shield) to everything else"
+  (constraint clearance (min 1.0mm))
+  (condition "A.NetName == 'CHASSIS_H*' && A.NetName != B.NetName"))

@@ -8,9 +8,11 @@ Wiring.boardBom = (function () {
   'use strict';
 
   const money = (v) => (typeof v === 'number' ? v.toFixed(2) : '');
+  const currencyOf = (rows) => (rows.find((r) => r.currency) || { currency: 'EUR' }).currency;
 
   function create(el, rows, onRow) {
     el.innerHTML = '';
+    const currency = currencyOf(rows);
     const data = rows.map((r, i) => Object.assign({ id: i, refText: (r.refs || []).join(' ') }, r));
     if (typeof window.Tabulator !== 'function') {
       el.textContent = 'The table library (vendor/tabulator) did not load.';
@@ -33,8 +35,8 @@ Wiring.boardBom = (function () {
         { title: 'LCSC', field: 'lcsc', headerFilter: 'input', width: 90 },
         { title: 'Assembly', field: 'assembly', headerFilter: 'input', width: 110 },
         { title: 'Class', field: 'jlc_class', width: 90 },
-        { title: 'Unit EUR', field: 'unit_eur', hozAlign: 'right', width: 80, formatter: (c) => money(c.getValue()) },
-        { title: 'Total EUR', field: 'total_eur', hozAlign: 'right', width: 86, formatter: (c) => money(c.getValue()), bottomCalc: 'sum', bottomCalcFormatter: (c) => money(c.getValue()) }
+        { title: `Unit ${currency}`, field: 'unit_price', hozAlign: 'right', width: 80, formatter: (c) => money(c.getValue()) },
+        { title: `Total ${currency}`, field: 'total_price', hozAlign: 'right', width: 86, formatter: (c) => money(c.getValue()), bottomCalc: 'sum', bottomCalcFormatter: (c) => money(c.getValue()) }
       ]
     });
     table.on('rowClick', (e, row) => onRow(row.getData().refs || []));
@@ -52,8 +54,8 @@ Wiring.boardBom = (function () {
 
   // Total of the known prices and the number of rows without one.
   function summary(rows) {
-    const priced = rows.filter((r) => typeof r.total_eur === 'number');
-    return { total: priced.reduce((s, r) => s + r.total_eur, 0), unpriced: rows.length - priced.length };
+    const priced = rows.filter((r) => typeof r.total_price === 'number');
+    return { total: priced.reduce((s, r) => s + r.total_price, 0), currency: currencyOf(rows), unpriced: rows.length - priced.length };
   }
 
   return { create, summary };

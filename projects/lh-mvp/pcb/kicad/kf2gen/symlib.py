@@ -115,3 +115,8 @@ def body_bbox(sym):
 
 def is_power_symbol(sym):
     return find(sym, 'power') is not None
+
+
+@functools.lru_cache(None)
+def pin_table(lib_id):
+    return pins(flat_symbol(lib_id))

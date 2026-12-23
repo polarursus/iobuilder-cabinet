@@ -91,7 +91,7 @@ Wiring.sectionBoard = (function () {
         status(n ? `${refs.join(', ')}: ${n} placed` : `${refs.join(', ') || 'row'}: not placed on the board`);
       });
       const sum = Wiring.boardBom.summary(bom);
-      q('.bv-bom-sum').textContent = `${bom.length} BOM rows; known prices ${sum.total.toFixed(2)} EUR, ${sum.unpriced} rows without a price`;
+      q('.bv-bom-sum').textContent = `${bom.length} BOM rows; known prices ${sum.total.toFixed(2)} ${sum.currency} per board, ${sum.unpriced} rows without a price`;
       built.layers = layers;
       Wiring.boardConnectors.render(q('.bv-con'), connectors, (refs) => {
         setTab('layers');
@@ -137,7 +137,7 @@ Wiring.sectionBoard = (function () {
   }
 
   // The board whose ref is a device of the cabinet (the 3D view links to it), or null.
-  const boardOf = (ref) => boards().find((b) => b.ref === ref) || null;
+  const boardOf = (ref) => boards().find((b) => b.ref === ref || (b.refs || []).includes(ref)) || null;
 
   return { attach, boardOf };
 })();

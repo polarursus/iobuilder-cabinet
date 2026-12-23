@@ -1,7 +1,8 @@
 window.Wiring = window.Wiring || {};
 
 // Connectors and functions of a board (section-board.js): connectors.json of the board view
-// (tools/pcbview/functions.py) as one table by group, the functions on the board and the open
+// (tools/pcbview/functions.py) as one table by group, the functions on the board, the spec's own
+// tables (such as how each device is restarted) and the open
 // points. A connector's button and a part's button hand their references to onShow (the layer
 // view outlines them).
 Wiring.boardConnectors = (function () {
@@ -37,6 +38,16 @@ Wiring.boardConnectors = (function () {
     </tr>`;
   }
 
+  // A table of the spec: the first column names the row.
+  function table(t) {
+    const cells = (row) => row.map((v, i) => (i ? `<td data-label="${esc(t.columns[i])}">${esc(v)}</td>` : `<th scope="row">${esc(v)}</th>`)).join('');
+    return `<h3>${esc(t.title)}</h3>
+      <div class="bv-scroll"><table class="bv-table bv-table-text">
+        <thead><tr>${t.columns.map((c) => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead>
+        <tbody>${t.rows.map((r) => `<tr>${cells(r)}</tr>`).join('')}</tbody>
+      </table></div>${t.note ? `<p class="bv-dim">${esc(t.note)}</p>` : ''}`;
+  }
+
   function render(el, doc, onShow) {
     if (!doc) {
       el.innerHTML = '<p>The board spec lists no connectors.</p>';
@@ -52,6 +63,7 @@ Wiring.boardConnectors = (function () {
         ${groups.map((g) => `<tbody><tr class="bv-group"><th colspan="6" scope="rowgroup">${esc(g)}</th></tr>${doc.connectors.filter((c) => c.group === g).map(row).join('')}</tbody>`).join('')}
       </table></div>
       ${doc.functions.length ? `<h3>Functions on the board</h3><dl class="bv-functions">${doc.functions.map((f) => `<div><dt>${esc(f.title)}</dt><dd>${esc(f.text)}${f.refs.length ? ` <button type="button" class="bv-ref" data-bv-refs="${esc(f.refs.join(' '))}" title="Show on the board">${esc(f.refs.join(', '))}</button>` : ''}</dd></div>`).join('')}</dl>` : ''}
+      ${(doc.tables || []).map(table).join('')}
       ${doc.open.length ? `<h3>Open points</h3><ol class="bv-open">${doc.open.map((q) => `<li>${esc(q)}</li>`).join('')}</ol>` : ''}`;
     el.onclick = (e) => {
       const b = e.target.closest('[data-bv-refs]');

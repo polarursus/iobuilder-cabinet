@@ -2539,7 +2539,22 @@
 			(effects (font (size 1.27 1.27)) (justify left) (hide yes))
 		)
 	)
-	(no_connect (at 93.98 149.86) (uuid "5834a373-517f-5955-9deb-94aa95137863"))
+	(wire
+		(pts (xy 93.98 149.86) (xy 96.52 149.86))
+		(stroke (width 0) (type default))
+		(uuid "599ec022-299b-547d-8aa4-cfd005431a00")
+	)
+	(global_label "IN_CAM"
+		(shape passive)
+		(at 96.52 149.86 0)
+		(fields_autoplaced yes)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "a172b15e-a3dc-5312-bb6f-0ba5aae74d3e")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 96.52 149.86 0)
+			(effects (font (size 1.27 1.27)) (justify left) (hide yes))
+		)
+	)
 	(no_connect (at 93.98 152.4) (uuid "9de9c8ab-b86a-5889-9175-1d7fd48e7c2e"))
 	(wire
 		(pts (xy 93.98 154.94) (xy 96.52 154.94))
@@ -2606,22 +2621,7 @@
 		)
 	)
 	(no_connect (at 93.98 165.1) (uuid "2d28d53f-2388-59b3-9580-3bd558d500cc"))
-	(wire
-		(pts (xy 93.98 167.64) (xy 96.52 167.64))
-		(stroke (width 0) (type default))
-		(uuid "69c2e64b-9457-547a-96a7-861eda9e5a9a")
-	)
-	(global_label "IN_CAM"
-		(shape passive)
-		(at 96.52 167.64 0)
-		(fields_autoplaced yes)
-		(effects (font (size 1.27 1.27)) (justify left))
-		(uuid "20129b55-cf91-5d40-ac8c-13ee24e4c02f")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 96.52 167.64 0)
-			(effects (font (size 1.27 1.27)) (justify left) (hide yes))
-		)
-	)
+	(no_connect (at 93.98 167.64) (uuid "24cd3fa9-10bb-529c-874c-273ae2150ac7"))
 	(symbol
 		(lib_id "MCU_ST_STM32G0:STM32G0B1R_B-C-E_Tx")
 		(at 66.04 127 0)

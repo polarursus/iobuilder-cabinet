@@ -1,0 +1,2634 @@
+{
+ "schema": "iobuilder-board/1",
+ "designation": "SB1",
+ "title": "Digitize R MVP sensor board SB1",
+ "project": "lh-mvp",
+ "revision": "0.1",
+ "date": "2026-12-23",
+ "state": "draft: schematic and placement, not routed",
+ "units": "mm",
+ "frame": "origin bottom-left, y up, seen from the top",
+ "scope": "One sensor board for three places: -KF8 in the box, -KF6 in the tower body, -KF7 in the tower head. Temperature and humidity on the board, three NTC inputs, one port for a differential pressure sensor; everything over CAN to -KF2. The same board everywhere, the DIP switch sets the address and the bus termination. No safety function.",
+ "board": {
+  "outline": {
+   "type": "polygon",
+   "w": 90.0,
+   "h": 56.0,
+   "thickness": 1.6,
+   "corner_radius": 3.0,
+   "inner_radius": 1.0,
+   "points": [
+    [
+     0,
+     0
+    ],
+    [
+     90.0,
+     0
+    ],
+    [
+     90.0,
+     56.0
+    ],
+    [
+     0,
+     56.0
+    ]
+   ],
+   "cutouts": [],
+   "slots": [
+    {
+     "from": [
+      67.6,
+      44.3
+     ],
+     "to": [
+      67.6,
+      51.6
+     ],
+     "width": 1.0
+    },
+    {
+     "from": [
+      68.7,
+      52.7
+     ],
+     "to": [
+      75.3,
+      52.7
+     ],
+     "width": 1.0
+    },
+    {
+     "from": [
+      76.4,
+      51.6
+     ],
+     "to": [
+      76.4,
+      44.3
+     ],
+     "width": 1.0
+    }
+   ],
+   "slots_note": "milled on three sides of the T/RH sensor U5, so that the heat of the board reaches it only through the narrow side"
+  },
+  "mounting_holes": [
+   {
+    "id": "H1",
+    "xy": [
+     4.5,
+     4.5
+    ],
+    "drill": 3.2,
+    "plated": true,
+    "net": "CHASSIS_H1",
+    "role": "shield of the bus cable"
+   },
+   {
+    "id": "H2",
+    "xy": [
+     85.5,
+     4.5
+    ],
+    "drill": 3.2,
+    "plated": false
+   },
+   {
+    "id": "H3",
+    "xy": [
+     85.5,
+     51.5
+    ],
+    "drill": 3.2,
+    "plated": false
+   },
+   {
+    "id": "H4",
+    "xy": [
+     4.5,
+     51.5
+    ],
+    "drill": 3.2,
+    "plated": false
+   }
+  ],
+  "keepouts": []
+ },
+ "fabrication": {
+  "maker": "JLCPCB",
+  "layers": 4,
+  "thickness_mm": 1.6,
+  "material": "FR-4 TG155, UL 94 V-0",
+  "finish": "ENIG",
+  "copper": "outer 1 oz, inner 0.5 oz",
+  "stackup": [
+   "L1 parts and signals",
+   "L2 GND plane",
+   "L3 3V3_SYS plane",
+   "L4 signals, GND pour"
+  ],
+  "environment": "parts -40..+85 C or wider; conformal coating after test, keep U5, the connectors, the DIP switch and J5 out"
+ },
+ "connectors": [
+  {
+   "id": "X1",
+   "group": "signal",
+   "edge": "left",
+   "family": "TB381-GF",
+   "poles": 5,
+   "pitch_mm": 3.81,
+   "header": {
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGRM-3.81-5P",
+    "lcsc": "C441271",
+    "assembly": "tht_jlc",
+    "jlc_class": "expand",
+    "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
+    "offers": [
+     {
+      "source": "lcsc",
+      "order_no": "C441271",
+      "jlc_class": "expand",
+      "stock": 122,
+      "moq": 5,
+      "unit_price_usd": 0.2582,
+      "price_basis": "estimate from the price per pole of the size seen",
+      "checked": "2026-12-23"
+     }
+    ],
+    "second_source": "Degson 15EDGRM-3.81-05P-14-00A(H) (LCSC C507018)"
+   },
+   "mating_plug": {
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGKM-3.81-5P",
+    "lcsc": "C441121",
+    "jlc_class": "expand",
+    "kind": "pluggable screw terminal, screw flange (locks to the header)",
+    "wire": "up to 1.5 mm2; thin cores 0.14-0.34 mm2 with ferrules",
+    "offers": [
+     {
+      "source": "lcsc",
+      "order_no": "C441121",
+      "jlc_class": "expand",
+      "stock": 80,
+      "moq": 5,
+      "unit_price_usd": 0.5895,
+      "price_basis": "estimate from the price per pole of the size seen",
+      "checked": "2026-12-23"
+     }
+    ],
+    "second_source": "Degson 15EDGKM-3.81-05P-14-1000A(H) (LCSC C506998)"
+   },
+   "rating": "8 A / 300 V (LCSC data); -40..+105 C; IEC rating and approvals to read from the maker's drawing",
+   "position": {
+    "face_centre_xy": [
+     0.0,
+     31.92
+    ],
+    "body": {
+     "x": 0.0,
+     "y": 17.2,
+     "w": 9.2,
+     "h": 29.44
+    }
+   },
+   "orientation": {
+    "facing": "left",
+    "rotation_deg": 270
+   },
+   "height_mm": {
+    "header_above_board": 7.24,
+    "header_depth": 9.2,
+    "plug_depth": 15.6,
+    "note": "Degson drawings"
+   },
+   "branch": null,
+   "function": "CAN bus and 24 V in",
+   "short_label": "CAN IN",
+   "silk_label": "CAN IN",
+   "pins": [
+    {
+     "pin": 1,
+     "net": "+24V",
+     "kind": "power",
+     "max_current_a": 0.5,
+     "note": "switched and fused on -KF2 (U21 ch0, F05 PTC 0.5 A); joined through to the other bus connector",
+     "signal": "+24 V"
+    },
+    {
+     "pin": 2,
+     "net": "GND",
+     "kind": "power",
+     "max_current_a": 0.5,
+     "note": "supply return and CAN common",
+     "signal": "GND"
+    },
+    {
+     "pin": 3,
+     "net": "CAN_L",
+     "kind": "signal",
+     "max_current_a": 0.005,
+     "note": "",
+     "signal": "CAN_L"
+    },
+    {
+     "pin": 4,
+     "net": "CAN_H",
+     "kind": "signal",
+     "max_current_a": 0.005,
+     "note": "",
+     "signal": "CAN_H"
+    },
+    {
+     "pin": 5,
+     "net": "CHASSIS_H1",
+     "kind": "signal",
+     "max_current_a": 0.0,
+     "note": "joined through; to the plated hole H1, 4.7 nF to GND",
+     "signal": "Shield"
+    }
+   ],
+   "page_group": "Bus and supply",
+   "status": "used",
+   "use": "Bus cable from -KF2 or from the board before: CAN and 24 V"
+  },
+  {
+   "id": "X2",
+   "group": "signal",
+   "edge": "right",
+   "family": "TB381-GF",
+   "poles": 5,
+   "pitch_mm": 3.81,
+   "header": {
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGRM-3.81-5P",
+    "lcsc": "C441271",
+    "assembly": "tht_jlc",
+    "jlc_class": "expand",
+    "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
+    "offers": [
+     {
+      "source": "lcsc",
+      "order_no": "C441271",
+      "jlc_class": "expand",
+      "stock": 122,
+      "moq": 5,
+      "unit_price_usd": 0.2582,
+      "price_basis": "estimate from the price per pole of the size seen",
+      "checked": "2026-12-23"
+     }
+    ],
+    "second_source": "Degson 15EDGRM-3.81-05P-14-00A(H) (LCSC C507018)"
+   },
+   "mating_plug": {
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGKM-3.81-5P",
+    "lcsc": "C441121",
+    "jlc_class": "expand",
+    "kind": "pluggable screw terminal, screw flange (locks to the header)",
+    "wire": "up to 1.5 mm2; thin cores 0.14-0.34 mm2 with ferrules",
+    "offers": [
+     {
+      "source": "lcsc",
+      "order_no": "C441121",
+      "jlc_class": "expand",
+      "stock": 80,
+      "moq": 5,
+      "unit_price_usd": 0.5895,
+      "price_basis": "estimate from the price per pole of the size seen",
+      "checked": "2026-12-23"
+     }
+    ],
+    "second_source": "Degson 15EDGKM-3.81-05P-14-1000A(H) (LCSC C506998)"
+   },
+   "rating": "8 A / 300 V (LCSC data); -40..+105 C; IEC rating and approvals to read from the maker's drawing",
+   "position": {
+    "face_centre_xy": [
+     90.0,
+     31.92
+    ],
+    "body": {
+     "x": 80.8,
+     "y": 17.2,
+     "w": 9.2,
+     "h": 29.44
+    }
+   },
+   "orientation": {
+    "facing": "right",
+    "rotation_deg": 90
+   },
+   "height_mm": {
+    "header_above_board": 7.24,
+    "header_depth": 9.2,
+    "plug_depth": 15.6,
+    "note": "Degson drawings"
+   },
+   "branch": null,
+   "function": "CAN bus and 24 V out to the next sensor board",
+   "short_label": "CAN OUT",
+   "silk_label": "CAN OUT",
+   "pins": [
+    {
+     "pin": 1,
+     "net": "+24V",
+     "kind": "power",
+     "max_current_a": 0.5,
+     "note": "switched and fused on -KF2 (U21 ch0, F05 PTC 0.5 A); joined through to the other bus connector",
+     "signal": "+24 V"
+    },
+    {
+     "pin": 2,
+     "net": "GND",
+     "kind": "power",
+     "max_current_a": 0.5,
+     "note": "supply return and CAN common",
+     "signal": "GND"
+    },
+    {
+     "pin": 3,
+     "net": "CAN_L",
+     "kind": "signal",
+     "max_current_a": 0.005,
+     "note": "",
+     "signal": "CAN_L"
+    },
+    {
+     "pin": 4,
+     "net": "CAN_H",
+     "kind": "signal",
+     "max_current_a": 0.005,
+     "note": "",
+     "signal": "CAN_H"
+    },
+    {
+     "pin": 5,
+     "net": "CHASSIS_H1",
+     "kind": "signal",
+     "max_current_a": 0.0,
+     "note": "joined through; to the plated hole H1, 4.7 nF to GND",
+     "signal": "Shield"
+    }
+   ],
+   "page_group": "Bus and supply",
+   "status": "used",
+   "use": "Bus cable to the next sensor board; free on the last one (-KF7), which terminates the bus"
+  },
+  {
+   "id": "X3",
+   "group": "signal",
+   "edge": "bottom",
+   "family": "TB381-GF",
+   "poles": 6,
+   "pitch_mm": 3.81,
+   "header": {
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGRM-3.81-6P",
+    "lcsc": "C441272",
+    "assembly": "tht_jlc",
+    "jlc_class": "expand",
+    "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
+    "offers": [
+     {
+      "source": "lcsc",
+      "order_no": "C441272",
+      "jlc_class": "expand",
+      "stock": null,
+      "moq": 5,
+      "unit_price_usd": 0.3099,
+      "price_basis": "estimate from the price per pole of the size seen",
+      "checked": "2026-12-23"
+     }
+    ],
+    "second_source": "Degson 15EDGRM-3.81-06P"
+   },
+   "mating_plug": {
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGKM-3.81-6P",
+    "lcsc": "C441122",
+    "jlc_class": "expand",
+    "kind": "pluggable screw terminal, screw flange (locks to the header)",
+    "wire": "up to 1.5 mm2; thin cores 0.14-0.34 mm2 with ferrules",
+    "offers": [
+     {
+      "source": "lcsc",
+      "order_no": "C441122",
+      "jlc_class": "expand",
+      "stock": null,
+      "moq": 5,
+      "unit_price_usd": 0.7074,
+      "price_basis": "estimate from the price per pole of the size seen",
+      "checked": "2026-12-23"
+     }
+    ],
+    "second_source": "Degson 15EDGKM-3.81-06P"
+   },
+   "rating": "8 A / 300 V (LCSC data); -40..+105 C; IEC rating and approvals to read from the maker's drawing",
+   "position": {
+    "face_centre_xy": [
+     26.625,
+     0.0
+    ],
+    "body": {
+     "x": 10.0,
+     "y": 0.0,
+     "w": 33.25,
+     "h": 9.2
+    }
+   },
+   "orientation": {
+    "facing": "bottom",
+    "rotation_deg": 0
+   },
+   "height_mm": {
+    "header_above_board": 7.24,
+    "header_depth": 9.2,
+    "plug_depth": 15.6,
+    "note": "Degson drawings"
+   },
+   "branch": null,
+   "function": "three NTC 10k sensors",
+   "short_label": "NTC",
+   "silk_label": "NTC 1-3",
+   "page_group": "Sensors",
+   "status": "used",
+   "use": "Up to three NTC 10k temperature sensors: air, glass or part temperatures",
+   "pins": [
+    {
+     "pin": 1,
+     "net": "NTC1",
+     "kind": "signal",
+     "max_current_a": 0.005,
+     "note": "10k 0.1 % to VREF 2.5 V",
+     "signal": "NTC 1"
+    },
+    {
+     "pin": 2,
+     "net": "GND",
+     "kind": "signal",
+     "max_current_a": 0.005,
+     "note": "",
+     "signal": "GND"
+    },
+    {
+     "pin": 3,
+     "net": "NTC2",
+     "kind": "signal",
+     "max_current_a": 0.005,
+     "note": "10k 0.1 % to VREF 2.5 V",
+     "signal": "NTC 2"
+    },
+    {
+     "pin": 4,
+     "net": "GND",
+     "kind": "signal",
+     "max_current_a": 0.005,
+     "note": "",
+     "signal": "GND"
+    },
+    {
+     "pin": 5,
+     "net": "NTC3",
+     "kind": "signal",
+     "max_current_a": 0.005,
+     "note": "10k 0.1 % to VREF 2.5 V",
+     "signal": "NTC 3"
+    },
+    {
+     "pin": 6,
+     "net": "GND",
+     "kind": "signal",
+     "max_current_a": 0.005,
+     "note": "",
+     "signal": "GND"
+    }
+   ]
+  },
+  {
+   "id": "X4",
+   "group": "signal",
+   "edge": "bottom",
+   "family": "TB381-GF",
+   "poles": 4,
+   "pitch_mm": 3.81,
+   "header": {
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGRM-3.81-4P",
+    "lcsc": "C441270",
+    "assembly": "tht_jlc",
+    "jlc_class": "expand",
+    "kind": "right-angle pluggable header, closed, threaded flange for the plug screws",
+    "offers": [
+     {
+      "source": "lcsc",
+      "order_no": "C441270",
+      "jlc_class": "expand",
+      "stock": 427,
+      "moq": 5,
+      "unit_price_usd": 0.2066,
+      "price_basis": "search snapshot 2026-12-23",
+      "checked": "2026-12-23"
+     }
+    ],
+    "second_source": "Degson 15EDGRM-3.81-04P-14-00A(H) (LCSC C507017)"
+   },
+   "mating_plug": {
+    "mfr": "Cixi Kefa",
+    "mpn": "KF2EDGKM-3.81-4P",
+    "lcsc": "C441120",
+    "jlc_class": "expand",
+    "kind": "pluggable screw terminal, screw flange (locks to the header)",
+    "wire": "up to 1.5 mm2; thin cores 0.14-0.34 mm2 with ferrules",
+    "offers": [
+     {
+      "source": "lcsc",
+      "order_no": "C441120",
+      "jlc_class": "expand",
+      "stock": 490,
+      "moq": 5,
+      "unit_price_usd": 0.4716,
+      "price_basis": "search snapshot 2026-12-23",
+      "checked": "2026-12-23"
+     }
+    ],
+    "second_source": "Degson 15EDGKM-3.81-04P-14-1000A(H) (LCSC C506997)"
+   },
+   "rating": "8 A / 300 V (LCSC data); -40..+105 C; IEC rating and approvals to read from the maker's drawing",
+   "position": {
+    "face_centre_xy": [
+     58.815,
+     0.0
+    ],
+    "body": {
+     "x": 46.0,
+     "y": 0.0,
+     "w": 25.63,
+     "h": 9.2
+    }
+   },
+   "orientation": {
+    "facing": "bottom",
+    "rotation_deg": 0
+   },
+   "height_mm": {
+    "header_above_board": 7.24,
+    "header_depth": 9.2,
+    "plug_depth": 15.6,
+    "note": "Degson drawings"
+   },
+   "branch": null,
+   "function": "I2C port for a differential pressure sensor",
+   "short_label": "I2C",
+   "silk_label": "I2C",
+   "page_group": "Sensors",
+   "status": "optional",
+   "use": "Differential pressure sensor (Sensirion SDP8xx) or another 3.3 V I2C sensor, up to about 1 m of cable",
+   "pins": [
+    {
+     "pin": 1,
+     "net": "3V3_EXT",
+     "kind": "power",
+     "max_current_a": 0.05,
+     "note": "switched by the MCU (Q1), off after reset",
+     "signal": "+3.3 V"
+    },
+    {
+     "pin": 2,
+     "net": "GND",
+     "kind": "power",
+     "max_current_a": 0.05,
+     "note": "",
+     "signal": "GND"
+    },
+    {
+     "pin": 3,
+     "net": "I2C_SDA",
+     "kind": "signal",
+     "max_current_a": 0.005,
+     "note": "33 ohm, 2.2k to 3V3_EXT, SRV05-4",
+     "signal": "SDA"
+    },
+    {
+     "pin": 4,
+     "net": "I2C_SCL",
+     "kind": "signal",
+     "max_current_a": 0.005,
+     "note": "33 ohm, 2.2k to 3V3_EXT, SRV05-4",
+     "signal": "SCL"
+    }
+   ]
+  }
+ ],
+ "service_connectors": [
+  {
+   "id": "J5",
+   "silk_label": "SWD",
+   "page_group": "Service",
+   "status": "service",
+   "use": "First programming and debugging on the bench (SWD, 10-pin); later updates come over CAN",
+   "poles": 10,
+   "pins": [],
+   "rating": ""
+  }
+ ],
+ "page_groups": [
+  "Bus and supply",
+  "Sensors",
+  "Service"
+ ],
+ "branches": [],
+ "placements": [
+  {
+   "ref": "KF8",
+   "address": 1,
+   "switches": "1 OFF, 2 OFF, 3 OFF, 4 OFF",
+   "where": "electrical box",
+   "sensors": "T/RH of the box on the board; NTC1 box hot zone (-BT6), NTC2 climate unit outlet (-BT7)"
+  },
+  {
+   "ref": "KF6",
+   "address": 2,
+   "switches": "1 ON, 2 OFF, 3 OFF, 4 OFF",
+   "where": "tower body",
+   "sensors": "T/RH of the tower body on the board; NTC1 motor (-BT8)"
+  },
+  {
+   "ref": "KF7",
+   "address": 3,
+   "switches": "1 OFF, 2 ON, 3 ON, 4 ON",
+   "where": "tower head, end of the bus",
+   "sensors": "T/RH of the head on the board; NTC1 to NTC3 as -BT9 to -BT11 in the drawing"
+  }
+ ],
+ "board_functions": [
+  {
+   "title": "Temperature and humidity",
+   "text": "Sensirion SHT40 on a tongue cut free on three sides, far from the supply, so it reads the air and not the board.",
+   "refs": [
+    "U5"
+   ]
+  },
+  {
+   "title": "Three temperature inputs",
+   "text": "NTC 10k sensors on cables, measured against a 0.1 % resistor.",
+   "refs": [
+    "X3"
+   ]
+  },
+  {
+   "title": "Pressure sensor port",
+   "text": "I2C with its own switched 3.3 V: the controller can restart a hung sensor, and a short on this cable does not keep the board down.",
+   "refs": [
+    "X4",
+    "Q1"
+   ]
+  },
+  {
+   "title": "CAN",
+   "text": "Bus and 24 V go through from CAN IN to CAN OUT, so the three boards hang on one cable. The last board ends the bus with its DIP switches 3 and 4.",
+   "refs": [
+    "U6",
+    "X1",
+    "X2",
+    "SW1"
+   ]
+  },
+  {
+   "title": "Address",
+   "text": "DIP switches 1 and 2: both off = box, 1 on = tower body, 2 on = head. All three boards are the same.",
+   "refs": [
+    "SW1"
+   ]
+  },
+  {
+   "title": "Supply",
+   "text": "24 V from the bus cable through a reverse polarity diode to 5 V and 3.3 V. The control board can switch the sensor supply off and on, which restarts all three boards.",
+   "refs": [
+    "D1",
+    "D3",
+    "U3",
+    "U4"
+   ]
+  },
+  {
+   "title": "Controller",
+   "text": "STM32G0B1, the same family as on the control board; signed firmware updates over CAN.",
+   "refs": [
+    "U1"
+   ]
+  }
+ ],
+ "can_bus": {
+  "standard": "classic CAN 11-bit, 125 or 250 kbit/s",
+  "supply": "24 V from -KF2 X49 (F05 PTC 0.5 A for all three boards)",
+  "termination": "-KF2 at one end, DIP switches 3 and 4 ON on -KF7 at the other: 60 + 60 ohm with 4.7 nF",
+  "load_estimate_w": {
+   "typ": 0.4,
+   "max": 0.6,
+   "basis": "ESTIMATE from the parts: controller, transceiver, sensor, 5 V stage"
+  }
+ },
+ "unverified": [
+  "Kefa KF2EDGRM / KF2EDGKM: the drawing of the flanged parts was not read (as on -KF2): pads, drill and flange against the footprints kf2:Degson_* before routing.",
+  "SHT40-AD1B-R2 (C2909890) has no filter membrane; the version with a membrane (SHT40-AD1F-R2) was not found at LCSC on 2026-12-23. The DIP switches carry the bus current of the termination only (about 17 mA); a 24 V fault on a bus core would overload the termination resistors.",
+  "Prices and stock are search snapshots of 2026-12-23."
+ ],
+ "open_questions": [
+  "The places of -KF6 and -KF7 in the tower and of -KF8 in the box are not drawn in the 3D view yet.",
+  "The boards need a cover in the tower: dust and condensation; the sensor tongue must stay in the air stream.",
+  "Which pressure sensors are fitted and on which board (SDP810-125Pa and SDP811-500Pa have different addresses, so both can share one port)."
+ ],
+ "revision_notes": [
+  "Rev 0.1 (user 2026-12-23: three sensor boards, one in the box, one in the tower body, one in the head): first draft, placed, not routed."
+ ],
+ "parts": [
+  {
+   "refs": "X1,X2",
+   "qty_per_board": 2,
+   "mpn": "KF2EDGRM-3.81-5P",
+   "value": "X1 CAN IN",
+   "footprint": "Degson_15EDGRM-3.81_1x05_P3.81mm_Horizontal",
+   "lcsc": "C441271",
+   "jlc_class": "extended",
+   "jlc_stock": 122,
+   "moq": 5,
+   "unit_price_usd_qty1": 0.2582,
+   "checked": "2026-12-23",
+   "price_basis": "estimate from the price per pole of the size seen"
+  },
+  {
+   "refs": "D1",
+   "qty_per_board": 1,
+   "mpn": "SMBJ33CA",
+   "value": "SMBJ33CA",
+   "footprint": "D_SMB",
+   "lcsc": "C83325",
+   "jlc_class": "extended",
+   "jlc_stock": 24178,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.148,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "C101,C207,C208",
+   "qty_per_board": 3,
+   "mpn": "GRM32ER71H106KA12L",
+   "value": "10uF 50V",
+   "footprint": "C_1210_3225Metric",
+   "lcsc": "C77102",
+   "jlc_class": "extended",
+   "jlc_stock": 79587,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.3802,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "C102,C106",
+   "qty_per_board": 2,
+   "mpn": "CC1206KKX7RCBB472",
+   "value": "4.7nF 1kV",
+   "footprint": "C_1206_3216Metric",
+   "lcsc": "C107198",
+   "jlc_class": "extended",
+   "jlc_stock": 72079,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0321,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "U6",
+   "qty_per_board": 1,
+   "mpn": "TJA1051T/3/1J",
+   "value": "TJA1051T/3",
+   "footprint": "SOIC-8_3.9x4.9mm_P1.27mm",
+   "lcsc": "C38695",
+   "jlc_class": "extended",
+   "jlc_stock": 20000,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.55,
+   "checked": "2026-12-23"
+  },
+  {
+   "refs": "C103,C105,C203,C302,C303,C305,C308,C309,C401,C402,C403,C404,C405",
+   "qty_per_board": 13,
+   "mpn": "CC0603KRX7R9BB104",
+   "value": "100nF 50V",
+   "footprint": "C_0603_1608Metric",
+   "lcsc": "C14663",
+   "jlc_class": "basic",
+   "jlc_stock": 52088733,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0055,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "C104,C301",
+   "qty_per_board": 2,
+   "mpn": "CL21A475KAQNNNE",
+   "value": "4.7uF 25V",
+   "footprint": "C_0805_2012Metric",
+   "lcsc": "C1779",
+   "jlc_class": "basic",
+   "jlc_stock": 2680837,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0342,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "L6",
+   "qty_per_board": 1,
+   "mpn": "ACT45B-510-2P-TL003",
+   "value": "ACT45B-510-2P",
+   "footprint": "L_CommonModeChoke_TDK_ACT45B",
+   "lcsc": "C76584",
+   "jlc_class": "extended",
+   "jlc_stock": 100000,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.32,
+   "checked": "2026-12-23"
+  },
+  {
+   "refs": "D2",
+   "qty_per_board": 1,
+   "mpn": "NUP2105LT1G",
+   "value": "NUP2105L",
+   "footprint": "SOT-23",
+   "lcsc": "C2976509"
+  },
+  {
+   "refs": "SW1",
+   "qty_per_board": 1,
+   "mpn": "DSHP04TSGET",
+   "value": "DSHP04TSGET",
+   "footprint": "SW_DIP_SPSTx04_Slide_KingTek_DSHP04TS_W7.62mm_P1.27mm",
+   "lcsc": "C40736",
+   "jlc_class": "extended",
+   "jlc_stock": 23034,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.5449,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "R101,R102,R103,R104",
+   "qty_per_board": 4,
+   "mpn": "1206W4F1200T5E",
+   "value": "120",
+   "footprint": "R_1206_3216Metric",
+   "lcsc": "C17909",
+   "jlc_class": "basic",
+   "jlc_stock": 678506,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0045,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "D3",
+   "qty_per_board": 1,
+   "mpn": "SS210",
+   "value": "SS210",
+   "footprint": "D_SMA",
+   "lcsc": "C14996",
+   "jlc_class": "basic",
+   "jlc_stock": 950356,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0315,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "C201,C202,C209,C210,C304",
+   "qty_per_board": 5,
+   "mpn": "CL31B105KBHNNNE",
+   "value": "1uF 50V",
+   "footprint": "C_1206_3216Metric",
+   "lcsc": "C1848",
+   "jlc_class": "basic",
+   "jlc_stock": 738252,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0506,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "U3",
+   "qty_per_board": 1,
+   "mpn": "LM5163DDAR",
+   "value": "LM5163DDAR",
+   "footprint": "HSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.1mm",
+   "lcsc": "C2873264",
+   "jlc_class": "extended",
+   "jlc_stock": 5264,
+   "moq": 1,
+   "unit_price_usd_qty1": 2.2729,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "R201,R206,R303,R409",
+   "qty_per_board": 4,
+   "mpn": "0603WAF1003T5E",
+   "value": "100k",
+   "footprint": "R_0603_1608Metric",
+   "lcsc": "C25803",
+   "jlc_class": "basic",
+   "jlc_stock": 13000982,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0026,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "R202",
+   "qty_per_board": 1,
+   "mpn": "0603WAF2002T5E",
+   "value": "20k",
+   "footprint": "R_0603_1608Metric",
+   "lcsc": "C4184",
+   "jlc_class": "basic",
+   "jlc_stock": 4706859,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0018,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "R203",
+   "qty_per_board": 1,
+   "mpn": "0603WAF3002T5E",
+   "value": "30k",
+   "footprint": "R_0603_1608Metric",
+   "lcsc": "C22984",
+   "jlc_class": "basic",
+   "jlc_stock": 1768904,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0021,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "C204",
+   "qty_per_board": 1,
+   "mpn": "CC0603KRX7R9BB222",
+   "value": "2.2nF 50V",
+   "footprint": "C_0603_1608Metric",
+   "lcsc": "C1604",
+   "jlc_class": "basic",
+   "jlc_stock": 879605,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0109,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "L1",
+   "qty_per_board": 1,
+   "mpn": "FNR5040S470MT",
+   "value": "47uH",
+   "footprint": "L_Changjiang_FNR5040S",
+   "lcsc": "C167974",
+   "jlc_class": "extended",
+   "jlc_stock": 58327,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0617,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "R204",
+   "qty_per_board": 1,
+   "mpn": "0603WAF3302T5E",
+   "value": "33k",
+   "footprint": "R_0603_1608Metric",
+   "lcsc": "C4216",
+   "jlc_class": "basic",
+   "jlc_stock": 2700786,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0021,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "R205,R207,R301,R304,R401,R402",
+   "qty_per_board": 6,
+   "mpn": "0603WAF1002T5E",
+   "value": "10k",
+   "footprint": "R_0603_1608Metric",
+   "lcsc": "C25804",
+   "jlc_class": "basic",
+   "jlc_stock": 42104515,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0017,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "C205",
+   "qty_per_board": 1,
+   "mpn": "CC0603KRX7R9BB332",
+   "value": "3.3nF 50V",
+   "footprint": "C_0603_1608Metric",
+   "lcsc": "C107088",
+   "jlc_class": "extended",
+   "jlc_stock": 294975,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0031,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "C206",
+   "qty_per_board": 1,
+   "mpn": "CC0603KRX7R9BB102",
+   "value": "1nF 50V",
+   "footprint": "C_0603_1608Metric",
+   "lcsc": "C1588",
+   "jlc_class": "basic",
+   "jlc_stock": 5132629,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0063,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "U4",
+   "qty_per_board": 1,
+   "mpn": "XC6206P332MR-G",
+   "value": "XC6206P332MR-G",
+   "footprint": "SOT-23-3",
+   "lcsc": "C5446",
+   "jlc_class": "basic",
+   "jlc_stock": 474273,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.1357,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "R208,R404,R406,R408",
+   "qty_per_board": 4,
+   "mpn": "0603WAF1001T5E",
+   "value": "1k",
+   "footprint": "R_0603_1608Metric",
+   "lcsc": "C21190",
+   "jlc_class": "basic",
+   "jlc_stock": 39618543,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0016,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "LED1,LED19,LED20",
+   "qty_per_board": 3,
+   "mpn": "KT-0603G",
+   "value": "green",
+   "footprint": "LED_0603_1608Metric",
+   "lcsc": "C12624",
+   "jlc_class": "extended",
+   "jlc_stock": 193956,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0119,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "R209,R302",
+   "qty_per_board": 2,
+   "mpn": "0603WAF3300T5E",
+   "value": "330",
+   "footprint": "R_0603_1608Metric",
+   "lcsc": "C23138",
+   "jlc_class": "basic",
+   "jlc_stock": 2471744,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0015,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "U1",
+   "qty_per_board": 1,
+   "mpn": "STM32G0B1CBT6",
+   "value": "STM32G0B1CBT6",
+   "footprint": "LQFP-48_7x7mm_P0.5mm",
+   "lcsc": "C2847904",
+   "unit_price_usd_qty1": 2.0,
+   "checked": "2026-12-23",
+   "jlc_stock": 1410,
+   "price_basis": "upper end of the prices seen, 1.20 to 2.00 USD"
+  },
+  {
+   "refs": "Y1",
+   "qty_per_board": 1,
+   "mpn": "X322516MLB4SI",
+   "value": "16MHz",
+   "footprint": "Crystal_SMD_3225-4Pin_3.2x2.5mm",
+   "lcsc": "C13738",
+   "jlc_class": "basic",
+   "jlc_stock": 83076,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0624,
+   "checked": "2026-12-23"
+  },
+  {
+   "refs": "C306,C307",
+   "qty_per_board": 2,
+   "mpn": "CL10C100JB8NNNC",
+   "value": "10pF 50V",
+   "footprint": "C_0603_1608Metric",
+   "lcsc": "C1634",
+   "jlc_class": "basic",
+   "jlc_stock": 39400,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.0059,
+   "checked": "2026-12-23"
+  },
+  {
+   "refs": "J5",
+   "qty_per_board": 1,
+   "mpn": "1.27-2*5PLTM",
+   "value": "SWD",
+   "footprint": "PinHeader_2x05_P1.27mm_Vertical_SMD",
+   "lcsc": "C59983",
+   "jlc_class": "extended",
+   "jlc_stock": 3035,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.2229,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "U5",
+   "qty_per_board": 1,
+   "mpn": "SHT40-AD1B-R2",
+   "value": "SHT40-AD1B-R2",
+   "footprint": "Sensirion_DFN-4_1.5x1.5mm_P0.8mm_SHT4x_NoCentralPad",
+   "lcsc": "C2909890",
+   "unit_price_usd_qty1": 1.7171,
+   "checked": "2026-12-23",
+   "jlc_stock": 739
+  },
+  {
+   "refs": "R403,R405,R407",
+   "qty_per_board": 3,
+   "mpn": "RT0603BRD0710KL",
+   "value": "10k 0.1%",
+   "footprint": "R_0603_1608Metric",
+   "lcsc": "C95204"
+  },
+  {
+   "refs": "D4,D5,D6",
+   "qty_per_board": 3,
+   "mpn": "BAT54S,215",
+   "value": "BAT54S",
+   "footprint": "SOT-23",
+   "lcsc": "C47546",
+   "jlc_class": "extended",
+   "jlc_stock": 427006,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.02,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "X3",
+   "qty_per_board": 1,
+   "mpn": "KF2EDGRM-3.81-6P",
+   "value": "X3 NTC",
+   "footprint": "Degson_15EDGRM-3.81_1x06_P3.81mm_Horizontal",
+   "lcsc": "C441272",
+   "unit_price_usd_qty1": 0.3099,
+   "checked": "2026-12-23",
+   "price_basis": "estimate from the price per pole of the size seen"
+  },
+  {
+   "refs": "U7,U8",
+   "qty_per_board": 2,
+   "mpn": "SRV05-4",
+   "value": "SRV05-4",
+   "footprint": "SOT-23-6",
+   "lcsc": "C85364",
+   "jlc_class": "extended",
+   "jlc_stock": 53710,
+   "moq": 1,
+   "unit_price_usd_qty1": 0.236,
+   "checked": "2026-11-23"
+  },
+  {
+   "refs": "Q1",
+   "qty_per_board": 1,
+   "mpn": "AO3401A",
+   "value": "AO3401A",
+   "footprint": "SOT-23",
+   "lcsc": "C15127"
+  },
+  {
+   "refs": "R410,R412",
+   "qty_per_board": 2,
+   "mpn": "0603WAF2201T5E",
+   "value": "2.2k",
+   "footprint": "R_0603_1608Metric",
+   "lcsc": "C4190"
+  },
+  {
+   "refs": "R411,R413",
+   "qty_per_board": 2,
+   "mpn": "0603WAF330JT5E",
+   "value": "33",
+   "footprint": "R_0603_1608Metric",
+   "lcsc": "C23140"
+  },
+  {
+   "refs": "X4",
+   "qty_per_board": 1,
+   "mpn": "KF2EDGRM-3.81-4P",
+   "value": "X4 I2C",
+   "footprint": "Degson_15EDGRM-3.81_1x04_P3.81mm_Horizontal",
+   "lcsc": "C441270",
+   "jlc_class": "extended",
+   "jlc_stock": 427,
+   "moq": 5,
+   "unit_price_usd_qty1": 0.2066,
+   "checked": "2026-12-23",
+   "price_basis": "search snapshot 2026-12-23"
+  }
+ ],
+ "cost_summary": {
+  "date": "2026-12-23",
+  "basis": "JLC unit price at quantity 1 per part, search snapshots of 2026-12-23 for U1, U5 and the headers, -KF2 prices for the rest; without the parts listed as unpriced, the mating plugs, PCB, assembly and setup fees",
+  "board_parts_usd_qty1": 11.35,
+  "parts_without_price": [
+   "D2",
+   "R403,R405,R407",
+   "Q1",
+   "R410,R412",
+   "R411,R413"
+  ]
+ },
+ "nets": [
+  {
+   "net": "+24V",
+   "class": "PWR_IN",
+   "pins": 6,
+   "sheets": [
+    "Bus cable: 24 V and CAN, through from X1 to X2",
+    "Logic supply 5 V and 3.3 V",
+    "Controller STM32G0B1CBT6"
+   ],
+   "connects": [
+    "X1.1",
+    "X2.1",
+    "D1.1",
+    "C101.1",
+    "D3.2",
+    "R303.1"
+   ],
+   "description": "24 V of the bus cable, joined through from X1 to X2"
+  },
+  {
+   "net": "3V3_EXT",
+   "class": "Default",
+   "pins": 6,
+   "sheets": [
+    "Sensors: SHT40, three NTC inputs, I2C port"
+   ],
+   "connects": [
+    "Q1.3",
+    "C405.1",
+    "R410.2",
+    "R412.2",
+    "X4.1",
+    "U8.5"
+   ],
+   "description": "3.3 V of the pressure sensor port X4, switched by Q1, off after reset"
+  },
+  {
+   "net": "3V3_SYS",
+   "class": "SUPPLY",
+   "pins": 23,
+   "sheets": [
+    "Bus cable: 24 V and CAN, through from X1 to X2",
+    "Logic supply 5 V and 3.3 V",
+    "Controller STM32G0B1CBT6",
+    "Sensors: SHT40, three NTC inputs, I2C port"
+   ],
+   "connects": [
+    "U6.5",
+    "C105.1",
+    "U4.2",
+    "C210.1",
+    "R209.1",
+    "TP5.1",
+    "U1.4",
+    "U1.6",
+    "C301.1",
+    "C302.1",
+    "C303.1",
+    "J5.1",
+    "... 11 more"
+   ],
+   "description": "XC6206 output: controller, SHT40"
+  },
+  {
+   "net": "5V_SYS",
+   "class": "SUPPLY",
+   "pins": 13,
+   "sheets": [
+    "Bus cable: 24 V and CAN, through from X1 to X2",
+    "Logic supply 5 V and 3.3 V"
+   ],
+   "connects": [
+    "U6.3",
+    "C103.1",
+    "C104.1",
+    "L1.2",
+    "R204.1",
+    "C205.2",
+    "C207.1",
+    "C208.1",
+    "R207.2",
+    "U4.3",
+    "C209.1",
+    "R208.1",
+    "... 1 more"
+   ],
+   "description": "LM5163 output: CAN transceiver, LDO U4"
+  },
+  {
+   "net": "ADDR1",
+   "class": "Default",
+   "pins": 2,
+   "sheets": [
+    "Bus cable: 24 V and CAN, through from X1 to X2",
+    "Controller STM32G0B1CBT6"
+   ],
+   "connects": [
+    "SW1.8",
+    "U1.30"
+   ]
+  },
+  {
+   "net": "ADDR2",
+   "class": "Default",
+   "pins": 2,
+   "sheets": [
+    "Bus cable: 24 V and CAN, through from X1 to X2",
+    "Controller STM32G0B1CBT6"
+   ],
+   "connects": [
+    "SW1.7",
+    "U1.31"
+   ]
+  },
+  {
+   "net": "CAN_H",
+   "class": "Default",
+   "pins": 5,
+   "sheets": [
+    "Bus cable: 24 V and CAN, through from X1 to X2"
+   ],
+   "connects": [
+    "X1.4",
+    "X2.4",
+    "L6.4",
+    "D2.2",
+    "SW1.3"
+   ]
+  },
+  {
+   "net": "CAN_H_U",
+   "class": "Default",
+   "pins": 2,
+   "sheets": [
+    "Bus cable: 24 V and CAN, through from X1 to X2"
+   ],
+   "connects": [
+    "U6.7",
+    "L6.1"
+   ]
+  },
+  {
+   "net": "CAN_L",
+   "class": "Default",
+   "pins": 5,
+   "sheets": [
+    "Bus cable: 24 V and CAN, through from X1 to X2"
+   ],
+   "connects": [
+    "X1.3",
+    "X2.3",
+    "L6.3",
+    "D2.1",
+    "SW1.4"
+   ]
+  },
+  {
+   "net": "CAN_L_U",
+   "class": "Default",
+   "pins": 2,
+   "sheets": [
+    "Bus cable: 24 V and CAN, through from X1 to X2"
+   ],
+   "connects": [
+    "U6.6",
+    "L6.2"
+   ]
+  },
+  {
+   "net": "CAN_RXD",
+   "class": "LOGIC",
+   "pins": 2,
+   "sheets": [
+    "Bus cable: 24 V and CAN, through from X1 to X2",
+    "Controller STM32G0B1CBT6"
+   ],
+   "connects": [
+    "U6.4",
+    "U1.24"
+   ]
+  },
+  {
+   "net": "CAN_SPLIT",
+   "class": "Default",
+   "pins": 5,
+   "sheets": [
+    "Bus cable: 24 V and CAN, through from X1 to X2"
+   ],
+   "connects": [
+    "R101.2",
+    "R102.2",
+    "R103.2",
+    "R104.2",
+    "C106.1"
+   ]
+  },
+  {
+   "net": "CAN_TH",
+   "class": "Default",
+   "pins": 3,
+   "sheets": [
+    "Bus cable: 24 V and CAN, through from X1 to X2"
+   ],
+   "connects": [
+    "SW1.6",
+    "R101.1",
+    "R102.1"
+   ]
+  },
+  {
+   "net": "CAN_TL",
+   "class": "Default",
+   "pins": 3,
+   "sheets": [
+    "Bus cable: 24 V and CAN, through from X1 to X2"
+   ],
+   "connects": [
+    "SW1.5",
+    "R103.1",
+    "R104.1"
+   ]
+  },
+  {
+   "net": "CAN_TXD",
+   "class": "LOGIC",
+   "pins": 2,
+   "sheets": [
+    "Bus cable: 24 V and CAN, through from X1 to X2",
+    "Controller STM32G0B1CBT6"
+   ],
+   "connects": [
+    "U6.1",
+    "U1.25"
+   ]
+  },
+  {
+   "net": "CHASSIS_H1",
+   "class": "Default",
+   "pins": 4,
+   "sheets": [
+    "Bus cable: 24 V and CAN, through from X1 to X2",
+    "Mechanical: mounting holes, fiducials"
+   ],
+   "connects": [
+    "X1.5",
+    "X2.5",
+    "C102.1",
+    "H1.1"
+   ],
+   "description": "shield of the bus cable, joined through; plated hole H1, 4.7 nF 1 kV to GND"
+  },
+  {
+   "net": "GND",
+   "class": "SUPPLY",
+   "pins": 62,
+   "sheets": [
+    "Bus cable: 24 V and CAN, through from X1 to X2",
+    "Logic supply 5 V and 3.3 V",
+    "Controller STM32G0B1CBT6",
+    "Sensors: SHT40, three NTC inputs, I2C port"
+   ],
+   "connects": [
+    "X1.2",
+    "X2.2",
+    "D1.2",
+    "C101.2",
+    "C102.2",
+    "U6.2",
+    "U6.8",
+    "C103.2",
+    "C104.2",
+    "C105.2",
+    "D2.3",
+    "SW1.1",
+    "... 50 more"
+   ],
+   "description": "single PELV 0 V of the bus cable and the logic"
+  },
+  {
+   "net": "I2C_PWR_N",
+   "class": "LOGIC",
+   "pins": 3,
+   "sheets": [
+    "Controller STM32G0B1CBT6",
+    "Sensors: SHT40, three NTC inputs, I2C port"
+   ],
+   "connects": [
+    "U1.44",
+    "Q1.1",
+    "R409.1"
+   ]
+  },
+  {
+   "net": "I2C_SCL",
+   "class": "LOGIC",
+   "pins": 3,
+   "sheets": [
+    "Sensors: SHT40, three NTC inputs, I2C port"
+   ],
+   "connects": [
+    "R413.2",
+    "X4.4",
+    "U8.3"
+   ]
+  },
+  {
+   "net": "I2C_SCL_M",
+   "class": "LOGIC",
+   "pins": 3,
+   "sheets": [
+    "Controller STM32G0B1CBT6",
+    "Sensors: SHT40, three NTC inputs, I2C port"
+   ],
+   "connects": [
+    "U1.42",
+    "R412.1",
+    "R413.1"
+   ]
+  },
+  {
+   "net": "I2C_SDA",
+   "class": "LOGIC",
+   "pins": 3,
+   "sheets": [
+    "Sensors: SHT40, three NTC inputs, I2C port"
+   ],
+   "connects": [
+    "R411.2",
+    "X4.3",
+    "U8.1"
+   ]
+  },
+  {
+   "net": "I2C_SDA_M",
+   "class": "LOGIC",
+   "pins": 3,
+   "sheets": [
+    "Controller STM32G0B1CBT6",
+    "Sensors: SHT40, three NTC inputs, I2C port"
+   ],
+   "connects": [
+    "U1.43",
+    "R410.1",
+    "R411.1"
+   ]
+  },
+  {
+   "net": "LED19_A",
+   "class": "LOGIC",
+   "pins": 2,
+   "sheets": [
+    "Logic supply 5 V and 3.3 V"
+   ],
+   "connects": [
+    "R208.2",
+    "LED19.2"
+   ]
+  },
+  {
+   "net": "LED1_A",
+   "class": "LOGIC",
+   "pins": 2,
+   "sheets": [
+    "Controller STM32G0B1CBT6"
+   ],
+   "connects": [
+    "R302.2",
+    "LED1.2"
+   ]
+  },
+  {
+   "net": "LED1_K",
+   "class": "Default",
+   "pins": 2,
+   "sheets": [
+    "Controller STM32G0B1CBT6"
+   ],
+   "connects": [
+    "U1.37",
+    "LED1.1"
+   ]
+  },
+  {
+   "net": "LED20_A",
+   "class": "LOGIC",
+   "pins": 2,
+   "sheets": [
+    "Logic supply 5 V and 3.3 V"
+   ],
+   "connects": [
+    "R209.2",
+    "LED20.2"
+   ]
+  },
+  {
+   "net": "MCU_NRST",
+   "class": "LOGIC",
+   "pins": 3,
+   "sheets": [
+    "Controller STM32G0B1CBT6"
+   ],
+   "connects": [
+    "U1.10",
+    "C308.1",
+    "J5.10"
+   ]
+  },
+  {
+   "net": "NTC1",
+   "class": "LOGIC",
+   "pins": 4,
+   "sheets": [
+    "Sensors: SHT40, three NTC inputs, I2C port"
+   ],
+   "connects": [
+    "R403.2",
+    "R404.1",
+    "X3.1",
+    "U7.1"
+   ]
+  },
+  {
+   "net": "NTC1_ADC",
+   "class": "LOGIC",
+   "pins": 4,
+   "sheets": [
+    "Controller STM32G0B1CBT6",
+    "Sensors: SHT40, three NTC inputs, I2C port"
+   ],
+   "connects": [
+    "U1.11",
+    "R404.2",
+    "C402.1",
+    "D4.3"
+   ]
+  },
+  {
+   "net": "NTC2",
+   "class": "LOGIC",
+   "pins": 4,
+   "sheets": [
+    "Sensors: SHT40, three NTC inputs, I2C port"
+   ],
+   "connects": [
+    "R405.2",
+    "R406.1",
+    "X3.3",
+    "U7.3"
+   ]
+  },
+  {
+   "net": "NTC2_ADC",
+   "class": "LOGIC",
+   "pins": 4,
+   "sheets": [
+    "Controller STM32G0B1CBT6",
+    "Sensors: SHT40, three NTC inputs, I2C port"
+   ],
+   "connects": [
+    "U1.12",
+    "R406.2",
+    "C403.1",
+    "D5.3"
+   ]
+  },
+  {
+   "net": "NTC3",
+   "class": "LOGIC",
+   "pins": 4,
+   "sheets": [
+    "Sensors: SHT40, three NTC inputs, I2C port"
+   ],
+   "connects": [
+    "R407.2",
+    "R408.1",
+    "X3.5",
+    "U7.4"
+   ]
+  },
+  {
+   "net": "NTC3_ADC",
+   "class": "LOGIC",
+   "pins": 4,
+   "sheets": [
+    "Controller STM32G0B1CBT6",
+    "Sensors: SHT40, three NTC inputs, I2C port"
+   ],
+   "connects": [
+    "U1.13",
+    "R408.2",
+    "C404.1",
+    "D6.3"
+   ]
+  },
+  {
+   "net": "OSC_IN",
+   "class": "LOGIC",
+   "pins": 3,
+   "sheets": [
+    "Controller STM32G0B1CBT6"
+   ],
+   "connects": [
+    "U1.8",
+    "Y1.1",
+    "C306.1"
+   ]
+  },
+  {
+   "net": "OSC_OUT",
+   "class": "LOGIC",
+   "pins": 3,
+   "sheets": [
+    "Controller STM32G0B1CBT6"
+   ],
+   "connects": [
+    "U1.9",
+    "Y1.3",
+    "C307.1"
+   ]
+  },
+  {
+   "net": "SHT_SCL",
+   "class": "LOGIC",
+   "pins": 3,
+   "sheets": [
+    "Controller STM32G0B1CBT6",
+    "Sensors: SHT40, three NTC inputs, I2C port"
+   ],
+   "connects": [
+    "U1.47",
+    "U5.2",
+    "R402.1"
+   ]
+  },
+  {
+   "net": "SHT_SDA",
+   "class": "LOGIC",
+   "pins": 3,
+   "sheets": [
+    "Controller STM32G0B1CBT6",
+    "Sensors: SHT40, three NTC inputs, I2C port"
+   ],
+   "connects": [
+    "U1.48",
+    "U5.1",
+    "R401.1"
+   ]
+  },
+  {
+   "net": "SWCLK",
+   "class": "Default",
+   "pins": 3,
+   "sheets": [
+    "Controller STM32G0B1CBT6"
+   ],
+   "connects": [
+    "U1.36",
+    "R301.1",
+    "J5.4"
+   ]
+  },
+  {
+   "net": "SWDIO",
+   "class": "LOGIC",
+   "pins": 2,
+   "sheets": [
+    "Controller STM32G0B1CBT6"
+   ],
+   "connects": [
+    "U1.35",
+    "J5.2"
+   ]
+  },
+  {
+   "net": "U3_BST",
+   "class": "Default",
+   "pins": 2,
+   "sheets": [
+    "Logic supply 5 V and 3.3 V"
+   ],
+   "connects": [
+    "U3.7",
+    "C204.1"
+   ]
+  },
+  {
+   "net": "U3_EN",
+   "class": "Default",
+   "pins": 3,
+   "sheets": [
+    "Logic supply 5 V and 3.3 V"
+   ],
+   "connects": [
+    "U3.3",
+    "R201.2",
+    "R202.1"
+   ]
+  },
+  {
+   "net": "U3_FB",
+   "class": "LOGIC",
+   "pins": 4,
+   "sheets": [
+    "Logic supply 5 V and 3.3 V"
+   ],
+   "connects": [
+    "U3.5",
+    "R204.2",
+    "R205.1",
+    "C206.2"
+   ]
+  },
+  {
+   "net": "U3_PGOOD",
+   "class": "LOGIC",
+   "pins": 3,
+   "sheets": [
+    "Logic supply 5 V and 3.3 V"
+   ],
+   "connects": [
+    "U3.6",
+    "R207.1",
+    "TP13.1"
+   ]
+  },
+  {
+   "net": "U3_RA",
+   "class": "Default",
+   "pins": 3,
+   "sheets": [
+    "Logic supply 5 V and 3.3 V"
+   ],
+   "connects": [
+    "R206.2",
+    "C205.1",
+    "C206.1"
+   ]
+  },
+  {
+   "net": "U3_RON",
+   "class": "Default",
+   "pins": 2,
+   "sheets": [
+    "Logic supply 5 V and 3.3 V"
+   ],
+   "connects": [
+    "U3.4",
+    "R203.1"
+   ]
+  },
+  {
+   "net": "U3_SW",
+   "class": "SUPPLY",
+   "pins": 4,
+   "sheets": [
+    "Logic supply 5 V and 3.3 V"
+   ],
+   "connects": [
+    "U3.8",
+    "C204.2",
+    "L1.1",
+    "R206.1"
+   ]
+  },
+  {
+   "net": "V24_SENSE",
+   "class": "LOGIC",
+   "pins": 4,
+   "sheets": [
+    "Controller STM32G0B1CBT6"
+   ],
+   "connects": [
+    "U1.14",
+    "R303.2",
+    "R304.1",
+    "C309.1"
+   ]
+  },
+  {
+   "net": "VLOG",
+   "class": "SUPPLY",
+   "pins": 7,
+   "sheets": [
+    "Logic supply 5 V and 3.3 V"
+   ],
+   "connects": [
+    "D3.1",
+    "C201.1",
+    "C202.1",
+    "C203.1",
+    "U3.2",
+    "R201.1",
+    "TP3.1"
+   ],
+   "description": "supply input after the reverse polarity diode D3"
+  },
+  {
+   "net": "VREF_2V5",
+   "class": "LOGIC",
+   "pins": 6,
+   "sheets": [
+    "Controller STM32G0B1CBT6",
+    "Sensors: SHT40, three NTC inputs, I2C port"
+   ],
+   "connects": [
+    "U1.5",
+    "C304.1",
+    "C305.1",
+    "R403.1",
+    "R405.1",
+    "R407.1"
+   ],
+   "description": "VREFBUF 2.5 V of the controller: ADC reference and NTC divider supply"
+  }
+ ],
+ "circuit_blocks": [
+  {
+   "ref": "D1",
+   "mpn": "SMBJ33CA",
+   "lcsc": "C83325",
+   "footprint": "Diode_SMD:D_SMB",
+   "sheet": "Bus cable: 24 V and CAN, through from X1 to X2",
+   "function": "24 V and shield",
+   "fit": "standard",
+   "pins": [
+    {
+     "pin": "1",
+     "net": "+24V"
+    },
+    {
+     "pin": "2",
+     "net": "GND"
+    }
+   ]
+  },
+  {
+   "ref": "U6",
+   "mpn": "TJA1051T/3/1J",
+   "lcsc": "C38695",
+   "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+   "sheet": "Bus cable: 24 V and CAN, through from X1 to X2",
+   "function": "Transceiver",
+   "fit": "standard",
+   "pins": [
+    {
+     "pin": "1",
+     "net": "CAN_TXD"
+    },
+    {
+     "pin": "2",
+     "net": "GND"
+    },
+    {
+     "pin": "3",
+     "net": "5V_SYS"
+    },
+    {
+     "pin": "4",
+     "net": "CAN_RXD"
+    },
+    {
+     "pin": "5",
+     "net": "3V3_SYS"
+    },
+    {
+     "pin": "6",
+     "net": "CAN_L_U"
+    },
+    {
+     "pin": "7",
+     "net": "CAN_H_U"
+    },
+    {
+     "pin": "8",
+     "net": "GND"
+    }
+   ]
+  },
+  {
+   "ref": "L6",
+   "mpn": "ACT45B-510-2P-TL003",
+   "lcsc": "C76584",
+   "footprint": "kf2:L_CommonModeChoke_TDK_ACT45B",
+   "sheet": "Bus cable: 24 V and CAN, through from X1 to X2",
+   "function": "common mode choke 51 uH, 200 mA, 50 V",
+   "fit": "standard",
+   "pins": [
+    {
+     "pin": "1",
+     "net": "CAN_H_U"
+    },
+    {
+     "pin": "2",
+     "net": "CAN_L_U"
+    },
+    {
+     "pin": "3",
+     "net": "CAN_L"
+    },
+    {
+     "pin": "4",
+     "net": "CAN_H"
+    }
+   ]
+  },
+  {
+   "ref": "D2",
+   "mpn": "NUP2105LT1G",
+   "lcsc": "C2976509",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "sheet": "Bus cable: 24 V and CAN, through from X1 to X2",
+   "function": "Transceiver",
+   "fit": "standard",
+   "pins": [
+    {
+     "pin": "1",
+     "net": "CAN_L"
+    },
+    {
+     "pin": "2",
+     "net": "CAN_H"
+    },
+    {
+     "pin": "3",
+     "net": "GND"
+    }
+   ]
+  },
+  {
+   "ref": "SW1",
+   "mpn": "DSHP04TSGET",
+   "lcsc": "C40736",
+   "footprint": "Button_Switch_SMD:SW_DIP_SPSTx04_Slide_KingTek_DSHP04TS_W7.62mm_P1.27mm",
+   "sheet": "Bus cable: 24 V and CAN, through from X1 to X2",
+   "function": "1-2 address, 3-4 termination",
+   "fit": "standard",
+   "pins": [
+    {
+     "pin": "1",
+     "net": "GND"
+    },
+    {
+     "pin": "2",
+     "net": "GND"
+    },
+    {
+     "pin": "3",
+     "net": "CAN_H"
+    },
+    {
+     "pin": "4",
+     "net": "CAN_L"
+    },
+    {
+     "pin": "5",
+     "net": "CAN_TL"
+    },
+    {
+     "pin": "6",
+     "net": "CAN_TH"
+    },
+    {
+     "pin": "7",
+     "net": "ADDR2"
+    },
+    {
+     "pin": "8",
+     "net": "ADDR1"
+    }
+   ]
+  },
+  {
+   "ref": "D3",
+   "mpn": "SS210",
+   "lcsc": "C14996",
+   "footprint": "Diode_SMD:D_SMA",
+   "sheet": "Logic supply 5 V and 3.3 V",
+   "function": "Series diode",
+   "fit": "standard",
+   "pins": [
+    {
+     "pin": "1",
+     "net": "VLOG"
+    },
+    {
+     "pin": "2",
+     "net": "+24V"
+    }
+   ]
+  },
+  {
+   "ref": "U3",
+   "mpn": "LM5163DDAR",
+   "lcsc": "C2873264",
+   "footprint": "Package_SO:HSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.1mm",
+   "sheet": "Logic supply 5 V and 3.3 V",
+   "function": "Buck 5 V",
+   "fit": "standard",
+   "pins": [
+    {
+     "pin": "1",
+     "net": "GND"
+    },
+    {
+     "pin": "2",
+     "net": "VLOG"
+    },
+    {
+     "pin": "3",
+     "net": "U3_EN"
+    },
+    {
+     "pin": "4",
+     "net": "U3_RON"
+    },
+    {
+     "pin": "5",
+     "net": "U3_FB"
+    },
+    {
+     "pin": "6",
+     "net": "U3_PGOOD"
+    },
+    {
+     "pin": "7",
+     "net": "U3_BST"
+    },
+    {
+     "pin": "8",
+     "net": "U3_SW"
+    },
+    {
+     "pin": "9",
+     "net": "GND"
+    }
+   ]
+  },
+  {
+   "ref": "L1",
+   "mpn": "FNR5040S470MT",
+   "lcsc": "C167974",
+   "footprint": "Inductor_SMD:L_Changjiang_FNR5040S",
+   "sheet": "Logic supply 5 V and 3.3 V",
+   "function": "Buck 5 V",
+   "fit": "standard",
+   "pins": [
+    {
+     "pin": "1",
+     "net": "U3_SW"
+    },
+    {
+     "pin": "2",
+     "net": "5V_SYS"
+    }
+   ]
+  },
+  {
+   "ref": "U4",
+   "mpn": "XC6206P332MR-G",
+   "lcsc": "C5446",
+   "footprint": "Package_TO_SOT_SMD:SOT-23-3",
+   "sheet": "Logic supply 5 V and 3.3 V",
+   "function": "LDO 3.3 V",
+   "fit": "standard",
+   "pins": [
+    {
+     "pin": "1",
+     "net": "GND"
+    },
+    {
+     "pin": "2",
+     "net": "3V3_SYS"
+    },
+    {
+     "pin": "3",
+     "net": "5V_SYS"
+    }
+   ]
+  },
+  {
+   "ref": "U1",
+   "mpn": "STM32G0B1CBT6",
+   "lcsc": "C2847904",
+   "footprint": "Package_QFP:LQFP-48_7x7mm_P0.5mm",
+   "sheet": "Controller STM32G0B1CBT6",
+   "function": "Controller",
+   "fit": "standard",
+   "pins": [
+    {
+     "pin": "4",
+     "net": "3V3_SYS"
+    },
+    {
+     "pin": "5",
+     "net": "VREF_2V5"
+    },
+    {
+     "pin": "6",
+     "net": "3V3_SYS"
+    },
+    {
+     "pin": "7",
+     "net": "GND"
+    },
+    {
+     "pin": "8",
+     "net": "OSC_IN"
+    },
+    {
+     "pin": "9",
+     "net": "OSC_OUT"
+    },
+    {
+     "pin": "10",
+     "net": "MCU_NRST"
+    },
+    {
+     "pin": "11",
+     "net": "NTC1_ADC"
+    },
+    {
+     "pin": "12",
+     "net": "NTC2_ADC"
+    },
+    {
+     "pin": "13",
+     "net": "NTC3_ADC"
+    },
+    {
+     "pin": "14",
+     "net": "V24_SENSE"
+    },
+    {
+     "pin": "24",
+     "net": "CAN_RXD"
+    },
+    {
+     "pin": "25",
+     "net": "CAN_TXD"
+    },
+    {
+     "pin": "30",
+     "net": "ADDR1"
+    },
+    {
+     "pin": "31",
+     "net": "ADDR2"
+    },
+    {
+     "pin": "35",
+     "net": "SWDIO"
+    },
+    {
+     "pin": "36",
+     "net": "SWCLK"
+    },
+    {
+     "pin": "37",
+     "net": "LED1_K"
+    },
+    {
+     "pin": "42",
+     "net": "I2C_SCL_M"
+    },
+    {
+     "pin": "43",
+     "net": "I2C_SDA_M"
+    },
+    {
+     "pin": "44",
+     "net": "I2C_PWR_N"
+    },
+    {
+     "pin": "47",
+     "net": "SHT_SCL"
+    },
+    {
+     "pin": "48",
+     "net": "SHT_SDA"
+    }
+   ]
+  },
+  {
+   "ref": "U5",
+   "mpn": "SHT40-AD1B-R2",
+   "lcsc": "C2909890",
+   "footprint": "Sensor_Humidity:Sensirion_DFN-4_1.5x1.5mm_P0.8mm_SHT4x_NoCentralPad",
+   "sheet": "Sensors: SHT40, three NTC inputs, I2C port",
+   "function": "Temperature and humidity",
+   "fit": "standard",
+   "pins": [
+    {
+     "pin": "1",
+     "net": "SHT_SDA"
+    },
+    {
+     "pin": "2",
+     "net": "SHT_SCL"
+    },
+    {
+     "pin": "3",
+     "net": "3V3_SYS"
+    },
+    {
+     "pin": "4",
+     "net": "GND"
+    }
+   ]
+  },
+  {
+   "ref": "D4",
+   "mpn": "BAT54S,215",
+   "lcsc": "C47546",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "sheet": "Sensors: SHT40, three NTC inputs, I2C port",
+   "function": "NTC1",
+   "fit": "standard",
+   "pins": [
+    {
+     "pin": "1",
+     "net": "GND"
+    },
+    {
+     "pin": "2",
+     "net": "3V3_SYS"
+    },
+    {
+     "pin": "3",
+     "net": "NTC1_ADC"
+    }
+   ]
+  },
+  {
+   "ref": "D5",
+   "mpn": "BAT54S,215",
+   "lcsc": "C47546",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "sheet": "Sensors: SHT40, three NTC inputs, I2C port",
+   "function": "NTC2",
+   "fit": "standard",
+   "pins": [
+    {
+     "pin": "1",
+     "net": "GND"
+    },
+    {
+     "pin": "2",
+     "net": "3V3_SYS"
+    },
+    {
+     "pin": "3",
+     "net": "NTC2_ADC"
+    }
+   ]
+  },
+  {
+   "ref": "D6",
+   "mpn": "BAT54S,215",
+   "lcsc": "C47546",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "sheet": "Sensors: SHT40, three NTC inputs, I2C port",
+   "function": "NTC3",
+   "fit": "standard",
+   "pins": [
+    {
+     "pin": "1",
+     "net": "GND"
+    },
+    {
+     "pin": "2",
+     "net": "3V3_SYS"
+    },
+    {
+     "pin": "3",
+     "net": "NTC3_ADC"
+    }
+   ]
+  },
+  {
+   "ref": "U7",
+   "mpn": "SRV05-4",
+   "lcsc": "C85364",
+   "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+   "sheet": "Sensors: SHT40, three NTC inputs, I2C port",
+   "function": "NTC connector",
+   "fit": "standard",
+   "pins": [
+    {
+     "pin": "1",
+     "net": "NTC1"
+    },
+    {
+     "pin": "2",
+     "net": "GND"
+    },
+    {
+     "pin": "3",
+     "net": "NTC2"
+    },
+    {
+     "pin": "4",
+     "net": "NTC3"
+    },
+    {
+     "pin": "5",
+     "net": "3V3_SYS"
+    }
+   ]
+  },
+  {
+   "ref": "Q1",
+   "mpn": "AO3401A",
+   "lcsc": "C15127",
+   "footprint": "Package_TO_SOT_SMD:SOT-23",
+   "sheet": "Sensors: SHT40, three NTC inputs, I2C port",
+   "function": "I2C port",
+   "fit": "standard",
+   "pins": [
+    {
+     "pin": "1",
+     "net": "I2C_PWR_N"
+    },
+    {
+     "pin": "2",
+     "net": "3V3_SYS"
+    },
+    {
+     "pin": "3",
+     "net": "3V3_EXT"
+    }
+   ]
+  },
+  {
+   "ref": "U8",
+   "mpn": "SRV05-4",
+   "lcsc": "C85364",
+   "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+   "sheet": "Sensors: SHT40, three NTC inputs, I2C port",
+   "function": "I2C port",
+   "fit": "standard",
+   "pins": [
+    {
+     "pin": "1",
+     "net": "I2C_SDA"
+    },
+    {
+     "pin": "2",
+     "net": "GND"
+    },
+    {
+     "pin": "3",
+     "net": "I2C_SCL"
+    },
+    {
+     "pin": "5",
+     "net": "3V3_EXT"
+    }
+   ]
+  }
+ ],
+ "mcu": {
+  "part": "STM32G0B1CBT6 (LQFP-48, LCSC C2847904)",
+  "ref": "U1",
+  "clock": "16 MHz crystal (HSE) for the CAN bit timing",
+  "bootloader": "as on -KF2: MCUboot, two image slots, signed images; updates over CAN from -KF2, SWD on J5 for the first one",
+  "pins": [
+   {
+    "pin": 11,
+    "port": "PA0",
+    "net": "NTC1_ADC",
+    "function": "ADC1_IN0"
+   },
+   {
+    "pin": 12,
+    "port": "PA1",
+    "net": "NTC2_ADC",
+    "function": "ADC1_IN1"
+   },
+   {
+    "pin": 13,
+    "port": "PA2",
+    "net": "NTC3_ADC",
+    "function": "ADC1_IN2"
+   },
+   {
+    "pin": 14,
+    "port": "PA3",
+    "net": "V24_SENSE",
+    "function": "ADC1_IN3 (24 V / 11)"
+   },
+   {
+    "pin": 35,
+    "port": "PA13",
+    "net": "SWDIO",
+    "function": "SWDIO"
+   },
+   {
+    "pin": 36,
+    "port": "PA14",
+    "net": "SWCLK",
+    "function": "SWCLK"
+   },
+   {
+    "pin": 37,
+    "port": "PA15",
+    "net": "LED1_K",
+    "function": "GPIO out (LED sink)"
+   },
+   {
+    "pin": 42,
+    "port": "PB3",
+    "net": "I2C_SCL_M",
+    "function": "I2C3_SCL"
+   },
+   {
+    "pin": 43,
+    "port": "PB4",
+    "net": "I2C_SDA_M",
+    "function": "I2C3_SDA"
+   },
+   {
+    "pin": 44,
+    "port": "PB5",
+    "net": "I2C_PWR_N",
+    "function": "GPIO out, low = port supply on"
+   },
+   {
+    "pin": 47,
+    "port": "PB8",
+    "net": "SHT_SCL",
+    "function": "I2C1_SCL"
+   },
+   {
+    "pin": 48,
+    "port": "PB9",
+    "net": "SHT_SDA",
+    "function": "I2C1_SDA"
+   },
+   {
+    "pin": 24,
+    "port": "PB12",
+    "net": "CAN_RXD",
+    "function": "FDCAN2_RX"
+   },
+   {
+    "pin": 25,
+    "port": "PB13",
+    "net": "CAN_TXD",
+    "function": "FDCAN2_TX"
+   },
+   {
+    "pin": 30,
+    "port": "PC6",
+    "net": "ADDR1",
+    "function": "GPIO in, pull-up (address)"
+   },
+   {
+    "pin": 31,
+    "port": "PC7",
+    "net": "ADDR2",
+    "function": "GPIO in, pull-up (address)"
+   },
+   {
+    "pin": 8,
+    "port": "PF0",
+    "net": "OSC_IN",
+    "function": "HSE_IN 16 MHz"
+   },
+   {
+    "pin": 9,
+    "port": "PF1",
+    "net": "OSC_OUT",
+    "function": "HSE_OUT 16 MHz"
+   },
+   {
+    "pin": 10,
+    "port": "PF2",
+    "net": "MCU_NRST",
+    "function": "NRST"
+   }
+  ]
+ }
+}

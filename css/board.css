@@ -50,6 +50,7 @@
 .bv .bv-table thead th { background: var(--surface-2); color: var(--ink-2); font-weight: 600; white-space: nowrap; }
 .bv .bv-table td:nth-child(2) { min-width: 220px; }
 .bv .bv-table td:nth-child(n + 4) { white-space: nowrap; }
+.bv .bv-table.bv-table-text td { white-space: normal; }
 .bv .bv-group th { background: var(--surface-2); color: var(--ink); font-weight: 600; }
 .bv .bv-dim { color: var(--muted); font-size: 11.5px; }
 .bv .bv-table tbody th { white-space: nowrap; }
@@ -75,6 +76,7 @@
   .bv .bv-table td:nth-child(2) { min-width: 0; }
   .bv .bv-table td:nth-child(n + 4) { white-space: normal; }
   .bv .bv-table td:empty { display: none; }
+  .bv .bv-table-text td::before,
   .bv .bv-table td:nth-child(n + 3)::before { content: attr(data-label); display: block; font-size: 11px; color: var(--muted); }
   .bv .bv-group { padding: 0; }
   .bv .bv-group th { padding: 6px 10px; }

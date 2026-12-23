@@ -199,17 +199,18 @@ def export_board(board, project):
         except RuntimeError as err:
             warnings.append(str(err))
         spec = os.path.join(ROOT, board['spec']) if board.get('spec') else None
-        parts = bomlib.spec_parts(spec) if spec and os.path.exists(spec) else []
+        spec_doc = {}
+        if spec and os.path.exists(spec):
+            with open(spec, encoding='utf-8') as f:
+                spec_doc = json.load(f)
+        parts = spec_doc.get('parts') or []
         bom = bomlib.merge(rows, parts) + bomlib.loose_parts(parts)
+        bom += bomlib.plugs(spec_doc.get('connectors') or [], bomlib.currency_of(parts))
         with open(os.path.join(out, 'bom.json'), 'w', encoding='utf-8') as f:
             json.dump(bom, f, indent=0)
 
         drc = drc_summary(pcb, out)
         version = cli(['version'], quiet=True).stdout.strip()
-        spec_doc = {}
-        if spec and os.path.exists(spec):
-            with open(spec, encoding='utf-8') as f:
-                spec_doc = json.load(f)
         functions = functionlib.document(spec_doc)
         if functions:
             with open(os.path.join(out, 'connectors.json'), 'w', encoding='utf-8') as f:
