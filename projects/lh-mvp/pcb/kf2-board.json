@@ -688,30 +688,37 @@
      "net": "+24V_IN",
      "kind": "power",
      "max_current_a": 5.0,
-     "note": "L+ from -TB1 +V (first wire)"
+     "note": "L+ from -TB1 +V (first wire)",
+     "signal": "+24 V"
     },
     {
      "pin": 2,
      "net": "+24V_IN",
      "kind": "power",
      "max_current_a": 5.0,
-     "note": "L+ from -TB1 +V (second wire)"
+     "note": "L+ from -TB1 +V (second wire)",
+     "signal": "+24 V"
     },
     {
      "pin": 3,
      "net": "GND",
      "kind": "power",
      "max_current_a": 5.0,
-     "note": "M from -TB1 -V (first wire)"
+     "note": "M from -TB1 -V (first wire)",
+     "signal": "GND"
     },
     {
      "pin": 4,
      "net": "GND",
      "kind": "power",
      "max_current_a": 5.0,
-     "note": "M from -TB1 -V (second wire)"
+     "note": "M from -TB1 -V (second wire)",
+     "signal": "GND"
     }
-   ]
+   ],
+   "page_group": "Power in",
+   "status": "used",
+   "use": "24 V supply from -TB1, two contacts per pole"
   },
   {
    "id": "X14",
@@ -797,16 +804,21 @@
      "net": "+12V_UP",
      "kind": "power",
      "max_current_a": 5.0,
-     "note": "F13 T5A; lead to CN20 DC jack 5.5/2.5 lock type"
+     "note": "F13 T5A; lead to CN20 DC jack 5.5/2.5 lock type",
+     "signal": "+12 V"
     },
     {
      "pin": 2,
      "net": "GND",
      "kind": "power",
      "max_current_a": 5.0,
-     "note": ""
+     "note": "",
+     "signal": "GND"
     }
-   ]
+   ],
+   "page_group": "12 V outputs",
+   "status": "used",
+   "use": "Control PC -KF1"
   },
   {
    "id": "X10",
@@ -892,16 +904,21 @@
      "net": "+12V_CAM1",
      "kind": "power",
      "max_current_a": 3.15,
-     "note": "U24 ch0, F14 T3.15A"
+     "note": "U24 ch0, F14 T3.15A",
+     "signal": "+12 V"
     },
     {
      "pin": 2,
      "net": "GND",
      "kind": "power",
      "max_current_a": 3.15,
-     "note": ""
+     "note": "",
+     "signal": "GND"
     }
-   ]
+   ],
+   "page_group": "12 V outputs",
+   "status": "used",
+   "use": "Camera 1 in the tower"
   },
   {
    "id": "X13",
@@ -985,16 +1002,21 @@
      "net": "+12V_CAM2",
      "kind": "power",
      "max_current_a": 3.15,
-     "note": "U24 ch1, F15 T3.15A"
+     "note": "U24 ch1, F15 T3.15A",
+     "signal": "+12 V"
     },
     {
      "pin": 2,
      "net": "GND",
      "kind": "power",
      "max_current_a": 3.15,
-     "note": ""
+     "note": "",
+     "signal": "GND"
     }
-   ]
+   ],
+   "page_group": "12 V outputs",
+   "status": "spare",
+   "use": "Camera 2, not wired until the number of cameras is known"
   },
   {
    "id": "X03",
@@ -1081,30 +1103,37 @@
      "net": "+24V_S1",
      "kind": "power",
      "max_current_a": 2.0,
-     "note": "F01 PTC 1.5A: STO channels and brake (data.js S+)"
+     "note": "F01 PTC 1.5A: STO channels and brake (data.js S+)",
+     "signal": "+24 V"
     },
     {
      "pin": 2,
      "net": "GND",
      "kind": "power",
      "max_current_a": 2.0,
-     "note": "(data.js S-)"
+     "note": "(data.js S-)",
+     "signal": "GND"
     },
     {
      "pin": 3,
      "net": "+24V_S2",
      "kind": "power",
      "max_current_a": 0.5,
-     "note": "F02 PTC 0.5A: limit switches and drive DO (new, protects 0.14-0.25 mm2 cores)"
+     "note": "F02 PTC 0.5A: limit switches and drive DO (new, protects 0.14-0.25 mm2 cores)",
+     "signal": "+24 V"
     },
     {
      "pin": 4,
      "net": "GND",
      "kind": "power",
      "max_current_a": 0.5,
-     "note": ""
+     "note": "",
+     "signal": "GND"
     }
-   ]
+   ],
+   "page_group": "24 V outputs",
+   "status": "used",
+   "use": "Safety chain and motor brake (1, 2); limit switches and drive output (3, 4), through -XD3"
   },
   {
    "id": "X12",
@@ -1190,16 +1219,21 @@
      "net": "+24V_IEP",
      "kind": "power",
      "max_current_a": 5.0,
-     "note": "U20 ch0, F03 T5A"
+     "note": "U20 ch1, F03 T5A",
+     "signal": "+24 V"
     },
     {
      "pin": 2,
      "net": "GND",
      "kind": "power",
      "max_current_a": 5.0,
-     "note": ""
+     "note": "",
+     "signal": "GND"
     }
-   ]
+   ],
+   "page_group": "24 V outputs",
+   "status": "used",
+   "use": "Image processing computer -KF5"
   },
   {
    "id": "X11",
@@ -1287,14 +1321,16 @@
      "kind": "power",
      "max_current_a": 2.0,
      "note": "router -TF1 Teltonika RUTC50; U21 ch1, F04 PTC 1.5A",
-     "silk": "RTR+"
+     "silk": "RTR+",
+     "signal": "+24 V"
     },
     {
      "pin": 2,
      "net": "GND",
      "kind": "power",
      "max_current_a": 2.0,
-     "note": ""
+     "note": "",
+     "signal": "GND"
     },
     {
      "pin": 3,
@@ -1302,16 +1338,21 @@
      "kind": "power",
      "max_current_a": 2.0,
      "note": "spare 24 V on the router switch and fuse (switched together with the router)",
-     "silk": "SP+"
+     "silk": "SP+",
+     "signal": "+24 V spare"
     },
     {
      "pin": 4,
      "net": "GND",
      "kind": "power",
      "max_current_a": 2.0,
-     "note": ""
+     "note": "",
+     "signal": "GND"
     }
-   ]
+   ],
+   "page_group": "24 V outputs",
+   "status": "used",
+   "use": "Router -TF1 (1, 2) and a spare 24 V output switched with it (3, 4)"
   },
   {
    "id": "X17",
@@ -1397,16 +1438,21 @@
      "net": "+24V_HEAT",
      "kind": "power",
      "max_current_a": 4.0,
-     "note": "U22 ch0, F09 T4A; forced on when the watchdog trips"
+     "note": "U22 ch0, F09 T4A; on while the MCU is in reset or dead",
+     "signal": "+24 V"
     },
     {
      "pin": 2,
      "net": "GND",
      "kind": "power",
      "max_current_a": 4.0,
-     "note": ""
+     "note": "",
+     "signal": "GND"
     }
-   ]
+   ],
+   "page_group": "24 V outputs",
+   "status": "used",
+   "use": "Window heater -EB2 in the tower"
   },
   {
    "id": "X16",
@@ -1490,16 +1536,21 @@
      "net": "+24V_SP",
      "kind": "power",
      "max_current_a": 2.0,
-     "note": "U20 ch0, F11 T2A (the fuse the MSE 20 manual asks for); a wrong polarity destroys the unit"
+     "note": "U20 ch0, F11 T2A (the fuse the MSE 20 manual asks for); a wrong polarity destroys the unit",
+     "signal": "+24 V"
     },
     {
      "pin": 2,
      "net": "GND",
      "kind": "power",
      "max_current_a": 2.0,
-     "note": ""
+     "note": "",
+     "signal": "GND"
     }
-   ]
+   ],
+   "page_group": "24 V outputs",
+   "status": "used",
+   "use": "Dehumidifier -EC2"
   },
   {
    "id": "X30",
@@ -1585,23 +1636,29 @@
      "net": "+24V_DI",
      "kind": "power",
      "max_current_a": 0.5,
-     "note": "F12 PTC 0.5A, shared by X30-X36"
+     "note": "F12 PTC 0.5A, shared by X30-X36",
+     "signal": "+24 V"
     },
     {
      "pin": 2,
      "net": "DI1",
      "kind": "signal",
      "max_current_a": 0.005,
-     "note": "ISO1212 U50 ch A, type 1/3"
+     "note": "ISO1212 U50 ch A, type 1/3",
+     "signal": "DI1"
     },
     {
      "pin": 3,
      "net": "GND",
      "kind": "power",
      "max_current_a": 0.5,
-     "note": ""
+     "note": "",
+     "signal": "GND"
     }
-   ]
+   ],
+   "page_group": "Digital inputs",
+   "status": "used",
+   "use": "DI1, climate unit alarm: closed = no alarm"
   },
   {
    "id": "X31",
@@ -1687,23 +1744,29 @@
      "net": "+24V_DI",
      "kind": "power",
      "max_current_a": 0.5,
-     "note": ""
+     "note": "",
+     "signal": "+24 V"
     },
     {
      "pin": 2,
      "net": "DI2",
      "kind": "signal",
      "max_current_a": 0.005,
-     "note": "ISO1212 U50 ch B"
+     "note": "ISO1212 U50 ch B",
+     "signal": "DI2"
     },
     {
      "pin": 3,
      "net": "GND",
      "kind": "power",
      "max_current_a": 0.5,
-     "note": ""
+     "note": "",
+     "signal": "GND"
     }
-   ]
+   ],
+   "page_group": "Digital inputs",
+   "status": "used",
+   "use": "DI2, box door: closed = door shut"
   },
   {
    "id": "X32",
@@ -1789,23 +1852,29 @@
      "net": "+24V_DI",
      "kind": "power",
      "max_current_a": 0.5,
-     "note": "sensor supply"
+     "note": "sensor supply",
+     "signal": "+24 V"
     },
     {
      "pin": 2,
      "net": "DI3",
      "kind": "signal",
      "max_current_a": 0.005,
-     "note": "ISO1212 U51 ch A"
+     "note": "ISO1212 U51 ch A",
+     "signal": "DI3"
     },
     {
      "pin": 3,
      "net": "GND",
      "kind": "power",
      "max_current_a": 0.5,
-     "note": ""
+     "note": "",
+     "signal": "GND"
     }
-   ]
+   ],
+   "page_group": "Digital inputs",
+   "status": "used",
+   "use": "DI3, water leak sensor: closed = dry"
   },
   {
    "id": "X33",
@@ -1889,23 +1958,29 @@
      "net": "+24V_DI",
      "kind": "power",
      "max_current_a": 0.5,
-     "note": ""
+     "note": "",
+     "signal": "+24 V"
     },
     {
      "pin": 2,
      "net": "DI4",
      "kind": "signal",
      "max_current_a": 0.005,
-     "note": "ISO1212 U51 ch B"
+     "note": "ISO1212 U51 ch B",
+     "signal": "DI4"
     },
     {
      "pin": 3,
      "net": "GND",
      "kind": "power",
      "max_current_a": 0.5,
-     "note": ""
+     "note": "",
+     "signal": "GND"
     }
-   ]
+   ],
+   "page_group": "Digital inputs",
+   "status": "used",
+   "use": "DI4, feedback of the contactor -QA1: closed = released"
   },
   {
    "id": "X34",
@@ -1989,27 +2064,33 @@
      "net": "+24V_DI",
      "kind": "power",
      "max_current_a": 0.5,
-     "note": ""
+     "note": "",
+     "signal": "+24 V"
     },
     {
      "pin": 2,
      "net": "DI5",
      "kind": "signal",
      "max_current_a": 0.005,
-     "note": "ISO1211 U52"
+     "note": "ISO1211 U52",
+     "signal": "DI5"
     },
     {
      "pin": 3,
      "net": "GND",
      "kind": "power",
      "max_current_a": 0.5,
-     "note": ""
+     "note": "",
+     "signal": "GND"
     }
-   ]
+   ],
+   "page_group": "Digital inputs",
+   "status": "spare",
+   "use": "DI5, free input"
   },
   {
    "id": "X36",
-   "function": "Cross-link to -KF5 DB15 DPR: UP reset request in, KF5 power button out (optional) (optional)",
+   "function": "Cross-link to -KF5 DB15 DPR: UP reset request in, KF5 power button out (optional)",
    "short_label": "KF5 LINK",
    "silk_label": "KF5 LINK",
    "group": "signal",
@@ -2089,37 +2170,45 @@
      "net": "+24V_DI",
      "kind": "power",
      "max_current_a": 0.5,
-     "note": "for a sinking or dry-contact DO of -KF5"
+     "note": "for a sinking or dry-contact DO of -KF5",
+     "signal": "+24 V"
     },
     {
      "pin": 2,
      "net": "KF5_RSTREQ_IN",
      "kind": "signal",
      "max_current_a": 0.005,
-     "note": "ISO1211 U53 IN; drives photoMOS K2 across UP CN17 RESET"
+     "note": "ISO1211 U53 IN; drives photoMOS K2 across UP CN17 RESET",
+     "signal": "Reset request"
     },
     {
      "pin": 3,
      "net": "KF5_RSTREQ_FGND",
      "kind": "signal",
      "max_current_a": 0.005,
-     "note": "ISO1211 U53 field ground; solder jumper JP1 to M closed by default"
+     "note": "ISO1211 U53 field ground; solder jumper JP1 to M closed by default",
+     "signal": "Request return"
     },
     {
      "pin": 4,
      "net": "KF5_PB_A",
      "kind": "signal",
      "max_current_a": 0.1,
-     "note": "photoMOS K1 contact, potential-free, 60 V"
+     "note": "photoMOS K1 contact, potential-free, 60 V",
+     "signal": "Power button"
     },
     {
      "pin": 5,
      "net": "KF5_PB_B",
      "kind": "signal",
      "max_current_a": 0.1,
-     "note": "to -KF5 remote power button pins"
+     "note": "to -KF5 remote power button pins",
+     "signal": "Power button"
     }
-   ]
+   ],
+   "page_group": "Computers and signals",
+   "status": "optional",
+   "use": "Link to -KF5: it can ask for a reset of the control PC, the board can press its power button"
   },
   {
    "id": "X20",
@@ -2182,30 +2271,37 @@
      "net": "GND",
      "kind": "power",
      "max_current_a": 1.0,
-     "note": "Intel 4-wire pin 1 GND"
+     "note": "Intel 4-wire pin 1 GND",
+     "signal": "GND"
     },
     {
      "pin": 2,
      "net": "+12V_FAN1",
      "kind": "power",
      "max_current_a": 1.0,
-     "note": "fuse only (F06 PTC 0.5A), 12 V"
+     "note": "fuse only (F06 PTC 0.5A), 12 V",
+     "signal": "+12 V"
     },
     {
      "pin": 3,
      "net": "FAN1_TACH",
      "kind": "signal",
      "max_current_a": 0.005,
-     "note": "open collector, 10k to 3V3, 1k, clamp; MCU timer capture"
+     "note": "open collector, 10k to 3V3, 1k, clamp; MCU timer capture",
+     "signal": "Tach"
     },
     {
      "pin": 4,
      "net": "FAN1_PWM",
      "kind": "signal",
      "max_current_a": 0.01,
-     "note": "open drain 2N7002, 47 ohm, 25 kHz; released = 100 %"
+     "note": "open drain 2N7002, 47 ohm, 25 kHz; released = 100 %",
+     "signal": "PWM"
     }
-   ]
+   ],
+   "page_group": "12 V outputs",
+   "status": "spare",
+   "use": "Spare PC fan 1: supply, speed control (PWM) and speed feedback (tach)"
   },
   {
    "id": "X22",
@@ -2266,30 +2362,37 @@
      "net": "GND",
      "kind": "power",
      "max_current_a": 1.0,
-     "note": "Intel 4-wire pin 1 GND"
+     "note": "Intel 4-wire pin 1 GND",
+     "signal": "GND"
     },
     {
      "pin": 2,
      "net": "+12V_FAN2",
      "kind": "power",
      "max_current_a": 1.0,
-     "note": "fuse only (F07 PTC 0.5A), 12 V"
+     "note": "fuse only (F07 PTC 0.5A), 12 V",
+     "signal": "+12 V"
     },
     {
      "pin": 3,
      "net": "FAN2_TACH",
      "kind": "signal",
      "max_current_a": 0.005,
-     "note": "open collector, 10k to 3V3, 1k, clamp; MCU timer capture"
+     "note": "open collector, 10k to 3V3, 1k, clamp; MCU timer capture",
+     "signal": "Tach"
     },
     {
      "pin": 4,
      "net": "FAN2_PWM",
      "kind": "signal",
      "max_current_a": 0.01,
-     "note": "open drain 2N7002, 47 ohm, 25 kHz; released = 100 %"
+     "note": "open drain 2N7002, 47 ohm, 25 kHz; released = 100 %",
+     "signal": "PWM"
     }
-   ]
+   ],
+   "page_group": "12 V outputs",
+   "status": "spare",
+   "use": "Spare PC fan 2: supply, speed control (PWM) and speed feedback (tach)"
   },
   {
    "id": "X21",
@@ -2375,30 +2478,37 @@
      "net": "GND",
      "kind": "power",
      "max_current_a": 6.1,
-     "note": "fan blue (GND)"
+     "note": "fan blue (GND)",
+     "signal": "GND"
     },
     {
      "pin": 2,
      "net": "+24V_FAN3",
      "kind": "power",
      "max_current_a": 6.1,
-     "note": "fan red (+24 V); fuse F08 T8A"
+     "note": "fan red (+24 V); fuse F08 T8A",
+     "signal": "+24 V"
     },
     {
      "pin": 3,
      "net": "FAN3_TACH",
      "kind": "signal",
      "max_current_a": 0.01,
-     "note": "fan white, tach open collector, 3 pulses per revolution: 10k to 3V3_SYS on the board"
+     "note": "fan white, tach open collector, 3 pulses per revolution: 10k to 3V3_SYS on the board",
+     "signal": "Tach"
     },
     {
      "pin": 4,
      "net": "FAN3_PWM",
      "kind": "signal",
      "max_current_a": 0.01,
-     "note": "fan violet, PWM 2 kHz: open drain from the board, pulled up to 5 V inside the fan"
+     "note": "fan violet, PWM 2 kHz: open drain from the board, pulled up to 5 V inside the fan",
+     "signal": "PWM"
     }
-   ]
+   ],
+   "page_group": "24 V outputs",
+   "status": "used",
+   "use": "Booster fan -GQ1: supply, speed control (PWM) and speed feedback (tach)"
   },
   {
    "id": "X42",
@@ -2484,37 +2594,45 @@
      "net": "+24V_SENS",
      "kind": "power",
      "max_current_a": 0.5,
-     "note": "sensor supply U21 ch0, F05 PTC 0.5A (reserve: -PG1 and -EC1 are mains powered)"
+     "note": "sensor supply U21 ch0, F05 PTC 0.5A (reserve: -PG1 and -EC1 are mains powered)",
+     "signal": "+24 V"
     },
     {
      "pin": 2,
      "net": "GND",
      "kind": "power",
      "max_current_a": 0.5,
-     "note": "RS-485 common"
+     "note": "RS-485 common",
+     "signal": "GND"
     },
     {
      "pin": 3,
      "net": "RS485_3_A",
      "kind": "signal",
      "max_current_a": 0.06,
-     "note": "D0 (-)"
+     "note": "D0 (-)",
+     "signal": "A (D0-)"
     },
     {
      "pin": 4,
      "net": "RS485_3_B",
      "kind": "signal",
      "max_current_a": 0.06,
-     "note": "D1 (+)"
+     "note": "D1 (+)",
+     "signal": "B (D1+)"
     },
     {
      "pin": 5,
      "net": "SHLD_3",
      "kind": "signal",
      "max_current_a": 0.0,
-     "note": "shield, RC to M on board"
+     "note": "shield, RC to M on board",
+     "signal": "Shield"
     }
-   ]
+   ],
+   "page_group": "Sensors and buses",
+   "status": "used",
+   "use": "RS-485 (Modbus) to the energy meter -PG1 and on to the climate unit -EC1"
   },
   {
    "id": "X46",
@@ -2600,30 +2718,37 @@
      "net": "3V3_PRB",
      "kind": "power",
      "max_current_a": 0.05,
-     "note": "switched with the sensor supply"
+     "note": "switched with the sensor supply",
+     "signal": "+3.3 V"
     },
     {
      "pin": 2,
      "net": "GND",
      "kind": "power",
      "max_current_a": 0.05,
-     "note": ""
+     "note": "",
+     "signal": "GND"
     },
     {
      "pin": 3,
      "net": "PRB1_SDA",
      "kind": "signal",
      "max_current_a": 0.01,
-     "note": ""
+     "note": "",
+     "signal": "SDA"
     },
     {
      "pin": 4,
      "net": "PRB1_SCL",
      "kind": "signal",
      "max_current_a": 0.01,
-     "note": ""
+     "note": "",
+     "signal": "SCL"
     }
-   ]
+   ],
+   "page_group": "Sensors and buses",
+   "status": "used",
+   "use": "Temperature and humidity probe -BT3 in the tower (I2C)"
   },
   {
    "id": "X47",
@@ -2709,30 +2834,37 @@
      "net": "3V3_PRB",
      "kind": "power",
      "max_current_a": 0.05,
-     "note": "switched with the sensor supply"
+     "note": "switched with the sensor supply",
+     "signal": "+3.3 V"
     },
     {
      "pin": 2,
      "net": "GND",
      "kind": "power",
      "max_current_a": 0.05,
-     "note": ""
+     "note": "",
+     "signal": "GND"
     },
     {
      "pin": 3,
      "net": "PRB2_SDA",
      "kind": "signal",
      "max_current_a": 0.01,
-     "note": ""
+     "note": "",
+     "signal": "SDA"
     },
     {
      "pin": 4,
      "net": "PRB2_SCL",
      "kind": "signal",
      "max_current_a": 0.01,
-     "note": ""
+     "note": "",
+     "signal": "SCL"
     }
-   ]
+   ],
+   "page_group": "Sensors and buses",
+   "status": "spare",
+   "use": "Free I2C port, 3.3 V"
   },
   {
    "id": "X45",
@@ -2818,30 +2950,37 @@
      "net": "NTC1",
      "kind": "signal",
      "max_current_a": 0.001,
-     "note": ""
+     "note": "",
+     "signal": "NTC1"
     },
     {
      "pin": 2,
      "net": "GND",
      "kind": "signal",
      "max_current_a": 0.001,
-     "note": ""
+     "note": "",
+     "signal": "GND"
     },
     {
      "pin": 3,
      "net": "NTC2",
      "kind": "signal",
      "max_current_a": 0.001,
-     "note": ""
+     "note": "",
+     "signal": "NTC2"
     },
     {
      "pin": 4,
      "net": "GND",
      "kind": "signal",
      "max_current_a": 0.001,
-     "note": ""
+     "note": "",
+     "signal": "GND"
     }
-   ]
+   ],
+   "page_group": "Sensors and buses",
+   "status": "used",
+   "use": "NTC temperature sensors in the box: hot zone (NTC1), climate unit cold outlet (NTC2)"
   },
   {
    "id": "X48",
@@ -2927,44 +3066,53 @@
      "net": "NTC3",
      "kind": "signal",
      "max_current_a": 0.001,
-     "note": ""
+     "note": "",
+     "signal": "NTC3"
     },
     {
      "pin": 2,
      "net": "NTC4",
      "kind": "signal",
      "max_current_a": 0.001,
-     "note": ""
+     "note": "",
+     "signal": "NTC4"
     },
     {
      "pin": 3,
      "net": "GND",
      "kind": "signal",
      "max_current_a": 0.001,
-     "note": ""
+     "note": "",
+     "signal": "GND"
     },
     {
      "pin": 4,
      "net": "NTC5",
      "kind": "signal",
      "max_current_a": 0.001,
-     "note": ""
+     "note": "",
+     "signal": "NTC5"
     },
     {
      "pin": 5,
      "net": "NTC6",
      "kind": "signal",
      "max_current_a": 0.001,
-     "note": ""
+     "note": "",
+     "signal": "NTC6"
     },
     {
      "pin": 6,
      "net": "GND",
      "kind": "signal",
      "max_current_a": 0.001,
-     "note": ""
+     "note": "",
+     "signal": "GND"
     }
-   ]
+   ],
+   "page_group": "Sensors and buses",
+   "status": "used",
+   "use": "NTC temperature sensors in the tower: motor and gearbox (NTC3), camera (NTC4), window pane (NTC5), sun-exposed surface (NTC6, optional)"
   },
   {
    "id": "J4",
@@ -3024,23 +3172,29 @@
      "net": "UP_RESET",
      "kind": "signal",
      "max_current_a": 0.01,
-     "note": "CN17 pin 2; photoMOS K2 to GND"
+     "note": "CN17 pin 2; the MCU pulls it to GND through Q24, the -KF5 link through photoMOS K2",
+     "signal": "Reset"
     },
     {
      "pin": 2,
      "net": "GND",
      "kind": "signal",
      "max_current_a": 0.01,
-     "note": "CN17 pin 1"
+     "note": "CN17 pin 1",
+     "signal": "GND"
     },
     {
      "pin": 3,
      "net": "UP_PWRBTN",
      "kind": "signal",
      "max_current_a": 0.01,
-     "note": "CN17 pin 4; reserved, not connected on the board"
+     "note": "CN17 pin 4; the MCU pulls it to GND through Q28",
+     "signal": "Power button"
     }
-   ]
+   ],
+   "page_group": "Computers and signals",
+   "status": "used",
+   "use": "Reset and power button of the control PC"
   },
   {
    "id": "J1",
@@ -3097,7 +3251,10 @@
    "datajs_pins": [
     "GPIO"
    ],
-   "pins": []
+   "pins": [],
+   "page_group": "Computers and signals",
+   "status": "used",
+   "use": "40-pin socket, the control PC -KF1 plugs straight in: serial link, heartbeat, reset and recovery of the MCU"
   },
   {
    "id": "X18",
@@ -3183,16 +3340,21 @@
      "net": "+24V_QA1",
      "kind": "power",
      "max_current_a": 1.0,
-     "note": "U22 ch1, F10 PTC 0.5A; dropped in hardware when the watchdog trips"
+     "note": "U22 ch1, F10 PTC 0.5A; off while the MCU is in reset or dead",
+     "signal": "+24 V"
     },
     {
      "pin": 2,
      "net": "GND",
      "kind": "power",
      "max_current_a": 1.0,
-     "note": ""
+     "note": "",
+     "signal": "GND"
     }
-   ]
+   ],
+   "page_group": "24 V outputs",
+   "status": "used",
+   "use": "Coil of the drive contactor -QA1, through the emergency stop -SF1"
   },
   {
    "id": "X02",
@@ -3279,16 +3441,21 @@
      "net": "+12V_IN",
      "kind": "power",
      "max_current_a": 10.0,
-     "note": "-TB2 +, CMC, LM74700 + MOSFET"
+     "note": "-TB2 +, CMC, LM74700 + MOSFET",
+     "signal": "+12 V"
     },
     {
      "pin": 2,
      "net": "GND",
      "kind": "power",
      "max_current_a": 10.0,
-     "note": "-TB2 -"
+     "note": "-TB2 -",
+     "signal": "GND"
     }
-   ]
+   ],
+   "page_group": "Power in",
+   "status": "used",
+   "use": "12 V supply from -TB2"
   },
   {
    "id": "X19",
@@ -3374,16 +3541,21 @@
      "net": "MODEM_ALM",
      "kind": "signal",
      "max_current_a": 0.1,
-     "note": "2N7002 open drain, 60 V, SMBJ33CA; 10k 1206 pull-up to +24V_NET (F04 PTC 1.5A): the RUTC50 DI reads low 0-6 V, high from 8 V"
+     "note": "2N7002 open drain, 60 V, SMBJ33CA; 10k 1206 pull-up to +24V_NET (F04 PTC 1.5A): the RUTC50 DI reads low 0-6 V, high from 8 V",
+     "signal": "Alarm"
     },
     {
      "pin": 2,
      "net": "GND",
      "kind": "signal",
      "max_current_a": 0.1,
-     "note": "not wired for the RUTC50: its DI references the supply ground of -WD9 at the router socket, so -WG36 needs one core (X19.1 to the router DI)"
+     "note": "not wired for the RUTC50: its DI references the supply ground of -WD9 at the router socket, so -WG36 needs one core (X19.1 to the router DI)",
+     "signal": "GND"
     }
-   ]
+   ],
+   "page_group": "Computers and signals",
+   "status": "used",
+   "use": "Alarm output to the digital input of the router -TF1: open = alarm, or the board is dead"
   }
  ],
  "nets": [
@@ -12248,9 +12420,9 @@
   "Branch ladders BR_SENSE_A/B: levels assume 1 % resistors and a firmware read ratiometric to V24_SENSE; confirm the thresholds on the first board."
  ],
  "open_questions": [
-  "CAN bus to the tower sensor boards (user 2026-12-15): the board has no CAN transceiver and no connector for it, and every MCU pin is taken. The optional -KF5 cross-link (X36) could give way: PB5/PB6 are FDCAN2.",
-  "Differential pressure sensors in the box (user 2026-12-13: filter and supply duct; Sensirion SDP8xx, I2C, 3.3 V): the spare port X47 takes both on one cable, an SDP810-125Pa (address 0x25, filter) and an SDP811-500Pa (0x26, supply duct); to decide, no change of the board.",
-  "X46 (tower T/RH) and X48 (tower NTC): do they stay when the tower sensor boards on CAN come?",
+  "CAN bus to the sensor boards in the tower: the board has no CAN transceiver and no connector for it, and every MCU pin is taken. Two pins come free if the optional link to -KF5 (X36) goes (PB6, PD3; DI1 and DI2 move there and CAN takes PD0 and PD1), or if the two status LEDs go (PA11, PA12).",
+  "Differential pressure sensors for the filter and the supply duct (Sensirion SDP8xx, I2C, 3.3 V): the spare port X47 can take both on one cable, an SDP810-125Pa (address 0x25, filter) and an SDP811-500Pa (0x26, supply duct), without a change of the board.",
+  "X46 (temperature and humidity in the tower) and X48 (NTC in the tower): do they stay when the sensor boards on CAN come?",
   "X21 carries up to 6.1 A on a 3.81 mm header (7 A IEC, 8 A cULus) behind a T8A fuse: a 5.08 mm header (20 A IEC) would leave more room.",
   "F08 holder Schurter 0031.8201: its clear cover (OGN series) is to be chosen; the fuse block of the other fuses keeps its 648 cover.",
   "Booster extension -WG3: 1.0 mm2 in place of 0.75 mm2 behind the T8A fuse.",
@@ -12894,5 +13066,124 @@
    "after_qty10": 9.09
   },
   "basis": "JLC unit prices at quantity 1 and 10, checked 2026-11-23; holder C206887, cover C187509"
- }
+ },
+ "service_connectors": [
+  {
+   "id": "J5",
+   "silk_label": "SWD",
+   "page_group": "Computers and signals",
+   "status": "service",
+   "use": "Programming and debugging of the MCU on the bench (SWD, 10-pin)",
+   "poles": 10,
+   "pins": [],
+   "rating": ""
+  }
+ ],
+ "board_functions": [
+  {
+   "title": "Supply inputs",
+   "text": "Protection against reversed polarity and surges and an EMC filter on both the 24 V and the 12 V input. No input fuse: both supplies limit their current.",
+   "refs": [
+    "U1",
+    "U2",
+    "L4",
+    "D1",
+    "D2"
+   ]
+  },
+  {
+   "title": "Own supply",
+   "text": "5 V and 3.3 V for the board, made from the 24 V.",
+   "refs": [
+    "U3",
+    "U4"
+   ]
+  },
+  {
+   "title": "Controller",
+   "text": "STM32G0B1 microcontroller. Its bootloader (MCUboot) takes only firmware signed with our key, and the control PC can update it over the serial link.",
+   "refs": [
+    "U10",
+    "J1",
+    "J5"
+   ]
+  },
+  {
+   "title": "Switched outputs",
+   "text": "Eight outputs on four smart switches with short-circuit protection and current measurement: router, -KF5, dehumidifier, window heater, drive contactor, two cameras and the sensor supply.",
+   "refs": [
+    "U20",
+    "U21",
+    "U22",
+    "U24"
+   ]
+  },
+  {
+   "title": "Branch protection",
+   "text": "A fuse per branch: resettable (PTC) for the small loads, 5 x 20 mm glass for the larger ones. A green LED beside each shows that the branch is live, and the controller detects a lost branch.",
+   "refs": []
+  },
+  {
+   "title": "Fan control",
+   "text": "Speed control and speed feedback for three fans. With no signal from the board a fan runs at full speed.",
+   "refs": [
+    "X20",
+    "X21",
+    "X22"
+   ]
+  },
+  {
+   "title": "Isolated inputs",
+   "text": "Five 24 V inputs and the reset request of -KF5, isolated from the logic.",
+   "refs": [
+    "U50",
+    "U51",
+    "U52",
+    "U53"
+   ]
+  },
+  {
+   "title": "RS-485",
+   "text": "One Modbus bus; termination and bias are set on the switch SW3.",
+   "refs": [
+    "U55",
+    "SW3"
+   ]
+  },
+  {
+   "title": "Temperature and humidity",
+   "text": "A sensor on the board for the air of the box, two I2C ports for probes and six NTC inputs.",
+   "refs": [
+    "U43",
+    "X46",
+    "X47",
+    "X45",
+    "X48"
+   ]
+  },
+  {
+   "title": "Monitoring of the control PC",
+   "text": "The controller watches the heartbeat of the control PC and can reset it or press its power button. The switch SW4 turns the reset off for maintenance.",
+   "refs": [
+    "J1",
+    "J4",
+    "Q24",
+    "Q28",
+    "SW4"
+   ]
+  },
+  {
+   "title": "State without firmware",
+   "text": "Resistors set every output while the controller is in reset or dead: heater, router and sensor supply on, booster fan at full speed; drive contactor, cameras, -KF5 and dehumidifier off.",
+   "refs": []
+  }
+ ],
+ "page_groups": [
+  "Power in",
+  "24 V outputs",
+  "12 V outputs",
+  "Digital inputs",
+  "Sensors and buses",
+  "Computers and signals"
+ ]
 }

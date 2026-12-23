@@ -1144,7 +1144,7 @@
 			(at 43.18 60.96 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Description" "Cross-link to -KF5 DB15 DPR: UP reset request in, KF5 power button out (optional) (optional)"
+		(property "Description" "Cross-link to -KF5 DB15 DPR: UP reset request in, KF5 power button out (optional)"
 			(at 43.18 60.96 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)

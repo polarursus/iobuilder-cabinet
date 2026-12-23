@@ -187,6 +187,7 @@ Wiring.pageScripts = [
   'engine/section-3d.js',
   'engine/board-layers.js',
   'engine/board-bom.js',
+  'engine/board-connectors.js',
   'engine/board-3d.js',
   'engine/section-board.js',
   'engine/section-tables.js',

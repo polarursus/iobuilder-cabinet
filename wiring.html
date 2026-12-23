@@ -547,6 +547,7 @@
           <select class="bv-pick" aria-label="Board" hidden></select>
           <div class="tool-group" role="group" aria-label="View">
             <button type="button" data-bv-tab="layers" aria-pressed="true">Layers and BOM</button>
+            <button type="button" data-bv-tab="connectors" aria-pressed="false">Connectors</button>
             <button type="button" data-bv-tab="3d" aria-pressed="false">3D board</button>
             <button type="button" data-bv-tab="schematic" aria-pressed="false">Schematic</button>
           </div>
@@ -561,9 +562,10 @@
           <p class="bv-bom-sum"></p>
           <div class="bv-bom"></div>
         </div>
+        <div class="bv-pane" data-bv-pane="connectors" hidden><div class="bv-con"></div></div>
         <div class="bv-pane" data-bv-pane="3d" hidden><div class="toolbar bv-3d-tools" role="group" aria-label="Mounted on the board" hidden></div><div class="bv-3d"></div></div>
         <div class="bv-pane" data-bv-pane="schematic" hidden><div class="bv-sch"></div></div>
-        <p class="hint">The board files come from its KiCad project through tools/pcb-view-export.py (generated, not versioned). Layers: wheel zooms at the pointer, drag pans, double click fits the board, a click on a part selects its BOM row; tick, colour and fade each layer on the right. A click on a BOM row outlines its parts (cyan on the top side, magenta on the bottom side). In the cabinet 3D view, a double click on a device that has a board opens it here.</p>
+        <p class="hint">The board files come from its KiCad project through tools/pcb-view-export.py (generated, not versioned). Layers: wheel zooms at the pointer, drag pans, double click fits the board, a click on a part selects its BOM row; tick, colour and fade each layer on the right. A click on a BOM row outlines its parts (cyan on the top side, magenta on the bottom side). Connectors: a click on a connector or part number shows it in the layer view; a pin's tooltip gives its net. In the cabinet 3D view, a double click on a device that has a board opens it here.</p>
       </section>
 
       <section class="section block" id="section-open" data-section="open" aria-labelledby="open-title" tabindex="-1" hidden>

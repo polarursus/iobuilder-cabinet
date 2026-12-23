@@ -2,7 +2,7 @@ window.Wiring = window.Wiring || {};
 
 // Boards section: the printed circuit boards of the project (registry "boards"), each from the
 // files tools/pcb-view-export.py writes into its view folder: layer view with the BOM beside it,
-// the 3D board and the schematic pages. Built on the first visit; a board whose files are
+// the connectors and functions, the 3D board and the schematic pages. Built on the first visit; a board whose files are
 // missing shows how to generate them.
 Wiring.sectionBoard = (function () {
   'use strict';
@@ -70,9 +70,10 @@ Wiring.sectionBoard = (function () {
       const res = await fetch(`${base}/manifest.json`, { cache: 'no-cache' });
       if (!res.ok) throw new Error(`no manifest (${res.status})`);
       const manifest = await res.json();
-      const [bom, positions] = await Promise.all([
+      const [bom, positions, connectors] = await Promise.all([
         fetch(`${base}/${manifest.bom}`).then((r) => (r.ok ? r.json() : [])),
-        fetch(`${base}/${manifest.positions}`).then((r) => (r.ok ? r.json() : []))
+        fetch(`${base}/${manifest.positions}`).then((r) => (r.ok ? r.json() : [])),
+        manifest.connectors ? fetch(`${base}/${manifest.connectors}`).then((r) => (r.ok ? r.json() : null)) : null
       ]);
       if (current !== board) return;
       built = { board, base, manifest, bom, positions, three: null, sch: false };
@@ -92,6 +93,13 @@ Wiring.sectionBoard = (function () {
       const sum = Wiring.boardBom.summary(bom);
       q('.bv-bom-sum').textContent = `${bom.length} BOM rows; known prices ${sum.total.toFixed(2)} EUR, ${sum.unpriced} rows without a price`;
       built.layers = layers;
+      Wiring.boardConnectors.render(q('.bv-con'), connectors, (refs) => {
+        setTab('layers');
+        const n = layers.highlight(refs);
+        if (refs.length === 1) table.select(refs[0]);
+        status(n ? refs.join(', ') : `${refs.join(', ')}: not placed on the board`);
+        q('.bv-view').scrollIntoView({ block: 'nearest' });
+      });
       status((manifest.warnings || []).join('; '));
     } catch (err) {
       status('');

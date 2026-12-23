@@ -16,6 +16,7 @@ folder (generated, gitignored):
   sch/*.svg            the schematic pages
   bom.json             KiCad BOM rows joined with the spec's parts list
   positions.json       every footprint: reference, side, position, rotation, pad box (page mm)
+  connectors.json      the spec's connectors, board functions and open points (pcbview/functions.py)
   drc.json, manifest.json
 """
 
@@ -31,6 +32,7 @@ import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pcbview import bom as bomlib  # noqa: E402
+from pcbview import functions as functionlib  # noqa: E402
 from pcbview import kicad_pcb  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -208,6 +210,10 @@ def export_board(board, project):
         if spec and os.path.exists(spec):
             with open(spec, encoding='utf-8') as f:
                 spec_doc = json.load(f)
+        functions = functionlib.document(spec_doc)
+        if functions:
+            with open(os.path.join(out, 'connectors.json'), 'w', encoding='utf-8') as f:
+                json.dump(functions, f, indent=0)
         manifest = {
             'format': 1,
             'project': project,
@@ -224,6 +230,7 @@ def export_board(board, project):
             'glb': 'board.glb' if os.path.exists(glb) else None,
             'bom': 'bom.json',
             'positions': 'positions.json',
+            'connectors': 'connectors.json' if functions else None,
             'schematic': [{'file': f'sch/{p}', 'title': p[:-4].replace(f'{name}-', '').replace('_', ' ')} for p in pages],
             'drc': drc,
             'counts': {'footprints': len(positions), 'bomRows': len(bom)},
