@@ -41,8 +41,8 @@ Wiring.projectRegistry = {
           ]
         },
         {
-          "id": "SB1", "ref": "KF8", "refs": ["KF6", "KF7"], "title": "SB1 sensor board (-KF6 tower, -KF7 head, -KF8 box)",
-          "kicad": "projects/lh-mvp/pcb/sensor/kicad/sb1.kicad_pro", "spec": "projects/lh-mvp/pcb/sensor/sb1-board.json",
+          "id": "SB1", "ref": "KF8", "refs": ["KF6", "KF7"], "title": "SB1 CAN sensor board (here -KF8 box, -KF6 tower, -KF7 head)",
+          "kicad": "boards/sb1/kicad/sb1.kicad_pro", "spec": "boards/sb1/sb1-board.json",
           "view": "projects/lh-mvp/pcb/view/sb1"
         }
       ],

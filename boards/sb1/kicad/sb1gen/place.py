@@ -1,5 +1,6 @@
 """Placement of the sensor board, in the spec frame (origin bottom-left, y up, mm): supply top left, bus parts
-left, controller in the middle, sensor inputs behind their headers at the bottom, the SHT40 on its tongue top right."""
+left, controller in the middle, sensor inputs behind their headers at the bottom, the address switch bottom right, the
+SHT40 on its tongue top right."""
 
 from kf2gen.pcb_place import connector_origin, pin_xy
 from kf2gen.placer import Placer
@@ -113,7 +114,8 @@ def bus(P):
     P.near(f('C', '3V3_SYS', 'GND', sheet='bus'), xl + 20.6, ym - 4.2, 0, radius=6)
     xs, ys = pin_xy(P, 'X1', 5)
     P.near(f('C', 'CHASSIS_H1', 'GND'), xs + 7.4, ys + 1.4, 90, radius=6)
-    # address and termination beside X2, where the bus ends on the last board
+    # address in the free corner between X4 and X2; bit rate and termination beside X2
+    P.near('SW2', 73.2, 15.6, 0, radius=3)
     P.near('SW1', 69.6, 30.6, 0, radius=6)
     for k in range(2):
         P.near(f('R', 'CAN_TH', 'CAN_SPLIT'), 60.0, 32.8 - 2.6 * k, 0, radius=6)

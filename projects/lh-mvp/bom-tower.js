@@ -249,8 +249,8 @@ Wiring.bomTower = (function () {
     // Sensors and the camera supply in the tower. The small sensors sit on own boards on a
     // CAN bus (user 2026-12-15).
     item({
-      id: 'sensor-boards', group: 'sensors', description: '-KF8, -KF6, -KF7 sensor boards SB1 of both units, six in all: own small PCB with its microcontroller, CAN interface and T/RH sensor (SHT40), parts and assembly, with the differential pressure sensors (SDP810 class)',
-      unit: 'package', perOrder: true, responsibility: 'bought', supplier: 'JLCPCB / LCSC', unitPriceEur: 600, source: 'user 2026-12-15: 600 EUR for the sensor PCBs', note: 'BUDGET figure, one sum for both units with the sensors on them; three boards per unit since 2026-12-23. The parts of one board with its plugs cost about 14 USD (sb1-board.json, five cheap parts without a price); PCB and assembly not quoted; placed, not routed'
+      id: 'sensor-boards', group: 'sensors', description: '-KF8, -KF6, -KF7 sensor boards SB1 of both units, six in all: own general purpose PCB (boards/sb1) with its microcontroller, CAN interface and T/RH sensor (SHT40), parts and assembly, with the differential pressure sensors (SDP810 class)',
+      unit: 'package', perOrder: true, responsibility: 'bought', supplier: 'JLCPCB / LCSC', unitPriceEur: 600, source: 'user 2026-12-15: 600 EUR for the sensor PCBs', note: 'BUDGET figure, one sum for both units with the sensors on them; three boards per unit since 2026-12-23. The parts of one board with its plugs cost about 15 USD (boards/sb1/sb1-board.json, five cheap parts without a price); PCB and assembly not quoted; placed, not routed'
     }),
     item({
       id: 'can-cable', group: 'sensors', description: '-WG42, -WG40, -WG41 CAN bus cable to the three sensor boards: one pair AWG 24 for CAN, one pair AWG 22 for the 24 V, shielded, PUR, for drag chains, 6.9 mm; also the trunk of the cable band', partNo: 'LAPP UNITRONIC BUS DN THIN FD P (2170345)', qtyPerUnit: 5, unit: 'm', responsibility: 'bought', supplier: 'LAPP or a distributor',

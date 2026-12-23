@@ -1,14 +1,14 @@
 {
  "schema": "iobuilder-board/1",
  "designation": "SB1",
- "title": "Digitize R MVP sensor board SB1",
- "project": "lh-mvp",
- "revision": "0.1",
+ "title": "CAN sensor board SB1",
+ "project": "shared",
+ "revision": "0.2",
  "date": "2026-12-23",
  "state": "draft: schematic and placement, not routed",
  "units": "mm",
  "frame": "origin bottom-left, y up, seen from the top",
- "scope": "One sensor board for three places: -KF8 in the box, -KF6 in the tower body, -KF7 in the tower head. Temperature and humidity on the board, three NTC inputs, one port for a differential pressure sensor; everything over CAN to -KF2. The same board everywhere, the DIP switch sets the address and the bus termination. No safety function.",
+ "scope": "General purpose sensor board on a CAN bus, for any machine or cabinet. Temperature and humidity on the board, three inputs for NTC 10k sensors, one port for a 3.3 V I2C sensor (for example a differential pressure sensor). 24 V and CAN come and go through in one cable, up to 15 boards on it; a rotary switch sets the address, a DIP switch the bit rate and the bus termination. No safety function.",
  "board": {
   "outline": {
    "type": "polygon",
@@ -128,7 +128,7 @@
    "L3 3V3_SYS plane",
    "L4 signals, GND pour"
   ],
-  "environment": "parts -40..+85 C or wider; conformal coating after test, keep U5, the connectors, the DIP switch and J5 out"
+  "environment": "parts -40..+85 C or wider; conformal coating after test, keep U5, the connectors, the switches SW1 and SW2 and J5 out"
  },
  "connectors": [
   {
@@ -213,7 +213,7 @@
      "net": "+24V",
      "kind": "power",
      "max_current_a": 0.5,
-     "note": "switched and fused on -KF2 (U21 ch0, F05 PTC 0.5 A); joined through to the other bus connector",
+     "note": "24 V DC, fused at the source, 0.5 A at most for all boards on the cable; joined through to the other bus connector",
      "signal": "+24 V"
     },
     {
@@ -251,7 +251,7 @@
    ],
    "page_group": "Bus and supply",
    "status": "used",
-   "use": "Bus cable from -KF2 or from the board before: CAN and 24 V"
+   "use": "Bus cable from the control board or from the sensor board before: CAN and 24 V"
   },
   {
    "id": "X2",
@@ -335,7 +335,7 @@
      "net": "+24V",
      "kind": "power",
      "max_current_a": 0.5,
-     "note": "switched and fused on -KF2 (U21 ch0, F05 PTC 0.5 A); joined through to the other bus connector",
+     "note": "24 V DC, fused at the source, 0.5 A at most for all boards on the cable; joined through to the other bus connector",
      "signal": "+24 V"
     },
     {
@@ -373,7 +373,7 @@
    ],
    "page_group": "Bus and supply",
    "status": "used",
-   "use": "Bus cable to the next sensor board; free on the last one (-KF7), which terminates the bus"
+   "use": "Bus cable to the next sensor board; free on the last one, which terminates the bus (SW1 3 and 4 ON)"
   },
   {
    "id": "X3",
@@ -578,12 +578,12 @@
     "note": "Degson drawings"
    },
    "branch": null,
-   "function": "I2C port for a differential pressure sensor",
+   "function": "port for a 3.3 V I2C sensor",
    "short_label": "I2C",
    "silk_label": "I2C",
    "page_group": "Sensors",
    "status": "optional",
-   "use": "Differential pressure sensor (Sensirion SDP8xx) or another 3.3 V I2C sensor, up to about 1 m of cable",
+   "use": "A 3.3 V I2C sensor, for example a differential pressure sensor (Sensirion SDP8xx), up to about 1 m of cable",
    "pins": [
     {
      "pin": 1,
@@ -638,29 +638,6 @@
   "Service"
  ],
  "branches": [],
- "placements": [
-  {
-   "ref": "KF8",
-   "address": 1,
-   "switches": "1 OFF, 2 OFF, 3 OFF, 4 OFF",
-   "where": "electrical box",
-   "sensors": "T/RH of the box on the board; NTC1 box hot zone (-BT6), NTC2 climate unit outlet (-BT7)"
-  },
-  {
-   "ref": "KF6",
-   "address": 2,
-   "switches": "1 ON, 2 OFF, 3 OFF, 4 OFF",
-   "where": "tower body",
-   "sensors": "T/RH of the tower body on the board; NTC1 motor (-BT8)"
-  },
-  {
-   "ref": "KF7",
-   "address": 3,
-   "switches": "1 OFF, 2 ON, 3 ON, 4 ON",
-   "where": "tower head, end of the bus",
-   "sensors": "T/RH of the head on the board; NTC1 to NTC3 as -BT9 to -BT11 in the drawing"
-  }
- ],
  "board_functions": [
   {
    "title": "Temperature and humidity",
@@ -677,7 +654,7 @@
    ]
   },
   {
-   "title": "Pressure sensor port",
+   "title": "I2C sensor port",
    "text": "I2C with its own switched 3.3 V: the controller can restart a hung sensor, and a short on this cable does not keep the board down.",
    "refs": [
     "X4",
@@ -686,7 +663,7 @@
   },
   {
    "title": "CAN",
-   "text": "Bus and 24 V go through from CAN IN to CAN OUT, so the three boards hang on one cable. The last board ends the bus with its DIP switches 3 and 4.",
+   "text": "Bus and 24 V go through from CAN IN to CAN OUT, so the boards hang on one cable one after the other. The last board ends the bus with its DIP switches 3 and 4.",
    "refs": [
     "U6",
     "X1",
@@ -696,14 +673,21 @@
   },
   {
    "title": "Address",
-   "text": "DIP switches 1 and 2: both off = box, 1 on = tower body, 2 on = head. All three boards are the same.",
+   "text": "Rotary switch with 16 positions, set with a small screwdriver: 1 to F gives 15 addresses. At 0 the board has no address and stays off the bus. All boards are the same.",
+   "refs": [
+    "SW2"
+   ]
+  },
+  {
+   "title": "Bit rate",
+   "text": "DIP switches 1 and 2 choose 125, 250, 500 or 1000 kbit/s; every device on the bus needs the same.",
    "refs": [
     "SW1"
    ]
   },
   {
    "title": "Supply",
-   "text": "24 V from the bus cable through a reverse polarity diode to 5 V and 3.3 V. The control board can switch the sensor supply off and on, which restarts all three boards.",
+   "text": "24 V from the bus cable through a reverse polarity diode to 5 V and 3.3 V. Switching the 24 V off and on at the source restarts every board on the cable.",
    "refs": [
     "D1",
     "D3",
@@ -713,34 +697,89 @@
   },
   {
    "title": "Controller",
-   "text": "STM32G0B1, the same family as on the control board; signed firmware updates over CAN.",
+   "text": "STM32G0B1; signed firmware updates over CAN.",
    "refs": [
     "U1"
    ]
   }
  ],
+ "board_tables": [
+  {
+   "title": "Settings on the board",
+   "columns": [
+    "Switch",
+    "Setting",
+    "Meaning"
+   ],
+   "rows": [
+    [
+     "SW2 rotary",
+     "0",
+     "no address set: the board stays off the bus"
+    ],
+    [
+     "SW2 rotary",
+     "1 to 9, A to F",
+     "CAN address 1 to 15, a different one on every board of the bus"
+    ],
+    [
+     "SW1, 1 and 2",
+     "OFF, OFF",
+     "125 kbit/s"
+    ],
+    [
+     "SW1, 1 and 2",
+     "ON, OFF",
+     "250 kbit/s"
+    ],
+    [
+     "SW1, 1 and 2",
+     "OFF, ON",
+     "500 kbit/s"
+    ],
+    [
+     "SW1, 1 and 2",
+     "ON, ON",
+     "1000 kbit/s"
+    ],
+    [
+     "SW1, 3 and 4",
+     "both ON",
+     "last board on the cable: ends the bus with 120 ohm"
+    ],
+    [
+     "SW1, 3 and 4",
+     "both OFF",
+     "every other board"
+    ]
+   ],
+   "note": "Address and bit rate are read at power-up: after a change switch the 24 V off and on."
+  }
+ ],
  "can_bus": {
-  "standard": "classic CAN 11-bit, 125 or 250 kbit/s",
-  "supply": "24 V from -KF2 X49 (F05 PTC 0.5 A for all three boards)",
-  "termination": "-KF2 at one end, DIP switches 3 and 4 ON on -KF7 at the other: 60 + 60 ohm with 4.7 nF",
+  "standard": "classic CAN 11-bit, 125, 250, 500 or 1000 kbit/s (SW1)",
+  "supply": "24 V DC nominal on the bus cable, fused at the source; from the parts about 10 to 30 V (start above about 9.5 V, D1 stands off 33 V)",
+  "termination": "SW1 3 and 4 ON on the last board: 60 + 60 ohm with 4.7 nF; the other end is terminated at the control board",
   "load_estimate_w": {
    "typ": 0.4,
    "max": 0.6,
    "basis": "ESTIMATE from the parts: controller, transceiver, sensor, 5 V stage"
-  }
+  },
+  "address": "1 to 15 on the rotary switch SW2 (real code, contacts to GND, read inverted); 0 = not set"
  },
  "unverified": [
-  "Kefa KF2EDGRM / KF2EDGKM: the drawing of the flanged parts was not read (as on -KF2): pads, drill and flange against the footprints kf2:Degson_* before routing.",
+  "Kefa KF2EDGRM / KF2EDGKM: the drawing of the flanged parts was not read: pads, drill and flange against the footprints kf2:Degson_* before routing.",
+  "SDR-16 (C5139406): hole pattern and code from the Sungmun catalogue of the 10 x 10 mm switches and the SDR-16S datasheet; the datasheet of the through-hole SDR-16 itself was not readable. Check one part against the footprint before the order.",
   "SHT40-AD1B-R2 (C2909890) has no filter membrane; the version with a membrane (SHT40-AD1F-R2) was not found at LCSC on 2026-12-23. The DIP switches carry the bus current of the termination only (about 17 mA); a 24 V fault on a bus core would overload the termination resistors.",
   "Prices and stock are search snapshots of 2026-12-23."
  ],
  "open_questions": [
-  "The places of -KF6 and -KF7 in the tower and of -KF8 in the box are not drawn in the 3D view yet.",
-  "The boards need a cover in the tower: dust and condensation; the sensor tongue must stay in the air stream.",
-  "Which pressure sensors are fitted and on which board (SDP810-125Pa and SDP811-500Pa have different addresses, so both can share one port)."
+  "The firmware, with the CAN message identifiers made from the address.",
+  "A cover against dust and condensation where the place needs one; the sensor tongue must stay in the air."
  ],
  "revision_notes": [
-  "Rev 0.1 (user 2026-12-23: three sensor boards, one in the box, one in the tower body, one in the head): first draft, placed, not routed."
+  "Rev 0.1 (user 2026-12-23: three sensor boards, one in the box, one in the tower body, one in the head): first draft, placed, not routed.",
+  "Rev 0.2 (user 2026-12-23: generic, not bound to one project; the CAN address on a rotary switch): SW2 rotary switch for 15 addresses, the two DIP switches this frees choose the bit rate; texts, title and silk without places of one project; the files moved to boards/sb1/."
  ],
  "parts": [
   {
@@ -1234,12 +1273,25 @@
    "unit_price_usd_qty1": 0.2066,
    "checked": "2026-12-23",
    "price_basis": "search snapshot 2026-12-23"
+  },
+  {
+   "refs": "SW2",
+   "qty_per_board": 1,
+   "mpn": "SDR-16",
+   "value": "SDR-16",
+   "footprint": "SW_Rotary_Sungmun_SDR_10x10mm_THT",
+   "lcsc": "C5139406",
+   "jlc_stock": 353,
+   "moq": 1,
+   "unit_price_usd_qty1": 1.2853,
+   "checked": "2026-12-23",
+   "price_basis": "JLC search snapshot; LCSC showed 550 in stock"
   }
  ],
  "cost_summary": {
   "date": "2026-12-23",
-  "basis": "JLC unit price at quantity 1 per part, search snapshots of 2026-12-23 for U1, U5 and the headers, -KF2 prices for the rest; without the parts listed as unpriced, the mating plugs, PCB, assembly and setup fees",
-  "board_parts_usd_qty1": 11.35,
+  "basis": "JLC unit price at quantity 1 per part, search snapshots of 2026-12-23 for U1, U5, SW2 and the headers, of 2026-11-23 for the rest; without the parts listed as unpriced, the mating plugs, PCB, assembly and setup fees",
+  "board_parts_usd_qty1": 12.64,
   "parts_without_price": [
    "D2",
    "R403,R405,R407",
@@ -1283,7 +1335,7 @@
     "X4.1",
     "U8.5"
    ],
-   "description": "3.3 V of the pressure sensor port X4, switched by Q1, off after reset"
+   "description": "3.3 V of the I2C port X4, switched by Q1, off after reset"
   },
   {
    "net": "3V3_SYS",
@@ -1346,7 +1398,7 @@
     "Controller STM32G0B1CBT6"
    ],
    "connects": [
-    "SW1.8",
+    "SW2.1",
     "U1.30"
    ]
   },
@@ -1359,8 +1411,34 @@
     "Controller STM32G0B1CBT6"
    ],
    "connects": [
-    "SW1.7",
+    "SW2.2",
     "U1.31"
+   ]
+  },
+  {
+   "net": "ADDR4",
+   "class": "Default",
+   "pins": 2,
+   "sheets": [
+    "Bus cable: 24 V and CAN, through from X1 to X2",
+    "Controller STM32G0B1CBT6"
+   ],
+   "connects": [
+    "SW2.4",
+    "U1.32"
+   ]
+  },
+  {
+   "net": "ADDR8",
+   "class": "Default",
+   "pins": 2,
+   "sheets": [
+    "Bus cable: 24 V and CAN, through from X1 to X2",
+    "Controller STM32G0B1CBT6"
+   ],
+   "connects": [
+    "SW2.8",
+    "U1.29"
    ]
   },
   {
@@ -1503,7 +1581,7 @@
   {
    "net": "GND",
    "class": "SUPPLY",
-   "pins": 62,
+   "pins": 63,
    "sheets": [
     "Bus cable: 24 V and CAN, through from X1 to X2",
     "Logic supply 5 V and 3.3 V",
@@ -1522,8 +1600,8 @@
     "C104.2",
     "C105.2",
     "D2.3",
-    "SW1.1",
-    "... 50 more"
+    "SW2.C",
+    "... 51 more"
    ],
    "description": "single PELV 0 V of the bus cable and the logic"
   },
@@ -1767,6 +1845,32 @@
     "U1.9",
     "Y1.3",
     "C307.1"
+   ]
+  },
+  {
+   "net": "RATE1",
+   "class": "Default",
+   "pins": 2,
+   "sheets": [
+    "Bus cable: 24 V and CAN, through from X1 to X2",
+    "Controller STM32G0B1CBT6"
+   ],
+   "connects": [
+    "SW1.8",
+    "U1.26"
+   ]
+  },
+  {
+   "net": "RATE2",
+   "class": "Default",
+   "pins": 2,
+   "sheets": [
+    "Bus cable: 24 V and CAN, through from X1 to X2",
+    "Controller STM32G0B1CBT6"
+   ],
+   "connects": [
+    "SW1.7",
+    "U1.23"
    ]
   },
   {
@@ -2078,12 +2182,43 @@
    ]
   },
   {
+   "ref": "SW2",
+   "mpn": "SDR-16",
+   "lcsc": "C5139406",
+   "footprint": "kf2:SW_Rotary_Sungmun_SDR_10x10mm_THT",
+   "sheet": "Bus cable: 24 V and CAN, through from X1 to X2",
+   "function": "CAN address 1 to F, 16 positions, real code, IP67",
+   "fit": "standard",
+   "pins": [
+    {
+     "pin": "1",
+     "net": "ADDR1"
+    },
+    {
+     "pin": "2",
+     "net": "ADDR2"
+    },
+    {
+     "pin": "4",
+     "net": "ADDR4"
+    },
+    {
+     "pin": "8",
+     "net": "ADDR8"
+    },
+    {
+     "pin": "C",
+     "net": "GND"
+    }
+   ]
+  },
+  {
    "ref": "SW1",
    "mpn": "DSHP04TSGET",
    "lcsc": "C40736",
    "footprint": "Button_Switch_SMD:SW_DIP_SPSTx04_Slide_KingTek_DSHP04TS_W7.62mm_P1.27mm",
    "sheet": "Bus cable: 24 V and CAN, through from X1 to X2",
-   "function": "1-2 address, 3-4 termination",
+   "function": "1-2 bit rate, 3-4 termination",
    "fit": "standard",
    "pins": [
     {
@@ -2112,11 +2247,11 @@
     },
     {
      "pin": "7",
-     "net": "ADDR2"
+     "net": "RATE2"
     },
     {
      "pin": "8",
-     "net": "ADDR1"
+     "net": "RATE1"
     }
    ]
   },
@@ -2282,6 +2417,10 @@
      "net": "V24_SENSE"
     },
     {
+     "pin": "23",
+     "net": "RATE2"
+    },
+    {
      "pin": "24",
      "net": "CAN_RXD"
     },
@@ -2290,12 +2429,24 @@
      "net": "CAN_TXD"
     },
     {
+     "pin": "26",
+     "net": "RATE1"
+    },
+    {
+     "pin": "29",
+     "net": "ADDR8"
+    },
+    {
      "pin": "30",
      "net": "ADDR1"
     },
     {
      "pin": "31",
      "net": "ADDR2"
+    },
+    {
+     "pin": "32",
+     "net": "ADDR4"
     },
     {
      "pin": "35",
@@ -2513,7 +2664,7 @@
   "part": "STM32G0B1CBT6 (LQFP-48, LCSC C2847904)",
   "ref": "U1",
   "clock": "16 MHz crystal (HSE) for the CAN bit timing",
-  "bootloader": "as on -KF2: MCUboot, two image slots, signed images; updates over CAN from -KF2, SWD on J5 for the first one",
+  "bootloader": "MCUboot, two image slots, signed images; updates over CAN from the control board, SWD on J5 for the first one",
   "pins": [
    {
     "pin": 11,
@@ -2603,13 +2754,37 @@
     "pin": 30,
     "port": "PC6",
     "net": "ADDR1",
-    "function": "GPIO in, pull-up (address)"
+    "function": "GPIO in, pull-up (address 1)"
    },
    {
     "pin": 31,
     "port": "PC7",
     "net": "ADDR2",
-    "function": "GPIO in, pull-up (address)"
+    "function": "GPIO in, pull-up (address 2)"
+   },
+   {
+    "pin": 32,
+    "port": "PA10",
+    "net": "ADDR4",
+    "function": "GPIO in, pull-up (address 4)"
+   },
+   {
+    "pin": 29,
+    "port": "PA9",
+    "net": "ADDR8",
+    "function": "GPIO in, pull-up (address 8)"
+   },
+   {
+    "pin": 26,
+    "port": "PB14",
+    "net": "RATE1",
+    "function": "GPIO in, pull-up (bit rate)"
+   },
+   {
+    "pin": 23,
+    "port": "PB11",
+    "net": "RATE2",
+    "function": "GPIO in, pull-up (bit rate)"
    },
    {
     "pin": 8,

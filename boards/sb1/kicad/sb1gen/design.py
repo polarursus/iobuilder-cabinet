@@ -11,27 +11,31 @@ MCU_PINS = {
     'PA0': 'NTC1_ADC', 'PA1': 'NTC2_ADC', 'PA2': 'NTC3_ADC', 'PA3': 'V24_SENSE',
     'PA13': 'SWDIO', 'PA14': 'SWCLK', 'PA15': 'LED1_K',
     'PB3': 'I2C_SCL_M', 'PB4': 'I2C_SDA_M', 'PB5': 'I2C_PWR_N', 'PB8': 'SHT_SCL', 'PB9': 'SHT_SDA',
-    'PB12': 'CAN_RXD', 'PB13': 'CAN_TXD', 'PC6': 'ADDR1', 'PC7': 'ADDR2',
+    'PB12': 'CAN_RXD', 'PB13': 'CAN_TXD', 'PC6': 'ADDR1', 'PC7': 'ADDR2', 'PA10/UCPD1_DBCC2': 'ADDR4', 'PA9/UCPD1_DBCC1': 'ADDR8',
+    'PB14': 'RATE1', 'PB11': 'RATE2',
     'PF0': 'OSC_IN', 'PF1': 'OSC_OUT', 'PF2': 'MCU_NRST',
     'VBAT': '3V3_SYS', 'VREF+': 'VREF_2V5', 'VDD': '3V3_SYS', 'VSS': 'GND',
 }
 MCU_AF = {
     'PA0': 'ADC1_IN0', 'PA1': 'ADC1_IN1', 'PA2': 'ADC1_IN2', 'PA3': 'ADC1_IN3 (24 V / 11)', 'PA13': 'SWDIO', 'PA14': 'SWCLK',
     'PA15': 'GPIO out (LED sink)', 'PB3': 'I2C3_SCL', 'PB4': 'I2C3_SDA', 'PB5': 'GPIO out, low = port supply on',
-    'PB8': 'I2C1_SCL', 'PB9': 'I2C1_SDA', 'PB12': 'FDCAN2_RX', 'PB13': 'FDCAN2_TX', 'PC6': 'GPIO in, pull-up (address)',
-    'PC7': 'GPIO in, pull-up (address)', 'PF0': 'HSE_IN 16 MHz', 'PF1': 'HSE_OUT 16 MHz', 'PF2': 'NRST',
+    'PB8': 'I2C1_SCL', 'PB9': 'I2C1_SDA', 'PB12': 'FDCAN2_RX', 'PB13': 'FDCAN2_TX', 'PC6': 'GPIO in, pull-up (address 1)',
+    'PC7': 'GPIO in, pull-up (address 2)', 'PA10/UCPD1_DBCC2': 'GPIO in, pull-up (address 4)',
+    'PA9/UCPD1_DBCC1': 'GPIO in, pull-up (address 8)', 'PB14': 'GPIO in, pull-up (bit rate)', 'PB11': 'GPIO in, pull-up (bit rate)', 'PF0': 'HSE_IN 16 MHz', 'PF1': 'HSE_OUT 16 MHz', 'PF2': 'NRST',
 }
-MCU_UNUSED = ('PA4', 'PA5', 'PA6', 'PA7', 'PA8', 'PA9/PA11', 'PA9/UCPD1_DBCC1', 'PA10/PA12', 'PA10/UCPD1_DBCC2', 'PB0', 'PB1',
-              'PB2', 'PB6', 'PB7', 'PB10', 'PB11', 'PB14', 'PB15', 'PC13', 'PC14', 'PC15', 'PD0', 'PD1', 'PD2', 'PD3')
+MCU_UNUSED = ('PA4', 'PA5', 'PA6', 'PA7', 'PA8', 'PA9/PA11', 'PA10/PA12', 'PB0', 'PB1',
+              'PB2', 'PB6', 'PB7', 'PB10', 'PB15', 'PC13', 'PC14', 'PC15', 'PD0', 'PD1', 'PD2', 'PD3')
 
 
 def bus(d):
     d.begin_sheet('bus', 'Bus cable: 24 V and CAN, through from X1 to X2', notes=[
-        'X1 comes from -KF2 X49 or from the board before, X2 goes to the next one; same pins as X49 on -KF2.',
+        'X1 comes from the control board or from the sensor board before, X2 goes to the next one; X1 and X2 have the same pins.',
         'U6 TJA1051T/3 on FDCAN2 (PB12 RX, PB13 TX), common mode choke L6, NUP2105L for both connectors: the bus cores',
         'stand +-58 V DC, so a touch with the 24 V core of the cable does no harm.',
-        'SW1 poles 3 and 4 (both ON on the last board, -KF7): split termination 60 + 60 ohm, two 120 ohm 1206 in parallel',
-        'each, 4.7 nF from the middle to GND. SW1 poles 1 and 2: address, pull-ups inside the controller.',
+        'SW2 rotary switch, real code, 0 = every contact open: address 1 to F (15), 0 = not set, the board stays off the bus.',
+        'SW1 poles 1 and 2: bit rate, OFF OFF 125, ON OFF 250, OFF ON 500, ON ON 1000 kbit/s. Address and rate are read at',
+        'power-up; the contacts pull to GND, pull-ups inside the controller. SW1 poles 3 and 4 (both ON on the last board',
+        'of the cable): split termination 60 + 60 ohm, two 120 ohm 1206 in parallel each, 4.7 nF from the middle to GND.',
         'D1 across the 24 V, D3 (sheet logic supply) against reverse polarity. Shield joined through, to the plated hole H1.',
     ])
     d.group('Connectors')
@@ -45,10 +49,14 @@ def bus(d):
     d.flag('GND')
     transceiver(d, 'U6', 'L6')
     bus_tvs(d, 'D2')
-    d.group('Address and termination')
+    d.group('Address')
+    d.add(Part('SW2', 'Switch:SW_Coded_SH-7050', 'SDR-16', 'kf2:SW_Rotary_Sungmun_SDR_10x10mm_THT',
+               {'C': 'GND', '1': 'ADDR1', '2': 'ADDR2', '4': 'ADDR4', '8': 'ADDR8'}, d.sheet.key, lcsc='C5139406',
+               mpn='SDR-16', mfr='SUNGMUN', assembly='tht', desc='CAN address 1 to F, 16 positions, real code, IP67'))
+    d.group('Bit rate and termination')
     d.add(Part('SW1', 'Switch:SW_DIP_x04', 'DSHP04TSGET', 'Button_Switch_SMD:SW_DIP_SPSTx04_Slide_KingTek_DSHP04TS_W7.62mm_P1.27mm',
-               {'1': 'GND', '8': 'ADDR1', '2': 'GND', '7': 'ADDR2', '3': 'CAN_H', '6': 'CAN_TH', '4': 'CAN_L', '5': 'CAN_TL'},
-               d.sheet.key, lcsc='C40736', mpn='DSHP04TSGET', mfr='KINGTEK', desc='1-2 address, 3-4 termination'))
+               {'1': 'GND', '8': 'RATE1', '2': 'GND', '7': 'RATE2', '3': 'CAN_H', '6': 'CAN_TH', '4': 'CAN_L', '5': 'CAN_TL'},
+               d.sheet.key, lcsc='C40736', mpn='DSHP04TSGET', mfr='KINGTEK', desc='1-2 bit rate, 3-4 termination'))
     for line in ('CAN_TH', 'CAN_TL'):
         for _ in range(2):
             d.R('120', line, 'CAN_SPLIT', size='1206', desc='split termination, two in parallel')
@@ -57,7 +65,7 @@ def bus(d):
 
 def controller(d):
     d.begin_sheet('mcu', 'Controller STM32G0B1CBT6', notes=[
-        'Same family, clock and boot loader as -KF2: MCUboot, signed images, updates over CAN; J5 (SWD) for the first one.',
+        'MCUboot boot loader, signed images, updates over CAN; J5 (SWD) for the first one.',
         'VREFBUF 2.5 V on VREF+ feeds the NTC dividers (ratiometric) and is the ADC reference.',
         'PB5 high or floating: the supply of the sensor port X4 is off. LED1: running (blinks in normal operation).',
     ])
@@ -97,8 +105,8 @@ def sensors(d):
     d.begin_sheet('sensors', 'Sensors: SHT40, three NTC inputs, I2C port', notes=[
         'U5 SHT40-AD1B (I2C1, address 0x44) on a tongue milled free on three sides, away from the 5 V stage.',
         'NTC 10k (B3435) from VREF_2V5 through 10k 0.1 %; 1k + 100 nF + BAT54S per input, SRV05-4 at the connector.',
-        'X4: I2C3 with 2.2k pull-ups to 3V3_EXT, 33 ohm in series, SRV05-4 at the connector, 50-100 kHz: a Sensirion SDP8xx',
-        'pressure sensor (SDP810-125Pa 0x25, SDP811-500Pa 0x26: both fit on one port). 3V3_EXT is switched by Q1 and off',
+        'X4: I2C3 with 2.2k pull-ups to 3V3_EXT, 33 ohm in series, SRV05-4 at the connector, 50-100 kHz: any 3.3 V I2C sensor,',
+        'for example the pressure sensors Sensirion SDP810-125Pa (0x25) and SDP811-500Pa (0x26), both on one port. 3V3_EXT is switched by Q1 and off',
         'after reset: a short on the cable resets the controller, which then leaves the port off and reports it.',
     ])
     d.group('Temperature and humidity')

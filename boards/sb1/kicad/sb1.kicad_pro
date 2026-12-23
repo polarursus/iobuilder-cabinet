@@ -416,6 +416,10 @@
       },
       {
         "netclass": "LOGIC",
+        "pattern": "RATE?"
+      },
+      {
+        "netclass": "LOGIC",
         "pattern": "V24_SENSE"
       },
       {

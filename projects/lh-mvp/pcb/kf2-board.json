@@ -8658,7 +8658,7 @@
    "id": "SENSOR-BOARDS",
    "location": "box (-KF8), tower body (-KF6), head (-KF7)",
    "measures": "T, RH, up to three NTC temperatures and a pressure sensor port each",
-   "part": "sensor board SB1 (pcb/sensor/sb1-board.json), three of the same",
+   "part": "sensor board SB1 (boards/sb1/sb1-board.json), three of the same",
    "interface": "CAN (FDCAN2, PB12/PB13)",
    "connector": "X49"
   },
@@ -10111,7 +10111,7 @@
   "Rev 0.4 (user 2026-12-23; draft, not routed): remote restart of every device. In: relays K1 and K2 with X18 in the coil circuits of -QA1 and -QA2; the control PC on the switch U24 ch1, held on from +12V and cut by Q30; the restart request of the router on X19.2; -KF5 and the camera default ON, so that a reset of the controller restarts nothing. The spare 12 V output X13 moves to the camera channel. Out: the -KF5 link X36 with its photoMOS relays (the supply cut does its job), the -QA1 state input, DI5 with X34, and every sensor (U43, X45, X47), which moves to the three sensor boards on CAN. X20 and X22 are places for PC fans. Connectors from Cixi Kefa in place of Degson."
  ],
  "sensor_cost_estimate_eur_per_unit": {
-  "note": "no sensor on this board: see pcb/sensor/sb1-board.json"
+  "note": "no sensor on this board: see boards/sb1/sb1-board.json"
  },
  "wall_feedthroughs_note": "No M12 wall sockets: the tower cables (camera X10, sensor boards X49) run straight to the board plugs. The booster fan (X21) sits in the box at the hose stub.",
  "mcu": {
@@ -10719,15 +10719,15 @@
   "port": "MCU FDCAN2 (PB12 RX, PB13 TX) + TJA1051T/3 U56 on the board",
   "connector": "X49",
   "devices": [
-   "-KF8 sensor board in the box",
-   "-KF6 sensor board in the tower body",
-   "-KF7 sensor board in the tower head"
+   "-KF8 sensor board in the box, address 1",
+   "-KF6 sensor board in the tower body, address 2",
+   "-KF7 sensor board in the tower head, address 3"
   ],
   "status": "sensor board SB1 designed 2026-12-23 (placed, not routed)",
   "bitrate": "125 or 250 kbit/s, classic CAN",
   "topology": "linear: -KF2 X49 -> -KF8 -> -KF6 -> -KF7; every board has a CAN in and a CAN out connector",
   "board_termination": "fixed split termination, 2 x 60 ohm with 4.7 nF",
-  "far_end_termination": "DIP switch on -KF7",
+  "far_end_termination": "DIP switch SW1 3 and 4 on -KF7",
   "supply": "B05 F05 PTC 0.5A sensor supply +24V_SENS in the same cable (switched, default on)",
   "cable": "LAPP UNITRONIC BUS DN THIN FD P (2170345): shielded, data pair AWG 24, supply pair AWG 22, PUR, for drag chains, 6.9 mm; straight into the board plugs; shield to the plated hole H3 on the board",
   "clock": "Y1 16 MHz crystal; the internal HSI16 (+-1 %) is too close to the CAN bit timing tolerance"

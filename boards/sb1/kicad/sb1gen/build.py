@@ -31,7 +31,7 @@ STACKUP = """		(stackup
 FAB_NOTES = [
     'FAB: JLCPCB, 4 layers, 90 x 56 x 1.6 mm, FR-4 TG155 (UL 94 V-0), outer 1 oz, inner 0.5 oz, ENIG, green mask.',
     'Stack-up L1 signals, L2 GND, L3 3V3, L4 signals and GND. Milled slots 1.0 mm on three sides of U5.',
-    'Conformal coating after test: keep out U5, the connectors, SW1, J5, TPs and the mounting holes.',
+    'Conformal coating after test: keep out U5, the connectors, SW1, SW2, J5, TPs and the mounting holes.',
 ]
 PIN_TEXT = {'+24V': '24V', 'CHASSIS_H1': 'SH', 'CAN_L': 'L', 'CAN_H': 'H', '3V3_EXT': '3V3', 'I2C_SDA': 'SDA', 'I2C_SCL': 'SCL',
             'NTC1': 'T1', 'NTC2': 'T2', 'NTC3': 'T3'}
@@ -44,11 +44,15 @@ def _silk(board, design, P):
         x, y, _ = P.pos[ref]
         silk.text(board, label, x + 1.8, y, 1.0, just='left')
     x, y, _ = P.pos['SW1']
-    silk.text(board, '1-2 ADDR  3-4 TERM', x, y - 6.0, 1.0)
-    rows = ['Digitize R MVP SB1', 'sensor board', '%s Rev %s' % (schematic.DOC, schematic.REV.split()[0]), schematic.DATE,
-            '1-2 OFF OFF: box KF8', '1 ON: tower body KF6', '2 ON: head KF7, end of bus: 3-4 ON', 'S/N ____________']
+    silk.text(board, '1-2 BIT RATE', x, y - 4.4, 1.0)
+    silk.text(board, '3-4 TERM', x, y - 6.0, 1.0)
+    x, y, _ = P.pos['SW2']
+    silk.text(board, 'ADDRESS 1-F', x, y + 6.5, 1.0)
+    rows = ['IO Builder CAN sensor board SB1', '%s Rev %s  %s' % (schematic.DOC, schematic.REV.split()[0], schematic.DATE),
+            'SW2: address 1-F, 0 = not set', 'SW1 1-2: OFF OFF 125k, ON OFF 250k,', 'OFF ON 500k, ON ON 1M',
+            'SW1 3-4 ON: last board on the cable', 'PLACE ____________', 'S/N ____________']
     for k, row in enumerate(rows):
-        silk.text(board, row, 45.0, 36.0 - 2.4 * k, 1.4, layer=pcbnew.B_SilkS)
+        silk.text(board, row, 45.0, 38.0 - 2.4 * k, 1.4, layer=pcbnew.B_SilkS)
     for k, note in enumerate(FAB_NOTES):
         silk.text(board, note, 0.0, -6.0 - 2.2 * k, 1.2, layer=pcbnew.Cmts_User, just='left')
 

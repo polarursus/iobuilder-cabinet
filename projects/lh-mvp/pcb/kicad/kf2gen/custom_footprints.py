@@ -128,10 +128,11 @@ def _degson(pitch, n):
     return name, text
 
 
-def build_library(pretty_dir, only=None):
-    """Writes the project footprints; only = the names a board uses (default all)."""
+def build_library(pretty_dir, only=None, extra=()):
+    """Writes the project footprints; only = the names a board uses (default all), extra = functions of the board's
+    own footprints."""
     os.makedirs(pretty_dir, exist_ok=True)
-    for fn in (acm12v, act45b, fuse_646):
+    for fn in (acm12v, act45b, fuse_646) + tuple(extra):
         name, tree = fn()
         if only is not None and name not in only:
             continue
